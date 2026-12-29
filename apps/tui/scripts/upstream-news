@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Summarize likely parity changes in the locally fetched origin/main."""
+
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+import textwrap
+
+TUI = Path(__file__).resolve().parents[1]
+REPO = TUI.parents[1]
+UPSTREAM = "refs/remotes/origin/main"
+CONTRACTS = "packages/contracts/src"
+RPC_PATHS = (f"{CONTRACTS}/rpc.ts", f"{CONTRACTS}/orchestrationV2.ts")
+KEYBINDINGS = f"{CONTRACTS}/keybindings.ts"
+SETTINGS = f"{CONTRACTS}/settings.ts"
+SETTING_PATHS = (
+    SETTINGS,
+    ":(glob)apps/mobile*/src/state/*preferences*.ts",
+    ":(exclude,glob)**/*.test.*",
+)
+COMMAND_PATHS = (
+    "apps/server/src/cli",
+    ":(glob)apps/web/src/**/*CommandPalette*.tsx",
+    ":(glob)apps/web/src/shortcuts/*.ts",
+    ":(glob)apps/mobile*/src/features/keyboard/*CommandPalette*.tsx",
+    ":(glob)apps/web/src/components/chat/*CommandMenu*.tsx",
+    ":(glob)apps/mobile*/src/features/**/*CommandMenu*.tsx",
+    ":(exclude,glob)**/*.test.*",
+)
+
+
+def git(*args):
+    return subprocess.check_output(
+        ["git", "-C", str(REPO), *args], text=True, encoding="utf-8"
+    )
+
+
+def baseline():
+    progress = (TUI / "PROGRESS.md").read_text(encoding="utf-8")
+    match = re.search(r"^Upstream: `([0-9a-f]{40,64})`", progress, re.MULTILINE)
+    if not match:
+        raise ValueError("PROGRESS.md needs an Upstream line with the full commit hash.")
+    return match[1]
+
+
+def added_lines(base, tip, paths):
+    patch = git("diff", "--no-ext-diff", "--no-color", "--unified=0", base, tip, "--", *paths)
+    for line in patch.splitlines():
+        if line.startswith("+") and not line.startswith("+++ "):
+            yield line[1:]
+
+
+def names(lines, pattern):
+    return sorted({name for line in lines for name in re.findall(pattern, line)})
+
+
+def changed_paths(base, tip, *paths):
+    return git("diff", "--name-only", base, tip, "--", *paths).splitlines()
+
+
+def digest(label, items, limit=8):
+    if not items:
+        return
+    shown = ", ".join(items[:limit])
+    if len(items) > limit:
+        shown += f" (+{len(items) - limit} more)"
+    print(textwrap.fill(
+        shown, width=96, initial_indent=f"{label}: ", subsequent_indent="  ",
+        break_on_hyphens=False,
+    ))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", nargs="?", help="Override the upstream commit in PROGRESS.md.")
+    args = parser.parse_args()
+    revision = args.base or baseline()
+    base = git("rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}").strip()
+    tip = git("rev-parse", "--verify", f"{UPSTREAM}^{{commit}}").strip()
+    if subprocess.run(
+        ["git", "-C", str(REPO), "merge-base", "--is-ancestor", base, tip], check=False
+    ).returncode:
+        raise ValueError("The baseline is outside origin/main history. Check the commit or fetch origin main.")
+
+    print(f"Upstream parity candidates {base[:12]}..{tip[:12]}")
+    if base == tip:
+        print("No changes since the baseline.")
+        return
+
+    rpc_pattern = r'^\s*\w+: "([\w.-]+)",'
+    dispatch_pattern = r'^    type: Schema\.Literal\("([\w.-]+\.[\w.-]+)"\)'
+    rpc_lines = list(added_lines(base, tip, RPC_PATHS))
+    digest("RPC names", names(rpc_lines, rpc_pattern))
+    digest("Dispatch and event names", names(rpc_lines, dispatch_pattern))
+
+    keys = names(added_lines(base, tip, (KEYBINDINGS,)), r'^  "([\w.-]+)",')
+    digest("Keybindings", keys)
+    command_pattern = r'(?:Command\.make\(|\b(?:id|key|command|value):\s*)"([a-zA-Z0-9.:/_-]+)"'
+    commands = names(added_lines(base, tip, COMMAND_PATHS), command_pattern)
+    digest("CLI and palette commands", commands)
+    command_files = changed_paths(base, tip, *COMMAND_PATHS)
+    digest("Command source changes", sorted({Path(path).name for path in command_files}))
+
+    fields = set(names(added_lines(base, tip, (SETTINGS,)), r'^  ([a-zA-Z]\w*)\??:'))
+    if fields:
+        settings = git("show", f"{tip}:{SETTINGS}")
+        schemas = re.findall(
+            r"^export const (?:ClientSettingsSchema|ServerSettings|ProjectSettingsOverrides"
+            r"|BackgroundActivityOverrides|StorageCleanupSettings) = Schema\.Struct\(\{"
+            r"\n(.*?)^\}\)",
+            settings, re.MULTILINE | re.DOTALL,
+        )
+        setting_names = names("\n".join(schemas).splitlines(), r'^  (\w+)\??:')
+        digest("Settings fields", sorted(fields.intersection(setting_names)))
+    setting_files = changed_paths(base, tip, *SETTING_PATHS)
+    digest("Settings source changes", [path for path in setting_files if path != SETTINGS])
+    contract_files = changed_paths(base, tip, SETTINGS, KEYBINDINGS, *RPC_PATHS)
+    digest("Contract files to inspect", [Path(path).name for path in contract_files])
+
+    guides = changed_paths(base, tip, ":(glob)docs/user/**/*.md")
+    digest("User guides", [path.removeprefix("docs/user/") for path in guides])
+    features = git(
+        "log", "--extended-regexp", "--regexp-ignore-case",
+        "--grep=^feat(\\([^)]*\\))?!?:", "--format=%h %s", f"{base}..{tip}",
+    ).splitlines()
+    if features:
+        print("Feature commits:")
+        for feature in features[:10]:
+            print("  " + textwrap.shorten(feature, width=94))
+        if len(features) > 10:
+            print(f"  +{len(features) - 10} more")
+
+    if not (contract_files or command_files or setting_files or guides or features):
+        print("No matching parity signals. Behavior changes can also land in fixes.")
+    print("Review candidates against the source before updating PROGRESS.md.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"upstream-news: {error}")
