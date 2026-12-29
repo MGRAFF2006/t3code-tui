@@ -226,15 +226,21 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
       const data = projection();
       const plan = data?.plans.find((candidate) => candidate.id === planId);
       if (!data || plan?.kind !== "proposed_plan") return failure("This plan is not loaded yet.");
+      // The server leaves a plan's text out where its entry in the thread carries it.
+      const shown = data.turnItems.findLast(
+        (item) => item.type === "proposed_plan" && item.planId === planId,
+      );
+      const markdown = (shown?.type === "proposed_plan" && shown.markdown) || plan.markdown;
+      if (markdown === "") return failure("This plan is not loaded yet.");
       if (state.get().running) return failure("The agent is working. Stop it first.");
       const { settings } = state.get();
       const { thread } = data;
-      const title = /^#+\s+(.+)$/mu.exec(plan.markdown)?.[1] ?? thread.title;
+      const title = /^#+\s+(.+)$/mu.exec(markdown)?.[1] ?? thread.title;
       const goal =
         where === "here" ? ref : { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
       const sent = await sender.send({
         ref: goal,
-        text: `${PLAN_PROMPT}${plan.markdown}`,
+        text: `${PLAN_PROMPT}${markdown}`,
         delivery: "send",
         modelSelection: settings.model,
         runtimeMode: settings.runtimeMode,
