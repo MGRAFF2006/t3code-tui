@@ -93,6 +93,20 @@ it("draws the first frame before any answer and says when answers change the pic
   expect(terminal.capabilities.dark).toBe(true);
 });
 
+it("asks for the colours again when the terminal says that light and dark changed", () => {
+  const { terminal, screen, events, type } = fakeTerminal();
+  terminal.writeFrame("hello", null);
+  type("\x1b]11;rgb:00/00/00\x1b\\\x1b[?2031;2$y\x1b[?62;22c");
+  type("\x1b[?62;22c");
+  events.length = 0;
+  screen.written = "";
+  type("\x1b[?997;2n");
+  expect(screen.written).toContain("\x1b]11;?");
+  type("\x1b]11;rgb:ff/ff/ff\x1b\\\x1b[?62;22c");
+  expect(events).toEqual([{ type: "changed" }]);
+  expect(terminal.capabilities.dark).toBe(false);
+});
+
 it("refuses frames while the terminal takes nothing, then asks for the newest", () => {
   const { terminal, screen } = fakeTerminal();
   const drained = vi.fn();

@@ -40,6 +40,7 @@ export interface OpenTerminal extends Terminal {
  */
 const OUR_MODES = [2027, 2031, 2048, 1036, 1039];
 const LATE_ANSWERS = 100;
+const NEW_TMUX = 2_000;
 const LEAVE_LIMIT = 1_000;
 const MAX_CLIPBOARD = 1 << 20;
 
@@ -93,6 +94,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   let progressShown = false;
   let unfinishedTimer: ReturnType<typeof setTimeout> | null = null;
   let publishTimer: ReturnType<typeof setTimeout> | null = null;
+  let colorTimer: ReturnType<typeof setTimeout> | null = null;
 
   const send = (event: TerminalEvent) => {
     for (const listener of listeners) listener(event);
@@ -137,7 +139,8 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       answers.tmux = await askTmux(env);
       publish();
     } else if (multiplexer(env, answers.version) !== null) return;
-    // A tmux that has just started does not know the colours outside yet.
+    // A tmux that has just started does not know the colours outside yet, over a slow link for longer.
+    if (answers.background === null) colorTimer = setTimeout(askColors, NEW_TMUX);
     const colors = answers.background === null ? Sequences.colorQueries(true) : "";
     if (state === "running") ask(Sequences.laterQuestions(outside) + colors);
   };
@@ -229,6 +232,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   const leave = () => {
     if (unfinishedTimer !== null) clearTimeout(unfinishedTimer);
     if (publishTimer !== null) clearTimeout(publishTimer);
+    if (colorTimer !== null) clearTimeout(colorTimer);
     unfinishedTimer = null;
     publishTimer = null;
     io.close();
@@ -237,7 +241,12 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       const undo = OUR_MODES.filter((number) => answers.modes.get(number) === 2)
         .map((number) => Sequences.setMode(number, false))
         .join("");
-      const extra = `${undo}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
+      // These cannot put a title back. Without one they show their own.
+      const untitled =
+        title !== null && /^(?:WezTerm|ghostty)/.test(answers.version ?? "")
+          ? `\x1b]2;${Sequences.ST}`
+          : "";
+      const extra = `${undo}${untitled}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
       shape = 0;
       progressShown = false;
       const answering = answers.settled || rounds > 0;

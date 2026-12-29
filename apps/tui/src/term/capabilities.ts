@@ -277,7 +277,10 @@ export function capabilities(env: Env, answers: Answers): Capabilities {
         /(?:^|;)4:3(?:;|$)/.test(answers.style ?? "") ||
         ["Smulx", "Su"].some((name) => typeof answers.termcap.get(name) === "string") ||
         (answers.style === null && modern(answers))),
-    links: !simple && inside !== "screen",
+    links:
+      !simple &&
+      inside !== "screen" &&
+      (answers.tmux === null || answers.tmux.features.includes("hyperlinks")),
     clipboardWrite: simple ? "no" : clipboard(answers),
     notifications: notificationForm(answers) !== null,
     progress: showsProgress(version) && (answers.tmux === null || answers.tmux.passthrough),

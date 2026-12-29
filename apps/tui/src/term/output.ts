@@ -22,6 +22,8 @@ export class Output {
   private fences: Array<number> = [];
   private unfenced = 0;
   private skipped = false;
+  /** The terminal never answers, so nothing can be known about the way there. */
+  private silent = false;
   private readonly io: TerminalIo;
   private readonly now: () => number;
   private readonly onDrain: () => void;
@@ -54,7 +56,7 @@ export class Output {
 
   private ready(): boolean {
     if (this.queue.length > 0) return false;
-    if (this.roundTrip === null) return this.unfenced < FIRST_BYTES;
+    if (this.roundTrip === null) return this.silent || this.unfenced < FIRST_BYTES;
     const oldest = this.fences[0];
     if (oldest === undefined) return true;
     const waiting = this.now() - oldest;
@@ -80,7 +82,7 @@ export class Output {
         this.patience = null;
         // Nothing came back at all. Go on rather than stand still for ever.
         if (this.queue.length === 0) this.fences = [];
-        if (this.queue.length === 0 && this.roundTrip === null) this.unfenced = 0;
+        if (this.roundTrip === null) this.silent = true;
         this.drained();
       }, FENCE_LOST);
       return false;
