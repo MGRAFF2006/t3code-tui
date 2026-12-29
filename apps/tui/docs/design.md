@@ -1,6 +1,7 @@
 # Terminal client: interaction design
 
-The design owner reviews every build against this page and can stop a merge. Screens: [mocks](../mocks/README.md).
+The design owner reviews every build against this page and can stop a merge. Screens: [mocks](../mocks/README.md). Everything
+beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 
 ## A day with T3, in keystrokes (`^G` means Ctrl+G)
 
@@ -8,9 +9,9 @@ The design owner reviews every build against this page and can stop a merge. Scr
 | --- | --- | --- |
 | Who needs me? | `3 need you ^G` is always at the top right. The terminal title says `(3) T3 Code`. | 0 |
 | Go there | `^G` opens the next thread waiting for you, then those with news (failed, done, woke). | 1 |
-| What happened? | The thread opens at "New since you left". Tool calls are one line. Space or PgDn reads on. | 0 to 2 |
+| What happened? | The thread opens at "New since you left", with the answer in full and the work behind it folded. | 0 to 2 |
 | Answer | `y` `a` `n` for an approval, `1` to `9` for a question. | 1 |
-| Answer in words | `Tab`, text, Enter | 2 + text |
+| Answer in words | `Tab`, text, Enter. In an approval this declines and sends. | 2 + text |
 | Say the next thing | The box is ready when a thread opens. | text + 1 |
 | Steer, or queue | Enter does your default (queue), `^S` does the other one. | text + 1 |
 | Stop | `^C` twice, from the box or the conversation. The first press names what will stop. | 2 |
@@ -21,10 +22,9 @@ The design owner reviews every build against this page and can stop a merge. Scr
 
 ## What we take from other programs
 
-- **Claude Code's agent list:** the row says who waits, and a number answers.
-- **lazygit:** hints belong to the place you are in, and a key that cannot work now says why.
-- **Helix, yazi, k9s:** letters are commands when you are not typing.
-- **fzf:** one matching box for everything, and the line you type in never moves.
+Claude Code's agent list: the row says who waits, a number answers. lazygit: hints belong to the place you are in, and a key
+that cannot work now says why. Helix, yazi, k9s: letters are commands when you are not typing, and the foot of the list
+describes the row. fzf: one matching box for everything, in a line that never moves.
 
 ## The focus rule
 
@@ -58,7 +58,7 @@ The design owner reviews every build against this page and can stop a merge. Scr
 
 ## Keys
 
-Tested as bytes on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xterm and tmux.
+Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xterm and tmux.
 
 | Everywhere | | Conversation and diff (no cursor) | |
 | --- | --- | --- | --- |
@@ -70,9 +70,10 @@ Tested as bytes on 2026-12-29 in Alacritty with Mathis's own config, plain Alacr
 | `^F` | find | `c` | copy; `a` opens all tool calls |
 | `^C` `^C` | stop; in the list or when idle, quit | `e` | edit from here, on your message |
 | `^Q` | quit, agents keep running | `b` | open in the browser, for what needs one |
-| `^Z` | undo, in text and in the list | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
+| `^P` `^T` | files, terminal | `m` `x` `v` | actions, remove, tick |
+| `^Z` `^R` | undo; go on (retry, resume, reconnect) | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
 
-- **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename, `m` more actions.
+- **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename.
 - **Box:** Enter sends, `^J` new line, `^A` selects all. Shift+arrows select; `^C` copies and `^X` cuts a selection. `^V`
   pastes, `^U` and `^W` delete to the start and by word, `^E` or End goes to the end. `↑` at the start brings back sent
   messages. An empty box with `^S` sends the first queued message now. With the Kitty protocol, Shift+Enter (new line) and
@@ -82,9 +83,10 @@ Tested as bytes on 2026-12-29 in Alacritty with Mathis's own config, plain Alacr
 - **Esc over SSH:** no Alt+letter is ever used. `Esc` followed quickly by a letter arrives as Alt+letter and is read as `Esc`,
   then the letter.
 - `^C` `^C`: the second press only does what the first one announced. If the turn ended meanwhile, it does nothing.
-- An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve and `n` decline, whatever
-  else the provider offers. "Always in this project" is `p`. A number answers a single question at once; with several it moves
-  on and Enter sends at the end. Where more than one choice is allowed, numbers switch them on and off.
+- An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve once, `a` this session, `p`
+  this project, `n` decline, whatever order and wording the provider sends. Other choices have no letter and are reached with
+  `↓` and Enter. A number answers a single question at once; with several it moves on and Enter sends at the end. Where more
+  than one choice is allowed, numbers switch them on and off.
 
 ## The look
 
@@ -98,7 +100,7 @@ Tested as bytes on 2026-12-29 in Alacritty with Mathis's own config, plain Alacr
 - 16 colours: the palette as it is, faint secondary text, marked row reversed. `NO_COLOR`: bold, faint and reversed. Light or
   dark follows the terminal and can be fixed.
 
-| State (desktop word) | Plain | Colour | Title |
+| State (words from the desktop [en.json](../../web/src/i18n/translations/en.json)) | Plain | Colour | Title |
 | --- | --- | --- | --- |
 | Awaiting Input, Pending Approval, Plan Ready, Needs you | `?` `!` `≡` `?` | purple | bold |
 | Failed | `✗` | red | bold |
@@ -114,8 +116,12 @@ so plain is the default until the user says yes once. Without UTF-8 everything f
 ## Conversation
 
 - **Your message:** `❯` and bold, time at the right. **Agent text:** plain. Inline code keeps its backticks.
-- **Tool calls, thinking included,** are one line: `▸ Read 6 files, ran 2 commands   14:02   38s`. The running group is open and
-  closes when the next text starts, unless you opened it yourself. A failed call keeps its red `✗` when closed.
+- **A finished turn** is your message, `▸ Worked for 2m 31s   14:05` and the last answer in full. Everything in between is in
+  the fold. This is T3's own fold with T3's words ("You stopped after 16s"), and it is what you see on return: what you asked,
+  what came out, what changed. Enter opens it in place, `a` opens it with all its tool calls. "New since you left" stands above
+  the first visible line that is newer than your last visit, never inside a fold. A stopped turn is open.
+- **While it works** there is no fold. Each group of tool calls, thinking included, is one line with time and duration, and
+  only the running one is open. When the turn ends it folds, unless you are reading in it.
 - **Turn end:** `± Changed 2 files +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses them.
 - **Tasks** and **subagents** are one line that opens. **A finished plan** opens a sheet: `1` implement, `2` implement in a new
   thread, or `Tab` and say what to change. **Errors** say what happened and what to do next.
@@ -125,32 +131,40 @@ so plain is the default until the user says yes once. Without UTF-8 everything f
 
 ## The box
 
-- While the agent works the hints read `Enter queue  ^S steer`. Queued messages wait at the end of the conversation, dim, marked
-  `queued`. On one of them Enter sends it now, `e` edits it and `x` removes it.
+- While the agent works the hints read `Enter queue  ^S steer`; a setting swaps them. Queued messages wait at the end of the
+  conversation, dim, marked `queued`. On one of them Enter sends it now, `e` edits it and `x` removes it.
+- **After Stop the queue waits:** `Stopped. 2 queued messages wait` in yellow. `^R` or a new message starts it again.
+- **During an approval** Enter declines it and then sends your text, `^S` queues the text and leaves the approval open. The
+  status rule says so while you type: `Enter declines this and sends your message`. Text begun **before** the approval came
+  keeps its old Enter, until you have been to the request with `Tab`. Offline it fails, and says that nothing was declined and
+  your text is still in the box.
 - `^O` is one flat list of model, effort, permissions and mode, filtered by typing: `^O` `son` Enter.
 - `@` files, `$` skills, `/` commands, as on the desktop. A pasted image becomes `[Image 1: foto.png]`. Every thread keeps its
   draft through quitting and crashes.
 
 ## Feedback
 
-- **Sending:** the message appears at once, marked `sending`, then gets its time. If it fails: `not sent`, Enter retries.
-- **Offline:** the status rule says so in yellow. You can read and write. Messages wait and are sent in order later. Approvals
-  and answers are not kept for later, because the question may be gone. Their keys say so.
+- **Sending:** the message appears at once. In place of its time stands `sending`, `not sent yet` (offline, goes out by itself),
+  `not sent` with the reason below (refused), or `not confirmed` (it may have arrived). On the last two Enter sends it again,
+  which can never send it twice, and `x` discards it. If it may have left, it goes once the server answers.
+- **Offline:** the status rule says so in yellow. You can read and write. Approvals and answers are not kept for later, because
+  the question may be gone. Their keys say so.
+- **The server restarts or updates while you read:** nothing on the page moves or closes. The status rule says `homelab is
+  updating to 0.1.19`, then `Back` for 4 seconds. If the versions no longer fit it says which side to update, and how; the
+  thread stays readable.
 - **Loading** shows nothing for 0.3 s, then a still "Loading". Old content stays until the new content is there.
 - **Nothing spins.** Only the seconds in the status rule move. Streaming redraws only what changed, at most 10 times a second.
 - Results ("Settled. ^Z undoes") replace the hints for 4 seconds. A terminal bell for "needs you" can be switched on.
 
-## Hints and words
+## Hints
 
 - The last line shows up to seven keys for the place you are in, the most useful first. The way out is always there. `?` opens
   the keys sheet. In the box `?` is text, so `^K` stands there instead.
 - `^K` lists every command with its key at the right. After you run one that has a key, the hint line shows it once.
-- Words come from the desktop app ([en.json](../../web/src/i18n/translations/en.json)).
 
 ## Rejected
 
 - **Copying the desktop layout, a tab bar, borders around panes:** they cost rows and say nothing.
 - **Vim-style modes with a name:** the cursor already shows it. **Two rows per thread:** the foot of the list has it.
-- **Letters picking a menu entry:** they are text there. **Numbers for approvals:** the third choice is "decline" with one
-  provider and "always allow" with another.
+- **Numbers for approvals:** the third choice is "decline" with one provider and "always allow" with another.
 - **Coloured inline code:** it competed with the one accent. **Tinted messages:** they break transparent terminals.
