@@ -10,6 +10,7 @@ import { icon, type SymbolName } from "./icons.ts";
 import { imageCells } from "./image/images.ts";
 import { createRenderer } from "./renderer.ts";
 import { INKS } from "./screen/style.ts";
+import { createDiff, fileLine, underDiff } from "./text/diff.ts";
 import { createMarkdown, createText } from "./text/markdown.ts";
 import type { Block, Span, Style, Surface } from "./types.ts";
 
@@ -63,13 +64,21 @@ const LOUD: ReadonlySet<SymbolName | null> = new Set([
 const QUIET: Style = { ink: "quiet" };
 
 const terminal = openTerminal();
-const renderer = createRenderer(terminal);
+const renderer = createRenderer(terminal, {
+  onSelect: (text) => {
+    copied = text;
+    void terminal.copy(text);
+    renderer.request("input");
+  },
+});
+let copied = "";
 let marked = Number(process.env.DEMO_MARK ?? 1);
 const PAGES = {
   list: drawList,
   styles: drawStyles,
   conversation: drawConversation,
   image: drawImage,
+  diff: drawDiff,
 };
 type Page = keyof typeof PAGES;
 const names = Object.keys(PAGES) as Array<Page>;
@@ -198,9 +207,46 @@ function drawConversation(surface: Surface): void {
   });
   surface.rule(1);
   const height = surface.height - 3;
+  surface.selectable({ x: 0, y: 2, width: surface.width, height });
   const lines = CONVERSATION.flatMap((block) => [...block.lines(surface.width), { spans: [] }]);
   const from = Math.max(0, lines.length - height);
   lines.slice(from).forEach((line, i) => surface.line(2 + i, line));
+}
+
+const PATCH = `@@ -18,6 +18,7 @@ export function useMatchClock(limit: number)
+   const [pausedAt, setPausedAt] = useState<number | null>(null);
+   const [startedAt, setStartedAt] = useState(() => performance.now());
+-  const [ticks, setTicks] = useState(0);
+-  const left = limit - ticks * TICK_MS;
++  const now = pausedAt ?? performance.now();
++  // Ticks stop in background tabs. The start time does not.
++  const left = Math.max(0, limit - (now - startedAt));
+ 
+   const matte = useCallback(() => setPausedAt(performance.now()), []);
+@@ -31,2 +31,3 @@ const hajime = useCallback(() => {
+-    setPausedAt(null);
++    setStartedAt((s) => s + (performance.now() - (pausedAt ?? 0)));
++    setPausedAt(null);
+   }, [pausedAt]);
+`;
+const diff = createDiff("diff", PATCH);
+const note = createText("note", "Bitte null und 0 unterscheiden, a pause at 0 ms is possible.", {
+  gutter: 0,
+});
+
+function drawDiff(surface: Surface): void {
+  const { width } = surface;
+  surface.line(0, { spans: [{ text: " Turn changes", style: { bold: true } }] });
+  surface.rule(1);
+  const file = { path: "src/clock/useMatchClock.ts", additions: 14, deletions: 11, open: true };
+  const lines = [fileLine(file, width)];
+  const rows = diff.rows(width);
+  rows.forEach(({ line, item }, i) => {
+    lines.push(line);
+    if (item === 7 && rows[i + 1]?.item !== 7) lines.push(...underDiff(note.lines(width - 8)));
+  });
+  surface.selectable({ x: 0, y: 2, width, height: surface.height - 3 });
+  lines.forEach((line, y) => surface.line(2 + y, line));
 }
 
 const png = process.env.DEMO_IMAGE ? NodeFS.readFileSync(process.env.DEMO_IMAGE) : null;
@@ -222,7 +268,7 @@ renderer.setView((surface) => {
   PAGES[page](surface);
   surface.text(1, surface.height - 1, [
     { text: "↑↓", style: { bold: true } },
-    { text: ` move   ${streamed.slice(-60)}`, style: QUIET },
+    { text: ` move   ${copied ? `Copied: ${copied}` : streamed.slice(-60)}`, style: QUIET },
   ]);
 });
 

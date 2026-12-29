@@ -140,7 +140,8 @@ function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
   return (style) => {
     const meaning = meaningOf(style);
     return cell(meaning, {
-      fg: inkOf(meaning.ink),
+      // Quiet text would disappear in the strongest paper.
+      fg: meaning.paper === "selected" && inkOf(meaning.ink) === quiet ? null : inkOf(meaning.ink),
       bg: meaning.paper === null ? null : papers[meaning.paper],
     });
   };

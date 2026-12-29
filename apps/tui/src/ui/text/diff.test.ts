@@ -62,6 +62,9 @@ describe("diff", () => {
     });
     expect(items.at(-2)).toEqual({ kind: "added", text: "b", before: null, after: 32 });
     expect(items.at(-1)!.kind).toBe("note");
+    expect(
+      parsePatch("@@ -1,9 +1,9 @@\n a\n@@ -20,1 +20,1 @@ f\n b").map((item) => item.kind),
+    ).toEqual(["same", "hunk", "same"]);
     expect(parsePatch("Binary files a/x.png and b/x.png differ")[0]!.text).toBe("Not a text file");
   });
 

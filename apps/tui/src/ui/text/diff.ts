@@ -36,7 +36,8 @@ export function parsePatch(patch: string): ReadonlyArray<DiffItem> {
   let newLeft = 0;
   const note = (text: string) => items.push({ kind: "note", text, before: null, after: null });
   for (const line of patch.split("\n")) {
-    if (oldLeft > 0 || newLeft > 0) {
+    // Counts that promise too much must not swallow the next part.
+    if ((oldLeft > 0 || newLeft > 0) && !/^(?:@@ -|diff --git )/.test(line)) {
       const text = line.slice(1).replace(/\r$/, "");
       if (line.startsWith("+")) {
         items.push({ kind: "added", text, before: null, after: after++ });
@@ -52,6 +53,8 @@ export function parsePatch(patch: string): ReadonlyArray<DiffItem> {
       }
       continue;
     }
+    oldLeft = 0;
+    newLeft = 0;
     const hunk = HUNK.exec(line);
     if (hunk !== null) {
       before = Number(hunk[1]);
