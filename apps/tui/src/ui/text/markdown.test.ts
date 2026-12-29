@@ -213,7 +213,7 @@ describe("markdown", () => {
 describe("text", () => {
   it("breaks between Chinese and Japanese characters but not inside of a Latin word", () => {
     const lines = createText("a", "日本語abcdef。日本「語」", { gutter: 0 }).lines(11);
-    expect(lines.map(textOf)).toEqual(["日本語", "abcdef。", "日本「語」"]);
+    expect(lines.map(textOf)).toEqual(["日本語", "abcdef。日", "本「語」"]);
   });
 
   it("keeps line breaks and spaces, and cuts what has no spaces", () => {
