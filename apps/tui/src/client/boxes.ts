@@ -1,0 +1,199 @@
+/** Threads and areas as the interface uses them: the worker's state, and the box that stays with the keyboard. */
+// oxlint-disable effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { Diff, DiffState } from "./areas/diffs/types.ts";
+import type { StartedFromPlan } from "./areas/rewind/types.ts";
+import type { Search, SearchState } from "./areas/search/types.ts";
+import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
+import { type Drafts, threadDraft } from "./drafts.ts";
+import type {
+  Delivery,
+  Draft,
+  OpenThread,
+  Result,
+  SendResult,
+  T3Client,
+  ThreadHandle,
+  ThreadRef,
+  ThreadRow,
+} from "./types.ts";
+import type { Bridge } from "./worker/bridge.ts";
+import type { MessageInput, Rewound } from "./worker/protocol.ts";
+
+const NOT_EMPTY = "Send or clear what you typed first.";
+
+const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => ({
+  ref,
+  title: row?.title ?? "",
+  freshness: "cached",
+  loading: true,
+  problem: null,
+  entries: [],
+  hasEarlier: false,
+  loadingEarlier: false,
+  upTo: 0,
+  seenAt: null,
+  runningSince: row?.runningSince ?? null,
+  running: row?.status === "working",
+  requests: [],
+  queuePaused: false,
+  deliveries: ["send"],
+  settings: {
+    model: { instanceId: "", model: "" } as unknown as OpenThread["settings"]["model"],
+    modelLabel: "",
+    runtimeMode: "full-access",
+    interactionMode: "default",
+  },
+  contextUsedPercent: null,
+  webUrl: null,
+});
+
+/** What the worker needs to send the text of a box: its files, and an id that outlives the worker. */
+export function messageFrom(draft: Draft, text: string): MessageInput {
+  return {
+    id: crypto.randomUUID(),
+    text,
+    attachments: draft.get() === text ? draft.attachments.get() : [],
+  };
+}
+
+/** How a message stands that was stored when the worker died: the next one sends it. */
+export const storedAnswer = (id: string, delivery: Delivery) => ({
+  ok: true as const,
+  id,
+  state: "waiting" as const,
+  delivery,
+});
+
+export function openThread(
+  bridge: Bridge,
+  drafts: Drafts,
+  ref: ThreadRef,
+  row: ThreadRow | undefined,
+): ThreadHandle {
+  const watch = bridge.watch("thread", [ref], emptyThread(ref, row));
+  const draft = drafts.open(threadDraft(ref.environmentId, ref.threadId));
+  const isEmpty = () => draft.get() === "" && draft.attachments.get().length === 0;
+  const act = (method: string, ...args: ReadonlyArray<unknown>) => watch.call<Result>(method, args);
+  const send = (method: string, text: string, delivery: Delivery, extra: object) => {
+    // The worker removes the draft in the same step on disk that stores the message, so it has to be there.
+    drafts.flush();
+    const message = messageFrom(draft, text);
+    return watch.call<SendResult>(method, [{ ...message, ...extra }], {
+      id: message.id,
+      stored: storedAnswer(message.id, delivery),
+    });
+  };
+  return {
+    get: watch.get,
+    subscribe: watch.subscribe,
+    models: watch.models,
+    draft,
+    seen: (upTo) => void act("seen", upTo),
+    hidden: () => void act("hidden"),
+    toggle: (key) => void act("toggle", key),
+    loadEarlier: () => act("loadEarlier"),
+    detail: (key) => watch.call("detail", [key], { otherwise: null }),
+    send: (text, delivery) => send("send", text, delivery, { delivery }),
+    redirect: (text, shown) => send("redirect", text, "send", { shown }),
+    retryUnconfirmed: (id) => watch.call("retryUnconfirmed", [id]),
+    discardUnconfirmed: (id) => act("discardUnconfirmed", id),
+    interrupt: () => act("interrupt"),
+    decide: (id, decision) => act("decide", id, decision),
+    answer: (id, answers) => act("answer", id, answers),
+    dismiss: (id) => act("dismiss", id),
+    editQueued: (id, text) => act("editQueued", id, text),
+    cancelQueued: (id) => act("cancelQueued", id),
+    sendQueuedNow: (id) => act("sendQueuedNow", id),
+    moveQueued: (id, before) => act("moveQueued", id, before),
+    resumeQueue: () => act("resumeQueue"),
+    setModel: (selection) => act("setModel", selection),
+    setRuntimeMode: (mode) => act("setRuntimeMode", mode),
+    setInteractionMode: (mode) => act("setInteractionMode", mode),
+    reveal: (id) => act("reveal", id),
+    canRewind: (id) => watch.call("canRewind", [id], { otherwise: null }),
+    rewind: async (id, options) => {
+      if (!isEmpty()) return { ok: false, message: NOT_EMPTY };
+      const back = await watch.call<Rewound>("rewind", [id, options]);
+      if (!back.ok) return back;
+      // Whatever was typed while it went back stays; the old text would push it away.
+      if (!isEmpty()) return { ok: true };
+      draft.set(back.text);
+      for (const file of back.files) {
+        const attached = await draft.attach(file);
+        if (!attached.ok) return attached;
+      }
+      return { ok: true };
+    },
+    implementPlan: (planId, where) => {
+      const id = crypto.randomUUID();
+      const threadId = where === "here" ? ref.threadId : (crypto.randomUUID() as ThreadId);
+      return watch.call<StartedFromPlan>("implementPlan", [planId, where, { id, threadId }], {
+        id,
+        stored: {
+          ...storedAnswer(id, "send"),
+          ref: { environmentId: ref.environmentId, threadId },
+        },
+      });
+    },
+    close: () => {
+      drafts.flush();
+      watch.close();
+    },
+  };
+}
+
+export const watchedAreas = (
+  bridge: Bridge,
+): Pick<T3Client, "older" | "search" | "suggest" | "diff" | "modelsFor"> => {
+  const older = bridge.watch("older", [], { count: 0, loading: false, problem: null });
+  const models = new Map<string, ReturnType<T3Client["modelsFor"]>>();
+  return {
+    older: { get: older.get, subscribe: older.subscribe },
+    modelsFor: (environmentId, projectId) => {
+      const key = `${environmentId}:${projectId}`;
+      let known = models.get(key);
+      if (known === undefined) {
+        const watch = bridge.watch("models", [environmentId, projectId], {
+          value: [] as ReturnType<ReturnType<T3Client["modelsFor"]>["get"]>,
+        });
+        known = { get: () => watch.get().value, subscribe: watch.subscribe };
+        models.set(key, known);
+      }
+      return known;
+    },
+    search: (): Search => {
+      const watch = bridge.watch<"search", SearchState>("search", [], {
+        query: "",
+        hits: [],
+        pending: false,
+        problem: null,
+      });
+      return { ...watch, set: (query) => void watch.call("set", [query]) };
+    },
+    suggest: (target): Suggester => {
+      const watch = bridge.watch<"suggest", Suggestions>("suggest", [target], {
+        at: null,
+        items: [],
+        pending: false,
+        problem: null,
+      });
+      return { ...watch, update: (text, cursor) => void watch.call("update", [text, cursor]) };
+    },
+    diff: (ref, source, options): Diff => {
+      const watch = bridge.watch<"diff", DiffState>("diff", [ref, source, options], {
+        source,
+        files: [],
+        base: null,
+        loading: true,
+        truncated: false,
+        problem: null,
+      });
+      return {
+        ...watch,
+        patch: (fileId) => watch.call("patch", [fileId]),
+        refresh: () => void watch.call("refresh", []),
+      };
+    },
+  };
+};

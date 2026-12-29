@@ -3,24 +3,31 @@
  * closed or crashed client left is taken over by the next one that opens the thread.
  */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
-import type { AttachmentFiles } from "./attachments.ts";
 import { createSignal, type Source } from "./signal.ts";
 import { ownedByOther, type Store, transaction } from "./store.ts";
-import type { Attachment, Draft, Signal } from "./types.ts";
+import type { Attachment, AttachmentSource, Draft, Failure, Signal } from "./types.ts";
 
 const WRITE_EVERY_MS = 200;
+export const threadDraft = (environmentId: string, threadId: string) =>
+  `${environmentId}:${threadId}`;
+export const newThreadDraft = (environmentId: string, projectId: string) =>
+  `new:${environmentId}:${projectId}`;
 const NONE: ReadonlyArray<Attachment> = [];
+
+/** Copies of attached files. */
+export interface DraftFiles {
+  readonly add: (source: AttachmentSource) => Promise<Attachment | Failure>;
+  readonly drop: (attachments: ReadonlyArray<Pick<Attachment, "id">>) => void;
+}
 
 export interface Drafts {
   /** `environment:thread`, or `new:environment:project` for the box of a new thread. */
   readonly open: (key: string) => Draft;
   /** Threads with a draft. */
   readonly keys: Signal<ReadonlySet<string>>;
-  /** Removes the draft inside the caller's transaction when it still says `text`; returns what to run after it. */
-  readonly consume: (key: string, text: string) => () => void;
+  /** The worker stored `text` as a message and removed the draft from the disk. What was typed since then stays. */
+  readonly sent: (key: string, text: string) => void;
   readonly forget: (environmentId: string) => void;
-  /** Files that drafts still need. */
-  readonly files: () => ReadonlyArray<string>;
   readonly flush: () => void;
 }
 
@@ -32,7 +39,24 @@ interface OpenDraft {
 const attachmentsOf = (row: Record<string, unknown>) =>
   JSON.parse(String(row.attachments)) as ReadonlyArray<Attachment>;
 
-export function createDrafts(store: Store, files: AttachmentFiles): Drafts {
+/** The drafts as the worker sees them: only on disk, where the interface puts them before it sends one. */
+export interface StoredDrafts {
+  /** Removes the draft when it still says `text`. Runs inside the caller's transaction. */
+  readonly consume: (key: string, text: string) => void;
+  /** Files that drafts still need. */
+  readonly files: () => ReadonlyArray<string>;
+}
+
+export function storedDrafts({ database, client }: Store): StoredDrafts {
+  const remove = database.prepare("DELETE FROM drafts WHERE key = ? AND client = ? AND text = ?");
+  const all = database.prepare("SELECT attachments FROM drafts");
+  return {
+    consume: (key, text) => void remove.run(key, client, text),
+    files: () => all.all().flatMap((row) => attachmentsOf(row).map((file) => file.id)),
+  };
+}
+
+export function createDrafts(store: Store, files: DraftFiles): Drafts {
   const { database, client } = store;
   const write = database.prepare(
     `INSERT INTO drafts (key, client, text, attachments, updated_at) VALUES (?, ?, ?, ?, ?)
@@ -105,7 +129,6 @@ export function createDrafts(store: Store, files: AttachmentFiles): Drafts {
   return {
     keys,
     flush,
-    files: () => all.all().flatMap((row) => attachmentsOf(row).map((file) => file.id)),
     open: (key) => {
       let known = open.get(key);
       if (known === undefined) {
@@ -146,16 +169,13 @@ export function createDrafts(store: Store, files: AttachmentFiles): Drafts {
         },
       };
     },
-    consume: (key, sent) => {
+    sent: (key, text) => {
       const draft = open.get(key);
-      if (draft?.text.get() !== sent) return () => {};
-      remove.run(key, client);
-      return () => {
-        unsaved.delete(key);
-        draft.text.set("");
-        draft.attachments.set(NONE);
-        publishKeys();
-      };
+      if (draft?.text.get() !== text) return;
+      unsaved.delete(key);
+      draft.text.set("");
+      draft.attachments.set(NONE);
+      publishKeys();
     },
     forget: (environmentId) => {
       const belongs = (key: string) =>

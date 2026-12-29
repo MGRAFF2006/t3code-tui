@@ -3,7 +3,7 @@
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
-import { CommandId, type MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { CommandId, type EnvironmentId, type MessageId } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
@@ -11,7 +11,8 @@ import { ask } from "../../ask.ts";
 import { done, errorSentence, failure, notConnected } from "../../errors.ts";
 import type { ThreadCore } from "../../thread-actions.ts";
 import type { ThreadServices } from "../../thread.ts";
-import type { AttachmentSource, Failure, Result } from "../../types.ts";
+import type { AttachmentSource, Failure, Result, ThreadRef } from "../../types.ts";
+import type { LiveThread } from "../../worker/protocol.ts";
 import type { HistoryActions } from "./types.ts";
 
 const REWIND_MS = 120_000;
@@ -69,9 +70,31 @@ function rewindTarget(projection: Projection, messageId: MessageId) {
   };
 }
 
-export function historyActions(services: ThreadServices, core: ThreadCore): HistoryActions {
+/** Address of a thread in the web app that its machine serves. */
+export function webUrl({ atoms, registry }: ThreadServices, ref: ThreadRef): string | null {
+  const base = serverAddress(atoms, registry, ref.environmentId);
+  return base === null
+    ? null
+    : new URL(
+        `/${encodeURIComponent(ref.environmentId)}/${encodeURIComponent(ref.threadId)}`,
+        base,
+      ).toString();
+}
+
+const serverAddress = (
+  atoms: ThreadServices["atoms"],
+  registry: ThreadServices["registry"],
+  environmentId: EnvironmentId,
+) =>
+  Option.getOrNull(registry.get(atoms.session.preparedConnectionValueAtom(environmentId)))
+    ?.httpBaseUrl ?? null;
+
+export function historyActions(
+  services: ThreadServices,
+  core: ThreadCore,
+): Pick<LiveThread, keyof HistoryActions> {
   const { atoms, registry, sender } = services;
-  const { ref, state, draft, projection, connected } = core;
+  const { ref, state, projection, connected } = core;
   const { environmentId, threadId } = ref;
   const host = () => services.hostLabel(environmentId);
 
@@ -83,9 +106,7 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
       ?.find((candidate) => candidate.instanceId === data?.thread.modelSelection.instanceId);
     return found && provider && provider.supportsConversationRollback !== false ? found : null;
   };
-  const baseUrl = () =>
-    Option.getOrNull(registry.get(atoms.session.preparedConnectionValueAtom(environmentId)))
-      ?.httpBaseUrl ?? null;
+  const baseUrl = () => serverAddress(atoms, registry, environmentId);
 
   /** Fetched before anything is undone, so a lost file stops the whole step. */
   const download = async (
@@ -162,7 +183,7 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
           : "This message could not be loaded. It may be gone from the thread.",
       );
     },
-    canRewind: (messageId) => {
+    canRewind: async (messageId) => {
       const found = target(messageId);
       return found && { files: found.files };
     },
@@ -177,8 +198,6 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
         return failure(
           "The files cannot go back: the thread has no worktree of its own, or T3 has no snapshot from then.",
         );
-      const isEmpty = () => draft.get() === "" && draft.attachments.get().length === 0;
-      if (!isEmpty()) return failure("Send or clear what you typed first.");
       const files = await download(message.attachments ?? []);
       if ("ok" in files) return files;
       const commandId = CommandId.make(crypto.randomUUID());
@@ -214,15 +233,9 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
       } finally {
         waiting.stop();
       }
-      if (!isEmpty()) return done;
-      draft.set(message.text);
-      for (const file of files) {
-        const attached = await draft.attach(file);
-        if (!attached.ok) return attached;
-      }
-      return done;
+      return { ok: true, text: message.text, files };
     },
-    implementPlan: async (planId, where) => {
+    implementPlan: async (planId, where, ids) => {
       const data = projection();
       const plan = data?.plans.find((candidate) => candidate.id === planId);
       if (!data || plan?.kind !== "proposed_plan") return failure("This plan is not loaded yet.");
@@ -236,9 +249,9 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
       const { settings } = state.get();
       const { thread } = data;
       const title = /^#+\s+(.+)$/mu.exec(markdown)?.[1] ?? thread.title;
-      const goal =
-        where === "here" ? ref : { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
+      const goal = where === "here" ? ref : { environmentId, threadId: ids.threadId };
       const sent = await sender.send({
+        id: ids.id,
         ref: goal,
         text: `${PLAN_PROMPT}${markdown}`,
         delivery: "send",
@@ -259,15 +272,6 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
               },
       });
       return sent.ok ? { ...sent, ref: goal } : sent;
-    },
-    webUrl: () => {
-      const base = baseUrl();
-      return base === null
-        ? null
-        : new URL(
-            `/${encodeURIComponent(environmentId)}/${encodeURIComponent(threadId)}`,
-            base,
-          ).toString();
     },
   };
 }

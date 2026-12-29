@@ -33,6 +33,13 @@ const localPath = (input: string) => {
   return NodePath.resolve(path.replace(/^~(?=\/|$)/u, NodeOS.homedir()));
 };
 
+export const dropFiles =
+  (stateFolder: string): AttachmentFiles["drop"] =>
+  (attachments) => {
+    for (const { id } of attachments)
+      removeFile(NodePath.join(stateFolder, "attachments", NodePath.basename(id)));
+  };
+
 export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
   const folder = NodePath.join(stateFolder, "attachments");
   const at = (id: string) => NodePath.join(folder, id);
@@ -79,9 +86,7 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
       };
     },
     read: (attachment) => NodeFSP.readFile(at(attachment.id)),
-    drop: (attachments) => {
-      for (const { id } of attachments) removeFile(at(id));
-    },
+    drop: dropFiles(stateFolder),
   };
 }
 

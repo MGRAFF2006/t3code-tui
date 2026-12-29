@@ -14,20 +14,13 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
 import type { HistoryActions } from "./areas/rewind/types.ts";
+import { threadDraft } from "./drafts.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { observedDelivery, resolveDelivery } from "./send.ts";
 import type { ThreadServices } from "./thread.ts";
-import type {
-  Delivery,
-  Draft,
-  OpenThread,
-  Result,
-  SendResult,
-  Signal,
-  ThreadHandle,
-  ThreadRef,
-} from "./types.ts";
+import type { Delivery, OpenThread, Result, SendResult, Signal, ThreadRef } from "./types.ts";
 import { threadControls } from "./view.ts";
+import type { LiveThread, MessageInput } from "./worker/protocol.ts";
 
 const ARRIVAL_MS = 1_000;
 const QUIET = { reportFailure: false } as const;
@@ -38,7 +31,6 @@ const ANOTHER_APPROVAL = "Another approval is waiting. Read it first, then send 
 export interface ThreadCore {
   readonly ref: ThreadRef;
   readonly state: Signal<OpenThread>;
-  readonly draft: Draft;
   readonly projection: () => OrchestrationV2ThreadProjection | null;
   readonly projectionAtom: Atom.Atom<unknown>;
   readonly connected: () => boolean;
@@ -49,24 +41,22 @@ export interface ThreadCore {
 }
 
 type Actions = Omit<
-  ThreadHandle,
+  LiveThread,
   | keyof HistoryActions
   | "get"
   | "subscribe"
   | "seen"
   | "hidden"
-  | "toggleGroup"
-  | "groupTime"
+  | "toggle"
   | "loadEarlier"
   | "detail"
   | "models"
-  | "draft"
   | "close"
 >;
 
 export function threadActions(services: ThreadServices, core: ThreadCore): Actions {
   const { atoms, registry, sender } = services;
-  const { ref, state, draft, projection, connected } = core;
+  const { ref, state, projection, connected } = core;
   const { environmentId, threadId } = ref;
   const host = () => services.hostLabel(environmentId);
 
@@ -107,22 +97,26 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       if (seen !== null) settle(seen);
     });
 
-  const post = async (text: string, delivery: Delivery): Promise<SendResult> => {
+  const post = async (
+    { id, text, attachments }: MessageInput,
+    delivery: Delivery,
+  ): Promise<SendResult> => {
     const { running, settings } = state.get();
     if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
 
     const model = core.pickedModel();
     const result = await sender.send({
+      id,
       ref,
       text,
       delivery,
       modelSelection: model,
       runtimeMode: settings.runtimeMode,
       interactionMode: settings.interactionMode,
-      attachments: draft.get() === text ? draft.attachments.get() : [],
+      attachments,
       sourcePlan: null,
       start: null,
-      draftKey: `${environmentId}:${threadId}`,
+      draftKey: threadDraft(environmentId, threadId),
     });
     if (!result.ok) return result;
     if (core.pickedModel() === model) core.pickModel(null);
@@ -132,14 +126,15 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
   };
 
   return {
-    send: async (text, asked) => {
-      if (text.trim() === "" && draft.attachments.get().length === 0)
+    send: async ({ delivery: asked, ...message }) => {
+      if (message.text.trim() === "" && message.attachments.length === 0)
         return failure("Write a message first.");
       const { running, deliveries } = state.get();
       const delivery = resolveDelivery(asked, running, deliveries);
-      return typeof delivery === "string" ? post(text, delivery) : delivery;
+      return typeof delivery === "string" ? post(message, delivery) : delivery;
     },
-    redirect: async (text, shown) => {
+    redirect: async ({ shown, ...message }) => {
+      const { text } = message;
       if (text.trim() === "") return failure("Write a message first.");
       const pending = () => {
         const data = projection();
@@ -160,19 +155,18 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       if (unseen()) return failure(ANOTHER_APPROVAL);
       const approvals = pending();
       const first = approvals[0];
-      const { attachments } = draft;
       if (
         first?.supportsFeedback &&
         first.responseCapability === "live" &&
-        attachments.get().length === 0
+        message.attachments.length === 0
       ) {
         // The agent reads the text as the reason of the refusal, inside the same turn.
         if (!(await sendApprovalFeedback(first, text, answer))) return failure(NOT_DECLINED);
-        if (draft.get() === text) draft.set("");
+        services.discardDraft(threadDraft(environmentId, threadId), text);
         return { ok: true, id: first.requestId, state: "delivered", delivery: "steer" };
       }
       if (!(await declinePendingApprovals(approvals, answer))) return failure(NOT_DECLINED);
-      return unseen() ? failure(ANOTHER_APPROVAL) : post(text, "send");
+      return unseen() ? failure(ANOTHER_APPROVAL) : post(message, "send");
     },
     retryUnconfirmed: sender.retry,
     discardUnconfirmed: async (id) => sender.discard(id),

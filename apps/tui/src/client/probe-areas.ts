@@ -4,7 +4,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { messages, pause, replay, replies, report, start, until } from "./probe-tools.ts";
+import { messages, ofKind, pause, replay, replies, report, start, until } from "./probe-tools.ts";
 import type { Result, T3Client, ThreadHandle } from "./types.ts";
 
 const idle = (thread: ThreadHandle) =>
@@ -138,11 +138,8 @@ async function attachments(client: T3Client) {
   thread.draft.set("What is in these?");
   const sent = await thread.send("What is in these?", "send");
   const arrived = await until(thread, (value) =>
-    value.feed.some(
-      (entry) =>
-        entry.type === "message" &&
-        entry.message.text === "What is in these?" &&
-        (entry.message.attachments?.length ?? 0) === 2,
+    ofKind(value, "message").some(
+      (entry) => entry.text === "What is in these?" && entry.attachments.length === 2,
     ),
   );
   report("both arrive, also after the original is gone", sent.ok && arrived, problem(sent));
@@ -172,9 +169,9 @@ async function rewindIn(client: T3Client, kind: "project" | "worktree") {
     (value) => messages(value, "Second step.") === 1 && !value.running && replies(value).length > 1,
   );
   const id = second.id as Parameters<ThreadHandle["rewind"]>[0];
-  const possible = thread.canRewind(id);
+  const possible = await thread.canRewind(id);
   report(`a thread in a ${kind} can go back`, possible?.files === (kind === "worktree"), possible);
-  const url = thread.webUrl();
+  const url = thread.get().webUrl;
   report("the thread has an address for the browser", url !== null, url ?? "none");
   if (possible === null) {
     const refused = await thread.rewind(id, { files: false });
@@ -291,8 +288,8 @@ async function worktrees(client: T3Client) {
     thread,
     (value) => !value.running && messages(value, "And again.") === 1 && replies(value).length > 1,
   );
-  await until(thread, (value) => value.changes.length > 0, 5_000);
-  const { changes } = thread.get();
+  await until(thread, (value) => ofKind(value, "changes").length > 0, 5_000);
+  const changes = ofKind(thread.get(), "changes");
   const whole = client.diff(ref, { kind: "thread" });
   await until(whole, (value) => !value.loading);
   report(
@@ -350,7 +347,7 @@ async function memory(client: T3Client) {
     globalThis.gc?.();
     return process.memoryUsage().heapUsed;
   };
-  const ids = () => longest.get().feed.map((entry) => entry.id);
+  const ids = () => longest.get().entries.map((entry) => entry.key);
   const first = ids();
   const before = heap();
   let pages = 0;

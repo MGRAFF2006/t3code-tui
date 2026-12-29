@@ -26,12 +26,13 @@ import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerCo
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Uploads } from "./uploads.ts";
 import type { Atoms } from "./atoms.ts";
-import type { Drafts } from "./drafts.ts";
+import type { StoredDrafts } from "./drafts.ts";
 import { errorSentence, failure } from "./errors.ts";
 import type { Outbox, OutboxEntry, OutboxMessage } from "./outbox.ts";
 import type { Delivery, Failure, Result, SendResult, ThreadRef } from "./types.ts";
 
 export interface NewMessage {
+  readonly id: string;
   readonly ref: ThreadRef;
   readonly text: string;
   readonly delivery: Delivery;
@@ -77,7 +78,12 @@ export function createSender(input: {
   readonly atoms: Atoms;
   readonly registry: AtomRegistry.AtomRegistry;
   readonly outbox: Outbox;
-  readonly drafts: Pick<Drafts, "consume">;
+  readonly drafts: Pick<StoredDrafts, "consume">;
+  /** The message is on disk and the draft is gone. */
+  readonly onStored: (
+    id: string,
+    draft: { readonly key: string; readonly text: string } | null,
+  ) => void;
   readonly attachments: Uploads;
   readonly hostLabel: (environmentId: EnvironmentId) => string;
 }): Sender {
@@ -309,22 +315,20 @@ export function createSender(input: {
     send: async ({ ref, draftKey, ...message }) => {
       const entry: OutboxMessage = {
         ...message,
-        id: crypto.randomUUID(),
         environmentId: ref.environmentId,
         threadId: ref.threadId,
         createdAt: new Date().toISOString(),
       };
-      let consumed = () => {};
       try {
         outbox.add(entry, crypto.randomUUID(), () => {
-          if (draftKey !== null) consumed = drafts.consume(draftKey, message.text);
+          if (draftKey !== null) drafts.consume(draftKey, message.text);
         });
       } catch {
         return failure(
           "The message could not be saved on this machine. Check the free disk space.",
         );
       }
-      consumed();
+      input.onStored(entry.id, draftKey === null ? null : { key: draftKey, text: message.text });
       return attempt(entry);
     },
     retry: async (id) => {

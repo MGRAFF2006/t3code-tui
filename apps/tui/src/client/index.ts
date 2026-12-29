@@ -1,28 +1,31 @@
 /**
- * The client as the interface sees it. This file and what it imports stay small: they run before the first screen.
- * Everything that talks to a server comes later from `live.ts`.
+ * The client as the interface sees it. This file and what it imports stay small: they run before the first screen, on
+ * the thread of the keyboard. Everything that knows T3 runs in the worker, `live.ts`.
  */
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- runs before the Effect runtime exists
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import * as NodePath from "node:path";
-import { createDrafts } from "./drafts.ts";
-import { createAttachmentFiles } from "./attachments.ts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { dropFiles } from "./attachments.ts";
+import { messageFrom, openThread, storedAnswer, watchedAreas } from "./boxes.ts";
+import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { clientFolders, readText, writeText } from "./files.ts";
-import { lateAreas } from "./late-areas.ts";
-import { lateThread } from "./late-thread.ts";
-import type { LiveClient } from "./live.ts";
-import { createOutbox } from "./outbox.ts";
 import { createSignal } from "./signal.ts";
 import { openStore } from "./store.ts";
-import type { Failure, ModelChoice, Overview, Signal, T3Client } from "./types.ts";
+import type { Overview, Result, T3Client, ThreadRow } from "./types.ts";
+import { createBridge, type StartWorker } from "./worker/bridge.ts";
 
 export interface ClientOptions {
   /** Keeps every file of this client under one folder instead of the usual places. */
   readonly folder?: string;
   /** The T3 home of this machine's server. `~/.t3` or `T3CODE_HOME` when left out. */
   readonly t3Home?: string;
+  /** Another way to start the worker, for tests. */
+  readonly startWorker?: StartWorker;
 }
 
 const SAVE_OVERVIEW_MS = 2_000;
+/** How long the sentence about a restarted worker stays after everything is back. */
+const RESTARTED_MS = 5_000;
 const OVERVIEW_VERSION = 1;
 const EMPTY: Overview = {
   problem: null,
@@ -55,14 +58,73 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
   }
 }
 
+/** Only what the program was doing, no message: that could hold an address with a token. */
+const crashText = (cause: unknown) =>
+  cause instanceof Error
+    ? `${new Date().toISOString()} ${cause.name}\n${(cause.stack ?? "")
+        .split("\n")
+        .filter((line) => line.trimStart().startsWith("at "))
+        .join("\n")}\n`
+    : `${new Date().toISOString()} no reason given\n`;
+
 export function createClient(options: ClientOptions = {}): T3Client {
   const folders = clientFolders(options.folder);
   const store = openStore(folders.state);
-  const files = createAttachmentFiles(folders.state);
-  const drafts = createDrafts(store, files);
-  const outbox = createOutbox(store);
+  const drafts = createDrafts(store, {
+    add: (source) => bridge.call("attach", [source]),
+    drop: dropFiles(folders.state),
+  });
   const overviewFile = NodePath.join(folders.cache, "overview.json");
-  const overview = createSignal(savedOverview(overviewFile, drafts.keys.get()));
+  const saved = savedOverview(overviewFile, drafts.keys.get());
+  const overview = createSignal(saved);
+  const bridge = createBridge({
+    input: () => ({ folders, t3Home: options.t3Home, overview: overview.get() }),
+    onStored: ({ key, text }) => drafts.sent(key, text),
+    onGone: (cause) => {
+      try {
+        writeText(NodePath.join(folders.state, "last-crash.txt"), crashText(cause));
+      } catch {
+        // The person is told either way.
+      }
+    },
+    ...(options.startWorker ? { start: options.startWorker } : {}),
+  });
+  const watched = bridge.watch("overview", [], saved);
+
+  let rows = new WeakMap<ThreadRow, ThreadRow>();
+  const withDraft = (row: ThreadRow): ThreadRow => {
+    const hasDraft = drafts.keys.get().has(row.key);
+    if (row.hasDraft === hasDraft) return row;
+    let marked = rows.get(row);
+    if (marked === undefined) {
+      marked = { ...row, hasDraft };
+      rows.set(row, marked);
+    }
+    return marked;
+  };
+  let forgetting: ReturnType<typeof setTimeout> | null = null;
+  const show = () => {
+    const now = watched.get();
+    if (bridge.problem.get() !== null && now.freshness === "live")
+      forgetting ??= setTimeout(() => {
+        forgetting = null;
+        bridge.problem.set(null);
+      }, RESTARTED_MS);
+    overview.set({
+      ...now,
+      problem: bridge.problem.get() ?? now.problem,
+      threads: now.threads.map(withDraft),
+    });
+  };
+  const stops = [
+    watched.subscribe(show),
+    bridge.problem.subscribe(show),
+    drafts.keys.subscribe(() => {
+      // A mark is right or wrong for a row until the drafts change.
+      rows = new WeakMap();
+      show();
+    }),
+  ];
 
   let saving: ReturnType<typeof setTimeout> | null = null;
   const save = () => {
@@ -77,97 +139,67 @@ export function createClient(options: ClientOptions = {}): T3Client {
       // Only the next start is slower without it.
     }
   };
-  const stopSaving = overview.subscribe(() => {
-    saving ??= setTimeout(save, SAVE_OVERVIEW_MS);
-  });
+  stops.push(
+    overview.subscribe(() => {
+      saving ??= setTimeout(save, SAVE_OVERVIEW_MS);
+    }),
+  );
 
-  let live: LiveClient | null = null;
+  const act = (method: string, ...args: ReadonlyArray<unknown>) =>
+    bridge.call<Result>(method, args);
   let closed = false;
-  // After the current turn of the event loop, so the first screen is drawn before the loading blocks it.
-  const loading = new Promise<void>((resolve) => setImmediate(resolve))
-    .then(() => Promise.all([import("./live.ts"), import("./local.ts")]))
-    .then(([module, { t3Home }]) => {
-      if (closed) throw new Error("The client is closed.");
-      live = module.startLive({
-        folders,
-        home: t3Home(options.t3Home),
-        overview,
-        drafts,
-        outbox,
-        files,
-      });
-      return live;
-    });
-  let broken = "This client could not start. Install it again.";
-  loading.catch((cause: unknown) => {
-    if (closed) return;
-    if (cause instanceof Error)
-      broken = `This client could not start: ${cause.message.split("\n")[0]!}. Install it again.`;
-    overview.set({ ...overview.get(), problem: broken });
-  });
-  const later = <A>(use: (client: LiveClient) => Promise<A>): Promise<A | Failure> =>
-    loading.then(use, () => ({ ok: false, message: broken }));
-
-  const lateModels = (
-    environmentId: Parameters<T3Client["modelsFor"]>[0],
-    projectId: Parameters<T3Client["modelsFor"]>[1],
-  ): Signal<ReadonlyArray<ModelChoice>> => {
-    const choices = createSignal<ReadonlyArray<ModelChoice>>([]);
-    void loading.then(
-      (client) => {
-        const source = client.modelsFor(environmentId, projectId);
-        source.subscribe(() => choices.set(source.get()));
-        choices.set(source.get());
-      },
-      () => {},
-    );
-    return choices;
-  };
-
   return {
-    ...lateAreas({ loading, live: () => live, broken: () => broken }),
-    loadOlder: () => later((client) => client.loadOlder()),
-    commits: (ref, base) => later((client) => client.commits(ref, base)),
-    branches: (environmentId, projectId, query) =>
-      later((client) => client.branches(environmentId, projectId, query)),
-    scratch: (environmentId) => later((client) => client.scratch(environmentId)),
+    ...watchedAreas(bridge),
     overview,
-    open: (ref) =>
-      live?.open(ref) ??
-      lateThread({
+    open: (ref) => {
+      const key = `${ref.environmentId}:${ref.threadId}`;
+      return openThread(
+        bridge,
+        drafts,
         ref,
-        row: overview
-          .get()
-          .threads.find((row) => row.key === `${ref.environmentId}:${ref.threadId}`),
-        draft: drafts.open(`${ref.environmentId}:${ref.threadId}`),
-        loading,
-      }),
-    modelsFor: (environmentId, projectId) =>
-      live?.modelsFor(environmentId, projectId) ?? lateModels(environmentId, projectId),
-    settle: (ref, settled) => later((client) => client.settle(ref, settled)),
-    snooze: (ref, time) => later((client) => client.snooze(ref, time)),
-    markUnread: (ref) => later((client) => client.markUnread(ref)),
-    rename: (ref, title) => later((client) => client.rename(ref, title)),
-    newDraft: (environmentId, projectId) => drafts.open(`new:${environmentId}:${projectId}`),
-    startThread: (input) => later((client) => client.startThread(input)),
-    connectLocal: () => later((client) => client.connectLocal()),
-    signInLocal: () => later((client) => client.signInLocal()),
-    pair: (url) => later((client) => client.pair(url)),
-    retry: (environmentId) => {
-      void loading.then(
-        (client) => client.retry(environmentId),
-        () => {},
+        overview.get().threads.find((row) => row.key === key),
       );
     },
-    forget: (environmentId) => later((client) => client.forget(environmentId)),
+    newDraft: (environmentId, projectId) => drafts.open(newThreadDraft(environmentId, projectId)),
+    startThread: (input) => {
+      const { environmentId, projectId, text } = input;
+      drafts.flush();
+      const draft = drafts.open(newThreadDraft(environmentId, projectId));
+      const message = messageFrom(draft, text);
+      const threadId = crypto.randomUUID() as ThreadId;
+      return bridge.call("startThread", [{ ...input, ...message, threadId }], {
+        id: message.id,
+        stored: { ...storedAnswer(message.id, "send"), ref: { environmentId, threadId } },
+      });
+    },
+    loadOlder: () => act("loadOlder"),
+    commits: (ref, base) => bridge.call("commits", [ref, base]),
+    branches: (environmentId, projectId, query) =>
+      bridge.call("branches", [environmentId, projectId, query]),
+    scratch: (environmentId) => bridge.call("scratch", [environmentId]),
+    settle: (ref, settled) => act("settle", ref, settled),
+    snooze: (ref, time) => act("snooze", ref, time),
+    markUnread: (ref) => act("markUnread", ref),
+    rename: (ref, title) => act("rename", ref, title),
+    connectLocal: () => act("connectLocal"),
+    signInLocal: () => act("signInLocal"),
+    pair: (url) => act("pair", url),
+    retry: (environmentId) => void act("retry", environmentId),
+    forget: async (environmentId) => {
+      const forgotten = await bridge.call<Awaited<ReturnType<T3Client["forget"]>>>("forget", [
+        environmentId,
+      ]);
+      if (forgotten.ok) drafts.forget(environmentId);
+      return forgotten;
+    },
     close: async () => {
       if (closed) return;
       closed = true;
-      stopSaving();
+      for (const stop of stops) stop();
+      if (forgetting !== null) clearTimeout(forgetting);
       drafts.flush();
-      if (live !== null) save();
-      else if (saving !== null) clearTimeout(saving);
-      await live?.close();
+      save();
+      await bridge.close();
       store.close();
     },
   };

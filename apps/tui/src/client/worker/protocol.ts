@@ -1,0 +1,137 @@
+/** What the interface's thread and the worker say to each other. Only plain data; the shapes are those of `types.ts`. */
+import type {
+  EnvironmentId,
+  MessageId,
+  PlanId,
+  ProjectId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { StartedFromPlan } from "../areas/rewind/types.ts";
+import type { ClientFolders } from "../files.ts";
+import type {
+  Attachment,
+  AttachmentSource,
+  Delivery,
+  Failure,
+  ModelChoice,
+  Overview,
+  SendResult,
+  Signal,
+  T3Client,
+  ThreadHandle,
+  ThreadRef,
+} from "../types.ts";
+
+/** Chosen by the interface, so that it can tell what became of a message when the worker dies on the way. */
+export interface MessageInput {
+  readonly id: string;
+  readonly text: string;
+  readonly attachments: ReadonlyArray<Attachment>;
+}
+
+export type StartInput = Parameters<T3Client["startThread"]>[0] &
+  MessageInput & { readonly threadId: ThreadId };
+
+export type Rewound =
+  | {
+      readonly ok: true;
+      readonly text: string;
+      readonly files: ReadonlyArray<AttachmentSource>;
+    }
+  | Failure;
+
+/** A thread as the worker knows it: without the box, which stays with the keyboard. */
+export type LiveThread = Omit<
+  ThreadHandle,
+  "draft" | "send" | "redirect" | "rewind" | "implementPlan"
+> & {
+  send(input: MessageInput & { readonly delivery: Delivery }): Promise<SendResult>;
+  redirect(
+    input: MessageInput & { readonly shown: Parameters<ThreadHandle["redirect"]>[1] },
+  ): Promise<SendResult>;
+  rewind(messageId: MessageId, options: { readonly files: boolean }): Promise<Rewound>;
+  implementPlan(
+    planId: PlanId,
+    where: "here" | "new thread",
+    ids: { readonly id: string; readonly threadId: ThreadId },
+  ): Promise<StartedFromPlan>;
+};
+
+export interface LiveClient extends Omit<
+  T3Client,
+  "overview" | "newDraft" | "open" | "startThread"
+> {
+  readonly overview: Signal<Overview>;
+  open(ref: ThreadRef): LiveThread;
+  startThread(input: StartInput): ReturnType<T3Client["startThread"]>;
+  /** Copies a file for a draft. */
+  attach(source: AttachmentSource): Promise<Attachment | Failure>;
+}
+
+/** Things that change while they are open. Each is asked for by name, shows its state and has methods of its own. */
+export interface Watched {
+  readonly overview: readonly [];
+  readonly older: readonly [];
+  readonly thread: readonly [ref: ThreadRef];
+  readonly models: readonly [environmentId: EnvironmentId, projectId: ProjectId];
+  readonly search: readonly [];
+  readonly suggest: Parameters<T3Client["suggest"]>;
+  readonly diff: Parameters<T3Client["diff"]>;
+}
+export type WatchedName = keyof Watched;
+
+export interface WorkerInput {
+  readonly folders: ClientFolders;
+  readonly t3Home: string | undefined;
+  /** What the interface shows until the worker knows better. */
+  readonly overview: Overview;
+}
+
+export type ToWorker =
+  | {
+      readonly type: "watch";
+      readonly watch: number;
+      readonly name: WatchedName;
+      readonly args: ReadonlyArray<unknown>;
+    }
+  | { readonly type: "unwatch"; readonly watch: number }
+  /** `watch` is null for the client itself. */
+  | {
+      readonly type: "call";
+      readonly call: number;
+      readonly watch: number | null;
+      readonly method: string;
+      readonly args: ReadonlyArray<unknown>;
+    };
+
+export type FromWorker =
+  | { readonly type: "state"; readonly watch: number; readonly change: Change }
+  | { readonly type: "models"; readonly watch: number; readonly models: ReadonlyArray<ModelChoice> }
+  | { readonly type: "answer"; readonly call: number; readonly value: unknown }
+  /** The action broke. That is a mistake in this client; the worker goes on. */
+  | { readonly type: "failed"; readonly call: number }
+  /** The message is on disk and its draft is gone from there. */
+  | {
+      readonly type: "stored";
+      readonly id: string;
+      readonly draft: { readonly key: string; readonly text: string } | null;
+    };
+
+/** The difference between two states: whole fields, and lists row by row. */
+export interface Change {
+  /** The first state of this watch; what was there before does not count. */
+  readonly first: boolean;
+  readonly fields: Readonly<Record<string, unknown>>;
+  readonly lists: Readonly<Record<string, ListChange>>;
+}
+
+export interface ListChange {
+  /** From here on `removed` rows give way to `rows`. */
+  readonly at: number;
+  readonly removed: number;
+  readonly rows: ReadonlyArray<object>;
+  /** Rows that changed in place, by their index in the new list. */
+  readonly changed: ReadonlyArray<readonly [index: number, row: object]>;
+  /** Text that got longer, by index: only the new part crosses. */
+  readonly grown: ReadonlyArray<readonly [index: number, revision: number, text: string]>;
+}

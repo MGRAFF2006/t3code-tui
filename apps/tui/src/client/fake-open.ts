@@ -4,6 +4,8 @@ import { fakeHistory } from "./areas/rewind/fake.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
 import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
+import { detailText } from "./detail.ts";
+import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { createSignal, type Source } from "./signal.ts";
 import type {
@@ -17,11 +19,14 @@ import type {
   SendResult,
   ThreadHandle,
   ThreadRow,
-  UnconfirmedMessage,
 } from "./types.ts";
 import { threadControls } from "./view.ts";
 
-export interface Pending extends UnconfirmedMessage {
+export interface Pending {
+  readonly id: string;
+  readonly text: string;
+  readonly attachments: ReadonlyArray<Attachment>;
+  readonly problem: string | null;
   readonly delivery: Delivery;
 }
 
@@ -180,6 +185,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const { simulation } = world;
   const { environmentId } = entry.row.ref;
   const feed = createFeed();
+  const entries = createEntries(environmentId, 0);
   let earlier = entry.earlier;
   let loadingEarlier = false;
   const requests = () =>
@@ -196,7 +202,13 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         : request,
     );
   const read = (): OpenThread => {
-    const { interruptibleRunId: _run, ...controls } = threadControls(thread.projection);
+    const {
+      interruptibleRunId: _run,
+      queued,
+      tasks: _tasks,
+      changes: _changes,
+      ...controls
+    } = threadControls(thread.projection);
     const { visibleTurnItems } = thread.projection;
     const selection = thread.projection.thread.modelSelection;
     const live = !offline(world, entry) && world.freshness() === "live";
@@ -206,12 +218,19 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       freshness: live ? "live" : "cached",
       loading: false,
       problem: null,
-      feed: feed.build({
-        projection:
-          earlier === 0
-            ? thread.projection
-            : { ...thread.projection, visibleTurnItems: visibleTurnItems.slice(earlier) },
-        hasEarlier: earlier > 0,
+      entries: entries.build({
+        rows: feed.build({
+          projection:
+            earlier === 0
+              ? thread.projection
+              : { ...thread.projection, visibleTurnItems: visibleTurnItems.slice(earlier) },
+          hasEarlier: earlier > 0,
+        }),
+        groupTime: feed.groupTime,
+        tasks: thread.tasks,
+        changes: thread.changes,
+        queued,
+        unconfirmed: entry.pending.map((message) => ({ ...message, createdAt: thread.now })),
       }),
       hasEarlier: earlier > 0,
       loadingEarlier,
@@ -219,11 +238,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       seenAt: entry.seenAt,
       ...controls,
       requests: requests(),
-      tasks: thread.tasks,
-      changes: thread.changes,
       // The fake has no provider session, so T3's rules cannot tell what it could steer.
       deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
-      unconfirmed: entry.pending.map(({ delivery: _delivery, ...message }) => message),
       settings: {
         model: selection,
         modelLabel:
@@ -233,6 +249,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         interactionMode: thread.projection.thread.interactionMode,
       },
       contextUsedPercent: Math.min(94, 8 + visibleTurnItems.length),
+      webUrl: `http://127.0.0.1:3773/${environmentId}/${entry.row.ref.threadId}`,
     };
   };
   const state = createSignal(read());
@@ -272,11 +289,11 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         });
     },
     hidden: () => {},
-    toggleGroup: (id) => {
-      feed.toggle(id);
+    toggle: (key) => {
+      const fold = entries.foldOf(key);
+      if (fold !== null) feed.toggle(fold);
       refresh();
     },
-    groupTime: feed.groupTime,
     loadEarlier: async () => {
       if (earlier === 0) return ok;
       loadingEarlier = true;
@@ -289,14 +306,11 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       refresh();
       return loaded;
     },
-    detail: async (activityId) => {
-      const found = await simulation.act("detail", environmentId, () =>
-        state
-          .get()
-          .feed.flatMap((row) => (row.type === "activity-group" ? row.activities : []))
-          .find((activity) => activity.id === activityId)
-          ?.getFullDetail(),
-      );
+    detail: async (key) => {
+      const found = await simulation.act("detail", environmentId, () => {
+        const activity = entries.activityOf(key);
+        return activity && detailText(activity, activity.projectedItem.item);
+      });
       return typeof found === "string" ? found : null;
     },
     send: async (text, delivery) =>

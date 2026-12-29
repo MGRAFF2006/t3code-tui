@@ -1,4 +1,4 @@
-/** The connected part of the client. Loaded after the first screen because Effect and client-runtime are heavy. */
+/** The connected part of the client. It runs in the worker, because Effect and client-runtime are heavy. */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- the edge between atoms and the interface
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
@@ -12,41 +12,38 @@ import { createSettled } from "./areas/settled/live.ts";
 import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
 import { cacheOf } from "./cache.ts";
-import type { Drafts } from "./drafts.ts";
-import { type ClientFolders, removeFile } from "./files.ts";
-import { type AttachmentFiles, dropStrayFiles } from "./attachments.ts";
+import { storedDrafts } from "./drafts.ts";
+import { removeFile } from "./files.ts";
+import { createAttachmentFiles, dropStrayFiles } from "./attachments.ts";
 import { createMachines } from "./machines.ts";
 import { defaultModel, modelChoices } from "./models.ts";
-import type { Outbox } from "./outbox.ts";
+import { t3Home } from "./local.ts";
+import { createOutbox } from "./outbox.ts";
 import { createOverviewAtom } from "./rows.ts";
 import { createSender } from "./send.ts";
-import { createSignal, keepRows, type Source } from "./signal.ts";
+import { createSignal, keepRows } from "./signal.ts";
 import { startThread } from "./start.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
 import { createTriage } from "./triage.ts";
 import { createUploads } from "./uploads.ts";
-import type { ModelChoice, Overview, T3Client, ThreadHandle } from "./types.ts";
+import { openStore } from "./store.ts";
+import type { ModelChoice } from "./types.ts";
+import type { FromWorker, LiveClient, LiveThread, WorkerInput } from "./worker/protocol.ts";
 
-export interface LiveInput {
-  readonly folders: ClientFolders;
-  readonly home: string;
-  readonly overview: Source<Overview>;
-  readonly drafts: Drafts;
-  readonly outbox: Outbox;
-  readonly files: AttachmentFiles;
-}
-
-export type LiveClient = Omit<T3Client, "overview" | "newDraft">;
-
-export function startLive(input: LiveInput): LiveClient {
-  const { folders, home, overview, drafts, outbox, files } = input;
+export function startLive(
+  { folders, t3Home: home, overview: shown }: WorkerInput,
+  post: (message: FromWorker) => void,
+): LiveClient {
+  const store = openStore(folders.state);
+  const drafts = storedDrafts(store);
+  const outbox = createOutbox(store);
+  const files = createAttachmentFiles(folders.state);
+  const overview = createSignal(shown);
   const atoms = createAtoms(folders);
   const registry = AtomRegistry.make();
   const stops: Array<() => void> = [];
 
   const clockAtom = Atom.make(0).pipe(Atom.keepAlive);
-  const draftsAtom = Atom.make(drafts.keys.get()).pipe(Atom.keepAlive);
-  stops.push(drafts.keys.subscribe(() => registry.set(draftsAtom, drafts.keys.get())));
   let wake: { readonly at: string; readonly timer: ReturnType<typeof setTimeout> } | null = null;
   const onNextWake = (at: string | null) => {
     if (at === (wake?.at ?? null)) return;
@@ -66,7 +63,6 @@ export function startLive(input: LiveInput): LiveClient {
     atoms,
     listedAtom: settled.listedAtom,
     clockAtom,
-    draftsAtom,
     onNextWake,
     initial: overview.get(),
   });
@@ -80,6 +76,7 @@ export function startLive(input: LiveInput): LiveClient {
     registry,
     outbox,
     drafts,
+    onStored: (id, draft) => post({ type: "stored", id, draft }),
     attachments: createUploads(atoms, registry, files),
     hostLabel,
   });
@@ -123,17 +120,20 @@ export function startLive(input: LiveInput): LiveClient {
   const services: ThreadServices = {
     atoms,
     registry,
-    drafts,
     outbox,
     sender,
+    discardDraft: (key, text) => {
+      drafts.consume(key, text);
+      post({ type: "stored", id: "", draft: { key, text } });
+    },
     hostLabel,
     models: (ref, projectId, current) => watchModels(ref.environmentId, projectId, current),
   };
-  const opened = new Set<ThreadHandle>();
+  const opened = new Set<LiveThread>();
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
   const search = createSearch({ atoms, registry, overview, searchable });
-  const machines = createMachines({ atoms, registry, home, overview, hostLabel });
+  const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
   // A crash between copying a file and saving its draft leaves the copy behind.
   dropStrayFiles(
@@ -146,6 +146,8 @@ export function startLive(input: LiveInput): LiveClient {
   );
 
   return {
+    overview,
+    attach: files.add,
     ...createTriage(services),
     ...search,
     ...createSuggest(services),
@@ -188,7 +190,6 @@ export function startLive(input: LiveInput): LiveClient {
       for (const entry of outbox.get())
         if (entry.environmentId === environmentId) files.drop(entry.attachments);
       outbox.forget(environmentId);
-      drafts.forget(environmentId);
       removeFile(cacheOf(folders.cache, environmentId));
       return forgotten;
     },
@@ -201,6 +202,7 @@ export function startLive(input: LiveInput): LiveClient {
       for (const models of newThreadModels.values()) models.close();
       for (const stop of stops) stop();
       registry.dispose();
+      store.close();
     },
   };
 }

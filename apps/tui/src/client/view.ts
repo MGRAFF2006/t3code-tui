@@ -30,7 +30,8 @@ import type {
   ProviderApprovalDecision,
   ProviderRequestKind,
 } from "@t3tools/contracts/providerPolicy";
-import type { Delivery, QueuedMessage, Request, Task, TurnChanges } from "./types.ts";
+import type { EntrySource, TaskList, TurnChanges } from "./entries.ts";
+import type { Delivery, Request } from "./types.ts";
 
 const GONE =
   "The agent process behind this request is gone. Stop the run or send a message to continue.";
@@ -111,11 +112,11 @@ function question(request: ThreadPendingUserInput): Request {
 export interface ThreadControls {
   readonly running: boolean;
   readonly runningSince: number | null;
-  readonly tasks: ReadonlyArray<Task>;
+  readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
   readonly interruptibleRunId: OrchestrationV2ThreadProjection["runs"][number]["id"] | null;
   readonly requests: ReadonlyArray<Request>;
-  readonly queued: ReadonlyArray<QueuedMessage>;
+  readonly queued: EntrySource["queued"];
   readonly queuePaused: boolean;
   readonly deliveries: ReadonlyArray<Delivery>;
   readonly contextUsedPercent: number | null;
@@ -123,15 +124,43 @@ export interface ThreadControls {
 
 const IDLE_DELIVERIES: ReadonlyArray<Delivery> = ["send"];
 
-const NO_TASKS: ReadonlyArray<Task> = [];
+const LIVE_RUNS: ReadonlySet<string> = new Set([
+  "preparing",
+  "queued",
+  "starting",
+  "running",
+  "waiting",
+]);
 
-function currentTasks(projection: OrchestrationV2ThreadProjection): ReadonlyArray<Task> {
-  const plan = projection.plans.findLast(
-    (entry) => entry.kind === "todo_list" && entry.status !== "superseded",
-  );
-  return plan?.kind === "todo_list"
-    ? plan.steps.map(({ id, text, status }) => ({ id, text, status }))
-    : NO_TASKS;
+/**
+ * The newest task list. The rule only exists in apps/web (`findLatestTaskList`): plans do not arrive in the order of
+ * their runs, and the server leaves a step "running" when its run ends.
+ */
+function currentTasks({ plans, runs }: OrchestrationV2ThreadProjection): TaskList | null {
+  const ordinals = new Map<string | null, number>(runs.map((run) => [run.id, run.ordinal]));
+  let latest: Extract<(typeof plans)[number], { kind: "todo_list" }> | null = null;
+  for (const plan of plans)
+    if (
+      plan.kind === "todo_list" &&
+      plan.status !== "superseded" &&
+      (latest === null || (ordinals.get(plan.runId) ?? -1) >= (ordinals.get(latest.runId) ?? -1))
+    )
+      latest = plan;
+  if (latest === null || latest.steps.length === 0) return null;
+  const { reportedByRunId, runId, steps } = latest;
+  const reporter = runs.find((run) => run.id === (reportedByRunId ?? runId));
+  const live =
+    reporter === undefined ||
+    LIVE_RUNS.has(reporter.status) ||
+    (reportedByRunId === undefined && runs.some((run) => LIVE_RUNS.has(run.status)));
+  return {
+    runId: reportedByRunId ?? runId,
+    tasks: steps.map(({ id, text, status }) => ({
+      id,
+      text,
+      status: status === "running" && !live ? "pending" : status,
+    })),
+  };
 }
 
 function turnChanges(projection: OrchestrationV2ThreadProjection): ReadonlyArray<TurnChanges> {

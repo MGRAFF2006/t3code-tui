@@ -1,28 +1,21 @@
 /** Starts a thread with T3's defaults for model, access and branch. */
-// oxlint-disable effecttsgo/global-date, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
+// oxlint-disable effecttsgo/global-date -- the edge between atoms and the interface
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { ask } from "./ask.ts";
+import { newThreadDraft } from "./drafts.ts";
 import { failure } from "./errors.ts";
 import { defaultModel } from "./models.ts";
 import type { ThreadServices } from "./thread.ts";
 import type { Failure, T3Client } from "./types.ts";
-
-type StartInput = Parameters<T3Client["startThread"]>[0];
+import type { StartInput } from "./worker/protocol.ts";
 
 const TITLE_LENGTH = 80;
 
-export const newThreadDraft = (environmentId: string, projectId: string) =>
-  `new:${environmentId}:${projectId}`;
-
 export async function startThread(
   services: ThreadServices,
-  { environmentId, projectId, text, model, workspace }: StartInput,
+  { id, threadId, environmentId, projectId, text, attachments, model, workspace }: StartInput,
 ): ReturnType<T3Client["startThread"]> {
-  const { atoms, registry, sender, drafts, hostLabel } = services;
-  const draftKey = newThreadDraft(environmentId, projectId);
-  const draft = drafts.open(draftKey);
-  const attachments = draft.get() === text ? draft.attachments.get() : [];
+  const { atoms, registry, sender, hostLabel } = services;
   if (text.trim() === "" && attachments.length === 0) return failure("Write a message first.");
   const host = hostLabel(environmentId);
   const project = registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
@@ -53,8 +46,9 @@ export async function startThread(
   const base = workspace.kind === "worktree" ? (workspace.base ?? (await defaultBranch())) : null;
   if (base !== null && typeof base !== "string") return base;
 
-  const ref = { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
+  const ref = { environmentId, threadId };
   const sent = await sender.send({
+    id,
     ref,
     text,
     delivery: "send",
@@ -62,7 +56,7 @@ export async function startThread(
     runtimeMode: settings.defaultRuntimeMode,
     interactionMode: "default",
     attachments,
-    draftKey,
+    draftKey: newThreadDraft(environmentId, projectId),
     sourcePlan: null,
     start: {
       projectId,

@@ -14,6 +14,7 @@ import {
   at,
   failures,
   messages,
+  ofKind,
   pause,
   replies,
   report,
@@ -21,6 +22,7 @@ import {
   until,
   waitingForApproval,
 } from "./probe-tools.ts";
+import { startWorker } from "./worker/bridge.ts";
 import type { Overview, T3Client, ThreadRef } from "./types.ts";
 
 const [, , folder = "", home = "", restart = "", serverSource = ""] = process.argv;
@@ -80,20 +82,23 @@ async function basics(client: T3Client) {
   const stop = thread.subscribe(() => (emitted += 1));
   const streaming = await until(thread, (value) => replies(value).some((reply) => reply.streaming));
   emitted = 0;
-  const first = thread.get().feed[0];
+  const first = thread.get().entries[0];
   await pause(3_000);
   report("stream", streaming && emitted > 3, `${(emitted / 3).toFixed(1)} updates a second`);
-  report("unchanged entries keep their identity", thread.get().feed[0] === first);
+  report("unchanged entries keep their identity", thread.get().entries[0] === first);
 
   report("queue", (await thread.send("Then list the snapshots.", "queue")).ok);
-  await until(thread, (value) => value.queued.length === 1);
-  const queued = thread.get().queued[0];
+  await until(thread, (value) => ofKind(value, "queued").length === 1);
+  const queued = ofKind(thread.get(), "queued")[0];
   report("queued message is shown", queued?.text === "Then list the snapshots.", queued);
   if (queued) {
-    await thread.editQueued(queued.id, "Then list all snapshots.");
+    await thread.editQueued(queued.key, "Then list all snapshots.");
     report(
       "edit queued message",
-      await until(thread, (value) => value.queued[0]?.text === "Then list all snapshots."),
+      await until(
+        thread,
+        (value) => ofKind(value, "queued")[0]?.text === "Then list all snapshots.",
+      ),
     );
   }
   const steered = await thread.send("Only the last day.", "steer");
@@ -102,11 +107,12 @@ async function basics(client: T3Client) {
     "steered message is in the thread once",
     await until(thread, (value) => messages(value, "Only the last day.") === 1),
   );
-  await until(thread, (value) => value.running && value.queued.length === 1, 5_000);
+  await until(thread, (value) => value.running && ofKind(value, "queued").length === 1, 5_000);
   const stopped = await thread.interrupt();
   report("interrupt", stopped.ok && (await until(thread, (value) => !value.running)), stopped);
   await pause(500);
-  const { queuePaused, queued: left } = thread.get();
+  const { queuePaused } = thread.get();
+  const left = ofKind(thread.get(), "queued");
   report("queue waits after a stop", queuePaused && left.length === 1, { queuePaused, left });
   report("resume queue", (await thread.resumeQueue()).ok);
   report("queued message runs", await until(thread, (value) => value.running));
@@ -181,25 +187,23 @@ async function messageDuringApproval(client: T3Client) {
         ? await thread.redirect(text, [asked])
         : await thread.send(text, delivery);
     await pause(4_000);
-    const { requests: open, queued, running, feed } = thread.get();
+    const { requests: open, running, entries } = thread.get();
     const same = open.some((request) => request.id === asked);
     console.log(
       `${at()} info message during approval, ${delivery}:`,
       JSON.stringify({
         sent: sent.ok ? `${sent.state} as ${sent.delivery}` : sent.message,
         approval: same ? "still open" : open.length > 0 ? "closed, a new one asks" : "closed",
-        queued: queued.length,
+        queued: ofKind(thread.get(), "queued").length,
         running,
-        feed: feed
+        entries: entries
           .slice(-5)
           .map((entry) =>
-            entry.type === "message"
-              ? `${entry.message.role}: ${entry.message.text.slice(0, 50)}`
-              : entry.type === "work-toggle"
-                ? entry.summary
-                : entry.type === "run-fold"
-                  ? entry.label
-                  : entry.type,
+            entry.kind === "message"
+              ? `${entry.from}: ${entry.text.slice(0, 50)}`
+              : "label" in entry
+                ? entry.label
+                : entry.kind,
           ),
       }),
     );
@@ -214,26 +218,67 @@ async function messageDuringApproval(client: T3Client) {
   }
 }
 
+/** The worker dies twice. Once it comes back by itself, with everything that was open. */
+async function workerDeath() {
+  let kill = () => {};
+  const client = createClient({
+    folder: NodePath.join(folder, "death"),
+    t3Home: home,
+    startWorker: (...input) => {
+      const port = startWorker(...input);
+      kill = port.stop;
+      return port;
+    },
+  });
+  await signIn(client);
+  const thread = await start(client, "bench-stream", "Outlive the worker.");
+  await until(thread, (value) => replies(value).some((reply) => reply.streaming));
+  thread.draft.set("half a thought");
+  kill();
+  const asked = await thread.interrupt();
+  report("a call on the way is answered", !asked.ok, asked);
+  report(
+    "the person is told",
+    client.overview.get().problem !== null,
+    client.overview.get().problem,
+  );
+  const back = performance.now();
+  const alive = await until(
+    thread,
+    (value) => value.freshness === "live" && replies(value).some((reply) => reply.streaming),
+  );
+  report("what was open goes on", alive, `after ${Math.round(performance.now() - back)} ms`);
+  report("the draft stayed", thread.draft.get() === "half a thought");
+  report("actions work again", (await thread.interrupt()).ok);
+  report(
+    "the sentence leaves again",
+    await until(client.overview, (value) => value.problem === null, 10_000),
+  );
+  kill();
+  report(
+    "a second death is final and said",
+    await until(client.overview, (value) => value.problem?.includes("twice") === true),
+    client.overview.get().problem,
+  );
+  report("and still readable", thread.get().entries.length > 0, await thread.interrupt());
+  await client.close();
+}
+
 async function organizing(client: T3Client) {
   const thread = await start(client, "bench-heavy", "Refactor the rules.");
-  await until(thread, (value) => !value.loading && !value.running && value.feed.length > 2);
-  const fold = thread.get().feed.find((entry) => entry.type === "run-fold");
-  if (fold) thread.toggleGroup(fold.id);
-  const groups = () =>
-    thread.get().feed.flatMap((entry) => (entry.type === "work-toggle" ? [entry] : []));
-  await until(thread, () => groups().length > 0, 5_000);
-  const group = groups()[0];
-  report(
-    "a closed group knows its times",
-    group !== undefined && thread.groupTime(group.groupId) !== null,
-    group && { summary: group.summary, ...thread.groupTime(group.groupId) },
-  );
-  if (group) thread.toggleGroup(group.groupId);
-  const call = thread
-    .get()
-    .feed.flatMap((entry) => (entry.type === "activity-group" ? entry.activities : []))[0];
-  const detail = call ? await thread.detail(call.id) : null;
-  report("full text of a call", detail !== null, detail?.slice(0, 80));
+  await until(thread, (value) => !value.loading && !value.running && value.entries.length > 2);
+  const fold = ofKind(thread.get(), "fold")[0];
+  if (fold) thread.toggle(fold.key);
+  await until(thread, (value) => ofKind(value, "work").length > 0, 5_000);
+  const work = ofKind(thread.get(), "work")[0];
+  report("a closed group knows its times", work?.endedAt != null, work);
+  if (work) thread.toggle(work.key);
+  await until(thread, (value) => ofKind(value, "tool").length > 0, 5_000);
+  const call = ofKind(thread.get(), "tool").find((entry) => entry.more);
+  const detail = call ? await thread.detail(call.key) : null;
+  report("full text of a call", detail !== null, `${call?.label}: ${detail?.slice(0, 80)}`);
+  const keys = thread.get().entries.map((entry) => entry.key);
+  report("keys are unique", new Set(keys).size === keys.length, `${keys.length} entries`);
   const { ref } = thread.get();
   const row = () =>
     client.overview.get().threads.find((entry) => entry.ref.threadId === ref.threadId);
@@ -315,7 +360,7 @@ async function restarts(client: T3Client) {
   NodeChildProcess.execSync(restart, { stdio: "ignore" });
   await until(client.overview, (value) => value.hosts[0]?.phase !== "connected");
   report("restart is noticed", true, client.overview.get().hosts[0]);
-  report("content stays readable", thread.get().feed.length > 0, thread.get().freshness);
+  report("content stays readable", thread.get().entries.length > 0, thread.get().freshness);
   const back = await until(
     client.overview,
     (value) => value.hosts[0]?.phase === "connected",
@@ -338,7 +383,7 @@ async function lostSends() {
   report("pair another machine by link", paired.ok, paired);
   await until(client.overview, (value) => value.freshness === "live");
   let thread = await start(client, "multi-turn", "First turn.");
-  await until(thread, (value) => !value.loading && !value.running && value.feed.length > 1);
+  await until(thread, (value) => !value.loading && !value.running && value.entries.length > 1);
   const ref: ThreadRef = thread.get().ref;
 
   proxy.set("no-answers");
@@ -349,13 +394,17 @@ async function lostSends() {
   report("a lost answer reads as waiting", lost.ok && lost.state === "waiting", lost);
   report(
     "it shows as unconfirmed",
-    thread.get().unconfirmed.length === 1,
-    thread.get().unconfirmed,
+    ofKind(thread.get(), "unconfirmed").length === 1,
+    ofKind(thread.get(), "unconfirmed"),
   );
   const offline = await thread.send("Written offline.", "send");
   report("a message written offline waits", offline.ok && offline.state === "waiting", offline);
   proxy.set("pass");
-  await until(thread, (value) => value.unconfirmed.length === 0 && !value.running, 60_000);
+  await until(
+    thread,
+    (value) => ofKind(value, "unconfirmed").length === 0 && !value.running,
+    60_000,
+  );
   await pause(1_000);
   const count = (text: string) => messages(thread.get(), text);
   report("lost answer: exactly one message", count("Sent into the void.") === 1, {
@@ -377,7 +426,7 @@ async function lostSends() {
   report("draft is back after the restart", thread.draft.get() === "half a tho");
   await until(
     thread,
-    (value) => value.freshness === "live" && value.unconfirmed.length === 0,
+    (value) => value.freshness === "live" && ofKind(value, "unconfirmed").length === 0,
     60_000,
   );
   await until(thread, (value) => messages(value, "Sent before the crash.") > 0);
@@ -403,6 +452,7 @@ const parts = {
   access,
   restarts,
   lostSends,
+  workerDeath,
   ...areas,
 };
 const only = process.env.PROBE_ONLY?.split(",");

@@ -45,7 +45,7 @@ export function createFeed(): Feed {
   let latest: ReturnType<typeof deriveThreadActivityRun> = null;
   let shown: ReadonlyArray<ThreadFeedEntry> = [];
   let source: FeedSource | null = null;
-  /** Finished groups never change, so their times are kept. */
+  /** Times never change once a group is finished, and its start not even before. */
   const times = new Map<string, { readonly startedAt: number; readonly endedAt: number | null }>();
 
   const present = (
@@ -98,37 +98,32 @@ export function createFeed(): Feed {
       return shown;
     },
     groupTime: (groupId) => {
+      const isLive = (id: string) =>
+        shown.some((entry) => entry.type === "work-toggle" && entry.groupId === id && entry.live);
       const known = times.get(groupId);
-      if (known !== undefined || source === null) return known ?? null;
+      if (source === null || (known !== undefined && (known.endedAt !== null || isLive(groupId))))
+        return known ?? null;
       // A closed group does not name its calls, so every group is opened once on the side.
       const all = new Set(
         shown.flatMap((entry) => (entry.type === "work-toggle" ? [entry.groupId] : [])),
       );
-      if (!all.has(groupId)) return null;
-      const live = new Set(
-        shown.flatMap((entry) =>
-          entry.type === "work-toggle" && entry.live ? [entry.groupId] : [],
-        ),
-      );
-      let found: ReturnType<Feed["groupTime"]> = null;
       for (const entry of present(source, all)) {
         if (entry.type !== "activity-group" || !entry.id.startsWith("work-details:")) continue;
         const id = entry.id.slice("work-details:".length);
         const items = entry.activities.map((activity) => activity.projectedItem.item);
-        const starts = items.map((item) => (item.startedAt ?? item.updatedAt).epochMilliseconds);
-        const open = live.has(id) || items.some((item) => item.status === "running");
-        const time = {
-          startedAt: Math.min(...starts),
-          endedAt: open
-            ? null
-            : Math.max(
-                ...items.map((item) => (item.completedAt ?? item.updatedAt).epochMilliseconds),
-              ),
-        };
-        if (!open) times.set(id, time);
-        if (id === groupId) found = time;
+        times.set(id, {
+          startedAt: Math.min(
+            ...items.map((item) => (item.startedAt ?? item.updatedAt).epochMilliseconds),
+          ),
+          endedAt:
+            isLive(id) || items.some((item) => item.status === "running")
+              ? null
+              : Math.max(
+                  ...items.map((item) => (item.completedAt ?? item.updatedAt).epochMilliseconds),
+                ),
+        });
       }
-      return found;
+      return times.get(groupId) ?? null;
     },
     toggle: (id) => {
       const fold = shown.find((entry) => entry.type === "run-fold" && entry.id === id);

@@ -2,7 +2,7 @@
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-console -- a plain script
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { Workspace } from "./areas/projects/types.ts";
-import type { OpenThread, Signal, T3Client, ThreadHandle } from "./types.ts";
+import type { Entry, EntryKind, OpenThread, Signal, T3Client, ThreadHandle } from "./types.ts";
 
 const startedAt = performance.now();
 export const at = () => `${((performance.now() - startedAt) / 1000).toFixed(1)}s`.padStart(6);
@@ -36,12 +36,12 @@ export function until<A>(
   });
 }
 
+export const ofKind = <Kind extends EntryKind>(thread: OpenThread, kind: Kind) =>
+  thread.entries.filter((entry): entry is Extract<Entry, { kind: Kind }> => entry.kind === kind);
 export const messages = (thread: OpenThread, text: string) =>
-  thread.feed.filter((entry) => entry.type === "message" && entry.message.text === text).length;
+  ofKind(thread, "message").filter((entry) => entry.text === text).length;
 export const replies = (thread: OpenThread) =>
-  thread.feed.flatMap((entry) =>
-    entry.type === "message" && entry.message.role === "assistant" ? [entry.message] : [],
-  );
+  ofKind(thread, "message").filter((entry) => entry.from === "agent");
 export const replay = (model: string) => ({
   instanceId: ProviderInstanceId.make("devReplay"),
   model,
@@ -68,7 +68,7 @@ export async function start(
 /** A thread that asks before it acts, stopped at its first approval. */
 export async function waitingForApproval(client: T3Client): Promise<ThreadHandle> {
   const thread = await start(client, "multi-turn", "Prepare the approval.");
-  await until(thread, (value) => !value.loading && !value.running && value.feed.length > 1);
+  await until(thread, (value) => !value.loading && !value.running && value.entries.length > 1);
   await thread.setRuntimeMode("approval-required");
   await thread.setModel(replay("approval"));
   await until(thread, (value) => value.settings.runtimeMode === "approval-required");

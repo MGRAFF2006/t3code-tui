@@ -23,7 +23,7 @@ export function fakeHistory(
           : fail("This message could not be loaded. It may be gone from the thread."),
       ),
     // The first turn of every fake thread began before T3 took snapshots of files.
-    canRewind: (messageId) => {
+    canRewind: async (messageId) => {
       const run = runOf(messageId);
       return run ? { files: run.ordinal > 1 } : null;
     },
@@ -64,6 +64,5 @@ export function fakeHistory(
         where === "here",
       );
     },
-    webUrl: () => `http://127.0.0.1:3773/${ref.environmentId}/${ref.threadId}`,
   };
 }

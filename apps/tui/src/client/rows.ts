@@ -73,7 +73,6 @@ export function createOverviewAtom(input: {
   readonly atoms: Atoms;
   /** Bumped when a snooze ends. */
   readonly clockAtom: Atom.Atom<number>;
-  readonly draftsAtom: Atom.Atom<ReadonlySet<string>>;
   readonly onNextWake: (at: string | null) => void;
   readonly initial: Overview;
   /** Settled rows wait until everything above them is loaded. */
@@ -168,7 +167,6 @@ export function createOverviewAtom(input: {
     const projectTitles = new Map(
       projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
     );
-    const drafts = get(input.draftsAtom);
     const terminals = get(runningTerminalsAtom);
     const list = partitionThreadList({
       threads: get(atoms.threadShells.navigationThreadShellsAtom),
@@ -206,7 +204,8 @@ export function createOverviewAtom(input: {
         shelf,
         snoozedUntil: shelf === "snoozed" ? time(thread.snoozedUntil) : null,
         terminalRunning: terminals.has(key),
-        hasDraft: drafts.has(key),
+        // The interface knows its boxes and fills this in.
+        hasDraft: false,
         branch: thread.branch,
         updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
         runningSince:

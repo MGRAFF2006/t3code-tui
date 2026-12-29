@@ -9,7 +9,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Atoms } from "./atoms.ts";
 import { createAttachmentFiles } from "./attachments.ts";
-import { createDrafts } from "./drafts.ts";
+import { createDrafts, storedDrafts } from "./drafts.ts";
 import { thisClient } from "./files.ts";
 import { createOutbox } from "./outbox.ts";
 import { createSender, type NewMessage } from "./send.ts";
@@ -17,6 +17,7 @@ import { openStore } from "./store.ts";
 
 const environmentId = EnvironmentId.make("env");
 const message = (text: string): NewMessage => ({
+  id: `message-${text}`,
   ref: { environmentId, threadId: ThreadId.make("thread") },
   draftKey: "env:thread",
   text,
@@ -75,7 +76,8 @@ function client(folder: string, atoms: Atoms, name = thisClient) {
     atoms,
     registry,
     outbox,
-    drafts,
+    drafts: storedDrafts(store),
+    onStored: (_id, draft) => draft && drafts.sent(draft.key, draft.text),
     attachments: { upload: async () => [], drop: () => {} },
     hostLabel: () => "box",
   });

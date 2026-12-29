@@ -1,0 +1,431 @@
+/** Turns T3's shared feed into the plain entries that cross to the interface. Pure. */
+import "./i18n.ts";
+import {
+  type ThreadFeedActivity,
+  type ThreadFeedEntry,
+  workEntryRowLabel,
+} from "@t3tools/client-runtime/work-log/thread-feed";
+import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-history-merge";
+import { keep } from "./signal.ts";
+import type { Attachment, Entry, Task, ThreadRef, WorkState } from "./types.ts";
+
+/** An entry without its place and its revision, one per kind. */
+type Body = Entry extends infer E ? (E extends Entry ? Omit<E, "revision"> : never) : never;
+type Item = ThreadHistoryRow["item"];
+
+export interface TurnChanges {
+  readonly runId: RunId;
+  readonly files: number;
+  readonly additions: number;
+  readonly deletions: number;
+}
+
+export interface TaskList {
+  readonly runId: RunId | null;
+  readonly tasks: ReadonlyArray<Task>;
+}
+
+export interface EntrySource {
+  readonly rows: ReadonlyArray<ThreadFeedEntry>;
+  readonly groupTime: (
+    groupId: string,
+  ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
+  readonly tasks: TaskList | null;
+  readonly changes: ReadonlyArray<TurnChanges>;
+  readonly queued: ReadonlyArray<{ readonly id: string; readonly text: string }>;
+  readonly unconfirmed: ReadonlyArray<{
+    readonly id: string;
+    readonly text: string;
+    readonly attachments: ReadonlyArray<Attachment>;
+    readonly problem: string | null;
+    readonly createdAt: number;
+  }>;
+}
+
+export interface Entries {
+  /** Unchanged entries keep their identity between calls. */
+  readonly build: (source: EntrySource) => ReadonlyArray<Entry>;
+  /** What `Feed.toggle` calls the fold behind an entry. */
+  readonly foldOf: (key: string) => string | null;
+  readonly activityOf: (key: string) => ThreadFeedActivity | null;
+}
+
+const PREVIEW = 200;
+
+const ACTIONS: Partial<
+  Record<ThreadFeedActivity["icon"], Extract<Entry, { kind: "tool" }>["action"]>
+> = {
+  command: "command",
+  edit: "edit",
+  eye: "read",
+  search: "search",
+  globe: "web",
+  browser: "browser",
+};
+
+/** What the app calls things this client does not draw. */
+const ELSEWHERE: Readonly<Record<string, string>> = {
+  "html-render": "a page the agent made",
+  "home-widget": "a widget",
+  "mcp-app": "an app",
+  "viewed-images": "images",
+  secret_request: "a request for a secret",
+  link_request: "a request to link an account",
+  handoff_request: "an offer to move this thread",
+  feedback_request: "feedback for the T3 team",
+};
+
+const firstLine = (text: string | null | undefined): string => {
+  const line = text?.trim().split("\n", 1)[0]?.trim() ?? "";
+  return line.length > PREVIEW ? `${line.slice(0, PREVIEW - 1)}…` : line;
+};
+
+const state = (activity: ThreadFeedActivity): WorkState => {
+  if (activity.status === "failure") return "failed";
+  switch (activity.lifecycleStatus) {
+    case "inProgress":
+      return "running";
+    case "completed":
+      return "done";
+    default:
+      return activity.lifecycleStatus;
+  }
+};
+
+const attachmentsOf = (
+  attachments: Extract<ThreadFeedEntry, { type: "message" }>["message"]["attachments"],
+): ReadonlyArray<Attachment> =>
+  attachments.map(({ id, type, name, mimeType, sizeBytes }) => ({
+    id,
+    type: type === "image" ? "image" : "file",
+    name,
+    mimeType,
+    sizeBytes,
+  }));
+
+/** The heading of a plan, else its first line. */
+const planTitle = (markdown: string) =>
+  firstLine(/^#+\s+(.+)$/mu.exec(markdown)?.[1] ?? markdown) || "Plan";
+
+export function createEntries(environmentId: EnvironmentId, firstRevision: number): Entries {
+  let revision = firstRevision;
+  let known = new Map<string, { readonly body: Body; readonly entry: Entry }>();
+  let shown: ReadonlyArray<Entry> = [];
+  let folds = new Map<string, string>();
+  let activities = new Map<string, ThreadFeedActivity>();
+  /** Rows and calls keep their identity upstream until they change, so each is turned into entries once. */
+  const converted = new WeakMap<ThreadFeedEntry, ReadonlyArray<Body>>();
+  const thread = (threadId: ThreadId): ThreadRef => ({ environmentId, threadId });
+
+  const elsewhere = (
+    base: Pick<Body, "key" | "at" | "runId">,
+    what: string,
+    label: string,
+  ): Body => ({ ...base, kind: "elsewhere", what, label: ELSEWHERE[what] ?? (label || what) });
+
+  const subagentThread = (item: Extract<Item, { type: "subagent" }>): ThreadRef | null =>
+    item.remoteChild
+      ? { environmentId: item.remoteChild.environmentId, threadId: item.remoteChild.threadId }
+      : item.childThreadId && thread(item.childThreadId);
+
+  const activity = (entry: ThreadFeedActivity, grouped: boolean): Body => {
+    const { item } = entry.projectedItem;
+    const base = { key: entry.id, at: Date.parse(entry.createdAt), runId: entry.runId };
+    const more = entry.canExpand;
+    const time = {
+      startedAt: (item.startedAt ?? item.updatedAt).epochMilliseconds,
+      endedAt:
+        entry.lifecycleStatus === "inProgress"
+          ? null
+          : (item.completedAt ?? item.updatedAt).epochMilliseconds,
+    };
+    const label = entry.groupStandIn?.label ?? workEntryRowLabel(entry.workEntry);
+    switch (item.type) {
+      case "reasoning":
+        return {
+          ...base,
+          kind: "thought",
+          text: firstLine(item.text),
+          live: item.streaming,
+          grouped,
+          ...time,
+          more,
+        };
+      case "proposed_plan":
+        return {
+          ...base,
+          kind: "plan",
+          planId: item.planId,
+          title: planTitle(item.markdown),
+          live: item.streaming,
+        };
+      case "subagent":
+        return {
+          ...base,
+          kind: "subagent",
+          label: entry.summary,
+          state: item.status === "failed" ? "failed" : state(entry),
+          progress: firstLine(item.result ?? item.progress) || null,
+          thread: subagentThread(item),
+          ...time,
+          more: more || item.prompt !== "",
+        };
+      case "error": {
+        const hint = firstLine(entry.detail);
+        return {
+          ...base,
+          kind: "error",
+          text: entry.summary,
+          hint: hint === "" || hint === entry.summary ? null : hint,
+          retrying: item.retry !== undefined && item.status !== "failed",
+          more: more || (entry.detail ?? "") !== hint,
+        };
+      }
+      case "command_execution":
+      case "file_change":
+      case "file_search":
+      case "web_search":
+      case "dynamic_tool":
+        return {
+          ...base,
+          kind: "tool",
+          action: ACTIONS[entry.icon] ?? "other",
+          label,
+          state: state(entry),
+          grouped,
+          ...time,
+          more,
+        };
+      case "notification":
+      case "system_notice":
+      case "compaction":
+      case "handoff":
+      case "fork":
+      case "thread_created":
+      case "approval_request":
+      case "user_input_request":
+      case "run_interrupt_request":
+      case "run_interrupt_result":
+        return {
+          ...base,
+          kind: "notice",
+          text: label || entry.summary,
+          level:
+            item.type === "system_notice"
+              ? (item.level ?? "warning")
+              : entry.status === "failure"
+                ? "error"
+                : "info",
+          thread:
+            item.type === "thread_created"
+              ? thread(item.targetThreadId)
+              : item.type === "fork" && item.source.type === "run"
+                ? thread(item.source.threadId)
+                : null,
+          more,
+        };
+      default:
+        return elsewhere(base, item.type, entry.summary);
+    }
+  };
+
+  const convert = (row: ThreadFeedEntry, source: EntrySource): ReadonlyArray<Body> => {
+    const base = { key: row.id, at: Date.parse(row.createdAt) };
+    switch (row.type) {
+      case "message": {
+        const { message } = row;
+        const from =
+          message.role === "assistant"
+            ? "agent"
+            : message.createdBy === undefined || message.createdBy === "user"
+              ? "you"
+              : "other";
+        return [
+          {
+            ...base,
+            kind: "message",
+            id: message.id,
+            runId: message.runId,
+            from: from === "you" && message.scheduledTaskId ? "other" : from,
+            text: message.text,
+            streaming: message.streaming,
+            steered:
+              message.inputIntent === "steer" || message.inputIntent === "promoted_queued_to_steer",
+            attachments: attachmentsOf(message.attachments),
+            thread: message.senderThreadId ? thread(message.senderThreadId) : null,
+          },
+        ];
+      }
+      case "sent-message":
+        return [
+          {
+            ...base,
+            kind: "message",
+            // It is a tool call upstream and has no message id; nothing can be done with it but read it.
+            id: row.id as never,
+            runId: row.runId,
+            from: "agent",
+            text: row.text,
+            streaming: false,
+            steered: false,
+            attachments: [],
+            thread: null,
+          },
+        ];
+      case "run-fold":
+        return [
+          {
+            ...base,
+            kind: "fold",
+            runId: row.runId,
+            label: row.label,
+            open: row.expanded,
+            agents: row.agents ?? null,
+          },
+        ];
+      case "work-toggle": {
+        const time = source.groupTime(row.groupId);
+        return [
+          {
+            ...base,
+            kind: "work",
+            runId: row.runId,
+            label: row.summary,
+            open: row.expanded,
+            state: row.live ? "running" : row.hasFailure ? "failed" : "done",
+            thought: row.thought ?? null,
+            startedAt: time?.startedAt ?? base.at,
+            endedAt: time?.endedAt ?? null,
+          },
+        ];
+      }
+      case "thinking":
+        return [
+          {
+            ...base,
+            kind: "busy",
+            runId: row.runId,
+            label: row.providerStartingLabel ?? row.label ?? "Thinking",
+          },
+        ];
+      case "activity-group": {
+        const grouped = row.id.startsWith("work-details:");
+        const entries = row.activities.map((entry) => activity(entry, grouped));
+        if (row.agentToggle)
+          entries.push({
+            key: `subagents:${row.agentToggle.groupId}`,
+            at: base.at,
+            runId: row.runId,
+            kind: "subagents",
+            label: row.agentToggle.summary,
+            open: row.agentToggle.expanded,
+          });
+        return entries;
+      }
+      default: {
+        const other: { readonly type: string; readonly runId: RunId | null } = row;
+        return [elsewhere({ ...base, runId: other.runId }, other.type, "")];
+      }
+    }
+  };
+
+  const same = (row: ThreadFeedEntry, source: EntrySource) => {
+    let bodies = converted.get(row);
+    if (bodies === undefined) {
+      bodies = convert(row, source);
+      converted.set(row, bodies);
+    }
+    return bodies;
+  };
+
+  return {
+    foldOf: (key) => folds.get(key) ?? null,
+    activityOf: (key) => activities.get(key) ?? null,
+    build: (source) => {
+      const next: typeof known = new Map();
+      const nextFolds = new Map<string, string>();
+      const nextActivities = new Map<string, ThreadFeedActivity>();
+      const add = (body: Body) => {
+        const before = known.get(body.key);
+        if (before?.body === body) {
+          next.set(body.key, before);
+          return;
+        }
+        const entry =
+          before && keep(before.entry, { ...body, revision: before.entry.revision } as Entry);
+        if (entry !== undefined && entry === before?.entry) next.set(body.key, { body, entry });
+        else {
+          revision += 1;
+          next.set(body.key, { body, entry: { ...body, revision } as Entry });
+        }
+      };
+
+      // What a turn left behind stands after its last entry.
+      const ends = new Map<RunId | null, Array<Body>>();
+      const after = (runId: RunId | null, body: Body) =>
+        ends.set(runId, [...(ends.get(runId) ?? []), body]);
+      const runOf = (row: ThreadFeedEntry) =>
+        row.type === "message" ? row.message.runId : row.runId;
+      const lastRow = new Map<RunId | null, number>();
+      source.rows.forEach((row, index) => lastRow.set(runOf(row), index));
+      const endOf = (runId: RunId | null) =>
+        source.rows[lastRow.get(runId) ?? source.rows.length - 1];
+      const list = source.tasks;
+      if (list !== null)
+        after(list.runId, {
+          kind: "tasks",
+          key: "tasks",
+          at: Date.parse(endOf(list.runId)?.createdAt ?? "") || 0,
+          runId: list.runId,
+          tasks: list.tasks,
+        });
+      for (const change of source.changes)
+        // A turn whose rows are not loaded keeps its changes for later.
+        if (lastRow.has(change.runId))
+          after(change.runId, {
+            kind: "changes",
+            key: `changes:${change.runId}`,
+            at: Date.parse(endOf(change.runId)!.createdAt),
+            ...change,
+          });
+
+      source.rows.forEach((row, index) => {
+        for (const body of same(row, source)) add(body);
+        if (row.type === "run-fold") nextFolds.set(row.id, row.id);
+        if (row.type === "work-toggle") nextFolds.set(row.id, row.groupId);
+        if (row.type === "activity-group") {
+          for (const entry of row.activities) nextActivities.set(entry.id, entry);
+          if (row.agentToggle)
+            nextFolds.set(`subagents:${row.agentToggle.groupId}`, row.agentToggle.groupId);
+        }
+        const runId = runOf(row);
+        if (lastRow.get(runId) !== index) return;
+        for (const body of ends.get(runId) ?? []) add(body);
+        ends.delete(runId);
+      });
+      for (const bodies of ends.values()) for (const body of bodies) add(body);
+      for (const { id, text } of source.queued)
+        add({ kind: "queued", key: id, at: 0, runId: id as RunId, text });
+      for (const { id, text, attachments, problem, createdAt } of source.unconfirmed)
+        if (!next.has(id))
+          add({
+            kind: "unconfirmed",
+            key: id,
+            at: createdAt,
+            runId: null,
+            text,
+            attachments,
+            problem,
+          });
+
+      known = next;
+      folds = nextFolds;
+      activities = nextActivities;
+      const entries = Array.from(next.values(), ({ entry }) => entry);
+      if (entries.length !== shown.length || entries.some((entry, index) => entry !== shown[index]))
+        shown = entries;
+      return shown;
+    },
+  };
+}

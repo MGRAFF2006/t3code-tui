@@ -1,12 +1,12 @@
 /**
- * The seam between T3 data and the terminal interface. Everything above it draws and reads keys and knows no Effect,
- * RPC or cache. Everything below it knows no terminal. The interface may grow; the direction of knowledge may not change.
- *
- * Text crosses it as it is. Titles, messages, commands, file names and errors can hold control characters and escape
- * sequences, written by agents or by the programs they ran. The drawing layer cleans every string before measuring it.
+ * The seam between T3 data and the terminal interface: nothing above it knows Effect or RPC, nothing below it a terminal.
+ * Text crosses as it is and can hold control characters, so the drawing layer cleans every string before measuring it.
+ * What is below runs in a worker thread. Only plain data and promises cross.
  */
 import type {
   EnvironmentId,
+  MessageId,
+  PlanId,
   ProjectId,
   RunId,
   RuntimeRequestId,
@@ -25,7 +25,6 @@ import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
 import type { SettledArea } from "./areas/settled/types.ts";
 import type { SuggestArea } from "./areas/suggest/types.ts";
-import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/thread-feed";
 
 /** A value that can be read now and watched. `get` returns the same object until something changed. */
 export interface Signal<A> {
@@ -145,11 +144,6 @@ export interface Answer {
   readonly text: string;
 }
 
-export interface QueuedMessage {
-  readonly id: string;
-  readonly text: string;
-}
-
 /** A file or image on its way into a message, copied when it was added. */
 export interface Attachment {
   readonly id: string;
@@ -170,28 +164,146 @@ export interface Draft extends Signal<string> {
   detach(id: string): void;
 }
 
-/** A message sent from here that the server has not confirmed yet. */
-export interface UnconfirmedMessage {
-  readonly id: string;
-  readonly text: string;
-  readonly attachments: ReadonlyArray<Attachment>;
-  /** null while it is on its way or waits for the connection. Set when the server refused it. */
-  readonly problem: string | null;
-}
-
-/** The files a finished turn changed. The diff itself is loaded on demand. */
-export interface TurnChanges {
-  readonly runId: RunId;
-  readonly files: number;
-  readonly additions: number;
-  readonly deletions: number;
-}
-
 export interface Task {
   readonly id: string;
   readonly text: string;
   readonly status: "pending" | "running" | "completed";
 }
+
+/** How a piece of work stands. `idle` is a subagent that waits for more to do. */
+export type WorkState = "running" | "done" | "failed" | "declined" | "stopped" | "idle";
+
+interface EntryBase {
+  /** Unique within the thread and the same for as long as it is open. A view can hold its place by it. */
+  readonly key: string;
+  /** Another number whenever anything in the entry changed. Lines can be kept by key, revision and width. */
+  readonly revision: number;
+  readonly at: number;
+  /** The turn it belongs to. */
+  readonly runId: RunId | null;
+}
+
+/**
+ * One thing in a conversation, in reading order. T3's shared rules decide what is there, what is folded and how it is
+ * worded; only the shape is ours. `more` says that `detail(key)` has text to show.
+ */
+export type Entry = EntryBase &
+  (
+    | {
+        readonly kind: "message";
+        readonly id: MessageId;
+        /** `other` is another thread's agent, a schedule or a workflow. */
+        readonly from: "you" | "agent" | "other";
+        /** Markdown, complete. It only grows while `streaming`. */
+        readonly text: string;
+        readonly streaming: boolean;
+        readonly steered: boolean;
+        readonly attachments: ReadonlyArray<Attachment>;
+        /** The thread the message came from. */
+        readonly thread: ThreadRef | null;
+      }
+    /** A turn's work behind one line, "Worked for 2m 31s". What follows until the answer is there while it is open. */
+    | {
+        readonly kind: "fold";
+        readonly label: string;
+        readonly open: boolean;
+        readonly agents: { readonly active: number; readonly total: number } | null;
+      }
+    /** Neighbouring calls behind one line. Their entries follow while it is open. */
+    | {
+        readonly kind: "work";
+        readonly label: string;
+        readonly open: boolean;
+        readonly state: "running" | "done" | "failed";
+        /** What the agent thinks right now, one line. */
+        readonly thought: string | null;
+        readonly startedAt: number;
+        readonly endedAt: number | null;
+      }
+    | {
+        readonly kind: "tool";
+        readonly action: "command" | "edit" | "read" | "search" | "web" | "browser" | "other";
+        readonly label: string;
+        readonly state: WorkState;
+        /** Belongs to the open `work` line above it. */
+        readonly grouped: boolean;
+        readonly startedAt: number;
+        readonly endedAt: number | null;
+        readonly more: boolean;
+      }
+    | {
+        readonly kind: "thought";
+        /** The first line. */
+        readonly text: string;
+        readonly live: boolean;
+        readonly grouped: boolean;
+        readonly startedAt: number;
+        readonly endedAt: number | null;
+        readonly more: boolean;
+      }
+    /** The agent works and has nothing to show yet: "Thinking", "Starting Claude", "Waiting for 2 agents". */
+    | { readonly kind: "busy"; readonly label: string }
+    /** A proposed plan. `detail(key)` is its Markdown. */
+    | {
+        readonly kind: "plan";
+        readonly planId: PlanId;
+        readonly title: string;
+        readonly live: boolean;
+      }
+    | { readonly kind: "tasks"; readonly tasks: ReadonlyArray<Task> }
+    /** The files a finished turn changed: `diff(ref, { kind: "turn", runId })`. */
+    | {
+        readonly kind: "changes";
+        readonly runId: RunId;
+        readonly files: number;
+        readonly additions: number;
+        readonly deletions: number;
+      }
+    /** "2 more agents": opens and closes the finished ones above it. */
+    | { readonly kind: "subagents"; readonly label: string; readonly open: boolean }
+    | {
+        readonly kind: "subagent";
+        readonly label: string;
+        readonly state: WorkState;
+        /** What it does now or what came out, one line. */
+        readonly progress: string | null;
+        /** Its own conversation, when T3 has one. */
+        readonly thread: ThreadRef | null;
+        readonly startedAt: number;
+        readonly endedAt: number | null;
+        readonly more: boolean;
+      }
+    | {
+        readonly kind: "error";
+        readonly text: string;
+        /** What the provider says to do, or the rest of its message. */
+        readonly hint: string | null;
+        /** The agent tries again by itself. */
+        readonly retrying: boolean;
+        readonly more: boolean;
+      }
+    | {
+        readonly kind: "notice";
+        readonly text: string;
+        readonly level: "info" | "warning" | "error";
+        /** A thread it talks about. */
+        readonly thread: ThreadRef | null;
+        readonly more: boolean;
+      }
+    /** Waits for the running turn to end. `key` is what the queue actions take. */
+    | { readonly kind: "queued"; readonly text: string }
+    /** Sent from here and not confirmed yet. `key` is what `retryUnconfirmed` and `discardUnconfirmed` take. */
+    | {
+        readonly kind: "unconfirmed";
+        readonly text: string;
+        readonly attachments: ReadonlyArray<Attachment>;
+        /** null while it is on its way or waits for the connection. Set when the server refused it. */
+        readonly problem: string | null;
+      }
+    /** Something T3 shows in the browser and this client does not draw yet. */
+    | { readonly kind: "elsewhere"; readonly what: string; readonly label: string }
+  );
+export type EntryKind = Entry["kind"];
 
 export interface OpenThread {
   readonly ref: ThreadRef;
@@ -199,8 +311,8 @@ export interface OpenThread {
   readonly freshness: Freshness;
   readonly loading: boolean;
   readonly problem: string | null;
-  /** T3's shared feed: messages, folded work groups, plans. */
-  readonly feed: ReadonlyArray<ThreadFeedEntry>;
+  /** The conversation. Entries that did not change stay the same objects. */
+  readonly entries: ReadonlyArray<Entry>;
   readonly hasEarlier: boolean;
   readonly loadingEarlier: boolean;
   /** How far this state reaches, in the server's time. Hand it to `seen` once it is drawn. 0 while cached. */
@@ -210,19 +322,15 @@ export interface OpenThread {
   readonly running: boolean;
   /** When the current work started. */
   readonly runningSince: number | null;
-  /** The agent's current task list, empty when it keeps none. */
-  readonly tasks: ReadonlyArray<Task>;
-  /** One entry per turn that changed files, oldest first. */
-  readonly changes: ReadonlyArray<TurnChanges>;
   readonly requests: ReadonlyArray<Request>;
-  readonly queued: ReadonlyArray<QueuedMessage>;
   /** After Stop the queue waits until the person resumes it. */
   readonly queuePaused: boolean;
-  readonly unconfirmed: ReadonlyArray<UnconfirmedMessage>;
   /** What `send` accepts right now. Idle threads only take `send`. */
   readonly deliveries: ReadonlyArray<Delivery>;
   readonly settings: ThreadSettings;
   readonly contextUsedPercent: number | null;
+  /** This thread in the web app its machine serves. null while the machine's address is unknown. */
+  readonly webUrl: string | null;
 }
 
 export interface ThreadSettings {
@@ -242,7 +350,7 @@ export interface ModelChoice {
   readonly isDefault: boolean;
   readonly runtimeModes: ReadonlyArray<RuntimeMode>;
   readonly planMode: boolean;
-  /** Change one with `withModelOption` from `client/models.ts`. */
+  /** Change one with `withModelOption` from `client/model-option.ts`. */
   readonly options: ReadonlyArray<{
     readonly id: string;
     readonly label: string;
@@ -264,13 +372,13 @@ export interface Failure {
 }
 
 /**
- * `waiting` means the text is safe on disk and goes out once the connection is back; it shows in `unconfirmed`.
+ * `waiting` means the text is safe on disk and goes out once the connection is back; it shows as an `unconfirmed` entry.
  * `delivery` is what really happened, which can differ from what was asked.
  */
 export type SendResult =
   | {
       readonly ok: true;
-      /** The message id, as in `unconfirmed` and later in the feed. */
+      /** The message id, also the key of the entry. */
       readonly id: string;
       readonly state: "delivered" | "waiting";
       readonly delivery: Delivery;
@@ -285,17 +393,13 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
   seen(upTo: number): void;
   /** The thread is no longer on screen, or the terminal lost the focus. */
   hidden(): void;
-  /** Opens or closes a fold: a `run-fold` entry's `id`, or the `groupId` of a work or agent toggle. */
-  toggleGroup(id: string): void;
-  /** When the calls behind a closed work toggle ran, by its `groupId`. */
-  groupTime(
-    groupId: string,
-  ): { readonly startedAt: number; readonly endedAt: number | null } | null;
-  /** Puts older entries in front. The entries already there keep their ids, so a view can hold its place by id.
-   * Fails after some 5,000 entries. */
+  /** Opens or closes a `fold`, `work` or `subagents` entry. */
+  toggle(key: string): void;
+  /** Puts older entries in front. The entries already there keep their keys. Fails after some 5,000
+   * entries. */
   loadEarlier(): Promise<Result>;
-  /** Full text of one activity, by `ThreadFeedActivity.id`. null when there is none or it cannot be read now. */
-  detail(activityId: string): Promise<string | null>;
+  /** Full text of an entry. null when there is none or it cannot be read now. */
+  detail(key: string): Promise<string | null>;
   /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */
   send(text: string, delivery: Delivery): Promise<SendResult>;
   /**

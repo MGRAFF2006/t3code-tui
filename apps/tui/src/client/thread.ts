@@ -17,20 +17,21 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { historyActions } from "./areas/rewind/live.ts";
+import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { detailText } from "./detail.ts";
-import type { Drafts } from "./drafts.ts";
 import { commandResult, done, failure } from "./errors.ts";
+import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
 import { wokeAt } from "./rows.ts";
 import type { Sender } from "./send.ts";
 import { createSignal, keep } from "./signal.ts";
-import type { ModelChoice, OpenThread, Signal, ThreadHandle, ThreadRef } from "./types.ts";
+import type { ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
 import { threadControls } from "./view.ts";
+import type { LiveThread } from "./worker/protocol.ts";
 
 const FRAME_MS = 33;
 /**
@@ -42,7 +43,8 @@ const MAX_LOADED_ITEMS = 5_000;
 export interface ThreadServices {
   readonly atoms: Atoms;
   readonly registry: AtomRegistry.AtomRegistry;
-  readonly drafts: Drafts;
+  /** Removes a draft whose text reached the agent without becoming a message. */
+  readonly discardDraft: (key: string, text: string) => void;
   readonly outbox: Outbox;
   readonly sender: Sender;
   readonly hostLabel: (environmentId: EnvironmentId) => string;
@@ -87,12 +89,13 @@ const visitsOf = ({ atoms }: ThreadServices, ref: ThreadRef, seenAtom: Atom.Atom
     visit: atoms.commands.visit,
   })(ref);
 
-export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHandle {
+export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread {
   const { atoms, registry, outbox } = services;
   const { environmentId, threadId } = ref;
   const host = () => services.hostLabel(environmentId);
   const feed = createFeed();
-  const draft = services.drafts.open(`${environmentId}:${threadId}`);
+  // Revisions start at the time, so that they never repeat after the worker started again.
+  const entries = createEntries(environmentId, Date.now() * 1_000);
   const stateAtom = atoms.threads.stateAtom(environmentId, threadId);
   const shellAtom = atoms.threadShells.threadShellAtom(ref);
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);
@@ -136,13 +139,19 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
       source?.modelSelection ??
       (starting?.modelSelection as ModelSelection | null | undefined);
     const live = state.status === "live" && connected();
-    const { interruptibleRunId: _run, ...controls } = data
+    const {
+      interruptibleRunId: _run,
+      tasks,
+      changes,
+      queued,
+      ...controls
+    } = data
       ? threadControls(data, canSaveRules())
       : {
           interruptibleRunId: null,
           running: false,
           runningSince: null,
-          tasks: [],
+          tasks: null,
           changes: [],
           requests: [],
           queued: [],
@@ -163,28 +172,41 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
               onNone: () => null,
               onSome: (error) => threadErrorText(error),
             }),
-      feed: data
-        ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
-        : [],
+      entries: entries.build({
+        rows: data
+          ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
+          : [],
+        groupTime: feed.groupTime,
+        tasks,
+        changes,
+        queued,
+        unconfirmed: mine()
+          .filter((entry) => !known.has(entry.id))
+          .map(({ id, text, attachments, problem, createdAt }) => ({
+            id,
+            text,
+            attachments,
+            problem,
+            createdAt: Date.parse(createdAt),
+          })),
+      }),
       hasEarlier: state.history.hasMoreHistory,
       loadingEarlier,
       upTo: live && data ? newestTime(data) : 0,
       seenAt,
       ...controls,
-      unconfirmed: mine()
-        .filter((entry) => !known.has(entry.id))
-        .map(({ id, text, attachments, problem }) => ({ id, text, attachments, problem })),
       settings: {
         model: model ?? ({ instanceId: "", model: "" } as unknown as ModelSelection),
         modelLabel: model ? modelLabel(providers, model) : "",
         runtimeMode: source?.runtimeMode ?? DEFAULT_RUNTIME_MODE,
         interactionMode: source?.interactionMode ?? "default",
       },
+      webUrl: webUrl(services, ref),
     };
     if (previous === undefined) return next;
-    // The feed keeps its own identity; comparing its projection rows deeply would cost more than it saves.
-    const { feed: rows, ...rest } = next;
-    const { feed: shownRows, ...shown } = previous;
+    // Entries keep their own identity; comparing them again would only cost time.
+    const { entries: rows, ...rest } = next;
+    const { entries: shownRows, ...shown } = previous;
     const kept = Object.fromEntries(
       Object.entries(rest).map(([key, value]) => [
         key,
@@ -196,7 +218,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
         (key) => kept[key as keyof typeof rest] === shown[key as keyof typeof rest],
       )
       ? previous
-      : { ...kept, feed: rows };
+      : { ...kept, entries: rows };
   };
 
   let stopState: (() => void) | null = null;
@@ -232,7 +254,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
   stops.push(
     // A thread found by search or among a subagent's relatives is not in the list the server sends.
     atoms.families.mount(registry, environmentId, threadId),
-    registry.mount(atoms.session.preparedConnectionValueAtom(environmentId)),
+    registry.subscribe(atoms.session.preparedConnectionValueAtom(environmentId), changed),
     registry.subscribe(shellAtom, changed),
     registry.subscribe(phaseAtom, changed),
     registry.subscribe(providersAtom, changed),
@@ -265,7 +287,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
   const core: ThreadCore = {
     ref,
     state,
-    draft,
     projection,
     projectionAtom: stateAtom,
     connected,
@@ -283,18 +304,18 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
     get: state.get,
     subscribe: state.subscribe,
     models,
-    draft,
     hidden,
     seen: (upTo) => {
       if (closed || upTo === 0) return;
       registry.set(seenAtom, Math.max(registry.get(seenAtom), upTo));
       stopVisit ??= registry.mount(visitsOf(services, ref, seenAtom));
     },
-    toggleGroup: (id) => {
-      loadWork(feed.toggle(id));
+    toggle: (key) => {
+      const fold = entries.foldOf(key);
+      if (fold === null) return;
+      loadWork(feed.toggle(fold));
       emit();
     },
-    groupTime: feed.groupTime,
     loadEarlier: async () => {
       if (loadingEarlier || !state.get().hasEarlier) return done;
       if ((projection()?.visibleTurnItems.length ?? 0) >= MAX_LOADED_ITEMS)
@@ -315,11 +336,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
         return failure(result.value.message);
       return commandResult(result, host(), "Earlier messages could not be loaded.");
     },
-    detail: async (activityId) => {
-      const activity = state
-        .get()
-        .feed.flatMap((entry) => (entry.type === "activity-group" ? entry.activities : []))
-        .find((entry) => entry.id === activityId);
+    detail: async (key) => {
+      const activity = entries.activityOf(key);
       if (!activity) return null;
       const { item, sourceThreadId, sourceItemId } = activity.projectedItem;
       if (!activity.fetchesDetail) return detailText(activity, item) || null;
@@ -349,7 +367,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
       stopState?.();
       models.close();
       for (const stop of stops) stop();
-      services.drafts.flush();
     },
   };
 }

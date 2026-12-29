@@ -8,19 +8,21 @@ import { fakeEntries } from "./fake-data.ts";
 const open = (client: FakeClient, title: string) =>
   client.open(client.overview.get().threads.find((row) => row.title.startsWith(title))!.ref);
 
-it("keeps rows and feed entries that did not change", async () => {
+it("keeps rows and entries that did not change", async () => {
   const client = createFakeClient();
   const before = client.overview.get().threads;
   const handle = open(client, "Watch the restore");
-  const { feed } = handle.get();
+  const { entries } = handle.get();
   client.fake.step();
   await handle.send("Also list the snapshots.", "queue");
   const rows = client.overview.get().threads;
   expect(rows.filter((row) => !before.includes(row)).map((row) => row.title)).toEqual([
     "Watch the restore run",
   ]);
-  expect(handle.get().feed[0]).toBe(feed[0]);
-  expect(handle.get().queued.map((item) => item.text)).toContain("Also list the snapshots.");
+  expect(handle.get().entries[0]).toBe(entries[0]);
+  expect(
+    handle.get().entries.flatMap((entry) => (entry.kind === "queued" ? [entry.text] : [])),
+  ).toContain("Also list the snapshots.");
 });
 
 it("offers only a refusal until the details of an approval are there", () => {
