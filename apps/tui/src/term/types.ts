@@ -60,7 +60,7 @@ export interface Capabilities {
   readonly foreground: Rgb | null;
   readonly background: Rgb | null;
   readonly palette: ReadonlyArray<Rgb> | null;
-  /** Shift+Enter, Ctrl+Enter and Esc arrive unmistakably. */
+  /** Shift+Enter and Ctrl+Enter arrive as such. */
   readonly fullKeyboard: boolean;
   readonly synchronizedOutput: boolean;
   readonly styledUnderline: boolean;
@@ -70,8 +70,10 @@ export interface Capabilities {
   readonly progress: boolean;
   readonly images: "kitty" | "iterm2" | "sixel" | null;
   readonly cellPixels: { readonly width: number; readonly height: number } | null;
-  /** How wide the terminal itself draws emoji sequences. */
+  /** Measured: an emoji sequence such as a family takes two cells, not two for each person. */
   readonly graphemeWidths: boolean;
+  /** Measured: U+FE0F makes a narrow symbol such as a heart two cells wide. */
+  readonly variationWidths: boolean;
   readonly pointerShapes: boolean;
   readonly multiplexer: "tmux" | "screen" | null;
 }
@@ -89,13 +91,54 @@ export interface CellStyle {
   readonly link: string | null;
 }
 
+/** The escape codes a renderer needs inside a frame. Everything takes effect at the cursor of the terminal. */
+export interface FrameEncoder {
+  moveTo(x: number, y: number): string;
+  /** Clears the screen in the plain style. */
+  clear(): string;
+  /** Clears from the cursor to the end of the row, in the style that is set. */
+  clearLine(): string;
+  /** From one style to the next, links included. `null` is plain. A frame starts plain and must end plain. */
+  style(next: CellStyle | null, previous: CellStyle | null): string;
+  /** Kitty images. Use them only if `capabilities.images` is `kitty`. */
+  readonly image: {
+    /** Gives the terminal a PNG under a number of our choice, without showing it. */
+    transmit(id: number, png: Uint8Array): string;
+    /** Shows it in a rectangle of cells. A second place moves it. The cursor stays at the top left corner. */
+    place(
+      id: number,
+      rect: {
+        readonly x: number;
+        readonly y: number;
+        readonly width: number;
+        readonly height: number;
+      },
+    ): string;
+    /** Takes it off the screen but keeps the data. */
+    hide(id: number): string;
+    /** Frees it. */
+    remove(id: number): string;
+  };
+}
+
+export interface Cursor {
+  readonly x: number;
+  readonly y: number;
+  /** Without a shape the user's own cursor stays. */
+  readonly shape?: "block" | "bar" | "underline";
+}
+
 export interface Terminal {
   readonly columns: number;
   readonly rows: number;
   readonly capabilities: Capabilities;
   onEvent(listener: (event: TerminalEvent) => void): () => void;
-  /** Writes one frame made by the renderer. Returns false while the terminal has not taken the last one: skip, then draw the newest state. */
-  writeFrame(bytes: string): boolean;
+  readonly encode: FrameEncoder;
+  /**
+   * Writes one frame made by the renderer and puts the cursor. Returns false while the terminal has not taken the last
+   * one: skip, then draw the newest state on drain. The screen is cleared before the first frame.
+   */
+  writeFrame(bytes: string, cursor: Cursor | null): boolean;
   onDrain(listener: () => void): () => void;
   setTitle(title: string): void;
   /** OSC 52, or the system tool when that is local and certain. Resolves to how it was copied. */
@@ -103,7 +146,7 @@ export interface Terminal {
   notify(title: string, body: string): void;
   bell(): void;
   progress(state: "none" | "busy" | "error" | number): void;
-  /** Gives the screen to another program, such as $EDITOR, and takes it back. */
+  /** Gives the screen to another program, such as $EDITOR, and takes it back. `changed` follows: draw everything again. */
   suspend<A>(run: () => Promise<A>): Promise<A>;
   /** Always leaves the terminal as it was found. Also runs on crash and signals. Safe to call twice. */
   restore(): void;

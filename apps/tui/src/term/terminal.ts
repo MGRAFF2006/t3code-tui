@@ -1,0 +1,403 @@
+// oxlint-disable effecttsgo/global-timers -- no Effect in this layer, it must start at once and stop synchronously
+import {
+  capabilities as judge,
+  emptyAnswers,
+  multiplexer,
+  notificationForm,
+  record,
+  simpleTerminal,
+  type Answers,
+  type Env,
+} from "./capabilities.ts";
+import { createEncoder } from "./encoder.ts";
+import { openTty, type TerminalIo } from "./io.ts";
+import { guard } from "./lifecycle.ts";
+import { createMouse } from "./mouse.ts";
+import { Output } from "./output.ts";
+import { InputParser, type InputToken, type Unfinished } from "./parser.ts";
+import { askTmux, copyWithSystem, copyWithTmux } from "./programs.ts";
+import type { Reply } from "./replies.ts";
+import * as Sequences from "./sequences.ts";
+import type { Capabilities, Cursor, Terminal, TerminalEvent } from "./types.ts";
+
+export interface TerminalOptions {
+  /** A stand-in for the real terminal. Then signals and crashes are left alone as well. */
+  readonly io?: TerminalIo;
+  readonly env?: Env;
+  /** Sees every byte in both directions, for recordings. */
+  readonly trace?: (direction: "in" | "out", bytes: Uint8Array) => void;
+}
+
+/** What `compat` and tests see in addition. */
+export interface OpenTerminal extends Terminal {
+  readonly answers: Answers;
+  readonly roundTrip: number | null;
+}
+
+const LATE_ANSWERS = 100;
+const LEAVE_LIMIT = 1_000;
+const MAX_CLIPBOARD = 1 << 20;
+
+/** How long an unfinished piece may stay so. Only the first two can be a person's keys. */
+const PATIENCE: Readonly<Record<Unfinished, number>> = {
+  escape: 40,
+  introducer: 100,
+  character: 500,
+  sequence: 1_000,
+  string: 5_000,
+  paste: 10_000,
+};
+
+const plain = (text: string) => text.replace(/[\x00-\x1f\x7f-\x9f]+/g, " ").slice(0, 500);
+
+/**
+ * Takes the terminal: raw input at once, the other screen with the first frame. Questions go out behind that frame, and
+ * their answers raise `changed`.
+ */
+export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
+  const env = options.env ?? process.env;
+  const simple = simpleTerminal(env);
+  const real = options.io ?? openTty();
+  const trace = options.trace;
+  const io: TerminalIo =
+    trace === undefined
+      ? real
+      : {
+          ...real,
+          write(bytes) {
+            const taken = real.write(bytes);
+            if (taken > 0) trace("out", bytes.subarray(0, taken));
+            return taken;
+          },
+        };
+  const now = () => performance.now();
+  const answers = emptyAnswers();
+  const listeners = new Set<(event: TerminalEvent) => void>();
+  const drainListeners = new Set<() => void>();
+  const mouse = createMouse(now);
+
+  let state: "running" | "away" | "over" = "running";
+  let entered = false;
+  let asked = false;
+  let size = io.size();
+  let current: Capabilities = judge(env, answers);
+  /** Attribute questions on the way. Each closes a round. */
+  let rounds = 0;
+  let title: string | null = null;
+  let shape = 0;
+  let progressShown = false;
+  let unfinishedTimer: ReturnType<typeof setTimeout> | null = null;
+  let publishTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const send = (event: TerminalEvent) => {
+    for (const listener of listeners) listener(event);
+  };
+  const outside = (sequence: string) => {
+    if (multiplexer(env, answers.version) !== "tmux") return sequence;
+    return answers.tmux?.passthrough ? Sequences.throughTmux(sequence) : "";
+  };
+
+  const output = new Output(
+    io,
+    now,
+    () => {
+      for (const listener of drainListeners) listener();
+    },
+    () => gone(),
+  );
+
+  const publish = () => {
+    if (publishTimer !== null) clearTimeout(publishTimer);
+    publishTimer = null;
+    const next = judge(env, answers);
+    if (JSON.stringify(next) === JSON.stringify(current)) return;
+    current = next;
+    if (state === "running") send({ type: "changed" });
+  };
+
+  const ask = (questions: string) => {
+    if (questions === "") return;
+    rounds++;
+    output.write(questions + Sequences.ATTRIBUTES_QUERY);
+  };
+
+  const askColors = () => {
+    if (!simple && state === "running" && answers.settled && rounds === 0)
+      ask(Sequences.colorQueries(true));
+  };
+
+  const askLater = async () => {
+    if (simple) return;
+    if (multiplexer(env, answers.version) === "tmux") {
+      answers.tmux = await askTmux(env);
+      publish();
+    } else if (multiplexer(env, answers.version) !== null) return;
+    if (state === "running") ask(Sequences.laterQuestions(outside));
+  };
+
+  const switchOn = () =>
+    [2027, 2031, 2048]
+      .filter((number) => answers.modes.get(number) === 2)
+      .map((number) => Sequences.setMode(number, true))
+      .join("");
+
+  const onReply = (reply: Reply) => {
+    if (reply.kind === "status") {
+      output.answered();
+      return;
+    }
+    record(answers, reply, size.columns, size.rows);
+    if (reply.kind === "resize") resized({ columns: reply.columns, rows: reply.rows });
+    if (reply.kind === "scheme") {
+      askColors();
+      return;
+    }
+    if (reply.kind !== "attributes") {
+      if (answers.settled) publishTimer ??= setTimeout(publish, LATE_ANSWERS);
+      return;
+    }
+    rounds = Math.max(0, rounds - 1);
+    if (!answers.settled) {
+      answers.settled = true;
+      if (state === "running") {
+        const modes = switchOn();
+        if (modes !== "") output.write(modes);
+        void askLater();
+      }
+    }
+    publish();
+  };
+
+  const onToken = (token: InputToken) => {
+    if (token.type === "reply") {
+      onReply(token.reply);
+      return;
+    }
+    if (state !== "running") return;
+    if (token.type === "mouse-report") {
+      const event = mouse(token);
+      if (event !== null) send(event);
+      return;
+    }
+    send(token);
+    if (token.type === "focus" && token.focused && !((answers.modes.get(2031) ?? 0) > 0))
+      askColors();
+  };
+
+  const parser = new InputParser(onToken);
+
+  const onData = (bytes: Uint8Array) => {
+    trace?.("in", bytes);
+    if (unfinishedTimer !== null) clearTimeout(unfinishedTimer);
+    unfinishedTimer = null;
+    parser.feed(bytes);
+    if (parser.unfinished === null) return;
+    // With the Kitty keyboard Esc never comes as a single byte, so there it is the start of something longer.
+    const split = parser.unfinished === "escape" && ((answers.keyboard ?? 0) & 1) !== 0;
+    unfinishedTimer = setTimeout(
+      () => {
+        unfinishedTimer = null;
+        parser.giveUp();
+      },
+      split ? PATIENCE.sequence : PATIENCE[parser.unfinished],
+    );
+  };
+
+  const resized = (next: { readonly columns: number; readonly rows: number }) => {
+    if (next.columns === size.columns && next.rows === size.rows) return;
+    size = next;
+    if (state === "running") send({ type: "resize", ...size });
+  };
+
+  const begin = () => {
+    entered = true;
+    return `${Sequences.enter(simple)}${title === null ? "" : `\x1b]2;${title}${Sequences.ST}`}${switchOn()}${Sequences.FRAME_START}${asked ? "" : Sequences.probes(simple)}\x1b[0m\x1b[2J`;
+  };
+
+  /** Puts everything back and swallows what is still on its way to us, so that the shell does not get it. */
+  const leave = () => {
+    if (unfinishedTimer !== null) clearTimeout(unfinishedTimer);
+    if (publishTimer !== null) clearTimeout(publishTimer);
+    unfinishedTimer = null;
+    publishTimer = null;
+    io.close();
+    if (entered) {
+      entered = false;
+      const undo = [2031, 2048, 2027]
+        .filter((number) => answers.modes.get(number) === 2)
+        .map((number) => Sequences.setMode(number, false))
+        .join("");
+      const extra = `${undo}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
+      shape = 0;
+      progressShown = false;
+      const answering = answers.settled || rounds > 0;
+      const text = `${Sequences.leave(simple, extra)}${answering ? Sequences.ATTRIBUTES_QUERY : ""}`;
+      if (output.finish(text, LEAVE_LIMIT) && answering) {
+        rounds++;
+        const trip = output.roundTrip;
+        const end = now() + (trip === null ? LEAVE_LIMIT : Math.min(LEAVE_LIMIT, trip * 3 + 100));
+        while (rounds > 0 && now() < end) {
+          const bytes = io.read();
+          if (bytes === null) io.sleep(3);
+          else {
+            trace?.("in", bytes);
+            parser.feed(bytes);
+          }
+        }
+      }
+      rounds = 0;
+    }
+    output.stop();
+    io.cooked();
+  };
+
+  const listen = () => io.open(onData, gone);
+
+  const restore = () => {
+    if (state === "over") return;
+    const wasAway = state === "away";
+    state = "over";
+    unguard();
+    if (!wasAway) leave();
+  };
+
+  function gone() {
+    if (state === "over") return;
+    entered = false;
+    restore();
+    if (options.io === undefined) process.exit(129);
+  }
+
+  const away = () => {
+    state = "away";
+    leave();
+  };
+  const back = () => {
+    if (state !== "away") return;
+    state = "running";
+    listen();
+    size = io.size();
+    send({ type: "resize", ...size });
+    send({ type: "changed" });
+  };
+
+  const unguard =
+    options.io === undefined
+      ? guard({
+          restore,
+          gone: () => {
+            entered = false;
+            restore();
+          },
+          stopped: () => {
+            if (state === "running") away();
+          },
+          continued: back,
+          resized: () => resized(io.size()),
+        })
+      : () => {};
+  listen();
+
+  return {
+    get columns() {
+      return size.columns;
+    },
+    get rows() {
+      return size.rows;
+    },
+    get capabilities() {
+      return current;
+    },
+    get roundTrip() {
+      return output.roundTrip;
+    },
+    answers,
+    encode: createEncoder(() => current, outside),
+    onEvent(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    onDrain(listener) {
+      drainListeners.add(listener);
+      return () => drainListeners.delete(listener);
+    },
+    writeFrame(bytes: string, cursor: Cursor | null) {
+      if (state !== "running") return false;
+      const wanted = cursor?.shape === undefined ? 0 : Sequences.CURSOR_SHAPES[cursor.shape];
+      const start = entered ? Sequences.FRAME_START : begin();
+      const changeShape = cursor !== null && wanted !== shape;
+      const end =
+        cursor === null
+          ? ""
+          : `${changeShape ? Sequences.cursorShape(wanted) : ""}\x1b[${cursor.y + 1};${cursor.x + 1}H${Sequences.SHOW_CURSOR}`;
+      if (!output.frame(`${start}${bytes}${end}${Sequences.FRAME_END}`)) return false;
+      if (changeShape) shape = wanted;
+      if (!asked) {
+        asked = true;
+        rounds++;
+        output.write(Sequences.questions(simple));
+        output.fenceSent();
+      }
+      return true;
+    },
+    setTitle(text) {
+      const next = plain(text);
+      if (next === title || simple) return;
+      title = next;
+      if (entered) output.write(`\x1b]2;${title}${Sequences.ST}`);
+    },
+    async copy(text) {
+      const data = Buffer.from(text, "utf8").toString("base64");
+      const fits = data.length <= MAX_CLIPBOARD;
+      const sequence = `\x1b]52;c;${data}${Sequences.ST}`;
+      const inside = multiplexer(env, answers.version);
+      if (inside === null && fits && current.clipboardWrite === "yes" && state === "running") {
+        output.write(sequence);
+        return "terminal";
+      }
+      if (await copyWithSystem(env, text)) return "system";
+      if (env.TMUX && (await copyWithTmux(text))) return "terminal";
+      if (!fits || current.clipboardWrite === "no" || state !== "running") return "failed";
+      output.write(sequence);
+      return "terminal";
+    },
+    notify(heading, body) {
+      const form = notificationForm(answers);
+      if (form === null || state !== "running") return;
+      const [head, text] = [plain(heading), plain(body)];
+      const st = Sequences.ST;
+      const sequence =
+        form === 99
+          ? `\x1b]99;i=t3:d=0;${head}${st}\x1b]99;i=t3:d=1:p=body;${text}${st}`
+          : form === 777
+            ? `\x1b]777;notify;${head.replaceAll(";", ",")};${text}${st}`
+            : `\x1b]9;${head}: ${text}${st}`;
+      output.write(outside(sequence));
+    },
+    bell() {
+      if (state === "running") output.write("\x07");
+    },
+    progress(progress) {
+      if (!current.progress || state !== "running") return;
+      const code =
+        progress === "none"
+          ? "0"
+          : progress === "busy"
+            ? "3"
+            : progress === "error"
+              ? "2;100"
+              : `1;${Math.round(Math.min(100, Math.max(0, progress)))}`;
+      progressShown = progress !== "none";
+      output.write(outside(`\x1b]9;4;${code}${Sequences.ST}`));
+    },
+    async suspend(run) {
+      if (state === "running") away();
+      try {
+        return await run();
+      } finally {
+        back();
+      }
+    },
+    restore,
+  };
+}

@@ -1,0 +1,44 @@
+const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGTERM: 15 } as const;
+
+/**
+ * Puts the terminal back however the program ends. Only a kill that cannot be caught gets past this.
+ * Returns a function that takes the handlers away again.
+ */
+export function guard(terminal: {
+  readonly restore: () => void;
+  readonly gone: () => void;
+  readonly stopped: () => void;
+  readonly continued: () => void;
+  readonly resized: () => void;
+}): () => void {
+  const removals: Array<() => void> = [];
+  const on = (event: string, listener: (...args: ReadonlyArray<unknown>) => void) => {
+    process.on(event, listener);
+    removals.push(() => process.off(event, listener));
+  };
+  const crash = (error: unknown) => {
+    terminal.restore();
+    // oxlint-disable-next-line effecttsgo/global-console -- the last words, on the normal screen
+    console.error(error);
+    process.exit(1);
+  };
+  on("exit", terminal.restore);
+  on("uncaughtException", crash);
+  on("unhandledRejection", crash);
+  for (const [signal, number] of Object.entries(SIGNALS))
+    on(signal, () => {
+      if (signal === "SIGHUP") terminal.gone();
+      else terminal.restore();
+      process.exit(128 + number);
+    });
+  // Ctrl+Z is a key here. This is somebody else stopping us, such as `kill -TSTP`.
+  on("SIGTSTP", () => {
+    terminal.stopped();
+    process.kill(process.pid, "SIGSTOP");
+  });
+  on("SIGCONT", terminal.continued);
+  on("SIGWINCH", terminal.resized);
+  return () => {
+    for (const remove of removals) remove();
+  };
+}

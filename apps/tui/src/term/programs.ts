@@ -1,0 +1,78 @@
+// oxlint-disable effecttsgo/node-builtin-import -- small local programs around the terminal
+import * as NodeChildProcess from "node:child_process";
+import type { Env, TmuxFacts } from "./capabilities.ts";
+
+const PATIENCE = 2_000;
+
+/** Runs a program with some input. Resolves to its output, or null if it is missing, fails or hangs. */
+function run(
+  command: string,
+  args: ReadonlyArray<string>,
+  input: string | null,
+): Promise<string | null> {
+  return new Promise((resolve) => {
+    const child = NodeChildProcess.spawn(command, args, {
+      stdio: [input === null ? "ignore" : "pipe", input === null ? "pipe" : "ignore", "ignore"],
+      timeout: PATIENCE,
+    });
+    let output = "";
+    child.stdout?.setEncoding("utf8").on("data", (text: string) => (output += text));
+    child.on("error", () => resolve(null));
+    child.on("close", (code) => resolve(code === 0 ? output : null));
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(input);
+  });
+}
+
+const FACTS = [
+  "version",
+  "allow-passthrough",
+  "set-clipboard",
+  "client_termfeatures",
+  "client_termtype",
+  "client_termname",
+];
+
+/** Only works on the machine where tmux runs, which is where its answers are needed. */
+export async function askTmux(env: Env): Promise<TmuxFacts | null> {
+  if (!env.TMUX) return null;
+  const format = FACTS.map((name) => `#{${name}}`).join("\t");
+  const pane = env.TMUX_PANE ? ["-t", env.TMUX_PANE] : [];
+  const answer = await run("tmux", ["display-message", "-p", ...pane, format], null);
+  if (answer === null) return null;
+  const [version = "", passthrough, clipboard, features = "", type = "", name = ""] = answer
+    .replace(/\n$/, "")
+    .split("\t");
+  return {
+    version,
+    passthrough: passthrough === "on" || passthrough === "all",
+    clipboard: clipboard !== "off" && features.split(",").includes("clipboard"),
+    features: features.split(",").filter(Boolean),
+    outside: type || name,
+  };
+}
+
+/** Hands text to tmux, which keeps it as a paste buffer and passes it to the terminal outside. */
+export const copyWithTmux = async (text: string) =>
+  (await run("tmux", ["load-buffer", "-w", "-"], text)) !== null;
+
+/** Over SSH the clipboard of this machine is the wrong one. */
+function clipboardProgram(env: Env): ReadonlyArray<ReadonlyArray<string>> {
+  if (env.SSH_CONNECTION || env.SSH_TTY || env.SSH_CLIENT) return [];
+  // oxlint-disable-next-line t3code/no-global-process-runtime -- no Effect in this layer
+  if (process.platform === "darwin") return [["pbcopy"]];
+  if (env.WSL_DISTRO_NAME) return [["clip.exe"]];
+  if (env.WAYLAND_DISPLAY) return [["wl-copy"]];
+  if (env.DISPLAY)
+    return [
+      ["xclip", "-selection", "clipboard"],
+      ["xsel", "--clipboard", "--input"],
+    ];
+  return [];
+}
+
+export async function copyWithSystem(env: Env, text: string): Promise<boolean> {
+  for (const [command, ...args] of clipboardProgram(env))
+    if ((await run(command!, args, text)) !== null) return true;
+  return false;
+}
