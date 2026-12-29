@@ -200,6 +200,10 @@ describe("markdown", () => {
     }
   });
 
+  it("survives lists inside of lists without end", () => {
+    expect(show(`${"- ".repeat(5000)}x`, 60).join("")).toContain("x");
+  });
+
   it("never makes a row that is too wide", () => {
     for (let width = 6; width < 70; width++) {
       const block = createMarkdown("a");

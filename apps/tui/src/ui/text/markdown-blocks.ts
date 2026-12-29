@@ -32,7 +32,11 @@ export interface ParseOptions {
   readonly open: boolean;
   /** Collects `[label]: address`. */
   readonly references: Map<string, string>;
+  /** How many lists and quotes are around it. */
+  readonly depth?: number;
 }
+
+const DEEPEST = 12;
 
 const FENCE = /^( {0,3})(`{3,}(?=[^`]*$)|~{3,})[ \t]*(\S*)/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
@@ -105,6 +109,9 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
       : spaced;
   });
   const nodes: Array<Node> = [];
+  const depth = (options.depth ?? 0) + 1;
+  if (depth > DEEPEST)
+    return [{ kind: "paragraph", text: lines.join("\n").trim(), line: 0, spaced: false }];
   let spaced = false;
   let i = 0;
 
@@ -170,6 +177,7 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
       const alert = ALERT.exec(body[0]!)?.[1]?.toLowerCase() ?? null;
       const children = parseBlocks(alert === null ? body : body.slice(1), {
         ...options,
+        depth,
         open: options.open && i >= lines.length,
       });
       nodes.push({ kind: "quote", alert, children, ...place });
@@ -203,7 +211,11 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
       }
       const task = TASK.exec(body[0]!);
       if (task !== null) body[0] = body[0]!.slice(task[0].length);
-      const children = parseBlocks(body, { ...options, open: options.open && i >= lines.length });
+      const children = parseBlocks(body, {
+        ...options,
+        depth,
+        open: options.open && i >= lines.length,
+      });
       const marker = /\d/.test(mark) ? mark : "-";
       const box = task === null ? "" : task[1] === " " ? " [ ]" : " [x]";
       nodes.push({ kind: "item", marker: marker + box, children, ...place });

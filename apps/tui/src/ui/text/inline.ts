@@ -78,17 +78,21 @@ function trimAddress(address: string): string {
   }
 }
 
+/** No one writes longer names for a link, and looking further for every bracket would take for ever. */
+const LONGEST_LABEL = 1000;
+
 function closingBracket(text: string, from: number): number {
   let depth = 0;
-  for (let i = from; i < text.length; i++) {
+  const end = Math.min(text.length, from + LONGEST_LABEL);
+  for (let i = from; i < end; i++) {
     const char = text[i];
     if (char === "\\") i++;
     else if (char === "`") {
       const run = /`+/y;
       run.lastIndex = i;
       const ticks = run.exec(text)![0];
-      const end = text.indexOf(ticks, i + ticks.length);
-      i = end < 0 ? i + ticks.length - 1 : end + ticks.length - 1;
+      const close = text.indexOf(ticks, i + ticks.length);
+      i = (close < 0 ? i : close) + ticks.length - 1;
     } else if (char === "[") depth++;
     else if (char === "]" && --depth === 0) return i;
   }
