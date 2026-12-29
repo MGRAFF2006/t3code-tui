@@ -18,6 +18,7 @@ import type {
 } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
+import type { Task, TurnChanges } from "./types.ts";
 
 type Projection = OrchestrationV2ThreadProjection;
 type Run = Projection["runs"][number];
@@ -49,6 +50,7 @@ export class FakeThread {
   readonly id: ThreadId;
   projection: Projection;
   now: number;
+  tasks: ReadonlyArray<Task> = [];
   private counter = 0;
 
   constructor(
@@ -279,6 +281,29 @@ export class FakeThread {
       (item) => ({ ...item, status: "completed", completedAt: at(this.now) }),
     );
     return this;
+  }
+
+  plansTasks(...tasks: ReadonlyArray<readonly [Task["status"], string]>): this {
+    this.tasks = tasks.map(([status, text], index) => ({ id: `task-${index}`, text, status }));
+    return this;
+  }
+
+  /** What each finished turn changed, from its file edits. */
+  get changes(): ReadonlyArray<TurnChanges> {
+    return this.projection.runs.flatMap((run) => {
+      const edits = this.projection.turnItems.flatMap((item) =>
+        item.type === "file_change" && item.runId === run.id ? [item] : [],
+      );
+      if (run.completedAt === null || edits.length === 0) return [];
+      return [
+        {
+          runId: run.id,
+          files: new Set(edits.map((item) => item.fileName)).size,
+          additions: edits.reduce((sum, item) => sum + (item.additions ?? 0), 0),
+          deletions: edits.reduce((sum, item) => sum + (item.deletions ?? 0), 0),
+        },
+      ];
+    });
   }
 
   /** Ends the current run and starts the next queued message unless the person stopped it. */

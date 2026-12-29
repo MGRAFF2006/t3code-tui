@@ -132,6 +132,10 @@ export function createClient(options: ClientOptions = {}): T3Client {
       }),
     modelsFor: (environmentId, projectId) =>
       live?.modelsFor(environmentId, projectId) ?? lateModels(environmentId, projectId),
+    settle: (ref, settled) => later((client) => client.settle(ref, settled)),
+    snooze: (ref, time) => later((client) => client.snooze(ref, time)),
+    markUnread: (ref) => later((client) => client.markUnread(ref)),
+    rename: (ref, title) => later((client) => client.rename(ref, title)),
     startThread: (input) => later((client) => client.startThread(input)),
     connectLocal: () => later((client) => client.connectLocal()),
     pair: (url) => later((client) => client.pair(url)),

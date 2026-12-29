@@ -29,6 +29,7 @@ import type { ModelChoice, Overview, Result, T3Client } from "./types.ts";
 
 const CONNECT_WAIT_MS = 15_000;
 const LOCAL_CHECK_MS = 1_000;
+const QUIET = { reportFailure: false } as const;
 
 export interface LiveInput {
   readonly folders: ClientFolders;
@@ -263,6 +264,84 @@ export function startLive(input: LiveInput): LiveClient {
   };
 
   return {
+    settle: async ({ environmentId, threadId }, settled) =>
+      commandResult(
+        settled
+          ? await runAtomCommand(
+              registry,
+              atoms.commands.settle,
+              {
+                environmentId,
+                input: { threadId },
+              },
+              QUIET,
+            )
+          : await runAtomCommand(
+              registry,
+              atoms.commands.unsettle,
+              {
+                environmentId,
+                input: { threadId, reason: "user" },
+              },
+              QUIET,
+            ),
+        hostLabel(environmentId),
+        "The thread could not be moved.",
+      ),
+    snooze: async ({ environmentId, threadId }, time) =>
+      commandResult(
+        time === null
+          ? await runAtomCommand(
+              registry,
+              atoms.commands.unsnooze,
+              {
+                environmentId,
+                input: { threadId, reason: "user" },
+              },
+              QUIET,
+            )
+          : await runAtomCommand(
+              registry,
+              atoms.commands.snooze,
+              {
+                environmentId,
+                input: { threadId, snoozedUntil: new Date(time).toISOString() },
+              },
+              QUIET,
+            ),
+        hostLabel(environmentId),
+        "The thread could not be snoozed.",
+      ),
+    markUnread: async ({ environmentId, threadId }) =>
+      commandResult(
+        await runAtomCommand(
+          registry,
+          atoms.commands.markUnread,
+          {
+            environmentId,
+            input: { threadId },
+          },
+          QUIET,
+        ),
+        hostLabel(environmentId),
+        "The thread could not be marked unread.",
+      ),
+    rename: async ({ environmentId, threadId }, title) =>
+      title.trim() === ""
+        ? failure("A title cannot be empty.")
+        : commandResult(
+            await runAtomCommand(
+              registry,
+              atoms.commands.updateMetadata,
+              {
+                environmentId,
+                input: { threadId, title: title.trim() },
+              },
+              QUIET,
+            ),
+            hostLabel(environmentId),
+            "The thread could not be renamed.",
+          ),
     open: (ref) => openThread(services, visits, ref),
     modelsFor: (environmentId, projectId) => {
       const key = `${environmentId}:${projectId}`;

@@ -5,11 +5,16 @@ import {
   keptProviderTurns,
   latestProviderTurnTokenUsage,
 } from "@t3tools/client-runtime/state/context-window";
+import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import {
+  deriveThreadActivityRun,
   deriveThreadRuntime,
   threadRuntimeHasInterruptibleRun,
 } from "@t3tools/client-runtime/state/thread-execution";
-import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import {
+  resolveThreadWorkingStartedAt,
+  threadRuntimeIsActive,
+} from "@t3tools/client-runtime/state/models";
 import {
   derivePendingThreadRequests,
   pushHooksApprovalRows,
@@ -22,7 +27,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-workflows";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
-import type { Delivery, QueuedMessage, Request } from "./types.ts";
+import type { Delivery, QueuedMessage, Request, Task, TurnChanges } from "./types.ts";
 
 const GONE =
   "The agent process behind this request is gone. Stop the run or send a message to continue.";
@@ -34,12 +39,12 @@ const APPROVAL_TITLES: Partial<Record<ProviderRequestKind, string>> = {
 };
 
 const DEFAULT_DECISIONS = [
-  { id: "accept", label: "Allow once" },
-  { id: "acceptForSession", label: "Allow for this session" },
-  { id: "decline", label: "Decline" },
+  { id: "accept", label: "Allow once", project: false, warning: null },
+  { id: "acceptForSession", label: "Allow for this session", project: false, warning: null },
+  { id: "decline", label: "Decline", project: false, warning: null },
 ] as const;
 
-function approval(request: ThreadPendingApproval): Request {
+function approval(request: ThreadPendingApproval, canSaveRules: boolean): Request {
   const hooks = request.pushHooks;
   return {
     kind: "approval",
@@ -55,8 +60,14 @@ function approval(request: ThreadPendingApproval): Request {
     reason: request.reason ?? null,
     blocked: request.responseCapability === "live" ? null : GONE,
     decisions:
-      request.options?.map((option) => ({ id: option.decision, label: option.label })) ??
-      DEFAULT_DECISIONS,
+      request.options
+        ?.filter((option) => option.scope !== "project" || canSaveRules)
+        .map((option) => ({
+          id: option.decision,
+          label: option.scope === "project" ? "Always allow in this project" : option.label,
+          project: option.scope === "project",
+          warning: option.warning ?? null,
+        })) ?? DEFAULT_DECISIONS,
   };
 }
 
@@ -84,6 +95,9 @@ function question(request: ThreadPendingUserInput): Request {
 
 export interface ThreadControls {
   readonly running: boolean;
+  readonly runningSince: number | null;
+  readonly tasks: ReadonlyArray<Task>;
+  readonly changes: ReadonlyArray<TurnChanges>;
   readonly interruptibleRunId: OrchestrationV2ThreadProjection["runs"][number]["id"] | null;
   readonly requests: ReadonlyArray<Request>;
   readonly queued: ReadonlyArray<QueuedMessage>;
@@ -94,12 +108,47 @@ export interface ThreadControls {
 
 const IDLE_DELIVERIES: ReadonlyArray<Delivery> = ["send"];
 
-export function threadControls(projection: OrchestrationV2ThreadProjection): ThreadControls {
+const NO_TASKS: ReadonlyArray<Task> = [];
+
+function currentTasks(projection: OrchestrationV2ThreadProjection): ReadonlyArray<Task> {
+  const plan = projection.plans.findLast(
+    (entry) => entry.kind === "todo_list" && entry.status !== "superseded",
+  );
+  return plan?.kind === "todo_list"
+    ? plan.steps.map(({ id, text, status }) => ({ id, text, status }))
+    : NO_TASKS;
+}
+
+function turnChanges(projection: OrchestrationV2ThreadProjection): ReadonlyArray<TurnChanges> {
+  return deriveThreadCheckpointSummaries(projection).flatMap(({ runId, files, filesTotal }) => {
+    if (files.length === 0) return [];
+    const sum = (key: "additions" | "deletions") =>
+      filesTotal?.[key] ?? files.reduce((total, file) => total + file[key], 0);
+    return [
+      {
+        runId,
+        files: filesTotal?.count ?? files.length,
+        additions: sum("additions"),
+        deletions: sum("deletions"),
+      },
+    ];
+  });
+}
+
+export function threadControls(
+  projection: OrchestrationV2ThreadProjection,
+  /** Whether this client may save an approval as a project rule. */
+  canSaveRules = true,
+): ThreadControls {
   const runtime = deriveThreadRuntime(projection);
   const running = threadRuntimeIsActive(runtime);
   const activeRunId = running ? (runtime?.activeRunId ?? null) : null;
   const workflow = deriveThreadQueueWorkflowState(projection);
   const canSteer = workflow.canPromoteToSteer && !runStopRequested(projection, activeRunId);
+  const since = Date.parse(
+    resolveThreadWorkingStartedAt({ latestRun: deriveThreadActivityRun(projection), runtime }) ??
+      "",
+  );
   const pending = derivePendingThreadRequests(projection);
   const providerThread =
     projection.providerThreads.find(
@@ -112,10 +161,16 @@ export function threadControls(projection: OrchestrationV2ThreadProjection): Thr
   )?.usedPercentage;
   return {
     running,
+    runningSince: Number.isNaN(since) ? null : since,
+    tasks: currentTasks(projection),
+    changes: turnChanges(projection),
     interruptibleRunId: threadRuntimeHasInterruptibleRun(runtime)
       ? (runtime?.activeRunId ?? null)
       : null,
-    requests: [...pending.approvals.map(approval), ...pending.userInputs.map(question)],
+    requests: [
+      ...pending.approvals.map((entry) => approval(entry, canSaveRules)),
+      ...pending.userInputs.map(question),
+    ],
     queued: workflow.queuedRuns.map(({ run, text }) => ({ id: run.id, text })),
     queuePaused: workflow.isHeld,
     deliveries: running

@@ -7,14 +7,23 @@ import * as NodePath from "node:path";
 import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
+  AuthSettingsWriteScope,
   AuthTerminalReadScope,
 } from "@t3tools/contracts/auth";
 import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
 import { readText } from "./files.ts";
 import type { Failure } from "./types.ts";
 
-/** Read threads, work in them, and see whether a terminal runs. Nothing else is asked for. */
-const SCOPES = [AuthOrchestrationReadScope, AuthOrchestrationOperateScope, AuthTerminalReadScope];
+/**
+ * Read threads, work in them, see whether a terminal runs, and save "always allow in this project",
+ * which the server stores as a setting. Nothing else is asked for.
+ */
+const SCOPES = [
+  AuthOrchestrationReadScope,
+  AuthOrchestrationOperateScope,
+  AuthTerminalReadScope,
+  AuthSettingsWriteScope,
+];
 const PROBE_TIMEOUT_MS = 3_000;
 const COMMAND_TIMEOUT_MS = 30_000;
 

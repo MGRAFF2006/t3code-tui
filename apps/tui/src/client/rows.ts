@@ -9,6 +9,7 @@ import {
   createMemoizedSettledThreadSorter,
   partitionThreadList,
 } from "@t3tools/client-runtime/state/thread-list";
+import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
   hasUnseenRunFailure,
   isThreadWokeUnseen,
@@ -165,6 +166,11 @@ export function createOverviewAtom(input: {
         projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
         hostLabel: labels.get(thread.environmentId) ?? "",
         status,
+        // The other clients keep this rule in their apps; client-runtime only has the shell field.
+        planReady:
+          status === "ready" &&
+          thread.interactionMode === "plan" &&
+          thread.hasActionableProposedPlan,
         unread:
           (status === "ready" && hasUnseenCompletion(thread)) ||
           (status === "failed" && hasUnseenRunFailure(thread)),
@@ -175,7 +181,7 @@ export function createOverviewAtom(input: {
         terminalRunning: terminals.has(key),
         hasDraft: drafts.has(key),
         branch: thread.branch,
-        updatedAt: time(thread.updatedAt) ?? 0,
+        updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
         runningSince:
           status === "working" || status === "preparing"
             ? time(resolveThreadWorkingStartedAt(thread))

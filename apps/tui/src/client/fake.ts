@@ -62,11 +62,16 @@ interface Entry extends FakeEntry {
   readonly draft: ReturnType<typeof createSignal<string>>;
   pending: ReadonlyArray<Pending>;
   streamed: number;
+  readonly seenAt: number | null;
 }
 
 const ok: Result = { ok: true };
 const fail = (message: string) => ({ ok: false as const, message });
 const CHUNKS = STREAM_TEXT.match(/(?:\S+\s*){1,4}/gu) ?? [];
+const isStreaming = (entry: Entry) =>
+  entry.thread.projection.turnItems.some(
+    (item) => item.type === "assistant_message" && item.streaming,
+  );
 const SECTIONS = ["pinned", "active", "snoozed", "settled"];
 const section = (row: ThreadRow) =>
   SECTIONS.indexOf(row.shelf === "active" ? (row.pinned ? "pinned" : "active") : row.shelf);
@@ -79,6 +84,10 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       draft: createSignal(""),
       pending: [],
       streamed: 0,
+      // An unread thread was last seen right after its first message.
+      seenAt: entry.row.unread
+        ? (entry.thread.projection.turnItems[0]?.updatedAt.epochMilliseconds ?? null)
+        : entry.thread.now,
     });
     entries.set(entry.row.key, adopted);
     return adopted;
@@ -140,6 +149,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     }
     if (busy && delivery !== "restart") {
       thread.steer(text, id);
+      const waits = threadControls(thread.projection).requests.length > 0;
+      if (!waits && !isStreaming(entry)) thread.say("", { streaming: true });
       update(entry);
       return "steer";
     }
@@ -172,10 +183,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   const step = () => {
     for (const entry of entries.values()) {
       if (!entry.thread.run || offline(entry)) continue;
-      const streaming = entry.thread.projection.turnItems.some(
-        (item) => item.type === "assistant_message" && item.streaming,
-      );
-      if (!streaming) continue;
+      if (!isStreaming(entry)) continue;
       const chunk = CHUNKS[entry.streamed] ?? "";
       entry.streamed += 1;
       const last = entry.streamed >= CHUNKS.length;
@@ -218,7 +226,10 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         }),
         hasEarlier: entry.earlier > 0,
         loadingEarlier: false,
+        seenAt: entry.seenAt,
         ...controls,
+        tasks: thread.tasks,
+        changes: thread.changes,
         // The fake has no provider session, so T3's rules cannot tell what it could steer.
         deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
         unconfirmed: entry.pending.map(({ id, text, problem }) => ({ id, text, problem })),
@@ -288,6 +299,17 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         return Promise.resolve(
           attempt(entry, { id: `fake-message-${sequence}`, text, delivery, problem: null }),
         );
+      },
+      groupTime: feed.groupTime,
+      redirect: async (text) => {
+        if (text.trim() === "") return fail("Write a message first.");
+        if (offline(entry)) return fail(`${entry.row.hostLabel} is not connected.`);
+        for (const request of threadControls(thread.projection).requests)
+          if (request.kind === "approval") thread.resolve(request.id);
+        sequence += 1;
+        if (entry.draft.get() === text) entry.draft.set("");
+        const id = `fake-message-${sequence}`;
+        return { ok: true, id, state: "delivered", delivery: deliver(entry, id, text, "steer") };
       },
       retryUnconfirmed: (id) => {
         const message = entry.pending.find((item) => item.id === id);
@@ -387,6 +409,13 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         for (const message of entry.pending) if (message.problem === null) attempt(entry, message);
   };
 
+  const organize = (ref: ThreadRef, patch: Partial<ThreadRow>): Promise<Result> => {
+    const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
+    if (!entry) return Promise.resolve(fail("This thread was deleted."));
+    update(entry, patch);
+    return Promise.resolve(ok);
+  };
+
   return {
     overview,
     open,
@@ -413,6 +442,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
           projectTitle: project.title,
           hostLabel: hosts.find((host) => host.environmentId === environmentId)?.label ?? "",
           status: "working",
+          planReady: false,
           unread: false,
           woke: false,
           pinned: false,
@@ -433,6 +463,11 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       });
       return Promise.resolve(sent.ok ? { ...sent, ref } : sent);
     },
+    settle: (ref, settled) => organize(ref, { shelf: settled ? "settled" : "active" }),
+    snooze: (ref, time) =>
+      organize(ref, { shelf: time === null ? "active" : "snoozed", snoozedUntil: time }),
+    markUnread: (ref) => organize(ref, { unread: true }),
+    rename: (ref, title) => organize(ref, { title }),
     modelsFor: () => createSignal(fakeModels),
     connectLocal: () => Promise.resolve(ok),
     pair: (url) =>

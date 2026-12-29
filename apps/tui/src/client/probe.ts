@@ -3,7 +3,7 @@
  *   node src/client/probe.ts FOLDER T3_HOME RESTART_COMMAND
  * Only for disposable servers with the `Replay (dev)` provider: it starts threads and restarts the server.
  */
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-console -- a plain script
+// oxlint-disable effecttsgo/global-date, effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-console -- a plain script
 import * as NodeChildProcess from "node:child_process";
 import * as NodeNet from "node:net";
 import * as NodePath from "node:path";
@@ -114,13 +114,15 @@ async function lossyProxy(target: URL) {
   };
 }
 
-async function basics(client: T3Client) {
+async function signIn(client: T3Client) {
   const signedIn = await client.connectLocal();
   report("connect without a pasted link", signedIn.ok, signedIn);
   await until(client.overview, (value) => value.freshness === "live");
   const { threads, projects } = client.overview.get();
   report("list", threads.length > 0, `${threads.length} threads, ${projects.length} projects`);
+}
 
+async function basics(client: T3Client) {
   let emitted = 0;
   const thread = await start(client, "bench-stream", "Watch the restore.");
   const stop = thread.subscribe(() => (emitted += 1));
@@ -156,8 +158,8 @@ async function basics(client: T3Client) {
   report("queue waits after a stop", queuePaused && left.length === 1, { queuePaused, left });
   report("resume queue", (await thread.resumeQueue()).ok);
   report("queued message runs", await until(thread, (value) => value.running));
-  await thread.interrupt();
-  await until(thread, (value) => !value.running);
+  const again = await thread.interrupt();
+  report("stop right after the start", again.ok && (await until(thread, (v) => !v.running)), again);
   stop();
   thread.close();
 }
@@ -218,29 +220,87 @@ async function requests(client: T3Client) {
 
 /** What the server does with a message while it waits for an approval, by delivery. */
 async function messageDuringApproval(client: T3Client) {
-  for (const delivery of ["queue", "steer", "restart"] as const) {
+  for (const delivery of ["queue", "steer", "restart", "redirect"] as const) {
     const thread = await waitingForApproval(client);
-    const sent = await thread.send(`Do it differently (${delivery}).`, delivery);
+    const asked = thread.get().requests[0]!.id;
+    const text = `Do it differently (${delivery}).`;
+    const sent =
+      delivery === "redirect" ? await thread.redirect(text) : await thread.send(text, delivery);
     await pause(4_000);
     const { requests: open, queued, running, feed } = thread.get();
+    const same = open.some((request) => request.id === asked);
     console.log(
       `${at()} info message during approval, ${delivery}:`,
       JSON.stringify({
-        sent,
-        requests: open.length,
+        sent: sent.ok ? `${sent.state} as ${sent.delivery}` : sent.message,
+        approval: same ? "still open" : open.length > 0 ? "closed, a new one asks" : "closed",
         queued: queued.length,
         running,
         feed: feed
-          .slice(-4)
-          .map((e) =>
-            e.type === "message" ? `${e.message.role}: ${e.message.text.slice(0, 60)}` : e.type,
+          .slice(-5)
+          .map((entry) =>
+            entry.type === "message"
+              ? `${entry.message.role}: ${entry.message.text.slice(0, 50)}`
+              : entry.type === "work-toggle"
+                ? entry.summary
+                : entry.type === "run-fold"
+                  ? entry.label
+                  : entry.type,
           ),
       }),
     );
+    if (delivery === "redirect")
+      report(
+        "redirect closes the approval and delivers",
+        sent.ok && !same && messages(thread.get(), text) === 1,
+      );
     for (const request of thread.get().requests) await thread.decide(request.id, "decline");
     await thread.interrupt();
     thread.close();
   }
+}
+
+async function organizing(client: T3Client) {
+  const thread = await start(client, "bench-heavy", "Refactor the rules.");
+  await until(thread, (value) => !value.loading && !value.running && value.feed.length > 2);
+  const fold = thread.get().feed.find((entry) => entry.type === "run-fold");
+  if (fold) thread.toggleGroup(fold.id);
+  const groups = () =>
+    thread.get().feed.flatMap((entry) => (entry.type === "work-toggle" ? [entry] : []));
+  await until(thread, () => groups().length > 0, 5_000);
+  const group = groups()[0];
+  report(
+    "a closed group knows its times",
+    group !== undefined && thread.groupTime(group.groupId) !== null,
+    group && { summary: group.summary, ...thread.groupTime(group.groupId) },
+  );
+  if (group) thread.toggleGroup(group.groupId);
+  const call = thread
+    .get()
+    .feed.flatMap((entry) => (entry.type === "activity-group" ? entry.activities : []))[0];
+  const detail = call ? await thread.detail(call.id) : null;
+  report("full text of a call", detail !== null, detail?.slice(0, 80));
+  const { ref } = thread.get();
+  const row = () =>
+    client.overview.get().threads.find((entry) => entry.ref.threadId === ref.threadId);
+  const becomes = (name: string, wanted: () => boolean) =>
+    until(client.overview, wanted, 5_000).then((ok) => report(name, ok, row()?.shelf));
+  thread.setVisible(true);
+  await becomes("opening clears the news", () => row()?.unread === false);
+  thread.setVisible(false);
+  await client.markUnread(ref);
+  await becomes("mark unread", () => row()?.unread === true);
+  await client.settle(ref, true);
+  await becomes("settle", () => row()?.shelf === "settled");
+  await client.settle(ref, false);
+  await becomes("reopen", () => row()?.shelf === "active");
+  await client.snooze(ref, Date.now() + 3_000);
+  await becomes("snooze", () => row()?.shelf === "snoozed");
+  await until(client.overview, () => row()?.shelf === "active", 8_000);
+  await becomes("wakes by itself", () => row()?.woke === true);
+  await client.rename(ref, "Größe 日本 🥋");
+  await becomes("rename", () => row()?.title === "Größe 日本 🥋");
+  thread.close();
 }
 
 async function restarts(client: T3Client) {
@@ -289,28 +349,6 @@ async function lostSends() {
   );
   const offline = await thread.send("Written offline.", "send");
   report("a message written offline waits", offline.ok && offline.state === "waiting", offline);
-  if (process.env.T3_TUI_DEBUG) {
-    client.overview.subscribe(() =>
-      console.log(
-        at(),
-        "host",
-        client.overview.get().hosts[0]?.phase,
-        client.overview.get().hosts[0]?.problem,
-      ),
-    );
-    thread.subscribe(() => {
-      const v = thread.get();
-      console.log(
-        at(),
-        "thread",
-        v.freshness,
-        v.running,
-        v.unconfirmed.length,
-        v.feed.length,
-        v.problem,
-      );
-    });
-  }
   proxy.set("pass");
   await until(thread, (value) => value.unconfirmed.length === 0 && !value.running, 60_000);
   await pause(1_000);
@@ -352,9 +390,10 @@ const client = createClient({ folder: NodePath.join(folder, "main"), t3Home: hom
 console.log(
   `${at()} info list on screen, ${client.overview.get().threads.length} threads from disk`,
 );
-const parts = { basics, requests, messageDuringApproval, restarts, lostSends };
+const parts = { basics, requests, organizing, messageDuringApproval, restarts, lostSends };
 const only = process.env.PROBE_ONLY?.split(",");
 try {
+  await signIn(client);
   for (const [name, part] of Object.entries(parts))
     if (only === undefined || only.includes(name)) await part(client);
 } catch (error) {

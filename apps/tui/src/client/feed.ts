@@ -33,6 +33,9 @@ export interface Feed {
   readonly build: (source: FeedSource) => ReadonlyArray<ThreadFeedEntry>;
   /** Returns the work the server left out of a fold that was just opened. */
   readonly toggle: (id: string) => ReadonlyArray<string>;
+  readonly groupTime: (
+    groupId: string,
+  ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
 }
 
 export function createFeed(): Feed {
@@ -41,37 +44,50 @@ export function createFeed(): Feed {
   let groups: ReadonlySet<string> = new Set();
   let latest: ReturnType<typeof deriveThreadActivityRun> = null;
   let shown: ReadonlyArray<ThreadFeedEntry> = [];
+  let source: FeedSource | null = null;
+  /** Finished groups never change, so their times are kept. */
+  const times = new Map<string, { readonly startedAt: number; readonly endedAt: number | null }>();
+
+  const present = (
+    { projection, hasEarlier }: FeedSource,
+    openGroups: ReadonlySet<string>,
+    withCache?: typeof cache,
+  ) => {
+    const runlessSince = deriveRunlessWorkStartedAt(projection);
+    return deriveThreadFeedPresentation(
+      buildThreadFeed(projection.visibleTurnItems, {
+        attempts: projection.attempts,
+        nodes: projection.nodes,
+        cache,
+      }),
+      latest,
+      folds.expandedRunIds,
+      openGroups,
+      resolveThreadWorkingStartedAt({
+        latestRun: latest,
+        runtime: deriveThreadRuntime(projection),
+      }) ?? runlessSince,
+      runlessSince !== null,
+      withCache,
+      {
+        toolCallVisibility: "showAll",
+        revealedMessageId: null,
+        cutOffRun: cutOffRun(
+          hasEarlier ? projection.visibleTurnItems[0]?.item : undefined,
+          projection.runs,
+        ),
+        hasSubagents: projection.subagents.length > 0,
+      },
+    );
+  };
   return {
-    build: ({ projection, hasEarlier, providers }) => {
+    build: (current) => {
+      source = current;
+      const { projection, providers } = current;
       const run = deriveThreadActivityRun(projection, providers);
       if (latest !== null && run !== null) folds = runFoldsAfterLatestRunChange(folds, latest, run);
       latest = run;
-      const runlessSince = deriveRunlessWorkStartedAt(projection);
-      const next = deriveThreadFeedPresentation(
-        buildThreadFeed(projection.visibleTurnItems, {
-          attempts: projection.attempts,
-          nodes: projection.nodes,
-          cache,
-        }),
-        run,
-        folds.expandedRunIds,
-        groups,
-        resolveThreadWorkingStartedAt({
-          latestRun: run,
-          runtime: deriveThreadRuntime(projection),
-        }) ?? runlessSince,
-        runlessSince !== null,
-        cache,
-        {
-          toolCallVisibility: "showAll",
-          revealedMessageId: null,
-          cutOffRun: cutOffRun(
-            hasEarlier ? projection.visibleTurnItems[0]?.item : undefined,
-            projection.runs,
-          ),
-          hasSubagents: projection.subagents.length > 0,
-        },
-      );
+      const next = present(current, groups, cache);
       const known = new Map(shown.map((entry) => [entry.id, entry]));
       const rows = next.map((entry) => {
         const previous = known.get(entry.id);
@@ -80,6 +96,39 @@ export function createFeed(): Feed {
       if (rows.length !== shown.length || rows.some((entry, index) => entry !== shown[index]))
         shown = rows;
       return shown;
+    },
+    groupTime: (groupId) => {
+      const known = times.get(groupId);
+      if (known !== undefined || source === null) return known ?? null;
+      // A closed group does not name its calls, so every group is opened once on the side.
+      const all = new Set(
+        shown.flatMap((entry) => (entry.type === "work-toggle" ? [entry.groupId] : [])),
+      );
+      if (!all.has(groupId)) return null;
+      const live = new Set(
+        shown.flatMap((entry) =>
+          entry.type === "work-toggle" && entry.live ? [entry.groupId] : [],
+        ),
+      );
+      let found: ReturnType<Feed["groupTime"]> = null;
+      for (const entry of present(source, all)) {
+        if (entry.type !== "activity-group" || !entry.id.startsWith("work-details:")) continue;
+        const id = entry.id.slice("work-details:".length);
+        const items = entry.activities.map((activity) => activity.projectedItem.item);
+        const starts = items.map((item) => (item.startedAt ?? item.updatedAt).epochMilliseconds);
+        const open = live.has(id) || items.some((item) => item.status === "running");
+        const time = {
+          startedAt: Math.min(...starts),
+          endedAt: open
+            ? null
+            : Math.max(
+                ...items.map((item) => (item.completedAt ?? item.updatedAt).epochMilliseconds),
+              ),
+        };
+        if (!open) times.set(id, time);
+        if (id === groupId) found = time;
+      }
+      return found;
     },
     toggle: (id) => {
       const fold = shown.find((entry) => entry.type === "run-fold" && entry.id === id);

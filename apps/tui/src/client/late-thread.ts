@@ -19,6 +19,10 @@ export function lateThread(input: {
     feed: [],
     hasEarlier: false,
     loadingEarlier: false,
+    seenAt: null,
+    runningSince: row?.runningSince ?? null,
+    tasks: [],
+    changes: [],
     running: row?.status === "working",
     requests: [],
     queued: [],
@@ -62,6 +66,7 @@ export function lateThread(input: {
       visible = next;
       handle?.setVisible(next);
     },
+    groupTime: (id) => handle?.groupTime(id) ?? null,
     toggleGroup: (id) => handle?.toggleGroup(id),
     detail: (id) =>
       ready.then(
@@ -70,6 +75,7 @@ export function lateThread(input: {
       ),
     loadEarlier: () => late((opened) => opened.loadEarlier()),
     send: (text, delivery) => late((opened) => opened.send(text, delivery)),
+    redirect: (text) => late((opened) => opened.redirect(text)),
     retryUnconfirmed: (id) => late((opened) => opened.retryUnconfirmed(id)),
     discardUnconfirmed: (id) => late((opened) => opened.discardUnconfirmed(id)),
     interrupt: () => late((opened) => opened.interrupt()),

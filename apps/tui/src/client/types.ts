@@ -5,6 +5,7 @@
 import type {
   EnvironmentId,
   ProjectId,
+  RunId,
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
@@ -53,6 +54,8 @@ export interface ThreadRow {
   readonly projectTitle: string;
   readonly hostLabel: string;
   readonly status: ThreadListStatus;
+  /** A finished plan waits for the person ("Plan Ready"). */
+  readonly planReady: boolean;
   /** Finished or failed since the person last looked. */
   readonly unread: boolean;
   readonly woke: boolean;
@@ -64,6 +67,7 @@ export interface ThreadRow {
   readonly terminalRunning: boolean;
   readonly hasDraft: boolean;
   readonly branch: string | null;
+  /** T3's activity time: the last message or run. A rename does not move it. */
   readonly updatedAt: number;
   /** Set while working: when the current run started. */
   readonly runningSince: number | null;
@@ -93,6 +97,9 @@ export type Request =
       readonly decisions: ReadonlyArray<{
         readonly id: ProviderApprovalDecision;
         readonly label: string;
+        /** Saved as a rule for the whole project, not only this thread. */
+        readonly project: boolean;
+        readonly warning: string | null;
       }>;
     }
   | {
@@ -136,6 +143,20 @@ export interface UnconfirmedMessage {
   readonly problem: string | null;
 }
 
+/** The files a finished turn changed. The diff itself is loaded on demand. */
+export interface TurnChanges {
+  readonly runId: RunId;
+  readonly files: number;
+  readonly additions: number;
+  readonly deletions: number;
+}
+
+export interface Task {
+  readonly id: string;
+  readonly text: string;
+  readonly status: "pending" | "running" | "completed";
+}
+
 export interface OpenThread {
   readonly ref: ThreadRef;
   readonly title: string;
@@ -146,7 +167,15 @@ export interface OpenThread {
   readonly feed: ReadonlyArray<ThreadFeedEntry>;
   readonly hasEarlier: boolean;
   readonly loadingEarlier: boolean;
+  /** When the person last saw this thread, taken when it was opened. Later entries are new. */
+  readonly seenAt: number | null;
   readonly running: boolean;
+  /** When the current work started. */
+  readonly runningSince: number | null;
+  /** The agent's current task list, empty when it keeps none. */
+  readonly tasks: ReadonlyArray<Task>;
+  /** One entry per turn that changed files, oldest first. */
+  readonly changes: ReadonlyArray<TurnChanges>;
   readonly requests: ReadonlyArray<Request>;
   readonly queued: ReadonlyArray<QueuedMessage>;
   /** After Stop the queue waits until the person resumes it. */
@@ -213,11 +242,20 @@ export interface ThreadHandle extends Signal<OpenThread> {
   setVisible(visible: boolean): void;
   /** Opens or closes a fold: a `run-fold` entry's `id`, or the `groupId` of a work or agent toggle. */
   toggleGroup(id: string): void;
+  /** When the calls behind a closed work toggle ran, by its `groupId`. */
+  groupTime(
+    groupId: string,
+  ): { readonly startedAt: number; readonly endedAt: number | null } | null;
   loadEarlier(): Promise<Result>;
   /** Full text of one activity, by `ThreadFeedActivity.id`. null when there is none or it cannot be read now. */
   detail(activityId: string): Promise<string | null>;
   /** Clears the draft as soon as the text is safe on disk. */
   send(text: string, delivery: Delivery): Promise<SendResult>;
+  /**
+   * For a message written while an approval waits: declines it, then tells the agent what to do instead. A queued message
+   * waits behind the approval, and whether a steer gets past it depends on the provider. Fails while offline.
+   */
+  redirect(text: string): Promise<SendResult>;
   retryUnconfirmed(id: string): Promise<SendResult>;
   /** Gives up on a message. A message that may have left stays until the server answers. */
   discardUnconfirmed(id: string): Promise<Result>;
@@ -256,6 +294,11 @@ export interface T3Client {
     readonly model: ModelSelection | null;
     readonly worktree: boolean;
   }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
+  settle(ref: ThreadRef, settled: boolean): Promise<Result>;
+  /** Until a time in milliseconds, or null to wake it now. */
+  snooze(ref: ThreadRef, until: number | null): Promise<Result>;
+  markUnread(ref: ThreadRef): Promise<Result>;
+  rename(ref: ThreadRef, title: string): Promise<Result>;
   modelsFor(environmentId: EnvironmentId, projectId: ProjectId): Signal<ReadonlyArray<ModelChoice>>;
   /** Signs in to the T3 server of this machine without asking the person. */
   connectLocal(): Promise<Result>;

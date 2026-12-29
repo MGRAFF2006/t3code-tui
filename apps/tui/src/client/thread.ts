@@ -6,7 +6,12 @@ import {
   type AtomCommand,
 } from "@t3tools/client-runtime/state/runtime";
 import { buildPendingUserInputAnswers } from "@t3tools/client-runtime/state/pending-user-input";
-import { derivePendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
+import {
+  type ApprovalResponder,
+  declinePendingApprovals,
+  derivePendingThreadRequests,
+  sendApprovalFeedback,
+} from "@t3tools/client-runtime/state/thread-requests";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/thread-workflows";
 import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
@@ -19,6 +24,7 @@ import {
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
 import type { ThreadFeedActivity } from "@t3tools/client-runtime/work-log/thread-feed";
+import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
@@ -32,7 +38,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Atoms } from "./atoms.ts";
 import type { Drafts } from "./drafts.ts";
-import { commandResult, done, failure } from "./errors.ts";
+import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { createFeed } from "./feed.ts";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
@@ -123,6 +129,16 @@ export function openThread(
   /** A model of another provider replaces the running session, so it waits for the next message. */
   let pickedModel: ModelSelection | null = null;
 
+  const lastSeen = Date.parse(registry.get(shellAtom)?.lastVisitedAt ?? "");
+  const seenAt = Number.isNaN(lastSeen) ? null : lastSeen;
+  const canSaveRules = () => {
+    const session = AsyncResult.getOrElse(
+      registry.get(atoms.session.sessionStateAtom(environmentId)),
+      () => null,
+    );
+    return session !== null && sessionGrantsScope(session, AuthSettingsWriteScope);
+  };
+
   const mine = () =>
     outbox
       .get()
@@ -148,10 +164,13 @@ export function openThread(
       (starting?.modelSelection as ModelSelection | null | undefined);
     const live = state.status === "live" && registry.get(phaseAtom) === "connected";
     const { interruptibleRunId: _run, ...controls } = data
-      ? threadControls(data)
+      ? threadControls(data, canSaveRules())
       : {
           interruptibleRunId: null,
           running: false,
+          runningSince: null,
+          tasks: [],
+          changes: [],
           requests: [],
           queued: [],
           queuePaused: false,
@@ -176,6 +195,7 @@ export function openThread(
         : [],
       hasEarlier: state.history.hasMoreHistory,
       loadingEarlier,
+      seenAt,
       ...controls,
       unconfirmed: mine()
         .filter((entry) => !known.has(entry.id))
@@ -284,6 +304,32 @@ export function openThread(
       if (seen !== null) settle(seen);
     });
 
+  const post = async (text: string, delivery: Delivery): Promise<SendResult> => {
+    const { running, settings } = state.get();
+    if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
+
+    const model = pickedModel;
+    const result = await sender.send(
+      {
+        ref,
+        text,
+        delivery,
+        modelSelection: model,
+        runtimeMode: settings.runtimeMode,
+        interactionMode: settings.interactionMode,
+        start: null,
+      },
+      () => {
+        if (draft.get() === text) draft.set("");
+      },
+    );
+    if (!result.ok) return result;
+    if (pickedModel === model) pickedModel = null;
+    return result.state === "delivered" && running && delivery !== "restart"
+      ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
+      : result;
+  };
+
   const loadWork = (anchors: ReadonlyArray<string>) => {
     for (const workAnchorId of anchors)
       void runAtomCommand(
@@ -313,6 +359,7 @@ export function openThread(
       loadWork(feed.toggle(id));
       emit();
     },
+    groupTime: feed.groupTime,
     loadEarlier: async () => {
       if (loadingEarlier || !state.get().hasEarlier) return done;
       loadingEarlier = true;
@@ -353,40 +400,52 @@ export function openThread(
         ? detailText(activity, fetched.value.item) || null
         : null;
     },
-    send: async (text, asked): Promise<SendResult> => {
+    send: async (text, asked) => {
       if (text.trim() === "") return failure("Write a message first.");
-      const { running, deliveries, settings } = state.get();
-      if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
+      const { running, deliveries } = state.get();
       const delivery = resolveDelivery(asked, running, deliveries);
-      if (typeof delivery !== "string") return delivery;
-      const model = pickedModel;
-      const result = await sender.send(
-        {
-          ref,
-          text,
-          delivery,
-          modelSelection: model,
-          runtimeMode: settings.runtimeMode,
-          interactionMode: settings.interactionMode,
-          start: null,
-        },
-        () => {
-          if (draft.get() === text) draft.set("");
-        },
-      );
-      if (!result.ok) return result;
-      if (pickedModel === model) pickedModel = null;
-      return result.state === "delivered" && running && delivery !== "restart"
-        ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
-        : result;
+      return typeof delivery === "string" ? post(text, delivery) : delivery;
+    },
+    redirect: async (text) => {
+      if (text.trim() === "") return failure("Write a message first.");
+      const data = projection();
+      if (!data || registry.get(phaseAtom) !== "connected") return failure(notConnected(host()));
+      const { approvals } = derivePendingThreadRequests(data);
+      const answer: ApprovalResponder = (requestId, decision, feedback) =>
+        runAtomCommand(
+          registry,
+          atoms.commands.respondToApproval,
+          {
+            environmentId,
+            input: { threadId, requestId, decision, ...(feedback ? { feedback } : {}) },
+          },
+          { reportFailure: false },
+        );
+      const first = approvals[0];
+      if (first?.supportsFeedback && first.responseCapability === "live") {
+        // The agent reads the text as the reason of the refusal, inside the same turn.
+        if (!(await sendApprovalFeedback(first, text, answer)))
+          return failure("The approval could not be declined. It may be answered already.");
+        if (draft.get() === text) draft.set("");
+        return { ok: true, id: first.requestId, state: "delivered", delivery: "steer" };
+      }
+      if (!(await declinePendingApprovals(approvals, answer)))
+        return failure("The approval could not be declined. It may be answered already.");
+      return post(text, "send");
     },
     retryUnconfirmed: sender.retry,
     discardUnconfirmed: async (id) => sender.discard(id),
     interrupt: async () => {
       const data = projection();
-      const runId = data && threadControls(data).interruptibleRunId;
-      if (!runId) return failure("Nothing is running in this thread.");
-      return run(atoms.commands.interruptTurn, { runId }, "The agent could not be stopped.");
+      const controls = data && threadControls(data);
+      if (!controls?.running) return failure("Nothing is running in this thread.");
+      // A run that is only starting has no id to stop yet; without one the server stops the thread.
+      const runId = controls.interruptibleRunId;
+      return run(
+        atoms.commands.interruptTurn,
+        runId === null ? {} : { runId },
+        "The agent could not be stopped.",
+      );
     },
     decide: (requestId, decision) =>
       run(

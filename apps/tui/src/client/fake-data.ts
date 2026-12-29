@@ -129,6 +129,7 @@ function entry(
       projectTitle: home.title,
       hostLabel: fakeHosts.find((host) => host.environmentId === home.environmentId)!.label,
       status: "ready",
+      planReady: false,
       unread: false,
       woke: false,
       pinned: false,
@@ -251,6 +252,11 @@ export function fakeEntries(): Array<FakeEntry> {
           .ask("Restore the snapshot and watch it.")
           .command("zfs list -t snapshot tank/backup", "tank/backup@2026-12-28  1.2T")
           .command("tail -n 20 /var/log/restore.log", "tank/media done\ntank/photos done")
+          .plansTasks(
+            ["completed", "Check the snapshot"],
+            ["running", "Watch the restore"],
+            ["pending", "Compare the checksums"],
+          )
           .say("", { streaming: true })
           .ask("When it is done, compare the checksums.", { queued: true }),
       { status: "working", terminalRunning: true, runningSince: FAKE_NOW - 6 * MINUTE },
