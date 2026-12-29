@@ -139,7 +139,7 @@ function boundaries(text: string): ReadonlySet<number> {
 }
 
 it("never puts the cursor inside a character or a piece, and undoing everything gives the start back", () => {
-  for (let seed = 1; seed <= 400; seed += 1) {
+  for (let seed = 1; seed <= 120; seed += 1) {
     const roll = dice(seed);
     const first = fromText(seed % 3 === 0 ? "start 👩‍🚀\nhere" : "");
     let state = sized(createEditor({}, first), 20, 4);

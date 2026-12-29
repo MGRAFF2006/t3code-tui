@@ -27,8 +27,9 @@ function wrapPlain(line: string, width: number): Array<number> {
       while (line[next] === " ") next += 1;
       if (next === line.length) break;
     } else {
-      const space = line.lastIndexOf(" ", next - 1);
-      if (space >= start) next = space + 1;
+      // Within the row only: in a text without spaces the search would go back to its beginning every time.
+      const space = line.slice(start, next).lastIndexOf(" ");
+      if (space !== -1) next = start + space + 1;
     }
     starts.push(next);
     start = next;
