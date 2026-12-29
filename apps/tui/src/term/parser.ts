@@ -72,12 +72,18 @@ export class InputParser {
   private at = 0;
   private paste: Array<string> | null = null;
   private escapeTaken = false;
+  /** Set once we know that Backspace itself sends the other code. */
+  ctrlBackspace = false;
   private readonly emit: (token: InputToken) => void;
   /** Set while the input ends in the middle of something. Call `giveUp` if nothing follows. */
   unfinished: Unfinished | null = null;
 
-  constructor(emit: (token: InputToken) => void) {
+  private readonly console: boolean;
+
+  /** The Linux console sends Esc and Tab for Shift+Tab. Elsewhere they are two keys. */
+  constructor(emit: (token: InputToken) => void, console = false) {
     this.emit = emit;
+    this.console = console;
   }
 
   feed(bytes: Uint8Array): void {
@@ -123,7 +129,8 @@ export class InputParser {
     if (code === 0x1b) return this.escape();
     if (code < 0x20 || code === 0x7f) {
       this.at++;
-      this.emit(controlKey(code));
+      const held = { ...NO_MODIFIERS, ctrl: true };
+      this.emit(code === 8 && this.ctrlBackspace ? named("backspace", held) : controlKey(code));
       return null;
     }
     const bytes = this.match(PLAIN)![0];
@@ -150,6 +157,11 @@ export class InputParser {
       const third = this.buffer[this.at + 2]!;
       const expected = next === "]" ? /\d/ : next === "P" ? /[\d>!]/ : /G/;
       if (expected.test(third)) return this.string(next);
+    }
+    if (next === "\t" && this.console) {
+      this.at += 2;
+      this.emit(named("tab", { ...NO_MODIFIERS, shift: true }));
+      return null;
     }
     // Esc and then a letter, however fast. Never Alt: over SSH the two cannot be told apart.
     return this.takeEscape();
@@ -247,6 +259,8 @@ export class InputParser {
     }
     const fields = parameters.split(";");
     const first = Number.parseInt(fields[0] ?? "", 10) || 0;
+    // Letting a key go, should another program have left such reports on.
+    if ((fields[1] ?? "").endsWith(":3")) return;
     if (final === "~") {
       if (first === 27 && fields.length >= 3)
         this.key(codePointKey(Number(fields[2]), modifiers(fields[1])));
@@ -255,15 +269,13 @@ export class InputParser {
     else if (final === "Z") this.emit(named("tab", { ...NO_MODIFIERS, shift: true }));
     else if (parameters === "" && (final === "I" || final === "O"))
       this.emit({ type: "focus", focused: final === "I" });
-    else if (!/:3$/.test(fields[1] ?? ""))
-      this.key(letterKey(final, modifiers(fields[1])) ?? rxvtArrow(final, "shift"));
+    else this.key(letterKey(final, modifiers(fields[1])) ?? rxvtArrow(final, "shift"));
   }
 
   private kittyKey(fields: ReadonlyArray<string>): void {
     const [code, shifted, base] = (fields[0] ?? "")
       .split(":")
       .map((part) => Number.parseInt(part, 10));
-    if ((fields[1] ?? "").endsWith(":3")) return;
     const text = (fields[2] ?? "")
       .split(":")
       .map(Number)

@@ -28,10 +28,14 @@ const FACTS = [
   "version",
   "allow-passthrough",
   "set-clipboard",
+  "extended-keys",
   "client_termfeatures",
   "client_termtype",
   "client_termname",
 ];
+
+/** Terminals that follow xterm's way for such keys, which is the only one tmux uses. Kitty and Alacritty do not. */
+const EXTENDED_KEYS = /^(?:XTerm|ghostty|foot|WezTerm|iTerm2|mintty)/i;
 
 /** Only works on the machine where tmux runs, which is where its answers are needed. */
 export async function askTmux(env: Env): Promise<TmuxFacts | null> {
@@ -40,17 +44,29 @@ export async function askTmux(env: Env): Promise<TmuxFacts | null> {
   const pane = env.TMUX_PANE ? ["-t", env.TMUX_PANE] : [];
   const answer = await run("tmux", ["display-message", "-p", ...pane, format], null);
   if (answer === null) return null;
-  const [version = "", passthrough, clipboard, features = "", type = "", name = ""] = answer
+  const [version = "", passthrough, clipboard, extended, list = "", type = "", name = ""] = answer
     .replace(/\n$/, "")
     .split("\t");
+  const features = list.split(",").filter(Boolean);
   return {
     version,
     passthrough: passthrough === "on" || passthrough === "all",
-    clipboard: clipboard !== "off" && features.split(",").includes("clipboard"),
-    features: features.split(",").filter(Boolean),
+    clipboard: clipboard !== "off" && features.includes("clipboard"),
+    extendedKeys:
+      (extended === "on" || extended === "always") &&
+      features.includes("extkeys") &&
+      EXTENDED_KEYS.test(type),
+    features,
     outside: type || name,
   };
 }
+
+/**
+ * Whether the Backspace key of this terminal sends DEL, as the terminal driver was told, also over SSH. Then the other
+ * code, which is also Ctrl+H, can only be Ctrl+Backspace.
+ */
+export const backspaceIsDelete = async () =>
+  /\berase = \^\?;/.test((await run("sh", ["-c", "stty -a </dev/tty"], null)) ?? "");
 
 /** Hands text to tmux, which keeps it as a paste buffer and passes it to the terminal outside. */
 export const copyWithTmux = async (text: string) =>

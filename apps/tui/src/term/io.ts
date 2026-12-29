@@ -20,13 +20,32 @@ export interface TerminalIo {
 const errorCode = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 
+const { O_RDWR, O_NONBLOCK, O_NOCTTY } = NodeFS.constants;
+
+/** `su -c` and some containers leave a terminal on the standard streams without making it ours. */
+const DEVICES = ["/dev/tty", "/proc/self/fd/0", "/proc/self/fd/1"];
+
+function openDevice(flags: number): number | null {
+  for (const device of DEVICES) {
+    try {
+      const descriptor = NodeFS.openSync(device, flags | O_RDWR | O_NOCTTY);
+      if (NodeTty.isatty(descriptor)) return descriptor;
+      NodeFS.closeSync(descriptor);
+    } catch {
+      // The next one may work.
+    }
+  }
+  return null;
+}
+
 /**
  * The terminal is opened a second time without blocking. Node writes to its own stdout with blocking calls, so a slow
  * link would stop the keyboard, and changing that on the shared handle would also change it for the shell.
  */
 export function openTty(): TerminalIo {
-  const { O_RDWR, O_NONBLOCK, O_NOCTTY } = NodeFS.constants;
-  const device = NodeFS.openSync("/dev/tty", O_RDWR | O_NONBLOCK | O_NOCTTY);
+  const own = openDevice(O_NONBLOCK);
+  if (own === null && !(NodeTty.isatty(0) && NodeTty.isatty(1)))
+    throw new Error("This program needs a terminal.");
   let input: NodeTty.ReadStream | null = null;
   let closing: NodeTty.ReadStream | null = null;
   const pause = new Int32Array(new SharedArrayBuffer(4));
@@ -42,23 +61,24 @@ export function openTty(): TerminalIo {
     },
     write(bytes) {
       try {
-        return NodeFS.writeSync(device, bytes);
+        return NodeFS.writeSync(own ?? 1, bytes);
       } catch (error) {
         if (errorCode(error) === "EAGAIN") return 0;
         throw error;
       }
     },
     read() {
+      if (own === null) return null;
       const buffer = Buffer.alloc(4096);
       try {
-        const length = NodeFS.readSync(device, buffer);
+        const length = NodeFS.readSync(own, buffer);
         return length > 0 ? buffer.subarray(0, length) : null;
       } catch {
         return null;
       }
     },
     open(onData, onGone) {
-      const stream = new NodeTty.ReadStream(NodeFS.openSync("/dev/tty", O_RDWR | O_NOCTTY));
+      const stream = new NodeTty.ReadStream(openDevice(0) ?? 0);
       input = stream;
       stream.setRawMode(true);
       stream.on("data", onData);

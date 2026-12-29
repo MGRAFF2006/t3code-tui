@@ -125,6 +125,10 @@ async function act(key: string): Promise<void> {
     say(`editor ended with ${String(code)}`);
   }
   if (key === "f6") throw new Error("This error must be readable after leaving.");
+  if (key === "f8")
+    process.nextTick(() => {
+      throw new Error("This one as well.");
+    });
   if (key === "f7") terminal.setTitle("(3) T3 Code ✓");
 }
 
@@ -153,7 +157,7 @@ terminal.onEvent((event) => {
     }
     if (event.key === "backspace") typedText = typedText.slice(0, -1);
     else if (event.text !== null) typedText += event.text;
-    void act(event.key);
+    if (recordFile === null) void act(event.key);
   }
   if (event.type === "paste") typedText += event.text.replaceAll("\n", "⏎");
   draw();

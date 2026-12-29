@@ -113,7 +113,7 @@ export function stringReplies(introducer: string, body: string): ReadonlyArray<R
       };
     });
   }
-  const command = /^(\d+)(?:;(.*))?$/s.exec(body);
+  const command = /^(\d+)(?:[;:](.*))?$/s.exec(body);
   if (command === null) return unknown;
   const number = Number(command[1]);
   const rest = command[2] ?? "";

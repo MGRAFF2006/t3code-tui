@@ -70,9 +70,12 @@ export interface Capabilities {
   readonly progress: boolean;
   readonly images: "kitty" | "iterm2" | "sixel" | null;
   readonly cellPixels: { readonly width: number; readonly height: number } | null;
-  /** Measured: an emoji sequence such as a family takes two cells, not two for each person. */
+  /**
+   * Measured: an emoji sequence such as a family takes two cells. If false, do not send it whole. Without tmux it would
+   * take two cells for each part, and inside tmux the terminal outside disagrees with tmux and damages the row.
+   */
   readonly graphemeWidths: boolean;
-  /** Measured: U+FE0F makes a narrow symbol such as a heart two cells wide. */
+  /** Measured: U+FE0F makes a narrow symbol such as a heart two cells wide. If false, leave U+FE0F out. */
   readonly variationWidths: boolean;
   readonly pointerShapes: boolean;
   readonly multiplexer: "tmux" | "screen" | null;

@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/global-timers -- no Effect in this layer
 const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGTERM: 15 } as const;
 
 /**
@@ -6,7 +7,6 @@ const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGTERM: 15 } as const;
  */
 export function guard(terminal: {
   readonly restore: () => void;
-  readonly gone: () => void;
   readonly stopped: () => void;
   readonly continued: () => void;
   readonly resized: () => void;
@@ -27,16 +27,22 @@ export function guard(terminal: {
   on("unhandledRejection", crash);
   for (const [signal, number] of Object.entries(SIGNALS))
     on(signal, () => {
-      if (signal === "SIGHUP") terminal.gone();
-      else terminal.restore();
+      terminal.restore();
       process.exit(128 + number);
     });
   // Ctrl+Z is a key here. This is somebody else stopping us, such as `kill -TSTP`.
+  let awake: ReturnType<typeof setInterval> | undefined;
   on("SIGTSTP", () => {
     terminal.stopped();
+    // Nothing reads the terminal now, and Node ends when nothing is left to wait for.
+    clearInterval(awake);
+    awake = setInterval(() => {}, 60_000);
     process.kill(process.pid, "SIGSTOP");
   });
-  on("SIGCONT", terminal.continued);
+  on("SIGCONT", () => {
+    clearInterval(awake);
+    terminal.continued();
+  });
   on("SIGWINCH", terminal.resized);
   return () => {
     for (const remove of removals) remove();

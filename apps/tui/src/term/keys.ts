@@ -150,7 +150,7 @@ const CONTROL_KEYS: Readonly<Record<number, KeyName>> = {
   127: "backspace",
 };
 
-/** A single control byte. Ctrl+H is Backspace, because some terminals send it for that key. */
+/** A single control byte. Ctrl+H counts as Backspace, because some terminals send it for that key. */
 export function controlKey(code: number): KeyEvent {
   const known = CONTROL_KEYS[code];
   if (known !== undefined) return named(known);
@@ -185,6 +185,7 @@ export function codePointKey(
 ): KeyEvent | null {
   if (mods.foreign) return null;
   const known = CONTROL_KEYS[code];
+  if (known === "space" && !mods.ctrl && !mods.alt) return typed(" ");
   if (known !== undefined) return named(known, mods);
   if (code >= 57344 && code <= 63743) {
     if (code >= 57376 && code <= 57398) return named(`f${code - 57376 + 13}`, mods);

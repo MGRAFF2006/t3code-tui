@@ -15,7 +15,7 @@ import { guard } from "./lifecycle.ts";
 import { createMouse } from "./mouse.ts";
 import { Output } from "./output.ts";
 import { InputParser, type InputToken, type Unfinished } from "./parser.ts";
-import { askTmux, copyWithSystem, copyWithTmux } from "./programs.ts";
+import { askTmux, backspaceIsDelete, copyWithSystem, copyWithTmux } from "./programs.ts";
 import type { Reply } from "./replies.ts";
 import * as Sequences from "./sequences.ts";
 import type { Capabilities, Cursor, Terminal, TerminalEvent } from "./types.ts";
@@ -34,6 +34,11 @@ export interface OpenTerminal extends Terminal {
   readonly roundTrip: number | null;
 }
 
+/**
+ * Switched on only if they were off, and off again at the end: widths by whole characters, light and dark, size with the
+ * input, and in xterm Esc in front of Alt+letter instead of another letter.
+ */
+const OUR_MODES = [2027, 2031, 2048, 1036, 1039];
 const LATE_ANSWERS = 100;
 const LEAVE_LIMIT = 1_000;
 const MAX_CLIPBOARD = 1 << 20;
@@ -132,12 +137,13 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       answers.tmux = await askTmux(env);
       publish();
     } else if (multiplexer(env, answers.version) !== null) return;
-    if (state === "running") ask(Sequences.laterQuestions(outside));
+    // A tmux that has just started does not know the colours outside yet.
+    const colors = answers.background === null ? Sequences.colorQueries(true) : "";
+    if (state === "running") ask(Sequences.laterQuestions(outside) + colors);
   };
 
   const switchOn = () =>
-    [2027, 2031, 2048]
-      .filter((number) => answers.modes.get(number) === 2)
+    OUR_MODES.filter((number) => answers.modes.get(number) === 2)
       .map((number) => Sequences.setMode(number, true))
       .join("");
 
@@ -184,7 +190,12 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       askColors();
   };
 
-  const parser = new InputParser(onToken);
+  const parser = new InputParser(onToken, env.TERM === "linux");
+
+  if (options.io === undefined)
+    void backspaceIsDelete().then((known) => {
+      parser.ctrlBackspace = known;
+    });
 
   const onData = (bytes: Uint8Array) => {
     trace?.("in", bytes);
@@ -223,8 +234,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     io.close();
     if (entered) {
       entered = false;
-      const undo = [2031, 2048, 2027]
-        .filter((number) => answers.modes.get(number) === 2)
+      const undo = OUR_MODES.filter((number) => answers.modes.get(number) === 2)
         .map((number) => Sequences.setMode(number, false))
         .join("");
       const extra = `${undo}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
@@ -285,10 +295,6 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     options.io === undefined
       ? guard({
           restore,
-          gone: () => {
-            entered = false;
-            restore();
-          },
           stopped: () => {
             if (state === "running") away();
           },

@@ -9,6 +9,8 @@ export interface TmuxFacts {
   /** Escape sequences may be passed through to the terminal outside. */
   readonly passthrough: boolean;
   readonly clipboard: boolean;
+  /** Shift+Enter reaches us: tmux was told to pass such keys on, and the terminal outside is one it knows. */
+  readonly extendedKeys: boolean;
   readonly features: ReadonlyArray<string>;
   /** Name and version of the terminal outside, as it told tmux. */
   readonly outside: string;
@@ -125,7 +127,7 @@ export function record(answers: Answers, reply: Reply, columns: number, rows: nu
       return;
     case "command":
       if (reply.number === 99 && reply.body.includes("p=?")) answers.notifications = true;
-      if (reply.number === 22) answers.pointerShapes = true;
+      if (reply.number === 22) answers.pointerShapes = reply.body.startsWith("1");
       return;
     case "status":
     case "scheme":
@@ -150,6 +152,13 @@ export function isDark([red, green, blue]: Rgb): boolean {
   return 0.299 * red + 0.587 * green + 0.114 * blue < 128;
 }
 
+/**
+ * Alacritty answers no question about colours or underlines, and its own configuration may hide its name. But whoever
+ * knows synchronized frames or the Kitty keyboard is young enough to have both.
+ */
+const modern = (answers: Answers) =>
+  answers.keyboard !== null || (answers.modes.get(2026) ?? 0) > 0;
+
 function colors(env: Env, answers: Answers): Capabilities["colors"] {
   const term = env.TERM ?? "";
   if (env.NO_COLOR || term === "dumb" || /^vt\d/.test(term)) return "none";
@@ -158,7 +167,11 @@ function colors(env: Env, answers: Answers): Capabilities["colors"] {
     ["RGB", "Tc"].some((name) => typeof answers.termcap.get(name) === "string");
   if (said || /^(?:truecolor|24bit)$/i.test(env.COLORTERM ?? "")) return "true";
   // tmux takes exact colours and reduces them itself to what is outside.
-  if (multiplexer(env, answers.version) === "tmux" || /-direct$|^alacritty/.test(term))
+  if (
+    multiplexer(env, answers.version) === "tmux" ||
+    modern(answers) ||
+    /-direct$|^alacritty/.test(term)
+  )
     return "true";
   return /256/.test(term) || /^(?:xterm-(?:kitty|ghostty)|foot|wezterm)/.test(term) ? "256" : "16";
 }
@@ -176,8 +189,23 @@ const versionAtLeast = (text: string, name: string, wanted: ReadonlyArray<number
 /** OSC 9;4. Terminals that do not know it show it as a notification, so only those that surely do. */
 const showsProgress = (version: string) =>
   versionAtLeast(version, "ghostty", [1, 2]) ||
+  versionAtLeast(version, "kitty", [0, 42]) ||
   versionAtLeast(version, "iTerm2", [3, 6, 6]) ||
   versionAtLeast(version, "WezTerm", [20_250_000]);
+
+/**
+ * Alacritty before 0.16 speaks the Kitty protocol but still sends Shift+Enter as Enter. It only gives the version of its
+ * inner part, 0.25.1 as 2501.
+ */
+const losesShiftEnter = ({ version, secondary }: Answers) =>
+  version === null && secondary?.[0] === 0 && secondary[2] === 1 && secondary[1]! < 2_501;
+
+function fullKeyboard(answers: Answers): boolean {
+  if (answers.tmux !== null) return answers.tmux.extendedKeys;
+  // WezTerm follows our wish for such keys but does not say so.
+  if ((answers.modifyKeys ?? 0) > 0 || answers.version?.startsWith("WezTerm")) return true;
+  return ((answers.keyboard ?? 0) & 1) !== 0 && !losesShiftEnter(answers);
+}
 
 export type NotificationForm = 9 | 99 | 777 | null;
 
@@ -192,7 +220,9 @@ export function notificationForm(answers: Answers): NotificationForm {
 function images(env: Env, answers: Answers): Capabilities["images"] {
   if (answers.graphics) return "kitty";
   if (/^(?:iTerm2|WezTerm)/i.test(answers.version ?? "")) return "iterm2";
-  return answers.attributes?.slice(1).includes(4) && multiplexer(env, answers.version) !== "screen"
+  // tmux says yes for itself, whatever is outside.
+  if (answers.tmux !== null) return answers.tmux.features.includes("sixel") ? "sixel" : null;
+  return answers.attributes?.slice(1).includes(4) && multiplexer(env, answers.version) === null
     ? "sixel"
     : null;
 }
@@ -209,6 +239,16 @@ function speaksUtf8(env: Env, answers: Answers): boolean {
   if (measured !== undefined) return measured === 1;
   const locale = env.LC_ALL || env.LC_CTYPE || env.LANG || "";
   return /utf-?8/i.test(locale) || locale === "";
+}
+
+/**
+ * tmux counts whole characters itself and tells us its own opinion. If the terminal outside draws them otherwise, the
+ * rest of the row is damaged, so without knowing that both agree nobody should send such text.
+ */
+function trustedWidths(env: Env, answers: Answers): boolean {
+  if (multiplexer(env, answers.version) === null) return true;
+  const outside = answers.tmux?.outside ?? "";
+  return /^(?:ghostty|foot)/i.test(outside) || versionAtLeast(outside, "kitty", [0, 42]);
 }
 
 /** Careful without answers, better with each one. */
@@ -229,22 +269,22 @@ export function capabilities(env: Env, answers: Answers): Capabilities {
     foreground: answers.foreground,
     background: answers.background,
     palette: palette.every((color) => color !== undefined) ? palette : null,
-    fullKeyboard: ((answers.keyboard ?? 0) & 1) !== 0 || (answers.modifyKeys ?? 0) > 0,
+    fullKeyboard: fullKeyboard(answers),
     synchronizedOutput: known(2026),
     styledUnderline:
       !simple &&
       (inside === "tmux" ||
         /(?:^|;)4:3(?:;|$)/.test(answers.style ?? "") ||
         ["Smulx", "Su"].some((name) => typeof answers.termcap.get(name) === "string") ||
-        /^alacritty/.test(env.TERM ?? "")),
+        (answers.style === null && modern(answers))),
     links: !simple && inside !== "screen",
     clipboardWrite: simple ? "no" : clipboard(answers),
     notifications: notificationForm(answers) !== null,
     progress: showsProgress(version) && (answers.tmux === null || answers.tmux.passthrough),
     images: images(env, answers),
     cellPixels: answers.cell,
-    graphemeWidths: answers.widths.get(3) === 2,
-    variationWidths: answers.widths.get(4) === 2,
+    graphemeWidths: trustedWidths(env, answers) && answers.widths.get(3) === 2,
+    variationWidths: trustedWidths(env, answers) && answers.widths.get(4) === 2,
     pointerShapes: answers.pointerShapes,
     multiplexer: inside,
   };

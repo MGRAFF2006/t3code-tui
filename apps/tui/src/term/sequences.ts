@@ -31,7 +31,8 @@ export function enter(simple: boolean): string {
 /** Undoes `enter`. The keyboard is put back before the screen changes, because each screen has its own. */
 export function leave(simple: boolean, extra: string): string {
   const screen = `${ESC}[0m${mode(7, true)}${SHOW_CURSOR}${mode(1049, false)}`;
-  if (simple) return `${extra}${mode(2004, false)}${screen}`;
+  // An old console has only one screen.
+  if (simple) return `${extra}${mode(2004, false)}${ESC}[2J${ESC}[H${screen}`;
   return `${FRAME_END}${extra}${ESC}[<u${ESC}[>4m${MODES.toReversed()
     .map((number) => mode(number, false))
     .join("")}${ESC}]8;;${ST}${screen}${ESC}[23;0t`;
@@ -57,7 +58,7 @@ export function questions(simple: boolean): string {
     `${ESC}[>q`,
     `${ESC}[?u`,
     `${ESC}[?4m`,
-    [2026, 2031, 2048, 1016].map(ask).join(""),
+    [2026, 2031, 2048, 1016, 1036, 1039].map(ask).join(""),
     colorQueries(true),
     `${ESC}[16t${ESC}[14t`,
     TERMCAP.map((name) => `${ESC}P+q${hex(name)}${ST}`).join(""),
