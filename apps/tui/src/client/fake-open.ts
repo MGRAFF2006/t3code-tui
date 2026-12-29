@@ -289,10 +289,6 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       refresh();
       return loaded;
     },
-    releaseEarlier: () => {
-      earlier = entry.earlier;
-      refresh();
-    },
     detail: async (activityId) => {
       const found = await simulation.act("detail", environmentId, () =>
         state

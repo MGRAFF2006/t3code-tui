@@ -42,6 +42,8 @@ export interface ThreadCore {
   readonly projection: () => OrchestrationV2ThreadProjection | null;
   readonly projectionAtom: Atom.Atom<unknown>;
   readonly connected: () => boolean;
+  /** Shows the newest state now, so an action that resolved is also visible. */
+  readonly refresh: () => void;
   readonly pickedModel: () => ModelSelection | null;
   readonly pickModel: (selection: ModelSelection | null) => void;
 }
@@ -56,7 +58,6 @@ type Actions = Omit<
   | "toggleGroup"
   | "groupTime"
   | "loadEarlier"
-  | "releaseEarlier"
   | "detail"
   | "models"
   | "draft"

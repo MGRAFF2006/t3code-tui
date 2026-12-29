@@ -3,78 +3,29 @@
  *   node src/client/probe.ts FOLDER T3_HOME RESTART_COMMAND SERVER_SOURCE
  * Only for disposable servers with the `Replay (dev)` provider: it starts threads and restarts the server.
  */
-// oxlint-disable effecttsgo/global-date, effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-console -- a plain script
+// oxlint-disable effecttsgo/global-date, effecttsgo/node-builtin-import, effecttsgo/global-console -- a plain script
 import * as NodeChildProcess from "node:child_process";
 import * as NodeNet from "node:net";
 import * as NodePath from "node:path";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { createClient } from "./index.ts";
 import { findLocalServer, issuePairingCode } from "./local.ts";
-import type { OpenThread, Overview, Signal, T3Client, ThreadHandle, ThreadRef } from "./types.ts";
+import { areas } from "./probe-areas.ts";
+import {
+  at,
+  failures,
+  messages,
+  pause,
+  replies,
+  report,
+  start,
+  until,
+  waitingForApproval,
+} from "./probe-tools.ts";
+import type { Overview, T3Client, ThreadRef } from "./types.ts";
 
 const [, , folder = "", home = "", restart = "", serverSource = ""] = process.argv;
 if (!folder || !home)
   throw new Error("usage: probe.ts FOLDER T3_HOME [RESTART_COMMAND] [SERVER_SOURCE]");
-
-const startedAt = performance.now();
-const at = () => `${((performance.now() - startedAt) / 1000).toFixed(1)}s`.padStart(6);
-let failed = 0;
-const report = (name: string, ok: boolean, detail: unknown = "") => {
-  if (!ok) failed += 1;
-  console.log(
-    `${at()} ${ok ? "ok  " : "FAIL"} ${name}`,
-    typeof detail === "string" ? detail : JSON.stringify(detail),
-  );
-};
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function until<A>(source: Signal<A>, wanted: (value: A) => boolean, ms = 20_000): Promise<boolean> {
-  return new Promise((resolve) => {
-    const finish = (value: boolean) => {
-      clearTimeout(limit);
-      stop();
-      resolve(value);
-    };
-    const limit = setTimeout(() => finish(false), ms);
-    const stop = source.subscribe(() => {
-      if (wanted(source.get())) finish(true);
-    });
-    if (wanted(source.get())) finish(true);
-  });
-}
-
-const messages = (thread: OpenThread, text: string) =>
-  thread.feed.filter((entry) => entry.type === "message" && entry.message.text === text).length;
-const replies = (thread: OpenThread) =>
-  thread.feed.flatMap((entry) =>
-    entry.type === "message" && entry.message.role === "assistant" ? [entry.message] : [],
-  );
-const replay = (model: string) => ({ instanceId: ProviderInstanceId.make("devReplay"), model });
-
-async function start(client: T3Client, model: string, text: string): Promise<ThreadHandle> {
-  const project = client.overview.get().projects[0]!;
-  const started = await client.startThread({
-    environmentId: project.environmentId,
-    projectId: project.id,
-    text,
-    model: replay(model),
-    workspace: { kind: "project" },
-  });
-  if (!started.ok) throw new Error(started.message);
-  return client.open(started.ref);
-}
-
-/** A thread that asks before it acts, stopped at its first approval. */
-async function waitingForApproval(client: T3Client): Promise<ThreadHandle> {
-  const thread = await start(client, "multi-turn", "Prepare the approval.");
-  await until(thread, (value) => !value.loading && !value.running && value.feed.length > 1);
-  await thread.setRuntimeMode("approval-required");
-  await thread.setModel(replay("approval"));
-  await until(thread, (value) => value.settings.runtimeMode === "approval-required");
-  await thread.send("Write the file.", "send");
-  await until(thread, (value) => value.requests.length > 0);
-  return thread;
-}
 
 /** Forwards to the server and can lose the connection at the worst moment. */
 async function lossyProxy(target: URL) {
@@ -444,7 +395,16 @@ const client = createClient({ folder: NodePath.join(folder, "main"), t3Home: hom
 console.log(
   `${at()} info list on screen, ${client.overview.get().threads.length} threads from disk`,
 );
-const parts = { basics, requests, organizing, messageDuringApproval, access, restarts, lostSends };
+const parts = {
+  basics,
+  requests,
+  organizing,
+  messageDuringApproval,
+  access,
+  restarts,
+  lostSends,
+  ...areas,
+};
 const only = process.env.PROBE_ONLY?.split(",");
 try {
   await signIn(client);
@@ -454,5 +414,5 @@ try {
   report("probe stopped", false, error instanceof Error ? error.message : String(error));
 }
 await client.close();
-console.log(failed === 0 ? "all good" : `${failed} failed`);
-process.exit(failed === 0 ? 0 : 1);
+console.log(failures() === 0 ? "all good" : `${failures()} failed`);
+process.exit(failures() === 0 ? 0 : 1);

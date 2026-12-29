@@ -33,7 +33,10 @@ import type { ModelChoice, OpenThread, Signal, ThreadHandle, ThreadRef } from ".
 import { threadControls } from "./view.ts";
 
 const FRAME_MS = 33;
-/** Older pages stay in memory while the thread is open, about 3 kB for each entry. */
+/**
+ * Older pages stay in memory until five minutes after the thread closes; client-runtime has no way to let go of them
+ * earlier. An entry takes about 7 kB with short messages, so this is some 35 MB.
+ */
 const MAX_LOADED_ITEMS = 5_000;
 
 export interface ThreadServices {
@@ -95,8 +98,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);
   const providersAtom = atoms.server.providersValueAtom(environmentId);
   let loadingEarlier = false;
-  /** Between two subscriptions; the shown entries stay until the new ones are there. */
-  let releasing = false;
   /** A model of another provider replaces the running session, so it waits for the next message. */
   let pickedModel: ModelSelection | null = null;
 
@@ -126,7 +127,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
   const read = (previous?: OpenThread): OpenThread => {
     const state = threadState();
     const data = Option.getOrNull(state.data);
-    if (data !== null) releasing = false;
     const shell = registry.get(shellAtom);
     const providers = registry.get(providersAtom) ?? [];
     const source = data?.thread ?? shell;
@@ -155,8 +155,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
       ref,
       title: source?.title ?? starting?.start?.title ?? previous?.title ?? "",
       freshness: live ? "live" : "cached",
-      loading:
-        data === null && !releasing && Option.isNone(state.error) && state.status !== "deleted",
+      loading: data === null && Option.isNone(state.error) && state.status !== "deleted",
       problem:
         state.status === "deleted"
           ? "This thread was deleted."
@@ -166,9 +165,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
             }),
       feed: data
         ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
-        : releasing
-          ? (previous?.feed ?? [])
-          : [],
+        : [],
       hasEarlier: state.history.hasMoreHistory,
       loadingEarlier,
       upTo: live && data ? newestTime(data) : 0,
@@ -233,6 +230,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
     changed();
   };
   stops.push(
+    // A thread found by search or among a subagent's relatives is not in the list the server sends.
+    atoms.families.mount(registry, environmentId, threadId),
     registry.mount(atoms.session.preparedConnectionValueAtom(environmentId)),
     registry.subscribe(shellAtom, changed),
     registry.subscribe(phaseAtom, changed),
@@ -270,6 +269,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
     projection,
     projectionAtom: stateAtom,
     connected,
+    refresh: emit,
     pickedModel: () => pickedModel,
     pickModel: (selection) => {
       if (closed) return;
@@ -338,13 +338,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
       return fetched._tag === "Success" && fetched.value.item
         ? detailText(activity, fetched.value.item) || null
         : null;
-    },
-    releaseEarlier: () => {
-      if (!connected() || !threadState().history.expanded) return;
-      releasing = true;
-      stopState?.();
-      stopState = null;
-      attach();
     },
     ...threadActions(services, core),
     ...historyActions(services, core),

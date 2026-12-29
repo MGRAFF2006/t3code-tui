@@ -291,10 +291,9 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
   groupTime(
     groupId: string,
   ): { readonly startedAt: number; readonly endedAt: number | null } | null;
-  /** Puts older entries in front. The entries already there keep their ids, so a view can hold its place by id. */
+  /** Puts older entries in front. The entries already there keep their ids, so a view can hold its place by id.
+   * Fails after some 5,000 entries. */
   loadEarlier(): Promise<Result>;
-  /** Lets go of loaded older entries, for a reader who is back at the end. Does nothing while offline. */
-  releaseEarlier(): void;
   /** Full text of one activity, by `ThreadFeedActivity.id`. null when there is none or it cannot be read now. */
   detail(activityId: string): Promise<string | null>;
   /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */

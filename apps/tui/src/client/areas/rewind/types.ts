@@ -7,7 +7,8 @@ export interface HistoryActions {
   reveal(messageId: MessageId): Promise<Result>;
   /**
    * Whether the thread can go back to before this message of the person, and whether its files can go back too. null
-   * when it cannot: the agent does not support it, or T3 has no snapshot from then.
+   * when it cannot: the agent does not support it, or T3 has no snapshot from then. Files only go back in a thread with
+   * its own worktree.
    */
   canRewind(messageId: MessageId): { readonly files: boolean } | null;
   /**

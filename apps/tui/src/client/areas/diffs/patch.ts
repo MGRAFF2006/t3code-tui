@@ -18,7 +18,7 @@ function unquote(name: string): string {
   if (!name.startsWith('"')) return name.replace(/\t$/u, "");
   const bytes: Array<number> = [];
   const encoder = new TextEncoder();
-  const body = name.slice(1, name.lastIndexOf('"'));
+  const body = /^"((?:[^"\\]|\\.)*)"/u.exec(name)?.[1] ?? "";
   for (const [part, octal, escaped] of body.matchAll(/\\([0-7]{3})|\\(.)|[^\\]+/gu)) {
     if (octal !== undefined) bytes.push(Number.parseInt(octal, 8));
     else

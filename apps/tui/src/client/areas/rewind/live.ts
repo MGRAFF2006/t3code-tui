@@ -56,7 +56,17 @@ function rewindTarget(projection: Projection, messageId: MessageId) {
     return null;
   const turnCount = before?.ordinal ?? 0;
   const checkpoint = findRevertCheckpoint(projection, turnCount);
-  return checkpoint ? { run, turnCount, checkpoint } : null;
+  if (!checkpoint) return null;
+  return {
+    run,
+    turnCount,
+    checkpoint,
+    // Other threads may work in a shared folder too, so the server only restores files in a thread's own worktree.
+    files:
+      projection.thread.worktreePath !== null &&
+      checkpoint.conversationOnly !== true &&
+      checkpoint.status === "ready",
+  };
 }
 
 export function historyActions(services: ThreadServices, core: ThreadCore): HistoryActions {
@@ -154,11 +164,7 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
     },
     canRewind: (messageId) => {
       const found = target(messageId);
-      return (
-        found && {
-          files: found.checkpoint.conversationOnly !== true && found.checkpoint.status === "ready",
-        }
-      );
+      return found && { files: found.files };
     },
     rewind: async (messageId, { files: restoreFiles }) => {
       if (!connected()) return failure(notConnected(host()));
@@ -167,11 +173,10 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
       const found = target(messageId);
       const message = data?.messages.find((candidate) => candidate.id === messageId);
       if (!found || !message) return failure("This thread cannot go back to that message.");
-      if (
-        restoreFiles &&
-        (found.checkpoint.conversationOnly === true || found.checkpoint.status !== "ready")
-      )
-        return failure("T3 has no snapshot of the files from then. Go back without them.");
+      if (restoreFiles && !found.files)
+        return failure(
+          "The files cannot go back: the thread has no worktree of its own, or T3 has no snapshot from then.",
+        );
       const isEmpty = () => draft.get() === "" && draft.attachments.get().length === 0;
       if (!isEmpty()) return failure("Send or clear what you typed first.");
       const files = await download(message.attachments ?? []);
@@ -204,6 +209,7 @@ export function historyActions(services: ThreadServices, core: ThreadCore): Hist
             ),
           );
         const result = await waiting.finished;
+        core.refresh();
         if (!result.ok) return result;
       } finally {
         waiting.stop();

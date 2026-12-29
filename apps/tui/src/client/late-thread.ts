@@ -64,7 +64,6 @@ export function lateThread(input: {
     // Nothing live is drawn before the handle exists, so there is nothing to have seen.
     seen: (upTo) => handle?.seen(upTo),
     hidden: () => handle?.hidden(),
-    releaseEarlier: () => handle?.releaseEarlier(),
     groupTime: (id) => handle?.groupTime(id) ?? null,
     toggleGroup: (id) => handle?.toggleGroup(id),
     detail: (id) =>
