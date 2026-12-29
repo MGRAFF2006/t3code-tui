@@ -128,6 +128,11 @@ describe("difference", () => {
     // The first person alone, on cleared cells, then a move before the text goes on.
     const escape = String.fromCharCode(27);
     expect(written).toContain(`  ${escape}[1;1H👨${escape}[1;3Hab`);
+    back.clear();
+    back.put(0, 0, `🇩🇪|1${String.fromCodePoint(0xfe0f, 0x20e3)}|👋🏽`, 0, 0, 10);
+    const terminal = new VirtualTerminal(10, 1);
+    terminal.write(difference(null, back, look));
+    expect(terminal.text()).toBe("DE|1 |👋");
   });
 
   it("keeps every column without UTF-8", () => {

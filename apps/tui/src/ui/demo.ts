@@ -89,7 +89,7 @@ function drawList(surface: Surface): void {
     if (focused) surface.paint({ x: 0, y, width, height: 1 }, { paper: "marked" });
     if (focused) surface.text(0, y, [icon("bar")]);
     surface.text(1, y, [symbol]);
-    surface.text(3, y, title, style, width - 44);
+    surface.text(3, y, title, style, width - 43);
     surface.text(width - 38, y, word, { ink: symbol.style?.ink ?? "text" }, 16);
     surface.text(width - 20, y, project, QUIET, 14);
     surface.text(width - 1 - age.length, y, age, QUIET);

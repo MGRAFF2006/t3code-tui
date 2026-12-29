@@ -16,11 +16,21 @@ const CLEAR_FROM = 6;
 const isRisky = (glyph: number, wide: boolean) =>
   glyph >= 0x1f000 ? glyph < 0x20000 || isCluster(glyph) : wide && glyph < 0x2e80;
 
-/** Terminals that draw every part of an emoji sequence get its first part, which has the right width everywhere. */
-const simpler = (cluster: string) =>
-  /\p{Extended_Pictographic}/u.test(cluster)
-    ? cluster.replace(/(?<=.)[\u{200d}\u{e0000}-\u{e007f}].*$|(?<=.)[\u{1f3fb}-\u{1f3ff}]/gu, "")
+const FLAG = /^[\u{1f1e6}-\u{1f1ff}]{2}$/u;
+/** What follows the first picture of a sequence: skin, joined pictures, tags. And the frame around a keycap. */
+const EMOJI_PARTS =
+  /(?<=.)(?:\u{200d}.*|[\u{e0000}-\u{e007f}]+|[\u{1f3fb}-\u{1f3ff}])|\u{fe0f}?\u{20e3}/gu;
+
+/** For terminals that draw every part of a sequence: the first part, which has the right width everywhere. */
+function simpler(cluster: string): string {
+  if (FLAG.test(cluster))
+    return Array.from(cluster, (letter) =>
+      String.fromCodePoint(letter.codePointAt(0)! - 0x1f1e6 + 65),
+    ).join("");
+  return /[\p{Extended_Pictographic}\u{20e3}]/u.test(cluster)
+    ? cluster.replace(EMOJI_PARTS, "")
     : cluster;
+}
 
 export interface Look {
   readonly encoder: FrameEncoder;
