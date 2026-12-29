@@ -17,6 +17,7 @@ import {
   ThreadCommandQueue,
   ThreadHistoryController,
 } from "@t3tools/client-runtime/state/threads";
+import { VcsStatuses } from "@t3tools/client-runtime/state/vcs";
 import { RelayMobileClientId } from "@t3tools/contracts/relay";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -85,6 +86,7 @@ export const layer = (folders: ClientFolders) => {
   }).pipe(Layer.provideMerge(Storage.layerSigner(folders.config)), Layer.provideMerge(host));
   return ThreadCommandQueue.layer.pipe(
     Layer.provideMerge(EnvironmentShells.layer),
+    Layer.provideMerge(VcsStatuses.layer),
     Layer.provideMerge(Layer.mergeAll(EnvironmentThreads.layer, EnvironmentServers.layer())),
     Layer.provideMerge(
       Layer.mergeAll(

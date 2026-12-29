@@ -5,12 +5,12 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import * as NodePath from "node:path";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
-import { messageFrom, openThread, storedAnswer, watchedAreas } from "./boxes.ts";
+import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import { openStore } from "./store.ts";
-import type { Overview, Result, T3Client, ThreadRow } from "./types.ts";
+import type { Overview, T3Client, ThreadRow } from "./types.ts";
 import { createBridge, type StartWorker } from "./worker/bridge.ts";
 
 export interface ClientOptions {
@@ -144,8 +144,6 @@ export function createClient(options: ClientOptions = {}): T3Client {
     }),
   );
 
-  const act = (method: string, ...args: ReadonlyArray<unknown>) =>
-    bridge.call<Result>(method, args);
   let closed = false;
   return {
     ...watchedAreas(bridge),
@@ -171,19 +169,8 @@ export function createClient(options: ClientOptions = {}): T3Client {
         stored: { ...storedAnswer(message.id, "send"), ref: { environmentId, threadId } },
       });
     },
-    loadOlder: () => act("loadOlder"),
-    commits: (ref, base) => bridge.call("commits", [ref, base]),
-    branches: (environmentId, projectId, query) =>
-      bridge.call("branches", [environmentId, projectId, query]),
-    scratch: (environmentId) => bridge.call("scratch", [environmentId]),
-    settle: (ref, settled) => act("settle", ref, settled),
-    snooze: (ref, time) => act("snooze", ref, time),
-    markUnread: (ref) => act("markUnread", ref),
-    rename: (ref, title) => act("rename", ref, title),
-    connectLocal: () => act("connectLocal"),
-    signInLocal: () => act("signInLocal"),
-    pair: (url) => act("pair", url),
-    retry: (environmentId) => void act("retry", environmentId),
+    ...passedOn(bridge),
+    retry: (environmentId) => void bridge.call("retry", [environmentId]),
     forget: async (environmentId) => {
       const forgotten = await bridge.call<Awaited<ReturnType<T3Client["forget"]>>>("forget", [
         environmentId,

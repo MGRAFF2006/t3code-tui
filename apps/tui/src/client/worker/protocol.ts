@@ -77,6 +77,7 @@ export interface Watched {
   readonly search: readonly [];
   readonly suggest: Parameters<T3Client["suggest"]>;
   readonly diff: Parameters<T3Client["diff"]>;
+  readonly git: Parameters<T3Client["git"]>;
 }
 export type WatchedName = keyof Watched;
 

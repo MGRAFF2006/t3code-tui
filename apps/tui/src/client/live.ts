@@ -6,6 +6,8 @@ import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createDiffs } from "./areas/diffs/live.ts";
+import { createFiles } from "./areas/files/live.ts";
+import { createGit } from "./areas/git/live.ts";
 import { createProjects } from "./areas/projects/live.ts";
 import { createSearch } from "./areas/search/live.ts";
 import { createSettled } from "./areas/settled/live.ts";
@@ -153,6 +155,8 @@ export function startLive(
     ...createSuggest(services),
     ...createDiffs(services),
     ...createProjects(services),
+    ...createFiles(services),
+    ...createGit(services),
     older: settled.older,
     loadOlder: settled.loadOlder,
     open: (ref) => {

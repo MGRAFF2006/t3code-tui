@@ -8,6 +8,7 @@ import {
   serializeComposerFileLink,
 } from "@t3tools/shared/composerTrigger";
 import { type Asker, ask } from "../../ask.ts";
+import { folderOf } from "../../place.ts";
 import { createSignal, keep } from "../../signal.ts";
 import { suggestCommands, suggestSkills } from "./rank.ts";
 import type { SuggestArea, Suggester, Suggestion, Suggestions, SuggestTarget } from "./types.ts";
@@ -24,12 +25,9 @@ export function createSuggest(services: Asker): SuggestArea {
   /** The folder and the agent the text is for, read again each time because both can change. */
   const place = (target: SuggestTarget) => {
     const { environmentId } = target;
+    const cwd = folderOf(services, target)?.cwd ?? null;
     const shell =
       "threadId" in target ? registry.get(atoms.threadShells.threadShellAtom(target)) : null;
-    const projectId = "threadId" in target ? shell?.projectId : target.projectId;
-    const project =
-      projectId && registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
-    const cwd = shell?.worktreePath ?? (project ? project.workspaceRoot : null);
     const instanceId: ProviderInstanceId | undefined =
       "threadId" in target ? shell?.modelSelection.instanceId : target.model.instanceId;
     const provider = registry

@@ -21,6 +21,7 @@ const OPEN: {
   search: (client) => client.search(),
   suggest: (client, target) => client.suggest(target),
   diff: (client, ref, source, options) => client.diff(ref, source, options),
+  git: (client, place) => client.git(place),
 };
 
 export function serve(client: LiveClient, post: (message: FromWorker) => void) {

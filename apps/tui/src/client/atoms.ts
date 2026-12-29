@@ -15,6 +15,11 @@ import { createServerEnvironmentAtoms } from "@t3tools/client-runtime/state/serv
 import { createEnvironmentSessionAtoms } from "@t3tools/client-runtime/state/session";
 import { createEnvironmentShellAtoms } from "@t3tools/client-runtime/state/shell";
 import { createTerminalEnvironmentAtoms } from "@t3tools/client-runtime/state/terminal";
+import { createSourceControlEnvironmentAtoms } from "@t3tools/client-runtime/state/source-control";
+import {
+  createVcsActionManager,
+  createVcsEnvironmentAtoms,
+} from "@t3tools/client-runtime/state/vcs";
 import {
   createEnvironmentThreadShellAtoms,
   createEnvironmentThreadStateAtoms,
@@ -30,6 +35,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { ClientFolders } from "./files.ts";
 import * as Platform from "./platform.ts";
+import { createRequests } from "./requests.ts";
 
 export function createAtoms(folders: ClientFolders) {
   const runtime = Atom.runtime(Platform.layer(folders));
@@ -84,6 +90,10 @@ export function createAtoms(folders: ClientFolders) {
     projectCommands: createProjectEnvironmentAtoms(runtime, { projectAtom: projects.projectAtom }),
     terminals: createTerminalEnvironmentAtoms(runtime),
     olderSettled: createOlderSettledThreadAtoms(runtime, shells.stateAtom),
+    vcs: createVcsEnvironmentAtoms(runtime),
+    vcsActions: createVcsActionManager(runtime),
+    sourceControl: createSourceControlEnvironmentAtoms(runtime),
+    requests: createRequests(runtime),
     readRefs: createEnvironmentRpcCommand(runtime, {
       label: "tui:read-refs",
       tag: WS_METHODS.vcsListRefs,

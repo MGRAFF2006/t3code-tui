@@ -8,6 +8,8 @@ import {
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { fakeDiffs } from "./areas/diffs/fake.ts";
+import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
+import { fakeGit } from "./areas/git/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
 import { fakeSearch } from "./areas/search/fake.ts";
 import { fakeSettled } from "./areas/settled/fake.ts";
@@ -41,6 +43,8 @@ export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 export interface FakeControls extends SimulationControls {
   /** Every working thread gets one more word group. After the last one the turn ends. */
   readonly step: () => void;
+  /** Someone else writes a file while it is open here, or removes it with null. */
+  readonly changeFileBehind: FakeFiles["changeBehind"];
   /** Steps on a timer until the returned function is called. */
   readonly play: (everyMs: number) => () => void;
   readonly disconnect: (environmentId: EnvironmentId) => void;
@@ -244,6 +248,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     return sent.ok ? { ...sent, ref } : sent;
   };
   const held = fakeOlderEntries();
+  const { changeBehind, ...fileArea } = fakeFiles(simulation);
 
   return {
     ...fakeSettled(simulation, held, (loaded) => {
@@ -252,6 +257,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     }),
     ...fakeSearch(simulation, () => [...entries.values(), ...held]),
     ...fakeSuggest(simulation),
+    ...fileArea,
+    ...fakeGit(simulation),
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
     ...fakeProjectArea(
       simulation,
@@ -315,6 +322,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     close: () => Promise.resolve(),
     fake: {
       ...simulation.controls,
+      changeFileBehind: changeBehind,
       step: () => {
         for (const entry of entries.values()) stepFake(world, entry);
       },

@@ -2,6 +2,7 @@
 // oxlint-disable effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { Diff, DiffState } from "./areas/diffs/types.ts";
+import type { Git, GitState } from "./areas/git/types.ts";
 import type { StartedFromPlan } from "./areas/rewind/types.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
@@ -20,6 +21,25 @@ import type {
 import type { Bridge } from "./worker/bridge.ts";
 import type { MessageInput, Rewound } from "./worker/protocol.ts";
 
+const NO_REPOSITORY_YET: GitState = {
+  loading: true,
+  problem: null,
+  repository: false,
+  branch: null,
+  onDefaultBranch: false,
+  tracked: false,
+  remote: false,
+  ahead: 0,
+  behind: 0,
+  files: [],
+  additions: 0,
+  deletions: 0,
+  pullRequest: null,
+  next: { label: "Commit", does: null, hint: null },
+  steps: [],
+  confirm: {},
+  running: null,
+};
 const NOT_EMPTY = "Send or clear what you typed first.";
 
 const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => ({
@@ -143,9 +163,40 @@ export function openThread(
   };
 }
 
+/** Questions and actions the worker answers as they are. */
+const PASSED_ON = [
+  "loadOlder",
+  "commits",
+  "branches",
+  "scratch",
+  "settle",
+  "snooze",
+  "markUnread",
+  "rename",
+  "connectLocal",
+  "signInLocal",
+  "pair",
+  "listFolder",
+  "findFiles",
+  "searchText",
+  "readFile",
+  "readFileBytes",
+  "writeFile",
+  "editors",
+  "openInEditor",
+] as const satisfies ReadonlyArray<keyof T3Client>;
+
+export const passedOn = (bridge: Bridge) =>
+  Object.fromEntries(
+    PASSED_ON.map((method) => [
+      method,
+      (...args: ReadonlyArray<unknown>) => bridge.call(method, args),
+    ]),
+  ) as unknown as Pick<T3Client, (typeof PASSED_ON)[number]>;
+
 export const watchedAreas = (
   bridge: Bridge,
-): Pick<T3Client, "older" | "search" | "suggest" | "diff" | "modelsFor"> => {
+): Pick<T3Client, "older" | "search" | "suggest" | "diff" | "git" | "modelsFor"> => {
   const older = bridge.watch("older", [], { count: 0, loading: false, problem: null });
   const models = new Map<string, ReturnType<T3Client["modelsFor"]>>();
   return {
@@ -195,6 +246,21 @@ export const watchedAreas = (
         ...watch,
         patch: (fileId) => watch.call("patch", [fileId]),
         refresh: () => void watch.call("refresh", []),
+      };
+    },
+    git: (place): Git => {
+      const watch = bridge.watch<"git", GitState>("git", [place], NO_REPOSITORY_YET);
+      return {
+        ...watch,
+        run: (action, options) => watch.call("run", [action, options]),
+        cancel: () => void watch.call("cancel", []),
+        pull: () => watch.call("pull", []),
+        switchTo: (branch) => watch.call("switchTo", [branch]),
+        createBranch: (name) => watch.call("createBranch", [name]),
+        init: () => watch.call("init", []),
+        hosts: () => watch.call("hosts", []),
+        publish: (input) => watch.call("publish", [input]),
+        refresh: () => watch.call("refresh", []),
       };
     },
   };

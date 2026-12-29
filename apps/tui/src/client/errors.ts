@@ -14,6 +14,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { GitCommandError } from "@t3tools/contracts/git";
+import * as Schema from "effect/Schema";
 import type { Failure, Result } from "./types.ts";
 
 export const failure = (message: string): Failure => ({ ok: false, message });
@@ -27,11 +29,32 @@ const asSentence = (message: string) => {
 export const notConnected = (host: string) =>
   `${host} is not connected. Wait for it or press retry.`;
 
+const isGitError = Schema.is(GitCommandError);
+
+const SAYS_NOTHING = /failed\.?$|non-zero status/u;
+const GIT_HINTS: Partial<Record<NonNullable<GitCommandError["reason"]>, string>> = {
+  authentication_failed: "The remote refused the sign-in. Sign in to it on that machine.",
+  branch_already_exists: "A branch with this name is already there. Choose another name.",
+  branch_checked_out_in_worktree: "This branch is open in another worktree.",
+  host_key_unverified:
+    "That machine does not know the remote's host yet. Connect to it once with SSH.",
+  push_hook_failed: "The repository's push hook refused it.",
+  push_rejected_by_remote: "The remote refused the push. The branch may be protected.",
+  push_rejected_non_fast_forward: "The remote has commits you do not have. Pull first.",
+  ref_not_found: "This branch is not there.",
+  remote_unreachable: "The remote does not answer. Check that machine's network.",
+};
+
 export function errorSentence(error: unknown, host: string, fallback: string): string {
   const tag =
     typeof error === "object" && error !== null && "_tag" in error ? String(error._tag) : "";
   if (tag === "EnvironmentAuthorizationError")
     return `This client may not do that on ${host}. Pair it again there with more access.`;
+  if (isGitError(error)) {
+    const hint = error.reason && GIT_HINTS[error.reason];
+    // Git's own words never reach a client, so without a known reason the caller knows best what failed.
+    return hint ?? (SAYS_NOTHING.test(error.detail) ? fallback : asSentence(error.detail));
+  }
   const message = errorDisplayMessage(error);
   if (tag === "EnvironmentNotRegisteredError" || isTransportConnectionErrorMessage(message))
     return notConnected(host);

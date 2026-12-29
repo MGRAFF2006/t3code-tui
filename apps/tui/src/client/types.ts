@@ -20,6 +20,8 @@ import type {
 } from "@t3tools/contracts/providerPolicy";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { DiffArea } from "./areas/diffs/types.ts";
+import type { FileArea } from "./areas/files/types.ts";
+import type { GitArea } from "./areas/git/types.ts";
 import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
@@ -437,7 +439,8 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
 }
 
 /** Each area has its own folder under `areas` with its types, its live part and its part of the fake. */
-export interface T3Client extends SettledArea, SearchArea, SuggestArea, DiffArea, ProjectArea {
+export interface T3Client
+  extends SettledArea, SearchArea, SuggestArea, DiffArea, ProjectArea, FileArea, GitArea {
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;
