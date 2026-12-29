@@ -11,7 +11,6 @@ const INVISIBLE =
   String.raw`\u{2028}-\u{202e}\u{2060}-\u{206f}\u{3164}\u{feff}\u{ffa0}\u{fff0}-\u{fffb}\u{d800}-\u{dfff}` +
   String.raw`\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e0fff}`;
 
-const PLAIN = /^[\x20-\x7e]*$/;
 const SUSPECT = new RegExp(String.raw`[${CONTROL}${INVISIBLE}\p{M}]`, "u");
 const PARTS = new RegExp(
   [
@@ -59,8 +58,32 @@ function show(found: string, ...rest: ReadonlyArray<unknown>): string {
   return HARMLESS.test(found) ? VISIBLE_HARMLESS : VISIBLE_UNSAFE;
 }
 
+/** Letters of Western languages, arrows, lines, symbols, emoji, Chinese, Japanese and Korean: most text ends here, fast. */
+function isHarmless(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xd83c && code <= 0xd83e && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
+      i++;
+      continue;
+    }
+    const fine =
+      code < 0x300
+        ? (code >= 0x20 && code < 0x7f) || (code >= 0xa0 && code !== 0xad)
+        : (code >= 0x2010 && code < 0x2028) ||
+          (code >= 0x2030 && code < 0x2060) ||
+          (code >= 0x2190 && code < 0x2c00) ||
+          (code >= 0x3000 && code < 0x302a) ||
+          (code >= 0x3030 && code < 0x3099) ||
+          (code >= 0x309b && code < 0x3164) ||
+          (code >= 0x3190 && code < 0xa4d0) ||
+          (code >= 0xac00 && code < 0xd7a4);
+    if (!fine) return false;
+  }
+  return true;
+}
+
 /** One line of text without control or misleading characters. Cleaning twice changes nothing. */
 export function clean(text: string): string {
-  if (PLAIN.test(text) || !SUSPECT.test(text)) return text;
+  if (isHarmless(text) || !SUSPECT.test(text)) return text;
   return text.replace(PARTS, show);
 }

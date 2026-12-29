@@ -15,9 +15,18 @@ export interface WrapOptions {
 }
 
 const NONE: ReadonlyArray<Span> = [];
-const ASCII = /^[\x20-\x7e]*$/;
-/** Chinese and Japanese, which have no spaces. Korean has. */
-const UNSPACED = /[\u{2e80}-\u{a4cf}\u{f900}-\u{faff}\u{ff00}-\u{ffef}\u{20000}-\u{3ffff}]/u;
+/** Whether there is any Chinese or Japanese, which has no spaces. Korean has. */
+function isUnspaced(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x2e80) continue;
+    if (code < 0xa4d0 || (code >= 0xd840 && code < 0xd880)) return true;
+    if ((code >= 0xf900 && code < 0xfb00) || (code >= 0xff00 && code < 0xfff0)) return true;
+  }
+  return false;
+}
+const lastOf = (text: string) =>
+  text.slice((text.charCodeAt(text.length - 1) & 0xfc00) === 0xdc00 ? -2 : -1);
 const NEVER_FIRST =
   /^[\u{3001}\u{3002}\u{3009}\u{300b}\u{300d}\u{300f}\u{3011}\u{3015}\u{30fc}\u{ff01}\u{ff09}\u{ff0c}\u{ff0e}\u{ff1a}\u{ff1b}\u{ff1f}\u{ffe3}!),.:;?]/u;
 const NEVER_LAST = /[\u{3008}\u{300a}\u{300c}\u{300e}\u{3010}\u{3014}\u{ff08}(]$/u;
@@ -129,7 +138,7 @@ export function wrap(
         continue;
       }
       const text = clean(part);
-      const plain = ASCII.test(text) || !UNSPACED.test(text);
+      const plain = !isUnspaced(text);
       for (const token of text.match(/ +|[^ ]+/g) ?? []) {
         if (token.startsWith(" ")) {
           endWord();
@@ -137,7 +146,7 @@ export function wrap(
           spaceStyle = span.style;
           continue;
         }
-        if (plain || !UNSPACED.test(token)) {
+        if (plain || !isUnspaced(token)) {
           add(word, token, span.style);
           wordWidth += measure(token);
           continue;
@@ -150,7 +159,7 @@ export function wrap(
           const before = word.at(-1)?.text ?? "";
           if (
             before !== "" &&
-            (UNSPACED.test(cluster) || UNSPACED.test(before.slice(-2))) &&
+            (isUnspaced(cluster) || isUnspaced(lastOf(before))) &&
             !NEVER_FIRST.test(cluster) &&
             !NEVER_LAST.test(before)
           )

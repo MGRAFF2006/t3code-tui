@@ -27,7 +27,9 @@ interface Piece {
   mark?: { left: number; readonly run: number; readonly opens: boolean; readonly closes: boolean };
 }
 
-const PUNCTUATION = /[\p{P}\p{S}]/u;
+const UNICODE_PUNCTUATION = /[\p{P}\p{S}]/u;
+const isPunctuation = (char: string) =>
+  char < "\x7f" ? ESCAPABLE.test(char) : UNICODE_PUNCTUATION.test(char);
 const ESCAPABLE = /[!-/:-@[-`{-~]/;
 const CJK = /[\u{2e80}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{ff00}-\u{ffef}]/u;
 const ENTITY = /&(?:#(\d{1,7})|#[xX]([\da-fA-F]{1,6})|(\w{2,8}));/y;
@@ -166,7 +168,7 @@ function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piec
         continue;
       }
       const [spaceBefore, spaceAfter] = [/\s/.test(before), /\s/.test(after)];
-      const [markBefore, markAfter] = [PUNCTUATION.test(before), PUNCTUATION.test(after)];
+      const [markBefore, markAfter] = [isPunctuation(before), isPunctuation(after)];
       const left = !spaceAfter && (!markAfter || spaceBefore || markBefore || CJK.test(before));
       const right = !spaceBefore && (!markBefore || spaceAfter || markAfter || CJK.test(after));
       push({
