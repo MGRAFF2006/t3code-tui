@@ -4,6 +4,7 @@ import {
   type EnvironmentThreadShell,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import {
   createMemoizedSectionThreadSorters,
   createMemoizedSettledThreadSorter,
@@ -28,6 +29,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
+import type { ListedAtom } from "./areas/settled/live.ts";
 import type { Atoms } from "./atoms.ts";
 import { errorSentence, hostProblem } from "./errors.ts";
 import { keep, keepRows } from "./signal.ts";
@@ -61,6 +63,12 @@ const PHASES = {
   unsupported: "blocked",
 } as const satisfies Record<string, Host["phase"]>;
 
+/** Every thread this client holds, also those the settled shelf does not list yet. */
+export interface Searchable {
+  readonly threads: ReadonlyArray<EnvironmentThreadShell>;
+  readonly rowOf: (thread: EnvironmentThreadShell) => ThreadRow;
+}
+
 export function createOverviewAtom(input: {
   readonly atoms: Atoms;
   /** Bumped when a snooze ends. */
@@ -68,7 +76,9 @@ export function createOverviewAtom(input: {
   readonly draftsAtom: Atom.Atom<ReadonlySet<string>>;
   readonly onNextWake: (at: string | null) => void;
   readonly initial: Overview;
-}) {
+  /** Settled rows wait until everything above them is loaded. */
+  readonly listedAtom: ListedAtom;
+}): { readonly overviewAtom: Atom.Atom<Overview>; readonly searchable: () => Searchable } {
   const { atoms } = input;
   const hasScope = (get: Atom.AtomContext, id: EnvironmentId, scope: AuthEnvironmentScope) => {
     const session = AsyncResult.getOrElse(get(atoms.session.sessionStateAtom(id)), () => null);
@@ -98,8 +108,14 @@ export function createOverviewAtom(input: {
   const sortSections = createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
   const sortSettled = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
   let shown = input.initial;
+  let searchable: Searchable = {
+    threads: [],
+    rowOf: () => {
+      throw new Error("There are no threads yet.");
+    },
+  };
 
-  return Atom.make((get): Overview => {
+  const overviewAtom = Atom.make((get): Overview => {
     get(input.clockAtom);
     // oxlint-disable-next-line effecttsgo/global-date -- atoms run outside an Effect runtime
     const now = new Date().toISOString();
@@ -144,6 +160,10 @@ export function createOverviewAtom(input: {
       id: project.id,
       title: project.title,
       path: project.workspaceRoot,
+      scratch: isScratchProject(
+        project,
+        get(atoms.server.configValueAtom(project.environmentId))?.scratchWorkspaceRoot,
+      ),
     }));
     const projectTitles = new Map(
       projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
@@ -197,6 +217,16 @@ export function createOverviewAtom(input: {
               : null,
       };
     };
+    const shelves = new Map<EnvironmentThreadShell, ThreadRow["shelf"]>([
+      ...list.snoozedThreads.map((thread) => [thread, "snoozed"] as const),
+      ...list.settledThreads.map((thread) => [thread, "settled"] as const),
+    ]);
+    const pinned = new Set(list.pinnedThreads);
+    searchable = {
+      threads: list.searchableThreads,
+      rowOf: (thread) => row(thread, shelves.get(thread) ?? "active", pinned.has(thread)),
+    };
+    const isListed = get(input.listedAtom);
     const live = hosts.every(
       (host) => get(atoms.shells.stateValueAtom(host.environmentId)).status === "live",
     );
@@ -220,11 +250,14 @@ export function createOverviewAtom(input: {
               ...list.pinnedThreads.map((thread) => row(thread, "active", true)),
               ...list.activeThreads.map((thread) => row(thread, "active", false)),
               ...list.snoozedThreads.map((thread) => row(thread, "snoozed", false)),
-              ...list.settledThreads.map((thread) => row(thread, "settled", false)),
+              ...list.settledThreads
+                .filter(isListed)
+                .map((thread) => row(thread, "settled", false)),
             ],
             (item) => item.key,
           ),
     });
     return shown;
   });
+  return { overviewAtom, searchable: () => searchable };
 }

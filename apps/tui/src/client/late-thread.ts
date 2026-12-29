@@ -89,6 +89,11 @@ export function lateThread(input: {
     setModel: (selection) => late((opened) => opened.setModel(selection)),
     setRuntimeMode: (mode) => late((opened) => opened.setRuntimeMode(mode)),
     setInteractionMode: (mode) => late((opened) => opened.setInteractionMode(mode)),
+    reveal: (id) => late((opened) => opened.reveal(id)),
+    canRewind: (id) => handle?.canRewind(id) ?? null,
+    rewind: (id, options) => late((opened) => opened.rewind(id, options)),
+    implementPlan: (id, where) => late((opened) => opened.implementPlan(id, where)),
+    webUrl: () => handle?.webUrl() ?? null,
     close: () => {
       closed = true;
       handle?.close();

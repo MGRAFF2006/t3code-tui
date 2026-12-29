@@ -25,6 +25,8 @@ export interface StartPlan {
     readonly baseBranch: string;
     readonly fromOrigin: boolean;
   } | null;
+  /** Works where another thread already does. Left out: in the project's own folder. */
+  readonly folder?: { readonly branch: string | null; readonly worktreePath: string | null };
 }
 
 export interface OutboxMessage {

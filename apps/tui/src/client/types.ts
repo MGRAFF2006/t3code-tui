@@ -19,6 +19,12 @@ import type {
   RuntimeMode,
 } from "@t3tools/contracts/providerPolicy";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import type { DiffArea } from "./areas/diffs/types.ts";
+import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
+import type { HistoryActions } from "./areas/rewind/types.ts";
+import type { SearchArea } from "./areas/search/types.ts";
+import type { SettledArea } from "./areas/settled/types.ts";
+import type { SuggestArea } from "./areas/suggest/types.ts";
 import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/thread-feed";
 
 /** A value that can be read now and watched. `get` returns the same object until something changed. */
@@ -49,6 +55,8 @@ export interface Project {
   readonly id: ProjectId;
   readonly title: string;
   readonly path: string;
+  /** The machine's Scratch project, for threads that belong to no project. */
+  readonly scratch: boolean;
 }
 
 /** One row of the thread list, already resolved with T3's own status rules and order. */
@@ -269,7 +277,7 @@ export type SendResult =
     }
   | Failure;
 
-export interface ThreadHandle extends Signal<OpenThread> {
+export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
   /**
    * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
    * up to there are no longer new. What arrived since then stays unread.
@@ -325,7 +333,8 @@ export interface ThreadHandle extends Signal<OpenThread> {
   close(): void;
 }
 
-export interface T3Client {
+/** Each area has its own folder under `areas` with its types, its live part and its part of the fake. */
+export interface T3Client extends SettledArea, SearchArea, SuggestArea, DiffArea, ProjectArea {
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;
@@ -334,7 +343,7 @@ export interface T3Client {
     readonly projectId: ProjectId;
     readonly text: string;
     readonly model: ModelSelection | null;
-    readonly worktree: boolean;
+    readonly workspace: Workspace;
   }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
   settle(ref: ThreadRef, settled: boolean): Promise<Result>;
   /** Until a time in milliseconds, or null to wake it now. */

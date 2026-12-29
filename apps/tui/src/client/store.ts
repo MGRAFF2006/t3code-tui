@@ -5,7 +5,7 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
-import type { DatabaseSync } from "node:sqlite";
+import type * as NodeSqlite from "node:sqlite";
 import { clientIsRunning, privateFolder, thisClient } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import type { Signal } from "./types.ts";
@@ -15,7 +15,7 @@ const WATCH_MS = 1_000;
 const BUSY_MS = 2_000;
 
 /** Node 22 prints a warning for its built-in SQLite, which would land on the screen. */
-function sqlite(): typeof import("node:sqlite") {
+function sqlite(): typeof NodeSqlite {
   const { emitWarning } = process;
   process.emitWarning = () => {};
   try {
@@ -25,7 +25,7 @@ function sqlite(): typeof import("node:sqlite") {
   }
 }
 
-export function openDatabase(path: string): DatabaseSync {
+export function openDatabase(path: string): NodeSqlite.DatabaseSync {
   privateFolder(NodePath.dirname(path));
   // SQLite gives its side files the mode of the main one, so that one is private first.
   NodeFS.closeSync(NodeFS.openSync(path, "a", 0o600));
@@ -38,7 +38,7 @@ export function openDatabase(path: string): DatabaseSync {
 }
 
 /** Runs `change` as one step that no other client can interleave with. */
-export function transaction<A>(database: DatabaseSync, change: () => A): A {
+export function transaction<A>(database: NodeSqlite.DatabaseSync, change: () => A): A {
   database.exec("BEGIN IMMEDIATE");
   try {
     const value = change();
@@ -51,7 +51,7 @@ export function transaction<A>(database: DatabaseSync, change: () => A): A {
 }
 
 export interface Store {
-  readonly database: DatabaseSync;
+  readonly database: NodeSqlite.DatabaseSync;
   readonly client: string;
   /** Counts up when this or another client changed something. */
   readonly revision: Signal<number>;
@@ -90,7 +90,7 @@ export function openStore(stateFolder: string, client = thisClient): Store {
     database.exec(SCHEMA);
     return database;
   };
-  let database: DatabaseSync;
+  let database: NodeSqlite.DatabaseSync;
   try {
     database = open();
   } catch (error) {

@@ -17,7 +17,8 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { threadActions } from "./thread-actions.ts";
+import { historyActions } from "./areas/rewind/live.ts";
+import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { detailText } from "./detail.ts";
 import type { Drafts } from "./drafts.ts";
@@ -232,6 +233,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
     changed();
   };
   stops.push(
+    registry.mount(atoms.session.preparedConnectionValueAtom(environmentId)),
     registry.subscribe(shellAtom, changed),
     registry.subscribe(phaseAtom, changed),
     registry.subscribe(providersAtom, changed),
@@ -259,6 +261,22 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
   const hidden = () => {
     stopVisit?.();
     stopVisit = null;
+  };
+
+  const core: ThreadCore = {
+    ref,
+    state,
+    draft,
+    projection,
+    projectionAtom: stateAtom,
+    connected,
+    pickedModel: () => pickedModel,
+    pickModel: (selection) => {
+      if (closed) return;
+      pickedModel = selection;
+      emit();
+      models.refresh();
+    },
   };
 
   return {
@@ -328,21 +346,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHand
       stopState = null;
       attach();
     },
-    ...threadActions(services, {
-      ref,
-      state,
-      draft,
-      projection,
-      projectionAtom: stateAtom,
-      connected,
-      pickedModel: () => pickedModel,
-      pickModel: (selection) => {
-        if (closed) return;
-        pickedModel = selection;
-        emit();
-        models.refresh();
-      },
-    }),
+    ...threadActions(services, core),
+    ...historyActions(services, core),
     close: () => {
       if (closed) return;
       closed = true;

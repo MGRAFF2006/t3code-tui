@@ -58,7 +58,7 @@ async function start(client: T3Client, model: string, text: string): Promise<Thr
     projectId: project.id,
     text,
     model: replay(model),
-    worktree: false,
+    workspace: { kind: "project" },
   });
   if (!started.ok) throw new Error(started.message);
   return client.open(started.ref);

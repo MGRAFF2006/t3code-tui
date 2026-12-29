@@ -13,6 +13,7 @@ import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSche
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
+import type { HistoryActions } from "./areas/rewind/types.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { observedDelivery, resolveDelivery } from "./send.ts";
 import type { ThreadServices } from "./thread.ts";
@@ -47,6 +48,7 @@ export interface ThreadCore {
 
 type Actions = Omit<
   ThreadHandle,
+  | keyof HistoryActions
   | "get"
   | "subscribe"
   | "seen"

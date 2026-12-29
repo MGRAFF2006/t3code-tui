@@ -1,8 +1,12 @@
 /** The shared state of client-runtime, wired once for this client. */
+import { createProviderWorkspaceSnapshotRefreshAtomFamily } from "@t3tools/client-runtime/providerSkills";
 import { createEnvironmentCatalogAtoms } from "@t3tools/client-runtime/state/connections";
 import { createOrchestrationEnvironmentAtoms } from "@t3tools/client-runtime/state/orchestration";
 import { createEnvironmentPresentationAtoms } from "@t3tools/client-runtime/state/presentation";
-import { createEnvironmentProjectAtoms } from "@t3tools/client-runtime/state/projects";
+import {
+  createEnvironmentProjectAtoms,
+  createProjectEnvironmentAtoms,
+} from "@t3tools/client-runtime/state/projects";
 import {
   createEnvironmentRpcCommand,
   provideAtomRuntime,
@@ -14,9 +18,11 @@ import { createTerminalEnvironmentAtoms } from "@t3tools/client-runtime/state/te
 import {
   createEnvironmentThreadShellAtoms,
   createEnvironmentThreadStateAtoms,
+  createOlderSettledThreadAtoms,
   createThreadEnvironmentAtoms,
   createThreadFamilyAtoms,
 } from "@t3tools/client-runtime/state/threads";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
@@ -45,6 +51,11 @@ export function createAtoms(folders: ClientFolders) {
     families.snapshotAtom,
     shells.commandHistoryAtom,
   );
+  const projects = createEnvironmentProjectAtoms({
+    serverConfigValueAtom: server.configValueAtom,
+    catalogValueAtom: catalog.catalogValueAtom,
+    snapshotAtom: commands.snapshotAtom,
+  });
   return {
     runtime,
     /** Runs an effect with the services of this client. */
@@ -69,15 +80,41 @@ export function createAtoms(folders: ClientFolders) {
       hiddenThreadTagsAtom: server.hiddenThreadTagsAtom,
       threadGroupsEnabledAtom: server.threadGroupsEnabledAtom,
     }),
-    projects: createEnvironmentProjectAtoms({
-      serverConfigValueAtom: server.configValueAtom,
-      catalogValueAtom: catalog.catalogValueAtom,
-      snapshotAtom: commands.snapshotAtom,
-    }),
+    projects,
+    projectCommands: createProjectEnvironmentAtoms(runtime, { projectAtom: projects.projectAtom }),
     terminals: createTerminalEnvironmentAtoms(runtime),
+    olderSettled: createOlderSettledThreadAtoms(runtime, shells.stateAtom),
     readRefs: createEnvironmentRpcCommand(runtime, {
       label: "tui:read-refs",
       tag: WS_METHODS.vcsListRefs,
+    }),
+    searchEntries: createEnvironmentRpcCommand(runtime, {
+      label: "tui:search-entries",
+      tag: WS_METHODS.projectsSearchEntries,
+    }),
+    createAssetUrl: createEnvironmentRpcCommand(runtime, {
+      label: "tui:create-asset-url",
+      tag: WS_METHODS.assetsCreateUrl,
+    }),
+    skillRefresh: createProviderWorkspaceSnapshotRefreshAtomFamily({
+      providers: server.providersValueAtom,
+      refreshProviders: server.refreshProviders,
+    }),
+    diffPreview: createEnvironmentRpcCommand(runtime, {
+      label: "tui:diff-preview",
+      tag: WS_METHODS.reviewGetDiffPreview,
+    }),
+    branchCommits: createEnvironmentRpcCommand(runtime, {
+      label: "tui:branch-commits",
+      tag: WS_METHODS.reviewGetBranchCommits,
+    }),
+    turnDiff: createEnvironmentRpcCommand(runtime, {
+      label: "tui:turn-diff",
+      tag: ORCHESTRATION_V2_WS_METHODS.getTurnDiff,
+    }),
+    threadDiff: createEnvironmentRpcCommand(runtime, {
+      label: "tui:thread-diff",
+      tag: ORCHESTRATION_V2_WS_METHODS.getFullThreadDiff,
     }),
     orchestration: createOrchestrationEnvironmentAtoms(runtime),
   };

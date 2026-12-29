@@ -42,8 +42,8 @@ export interface NewMessage {
   readonly attachments: OutboxMessage["attachments"];
   readonly sourcePlan: OutboxMessage["sourcePlan"];
   readonly start: OutboxMessage["start"];
-  /** The box the text came from. */
-  readonly draftKey: string;
+  /** The box the text came from, if it was typed. */
+  readonly draftKey: string | null;
 }
 
 /** What happened to a message, read from the thread once the server has it. */
@@ -151,8 +151,8 @@ export function createSender(input: {
                     modelSelection: modelSelection!,
                     runtimeMode,
                     interactionMode,
-                    branch: null,
-                    worktreePath: null,
+                    branch: start.folder?.branch ?? null,
+                    worktreePath: start.folder?.worktreePath ?? null,
                     createdAt: entry.createdAt,
                   },
                   ...(start.worktree
@@ -317,7 +317,7 @@ export function createSender(input: {
       let consumed = () => {};
       try {
         outbox.add(entry, crypto.randomUUID(), () => {
-          consumed = drafts.consume(draftKey, message.text);
+          if (draftKey !== null) consumed = drafts.consume(draftKey, message.text);
         });
       } catch {
         return failure(

@@ -5,11 +5,16 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { createDiffs } from "./areas/diffs/live.ts";
+import { createProjects } from "./areas/projects/live.ts";
+import { createSearch } from "./areas/search/live.ts";
+import { createSettled } from "./areas/settled/live.ts";
+import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
 import { cacheOf } from "./cache.ts";
 import type { Drafts } from "./drafts.ts";
 import { type ClientFolders, removeFile } from "./files.ts";
-import type { AttachmentFiles } from "./attachments.ts";
+import { type AttachmentFiles, dropStrayFiles } from "./attachments.ts";
 import { createMachines } from "./machines.ts";
 import { defaultModel, modelChoices } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
@@ -56,8 +61,10 @@ export function startLive(input: LiveInput): LiveClient {
     timer.unref?.();
     wake = { at, timer };
   };
-  const overviewAtom = createOverviewAtom({
+  const settled = createSettled(atoms, registry);
+  const { overviewAtom, searchable } = createOverviewAtom({
     atoms,
+    listedAtom: settled.listedAtom,
     clockAtom,
     draftsAtom,
     onNextWake,
@@ -125,10 +132,27 @@ export function startLive(input: LiveInput): LiveClient {
   const opened = new Set<ThreadHandle>();
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
+  const search = createSearch({ atoms, registry, overview, searchable });
   const machines = createMachines({ atoms, registry, home, overview, hostLabel });
+
+  // A crash between copying a file and saving its draft leaves the copy behind.
+  dropStrayFiles(
+    folders.state,
+    new Set([
+      ...drafts.files(),
+      ...outbox.get().flatMap((entry) => entry.attachments.map((file) => file.id)),
+    ]),
+    Date.now(),
+  );
 
   return {
     ...createTriage(services),
+    ...search,
+    ...createSuggest(services),
+    ...createDiffs(services),
+    ...createProjects(services),
+    older: settled.older,
+    loadOlder: settled.loadOlder,
     open: (ref) => {
       const handle = openThread(services, ref);
       opened.add(handle);
@@ -171,6 +195,7 @@ export function startLive(input: LiveInput): LiveClient {
     close: async () => {
       for (const handle of opened) handle.close();
       machines.close();
+      settled.close();
       if (wake !== null) clearTimeout(wake.timer);
       sender.close();
       for (const models of newThreadModels.values()) models.close();

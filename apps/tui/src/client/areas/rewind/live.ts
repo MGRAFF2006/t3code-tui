@@ -1,0 +1,261 @@
+/** Going back in a thread, carrying out its plans, and its address in the web app. */
+// oxlint-disable effecttsgo/global-timers, effecttsgo/global-fetch, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface; asset addresses are signed
+import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
+import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { CommandId, type MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import * as Option from "effect/Option";
+import { ask } from "../../ask.ts";
+import { done, errorSentence, failure, notConnected } from "../../errors.ts";
+import type { ThreadCore } from "../../thread-actions.ts";
+import type { ThreadServices } from "../../thread.ts";
+import type { AttachmentSource, Failure, Result } from "../../types.ts";
+import type { HistoryActions } from "./types.ts";
+
+const REWIND_MS = 120_000;
+const DOWNLOAD_MS = 60_000;
+const TITLE_LENGTH = 80;
+/** T3's web app recognizes messages that start like this as the start of a plan. */
+const PLAN_PROMPT = "PLEASE IMPLEMENT THIS PLAN:\n";
+const ENDED: ReadonlySet<string> = new Set(["completed", "interrupted", "failed", "cancelled"]);
+
+type Projection = OrchestrationV2ThreadProjection;
+
+/**
+ * The turn count to go back to for a message of the person, or null. The agent must still hold that conversation: its
+ * session is the one that ran the turn before the message.
+ */
+function rewindTarget(projection: Projection, messageId: MessageId) {
+  const run = projection.runs.find((candidate) => candidate.userMessageId === messageId);
+  if (!run || !ENDED.has(run.status)) return null;
+  const session = projection.providerThreads.find(
+    (candidate) => candidate.id === projection.thread.activeProviderThreadId,
+  );
+  if (
+    !session?.providerSessionId ||
+    session.providerInstanceId !== projection.thread.modelSelection.instanceId
+  )
+    return null;
+  const before = projection.runs
+    .filter((candidate) => candidate.ordinal < run.ordinal && ENDED.has(candidate.status))
+    .reduce<Projection["runs"][number] | null>(
+      (latest, candidate) =>
+        latest === null || candidate.ordinal > latest.ordinal ? candidate : latest,
+      null,
+    );
+  // Turns before the loaded history exist, but nobody here knows them.
+  if (before === null && run.ordinal > 1 && !projection.runs.some(({ ordinal }) => ordinal === 1))
+    return null;
+  if (
+    before !== null &&
+    projection.providerTurns.findLast((turn) => turn.runAttemptId === before.activeAttemptId)
+      ?.providerThreadId !== session.id
+  )
+    return null;
+  const turnCount = before?.ordinal ?? 0;
+  const checkpoint = findRevertCheckpoint(projection, turnCount);
+  return checkpoint ? { run, turnCount, checkpoint } : null;
+}
+
+export function historyActions(services: ThreadServices, core: ThreadCore): HistoryActions {
+  const { atoms, registry, sender } = services;
+  const { ref, state, draft, projection, connected } = core;
+  const { environmentId, threadId } = ref;
+  const host = () => services.hostLabel(environmentId);
+
+  const target = (messageId: MessageId) => {
+    const data = projection();
+    const found = data && rewindTarget(data, messageId);
+    const provider = registry
+      .get(atoms.server.providersValueAtom(environmentId))
+      ?.find((candidate) => candidate.instanceId === data?.thread.modelSelection.instanceId);
+    return found && provider && provider.supportsConversationRollback !== false ? found : null;
+  };
+  const baseUrl = () =>
+    Option.getOrNull(registry.get(atoms.session.preparedConnectionValueAtom(environmentId)))
+      ?.httpBaseUrl ?? null;
+
+  /** Fetched before anything is undone, so a lost file stops the whole step. */
+  const download = async (
+    attachments: ReadonlyArray<ChatAttachment>,
+  ): Promise<ReadonlyArray<AttachmentSource> | Failure> => {
+    const files: Array<AttachmentSource> = [];
+    for (const { id, name } of attachments) {
+      const lost = `${name} could not be fetched again, so nothing was changed.`;
+      const address = await ask(
+        services,
+        atoms.createAssetUrl,
+        environmentId,
+        { resource: { _tag: "attachment", attachmentId: id } },
+        lost,
+      );
+      if (!address.ok) return address;
+      const base = baseUrl();
+      const url = base === null ? null : resolveAssetUrl(base, address.value.relativeUrl);
+      const response =
+        url === null
+          ? null
+          : await globalThis
+              .fetch(url, { redirect: "error", signal: AbortSignal.timeout(DOWNLOAD_MS) })
+              .catch(() => null);
+      const bytes = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
+      if (bytes === null) return failure(lost);
+      files.push({ name, bytes: new Uint8Array(bytes) });
+    }
+    return files;
+  };
+
+  /** The server accepts the wish first and carries it out afterwards, together with the agent. */
+  const rolledBack = (runId: string, commandId: string) => {
+    let stop = () => {};
+    let limit: ReturnType<typeof setTimeout> | undefined;
+    const finished = new Promise<Result>((resolve) => {
+      const inspect = () => {
+        const data = projection();
+        if (!data) return;
+        const refused = data.thread.rollbackFailure;
+        if (refused?.requestId === commandId) resolve(failure(refused.message));
+        else if (data.runs.find((run) => run.id === runId)?.status === "rolled_back") resolve(done);
+      };
+      stop = registry.subscribe(core.projectionAtom, inspect);
+      limit = setTimeout(
+        () => resolve(failure("The agent did not go back in time. Check the thread again later.")),
+        REWIND_MS,
+      );
+    });
+    return {
+      finished,
+      stop: () => {
+        clearTimeout(limit);
+        stop();
+      },
+    };
+  };
+
+  return {
+    reveal: async (messageId) => {
+      const has = () => projection()?.messages.some((message) => message.id === messageId) === true;
+      if (has()) return done;
+      if (!connected()) return failure(notConnected(host()));
+      const result = await runAtomCommand(
+        registry,
+        atoms.commands.loadEarlierHistory,
+        { environmentId, input: { threadId, throughEntryId: messageId } },
+        { reportFailure: false },
+      );
+      if (has()) return done;
+      return failure(
+        result._tag === "Success" && result.value._tag === "error"
+          ? result.value.message
+          : "This message could not be loaded. It may be gone from the thread.",
+      );
+    },
+    canRewind: (messageId) => {
+      const found = target(messageId);
+      return (
+        found && {
+          files: found.checkpoint.conversationOnly !== true && found.checkpoint.status === "ready",
+        }
+      );
+    },
+    rewind: async (messageId, { files: restoreFiles }) => {
+      if (!connected()) return failure(notConnected(host()));
+      if (state.get().running) return failure("The agent is working. Stop it first.");
+      const data = projection();
+      const found = target(messageId);
+      const message = data?.messages.find((candidate) => candidate.id === messageId);
+      if (!found || !message) return failure("This thread cannot go back to that message.");
+      if (
+        restoreFiles &&
+        (found.checkpoint.conversationOnly === true || found.checkpoint.status !== "ready")
+      )
+        return failure("T3 has no snapshot of the files from then. Go back without them.");
+      const isEmpty = () => draft.get() === "" && draft.attachments.get().length === 0;
+      if (!isEmpty()) return failure("Send or clear what you typed first.");
+      const files = await download(message.attachments ?? []);
+      if ("ok" in files) return files;
+      const commandId = CommandId.make(crypto.randomUUID());
+      const waiting = rolledBack(found.run.id, commandId);
+      try {
+        const sent = await runAtomCommand(
+          registry,
+          atoms.commands.revertCheckpoint,
+          {
+            environmentId,
+            input: {
+              commandId,
+              threadId,
+              turnCount: found.turnCount,
+              restoreFiles,
+              checkpointId: found.checkpoint.id,
+              scopeId: found.checkpoint.scopeId,
+            },
+          },
+          { reportFailure: false },
+        );
+        if (sent._tag !== "Success")
+          return failure(
+            errorSentence(
+              squashAtomCommandFailure(sent),
+              host(),
+              "The thread could not go back to that message.",
+            ),
+          );
+        const result = await waiting.finished;
+        if (!result.ok) return result;
+      } finally {
+        waiting.stop();
+      }
+      if (!isEmpty()) return done;
+      draft.set(message.text);
+      for (const file of files) {
+        const attached = await draft.attach(file);
+        if (!attached.ok) return attached;
+      }
+      return done;
+    },
+    implementPlan: async (planId, where) => {
+      const data = projection();
+      const plan = data?.plans.find((candidate) => candidate.id === planId);
+      if (!data || plan?.kind !== "proposed_plan") return failure("This plan is not loaded yet.");
+      if (state.get().running) return failure("The agent is working. Stop it first.");
+      const { settings } = state.get();
+      const { thread } = data;
+      const title = /^#+\s+(.+)$/mu.exec(plan.markdown)?.[1] ?? thread.title;
+      const goal =
+        where === "here" ? ref : { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
+      const sent = await sender.send({
+        ref: goal,
+        text: `${PLAN_PROMPT}${plan.markdown}`,
+        delivery: "send",
+        modelSelection: settings.model,
+        runtimeMode: settings.runtimeMode,
+        interactionMode: "default",
+        attachments: [],
+        sourcePlan: { threadId, planId },
+        draftKey: null,
+        start:
+          where === "here"
+            ? null
+            : {
+                projectId: thread.projectId,
+                title: `Implement ${title}`.slice(0, TITLE_LENGTH),
+                worktree: null,
+                folder: { branch: thread.branch, worktreePath: thread.worktreePath },
+              },
+      });
+      return sent.ok ? { ...sent, ref: goal } : sent;
+    },
+    webUrl: () => {
+      const base = baseUrl();
+      return base === null
+        ? null
+        : new URL(
+            `/${encodeURIComponent(environmentId)}/${encodeURIComponent(threadId)}`,
+            base,
+          ).toString();
+    },
+  };
+}

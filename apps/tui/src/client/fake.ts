@@ -7,12 +7,18 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { fakeDiffs } from "./areas/diffs/fake.ts";
+import { fakeProjectArea } from "./areas/projects/fake.ts";
+import { fakeSearch } from "./areas/search/fake.ts";
+import { fakeSettled } from "./areas/settled/fake.ts";
+import { fakeSuggest } from "./areas/suggest/fake.ts";
 import {
   type FakeEntry,
   FAKE_NOW,
   fakeEntries,
   fakeHosts,
   fakeModels,
+  fakeOlderEntries,
   fakeProjects,
 } from "./fake-data.ts";
 import {
@@ -128,6 +134,27 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       sequence += 1;
       return `fake-message-${sequence}`;
     },
+    implement: async (entry, text, here) => {
+      const { environmentId } = entry.row.ref;
+      const { projectId, modelSelection } = entry.thread.projection.thread;
+      if (!here)
+        return start({
+          environmentId,
+          projectId,
+          text,
+          model: modelSelection,
+          workspace: { kind: "project" },
+        });
+      const id = world.nextId();
+      const sent = await sendFake(world, entry, {
+        id,
+        text,
+        attachments: [],
+        delivery: "send",
+        problem: null,
+      });
+      return sent.ok ? { ...sent, ref: entry.row.ref } : sent;
+    },
   };
   const on = (environmentId: EnvironmentId) =>
     [...entries.values()].filter((entry) => entry.row.ref.environmentId === environmentId);
@@ -160,64 +187,89 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     return draft;
   };
 
+  const start: FakeClient["startThread"] = async ({
+    environmentId,
+    projectId,
+    text,
+    model,
+    workspace,
+  }) => {
+    const project = overview
+      .get()
+      .projects.find((item) => item.environmentId === environmentId && item.id === projectId);
+    if (!project) return fail("This project is not on that machine.");
+    const started = await simulation.act("startThread", null, () => ok);
+    if (!started.ok) return started;
+    const id = world.nextId();
+    const threadId = ThreadId.make(id.replace("message", "thread"));
+    const selection: ModelSelection = model ?? {
+      instanceId: ProviderInstanceId.make("claudeAgent"),
+      model: "claude-opus-5-5",
+    };
+    const title = text.trim().split("\n")[0]!.slice(0, 60);
+    const ref = { environmentId, threadId };
+    const entry = adopt({
+      thread: new FakeThread(threadId, projectId, title, selection, FAKE_NOW),
+      earlier: 0,
+      row: {
+        ref,
+        key: `${environmentId}:${threadId}`,
+        title,
+        projectTitle: project.title,
+        hostLabel: hosts.find((host) => host.environmentId === environmentId)?.label ?? "",
+        status: "working",
+        planReady: false,
+        unread: false,
+        woke: false,
+        pinned: false,
+        shelf: "active",
+        snoozedUntil: null,
+        terminalRunning: false,
+        hasDraft: false,
+        branch: workspace.kind === "worktree" ? "t3/new-work" : null,
+        updatedAt: FAKE_NOW,
+        runningSince: FAKE_NOW,
+      },
+    });
+    const draft = newDrafts.get(`${environmentId}:${projectId}`);
+    const attachments = draft?.get() === text ? draft.attachments.get() : [];
+    if (draft?.get() === text) draft.clear();
+    const sent = await sendFake(world, entry, {
+      id,
+      text,
+      attachments,
+      delivery: "send",
+      problem: null,
+    });
+    return sent.ok ? { ...sent, ref } : sent;
+  };
+  const held = fakeOlderEntries();
+
   return {
+    ...fakeSettled(simulation, held, (loaded) => {
+      for (const entry of loaded) adopt(entry);
+      publish();
+    }),
+    ...fakeSearch(simulation, () => [...entries.values(), ...held]),
+    ...fakeSuggest(simulation),
+    ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
+    ...fakeProjectArea(
+      simulation,
+      () => overview.get().projects,
+      (project) =>
+        overview.set({ ...overview.get(), projects: [...overview.get().projects, project] }),
+    ),
     overview,
     newDraft,
     open: (ref) => {
+      const older = held.findIndex((entry) => entry.row.ref.threadId === ref.threadId);
+      // A search finds threads the overview does not list yet, and those open like any other.
+      if (older >= 0) for (const entry of held.splice(older, 1)) adopt(entry);
       const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
       if (!entry) throw new Error(`The fake has no thread ${ref.threadId}.`);
       return openFake(world, entry);
     },
-    startThread: async ({ environmentId, projectId, text, model, worktree }) => {
-      const project = overview
-        .get()
-        .projects.find((item) => item.environmentId === environmentId && item.id === projectId);
-      if (!project) return fail("This project is not on that machine.");
-      const started = await simulation.act("startThread", null, () => ok);
-      if (!started.ok) return started;
-      const id = world.nextId();
-      const threadId = ThreadId.make(id.replace("message", "thread"));
-      const selection: ModelSelection = model ?? {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
-        model: "claude-opus-5-5",
-      };
-      const title = text.trim().split("\n")[0]!.slice(0, 60);
-      const ref = { environmentId, threadId };
-      const entry = adopt({
-        thread: new FakeThread(threadId, projectId, title, selection, FAKE_NOW),
-        earlier: 0,
-        row: {
-          ref,
-          key: `${environmentId}:${threadId}`,
-          title,
-          projectTitle: project.title,
-          hostLabel: hosts.find((host) => host.environmentId === environmentId)?.label ?? "",
-          status: "working",
-          planReady: false,
-          unread: false,
-          woke: false,
-          pinned: false,
-          shelf: "active",
-          snoozedUntil: null,
-          terminalRunning: false,
-          hasDraft: false,
-          branch: worktree ? "t3/new-work" : null,
-          updatedAt: FAKE_NOW,
-          runningSince: FAKE_NOW,
-        },
-      });
-      const draft = newDrafts.get(`${environmentId}:${projectId}`);
-      const attachments = draft?.get() === text ? draft.attachments.get() : [];
-      if (draft?.get() === text) draft.clear();
-      const sent = await sendFake(world, entry, {
-        id,
-        text,
-        attachments,
-        delivery: "send",
-        problem: null,
-      });
-      return sent.ok ? { ...sent, ref } : sent;
-    },
+    startThread: start,
     settle: (ref, settled) => organize("settle", ref, { shelf: settled ? "settled" : "active" }),
     snooze: (ref, time) =>
       organize("snooze", ref, {

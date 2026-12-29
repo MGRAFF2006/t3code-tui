@@ -1,5 +1,6 @@
 /** One open thread of the fake. */
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
+import { fakeHistory } from "./areas/rewind/fake.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
 import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
@@ -98,6 +99,12 @@ export interface FakeWorld {
   readonly freshness: () => Freshness;
   readonly update: (entry: Entry, patch?: Partial<ThreadRow>) => void;
   readonly nextId: () => string;
+  /** Sends a plan's text to the thread, or to a new one in the same project. */
+  readonly implement: (
+    entry: Entry,
+    text: string,
+    here: boolean,
+  ) => ReturnType<ThreadHandle["implementPlan"]>;
 }
 
 const offline = ({ simulation }: FakeWorld, entry: Entry) =>
@@ -384,6 +391,15 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
     setRuntimeMode: (runtimeMode) => configure("setRuntimeMode", { runtimeMode }),
     setInteractionMode: (interactionMode) => configure("setInteractionMode", { interactionMode }),
     draft,
+    ...fakeHistory(world, entry, (messageId) => {
+      const index = thread.projection.visibleTurnItems.findIndex(
+        ({ item }) => "messageId" in item && item.messageId === messageId,
+      );
+      if (index < 0) return false;
+      earlier = Math.min(earlier, index);
+      refresh();
+      return true;
+    }),
     close: () => void entry.changed.delete(refresh),
   };
 }

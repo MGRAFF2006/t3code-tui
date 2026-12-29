@@ -1,9 +1,9 @@
 /** Starts a thread with T3's defaults for model, access and branch. */
 // oxlint-disable effecttsgo/global-date, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
-import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { errorSentence, failure, notConnected } from "./errors.ts";
+import { ask } from "./ask.ts";
+import { failure } from "./errors.ts";
 import { defaultModel } from "./models.ts";
 import type { ThreadServices } from "./thread.ts";
 import type { Failure, T3Client } from "./types.ts";
@@ -16,9 +16,10 @@ export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 
 export async function startThread(
-  { atoms, registry, sender, drafts, hostLabel }: ThreadServices,
-  { environmentId, projectId, text, model, worktree }: StartInput,
+  services: ThreadServices,
+  { environmentId, projectId, text, model, workspace }: StartInput,
 ): ReturnType<T3Client["startThread"]> {
+  const { atoms, registry, sender, drafts, hostLabel } = services;
   const draftKey = newThreadDraft(environmentId, projectId);
   const draft = drafts.open(draftKey);
   const attachments = draft.get() === text ? draft.attachments.get() : [];
@@ -32,35 +33,25 @@ export async function startThread(
   const { settings } = resolveProjectSettings(config.settings, projectId, project);
 
   /** A new worktree starts from the default branch, else the current one, as in the other clients. */
-  const worktreeSource = async (): Promise<
-    { readonly baseBranch: string; readonly fromOrigin: boolean } | Failure
-  > => {
-    if (registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
-      return failure(notConnected(host));
-    const listed = await runAtomCommand(
-      registry,
+  const defaultBranch = async (): Promise<string | Failure> => {
+    const listed = await ask(
+      services,
       atoms.readRefs,
-      { environmentId, input: { cwd: project.workspaceRoot, limit: 100 } },
-      { reportFailure: false },
+      environmentId,
+      { cwd: project.workspaceRoot, limit: 100 },
+      "The branches of this project could not be read.",
     );
-    if (listed._tag !== "Success")
-      return failure(
-        errorSentence(
-          squashAtomCommandFailure(listed),
-          host,
-          "The branches of this project could not be read.",
-        ),
-      );
+    if (!listed.ok) return listed;
     const { isRepo, refs } = listed.value;
     const branch =
       refs.find((ref) => ref.isDefault)?.name ??
       refs.find((ref) => !ref.isRemote && ref.current)?.name;
     return !isRepo || branch === undefined
       ? failure(`${project.title} has no Git branch to copy. Start without a worktree.`)
-      : { baseBranch: branch, fromOrigin: settings.newWorktreesStartFromOrigin };
+      : branch;
   };
-  const source = worktree ? await worktreeSource() : null;
-  if (source !== null && "ok" in source) return source;
+  const base = workspace.kind === "worktree" ? (workspace.base ?? (await defaultBranch())) : null;
+  if (base !== null && typeof base !== "string") return base;
 
   const ref = { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
   const sent = await sender.send({
@@ -79,7 +70,14 @@ export async function startThread(
         0,
         TITLE_LENGTH,
       ),
-      worktree: source && { projectCwd: project.workspaceRoot, ...source },
+      worktree:
+        workspace.kind === "worktree" && base !== null
+          ? {
+              projectCwd: project.workspaceRoot,
+              baseBranch: base,
+              fromOrigin: workspace.fromOrigin ?? settings.newWorktreesStartFromOrigin,
+            }
+          : null,
     },
   });
   return sent.ok ? { ...sent, ref } : sent;

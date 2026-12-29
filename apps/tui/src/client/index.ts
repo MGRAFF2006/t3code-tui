@@ -7,6 +7,7 @@ import * as NodePath from "node:path";
 import { createDrafts } from "./drafts.ts";
 import { createAttachmentFiles } from "./attachments.ts";
 import { clientFolders, readText, writeText } from "./files.ts";
+import { lateAreas } from "./late-areas.ts";
 import { lateThread } from "./late-thread.ts";
 import type { LiveClient } from "./live.ts";
 import { createOutbox } from "./outbox.ts";
@@ -124,6 +125,12 @@ export function createClient(options: ClientOptions = {}): T3Client {
   };
 
   return {
+    ...lateAreas({ loading, live: () => live, broken: () => broken }),
+    loadOlder: () => later((client) => client.loadOlder()),
+    commits: (ref, base) => later((client) => client.commits(ref, base)),
+    branches: (environmentId, projectId, query) =>
+      later((client) => client.branches(environmentId, projectId, query)),
+    scratch: (environmentId) => later((client) => client.scratch(environmentId)),
     overview,
     open: (ref) =>
       live?.open(ref) ??

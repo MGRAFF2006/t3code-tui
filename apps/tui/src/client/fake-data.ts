@@ -34,6 +34,7 @@ const project = (environmentId: EnvironmentId, id: string, path: string): Projec
   id: ProjectId.make(id),
   title: id,
   path,
+  scratch: false,
 });
 export const fakeProjects = {
   scoreboard: project(HOMELAB, "scoreboard", "/home/mathis/Projects/scoreboard"),
@@ -363,6 +364,23 @@ export function fakeEntries(): Array<FakeEntry> {
     ),
   ];
 }
+
+/** Settled long ago: the server holds these back until someone asks for them. */
+export const fakeOlderEntries = (): Array<FakeEntry> =>
+  Array.from({ length: 60 }, (_, index) =>
+    entry(
+      index % 2 === 0 ? fakeProjects.scoreboard : fakeProjects.site,
+      `older-${index + 1}`,
+      `Finished task ${index + 1}`,
+      (20 + index) * 24 * 60,
+      (t) =>
+        t
+          .ask(`Do task ${index + 1} from the club's list.`)
+          .say(index === 41 ? "Done. The tatami plan now fits on one A3 page." : "Done.")
+          .finish(),
+      { shelf: "settled" },
+    ),
+  );
 
 const LONG_MESSAGES = 200;
 
