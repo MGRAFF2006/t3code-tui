@@ -1,0 +1,156 @@
+# Terminal client: interaction design
+
+The design owner reviews every build against this page and can stop a merge. Screens: [mocks](../mocks/README.md).
+
+## A day with T3, in keystrokes (`^G` means Ctrl+G)
+
+| Moment | What happens | Keys |
+| --- | --- | --- |
+| Who needs me? | `3 need you ^G` is always at the top right. The terminal title says `(3) T3 Code`. | 0 |
+| Go there | `^G` opens the next thread waiting for you, then those with news (failed, done, woke). | 1 |
+| What happened? | The thread opens at "New since you left". Tool calls are one line. Space or PgDn reads on. | 0 to 2 |
+| Answer | `y` `a` `n` for an approval, `1` to `9` for a question. | 1 |
+| Answer in words | `Tab`, text, Enter | 2 + text |
+| Say the next thing | The box is ready when a thread opens. | text + 1 |
+| Steer, or queue | Enter does your default (queue), `^S` does the other one. | text + 1 |
+| Stop | `^C` twice, from the box or the conversation. The first press names what will stop. | 2 |
+| Look at the diff | `^D`. `n` `p` for files, `i` comments on a line. | 1 |
+| Finished with it | `Esc` `s` settles it and opens the next. Snooze is `Esc` `z`. `^Z` undoes both. | 2 |
+| Start something new | `^N`, text, Enter. Project and options are those of the open thread. | 2 + text |
+| Find an old thread | `^K`, a few letters, Enter. `^K` Enter alone is the previous thread. | 2 + text |
+
+## What we take from other programs
+
+- **Claude Code's agent list:** the row says who waits, and a number answers.
+- **lazygit:** hints belong to the place you are in, and a key that cannot work now says why.
+- **Helix, yazi, k9s:** letters are commands when you are not typing.
+- **fzf:** one matching box for everything, and the line you type in never moves.
+
+## The focus rule
+
+> **If you see the cursor, letters are text. If you don't, letters are commands.**
+
+- A thread is three places in a row: **list, conversation, box**. `Esc` goes one place back, `Enter` goes in, `Tab` switches
+  between conversation and box. This holds at every size. In the list, `Esc` only clears a filter.
+- `Esc` never stops, sends, answers or discards anything. A draft stays in its box.
+- The cursor is only ever in the line above the hints. Filter, find, menus and custom answers all use that line. The draft steps
+  aside and comes back.
+- Everything that asks you for something (approval, question, menu, keys, `@` `$` `/` suggestions) opens as a **sheet** directly
+  above that line. A sheet keeps its height while you type.
+- The accent colour marks where the keys go, and nothing else: the `❯` of the box, or the bar at the left of a row.
+- A request **never takes the focus while you are in the box**. It appears above, and `Tab` goes to it. It has the focus only
+  when you open a thread that already waits. For 0.3 s after it appears or gets the focus it ignores keys.
+
+## Layout: title, conversation, status rule, box, hints
+
+| Size | Thread list | Conversation | Diff |
+| --- | --- | --- | --- |
+| 60x15 | full screen | full width, no rule under the title, 11 rows | full screen |
+| 80x24 | full screen, with state in words and project | full width, 19 rows | full screen |
+| from 110 columns | at the side, 42 wide: symbol, title, age | the rest | instead of list and conversation |
+| from 160 columns | at the side, 56 wide: also project | at most 108 wide, centred | beside it, the list narrows to 38 |
+
+- Space runs out in this order: margins, diff beside the text, thread list, project column, model name, hints from the right.
+  The box grows to a third of the height, then scrolls. Below 40x10 the screen only says how much room it needs.
+- In the list `+` and `-` change its width and `w` hides or shows it. When hidden, `Esc` still reaches it full screen.
+- The newest line sits directly above the box, also in a short thread. While you read further up nothing moves.
+- `↑ 16 lines` and `↓ 4 more` in the rules say that something continues. Cut text ends in `…`.
+
+## Keys
+
+Tested as bytes on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xterm and tmux.
+
+| Everywhere | | Conversation and diff (no cursor) | |
+| --- | --- | --- | --- |
+| `^G` | next that needs you | `↑` `↓`, `j` `k` | move; a long message scrolls first |
+| `^K` | threads and commands | `Enter` | open or close, or go into a subagent |
+| `^N` | new thread | `n` `p` | next, previous message of yours; in the diff, file |
+| `^D` | diff, and back | `Space`, `PgUp` `PgDn` | page; PgUp and PgDn also work from the box |
+| `^O` | model, effort, permissions, mode | `g` `G`, `Home` `End` | start, latest |
+| `^F` | find | `c` | copy; `a` opens all tool calls |
+| `^C` `^C` | stop; in the list or when idle, quit | `e` | edit from here, on your message |
+| `^Q` | quit, agents keep running | `b` | open in the browser, for what needs one |
+| `^Z` | undo, in text and in the list | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
+
+- **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename, `m` more actions.
+- **Box:** Enter sends, `^J` new line, `^A` selects all. Shift+arrows select; `^C` copies and `^X` cuts a selection. `^V`
+  pastes, `^U` and `^W` delete to the start and by word, `^E` or End goes to the end. `↑` at the start brings back sent
+  messages. An empty box with `^S` sends the first queued message now. With the Kitty protocol, Shift+Enter (new line) and
+  Ctrl+Enter (`^S`) also work.
+- **Never the only way:** `^B` and Ctrl+Space (tmux), `^L` (does not arrive with Mathis's Alacritty config), Alt+Enter (xterm
+  takes it), F-keys, `[ ] { } \ / @` on a German keyboard. If `^A` is the tmux prefix, "Select all" is also in `^K`.
+- **Esc over SSH:** no Alt+letter is ever used. `Esc` followed quickly by a letter arrives as Alt+letter and is read as `Esc`,
+  then the letter.
+- `^C` `^C`: the second press only does what the first one announced. If the turn ended meanwhile, it does nothing.
+- An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve and `n` decline, whatever
+  else the provider offers. "Always in this project" is `p`. A number answers a single question at once; with several it moves
+  on and Enter sends at the end. Where more than one choice is allowed, numbers switch them on and off.
+
+## The look
+
+- **Grid:** column 1 bar, 2 symbol, 3 empty, text from column 4, one free column at the right. One empty row between blocks,
+  never two. Times and durations form right-aligned columns. No boxes: rules only.
+- **We never paint the background,** so the user's theme and transparency stay. Exceptions: the marked row, changed lines in a
+  diff, selected text.
+- **Neutrals** are mixed from the terminal's own text and background colour: secondary text at contrast 4.6 or more, rules
+  quieter. **A state colour** comes from the terminal's palette if it still means the same there, otherwise it is ours. In
+  Mathis's Nordic theme cyan is a green, so "Working" would look like "Done".
+- 16 colours: the palette as it is, faint secondary text, marked row reversed. `NO_COLOR`: bold, faint and reversed. Light or
+  dark follows the terminal and can be fixed.
+
+| State (desktop word) | Plain | Colour | Title |
+| --- | --- | --- | --- |
+| Awaiting Input, Pending Approval, Plan Ready, Needs you | `?` `!` `≡` `?` | purple | bold |
+| Failed | `✗` | red | bold |
+| Woke, Limited | `◷` `▲` | yellow | bold |
+| Done, unread | `✓` | green | bold |
+| Working | `●` | cyan | quiet |
+| Running command | `$` | red | quiet |
+| Waiting, Draft, Offline, already read | `◌` `✎` `○`, none | none | quiet |
+
+Bold means "look here". Nerd Font icons replace the symbols one for one, in the same cell. A terminal cannot tell us its font,
+so plain is the default until the user says yes once. Without UTF-8 everything falls back to ASCII.
+
+## Conversation
+
+- **Your message:** `❯` and bold, time at the right. **Agent text:** plain. Inline code keeps its backticks.
+- **Tool calls, thinking included,** are one line: `▸ Read 6 files, ran 2 commands   14:02   38s`. The running group is open and
+  closes when the next text starts, unless you opened it yourself. A failed call keeps its red `✗` when closed.
+- **Turn end:** `± Changed 2 files +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses them.
+- **Tasks** and **subagents** are one line that opens. **A finished plan** opens a sheet: `1` implement, `2` implement in a new
+  thread, or `Tab` and say what to change. **Errors** say what happened and what to do next.
+- **Tables** have no outer lines. A table that is too wide becomes one small list per row. Code wraps, marked `↪`.
+- **Copying:** `c` copies the source text of the block. Mouse selection copies text without bar, symbol or time and joins
+  wrapped lines. A click never leaves anything marked. Everything also reaches the clipboard over SSH (OSC 52).
+
+## The box
+
+- While the agent works the hints read `Enter queue  ^S steer`. Queued messages wait at the end of the conversation, dim, marked
+  `queued`. On one of them Enter sends it now, `e` edits it and `x` removes it.
+- `^O` is one flat list of model, effort, permissions and mode, filtered by typing: `^O` `son` Enter.
+- `@` files, `$` skills, `/` commands, as on the desktop. A pasted image becomes `[Image 1: foto.png]`. Every thread keeps its
+  draft through quitting and crashes.
+
+## Feedback
+
+- **Sending:** the message appears at once, marked `sending`, then gets its time. If it fails: `not sent`, Enter retries.
+- **Offline:** the status rule says so in yellow. You can read and write. Messages wait and are sent in order later. Approvals
+  and answers are not kept for later, because the question may be gone. Their keys say so.
+- **Loading** shows nothing for 0.3 s, then a still "Loading". Old content stays until the new content is there.
+- **Nothing spins.** Only the seconds in the status rule move. Streaming redraws only what changed, at most 10 times a second.
+- Results ("Settled. ^Z undoes") replace the hints for 4 seconds. A terminal bell for "needs you" can be switched on.
+
+## Hints and words
+
+- The last line shows up to seven keys for the place you are in, the most useful first. The way out is always there. `?` opens
+  the keys sheet. In the box `?` is text, so `^K` stands there instead.
+- `^K` lists every command with its key at the right. After you run one that has a key, the hint line shows it once.
+- Words come from the desktop app ([en.json](../../web/src/i18n/translations/en.json)).
+
+## Rejected
+
+- **Copying the desktop layout, a tab bar, borders around panes:** they cost rows and say nothing.
+- **Vim-style modes with a name:** the cursor already shows it. **Two rows per thread:** the foot of the list has it.
+- **Letters picking a menu entry:** they are text there. **Numbers for approvals:** the third choice is "decline" with one
+  provider and "always allow" with another.
+- **Coloured inline code:** it competed with the one accent. **Tinted messages:** they break transparent terminals.
