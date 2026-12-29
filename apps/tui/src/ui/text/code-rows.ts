@@ -21,31 +21,51 @@ export const expandTabs = (text: string) => {
   return out;
 };
 
-/** Cuts spans every `width` cells. Always at least one part. */
+/** Where to cut the text so that every part fits. Between words if that costs less than a third of the row. */
+function cuts(text: string, width: number): Array<number> {
+  const found: Array<number> = [];
+  let used = 0;
+  let good = 0;
+  let goodUsed = 0;
+  for (let at = 0; at < text.length; at = stepEnd) {
+    step(text, at);
+    if (used + stepWidth > width) {
+      const between = goodUsed > (width * 2) / 3;
+      found.push(between ? good : at);
+      used = between ? used - goodUsed : 0;
+      goodUsed = 0;
+    }
+    used += stepWidth;
+    if (/[\s,;(){}[\]/|&=+]/.test(text[stepEnd - 1]!)) {
+      good = stepEnd;
+      goodUsed = used;
+    }
+  }
+  return found;
+}
+
+/** Cuts spans into parts of at most `width` cells. Always at least one part, and no character is lost. */
 export function cut(spans: ReadonlyArray<Span>, width: number): Array<Array<Span>> {
-  const parts: Array<Array<Span>> = [[]];
-  let left = Math.max(2, width);
-  const room = left;
-  for (const span of spans) {
+  const safe = spans.map((span) => {
     const text = clean(span.text);
-    const cells = measure(text);
-    if (cells <= left) {
-      parts.at(-1)!.push(text === span.text ? span : { ...span, text });
-      left -= cells;
-      continue;
-    }
+    return text === span.text ? span : { ...span, text };
+  });
+  const text = safe.map((span) => span.text).join("");
+  if (measure(text) <= width) return [safe];
+  const parts: Array<Array<Span>> = [[]];
+  const ends = cuts(text, Math.max(2, width));
+  let offset = 0;
+  for (const span of safe) {
     let from = 0;
-    for (let at = 0; at < text.length; at = stepEnd) {
-      step(text, at);
-      if (stepWidth > left) {
-        if (at > from) parts.at(-1)!.push({ ...span, text: text.slice(from, at) });
-        parts.push([]);
-        from = at;
-        left = room;
-      }
-      left -= stepWidth;
+    while (ends.length > 0 && ends[0]! < offset + span.text.length) {
+      const end = ends.shift()! - offset;
+      if (end > from) parts.at(-1)!.push({ ...span, text: span.text.slice(from, end) });
+      parts.push([]);
+      from = end;
     }
-    parts.at(-1)!.push({ ...span, text: text.slice(from) });
+    if (from < span.text.length)
+      parts.at(-1)!.push(from === 0 ? span : { ...span, text: span.text.slice(from) });
+    offset += span.text.length;
   }
   return parts;
 }

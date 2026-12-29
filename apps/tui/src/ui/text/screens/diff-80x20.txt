@@ -1,0 +1,54 @@
+80x20, no cursor
+--------------------------------------------------------------------------------
+ ▾ src/clock.ts                                                           +5 −3
+        export function useMatchClock(limit: number)
+   18     const [pausedAt, setPausedAt] = useState<number | null>(null);
+   19     const [startedAt, setStartedAt] = useState(() => performance.now());
+   20 -   const [ticks, setTicks] = useState(0);
+   21 -   const left = limit - ticks * TICK_MS;
+   20 +   const now = pausedAt ?? performance.now();
+      │ Bitte unterscheiden.
+   21 +   // Ticks stop in background tabs. The start time does not.
+      ↪ 給水タイム, the break does not count at all.
+   22 +     const left = Math.max(0, limit - (now - startedAt));
+   23
+   24     const matte = useCallback(() => setPausedAt(performance.now()), []);
+        …
+   30 - -- not a header
+   31 + a
+   32 + b
+        No line break at the end of the file
+
+
+--------------------------------------------------------------------------------
+ a bbbbbbbbbbbb                                                           cccdd
+        eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaa
+aaaaaaaa
+aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+      a
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaajjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaaaa
+aaaaaaaa
+        e
+aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+
+--------------------------------------------------------------------------------
+a  quiet
+b  text bold
+c  added
+d  removed
+e  quiet italic
+f  removed on removed
+g  text on removed
+h  added on added
+i  text on added
+j  quiet on added

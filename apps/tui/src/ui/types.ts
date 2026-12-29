@@ -56,6 +56,8 @@ export interface Line {
   readonly gutter?: number;
   /** This row continues the row before it, so copying joins them: directly, or with the space the break took. */
   readonly wrapped?: boolean | "space";
+  /** Two texts side by side, such as old and new: where the second begins, and its own gutter. */
+  readonly second?: { readonly at: number; readonly gutter: number };
   /** Whole-row background. */
   readonly paper?: Paper;
 }

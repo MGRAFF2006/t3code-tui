@@ -20,6 +20,7 @@ export const SYMBOLS = {
   bar: "▎",
   changed: "±",
   wrapped: "↪",
+  more: "…",
 } as const;
 
 export type SymbolName = keyof typeof SYMBOLS;
