@@ -6,7 +6,8 @@ import { openTerminal } from "../term/terminal.ts";
 import { icon, type SymbolName } from "./icons.ts";
 import { createRenderer } from "./renderer.ts";
 import { INKS } from "./screen/style.ts";
-import type { Span, Style, Surface } from "./types.ts";
+import { createMarkdown, createText } from "./text/markdown.ts";
+import type { Block, Span, Style, Surface } from "./types.ts";
 
 const THREADS: ReadonlyArray<
   readonly [SymbolName | null, title: string, project: string, age: string, state: string]
@@ -60,7 +61,10 @@ const QUIET: Style = { ink: "quiet" };
 const terminal = openTerminal();
 const renderer = createRenderer(terminal);
 let marked = Number(process.env.DEMO_MARK ?? 1);
-let page: "list" | "styles" = process.env.DEMO_PAGE === "styles" ? "styles" : "list";
+const PAGES = { list: drawList, styles: drawStyles, conversation: drawConversation };
+type Page = keyof typeof PAGES;
+const names = Object.keys(PAGES) as Array<Page>;
+let page: Page = names.find((name) => name === process.env.DEMO_PAGE) ?? "list";
 let nerd = false;
 let streamed = "";
 let stream: ReturnType<typeof setInterval> | null = null;
@@ -145,8 +149,53 @@ function drawStyles(surface: Surface): void {
   surface.text(32, 21, "rm\u{200b} -rf \u{202e}gpj.exe\u{1b}[31m", { ink: "failed" });
 }
 
+const PROMPT = icon("prompt", { bold: true });
+const time = (text: string) => [{ text, style: QUIET }];
+const answer = createMarkdown("answer");
+const ANSWER = `The drift comes from \`useMatchClock\`. It counts ticks, and the browser sends fewer of them while the tab is in the background. I will store **when the clock started** and work out the rest from that:
+
+\`\`\`ts
+const now = pausedAt ?? performance.now();
+return Math.max(0, limit - (now - startedAt));  // ms
+\`\`\`
+
+| Case | Before | After |
+|---|---|---|
+| Pause of 5 s | +0.4 s | 0.0 s |
+| Tab in background | +1.1 s | 0.0 s |
+| Golden score, 3 pauses | +0.9 s | 0.0 s |
+
+1. Read the [web docs](https://developer.mozilla.org) first
+   - ~~ticks~~ and *time*, 日本語の文章はどこでも改行できます。長い文章も同じです。
+2. Then test
+
+> [!NOTE]
+> Shortcuts stay as they are.
+
+`;
+const CONVERSATION: ReadonlyArray<Block> = [
+  createText(
+    "question",
+    "Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and fix it. Leave the operator shortcuts as they are.",
+    { symbol: PROMPT, right: time("14:02"), style: { bold: true } },
+  ),
+  answer,
+];
+
+function drawConversation(surface: Surface): void {
+  answer.update(ANSWER + streamed, stream !== null);
+  surface.line(0, {
+    spans: [{ text: " Golden score timer drifts after a pause", style: { bold: true } }],
+  });
+  surface.rule(1);
+  const height = surface.height - 3;
+  const lines = CONVERSATION.flatMap((block) => [...block.lines(surface.width), { spans: [] }]);
+  const from = Math.max(0, lines.length - height);
+  lines.slice(from).forEach((line, i) => surface.line(2 + i, line));
+}
+
 renderer.setView((surface) => {
-  (page === "list" ? drawList : drawStyles)(surface);
+  PAGES[page](surface);
   surface.text(1, surface.height - 1, [
     { text: "↑↓", style: { bold: true } },
     { text: ` move   ${streamed.slice(-60)}`, style: QUIET },
@@ -157,7 +206,7 @@ terminal.onEvent((event) => {
   if (event.type !== "key") return;
   if (event.key === "up") move(-1);
   else if (event.key === "down") move(1);
-  else if (event.key === "tab") page = page === "list" ? "styles" : "list";
+  else if (event.key === "tab") page = names[(names.indexOf(page) + 1) % names.length]!;
   else if (event.key === "n") renderer.configure({ nerdFont: (nerd = !nerd) });
   else if (event.key === "space") {
     if (stream) clearInterval(stream);
