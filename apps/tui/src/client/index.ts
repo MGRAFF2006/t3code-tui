@@ -5,10 +5,9 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import * as NodePath from "node:path";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
-import { dropFiles } from "./attachments.ts";
 import { messageFrom, openThread, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
-import { clientFolders, readText, writeText } from "./files.ts";
+import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import { openStore } from "./store.ts";
 import type { Overview, Result, T3Client, ThreadRow } from "./types.ts";

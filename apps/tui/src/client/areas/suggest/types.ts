@@ -12,6 +12,9 @@ export interface Suggestion {
 }
 
 export interface Suggestions {
+  /** What was typed when these were looked up. They come a moment later, so take one only while the box still says this. */
+  readonly text: string;
+  readonly cursor: number;
   /** null when nothing at the cursor asks for suggestions. */
   readonly at: { readonly start: number; readonly end: number; readonly query: string } | null;
   readonly items: ReadonlyArray<Suggestion>;

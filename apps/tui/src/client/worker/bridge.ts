@@ -166,6 +166,9 @@ export function createBridge(options: {
       resolve(stored ? lost.stored : "otherwise" in lost ? lost.otherwise : UNKNOWN);
     }
     if (closed) return;
+    // What is on the screen stays, but nobody keeps it up to date now.
+    for (const { state } of watches.values())
+      if ("freshness" in state.get()) state.set({ ...state.get(), freshness: "cached" });
     if (restarted && performance.now() - startedAt < HEALTHY_MS) return problem.set(STOPPED);
     restarted = true;
     problem.set(AGAIN);

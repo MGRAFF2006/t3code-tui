@@ -7,7 +7,14 @@ import type { Simulation } from "../../fake-simulate.ts";
 import { createSignal } from "../../signal.ts";
 import type { SuggestArea, Suggestion, Suggestions } from "./types.ts";
 
-const NOTHING: Suggestions = { at: null, items: [], pending: false, problem: null };
+const NOTHING: Suggestions = {
+  text: "",
+  cursor: 0,
+  at: null,
+  items: [],
+  pending: false,
+  problem: null,
+};
 const PATHS = [
   "src/display",
   "src/display/fit.ts",
@@ -60,7 +67,8 @@ export const fakeSuggest = (simulation: Simulation): SuggestArea => ({
         turn += 1;
         const mine = turn;
         const trigger = detectComposerTrigger(text, cursor);
-        if (trigger === null || trigger.kind === "pull-request") return state.set(NOTHING);
+        if (trigger === null || trigger.kind === "pull-request")
+          return state.set({ ...NOTHING, text, cursor });
         const query = trigger.query.toLowerCase();
         const at = { start: trigger.rangeStart, end: trigger.rangeEnd, query: trigger.query };
         const matching = <A>(items: ReadonlyArray<A>, name: (item: A) => string) =>
@@ -69,21 +77,23 @@ export const fakeSuggest = (simulation: Simulation): SuggestArea => ({
         if (trigger.kind !== "path")
           return state.set({
             ...NOTHING,
+            text,
+            cursor,
             at,
             items:
               trigger.kind === "slash-command" && isTriggerAtPromptStart(text, trigger)
                 ? [...matching(COMMANDS, ([name]) => name).map(named("command", "/")), ...skills]
                 : skills,
           });
-        state.set({ at, items: state.get().items, pending: true, problem: null });
+        state.set({ text, cursor, at, items: state.get().items, pending: true, problem: null });
         void simulation
           .act("suggest", environmentId, () => matching(PATHS, (path) => path).map(file))
           .then((found) => {
             if (mine !== turn) return;
             state.set(
               "ok" in found
-                ? { ...NOTHING, at, problem: found.message }
-                : { ...NOTHING, at, items: found },
+                ? { ...NOTHING, text, cursor, at, problem: found.message }
+                : { ...NOTHING, text, cursor, at, items: found },
             );
           });
       },

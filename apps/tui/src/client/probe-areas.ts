@@ -85,6 +85,7 @@ async function suggest(client: T3Client) {
     `${box.get().items.length} commands of the test agent`,
   );
   box.update("costs $5", 8);
+  await until(box, (value) => value.text === "costs $5");
   report("money is no skill", box.get().at === null);
   box.close();
   const other = client.overview.get().projects.map((project) => ({

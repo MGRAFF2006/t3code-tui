@@ -65,6 +65,14 @@ export function writeText(path: string, contents: string): void {
 
 export const removeFile = (path: string) => NodeFS.rmSync(path, { force: true, recursive: true });
 
+/** Removes copies of attached files. */
+export const dropFiles =
+  (stateFolder: string) =>
+  (attachments: ReadonlyArray<{ readonly id: string }>): void => {
+    for (const { id } of attachments)
+      removeFile(NodePath.join(stateFolder, "attachments", NodePath.basename(id)));
+  };
+
 export const fileName = (key: string) =>
   NodeCrypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
 

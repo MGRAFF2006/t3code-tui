@@ -5,7 +5,7 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { privateFolder, removeFile } from "./files.ts";
+import { dropFiles, privateFolder, removeFile } from "./files.ts";
 import type { Attachment, AttachmentSource, Failure } from "./types.ts";
 
 export interface AttachmentFiles {
@@ -32,13 +32,6 @@ const localPath = (input: string) => {
   const path = input.trim().replace(/^file:\/\//u, "");
   return NodePath.resolve(path.replace(/^~(?=\/|$)/u, NodeOS.homedir()));
 };
-
-export const dropFiles =
-  (stateFolder: string): AttachmentFiles["drop"] =>
-  (attachments) => {
-    for (const { id } of attachments)
-      removeFile(NodePath.join(stateFolder, "attachments", NodePath.basename(id)));
-  };
 
 export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
   const folder = NodePath.join(stateFolder, "attachments");

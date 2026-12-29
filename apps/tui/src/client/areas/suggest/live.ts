@@ -14,7 +14,9 @@ import type { SuggestArea, Suggester, Suggestion, Suggestions, SuggestTarget } f
 
 const DEBOUNCE_MS = 120;
 const LIMIT = 20;
-const NOTHING: Suggestions = { at: null, items: [], pending: false, problem: null };
+const NOTHING = { at: null, items: [], pending: false, problem: null } as const;
+
+const resultOf = ({ items, pending, problem }: Suggestions) => ({ items, pending, problem });
 
 export function createSuggest(services: Asker): SuggestArea {
   const { atoms, registry } = services;
@@ -39,17 +41,18 @@ export function createSuggest(services: Asker): SuggestArea {
   return {
     suggest: (target): Suggester => {
       const { environmentId } = target;
-      const state = createSignal<Suggestions>(NOTHING);
+      const state = createSignal<Suggestions>({ ...NOTHING, text: "", cursor: 0 });
       let trigger: ComposerTrigger | null = null;
       let atStart = false;
+      let typed = { text: "", cursor: 0 };
       let timer: ReturnType<typeof setTimeout> | null = null;
       let asked = 0;
       let watching: { readonly key: string; readonly stop: () => void } | null = null;
 
-      const show = (next: Omit<Suggestions, "at">) => {
+      const show = (next: Omit<Suggestions, "at" | "text" | "cursor">) => {
         if (trigger === null) return;
         const { rangeStart: start, rangeEnd: end, query } = trigger;
-        state.set(keep(state.get(), { at: { start, end, query }, ...next }));
+        state.set(keep(state.get(), { ...typed, at: { start, end, query }, ...next }));
       };
       /** Skills belong to a folder; the server looks them up while someone needs them. */
       const watchSkills = () => {
@@ -118,6 +121,7 @@ export function createSuggest(services: Asker): SuggestArea {
         get: state.get,
         subscribe: state.subscribe,
         update: (text, cursor) => {
+          typed = { text, cursor };
           const previous = trigger;
           trigger = detectComposerTrigger(text, cursor);
           // A leading `#` names a pull request, which this client does not look up yet.
@@ -127,7 +131,7 @@ export function createSuggest(services: Asker): SuggestArea {
             timer = null;
             asked += 1;
           }
-          if (trigger === null) return state.set(NOTHING);
+          if (trigger === null) return state.set({ ...NOTHING, ...typed });
           atStart = isTriggerAtPromptStart(text, trigger);
           if (trigger.kind !== "path") {
             watchSkills();
@@ -139,7 +143,7 @@ export function createSuggest(services: Asker): SuggestArea {
             (previous.searchQuery ?? previous.query).trim() === query &&
             state.get().problem === null
           )
-            return show(state.get());
+            return show(resultOf(state.get()));
           if (timer !== null) clearTimeout(timer);
           timer = setTimeout(() => void searchFiles(query), DEBOUNCE_MS);
           // The old matches stay until the new ones are there, so the list does not flicker.

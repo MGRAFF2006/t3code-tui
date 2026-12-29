@@ -223,7 +223,11 @@ export function threadControls(
       ),
       ...pending.userInputs.map(question),
     ],
-    queued: workflow.queuedRuns.map(({ run, text }) => ({ id: run.id, text })),
+    queued: workflow.queuedRuns.map(({ run, text }) => ({
+      id: run.id,
+      text,
+      at: run.requestedAt.epochMilliseconds,
+    })),
     queuePaused: workflow.isHeld,
     deliveries: running
       ? canSteer

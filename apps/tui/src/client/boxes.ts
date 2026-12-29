@@ -173,6 +173,8 @@ export const watchedAreas = (
     },
     suggest: (target): Suggester => {
       const watch = bridge.watch<"suggest", Suggestions>("suggest", [target], {
+        text: "",
+        cursor: 0,
         at: null,
         items: [],
         pending: false,

@@ -33,7 +33,11 @@ export interface EntrySource {
   ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
   readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
-  readonly queued: ReadonlyArray<{ readonly id: string; readonly text: string }>;
+  readonly queued: ReadonlyArray<{
+    readonly id: RunId;
+    readonly text: string;
+    readonly at: number;
+  }>;
   readonly unconfirmed: ReadonlyArray<{
     readonly id: string;
     readonly text: string;
@@ -405,8 +409,8 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         ends.delete(runId);
       });
       for (const bodies of ends.values()) for (const body of bodies) add(body);
-      for (const { id, text } of source.queued)
-        add({ kind: "queued", key: id, at: 0, runId: id as RunId, text });
+      for (const { id, text, at } of source.queued)
+        add({ kind: "queued", key: id, at, runId: id, text });
       for (const { id, text, attachments, problem, createdAt } of source.unconfirmed)
         if (!next.has(id))
           add({
