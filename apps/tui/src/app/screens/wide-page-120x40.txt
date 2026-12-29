@@ -1,0 +1,88 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+       Turn changes   2 files                                                                       2 need you ^G
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+         src/clock/useMatchClock.ts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────── File 1 of 2 ─────────────────────────────────────────────────────────────────────────────────────────────────────
+       i to comment on this line
+ Esc back                                                                                                    ? all keys
+------------------------------------------------------------------------------------------------------------------------
+       aaaaaaaaaaaa   bbbbbbb                                                                       cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+dddddd bbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+       bbbbbbbbbbbbbbbbbbbbbbbbb
+ aaabbbbb                                                                                                    abbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule

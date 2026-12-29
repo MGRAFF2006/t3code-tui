@@ -4,6 +4,7 @@ import { DEMOS, type Demo, isDemo } from "./demo-names.ts";
 export type Arguments =
   | { readonly kind: "help" }
   | { readonly kind: "version" }
+  | { readonly kind: "licenses" }
   | { readonly kind: "wrong"; readonly message: string }
   | {
       readonly kind: "run";
@@ -24,6 +25,7 @@ export const HELP = `T3 Code in the terminal
     .slice(1, 4)
     .join(", ")})
   t3-tui --version
+  t3-tui --licenses
   t3-tui --help
 
 Inside, ? shows the keys and Ctrl+K finds every thread and command.
@@ -41,6 +43,7 @@ export function readArguments(given: ReadonlyArray<string>): Arguments {
       : [given[index]!, undefined];
     if (name === "--help" || name === "-h") return { kind: "help" };
     if (name === "--version" || name === "-v") return { kind: "version" };
+    if (name === "--licenses") return { kind: "licenses" };
     if (name === "--pair") {
       const link = value ?? given[(index += 1)];
       if (!link || !URL.canParse(link))

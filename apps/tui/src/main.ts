@@ -4,12 +4,13 @@
  */
 // oxlint-disable effecttsgo/global-console, effecttsgo/global-timers -- the outermost layer
 import { readArguments, HELP } from "./app/arguments.ts";
-import packageInfo from "../package.json" with { type: "json" };
+import { licenses, version } from "./about.ts";
 
 const given = readArguments(process.argv.slice(2));
 
 if (given.kind === "help") console.log(HELP);
-else if (given.kind === "version") console.log(packageInfo.version);
+else if (given.kind === "version") console.log(version);
+else if (given.kind === "licenses") console.log(licenses);
 else if (given.kind === "wrong") {
   console.error(given.message);
   process.exitCode = 2;

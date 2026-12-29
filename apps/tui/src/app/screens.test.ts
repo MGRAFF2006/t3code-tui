@@ -71,6 +71,29 @@ describe("states of the connection", () => {
   });
 });
 
+/** Where a diff, a file or a terminal goes: over the list, and beside the page before it when there is room. */
+it.each(SIZES.slice(1))("a wide page at %ix%i", async (columns, rows) => {
+  const test = createTestApp({ size: [columns, rows] });
+  await test.play("<down><down><down><down><down><enter><escape>");
+  test.app.push({
+    key: "wide",
+    place: "wide",
+    title: () => ({ text: "Turn changes", where: "2 files" }),
+    places: () => ["read"],
+    hints: () => ["page.back"],
+    status: () => ({ left: [{ text: "File 1 of 2", style: { ink: "quiet" } }], right: [] }),
+    foot: () => [{ text: "i to comment on this line", style: { ink: "quiet" } }],
+    body: (surface) => {
+      surface.text(3, 0, "src/clock/useMatchClock.ts");
+      return { above: 0, below: 0 };
+    },
+  });
+  await test.pass(0);
+  await stored(test, `wide-page-${columns}x${rows}`);
+  await test.play("<escape>");
+  expect(test.app.page().places()).toContain("conversation:read");
+});
+
 it("asks for more room", async () => {
   const test = createTestApp({ size: [36, 8] });
   await stored(test, "small-36x8");

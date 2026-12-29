@@ -376,7 +376,14 @@ export function createApp(options: AppOptions): RunningApp {
     drawHints(surface, y, hints, right);
   }
 
-  const offOverview = client.overview.subscribe(() => redraw("data"));
+  const lost = new Set<string>();
+  const offOverview = client.overview.subscribe(() => {
+    for (const { environmentId, label, phase } of client.overview.get().hosts)
+      if (phase === "reconnecting") lost.add(environmentId);
+      else if (phase === "connected" && lost.delete(environmentId) && !feedback.notice())
+        app.say(`${label} is back.`);
+    redraw("data");
+  });
   const offEvents = terminal.onEvent((event) => {
     if (event.type === "focus") {
       watched = event.focused;
