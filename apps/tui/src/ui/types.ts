@@ -1,0 +1,104 @@
+/**
+ * Drawing. Screens describe what is there; the renderer finds the difference. Nothing here knows T3 or escape codes.
+ * Colours are named by meaning (docs/design.md, "The look"), so theme, 16 colours and no colours are solved once.
+ */
+import type { MouseEvent } from "../term/types.ts";
+
+export type Ink =
+  | "text"
+  | "quiet"
+  | "rule"
+  | "accent"
+  | "needs"
+  | "failed"
+  | "woke"
+  | "done"
+  | "working"
+  | "running"
+  | "added"
+  | "removed"
+  | "code"
+  | "keyword"
+  | "string"
+  | "comment"
+  | "number"
+  | "type"
+  | "function";
+
+export type Paper = "marked" | "selected" | "added" | "removed";
+
+export interface Style {
+  readonly ink?: Ink;
+  readonly paper?: Paper;
+  readonly bold?: boolean;
+  readonly italic?: boolean;
+  readonly strike?: boolean;
+  readonly underline?: boolean;
+  readonly link?: string;
+}
+
+export interface Span {
+  readonly text: string;
+  readonly style?: Style;
+}
+
+/** One screen row of text. */
+export interface Line {
+  readonly spans: ReadonlyArray<Span>;
+  /** Right-aligned, such as time and duration. The left side gives way with an ellipsis. */
+  readonly right?: ReadonlyArray<Span>;
+  /** Cells at the start that are decoration and are never copied. */
+  readonly gutter?: number;
+  /** This row continues the row before it, so copying joins them without a line break. */
+  readonly wrapped?: boolean;
+  /** Whole-row background. */
+  readonly paper?: Paper;
+}
+
+export interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Where a screen draws. All text is cleaned of control characters here, once, before it is measured. */
+export interface Surface {
+  readonly width: number;
+  readonly height: number;
+  /** Draws from x, cuts with an ellipsis at the edge or at `max`. Returns the cells used. */
+  text(
+    x: number,
+    y: number,
+    spans: ReadonlyArray<Span> | string,
+    style?: Style,
+    max?: number,
+  ): number;
+  line(y: number, line: Line): void;
+  /** A rule, with words set into it at the left and right. */
+  rule(y: number, left?: ReadonlyArray<Span>, right?: ReadonlyArray<Span>): void;
+  fill(rect: Rect, style: Style): void;
+  sub(rect: Rect): Surface;
+  /** The one visible cursor of the frame. */
+  cursor(x: number, y: number): void;
+  /** Makes an area answer to the mouse. The last one drawn wins. */
+  hit(rect: Rect, onMouse: (event: MouseEvent) => void): void;
+  /** Rows inside become selectable text; copying follows `gutter` and `wrapped`. */
+  selectable(rect: Rect): void;
+  /** Draws an image if the terminal can, otherwise returns false and draws nothing. */
+  image(rect: Rect, image: { readonly id: string; readonly png: Uint8Array }): boolean;
+}
+
+/** Something that becomes lines at a width: a message, a diff, a table. Lines are cached per block identity and width. */
+export interface Block {
+  readonly key: string;
+  lines(width: number): ReadonlyArray<Line>;
+}
+
+export interface Renderer {
+  /** Asks for a frame. Many requests become one; keys are drawn at once, streaming at most 30 times a second. */
+  request(reason: "input" | "data"): void;
+  setView(draw: (surface: Surface) => void): void;
+  readonly selection: { text(): string | null; clear(): void };
+  stop(): void;
+}

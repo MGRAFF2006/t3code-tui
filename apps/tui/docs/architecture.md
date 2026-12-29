@@ -9,6 +9,11 @@ Four layers, each in its own folder. A layer only knows the one below it.
 | `src/client` | T3 data through `@t3tools/client-runtime`: connection, sign-in, cache, drafts, commands. Seam: `client/types.ts` | the terminal |
 | `src/app` | screens and actions: joins `client` and `ui`. One action table feeds keys, hints, `?` and the command palette | RPC, escape codes |
 
+Technology (measured, see [tech-trial.md](tech-trial.md)): an own small cell renderer in TypeScript, shipped as one binary
+compiled with Bun. The code uses no API that only Bun has, so it also runs and is tested under Node. T3's client packages run in
+a worker thread, because loading them would stop the keyboard; the screen is painted first. If the editor and selection are not
+solid at the end of the first milestone, `ui/types.ts` is the seam behind which OpenTUI can take over.
+
 Rules:
 
 - T3's rules come from `@t3tools/client-runtime` (status, order, folding, wording). If a rule only exists in `apps/web`
@@ -17,3 +22,5 @@ Rules:
 - An action exists once, in the action table, with name, key, when it applies and what it does. No key handling elsewhere.
 - What is not built is not shown. What the terminal cannot do is not shown either.
 - Files stay below about 500 lines, one screen or concern each.
+- Pages are built from the four blocks in [design-areas.md](design-areas.md), which exist once in `src/ui/blocks`.
+- Tests run screens against `client/fake.ts` and a screen in memory, and compare what a person would see.

@@ -1,0 +1,106 @@
+# Technology trial
+
+2026-12-29, on the test box (4 shared cores, x64). Same program in every candidate: 40 threads, a transcript of
+200 or 2,000 messages, a text box, 200 tokens per second. Code, raw results and screenshots: `~/t/trial` on the box.
+Scripts: [`bench/`](../bench). Weights, fixed before measuring: feel 35, control over protocols 30, upkeep and
+testability 22, memory, CPU and traffic 8, install size 5.
+
+## Recommendation
+
+**Our own small cell renderer in TypeScript, shipped as a binary compiled with Bun, with client-runtime in a worker
+thread.** Paint first, load the connection layer after. Keep the code free of Bun-only APIs so that it also runs on
+Node 22 and 24. The lead over OpenTUI is narrow on a fast local terminal and clear on a slow link and in control.
+
+| Weighted score, 0 to 10 (judgement) | Feel | Control | Upkeep | Memory | Size | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Own renderer** | 9 | 8 | 6 | 9 | 5 | **7.8** |
+| OpenTUI 0.9.19, core API, own transcript | 8 | 7 | 7 | 6 | 4 | **7.1** |
+| ratatui 0.30 with a Node process | 7 | 7 | 3 | 8 | 6 | **6.2** |
+| Ink 8.0 | 4 | 4 | 6 | 3 | 8 | **4.6** |
+
+## Numbers
+
+120x40, 200 messages, values for 2,000 after the slash where they differ. Latency is median, p95, p99 while streaming.
+
+| | Own, Bun binary | Own, Node 24 | OpenTUI, own transcript¹ | OpenTUI, its Markdown² | Ink, Node 24 | ratatui + Node |
+| --- | --- | --- | --- | --- | --- | --- |
+| First paint, warm (ms) | **17** / 23 | 56 / 59 | 60 / 95 | 453 / 1,265 | 188 / 229 | 81 / 78 |
+| Usable, warm (ms) | **20** / 27 | 60 / 62 | 63 / 99 | 456 / 1,280 | 196 / 257 | 82 / 79 |
+| First paint, cold (ms)³ | 123 / 145 | 107 / 92 | 282 / 374 | 586 / 1,629 | 330 / 482 | 126 / 173 |
+| Key to output, pty (ms) | **1.0, 1.7, 3.0** | 1.6, 3.0, 10.7 | 1.4, 3.9, 7.0 | 3.0, 16.9, 18.6 | 9.2, 22.7, 28.8 | 0.9, 4.8, 27.3 |
+| the same, 2,000 messages | 0.8, 1.4, 1.8 | 1.5, 2.8, 4.2 | 1.1, 3.6, 6.1 | 30, 112, 190 | 13, 33, 49 | 0.7, 2.5, 6.9 |
+| Key to pixel, Alacritty (ms) | 9.5, 18, 24 | 9.4, 18, 28 | 10.1, 18, 23 | 12.5, 28, 52 | 21.5, 39, 68 | 17.9, 31, 44 |
+| Key to output, 64 kB/s link (ms) | **8, 29, 63** | not run | 134, 276, 325 | not run | not run | 13, 62, 77 |
+| Streaming / scrolling (kB/s) | **31** / 83 | 31 / 83 | 72 / 171 | 106 / 146 | 39 / not run⁴ | 54 / 118 |
+| CPU streaming / idle (%) | 2.6 / 0 | 4.4 / 0 | 5.0 / 0.2 | 13 (77 at 2,000) / 0.2 | 25 / 0 | 2.8 / 0 |
+| Memory idle, RSS (MB) | **28** / 30 | 55 / 61 | 51 / 54 | 108 / 307 | 95 / 93 | 54 / 67 |
+| Paste of 100 kB (ms) | 13 | 17 | 12 | 21 | 90 | 8 |
+| Broken states with / without sync⁵ | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | **16 / 24** | 0 / 0 |
+| Program size (MB) | 163 | 0.01 + Node | 180 | 180 | 0.4 + Node | 0.7 + Node |
+
+¹ Compiled binary, frame limit raised to 250; at the usual 60 its p95 in the pty is 16 ms. ² One Markdown element per
+message in its scroll box. Solid gives about the same (428 ms, 1,223 ms). React was not run. ³ Files dropped from
+the disk cache, but a running server kept Node 24 in memory. Node 22, really cold, needed 0.9 to 1.0 s. ⁴ Ink has
+no mouse support. ⁵ Reads after which the unchanging thread list was damaged. In Ink the top left corner stays wrong on
+screen. No candidate flickered in Alacritty.
+
+**The connection layer costs more than any renderer.** Time until nine real threads arrived, and memory:
+
+| client-runtime + contracts | Import (ms) | Threads there (ms) | RSS (MB) |
+| --- | --- | --- | --- |
+| Node 24, source files | 1,674 | 1,918 | 332 |
+| Node 24, one 1.5 MB file / with compile cache | 382 / 300 | 609 / 535 | 146 / 125 |
+| Node 22, with compile cache | 284 | 475 | 120 |
+| Bun, bundle / compiled / compiled with bytecode | 226 / 240 / **118** | 400 / 417 / **208** | 84 / 91 / **89** |
+
+Loaded on the main thread after the first paint, it blocks typing for 215 ms under Node and 81 ms under Bun. In a
+worker thread the slowest key takes 8 and 7 ms. Everything together (Bun, worker): paint 18 ms, threads 332 ms, 99 MB.
+It also needs `initializeGT()` from `gt-i18n` before it starts, which the old client did not have to do.
+
+## Protocols
+
+| | Own | OpenTUI | Ink | ratatui |
+| --- | --- | --- | --- | --- |
+| Asking the terminal, Kitty keyboard, sync, OSC 10/11, paste | tried | built in | keyboard, sync, paste | keyboard, sync, paste; no answers to own queries |
+| Kitty images | tried in kitty, Ghostty | built in, tried | by hand | extra crate |
+| Sixel, iTerm2 images | ours to write | Sixel and blocks; no iTerm2 | by hand | extra crate |
+| OSC 8, 52, 9/99/777, mode 2031 | ours to write | built in | by hand | by hand |
+| Modes 2027, 2048, pixel mouse | detection tried | 2027 and pixels; no 2048 found | no | by hand |
+| tmux | runs; pass-through ours to write | detects it, passes through; block image kept stale text | runs | runs |
+| Restore after INT, TERM, HUP | yes | yes | yes | no, ours to write |
+| Real cursor in the text box in every frame | yes | yes | yes | yes |
+| Headless tests | any virtual terminal | very good: own test renderer, keys, mouse | basic | test backend |
+
+Nobody can restore after SIGKILL or a native crash; that needs a small parent process or `reset`. CJK, flags, umlauts
+and combining marks were right everywhere we looked (own and OpenTUI, in Alacritty, kitty and Ghostty). Family emoji go
+wrong in both on kitty 0.32: ours loses one letter, OpenTUI the rest of the line. Real IME input, real SSH, macOS and
+iTerm2 were **not** tested; the slow link was simulated.
+
+Dropped early: **Silvery** needs Node 24 and is nine months old, **Rezi** has had no release since a June beta.
+**OpenTUI under Node** needs Node 26.4 or later; under 26.15 it works (paint 169 ms), under 24 it does not start.
+**ratatui** gains nothing measurable, since the TypeScript process stays, and adds a language and a protocol between them.
+
+## Strongest arguments against it
+
+1. **We own everything OpenTUI already has.** The trial renderer is 100 lines and lacks a real editor (undo,
+   selection), mouse selection, highlighting, tables, Sixel and block images, and per-terminal widths. The trial met such
+   traps within an hour: the image query set the tmux window title, and Ghostty showed no image until it had an id.
+2. **OpenTUI is healthy and close.** 36 releases in 90 days, 12 open issues, used by OpenCode, and Effect has a package for it.
+   With our own transcript drawing it types as fast locally. Against it: the API changed between 0.8.4 and
+   0.9 (the Markdown hook, the style constructor), a native crash is open (#2338), and two people wrote most of it.
+
+Switch to OpenTUI if the editor and selection are not solid at the end of the first milestone. To keep that cheap, layout
+and state must only use a narrow drawing interface: put text, set cursor, send sequence.
+
+## Take from OpenTUI
+
+Its list of start-up queries and the tmux detection, half-block images as the fallback, the shape of its test renderer
+(send keys, wait for a frame, compare text), its rules for half-finished Markdown while streaming, and its
+text box key list as a checklist.
+
+## Install
+
+`curl -fsSL <url>/install.sh | sh` picks the platform, checks a checksum and puts one file in `~/.local/bin`. Nothing else
+is needed on the target: the binary ran with an empty environment and no Node or Bun on the path. It is 171 MB on
+disk and about 62 MB as `.xz`. Build `bun-linux-x64-baseline` as well if a machine lacks AVX2. The installer and the macOS
+build do not exist yet. Fallback with the same code: a 0.5 MB compressed bundle for Node 22 and later.
