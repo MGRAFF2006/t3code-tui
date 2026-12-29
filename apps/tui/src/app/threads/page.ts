@@ -1,0 +1,203 @@
+/** The thread list: full screen in a small terminal, at the side in a wide one. */
+import { drawList } from "../../ui/blocks/list-draw.ts";
+import {
+  type Arranged,
+  arrange,
+  LIST_START,
+  type ListState,
+  markKey,
+  move,
+  page as turnList,
+  reconcile,
+  scroll,
+} from "../../ui/blocks/list.ts";
+import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import type { Span } from "../../ui/types.ts";
+import type { ThreadRow } from "../../client/types.ts";
+import { count } from "../format.ts";
+import type { App, Page } from "../types.ts";
+import { aboutThread, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
+
+const EMPTY: Arranged = { body: [], pinned: [] };
+
+export function createThreadList(app: App): Page {
+  let state: ListState = LIST_START;
+  let list: Arranged = EMPTY;
+  let height = 10;
+  let filter: LineState | null = null;
+  let typing = false;
+  let open: ReadonlySet<string> = new Set();
+
+  const query = () => (filter ? lineText(filter) : "");
+  const marked = (): ThreadRow | null =>
+    app.overview().threads.find((row) => row.key === state.mark) ?? null;
+  const set = (next: ListState) => {
+    state = next;
+    app.redraw();
+  };
+
+  const toggle = (key: string) => {
+    if (key === OLDER) {
+      void app.act(() => app.client.loadOlder());
+      return;
+    }
+    const next = new Set(open);
+    if (!next.delete(key)) next.add(key);
+    open = next;
+    app.redraw();
+  };
+  const enter = () => {
+    const row = marked();
+    typing = false;
+    if (row) app.openThread(row.ref);
+    else if (state.mark !== null) toggle(state.mark);
+  };
+
+  const corner = (): ReadonlyArray<Span> => {
+    const { hosts } = app.overview();
+    const lost = hosts.filter((host) => host.phase !== "connected");
+    const first = lost[0];
+    if (first?.phase === "connecting") return [quiet(`${first.label} connecting`)];
+    if (first)
+      return [
+        inked(
+          first.signIn
+            ? `${first.label} needs a sign-in`
+            : lost.length > 1
+              ? `${lost.length} machines offline`
+              : `${first.label} ${first.phase === "reconnecting" ? "reconnecting" : "offline"}`,
+          "woke",
+        ),
+      ];
+    return hosts.length === 0
+      ? []
+      : [quiet(hosts.length === 1 ? hosts[0]!.label : count(hosts.length, "machine"))];
+  };
+
+  const nothingHere = (): string => {
+    const { threads, hosts, problem, freshness } = app.overview();
+    if (problem !== null) return problem;
+    if (threads.length > 0) return "No thread matches.";
+    if (hosts.length === 0) return "No machine is connected yet.";
+    if (freshness === "cached") return `Connecting to ${hosts[0]!.label}`;
+    return "No threads yet. ^N starts the first one.";
+  };
+
+  const page: Page = {
+    key: "threads",
+    title: () => ({ text: "Threads" }),
+    places: () => ["list"],
+    hints: () =>
+      typing
+        ? [
+            { id: "page.enter", label: "open" },
+            { keys: "↑↓", label: "move" },
+            { keys: "Tab", label: "keep the filter", run: () => page.moves?.other?.() },
+            { id: "page.back", label: "clear" },
+          ]
+        : [
+            "page.step",
+            "page.enter",
+            "page.filter",
+            "thread.settle",
+            "app.quit",
+            "thread.snooze",
+            "app.new",
+            "app.next",
+          ],
+    corner,
+    marked: () => (marked() ? ["thread"] : []),
+    thread: () => marked()?.ref ?? null,
+    body: (surface, view) => {
+      const overview = app.overview();
+      const { width } = surface;
+      height = surface.height;
+      list = arrange(
+        threadItems(overview, {
+          query: query(),
+          open,
+          older: app.client.older.get(),
+          width,
+          now: app.clock.now(),
+        }),
+      );
+      state = reconcile(state, list, height);
+      if (list.body.length + list.pinned.length === 0) {
+        surface.text(3, 1, nothingHere(), QUIET, width - 4);
+        return { above: 0, below: 0 };
+      }
+      const above = drawList(surface, {
+        list,
+        state,
+        columns: threadColumns(overview, width),
+        focused: view.active,
+        open: app.openKey(),
+        onClick: (key) => {
+          app.closeSheets();
+          app.toList();
+          state = markKey(state, list, height, key);
+          enter();
+        },
+        onWheel: (rows) => set(scroll(state, list, height, rows)),
+      });
+      return { above, below: 0 };
+    },
+    status: () => {
+      const { threads } = app.overview();
+      if (filter === null || query().trim() === "")
+        return { left: typing ? [{ text: "Filter", style: { bold: true } }] : [], right: [] };
+      const found = threads.filter((row) => matches(row, query())).length;
+      return {
+        left: typing
+          ? [{ text: "Filter", style: { bold: true } }]
+          : [quiet("Filter "), { text: query().trim() }],
+        right: [quiet(`${found} of ${threads.length}`)],
+      };
+    },
+    line: () =>
+      typing && filter
+        ? {
+            state: filter,
+            placeholder: "Title, project, branch or state",
+            focused: true,
+            change: (next) => {
+              const before = query();
+              filter = next;
+              // The best row is on top again, not the one that was marked before.
+              if (before !== query()) state = LIST_START;
+            },
+            focus: () => {},
+          }
+        : null,
+    foot: () => {
+      const row = marked();
+      if (row) return aboutThread(row, app.overview(), app.clock.now());
+      return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
+    },
+    moves: {
+      step: (by) => set(move(state, list, height, by)),
+      turn: (by) => set(turnList(state, list, height, by)),
+      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
+      enter,
+      other: () => {
+        if (typing) typing = false;
+        else app.focusPage();
+        app.redraw();
+      },
+      filter: () => {
+        filter ??= createLine();
+        typing = true;
+        app.redraw();
+      },
+    },
+    back: () => {
+      if (filter === null) return false;
+      filter = null;
+      typing = false;
+      return true;
+    },
+  };
+  app.client.older.subscribe(() => app.redraw("data"));
+  return page;
+}

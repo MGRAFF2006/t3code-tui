@@ -1,0 +1,106 @@
+/** The fixed rows of every page: title line, rules with words in them, and the hints. */
+import { measure } from "../text/cells.ts";
+import type { Span, Surface } from "../types.ts";
+import { spansWidth } from "../text/wrap.ts";
+import { bold, quiet } from "./text.ts";
+
+/** The part of a region that text may use. Rules reach over the whole region. */
+export interface Column {
+  readonly x: number;
+  readonly width: number;
+}
+
+const WIDEST = 108;
+
+export function columnOf(width: number): Column {
+  const used = Math.min(width, WIDEST);
+  return { x: Math.floor((width - used) / 2), width: used };
+}
+
+/** A rule over the whole surface with words at the edges of the column. */
+export function drawRule(
+  surface: Surface,
+  y: number,
+  column: Column,
+  left: ReadonlyArray<Span> = [],
+  right: ReadonlyArray<Span> = [],
+): void {
+  surface.rule(y);
+  if (left.length + right.length === 0) return;
+  surface.sub({ x: column.x, y, width: column.width, height: 1 }).rule(0, left, right);
+}
+
+export interface Title {
+  readonly text: string;
+  /** The project, or what else says where this is. */
+  readonly where?: string;
+}
+
+/** Below this there is only room for the title itself. */
+const WHERE_FROM = 61;
+
+export function drawTitle(
+  surface: Surface,
+  y: number,
+  column: Column,
+  title: Title,
+  right: ReadonlyArray<Span>,
+): void {
+  const { x, width } = column;
+  const rightWidth = spansWidth(right);
+  const where = title.where && width >= WHERE_FROM ? title.where : "";
+  const room = width - 2 - (rightWidth ? rightWidth + 3 : 0) - (where ? measure(where) + 3 : 0);
+  const used = surface.text(x + 1, y, title.text, { bold: true }, room);
+  if (where) surface.text(x + 1 + used + 3, y, where, { ink: "quiet" });
+  if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
+}
+
+export interface Hint {
+  readonly keys: string;
+  readonly label: string;
+  /** The way out keeps its place when others have to go. */
+  readonly out?: boolean;
+  readonly run?: () => void;
+}
+
+const BETWEEN = 3;
+const hintWidth = ({ keys, label }: Hint) => measure(keys) + 1 + measure(label);
+const lengthOf = (hints: ReadonlyArray<Hint>) =>
+  hints.reduce((sum, hint) => sum + hintWidth(hint) + BETWEEN, -BETWEEN);
+
+/** The most useful keys that fit, first things first. */
+export function fittingHints(hints: ReadonlyArray<Hint>, room: number): ReadonlyArray<Hint> {
+  const kept = [...hints];
+  while (kept.length > 1 && lengthOf(kept) > room)
+    kept.splice(
+      kept.findLastIndex((hint) => !hint.out),
+      1,
+    );
+  return kept;
+}
+
+export function drawHints(
+  surface: Surface,
+  y: number,
+  hints: ReadonlyArray<Hint>,
+  right: Hint | null,
+): void {
+  const { width } = surface;
+  const rightWidth = right ? hintWidth(right) : 0;
+  const draw = (hint: Hint, x: number) => {
+    surface.text(x, y, [bold(hint.keys), quiet(` ${hint.label}`)]);
+    const { run } = hint;
+    if (run)
+      surface.hit({ x, y, width: hintWidth(hint), height: 1 }, (event) => {
+        if (event.action !== "press" || event.button !== "left") return false;
+        run();
+        return true;
+      });
+  };
+  let x = 1;
+  for (const hint of fittingHints(hints, width - 2 - (right ? rightWidth + BETWEEN : 0))) {
+    draw(hint, x);
+    x += hintWidth(hint) + BETWEEN;
+  }
+  if (right) draw(right, width - 1 - rightWidth);
+}

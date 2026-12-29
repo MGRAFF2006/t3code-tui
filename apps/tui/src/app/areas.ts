@@ -1,0 +1,31 @@
+/** Every area of the program, one line each. The order is that of Ctrl+K. */
+import type { Area } from "./types.ts";
+import { connectActions } from "./connect/actions.ts";
+import { conversationActions } from "./conversation/actions.ts";
+import { keysActions } from "./keys/sheet.ts";
+import { newThreadActions } from "./new-thread/actions.ts";
+import { optionActions } from "./options/actions.ts";
+import { paletteActions } from "./palette/actions.ts";
+import { settingsActions } from "./preferences/actions.ts";
+import { shellActions } from "./shell/actions.ts";
+import { moveActions } from "./shell/moves.ts";
+import { threadActions } from "./threads/actions.ts";
+
+export interface Surroundings {
+  readonly columns: () => number;
+  /** The folder the program was started in. */
+  readonly folder: string | null;
+}
+
+export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> => [
+  { actions: moveActions },
+  { actions: shellActions(columns) },
+  { actions: paletteActions },
+  { actions: threadActions },
+  { actions: conversationActions },
+  { actions: optionActions },
+  { actions: newThreadActions(() => folder) },
+  { actions: connectActions },
+  { actions: settingsActions },
+  { actions: keysActions },
+];

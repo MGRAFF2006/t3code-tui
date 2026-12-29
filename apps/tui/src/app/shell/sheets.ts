@@ -1,0 +1,159 @@
+/** The sheets that are open: at most two, the upper one has the keys. */
+import type { TerminalEvent } from "../../term/types.ts";
+import type { Hint } from "../../ui/blocks/bars.ts";
+import {
+  createLine,
+  type LineState,
+  type LineStep,
+  lineText,
+  updateLine,
+} from "../../ui/blocks/line.ts";
+import {
+  answerRow,
+  CHOOSE_START,
+  movePick,
+  PICK_START,
+  type PickState,
+  restartPick,
+  type SheetRow,
+} from "../../ui/blocks/sheet.ts";
+import type { AskSheet, PickRow, PickSheet, Sheet } from "../types.ts";
+
+export interface OpenSheet {
+  readonly sheet: Sheet;
+  pick: PickState;
+  /** Only sheets that ask for text have a line. */
+  line: LineState | null;
+  /** Why the text cannot be used, until the next key. */
+  problem: string | null;
+}
+
+const PAGE = 8;
+
+export const openSheet = (sheet: Sheet): OpenSheet => ({
+  sheet,
+  pick: sheet.kind === "choose" ? CHOOSE_START : PICK_START,
+  line: hasLine(sheet) ? createLine({ text: sheet.text ?? "" }) : null,
+  problem: null,
+});
+
+const hasLine = (sheet: Sheet): sheet is PickSheet | AskSheet =>
+  sheet.kind === "pick" || sheet.kind === "ask";
+
+export function rowsOf(open: OpenSheet): ReadonlyArray<SheetRow> {
+  const { sheet } = open;
+  if (sheet.kind === "choose")
+    return sheet.answers.map(({ key, label, note }) => answerRow(key, label, note));
+  if (sheet.kind === "pick") return sheet.rows(open.line ? lineText(open.line) : "");
+  return sheet.kind === "form" ? sheet.rows() : [];
+}
+
+export interface SheetHost {
+  /** Takes the sheet away, then runs what was chosen. */
+  readonly finish: (open: OpenSheet, run: () => void) => void;
+  readonly cancel: (open: OpenSheet) => void;
+  readonly fail: (reason: string) => void;
+  readonly copy: (text: string) => void;
+}
+
+export function takeLineStep(open: OpenSheet, step: LineStep, host: SheetHost): void {
+  const before = open.line && lineText(open.line);
+  open.line = step.state;
+  if (step.copy !== null) host.copy(step.copy);
+  if (before !== lineText(step.state)) open.pick = restartPick(open.pick);
+}
+
+function choose(open: OpenSheet, index: number, host: SheetHost): void {
+  const { sheet } = open;
+  if (sheet.kind === "choose") {
+    const answer = sheet.answers[index];
+    if (answer) host.finish(open, answer.run);
+    return;
+  }
+  const row = rowsOf(open)[index] as PickRow | undefined;
+  if (!row) return;
+  if (row.disabled != null) host.fail(row.disabled);
+  else if (row.keep || sheet.kind === "form") row.run();
+  else host.finish(open, row.run);
+}
+
+export function clickRow(open: OpenSheet, index: number, host: SheetHost): void {
+  open.pick = { ...open.pick, mark: index };
+  choose(open, index, host);
+}
+
+export const wheelRows = (open: OpenSheet, by: number) => {
+  open.pick = movePick(open.pick, rowsOf(open).length, by);
+};
+
+function submit(open: OpenSheet, host: SheetHost): void {
+  const { sheet, line, pick } = open;
+  if (sheet.kind !== "ask") {
+    if (pick.mark !== null) choose(open, pick.mark, host);
+    return;
+  }
+  const problem = sheet.run(line ? lineText(line) : "");
+  if (problem === null) host.finish(open, () => {});
+  else open.problem = problem;
+}
+
+const MOVES: Readonly<Record<string, number>> = { up: -1, down: 1, pageup: -PAGE, pagedown: PAGE };
+
+/** Returns false for what the sheet has no use for. */
+export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
+  const { sheet, line } = open;
+  if (event.type === "key") {
+    open.problem = null;
+    const move = MOVES[event.key];
+    const plain = !event.ctrl && !event.alt;
+    if (event.key === "escape") {
+      host.cancel(open);
+      return true;
+    }
+    if (move !== undefined && plain && !event.shift && sheet.kind !== "ask") {
+      if (sheet.kind === "text")
+        open.pick = { ...open.pick, top: Math.max(0, open.pick.top + move) };
+      else open.pick = movePick(open.pick, rowsOf(open).length, move);
+      return true;
+    }
+    if (event.key === "enter" && plain && !event.shift) {
+      submit(open, host);
+      return true;
+    }
+    if (sheet.kind === "choose" && plain) {
+      const index = sheet.answers.findIndex((answer) => answer.key === event.key);
+      if (index >= 0) choose(open, index, host);
+      return true;
+    }
+  }
+  if (line !== null && (event.type === "key" || event.type === "paste")) {
+    const step = updateLine(line, event);
+    if (step.handled) {
+      takeLineStep(open, step, host);
+      return true;
+    }
+  }
+  // Letters mean nothing to a sheet without a cursor, and must not reach the page below it.
+  return event.type === "paste" || (event.type === "key" && !event.ctrl);
+}
+
+export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint> {
+  const { sheet } = open;
+  const enter = (label: string): Hint => ({
+    keys: "Enter",
+    label,
+    run: () => submit(open, host),
+  });
+  const out: Hint = { keys: "Esc", label: "back", out: true, run: () => host.cancel(open) };
+  const move: Hint = { keys: "↑↓", label: "move" };
+  if (sheet.kind === "pick")
+    return [enter(sheet.enter ?? "choose"), move, ...(sheet.hints ?? []), out];
+  if (sheet.kind === "ask") return [enter(sheet.enter), ...(sheet.hints ?? []), out];
+  if (sheet.kind === "form") return [enter("change"), move, ...(sheet.hints ?? []), out];
+  if (sheet.kind === "text") return [out, ...(sheet.hints ?? [])];
+  return [
+    { keys: sheet.answers.map(({ key }) => key).join(" "), label: "answer" },
+    ...(sheet.hints ?? []),
+    out,
+  ];
+}

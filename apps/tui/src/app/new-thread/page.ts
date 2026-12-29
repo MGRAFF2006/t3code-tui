@@ -1,0 +1,280 @@
+/** Ctrl+N: the box and the values a new thread starts with, taken from the thread that was open. */
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
+import type { Draft, ModelChoice, Project, Signal } from "../../client/types.ts";
+import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { choiceFor, fullName, modelGroups, optionWords } from "../options/groups.ts";
+import type { App, OptionGroup, Page } from "../types.ts";
+import { startingProject } from "./project.ts";
+
+const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
+const NAMES = 14;
+const VALUES = 20;
+
+export function createNewThread(app: App, options: { readonly folder: string | null }): Page {
+  const carried = app.page().carries?.() ?? null;
+  const from = startingProject(app, options.folder);
+  let project: Project | null = from?.project ?? null;
+  let why = from?.why ?? "";
+  let model: ModelSelection | null = carried?.model ?? null;
+  let workspace: Workspace = { kind: "project" };
+  let branches: ReadonlyArray<Branch> = [];
+  let models: Signal<ReadonlyArray<ModelChoice>> | null = null;
+  let stopModels = () => {};
+  let draft: Draft | null = null;
+  let line: LineState = createLine({ multiline: true });
+  let starting = false;
+
+  const useProject = (next: Project, note: string) => {
+    const typed = lineText(line);
+    const moved = draft !== null && typed !== "";
+    if (moved) draft?.set("");
+    project = next;
+    why = note;
+    draft = app.client.newDraft(next.environmentId, next.id);
+    if (moved) draft.set(typed);
+    else line = createLine({ text: draft.get(), multiline: true });
+    workspace = { kind: "project" };
+    branches = [];
+    stopModels();
+    models = app.client.modelsFor(next.environmentId, next.id);
+    stopModels = models.subscribe(() => app.redraw("data"));
+    void app.client.branches(next.environmentId, next.id).then((found) => {
+      if (project !== next || !found.ok) return;
+      branches = found.branches;
+      app.redraw("data");
+    });
+    app.redraw();
+  };
+  if (project) useProject(project, why);
+
+  const choices = () => models?.get() ?? [];
+  const choice = () => choiceFor(choices(), model) ?? choiceFor(choices(), null);
+  const current = () => branches.find((branch) => branch.current)?.name ?? "";
+  const mainBranch = () => branches.find((branch) => branch.isDefault)?.name ?? "";
+  const workspaceWords = (): readonly [value: string, note: string] =>
+    workspace.kind === "project"
+      ? ["Current checkout", current()]
+      : ["New worktree", `from ${workspace.base ?? (mainBranch() || "the default branch")}`];
+
+  const start = (stay: boolean) => {
+    const text = lineText(line);
+    if (starting) return;
+    if (!project) {
+      app.fail("Choose a project first, with ^O.");
+      return;
+    }
+    if (text.trim() === "") {
+      app.fail("Write what the agent should do first.");
+      return;
+    }
+    starting = true;
+    const { environmentId, id: projectId } = project;
+    void app
+      .busy(
+        "Starting",
+        app.client.startThread({ environmentId, projectId, text, model, workspace }),
+      )
+      .then((started) => {
+        starting = false;
+        if (!started.ok) {
+          app.fail(started.message, () => start(stay));
+          return;
+        }
+        // Only what was sent goes. More may have been typed meanwhile.
+        if (lineText(line) === text) line = clearedLine(line);
+        if (!stay) app.openThread(started.ref);
+        else app.say("Started. The box is free for the next one.");
+      });
+  };
+
+  const projectGroup = (): OptionGroup => {
+    const { projects, hosts } = app.overview();
+    const label = (each: Project) =>
+      hosts.length > 1
+        ? (hosts.find((host) => host.environmentId === each.environmentId)?.label ?? "")
+        : "";
+    return {
+      name: "Project",
+      values: [
+        ...projects
+          .filter((each) => !each.scratch)
+          .map((each) => ({
+            key: `project:${each.environmentId}:${each.id}`,
+            label: each.title,
+            note: label(each),
+            on: each === project,
+            set: () => useProject(each, each.path),
+          })),
+        ...hosts
+          .filter((host) => host.phase === "connected")
+          .map((host) => ({
+            key: `scratch:${host.environmentId}`,
+            label: "No project",
+            note: hosts.length > 1 ? host.label : "",
+            terms: "scratch",
+            on: project?.scratch === true && project.environmentId === host.environmentId,
+            set: () =>
+              void app.busy("Preparing", app.client.scratch(host.environmentId)).then((made) => {
+                if (!made.ok) {
+                  app.fail(made.message);
+                  return;
+                }
+                const found = app
+                  .overview()
+                  .projects.find(
+                    (each) =>
+                      each.id === made.projectId && each.environmentId === host.environmentId,
+                  );
+                useProject(
+                  found ?? {
+                    environmentId: host.environmentId,
+                    id: made.projectId,
+                    title: "No project",
+                    path: "",
+                    scratch: true,
+                  },
+                  "a folder of its own",
+                );
+              }),
+          })),
+      ],
+    };
+  };
+  const workspaceGroup = (): ReadonlyArray<OptionGroup> => {
+    if (!project || project.scratch) return [];
+    const use = (next: Workspace) => () => {
+      workspace = next;
+      app.redraw();
+    };
+    return [
+      {
+        name: "Workspace",
+        values: [
+          {
+            key: "workspace:project",
+            label: "Current checkout",
+            note: current(),
+            on: workspace.kind === "project",
+            set: use({ kind: "project" }),
+          },
+          ...(branches.length > 0
+            ? [
+                {
+                  key: "workspace:worktree",
+                  label: "New worktree",
+                  note: `from ${mainBranch() || "the default branch"}`,
+                  on: workspace.kind === "worktree" && workspace.base === null,
+                  set: use({ kind: "worktree", base: null, fromOrigin: null }),
+                },
+              ]
+            : []),
+          ...branches
+            .filter((branch) => !branch.isDefault)
+            .map((branch) => ({
+              key: `workspace:${branch.name}`,
+              label: `New worktree from ${branch.name}`,
+              terms: "branch",
+              on: workspace.kind === "worktree" && workspace.base === branch.name,
+              set: use({ kind: "worktree", base: branch.name, fromOrigin: null }),
+            })),
+        ],
+      },
+    ];
+  };
+
+  const page: Page = {
+    key: "new-thread",
+    title: () => ({ text: "New thread" }),
+    places: () => ["new-thread", "write"],
+    hints: () => [
+      "new.start",
+      "new.another",
+      "box.newLine",
+      "app.options",
+      "page.back",
+      "app.quit",
+    ],
+    status: () => ({ left: [], right: [] }),
+    line: () => ({
+      state: line,
+      placeholder: PLACEHOLDER,
+      focused: true,
+      change: (next) => {
+        const changed = next.document !== line.document;
+        line = next;
+        if (changed) draft?.set(lineText(line));
+      },
+      focus: () => {},
+    }),
+    options: () => ({
+      title: "Options for the new thread",
+      placeholder: "Type to filter: a project, worktree, sonnet, low",
+      groups: () => [
+        projectGroup(),
+        ...workspaceGroup(),
+        ...modelGroups({
+          models: choices(),
+          selection: choice() === null ? null : (model ?? choice()!.selection),
+          setModel: (next) => {
+            model = next;
+            app.redraw();
+          },
+        }),
+      ],
+    }),
+    moves: {
+      enter: () => start(false),
+    },
+    body: (surface) => {
+      const { width, height } = surface;
+      const { threads, hosts } = app.overview();
+      const picked = choice();
+      const [place, note] = workspaceWords();
+      const rows: ReadonlyArray<readonly [string, string, string]> = [
+        ["Project", project?.title ?? "none yet", why],
+        ...(project?.scratch ? [] : [["Workspace", place, note] as const]),
+        [
+          "Model",
+          picked ? fullName(picked) : models ? "Loading" : "",
+          picked ? optionWords(picked, model) : "",
+        ],
+      ];
+      const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
+      surface.text(3, y, [bold("What should the agent do?")]);
+      const here = hosts.find((host) => host.environmentId === project?.environmentId);
+      const said =
+        here && here.phase !== "connected"
+          ? (here.problem ?? `Connecting to ${here.label}`)
+          : threads.length === 0 && here
+            ? `Connected to ${here.label}. There are no threads yet.`
+            : hosts.length > 1 && here
+              ? `On ${here.label}.`
+              : "";
+      surface.text(3, y + 1, said, QUIET, width - 4);
+      rows.forEach(([name, value, about], index) => {
+        surface.text(
+          3,
+          y + 3 + index,
+          [quiet(padded(name, NAMES)), { text: `${padded(value, VALUES)}  ` }, quiet(about)],
+          undefined,
+          width - 4,
+        );
+      });
+      surface.text(3, y + 4 + rows.length, [bold("^O"), quiet(" changes any of these")]);
+      surface.hit({ x: 0, y: y + 3, width, height: rows.length }, (event) => {
+        if (event.action !== "press") return false;
+        app.table.run("app.options");
+        return true;
+      });
+      return { above: 0, below: 0 };
+    },
+    close: () => stopModels(),
+  };
+  startAnother.set(page, () => start(true));
+  return page;
+}
+
+/** What Ctrl+S does on a page of this kind. */
+export const startAnother = new WeakMap<Page, () => void>();

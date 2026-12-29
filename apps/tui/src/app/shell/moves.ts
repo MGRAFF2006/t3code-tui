@@ -1,0 +1,90 @@
+/** The keys that mean the same on every page (docs/design-areas.md, "Rules for all pages"). */
+import type { Action, App, Moves } from "../types.ts";
+
+const has = (move: keyof Moves) => (app: App) => app.page().moves?.[move] !== undefined;
+
+export const moveActions: ReadonlyArray<Action> = [
+  {
+    id: "page.step",
+    keys: ["up", "down", "k", "j"],
+    shown: "↑↓",
+    hint: "move",
+    help: "move (also j k)",
+    when: has("step"),
+    run: (app, key) => app.page().moves?.step?.(key === "up" || key === "k" ? -1 : 1),
+  },
+  {
+    id: "page.enter",
+    keys: ["enter"],
+    hint: "open",
+    help: "open or close",
+    when: has("enter"),
+    run: (app) => app.page().moves?.enter?.(),
+  },
+  {
+    id: "page.jump",
+    keys: ["n", "p"],
+    shown: "n p",
+    hint: "next, previous",
+    help: "next, previous that matters",
+    when: has("jump"),
+    run: (app, key) => app.page().moves?.jump?.(key === "p" ? -1 : 1),
+  },
+  {
+    id: "page.turn",
+    keys: ["pageup", "pagedown", "space"],
+    shown: "PgUp PgDn",
+    help: "page (also Space)",
+    when: has("turn"),
+    run: (app, key) => app.page().moves?.turn?.(key === "pageup" ? -1 : 1),
+  },
+  {
+    id: "page.edge",
+    keys: ["g", "shift+g", "home", "end", "ctrl+home", "ctrl+end"],
+    shown: "g G",
+    help: "start, end",
+    when: has("edge"),
+    run: (app, key) =>
+      app.page().moves?.edge?.(key === "g" || key?.endsWith("home") ? "start" : "end"),
+  },
+  {
+    id: "page.other",
+    keys: ["tab"],
+    hint: "write",
+    help: "write, and back to reading",
+    when: has("other"),
+    run: (app) => app.page().moves?.other?.(),
+  },
+  {
+    id: "page.copy",
+    keys: ["c"],
+    hint: "copy",
+    help: "copy",
+    when: has("copy"),
+    run: (app) => app.page().moves?.copy?.(),
+  },
+  {
+    id: "page.filter",
+    keys: ["f"],
+    hint: "filter",
+    help: "filter the rows",
+    when: has("filter"),
+    run: (app) => app.page().moves?.filter?.(),
+  },
+  {
+    id: "page.find",
+    name: "Find in this page",
+    keys: ["ctrl+f"],
+    hint: "find",
+    help: "find",
+    when: has("find"),
+    run: (app) => app.page().moves?.find?.(),
+  },
+  {
+    id: "page.back",
+    keys: ["escape"],
+    hint: "back",
+    help: "one place back",
+    run: (app) => app.back(),
+  },
+];

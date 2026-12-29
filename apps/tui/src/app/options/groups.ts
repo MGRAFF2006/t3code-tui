@@ -1,0 +1,126 @@
+/** Model, its options, permissions and mode as groups of choices, for a thread and for a new one. */
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { withModelOption } from "../../client/model-option.ts";
+import type { ModelChoice } from "../../client/types.ts";
+import type { OptionGroup } from "../types.ts";
+
+export const PERMISSIONS: Readonly<Record<RuntimeMode, string>> = {
+  "approval-required": "Supervised",
+  "auto-accept-edits": "Auto-accept edits",
+  auto: "Auto",
+  "full-access": "Full access",
+};
+export const PERMISSION_NOTES: Readonly<Record<RuntimeMode, string>> = {
+  "approval-required": "asks before commands and file changes",
+  "auto-accept-edits": "edits freely, asks before other actions",
+  auto: "the provider approves routine actions",
+  "full-access": "runs commands without asking",
+};
+
+export const sameModel = (one: ModelSelection | null, other: ModelSelection | null) =>
+  one?.instanceId === other?.instanceId && one?.model === other?.model;
+
+export const choiceFor = (
+  models: ReadonlyArray<ModelChoice>,
+  selection: ModelSelection | null,
+): ModelChoice | null =>
+  models.find((choice) => sameModel(choice.selection, selection)) ??
+  (selection === null ? (models.find((choice) => choice.isDefault) ?? null) : null);
+
+/** `Claude Opus 5.5`, unless the model's name says whose it is. */
+export const fullName = ({ label, providerLabel }: ModelChoice) =>
+  label.toLowerCase().includes(providerLabel.toLowerCase()) || /^gpt/iu.test(label)
+    ? label
+    : `${providerLabel} ${label}`;
+
+type Values = ModelChoice["options"][number];
+
+/** What an option is set to for this selection, else what the model starts with. */
+export const optionValue = (selection: ModelSelection | null, option: Values) =>
+  selection?.options?.find(({ id }) => id === option.id)?.value ?? option.value;
+
+/** The chosen values in words: `High`. Switches only when they are on. */
+export function optionWords(choice: ModelChoice, selection: ModelSelection | null): string {
+  return choice.options
+    .flatMap((option) => {
+      const value = optionValue(selection, option);
+      if (typeof value === "boolean") return value ? [option.label] : [];
+      return option.choices.find((each) => each.value === value)?.label ?? [];
+    })
+    .join(", ");
+}
+
+export function modelGroups(input: {
+  readonly models: ReadonlyArray<ModelChoice>;
+  readonly selection: ModelSelection | null;
+  readonly setModel: (selection: ModelSelection) => void;
+}): ReadonlyArray<OptionGroup> {
+  const { models, selection, setModel } = input;
+  const current = choiceFor(models, selection);
+  return [
+    {
+      name: "Model",
+      values: models.map((choice) => ({
+        key: `${choice.selection.instanceId}:${choice.selection.model}`,
+        label: fullName(choice),
+        terms: choice.providerLabel,
+        on: choice === current,
+        disabled: choice.unavailable,
+        set: () => setModel(choice.selection),
+      })),
+    },
+    ...(current?.options ?? []).map((option) => {
+      const value = optionValue(selection, option);
+      return {
+        name: option.label,
+        values: option.choices.map((each) => ({
+          key: `${option.id}:${each.value}`,
+          label: each.label,
+          on: each.value === value,
+          set: () =>
+            setModel(withModelOption(selection ?? current!.selection, option.id, each.value)),
+        })),
+      };
+    }),
+  ];
+}
+
+export function permissionGroup(
+  choice: ModelChoice | null,
+  current: RuntimeMode,
+  set: (mode: RuntimeMode) => void,
+): OptionGroup {
+  return {
+    name: "Permissions",
+    values: (choice?.runtimeModes ?? [current]).map((mode) => ({
+      key: `permissions:${mode}`,
+      label: PERMISSIONS[mode],
+      note: PERMISSION_NOTES[mode],
+      on: mode === current,
+      set: () => set(mode),
+    })),
+  };
+}
+
+export function modeGroup(
+  choice: ModelChoice | null,
+  current: ProviderInteractionMode,
+  set: (mode: ProviderInteractionMode) => void,
+): ReadonlyArray<OptionGroup> {
+  if (choice && !choice.planMode) return [];
+  return [
+    {
+      name: "Mode",
+      values: [
+        {
+          key: "mode:default",
+          label: "Build",
+          on: current === "default",
+          set: () => set("default"),
+        },
+        { key: "mode:plan", label: "Plan", on: current === "plan", set: () => set("plan") },
+      ],
+    },
+  ];
+}

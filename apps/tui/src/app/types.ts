@@ -1,0 +1,329 @@
+/**
+ * What pages and actions are made of. A new area brings a folder with its page and its actions and one line in
+ * `areas.ts`. See README.md.
+ */
+import type { TerminalEvent } from "../term/types.ts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { Hint, Title } from "../ui/blocks/bars.ts";
+import type { LineState } from "../ui/blocks/line.ts";
+import type { SheetRow } from "../ui/blocks/sheet.ts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { Line, Span, Surface } from "../ui/types.ts";
+import type { Overview, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
+import type { Settings } from "./settings.ts";
+
+/** Time from outside, so that tests decide when it passes. */
+export interface Clock {
+  /** Milliseconds since 1970. */
+  now(): number;
+  later(milliseconds: number, run: () => void): () => void;
+}
+
+/**
+ * Whether an action can run now. False: it has nothing to do here and is not shown. A sentence: it is shown dim with
+ * this reason, and its key says it too.
+ */
+export type Possible = boolean | string;
+
+export interface Action {
+  /** Such as `thread.settle`. */
+  readonly id: string;
+  /** The name of the desktop app. It stands in Ctrl+K and in `m`. Without one the action is only a key. */
+  readonly name?: string | ((app: App) => string);
+  /** More words that find it in Ctrl+K. */
+  readonly terms?: ReadonlyArray<string>;
+  /** `ctrl+k`, `s`, `shift+g`, `enter`, `?`. Letters only work while no cursor is on the screen. */
+  readonly keys?: ReadonlyArray<string>;
+  /** How the keys are written when `keys` is more than a person needs: `↑↓`. */
+  readonly shown?: string;
+  /** The places where its keys work, see `Page.places`. Everywhere if left out. */
+  readonly where?: ReadonlyArray<string>;
+  readonly when?: (app: App) => Possible;
+  readonly run: (app: App, key?: string) => void;
+  /** One or two words for the hint line. */
+  readonly hint?: string | ((app: App) => string);
+  /** What the keys sheet says. Left out: the action is not listed there. */
+  readonly help?: string;
+  /** The key and words of the keys sheet when it speaks for a second action too: `s z`. */
+  readonly helpKeys?: string;
+  /** The kind of thing it acts on, see `Page.marked`. It is then listed in `m`. */
+  readonly on?: string;
+}
+
+/** One hint: an action by its id, with other words where they say more, or something of the page's own. */
+export type HintEntry = string | { readonly id: string; readonly label: string } | Hint;
+
+/**
+ * What the common keys do on a page. The keys themselves are in the action table, once for all pages. What is left out
+ * does not exist there.
+ */
+export interface Moves {
+  /** `↑` `↓` `j` `k` */
+  readonly step?: (by: 1 | -1) => void;
+  /** `Space` `PgUp` `PgDn` */
+  readonly turn?: (by: 1 | -1) => void;
+  /** `g` `G` `Home` `End` */
+  readonly edge?: (to: "start" | "end") => void;
+  /** `n` `p`: the next thing that matters */
+  readonly jump?: (by: 1 | -1) => void;
+  readonly enter?: () => void;
+  /** `Tab` */
+  readonly other?: () => void;
+  readonly copy?: () => void;
+  readonly filter?: () => void;
+  /** `^F` */
+  readonly find?: () => void;
+}
+
+export interface Status {
+  readonly left: ReadonlyArray<Span>;
+  readonly right: ReadonlyArray<Span>;
+}
+
+/** The line of a page. Its text and cursor live in the page. */
+export interface PageLine {
+  readonly state: LineState;
+  readonly placeholder: string;
+  /** The cursor is here: letters are text. */
+  readonly focused: boolean;
+  readonly change: (state: LineState) => void;
+  /** Somebody clicked into it. */
+  readonly focus: () => void;
+}
+
+/** Something that asks and stands above the line but does not take the keys by itself: an approval, suggestions. */
+export interface Dock {
+  readonly title: ReadonlyArray<Span>;
+  readonly right?: ReadonlyArray<Span>;
+  /** Rows it wants at this width, of at most `most`. */
+  height(width: number, most: number): number;
+  draw(surface: Surface): void;
+}
+
+export interface PageView {
+  /** The keys go to this page and no sheet is open. */
+  readonly active: boolean;
+  /** And there is no cursor, so the bar shows where they go. */
+  readonly focused: boolean;
+}
+
+/** One place on the screen, from the title line to the hints. Everything is asked again for each frame. */
+export interface Page {
+  /** The same page opened again has the same key. */
+  readonly key: string;
+  title(): Title;
+  /** The names for `Action.where`, most specific first, such as `conversation:read` and `conversation`. */
+  places(): ReadonlyArray<string>;
+  /** Hints in order of use. */
+  hints(): ReadonlyArray<HintEntry>;
+  /** Draws between title and status rule. Returns the rows hidden above and below. */
+  body(surface: Surface, view: PageView): { readonly above: number; readonly below: number };
+  /** Words for the rule above the line, for a page of this width. */
+  status(width: number): Status;
+  readonly moves?: Moves;
+  readonly line?: () => PageLine | null;
+  /** One sentence about the marked row, in place of the line. */
+  readonly foot?: (width: number) => ReadonlyArray<Span>;
+  readonly dock?: () => Dock | null;
+  /** `wide` pages cover the thread list below 160 columns and stand beside the page before them above that. */
+  readonly place?: "main" | "wide";
+  /** The kinds of the marked thing, for `m`: `thread`, `message`. */
+  readonly marked?: () => ReadonlyArray<string>;
+  /** The thread the page belongs to. */
+  readonly thread?: () => ThreadRef | null;
+  /** What `^O` can change here. */
+  readonly options?: () => OptionSource | null;
+  /** What a new thread takes over from this page. */
+  readonly carries?: () => { readonly model: ModelSelection } | null;
+  /** What is over the count at the top right, such as `offline`. */
+  readonly corner?: () => ReadonlyArray<Span> | null;
+  /** Events before anything else sees them. True: done. For suggestions and requests. */
+  readonly before?: (event: TerminalEvent) => boolean;
+  /** Everything no action and no line wanted. */
+  readonly event?: (event: TerminalEvent) => boolean;
+  /** `^R`: what it goes on with here, or null. */
+  readonly goOn?: () => { readonly words: string; readonly run: () => void } | null;
+  /** `^C` `^C`: what the second press stops, or null when nothing runs. */
+  readonly stop?: () => {
+    readonly words: string;
+    readonly run: () => void;
+    readonly still: () => boolean;
+  } | null;
+  /** `Esc`. False: there is nothing to step back from inside the page. */
+  readonly back?: () => boolean;
+  /** Stays open beside or behind the list when the keys go back there. */
+  readonly stays?: boolean;
+  /** Something runs, so the status rule counts seconds. */
+  readonly ticking?: () => boolean;
+  /** After the frame that showed it. */
+  readonly drawn?: () => void;
+  /** It is on screen, or no longer. */
+  readonly shown?: () => void;
+  readonly hidden?: () => void;
+  readonly close?: () => void;
+}
+
+export interface OptionGroup {
+  readonly name: string;
+  readonly values: ReadonlyArray<{
+    readonly key: string;
+    readonly label: string;
+    readonly on: boolean;
+    /** More words that find it. */
+    readonly terms?: string;
+    readonly note?: string | undefined;
+    readonly disabled?: string | null;
+    readonly set: () => void;
+  }>;
+}
+export interface OptionSource {
+  readonly title: string;
+  readonly placeholder: string;
+  readonly groups: () => ReadonlyArray<OptionGroup>;
+}
+
+interface SheetBase {
+  readonly title: string | ReadonlyArray<Span>;
+  readonly hints?: ReadonlyArray<Hint>;
+  readonly closed?: () => void;
+}
+
+/** Rows with a key in front, for up to nine fixed answers. No cursor. */
+export interface ChooseSheet extends SheetBase {
+  readonly kind: "choose";
+  /** Said above the answers. */
+  readonly text?: string;
+  readonly answers: ReadonlyArray<{
+    readonly key: string;
+    readonly label: string;
+    readonly note?: string;
+    readonly run: () => void;
+  }>;
+}
+
+export interface PickRow extends SheetRow {
+  readonly run: () => void;
+  /** Stays open after Enter, for switches. */
+  readonly keep?: boolean;
+}
+
+/** A line with a cursor; what is typed filters the rows. */
+export interface PickSheet extends SheetBase {
+  readonly kind: "pick";
+  readonly placeholder: string;
+  readonly text?: string;
+  /** Called for each frame. The page keeps what is expensive. */
+  readonly rows: (query: string) => ReadonlyArray<PickRow>;
+  /** How many there are without a filter. */
+  readonly total?: () => number;
+  readonly empty?: string;
+  readonly right?: Hint;
+  readonly enter?: string;
+}
+
+/** Only the line, with a label that says what the text will do. */
+export interface AskSheet extends SheetBase {
+  readonly kind: "ask";
+  readonly placeholder: string;
+  readonly text?: string;
+  readonly enter: string;
+  /** Said above the line. */
+  readonly about?: string;
+  /** Returns a sentence when the text cannot be used. */
+  readonly run: (text: string) => string | null;
+}
+
+/** Rows of name and value. The rows open other sheets or act. */
+export interface FormSheet extends SheetBase {
+  readonly kind: "form";
+  readonly rows: () => ReadonlyArray<PickRow>;
+}
+
+/** Something to read. The arrows scroll it, Esc closes it. */
+export interface TextSheet extends SheetBase {
+  readonly kind: "text";
+  readonly lines: (width: number) => ReadonlyArray<Line>;
+  readonly status: string;
+  /** Stands where the line is. */
+  readonly foot: string;
+}
+
+export type Sheet = ChooseSheet | PickSheet | AskSheet | FormSheet | TextSheet;
+
+export interface OpenOptions {
+  /** On top of the page that is open, as for a subagent. `Esc` returns to it. */
+  readonly over?: boolean;
+  /** Something to look for there, from a search. */
+  readonly find?: { readonly text: string; readonly messageId: MessageId | null };
+}
+
+/** The running program as pages and actions see it. */
+export interface App {
+  readonly client: T3Client;
+  readonly clock: Clock;
+  readonly settings: () => Settings;
+  readonly change: (settings: Partial<Settings>) => void;
+  readonly overview: () => Overview;
+  /** The page the keys go to, sheets aside. */
+  readonly page: () => Page;
+  /** The thread that thread actions are about: marked in the list, or open. */
+  readonly target: () => ThreadRow | null;
+  readonly rowOf: (ref: ThreadRef) => ThreadRow | null;
+  /** The key of the thread that is open, also while the keys are in the list. */
+  readonly openKey: () => string | null;
+
+  readonly openThread: (ref: ThreadRef, options?: OpenOptions) => void;
+  readonly push: (page: Page) => void;
+  /** One place back: out of the page, or to the list. */
+  readonly back: () => void;
+  readonly toList: () => void;
+  readonly focusPage: () => void;
+  /** Closes a page wherever it is in the stack. */
+  readonly leave: (page: Page) => void;
+
+  readonly open: (sheet: Sheet) => void;
+  readonly closeSheets: () => void;
+
+  /** A result, in place of the hints for 4 seconds. */
+  readonly say: (text: string) => void;
+  /** A failure stays until a key is pressed. `retry` is what Ctrl+R does. */
+  readonly fail: (text: string, retry?: () => void) => void;
+  /** Work that takes time: shown in the status rule until it is done. */
+  readonly busy: <A>(words: string, work: Promise<A>) => Promise<A>;
+  /** Waits for a result and says what failed. */
+  readonly act: (
+    work: () => Promise<Result>,
+    done?: { readonly say?: string; readonly undo?: () => Promise<Result> },
+  ) => Promise<boolean>;
+  readonly copy: (text: string, what: string) => void;
+  readonly redraw: (reason?: "input" | "data") => void;
+  readonly quit: () => void;
+
+  /** The table, for sheets that are made from it. */
+  readonly table: ActionTable;
+  readonly history: ThreadHistory;
+  /** What Ctrl+Z takes back. */
+  readonly undo: { readonly possible: () => boolean; readonly run: () => void };
+  /** Two presses of Ctrl+C: the first says what the second will do. */
+  readonly arm: (words: string, run: () => void, still: () => boolean) => void;
+  /** The failure on the screen can be tried again. */
+  readonly retry: () => (() => void) | null;
+}
+
+export interface ActionTable {
+  readonly all: ReadonlyArray<Action>;
+  readonly find: (id: string) => Action | undefined;
+  readonly nameOf: (action: Action) => string;
+  readonly keyOf: (action: Action) => string;
+  readonly possible: (action: Action) => Possible;
+  readonly run: (id: string) => void;
+}
+
+/** The threads opened here, newest first. */
+export interface ThreadHistory {
+  readonly keys: () => ReadonlyArray<string>;
+}
+
+export interface Area {
+  readonly actions: ReadonlyArray<Action>;
+}

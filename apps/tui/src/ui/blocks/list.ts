@@ -1,0 +1,137 @@
+/** The list page: rows to move through. Pure state; `list-draw.ts` draws it. */
+import type { Span } from "../types.ts";
+
+export interface Row {
+  readonly kind: "row";
+  readonly key: string;
+  readonly icon: Span | null;
+  readonly title: string;
+  /** Loud: needs you or is new. Quiet: nothing to do here. */
+  readonly tone: "loud" | "normal" | "quiet";
+  /** From left to right, one for each column of the page. */
+  readonly columns: ReadonlyArray<Span>;
+}
+export interface Heading {
+  readonly kind: "heading";
+  readonly text: string;
+}
+/** A part of the list behind one line, `▸ 23 settled`. Its rows follow while it is open. */
+export interface Fold {
+  readonly kind: "fold";
+  readonly key: string;
+  readonly label: string;
+  readonly open: boolean;
+}
+export type Item = Row | Heading | Fold;
+
+export interface ListState {
+  readonly mark: string | null;
+  /** The body line of the mark when it was last seen, so a row that goes leaves the mark in its place. */
+  readonly at: number;
+  /** First visible body line. */
+  readonly top: number;
+}
+export const LIST_START: ListState = { mark: null, at: 0, top: 0 };
+
+export interface Arranged {
+  /** One line each; null is an empty row. */
+  readonly body: ReadonlyArray<Item | null>;
+  /** Closed folds at the end stay in sight below the rows. */
+  readonly pinned: ReadonlyArray<Fold>;
+}
+
+export function arrange(items: ReadonlyArray<Item>): Arranged {
+  let end = items.length;
+  const pinned: Array<Fold> = [];
+  while (end > 0) {
+    const item = items[end - 1]!;
+    if (item.kind !== "fold" || item.open) break;
+    pinned.unshift(item);
+    end -= 1;
+  }
+  const body: Array<Item | null> = [];
+  for (const item of items.slice(0, end)) {
+    if (item.kind !== "row" && body.length > 0) body.push(null);
+    body.push(item);
+  }
+  return { body, pinned };
+}
+
+export const pinnedHeight = ({ pinned }: Arranged) => (pinned.length > 0 ? 2 : 0);
+
+/** Body lines in sight. One row says how many more there are, unless the row above the pinned folds does. */
+export function visibleRows(list: Arranged, height: number): number {
+  const room = height - pinnedHeight(list);
+  return Math.max(1, list.pinned.length > 0 || list.body.length <= room ? room : room - 1);
+}
+
+const keyOf = (item: Item | null | undefined) =>
+  item && item.kind !== "heading" ? item.key : null;
+
+/** What can be marked, in order. `at` is null for pinned folds. */
+export function markable(list: Arranged): ReadonlyArray<{ key: string; at: number | null }> {
+  const found: Array<{ key: string; at: number | null }> = [];
+  list.body.forEach((item, at) => {
+    const key = keyOf(item);
+    if (key !== null) found.push({ key, at });
+  });
+  for (const { key } of list.pinned) found.push({ key, at: null });
+  return found;
+}
+
+const clampTop = (top: number, list: Arranged, height: number) =>
+  Math.max(0, Math.min(top, list.body.length - visibleRows(list, height)));
+
+/** Shows the mark, with its heading if that is right above it. */
+function reveal(state: ListState, list: Arranged, height: number): ListState {
+  if (state.at < 0) return state;
+  const visible = visibleRows(list, height);
+  const first = list.body[state.at - 1]?.kind === "heading" ? state.at - 1 : state.at;
+  const top = Math.min(Math.max(state.top, state.at - visible + 1), first);
+  return { ...state, top: clampTop(top, list, height) };
+}
+
+/** Fits the state to new rows: the marked row stays the same and stays where it was on the screen. */
+export function reconcile(state: ListState, list: Arranged, height: number): ListState {
+  const all = markable(list);
+  if (all.length === 0) return state.mark === null ? state : LIST_START;
+  const found = all.find(({ key }) => key === state.mark);
+  if (found) {
+    const at = found.at ?? -1;
+    const moved = at >= 0 && state.at >= 0 ? at - state.at : 0;
+    const top = clampTop(state.top + moved, list, height);
+    return at === state.at && top === state.top ? state : { ...state, at, top };
+  }
+  const next =
+    all.find(({ at }) => at !== null && at >= Math.max(0, state.at)) ??
+    all.findLast(({ at }) => at !== null) ??
+    all[0]!;
+  return reveal({ ...state, mark: next.key, at: next.at ?? -1 }, list, height);
+}
+
+export function markKey(state: ListState, list: Arranged, height: number, key: string): ListState {
+  const found = markable(list).find((entry) => entry.key === key);
+  return found ? reveal({ ...state, mark: key, at: found.at ?? -1 }, list, height) : state;
+}
+
+/** Moves the mark. Stops at the ends. */
+export function move(state: ListState, list: Arranged, height: number, by: number): ListState {
+  const all = markable(list);
+  const from = all.findIndex(({ key }) => key === state.mark);
+  const next = all[Math.max(0, Math.min(all.length - 1, from + by))];
+  return next ? markKey(state, list, height, next.key) : state;
+}
+
+export const page = (state: ListState, list: Arranged, height: number, by: 1 | -1) =>
+  move(state, list, height, by * Math.max(1, visibleRows(list, height) - 1));
+
+/** The wheel moves the view and leaves the mark alone. */
+export const scroll = (
+  state: ListState,
+  list: Arranged,
+  height: number,
+  by: number,
+): ListState => ({
+  ...state,
+  top: clampTop(state.top + by, list, height),
+});

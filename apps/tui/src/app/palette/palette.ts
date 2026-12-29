@@ -1,0 +1,120 @@
+/** Ctrl+K: threads in the order of the desktop search, and every command of the action table. */
+import { foldSearchQuery, rankSearchItems, scoreSearchTerms } from "@t3tools/shared/paletteSearch";
+import type { Search, SearchHit } from "../../client/areas/search/types.ts";
+import type { ThreadRow } from "../../client/types.ts";
+import { stateIcon, stateOf } from "../threads/state.ts";
+import { age } from "../format.ts";
+import type { Action, App, PickRow } from "../types.ts";
+
+/** As many as the desktop app shows before anything is typed. */
+const THREADS_AT_START = 20;
+/** Commands that begin with what was typed stand before the threads, but never push them away. */
+const FIRST_COMMANDS = 3;
+
+function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: string): PickRow {
+  const state = stateOf(row);
+  return {
+    key: row.key,
+    icon: stateIcon(state) ?? undefined,
+    title: row.title,
+    bold: state.loud,
+    note: row.projectTitle,
+    right: snippet ?? age(row.updatedAt, app.clock.now()),
+    run: () =>
+      app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } }),
+  };
+}
+
+function commandRow(app: App, action: Action): PickRow {
+  const possible = app.table.possible(action);
+  const name = app.table.nameOf(action);
+  const key = app.table.keyOf(action);
+  return {
+    key: action.id,
+    title: name,
+    right: key,
+    disabled: typeof possible === "string" ? possible : null,
+    run: () => {
+      // The key is shown once. What the command itself reports takes its place.
+      if (key !== "") app.say(`${name}: ${key}`);
+      action.run(app);
+    },
+  };
+}
+
+/** The threads opened last, without the one that is open, then the rest of the list. */
+function recentThreads(app: App): ReadonlyArray<ThreadRow> {
+  const rows = new Map(app.overview().threads.map((row) => [row.key, row]));
+  const open = app.page().places().includes("list") ? null : app.openKey();
+  const visited = app.history.keys().flatMap((key) => rows.get(key) ?? []);
+  const active = app.overview().threads.filter((row) => row.shelf === "active");
+  return [...new Set([...visited, ...active])]
+    .filter((row) => row.key !== open)
+    .slice(0, THREADS_AT_START);
+}
+
+export function openPalette(app: App): void {
+  // The names and what is possible belong to the place below the sheet and do not change while it is open.
+  const commands = app.table.all.filter(
+    (action) => app.table.nameOf(action) !== "" && app.table.possible(action) !== false,
+  );
+  let search: Search | null = null;
+  let stop = () => {};
+  let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
+  let lastHits: unknown = null;
+
+  const rank = (query: string): ReadonlyArray<Action> => {
+    const wanted = foldSearchQuery(query);
+    return rankSearchItems(commands, (action, options) =>
+      scoreSearchTerms(wanted, [app.table.nameOf(action), ...(action.terms ?? [])], options),
+    ).map(({ item }) => item);
+  };
+  const find = (query: string): ReadonlyArray<PickRow> => {
+    if (search === null) {
+      search = app.client.search();
+      stop = search.subscribe(() => app.redraw("data"));
+    }
+    if (search.get().query !== query) search.set(query);
+    const { hits } = search.get();
+    if (known?.query === query && lastHits === hits) return known.rows;
+    lastHits = hits;
+    const ranked = rank(query);
+    const start = foldSearchQuery(query);
+    const first = ranked
+      .filter((action) => foldSearchQuery(app.table.nameOf(action)).startsWith(start))
+      .slice(0, FIRST_COMMANDS);
+    const rows = [
+      ...first.map((action) => commandRow(app, action)),
+      ...hits.filter((hit) => hit.snippet === null).map((hit) => threadRow(app, hit, query)),
+      ...ranked
+        .filter((action) => !first.includes(action))
+        .map((action) => commandRow(app, action)),
+      ...hits.filter((hit) => hit.snippet !== null).map((hit) => threadRow(app, hit, query)),
+    ];
+    known = { query, hits: search, rows };
+    return rows;
+  };
+
+  app.open({
+    kind: "pick",
+    title: "Threads and commands",
+    placeholder: "A thread, a word in it, or a command",
+    enter: "run",
+    empty: "No thread and no command matches.",
+    right: { keys: "", label: "the keys on the right are the short way" },
+    total: () => app.overview().threads.length + commands.length,
+    rows: (query) =>
+      query.trim() === ""
+        ? [
+            ...recentThreads(app).map((row) =>
+              threadRow(app, { row, snippet: null, messageId: null }, ""),
+            ),
+            ...commands.map((action) => commandRow(app, action)),
+          ]
+        : find(query.trim()),
+    closed: () => {
+      stop();
+      search?.close();
+    },
+  });
+}

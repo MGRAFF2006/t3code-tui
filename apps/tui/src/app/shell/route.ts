@@ -1,0 +1,98 @@
+/** Where an event goes: sheet, line, action table, page. This is the only place that handles keys. */
+import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
+import { updateLine } from "../../ui/blocks/line.ts";
+import { nameOf, pressed } from "../keys.ts";
+import type { App } from "../types.ts";
+import type { Feedback } from "./feedback.ts";
+import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
+import { actionFor } from "./table.ts";
+
+export interface RouteHost extends SheetHost {
+  readonly app: App;
+  readonly feedback: Feedback;
+  readonly sheet: () => OpenSheet | null;
+  /** Text marked with the mouse outside of the line. */
+  readonly takeSelection: () => string | null;
+}
+
+function runKey(host: RouteHost, name: string, global: boolean): boolean {
+  const { app } = host;
+  const page = app.page();
+  const found = actionFor(
+    app,
+    global ? app.table.all.filter((action) => action.where === undefined) : app.table.all,
+    name,
+    page.places(),
+    page.line?.()?.focused === true,
+  );
+  if (!found) return false;
+  if (global) app.closeSheets();
+  if (found.possible === true) found.action.run(app, name);
+  else app.fail(found.possible);
+  return true;
+}
+
+/** Settles what the last notice left open. True when the key belonged to it. */
+function answersNotice({ feedback }: RouteHost, name: string): boolean {
+  const notice = feedback.notice();
+  if (!notice || notice.kind === "said") return false;
+  feedback.clear();
+  if (notice.run === null) return false;
+  if (notice.kind === "failed" && name !== "ctrl+r") return false;
+  if (notice.kind === "armed" && name !== "ctrl+c") return false;
+  // The second press only does what the first one announced, or nothing.
+  if (notice.still()) notice.run();
+  return true;
+}
+
+function key(host: RouteHost, event: KeyEvent): void {
+  const { app } = host;
+  const name = nameOf(event);
+  if (answersNotice(host, name)) return;
+  if (name === "ctrl+c") {
+    const marked = host.takeSelection();
+    if (marked !== null) {
+      host.copy(marked);
+      return;
+    }
+  }
+  const sheet = host.sheet();
+  if (sheet) {
+    if (!sheetEvent(sheet, event, host)) runKey(host, name, true);
+    return;
+  }
+  const page = app.page();
+  if (page.before?.(event)) return;
+  const line = page.line?.();
+  if (line?.focused) {
+    const step = updateLine(line.state, event);
+    if (step.handled) {
+      if (step.copy !== null) host.copy(step.copy);
+      line.change(step.state);
+      return;
+    }
+  }
+  if (!runKey(host, name, false)) page.event?.(event);
+}
+
+export function route(host: RouteHost, event: TerminalEvent): void {
+  if (event.type === "key") {
+    for (const each of pressed(event)) key(host, each);
+    return;
+  }
+  if (event.type !== "paste") return;
+  const sheet = host.sheet();
+  if (sheet) {
+    sheetEvent(sheet, event, host);
+    return;
+  }
+  const page = host.app.page();
+  if (page.before?.(event)) return;
+  const line = page.line?.();
+  if (!line?.focused) {
+    page.event?.(event);
+    return;
+  }
+  const step = updateLine(line.state, event);
+  if (step.handled) line.change(step.state);
+}

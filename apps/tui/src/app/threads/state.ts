@@ -1,0 +1,85 @@
+/** What a thread's state looks like and says. The words are those of the desktop app. */
+import { icon, type SymbolName } from "../../ui/icons.ts";
+import type { Ink, Span } from "../../ui/types.ts";
+import type { ThreadRow } from "../../client/types.ts";
+import type { App } from "../types.ts";
+
+export interface ThreadState {
+  readonly symbol: SymbolName | null;
+  readonly words: string;
+  readonly ink: Ink;
+  /** Somebody should look here. */
+  readonly loud: boolean;
+}
+
+const state = (symbol: SymbolName | null, words: string, ink: Ink, loud = false): ThreadState => ({
+  symbol,
+  words,
+  ink,
+  loud,
+});
+
+const READ = state(null, "", "quiet");
+
+const BY_STATUS: Partial<Record<ThreadRow["status"], ThreadState>> = {
+  approval: state("approval", "Pending Approval", "needs", true),
+  input: state("input", "Awaiting Input", "needs", true),
+  action: state("input", "Needs you", "needs", true),
+  request: state("input", "Guest Request", "needs", true),
+  connecting: state("offline", "Connecting", "quiet"),
+  reconnecting: state("offline", "Reconnecting", "quiet"),
+  offline: state("offline", "Offline", "quiet"),
+  failed: state("failed", "Failed", "failed", true),
+  limited: state("limited", "Limited", "woke", true),
+};
+const PLAN = state("plan", "Plan Ready", "needs", true);
+const WOKE = state("woke", "Woke", "woke", true);
+const DONE = state("done", "Done", "done", true);
+const RUNNING = state("running", "Running command", "running");
+const PREPARING = state("working", "Setting up", "working");
+const WORKING = state("working", "Working", "working");
+const WAITING = state("waiting", "Waiting", "quiet");
+const DRAFT = state("draft", "Draft", "quiet");
+
+export function stateOf(row: ThreadRow): ThreadState {
+  const known = BY_STATUS[row.status];
+  if (known) return known;
+  if (row.planReady) return PLAN;
+  if (row.woke) return WOKE;
+  if (row.unread) return DONE;
+  if (row.terminalRunning) return RUNNING;
+  if (row.status === "preparing") return PREPARING;
+  if (row.status === "working") return WORKING;
+  if (row.status === "waiting") return WAITING;
+  return row.hasDraft ? DRAFT : READ;
+}
+
+export const stateIcon = ({ symbol }: ThreadState): Span | null =>
+  symbol === null ? null : icon(symbol, { bold: true });
+
+const NEEDS: ReadonlySet<ThreadRow["status"]> = new Set(["approval", "input", "action", "request"]);
+
+export const needsYou = (row: ThreadRow) =>
+  row.shelf === "active" && (NEEDS.has(row.status) || row.planReady);
+
+const hasNews = (row: ThreadRow) => row.shelf === "active" && stateOf(row).loud && !needsYou(row);
+
+/** Threads Ctrl+G already went to. Another change of the thread makes it new again. */
+const passed = new WeakMap<App["client"], Set<string>>();
+const markOf = (row: ThreadRow) => `${row.key} ${row.updatedAt} ${row.status}`;
+
+/** Those that wait for you first, then those with news, in the order of the list. After the last one it starts again. */
+export function nextForYou(app: App): ThreadRow | null {
+  const seen = passed.get(app.client) ?? new Set<string>();
+  passed.set(app.client, seen);
+  const page = app.page().thread?.();
+  const here = page && !app.page().places().includes("list") ? app.rowOf(page) : null;
+  if (here) seen.add(markOf(here));
+  const rows = app.overview().threads.filter((row) => row.key !== here?.key);
+  const wanted = [...rows.filter(needsYou), ...rows.filter(hasNews)];
+  const next = wanted.find((row) => !seen.has(markOf(row)));
+  if (next) return next;
+  seen.clear();
+  if (here) seen.add(markOf(here));
+  return wanted[0] ?? null;
+}

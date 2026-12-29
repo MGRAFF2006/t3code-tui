@@ -1,0 +1,131 @@
+import { icon } from "../icons.ts";
+import { measure } from "../text/cells.ts";
+import type { Span, Style, Surface } from "../types.ts";
+import {
+  type Arranged,
+  type Fold,
+  type Item,
+  type ListState,
+  pinnedHeight,
+  type Row,
+  visibleRows,
+} from "./list.ts";
+import { INDENT, quiet, QUIET } from "./text.ts";
+
+export interface ColumnSpec {
+  /** Without a width the column is as wide as its longest text, and right-aligned. */
+  readonly width?: number;
+}
+
+const GAP = 2;
+/** A title keeps this much before a column has to go. */
+const TITLE = 29;
+const WHEEL_ROWS = 3;
+
+interface Placed {
+  readonly index: number;
+  readonly x: number;
+  readonly width: number;
+  readonly right: boolean;
+}
+
+/** Columns from the right edge. When space runs out they go from the left, never the last one. */
+function placeColumns(
+  width: number,
+  specs: ReadonlyArray<ColumnSpec>,
+  rows: ReadonlyArray<Item | null>,
+): { readonly columns: ReadonlyArray<Placed>; readonly title: number } {
+  const columns: Array<Placed> = [];
+  let end = width - 1;
+  for (let index = specs.length - 1; index >= 0; index -= 1) {
+    const spec = specs[index]!;
+    let cells = spec.width ?? 3;
+    if (spec.width === undefined)
+      for (const row of rows)
+        if (row?.kind === "row") cells = Math.max(cells, measure(row.columns[index]?.text ?? ""));
+    const x = end - cells;
+    if (index < specs.length - 1 && x - GAP - INDENT < TITLE) break;
+    columns.push({ index, x, width: cells, right: spec.width === undefined });
+    end = x - GAP;
+  }
+  return { columns, title: end - INDENT };
+}
+
+export interface DrawList {
+  readonly list: Arranged;
+  readonly state: ListState;
+  readonly columns: ReadonlyArray<ColumnSpec>;
+  /** The keys go here, so the mark is shown. */
+  readonly focused: boolean;
+  /** The row whose page is open beside the list. */
+  readonly open?: string | null;
+  readonly onClick: (key: string) => void;
+  readonly onWheel: (rows: number) => void;
+}
+
+/** Returns how many lines are hidden above. Below them the list says so itself. */
+export function drawList(surface: Surface, options: DrawList): number {
+  const { list, state, focused, onClick, onWheel } = options;
+  const { width, height } = surface;
+  const visible = visibleRows(list, height);
+  const shown = list.body.slice(state.top, state.top + visible);
+  const { columns, title } = placeColumns(width, options.columns, list.body);
+  surface.hit({ x: 0, y: 0, width, height }, (event) => {
+    if (event.action === "wheel-up") onWheel(-WHEEL_ROWS);
+    else if (event.action === "wheel-down") onWheel(WHEEL_ROWS);
+    else return false;
+    return true;
+  });
+  const clickable = (key: string, x: number, y: number, cells: number) =>
+    surface.hit({ x, y, width: cells, height: 1 }, (event) => {
+      if (event.action !== "press" || event.button !== "left") return false;
+      onClick(key);
+      return true;
+    });
+
+  const drawFold = (fold: Fold, x: number, y: number, cells: number) => {
+    const marked = focused && fold.key === state.mark;
+    if (marked) surface.paint({ x, y, width: cells, height: 1 }, { paper: "marked" });
+    if (marked) surface.text(x, y, [icon("bar")]);
+    surface.text(x + 1, y, [
+      icon(fold.open ? "open" : "closed"),
+      { text: ` ${fold.label}`, style: marked ? {} : QUIET },
+    ]);
+    clickable(fold.key, x, y, cells);
+  };
+  const drawRow = (row: Row, y: number) => {
+    const marked = focused && row.key === state.mark;
+    const open = row.key === options.open;
+    if (marked) surface.paint({ x: 0, y, width, height: 1 }, { paper: "marked" });
+    if (marked) surface.text(0, y, [icon("bar")]);
+    else if (open && !focused) surface.text(0, y, [icon("bar", QUIET)]);
+    if (row.icon) surface.text(1, y, [row.icon]);
+    const style: Style =
+      row.tone === "loud" ? { bold: true } : row.tone === "quiet" && !marked && !open ? QUIET : {};
+    surface.text(INDENT, y, row.title, style, title);
+    for (const column of columns) {
+      const span: Span = row.columns[column.index] ?? { text: "" };
+      const x = column.right ? column.x + column.width - measure(span.text) : column.x;
+      surface.text(x, y, [span], undefined, column.width);
+    }
+    clickable(row.key, 0, y, width);
+  };
+
+  shown.forEach((item, y) => {
+    if (item === null) return;
+    if (item.kind === "row") drawRow(item, y);
+    else if (item.kind === "fold") drawFold(item, 0, y, width);
+    else surface.text(INDENT, y, item.text, QUIET);
+  });
+  const below = list.body.slice(state.top + visible).filter((item) => item !== null).length;
+  if (below > 0) surface.text(INDENT, shown.length, [quiet(`↓ ${below} more`)]);
+  if (pinnedHeight(list) > 0) {
+    let x = 0;
+    for (const fold of list.pinned) {
+      const cells = INDENT + measure(fold.label) + 1;
+      drawFold(fold, x, shown.length + 1, cells);
+      x += cells + 1;
+    }
+  }
+  return list.body.slice(0, state.top).filter((item) => item !== null).length;
+}

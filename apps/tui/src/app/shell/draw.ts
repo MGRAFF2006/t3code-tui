@@ -1,0 +1,216 @@
+/** One page from its title to the line, with a sheet above the line when one is open. */
+import { columnOf, type Column, drawRule, drawTitle } from "../../ui/blocks/bars.ts";
+import { createLine, drawLine, lineHeight, sizedLine } from "../../ui/blocks/line.ts";
+import { drawRows, mostRows, sizedPick } from "../../ui/blocks/sheet.ts";
+import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import type { Line, Span, Surface } from "../../ui/types.ts";
+import type { Page, PageLine } from "../types.ts";
+import {
+  clickRow,
+  type OpenSheet,
+  rowsOf,
+  type SheetHost,
+  takeLineStep,
+  wheelRows,
+} from "./sheets.ts";
+
+export interface DrawPage {
+  readonly page: Page;
+  /** The keys go here. */
+  readonly active: boolean;
+  readonly sheet: OpenSheet | null;
+  readonly host: SheetHost;
+  readonly small: boolean;
+  /** Rows of the whole screen, for the shares the design gives to sheets and the line. */
+  readonly screen: number;
+  readonly corner: ReadonlyArray<Span>;
+  readonly busy: string | null;
+  /** The list keeps the rule under its title at every size. */
+  readonly ruled: boolean;
+  readonly copy: (text: string) => void;
+  readonly closeSheets: () => void;
+}
+
+const EMPTY_LINE = createLine();
+const NO_ROWS = { above: 0, below: 0 };
+
+interface Raised {
+  readonly title: ReadonlyArray<Span>;
+  readonly right: ReadonlyArray<Span>;
+  readonly height: number;
+  readonly draw: (surface: Surface) => void;
+}
+
+function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null {
+  const { sheet } = open;
+  const { screen, small, host } = options;
+  const most = mostRows(screen);
+  const title: ReadonlyArray<Span> =
+    typeof sheet.title === "string" ? [bold(sheet.title)] : sheet.title;
+  // One empty row sets the sheet off from the line, when there is room to spare.
+  const spare = (rows: number) => (small || (screen < 30 && rows > 8) || rows >= most ? 0 : 1);
+  const fixed = (lines: ReadonlyArray<Line>): Raised => ({
+    title,
+    right: [],
+    height: lines.length + spare(lines.length),
+    draw: (surface) => lines.forEach((line, y) => surface.line(y, line)),
+  });
+  if (sheet.kind === "ask")
+    return sheet.about ? fixed(paragraph(sheet.about, width, { style: QUIET })) : null;
+  if (sheet.kind === "text") {
+    const lines = sheet.lines(width);
+    const height = Math.min(lines.length, most);
+    const top = Math.min(open.pick.top, lines.length - height);
+    if (top !== open.pick.top) open.pick = { ...open.pick, top };
+    const below = lines.length - top - height;
+    return {
+      ...fixed(lines.slice(top, top + height)),
+      right: below > 0 ? [quiet(`↓ ${below} more`)] : top > 0 ? [quiet(`↑ ${top} above`)] : [],
+    };
+  }
+  const rows = rowsOf(open);
+  const text = sheet.kind === "choose" && sheet.text ? paragraph(sheet.text, width) : [];
+  const above = text.length > 0 ? text.length + 1 : 0;
+  open.pick = sizedPick(open.pick, rows.length, Math.max(1, most - above));
+  const { height } = open.pick;
+  return {
+    title,
+    right: [],
+    height: above + height + spare(above + height),
+    draw: (surface) => {
+      text.forEach((line, y) => surface.line(y, line));
+      drawRows(surface.sub({ x: 0, y: above, width, height }), open.pick, rows, {
+        focused: true,
+        empty: sheet.kind === "pick" ? (sheet.empty ?? "Nothing matches.") : "",
+        onClick: (index) => clickRow(open, index, host),
+        onWheel: (by) => wheelRows(open, by),
+      });
+    },
+  };
+}
+
+/** The line of the sheet on top, or that of the page. */
+function lineOf(options: DrawPage): PageLine | null {
+  const { sheet: open, page, active, host } = options;
+  if (open?.line) {
+    const { sheet } = open;
+    return {
+      state: open.line,
+      placeholder: "placeholder" in sheet ? sheet.placeholder : "",
+      focused: true,
+      change: (state) => takeLineStep(open, { state, handled: true, copy: null }, host),
+      focus: () => {},
+    };
+  }
+  if (open?.sheet.kind === "text")
+    return {
+      state: EMPTY_LINE,
+      placeholder: open.sheet.foot,
+      focused: false,
+      change: () => {},
+      focus: () => {},
+    };
+  const line = page.line?.() ?? null;
+  return line && { ...line, focused: line.focused && active && open === null };
+}
+
+function statusOf(
+  options: DrawPage,
+  width: number,
+  below: number,
+): { readonly left: ReadonlyArray<Span>; readonly right: ReadonlyArray<Span> } {
+  const { sheet: open, page, busy } = options;
+  if (open?.problem) return { left: [inked(open.problem, "woke")], right: [] };
+  if (open?.sheet.kind === "ask") return { left: [bold(titleText(open.sheet.title))], right: [] };
+  if (open?.sheet.kind === "text") return { left: [quiet(open.sheet.status)], right: [] };
+  if (open?.sheet.kind === "pick") {
+    const shown = rowsOf(open).length;
+    const total = Math.max(shown, open.sheet.total?.() ?? open.sheet.rows("").length);
+    return { left: [], right: [quiet(`${shown} of ${total}`)] };
+  }
+  const { left, right } = page.status(width);
+  const state = busy === null ? left : [inked(busy, "working")];
+  if (below === 0) return { left: state, right };
+  const more = `${state.length > 0 ? "   " : ""}↓ ${below} more, End for latest`;
+  return { left: [...state, quiet(more)], right };
+}
+
+const titleText = (title: string | ReadonlyArray<Span>) =>
+  typeof title === "string" ? title : title.map(({ text }) => text).join("");
+
+/** Draws a page into its part of the screen, down to the row above the hints. */
+export function drawPage(surface: Surface, options: DrawPage): void {
+  const { page, active, sheet, small, screen, ruled } = options;
+  const { width, height } = surface;
+  const column: Column = columnOf(width);
+  const inColumn = (y: number, rows: number) =>
+    surface.sub({ x: column.x, y, width: column.width, height: rows });
+
+  const line = lineOf(options);
+  let boxed = line?.state ?? EMPTY_LINE;
+  if (line) {
+    boxed = sizedLine(line.state, column.width, Math.max(1, Math.floor(screen / 3)));
+    if (boxed !== line.state) line.change(boxed);
+  }
+  const foot = height - 1 - (line ? lineHeight(boxed) : 1);
+  const top = small && !ruled ? 1 : 2;
+
+  const dock = page.dock?.() ?? null;
+  let raised: Raised | null = sheet ? raise(sheet, column.width, options) : null;
+  if (!raised && dock && sheet === null) {
+    const most = Math.min(mostRows(screen), foot - top - 1);
+    const rows = Math.min(most, dock.height(column.width, most));
+    raised = {
+      title: dock.title,
+      right: dock.right ?? [],
+      height: rows + (small || rows >= most ? 0 : 1),
+      draw: (area) => dock.draw(area.sub({ x: 0, y: 0, width: area.width, height: rows })),
+    };
+  }
+  const sheetRows = raised ? Math.min(raised.height, foot - top - 1) : 0;
+  const bottom = raised ? foot - sheetRows - 1 : foot;
+
+  const cursor = line?.focused === true;
+  const seen =
+    bottom > top
+      ? page.body(inColumn(top, bottom - top), {
+          active: active && sheet === null,
+          focused: active && sheet === null && !cursor,
+        })
+      : NO_ROWS;
+
+  drawTitle(surface, 0, column, page.title(), options.corner);
+  if (top === 2)
+    drawRule(
+      surface,
+      1,
+      column,
+      [],
+      seen.above > 0 ? [quiet(`↑ ${seen.above} ${ruled ? "more" : "lines"}`)] : [],
+    );
+  if (sheet) {
+    // A click beside the sheet closes it, and does nothing else.
+    surface.hit({ x: 0, y: top, width, height: Math.max(0, bottom - top) }, (event) => {
+      if (event.action === "press") options.closeSheets();
+      return event.action === "press" || event.action === "release";
+    });
+  }
+  if (raised) {
+    drawRule(surface, bottom, column, raised.title, raised.right);
+    raised.draw(inColumn(bottom + 1, sheetRows));
+  }
+  const status = statusOf(options, column.width, raised ? 0 : seen.below);
+  drawRule(surface, foot, column, status.left, status.right);
+  if (line)
+    drawLine(inColumn(0, height), foot + 1, boxed, {
+      focused: line.focused,
+      placeholder: line.placeholder,
+      onMouse: (step) => {
+        if (step.copy !== null) options.copy(step.copy);
+        line.change(step.state);
+        line.focus();
+      },
+    });
+  else if (page.foot)
+    inColumn(foot + 1, 1).text(1, 0, page.foot(column.width), undefined, column.width - 2);
+}

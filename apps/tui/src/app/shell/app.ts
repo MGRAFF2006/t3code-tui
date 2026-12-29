@@ -1,0 +1,365 @@
+/** The running program: pages, sheets and results, drawn as one screen. */
+import type { Terminal } from "../../term/types.ts";
+import { drawHints } from "../../ui/blocks/bars.ts";
+import { inked, quiet } from "../../ui/blocks/text.ts";
+import type { OwnRenderer } from "../../ui/renderer.ts";
+import type { Rect, Span, Surface } from "../../ui/types.ts";
+import type { T3Client, ThreadRef } from "../../client/types.ts";
+import { areas } from "../areas.ts";
+import { createConversation } from "../conversation/page.ts";
+import { createNothing } from "../threads/nothing.ts";
+import { createThreadList } from "../threads/page.ts";
+import { needsYou } from "../threads/state.ts";
+import type { Settings, SettingsFile } from "../settings.ts";
+import type { App, Clock, Page, Sheet } from "../types.ts";
+import { drawPage } from "./draw.ts";
+import { createFeedback } from "./feedback.ts";
+import { isSmall, layoutOf, tooSmall } from "./layout.ts";
+import { route, type RouteHost } from "./route.ts";
+import { openSheet, type OpenSheet, sheetHints } from "./sheets.ts";
+import { createStack } from "./stack.ts";
+import { createTable, hintsOf } from "./table.ts";
+import { createUndo } from "./undo.ts";
+
+const SECOND = 1_000;
+const MINUTE = 60_000;
+
+export interface AppOptions {
+  readonly terminal: Terminal;
+  readonly renderer: OwnRenderer;
+  readonly client: T3Client;
+  readonly settings: SettingsFile;
+  readonly clock: Clock;
+  /** The folder the program was started in. */
+  readonly folder: string | null;
+  readonly quit: () => void;
+}
+
+export interface RunningApp extends App {
+  readonly stop: () => void;
+}
+
+const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
+
+export function createApp(options: AppOptions): RunningApp {
+  const { terminal, renderer, client, clock } = options;
+  let settings = options.settings.read();
+  const stack = createStack();
+  const undo = createUndo();
+  const redraw = (reason: "input" | "data" = "input") => renderer.request(reason);
+  const feedback = createFeedback(clock, redraw);
+  let sheets: ReadonlyArray<OpenSheet> = [];
+  let busy: string | null = null;
+  let visited: ReadonlyArray<string> = [];
+  let onScreen: ReadonlyArray<Page> = [];
+  let title = "";
+  let needed = 0;
+  /** While somebody else has the screen nothing on it counts as read. */
+  let watched = true;
+  let stopTick: (() => void) | null = null;
+  let tickEvery = 0;
+
+  const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
+
+  const configure = () =>
+    renderer.configure({
+      nerdFont: settings.symbols === "nerd",
+      theme: settings.colours === "terminal" ? {} : { assume: settings.colours },
+    });
+
+  const app: App = {
+    client,
+    clock,
+    settings: () => settings,
+    change: (patch) => {
+      const next: Settings = { ...settings, ...patch };
+      const looks = next.symbols !== settings.symbols || next.colours !== settings.colours;
+      settings = next;
+      if (looks) configure();
+      const problem = options.settings.write(settings);
+      if (problem !== null) app.fail(problem);
+      redraw();
+    },
+    overview: () => client.overview.get(),
+    page: active,
+    target: () => {
+      const ref = active().thread?.();
+      return ref ? app.rowOf(ref) : null;
+    },
+    rowOf: (ref) => {
+      const key = keyOf(ref);
+      return client.overview.get().threads.find((row) => row.key === key) ?? null;
+    },
+    openKey: () => {
+      const ref = stack.top()?.thread?.();
+      return ref ? keyOf(ref) : null;
+    },
+    openThread: (ref, { over = false, find } = {}) => {
+      app.closeSheets();
+      const key = keyOf(ref);
+      const known = stack.find(`thread:${key}`);
+      if (known && known === stack.top() && find === undefined) stack.toPage();
+      else {
+        const page = createConversation(app, ref, find ? { find } : {});
+        if (over) stack.push(page);
+        else stack.replace(page);
+      }
+      visited = [key, ...visited.filter((each) => each !== key)].slice(0, 50);
+      redraw();
+    },
+    push: (page) => {
+      app.closeSheets();
+      stack.push(page);
+      redraw();
+    },
+    back: () => {
+      if (!active().back?.()) stack.back();
+      redraw();
+    },
+    toList: () => {
+      stack.toList();
+      redraw();
+    },
+    focusPage: () => {
+      stack.toPage();
+      redraw();
+    },
+    leave: (page) => {
+      stack.leave(page);
+      redraw();
+    },
+    open: (sheet: Sheet) => {
+      // A sheet can open one more, not a third.
+      sheets = [...sheets.slice(0, 1), openSheet(sheet)];
+      redraw();
+    },
+    closeSheets: () => {
+      const closed = sheets;
+      sheets = [];
+      for (const { sheet } of closed) sheet.closed?.();
+      redraw();
+    },
+    say: (text) => feedback.show({ text, kind: "said" }),
+    fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
+    arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
+    retry: () => {
+      const notice = feedback.notice();
+      return notice?.kind === "failed" ? notice.run : null;
+    },
+    busy: async (words, work) => {
+      busy = words;
+      redraw();
+      try {
+        return await work;
+      } finally {
+        if (busy === words) busy = null;
+        redraw();
+      }
+    },
+    act: async (work, done = {}) => {
+      const result = await work();
+      if (!result.ok) {
+        app.fail(result.message, () => void app.act(work, done));
+        return false;
+      }
+      if (done.undo) undo.push(done.undo);
+      if (done.say !== undefined) app.say(done.say);
+      redraw();
+      return true;
+    },
+    copy: (text, what) => {
+      void terminal.copy(text).then((how) => {
+        if (how === "failed")
+          app.fail("This terminal does not let programs copy. Mark the text with the mouse.");
+        else app.say(`${what} copied.`);
+      });
+    },
+    redraw,
+    quit: options.quit,
+    table: createTable(
+      () => app,
+      areas({ columns: () => terminal.columns, folder: options.folder }).flatMap(
+        (area) => area.actions,
+      ),
+    ),
+    history: { keys: () => visited },
+    undo: {
+      possible: undo.possible,
+      run: () => {
+        const work = undo.run();
+        if (work) void app.act(() => work, { say: "Undone." });
+      },
+    },
+  };
+  const list = createThreadList(app);
+  const nothing = createNothing(app);
+
+  const host: RouteHost = {
+    app,
+    feedback,
+    sheet: () => sheets.at(-1) ?? null,
+    finish: (open, run) => {
+      host.cancel(open);
+      run();
+    },
+    cancel: (open) => {
+      sheets = sheets.filter((each) => each !== open);
+      open.sheet.closed?.();
+      redraw();
+    },
+    fail: app.fail,
+    copy: (text) => app.copy(text, "Selection"),
+    takeSelection: () => {
+      const text = renderer.selection.text();
+      if (text !== null) renderer.selection.clear();
+      return text;
+    },
+  };
+
+  /** Pages learn when they come on screen and when they leave it. */
+  const show = (pages: ReadonlyArray<Page>) => {
+    const next = watched ? pages : [];
+    for (const page of onScreen) if (!next.includes(page)) page.hidden?.();
+    for (const page of next) if (!onScreen.includes(page)) page.shown?.();
+    onScreen = next;
+    for (const page of next) page.drawn?.();
+  };
+
+  const schedule = (pages: ReadonlyArray<Page>) => {
+    const every = pages.some((page) => page.ticking?.()) ? SECOND : MINUTE;
+    if (stopTick !== null && tickEvery === every) return;
+    stopTick?.();
+    tickEvery = every;
+    // At the turn of the second or minute, so that two terminals side by side agree.
+    stopTick = clock.later(every - (clock.now() % every), () => {
+      stopTick = null;
+      redraw("data");
+    });
+  };
+
+  const needing = () => client.overview.get().threads.filter(needsYou);
+  const corner = (page: Page): ReadonlyArray<Span> => {
+    const own = page.corner?.();
+    if (own) return own;
+    const ref = page.thread?.();
+    const others = needing().filter((row) => !ref || row.key !== keyOf(ref)).length;
+    return others === 0
+      ? []
+      : [
+          inked(`${others} ${others === 1 ? "needs" : "need"} you `, "needs", { bold: true }),
+          quiet("^G"),
+        ];
+  };
+
+  function draw(surface: Surface): void {
+    const { width, height } = surface;
+    const waiting = needing().length;
+    if (waiting > needed && !watched && settings.bell) terminal.bell();
+    needed = waiting;
+    const nextTitle = waiting > 0 ? `(${waiting}) T3 Code` : "T3 Code";
+    if (nextTitle !== title) terminal.setTitle((title = nextTitle));
+    const problem = tooSmall(width, height);
+    if (problem !== null) {
+      surface.text(0, 0, problem);
+      return;
+    }
+    const inList = stack.focus() === "list";
+    const top = stack.top();
+    const wide = top?.place === "wide";
+    const before = stack.before();
+    const layout = layoutOf(width, height, settings, {
+      inList,
+      wide,
+      before: before !== null,
+    });
+    const sheet = sheets.at(-1) ?? null;
+    const small = isSmall(height);
+    const part = (rect: Rect | null, page: Page, options: { active: boolean; sheet: boolean }) => {
+      if (rect === null) return null;
+      drawPage(surface.sub(rect), {
+        page,
+        active: options.active,
+        sheet: options.sheet ? sheet : null,
+        host,
+        small,
+        screen: height,
+        corner: layout.beside !== null && page === before ? [] : corner(page),
+        busy: options.active || (options.sheet && inList) ? busy : null,
+        ruled: page === list,
+        copy: (text) => host.copy(text),
+        closeSheets: app.closeSheets,
+      });
+      return page;
+    };
+    // Sheets open over the page, also while the keys are in the list beside it.
+    const main = layout.beside ? before! : (top ?? nothing);
+    const drawn = [
+      part(layout.list, list, { active: inList && sheet === null, sheet: layout.main === null }),
+      part(layout.main, main, {
+        active: !inList && layout.beside === null,
+        sheet: layout.beside === null,
+      }),
+      layout.beside && top ? part(layout.beside, top, { active: !inList, sheet: true }) : null,
+    ].filter((page) => page !== null);
+    for (const x of layout.dividers)
+      for (let y = 0; y < height - 1; y += 1) surface.text(x, y, "│", { ink: "rule" });
+    drawBottom(surface, sheet);
+    show(drawn);
+    schedule(drawn);
+  }
+
+  function drawBottom(surface: Surface, sheet: OpenSheet | null): void {
+    const { width, height } = surface;
+    const y = height - 1;
+    const page = active();
+    const typing = sheet ? sheet.line !== null : page.line?.()?.focused === true;
+    const all = app.table.find(
+      typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys",
+    );
+    const right = (() => {
+      if (sheet?.sheet.kind === "pick" && sheet.sheet.right) return sheet.sheet.right;
+      if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;
+      return all
+        ? {
+            keys: app.table.keyOf(all),
+            label: typing ? "all commands" : "all keys",
+            run: () => app.table.run(all.id),
+          }
+        : null;
+    })();
+    const notice = feedback.notice();
+    if (notice) {
+      drawHints(surface, y, [], right);
+      const again =
+        notice.kind === "failed" && notice.run !== null ? [quiet("   ^R tries again")] : [];
+      const ink = notice.kind === "said" ? "text" : "woke";
+      const room = width - 2 - (right ? right.keys.length + right.label.length + 4 : 0);
+      surface.text(1, y, [inked(notice.text, ink), ...again], undefined, room);
+      return;
+    }
+    const hints = sheet ? sheetHints(sheet, host) : hintsOf(app, page.hints());
+    drawHints(surface, y, hints, right);
+  }
+
+  const offOverview = client.overview.subscribe(() => redraw("data"));
+  const offEvents = terminal.onEvent((event) => {
+    if (event.type === "focus") {
+      watched = event.focused;
+      if (!watched) show([]);
+    } else if (event.type !== "mouse") route(host, event);
+    redraw();
+  });
+  configure();
+  renderer.setView(draw);
+
+  return {
+    ...app,
+    stop: () => {
+      offOverview();
+      offEvents();
+      stopTick?.();
+      feedback.clear();
+      for (let page = stack.top(); page; page = stack.top()) stack.leave(page);
+    },
+  };
+}
