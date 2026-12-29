@@ -14,3 +14,8 @@ host name `tuibox`.
   and takes screenshots. Script lines: `key ctrl+k`, `type text`, `sleep 1`, `shot name`, `click X Y`, `move X Y`.
 - The box is shared by several agents and has 4 cores and 8 GB. Use your own directory under `~/t/<name>`, your own
   server and port, no repo-wide checks, and stop what you started.
+- `apps/tui/scripts/box-sync NAME` copies this checkout's `apps/tui` into an installed worktree `~/t/NAME` on the box.
+  Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check --fix apps/tui` (format, lint, types; copy
+  formatted files back) and `vp test run apps/tui/src/...`.
+- Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
+  config. Never `git add -A`, never stash, never push; the lead pushes.

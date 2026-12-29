@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# box-sync NAME: copy this checkout's apps/tui to the test box into its own worktree ~/t/NAME, installed.
+set -euo pipefail
+name=$1; root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+cfg=~/.cache/tui-box/ssh_config; base=$(git -C "$root" merge-base HEAD origin/main)
+ssh -F $cfg tuibox "export PATH=\$HOME/.local/share/vite-plus/bin:\$PATH; mkdir -p ~/t; cd ~/w/repo; [ -d ~/t/$name ] || { git cat-file -e $base^{commit} 2>/dev/null || git fetch -q upstream main; git worktree add -q --detach ~/t/$name $base; }"
+rsync -a --delete --exclude node_modules --exclude dist -e "ssh -F $cfg" "$root/apps/tui/" "tuibox:t/$name/apps/tui/"
+rsync -a -e "ssh -F $cfg" "$root/pnpm-lock.yaml" "tuibox:t/$name/pnpm-lock.yaml"
+ssh -F $cfg tuibox "export PATH=\$HOME/.local/share/vite-plus/bin:\$PATH; cd ~/t/$name; s=\$(cat apps/tui/package.json pnpm-lock.yaml | sha1sum); [ \"\$s\" = \"\$(cat .tui-stamp 2>/dev/null)\" ] || { vp i --no-frozen-lockfile 2>&1 | tail -3; cat apps/tui/package.json pnpm-lock.yaml | sha1sum > .tui-stamp; }"
