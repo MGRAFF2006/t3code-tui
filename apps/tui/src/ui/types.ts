@@ -54,8 +54,8 @@ export interface Line {
   readonly right?: ReadonlyArray<Span>;
   /** Cells at the start that are decoration and are never copied. */
   readonly gutter?: number;
-  /** This row continues the row before it, so copying joins them without a line break. */
-  readonly wrapped?: boolean;
+  /** This row continues the row before it, so copying joins them: directly, or with the space the break took. */
+  readonly wrapped?: boolean | "space";
   /** Whole-row background. */
   readonly paper?: Paper;
 }
