@@ -1,0 +1,16 @@
+# Test box
+
+All builds, tests and terminal runs happen on a Boat box, never on homelab-dev. `~/.cache/tui-box/b 'cmd'` runs a
+command there (ssh, IPv4). Copy with `scp -F ~/.cache/tui-box/ssh_config` or `rsync -e 'ssh -F ~/.cache/tui-box/ssh_config'`,
+host name `tuibox`.
+
+- `~/w/next` is a checkout of current upstream, installed. `~/w/old` is the old client, installed and built.
+- Put `~/.local/share/vite-plus/bin` and `~/.bun/bin` on PATH for `vp` and `bun`.
+- A disposable T3 server with test data runs in tmux session `srv-a` on port 7600, base dir `~/srv/a`.
+  `~/bin/srv NAME PORT` starts another one, `~/bin/seed.sh ~/srv/NAME` fills it with nine threads
+  (add the `devReplay` provider block to its `settings.json` first, copy it from `~/srv/a`).
+- `cd ~/w/next/apps/server && node src/bin.ts pair --base-dir ~/srv/a` prints a pairing link. It is single use.
+- `~/bin/shot OUT.png COLSxROWS alacritty|kitty|ghostty|xterm "command" "script"` runs a command in a real terminal
+  and takes screenshots. Script lines: `key ctrl+k`, `type text`, `sleep 1`, `shot name`, `click X Y`, `move X Y`.
+- The box is shared by several agents and has 4 cores and 8 GB. Use your own directory under `~/t/<name>`, your own
+  server and port, no repo-wide checks, and stop what you started.
