@@ -19,7 +19,10 @@ function sqlite(): typeof NodeSqlite {
   const { emitWarning } = process;
   process.emitWarning = () => {};
   try {
-    return process.getBuiltinModule("node:sqlite");
+    const found = process.getBuiltinModule("node:sqlite") as typeof NodeSqlite | undefined;
+    if (found === undefined)
+      throw new Error("T3 Code in the terminal needs Node 22.13 or Bun 1.5, or newer.");
+    return found;
   } finally {
     process.emitWarning = emitWarning;
   }

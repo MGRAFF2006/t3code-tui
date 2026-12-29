@@ -4,7 +4,7 @@ import * as NodeHttp from "node:http";
 import type * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { expect, it } from "@effect/vitest";
+import { expect, it, onTestFinished } from "@effect/vitest";
 import { canCheckProcesses, ownerCommands, processProblem } from "./local-process.ts";
 
 it.skipIf(!canCheckProcesses())(
@@ -32,6 +32,7 @@ it.skipIf(!canCheckProcesses())(
 
 it("never runs a `t3` from PATH or one that anybody may write", () => {
   const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-home-"));
+  onTestFinished(() => NodeFS.rmSync(home, { recursive: true, force: true }));
   const command = NodePath.join(home, "bin", "t3");
   NodeFS.mkdirSync(NodePath.dirname(command));
   NodeFS.writeFileSync(command, "#!/bin/sh\n");

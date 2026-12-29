@@ -2,7 +2,7 @@
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { expect, it } from "@effect/vitest";
+import { expect, it, onTestFinished } from "@effect/vitest";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -60,7 +60,11 @@ function fakeServer(...answers: Array<Answer>) {
   return { atoms: atoms as unknown as Atoms, received, phase };
 }
 
-const newFolder = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-store-"));
+const newFolder = () => {
+  const path = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-store-"));
+  onTestFinished(() => NodeFS.rmSync(path, { recursive: true, force: true }));
+  return path;
+};
 
 function client(folder: string, atoms: Atoms, name = thisClient) {
   const store = openStore(folder, name);

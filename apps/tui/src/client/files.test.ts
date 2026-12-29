@@ -3,7 +3,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { expect, it } from "@effect/vitest";
+import { expect, it, onTestFinished } from "@effect/vitest";
 import { BearerConnectionCredential, CredentialStore } from "@t3tools/client-runtime/connection";
 import * as Effect from "effect/Effect";
 import { createAttachmentFiles } from "./attachments.ts";
@@ -11,7 +11,11 @@ import { createDrafts } from "./drafts.ts";
 import * as Storage from "./storage.ts";
 import { openStore } from "./store.ts";
 
-const folder = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-files-"));
+const folder = () => {
+  const path = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-files-"));
+  onTestFinished(() => NodeFS.rmSync(path, { recursive: true, force: true }));
+  return path;
+};
 const mode = (path: string) => (NodeFS.statSync(path).mode & 0o777).toString(8);
 const modes = (path: string) =>
   new Set(NodeFS.readdirSync(path).map((name) => mode(NodePath.join(path, name))));
