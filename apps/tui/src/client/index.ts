@@ -92,18 +92,15 @@ export function createClient(options: ClientOptions = {}): T3Client {
       });
       return live;
     });
-  loading.catch(() => {
-    if (!closed)
-      overview.set({
-        ...overview.get(),
-        problem: "This client could not start its connection part. Install it again.",
-      });
+  let broken = "This client could not start. Install it again.";
+  loading.catch((cause: unknown) => {
+    if (closed) return;
+    if (cause instanceof Error)
+      broken = `This client could not start: ${cause.message.split("\n")[0]!}. Install it again.`;
+    overview.set({ ...overview.get(), problem: broken });
   });
   const later = <A>(use: (client: LiveClient) => Promise<A>): Promise<A | Failure> =>
-    loading.then(use, () => ({
-      ok: false,
-      message: "This client could not start its connection part. Install it again.",
-    }));
+    loading.then(use, () => ({ ok: false, message: broken }));
 
   const lateModels = (
     environmentId: Parameters<T3Client["modelsFor"]>[0],

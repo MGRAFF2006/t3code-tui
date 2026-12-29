@@ -83,6 +83,7 @@ export function createSender(input: {
     const interactionMode = entry.interactionMode as ProviderInteractionMode;
     const { start } = entry;
     outbox.put({ ...entry, attempted: true, problem: null });
+    if (process.env.T3_TUI_DEBUG) console.log("dispatching", entry.text);
     const result = await runAtomCommand(
       registry,
       atoms.commands.startTurn,
@@ -135,11 +136,13 @@ export function createSender(input: {
       },
       { reportFailure: false },
     );
+    if (process.env.T3_TUI_DEBUG) console.log("dispatched", entry.text, result._tag);
     if (result._tag === "Success") {
       attempts.delete(entry.id);
       outbox.remove(entry.id);
       return { ok: true, id: entry.id, state: "delivered", delivery: entry.delivery };
     }
+    if (process.env.T3_TUI_DEBUG) console.log("dispatch failed", result.cause);
     const error = squashAtomCommandFailure(result);
     if (
       isAtomCommandInterrupted(result) ||
@@ -173,6 +176,10 @@ export function createSender(input: {
     const delivery = dispatch(entry)
       .catch((cause: unknown) => failure(errorSentence(cause, "This machine", "Sending failed.")))
       .finally(() => inFlight.delete(entry.id));
+    // Messages written meanwhile wait behind this one.
+    void delivery.then((result) => {
+      if (!result.ok || result.state === "delivered") drain();
+    });
     inFlight.set(entry.id, delivery);
     return delivery;
   };
@@ -185,10 +192,7 @@ export function createSender(input: {
       const thread = `${entry.environmentId}:${entry.threadId}`;
       if (busy.has(thread) || entry.problem !== null) continue;
       busy.add(thread);
-      if (!inFlight.has(entry.id) && connected(entry.environmentId))
-        void deliver(entry).then((result) => {
-          if (result.ok && result.state === "delivered") drain();
-        });
+      if (!inFlight.has(entry.id) && connected(entry.environmentId)) void deliver(entry);
     }
   };
 
@@ -227,6 +231,7 @@ export function createSender(input: {
     return untilDisconnected(entry, deliver(entry));
   };
 
+  const watched = new Map<EnvironmentId, () => void>();
   const stopPhases = registry.subscribe(
     atoms.catalog.catalogValueAtom,
     ({ entries }) => {
@@ -234,7 +239,6 @@ export function createSender(input: {
     },
     { immediate: true },
   );
-  const watched = new Map<EnvironmentId, () => void>();
   function watch(environmentId: EnvironmentId) {
     if (watched.has(environmentId)) return;
     watched.set(
