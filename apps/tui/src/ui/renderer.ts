@@ -1,0 +1,154 @@
+import type { Terminal } from "../term/types.ts";
+import { createLook, difference, type Look } from "./screen/difference.ts";
+import { Grid } from "./screen/grid.ts";
+import { MouseRouter } from "./screen/mouse.ts";
+import { type Frame, GridSurface } from "./screen/surface.ts";
+import { createTheme, type ThemeOptions } from "./theme.ts";
+import type { Renderer, Surface } from "./types.ts";
+
+/** Time as the renderer needs it, so that tests decide when it passes. */
+export interface Clock {
+  now(): number;
+  /** Runs once the current work is done, before anything else. */
+  soon(run: () => void): void;
+  later(milliseconds: number, run: () => void): () => void;
+}
+
+const REAL_CLOCK: Clock = {
+  now: () => performance.now(),
+  soon: queueMicrotask,
+  later: (milliseconds, run) => {
+    // oxlint-disable-next-line effecttsgo/global-timers -- the drawing loop runs outside of any Effect runtime
+    const timer = setTimeout(run, milliseconds);
+    return () => clearTimeout(timer);
+  },
+};
+
+export interface RendererOptions {
+  readonly theme?: ThemeOptions;
+  readonly nerdFont?: boolean;
+  /** Milliseconds between frames that only show new data. */
+  readonly dataInterval?: number;
+  readonly clock?: Clock;
+}
+
+export interface OwnRenderer extends Renderer {
+  /** The cells on screen, for tests and selection. */
+  readonly screen: Grid;
+  configure(options: { readonly theme?: ThemeOptions; readonly nerdFont?: boolean }): void;
+}
+
+export function createRenderer(terminal: Terminal, options: RendererOptions = {}): OwnRenderer {
+  const clock = options.clock ?? REAL_CLOCK;
+  const interval = options.dataInterval ?? 1000 / 30;
+  const mouse = new MouseRouter();
+  let { theme = {}, nerdFont = false } = options;
+  let look: Look = makeLook();
+  let view: ((surface: Surface) => void) | null = null;
+  let front = new Grid(terminal.columns, terminal.rows);
+  let spare = new Grid(terminal.columns, terminal.rows);
+  /** The terminal shows something else than `front`. */
+  let unknown = true;
+  let cursor: Frame["cursor"] = null;
+  let hits: Frame["hits"] = [];
+  let soon = false;
+  let cancelTimer: (() => void) | null = null;
+  let lastFrame = Number.NEGATIVE_INFINITY;
+  /** The terminal has not taken the last frame. Nothing is drawn until it has, then only the newest state. */
+  let behind = false;
+  let missed = false;
+  let stopped = false;
+
+  function makeLook(): Look {
+    const { capabilities } = terminal;
+    return createLook(terminal.encode, createTheme(capabilities, theme), capabilities);
+  }
+
+  function draw(): void {
+    cancelTimer?.();
+    cancelTimer = null;
+    if (stopped || view === null) return;
+    if (behind) {
+      missed = true;
+      return;
+    }
+    if (spare.width !== terminal.columns || spare.height !== terminal.rows) {
+      front = new Grid(terminal.columns, terminal.rows);
+      spare = new Grid(terminal.columns, terminal.rows);
+      unknown = true;
+    }
+    lastFrame = clock.now();
+    spare.clear();
+    const frame: Frame = { grid: spare, nerd: nerdFont, cursor: null, hits: [] };
+    view(GridSurface.whole(frame));
+    hits = frame.hits;
+    const changes = difference(unknown ? null : front, spare, look);
+    const moved = cursor?.x !== frame.cursor?.x || cursor?.y !== frame.cursor?.y;
+    if (changes === "" && !moved) return;
+    if (!terminal.writeFrame(changes, frame.cursor)) {
+      behind = true;
+      missed = true;
+      return;
+    }
+    [front, spare] = [spare, front];
+    cursor = frame.cursor;
+    unknown = false;
+  }
+
+  function request(reason: "input" | "data"): void {
+    if (stopped || soon) return;
+    if (behind) {
+      missed = true;
+      return;
+    }
+    if (reason === "input") {
+      soon = true;
+      clock.soon(() => {
+        soon = false;
+        draw();
+      });
+      return;
+    }
+    cancelTimer ??= clock.later(Math.max(0, lastFrame + interval - clock.now()), draw);
+  }
+
+  function redraw(): void {
+    look = makeLook();
+    unknown = true;
+    request("input");
+  }
+
+  const offEvent = terminal.onEvent((event) => {
+    if (event.type === "mouse") mouse.send(event, hits);
+    else if (event.type === "resize" || event.type === "changed") redraw();
+  });
+  const offDrain = terminal.onDrain(() => {
+    behind = false;
+    if (!missed) return;
+    missed = false;
+    request("input");
+  });
+
+  return {
+    get screen() {
+      return front;
+    },
+    request,
+    setView(next) {
+      view = next;
+      request("input");
+    },
+    configure(next) {
+      if (next.theme !== undefined) theme = next.theme;
+      if (next.nerdFont !== undefined) nerdFont = next.nerdFont;
+      redraw();
+    },
+    selection: { text: () => null, clear: () => {} },
+    stop() {
+      stopped = true;
+      cancelTimer?.();
+      offEvent();
+      offDrain();
+    },
+  };
+}

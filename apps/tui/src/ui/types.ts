@@ -35,6 +35,8 @@ export interface Style {
   readonly strike?: boolean;
   readonly underline?: boolean;
   readonly link?: string;
+  /** The text is one of our symbols (icons.ts), which a Nerd Font may replace. */
+  readonly icon?: boolean;
 }
 
 export interface Span {
@@ -42,7 +44,10 @@ export interface Span {
   readonly style?: Style;
 }
 
-/** One screen row of text. */
+/**
+ * One screen row of text, as wide as its surface. The last cell stays empty (docs/design.md, "Grid"), so the text and
+ * `right` have one cell less than the width a block is asked for.
+ */
 export interface Line {
   readonly spans: ReadonlyArray<Span>;
   /** Right-aligned, such as time and duration. The left side gives way with an ellipsis. */
@@ -75,21 +80,26 @@ export interface Surface {
     max?: number,
   ): number;
   line(y: number, line: Line): void;
-  /** A rule, with words set into it at the left and right. */
+  /** A rule over the whole width, with words set into it at the left and right. */
   rule(y: number, left?: ReadonlyArray<Span>, right?: ReadonlyArray<Span>): void;
-  fill(rect: Rect, style: Style): void;
+  /** Blank cells. Text drawn on them later keeps their paper unless it brings its own. */
+  paint(rect: Rect, style: Style): void;
+  /** A part with its own origin. May reach over the edge, for blocks that are half scrolled away; that part is cut. */
   sub(rect: Rect): Surface;
   /** The one visible cursor of the frame. */
   cursor(x: number, y: number): void;
-  /** Makes an area answer to the mouse. The last one drawn wins. */
-  hit(rect: Rect, onMouse: (event: MouseEvent) => void): void;
+  /**
+   * Makes an area answer to the mouse. The last one drawn is asked first; if it returns false, the one below it is
+   * asked. x and y of the event count from the top left of the area. Drag and release go where the press went.
+   */
+  hit(rect: Rect, onMouse: (event: MouseEvent) => boolean | void): void;
   /** Rows inside become selectable text; copying follows `gutter` and `wrapped`. */
   selectable(rect: Rect): void;
   /** Draws an image if the terminal can, otherwise returns false and draws nothing. */
   image(rect: Rect, image: { readonly id: string; readonly png: Uint8Array }): boolean;
 }
 
-/** Something that becomes lines at a width: a message, a diff, a table. Lines are cached per block identity and width. */
+/** Something that becomes lines at a width: a message, a diff, a table. The width is that of the surface. Lines are cached per block identity and width. */
 export interface Block {
   readonly key: string;
   lines(width: number): ReadonlyArray<Line>;

@@ -1,0 +1,178 @@
+/**
+ * Shows the drawing layer in a real terminal: `node demo.ts` or `bun demo.ts`.
+ * Arrows, wheel or click move the mark, Tab swaps the page, `n` Nerd Font, Space starts and stops the stream, `q` ends.
+ */
+import { openTerminal } from "../term/terminal.ts";
+import { icon, type SymbolName } from "./icons.ts";
+import { createRenderer } from "./renderer.ts";
+import { INKS } from "./screen/style.ts";
+import type { Span, Style, Surface } from "./types.ts";
+
+const THREADS: ReadonlyArray<
+  readonly [SymbolName | null, title: string, project: string, age: string, state: string]
+> = [
+  ["working", "Golden score timer drifts after a pause", "scoreboard", "2m", "Working"],
+  [
+    "input",
+    "Which date format for the training calendar?",
+    "judo-club-site",
+    "4m",
+    "Awaiting Input",
+  ],
+  [
+    "approval",
+    "Nightly backup check fails on proxmox after the ZFS upgrade",
+    "homelab",
+    "11m",
+    "Pending Approval",
+  ],
+  ["running", "Watch the restore run", "homelab", "26m", "Running command"],
+  ["done", "Größere Anzeige für 日本語 names 🥋", "scoreboard", "38m", "Done"],
+  ["failed", "Move member list to server rendering", "judo-club-site", "1h", "Failed"],
+  ["woke", "Renew the wildcard certificate", "homelab", "1h", "Woke"],
+  ["plan", "Plan the switch to ZFS mirrors", "homelab", "2h", "Plan Ready"],
+  [
+    "waiting",
+    "Add keyboard control for penalties (shido, hansoku-make)",
+    "scoreboard",
+    "3h",
+    "Waiting",
+  ],
+  ["limited", "Übersetzung der Vereinssatzung prüfen", "judo-club-site", "5h", "Limited"],
+  [null, "Refactor the alert rules", "homelab", "5h", ""],
+  [null, "Fix flaky test in bracket generator", "scoreboard", "8h", ""],
+  ["draft", "Weight classes for U15 from a CSV file", "scoreboard", "1d", "Draft"],
+  [null, "Kontaktformular: Spam-Schutz ohne Captcha", "judo-club-site", "1d", ""],
+  [null, "Explain the difference between Osaekomi timers", "scoreboard", "2d", ""],
+  [null, "Alacritty theme for the new laptop", "No project", "3d", ""],
+];
+const LOUD: ReadonlySet<SymbolName | null> = new Set([
+  "input",
+  "approval",
+  "done",
+  "failed",
+  "woke",
+  "plan",
+  "limited",
+]);
+const QUIET: Style = { ink: "quiet" };
+
+const terminal = openTerminal();
+const renderer = createRenderer(terminal);
+let marked = Number(process.env.DEMO_MARK ?? 1);
+let page: "list" | "styles" = process.env.DEMO_PAGE === "styles" ? "styles" : "list";
+let nerd = false;
+let streamed = "";
+let stream: ReturnType<typeof setInterval> | null = null;
+
+const move = (by: number) => {
+  marked = Math.max(0, Math.min(THREADS.length - 1, marked + by));
+  renderer.request("input");
+};
+
+function drawList(surface: Surface): void {
+  const { width, height } = surface;
+  surface.line(0, {
+    spans: [{ text: " Threads", style: { bold: true } }],
+    right: [{ text: "homelab", style: QUIET }],
+  });
+  surface.rule(1);
+  surface.hit({ x: 0, y: 2, width, height: height - 5 }, (event) => {
+    if (event.action === "wheel-up") move(-1);
+    else if (event.action === "wheel-down") move(1);
+  });
+  THREADS.forEach(([state, title, project, age, word], i) => {
+    const y = 2 + i;
+    const focused = i === marked;
+    const symbol = state ? icon(state, { bold: true }) : { text: " " };
+    const style: Style = LOUD.has(state) ? { bold: true } : focused ? {} : QUIET;
+    if (focused) surface.paint({ x: 0, y, width, height: 1 }, { paper: "marked" });
+    if (focused) surface.text(0, y, [icon("bar")]);
+    surface.text(1, y, [symbol]);
+    surface.text(3, y, title, style, width - 44);
+    surface.text(width - 38, y, word, { ink: symbol.style?.ink ?? "text" }, 16);
+    surface.text(width - 20, y, project, QUIET, 14);
+    surface.text(width - 1 - age.length, y, age, QUIET);
+    surface.hit({ x: 0, y, width, height: 1 }, (event) => {
+      if (event.action !== "press") return false;
+      move(i - marked);
+      return true;
+    });
+  });
+  surface.text(1, 19, [
+    icon("closed"),
+    { text: " 2 snoozed   ", style: QUIET },
+    icon("closed"),
+    { text: " 23 settled", style: QUIET },
+  ]);
+  surface.rule(height - 3);
+  const [state, , project, , word] = THREADS[marked]!;
+  surface.text(1, height - 2, [
+    { text: project },
+    { text: `  ${word}`, style: { ink: (state && icon(state).style?.ink) ?? "text" } },
+    { text: "  Claude Opus 5.5, High", style: QUIET },
+  ]);
+}
+
+function drawStyles(surface: Surface): void {
+  surface.line(0, {
+    spans: [{ text: " Styles", style: { bold: true } }],
+    right: [{ text: terminal.capabilities.colors, style: QUIET }],
+  });
+  surface.rule(
+    1,
+    [icon("working"), { text: " Working 2m 14s", style: { ink: "working" } }],
+    [{ text: "Opus 5.5", style: QUIET }],
+  );
+  INKS.forEach((ink, i) => {
+    const spans: ReadonlyArray<Span> = [
+      { text: ink.padEnd(10), style: { ink } },
+      { text: "bold ", style: { ink, bold: true } },
+      { text: "italic", style: { ink, italic: true } },
+      { text: " " },
+      { text: " marked ", style: { ink, paper: "marked" } },
+      { text: " selected ", style: { ink, paper: "selected" } },
+      { text: " added ", style: { ink, paper: "added" } },
+      { text: " removed ", style: { ink, paper: "removed" } },
+    ];
+    surface.text(3, 2 + i, spans);
+  });
+  surface.text(
+    3,
+    21,
+    ["👨‍👩‍👧", "🇩🇪", "❤️", "1️⃣", "日本", "é", "한국", "✅"].map((text) => ({ text: `${text}|` })),
+  );
+  surface.text(32, 21, "rm\u{200b} -rf \u{202e}gpj.exe\u{1b}[31m", { ink: "failed" });
+}
+
+renderer.setView((surface) => {
+  (page === "list" ? drawList : drawStyles)(surface);
+  surface.text(1, surface.height - 1, [
+    { text: "↑↓", style: { bold: true } },
+    { text: ` move   ${streamed.slice(-60)}`, style: QUIET },
+  ]);
+});
+
+terminal.onEvent((event) => {
+  if (event.type !== "key") return;
+  if (event.key === "up") move(-1);
+  else if (event.key === "down") move(1);
+  else if (event.key === "tab") page = page === "list" ? "styles" : "list";
+  else if (event.key === "n") renderer.configure({ nerdFont: (nerd = !nerd) });
+  else if (event.key === "space") {
+    if (stream) clearInterval(stream);
+    let count = 0;
+    stream = stream
+      ? null
+      : // oxlint-disable-next-line effecttsgo/global-timers -- a plain script
+        setInterval(() => {
+          streamed += `token${count++} `;
+          renderer.request("data");
+        }, 5);
+  } else if (event.key === "q" || (event.ctrl && (event.key === "c" || event.key === "q"))) {
+    renderer.stop();
+    terminal.restore();
+    process.exit(0);
+  }
+  renderer.request("input");
+});

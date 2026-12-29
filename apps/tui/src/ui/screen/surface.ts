@@ -1,0 +1,162 @@
+/** A part of the grid that screens draw on. All text is cleaned and measured here. */
+import type { MouseEvent } from "../../term/types.ts";
+import { nerdIcon } from "../icons.ts";
+import { measure, take } from "../text/cells.ts";
+import { clean } from "../text/clean.ts";
+import type { Line, Rect, Span, Style, Surface } from "../types.ts";
+import { Grid } from "./grid.ts";
+import { ICON, styleNumber } from "./style.ts";
+
+export interface HitArea {
+  /** The visible part, in cells of the screen. */
+  readonly rect: Rect;
+  /** Where the area begins, also when that is outside of the visible part. */
+  readonly x: number;
+  readonly y: number;
+  readonly onMouse: (event: MouseEvent) => boolean | void;
+}
+
+/** What drawing one frame produces besides cells. */
+export interface Frame {
+  readonly grid: Grid;
+  readonly nerd: boolean;
+  cursor: { readonly x: number; readonly y: number } | null;
+  readonly hits: Array<HitArea>;
+}
+
+const NONE: ReadonlyArray<Span> = [];
+const RULE_STYLE = styleNumber({ ink: "rule" });
+const widthOf = (spans: ReadonlyArray<Span>) => {
+  let width = 0;
+  for (const span of spans) width += measure(span.text);
+  return width;
+};
+
+export class GridSurface implements Surface {
+  readonly width: number;
+  readonly height: number;
+  private readonly frame: Frame;
+  private readonly x: number;
+  private readonly y: number;
+  /** What may be drawn on, in cells of the screen. */
+  private readonly clip: Rect;
+
+  constructor(frame: Frame, rect: Rect, clip: Rect) {
+    this.frame = frame;
+    this.x = rect.x;
+    this.y = rect.y;
+    this.width = Math.max(0, rect.width);
+    this.height = Math.max(0, rect.height);
+    this.clip = clip;
+  }
+
+  static whole(frame: Frame): GridSurface {
+    const rect = { x: 0, y: 0, width: frame.grid.width, height: frame.grid.height };
+    return new GridSurface(frame, rect, rect);
+  }
+
+  private visible(rect: Rect): Rect {
+    const x = Math.max(this.x + rect.x, this.clip.x);
+    const y = Math.max(this.y + rect.y, this.clip.y);
+    const right = Math.min(this.x + rect.x + rect.width, this.clip.x + this.clip.width);
+    const bottom = Math.min(this.y + rect.y + rect.height, this.clip.y + this.clip.height);
+    return { x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y) };
+  }
+
+  text(
+    x: number,
+    y: number,
+    content: ReadonlyArray<Span> | string,
+    style?: Style,
+    max = this.width - x,
+  ): number {
+    const spans = typeof content === "string" ? [{ text: content }] : content;
+    const room = Math.min(max, this.width - x);
+    if (room <= 0) return 0;
+    const total = widthOf(spans);
+    const row = this.y + y;
+    if (row < this.clip.y || row >= this.clip.y + this.clip.height) return Math.min(total, room);
+    const base = styleNumber(style);
+    const from = this.clip.x;
+    const limit = Math.min(this.x + x + room, this.clip.x + this.clip.width);
+    // The last cell belongs to the ellipsis if not everything fits.
+    let left = total > room ? room - 1 : room;
+    let at = this.x + x;
+    for (const span of spans) {
+      const number = styleNumber(span.style, base);
+      const text =
+        this.frame.nerd && (number & ICON) !== 0 ? nerdIcon(span.text) : clean(span.text);
+      const width = measure(text);
+      if (width > left || (total > room && width === left)) {
+        const cut = total > room ? `${take(text, left).trimEnd()}…` : take(text, left);
+        return this.frame.grid.put(at, row, cut, number, from, limit) - this.x - x;
+      }
+      at = this.frame.grid.put(at, row, text, number, from, limit);
+      left -= width;
+    }
+    return at - this.x - x;
+  }
+
+  line(y: number, line: Line): void {
+    if (line.paper !== undefined)
+      this.paint({ x: 0, y, width: this.width, height: 1 }, { paper: line.paper });
+    const right = line.right ?? NONE;
+    const edge = this.width - 1;
+    if (right.length === 0) {
+      this.text(0, y, line.spans, undefined, edge);
+      return;
+    }
+    const width = widthOf(right);
+    this.text(0, y, line.spans, undefined, edge - width - 1);
+    this.text(Math.max(0, edge - width), y, right, undefined, Math.min(width, edge));
+  }
+
+  rule(y: number, left: ReadonlyArray<Span> = NONE, right: ReadonlyArray<Span> = NONE): void {
+    const row = this.visible({ x: 0, y, width: this.width, height: 1 });
+    if (row.height === 0) return;
+    this.frame.grid.put(row.x, row.y, "─".repeat(row.width), RULE_STYLE, row.x, row.x + row.width);
+    const rightWidth = right.length > 0 ? widthOf(right) : 0;
+    const room = this.width - 4 - (rightWidth > 0 ? rightWidth + 3 : 0);
+    if (left.length > 0 && room > 0) {
+      const used = this.text(1, y, left, undefined, room);
+      this.text(0, y, " ");
+      this.text(1 + used, y, " ");
+    }
+    if (rightWidth > 0) {
+      const start = Math.max(1, this.width - 1 - rightWidth);
+      this.text(start - 1, y, " ");
+      this.text(start, y, right, undefined, this.width - 1 - start);
+      this.text(this.width - 1, y, " ");
+    }
+  }
+
+  paint(rect: Rect, style: Style): void {
+    const { x, y, width, height } = this.visible(rect);
+    this.frame.grid.fill(x, y, width, height, styleNumber(style));
+  }
+
+  sub(rect: Rect): Surface {
+    return new GridSurface(
+      this.frame,
+      { ...rect, x: this.x + rect.x, y: this.y + rect.y },
+      this.visible(rect),
+    );
+  }
+
+  cursor(x: number, y: number): void {
+    const { width, height } = this.visible({ x, y, width: 1, height: 1 });
+    this.frame.cursor = width > 0 && height > 0 ? { x: this.x + x, y: this.y + y } : null;
+  }
+
+  hit(rect: Rect, onMouse: (event: MouseEvent) => boolean | void): void {
+    const visible = this.visible(rect);
+    if (visible.width === 0 || visible.height === 0) return;
+    this.frame.hits.push({ rect: visible, x: this.x + rect.x, y: this.y + rect.y, onMouse });
+  }
+
+  selectable(_rect: Rect): void {}
+
+  image(): boolean {
+    return false;
+  }
+}

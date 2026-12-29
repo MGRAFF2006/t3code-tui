@@ -1,0 +1,164 @@
+/**
+ * From meaning to colour. Neutrals are mixed from the terminal's own text and background. A state colour comes from the
+ * terminal's palette if it still means the same there, otherwise it is ours.
+ */
+import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
+import { meaningOf, type Meaning } from "./screen/style.ts";
+import type { Ink, Paper } from "./types.ts";
+
+export interface ThemeOptions {
+  /** Used when the terminal does not say its colours. */
+  readonly assume?: "dark" | "light";
+}
+
+/** What a style becomes for the terminal at hand. */
+export type Theme = (style: number) => CellStyle;
+
+const READABLE = 4.6;
+
+const mix = (from: Rgb, to: Rgb, share: number): Rgb => [
+  Math.round(from[0] + (to[0] - from[0]) * share),
+  Math.round(from[1] + (to[1] - from[1]) * share),
+  Math.round(from[2] + (to[2] - from[2]) * share),
+];
+
+function luminance(color: Rgb): number {
+  const [red, green, blue] = color.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+export function contrast(one: Rgb, other: Rgb): number {
+  const a = luminance(one);
+  const b = luminance(other);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** 0 to 360, or null for a colour that is nearly grey. */
+function hueOf([red, green, blue]: Rgb): number | null {
+  const most = Math.max(red, green, blue);
+  const span = most - Math.min(red, green, blue);
+  if (span < 24) return null;
+  const sixth =
+    most === red
+      ? ((green - blue) / span) % 6
+      : most === green
+        ? (blue - red) / span + 2
+        : (red - green) / span + 4;
+  return (sixth * 60 + 360) % 360;
+}
+
+type Hue = "accent" | "working" | "done" | "needs" | "woke" | "failed";
+
+/** The range in which people still call a colour by its name, and T3's own shade of it. */
+const HUES: Record<Hue, { slot: number; from: number; to: number; onDark: Rgb; onLight: Rgb }> = {
+  accent: { slot: 4, from: 200, to: 245, onDark: [111, 155, 255], onLight: [47, 95, 224] },
+  working: { slot: 6, from: 170, to: 205, onDark: [92, 196, 221], onLight: [11, 116, 144] },
+  done: { slot: 2, from: 85, to: 165, onDark: [95, 207, 150], onLight: [10, 122, 80] },
+  needs: { slot: 5, from: 255, to: 325, onDark: [199, 146, 245], onLight: [138, 59, 214] },
+  woke: { slot: 3, from: 38, to: 65, onDark: [236, 201, 92], onLight: [152, 102, 0] },
+  failed: { slot: 1, from: 340, to: 380, onDark: [242, 119, 122], onLight: [204, 47, 53] },
+};
+
+/** Inks that share a colour with a state. Everything not named here is plain text. */
+const HUE_OF: Partial<Record<Ink, Hue>> = {
+  accent: "accent",
+  needs: "needs",
+  failed: "failed",
+  woke: "woke",
+  done: "done",
+  working: "working",
+  running: "failed",
+  added: "done",
+  removed: "failed",
+};
+const QUIET: ReadonlySet<Ink> = new Set(["quiet", "keyword", "comment"]);
+
+const cell = (meaning: Meaning, colors: Partial<CellStyle>): CellStyle => ({
+  fg: null,
+  bg: null,
+  bold: meaning.bold,
+  dim: false,
+  italic: meaning.italic,
+  reverse: false,
+  strike: meaning.strike,
+  underline: meaning.underline ? "single" : "none",
+  link: meaning.link,
+  ...colors,
+});
+
+function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
+  const readable = (from: Rgb): Rgb => {
+    let color = from;
+    for (let share = 0.04; contrast(color, ground) < READABLE && share <= 1; share += 0.04)
+      color = mix(from, text, share);
+    return color;
+  };
+  const light = luminance(ground) > 0.4;
+  const hue = (name: Hue): Rgb => {
+    const { slot, from, to, onDark, onLight } = HUES[name];
+    const theirs = capabilities.palette?.[slot];
+    const angle = theirs ? hueOf(theirs) : null;
+    const same =
+      angle !== null &&
+      ((angle >= from && angle <= to) || (angle + 360 >= from && angle + 360 <= to));
+    return readable(same ? theirs! : light ? onLight : onDark);
+  };
+  const colors = Object.fromEntries(
+    (Object.keys(HUES) as Array<Hue>).map((name) => [name, hue(name)]),
+  ) as Record<Hue, Rgb>;
+  const quiet = readable(mix(ground, text, 0.42));
+  const rule = mix(ground, text, 0.24);
+  const literal = mix(text, colors.done, 0.35);
+  const papers: Record<Paper, Rgb> = {
+    marked: mix(ground, text, 0.12),
+    selected: mix(ground, text, 0.28),
+    added: mix(ground, colors.done, 0.16),
+    removed: mix(ground, colors.failed, 0.16),
+  };
+  const inkOf = (ink: Ink): Rgb | null => {
+    const name = HUE_OF[ink];
+    if (name !== undefined) return colors[name];
+    if (QUIET.has(ink)) return quiet;
+    if (ink === "rule") return rule;
+    return ink === "string" ? literal : null;
+  };
+  return (style) => {
+    const meaning = meaningOf(style);
+    return cell(meaning, {
+      fg: inkOf(meaning.ink),
+      bg: meaning.paper === null ? null : papers[meaning.paper],
+    });
+  };
+}
+
+/** The palette as it is: faint for secondary text, reversed for the marked row, coloured text for changed lines. */
+function plainTheme(colored: boolean): Theme {
+  return (style) => {
+    const meaning = meaningOf(style);
+    if (meaning.paper === "marked" || meaning.paper === "selected")
+      return cell(meaning, { reverse: true });
+    const changed =
+      meaning.paper === "added" ? HUES.done : meaning.paper === "removed" ? HUES.failed : undefined;
+    const name = HUE_OF[meaning.ink];
+    const slot = (changed ?? (name && HUES[name]))?.slot;
+    if (colored && slot !== undefined) return cell(meaning, { fg: slot });
+    return cell(meaning, { dim: QUIET.has(meaning.ink) || meaning.ink === "rule" });
+  };
+}
+
+const ASSUMED = {
+  dark: { text: [228, 230, 235], ground: [16, 17, 20] },
+  light: { text: [32, 33, 39], ground: [252, 252, 253] },
+} as const satisfies Record<string, { text: Rgb; ground: Rgb }>;
+
+export function createTheme(capabilities: Capabilities, options: ThemeOptions = {}): Theme {
+  if (capabilities.colors === "none") return plainTheme(false);
+  if (capabilities.colors === "16") return plainTheme(true);
+  const assumed = options.assume && ASSUMED[options.assume];
+  const text = capabilities.foreground ?? assumed?.text;
+  const ground = capabilities.background ?? assumed?.ground;
+  return text && ground ? mixedTheme(text, ground, capabilities) : plainTheme(true);
+}
