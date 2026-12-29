@@ -92,11 +92,18 @@ function starts(line: string, next: string | undefined): boolean {
 
 /** `lines` hold no line breaks. Tabs at the start count as four spaces. */
 export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions): Array<Node> {
-  const lines = source.map((line) =>
-    line.startsWith("\t") || line.startsWith(" ")
-      ? line.replace(/^[ \t]+/, (space) => space.replaceAll("\t", "    "))
-      : line,
-  );
+  const lines = source.map((line) => {
+    const spaced =
+      line.startsWith("\t") || line.startsWith(" ")
+        ? line.replace(/^[ \t]+/, (space) => space.replaceAll("\t", "    "))
+        : line;
+    // A tab behind a list marker reaches to the next multiple of four.
+    return spaced.includes("\t")
+      ? spaced.replace(/^( *(?:[-*+]|\d{1,9}[.)]))\t/, (_, mark: string) =>
+          mark.padEnd((Math.floor(mark.length / 4) + 1) * 4),
+        )
+      : spaced;
+  });
   const nodes: Array<Node> = [];
   let spaced = false;
   let i = 0;
@@ -225,12 +232,13 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
       nodes.push({ kind: "table", head, align, rows, ...place });
       continue;
     }
-    const definition = DEFINITION.exec(line);
+    const below = /^ {0,3}\[[^\][]+\]:[ \t]*$/.test(line) ? (lines[i + 1] ?? "") : null;
+    const definition = DEFINITION.exec(below === null ? line : `${line} ${below.trim()}`);
     if (definition !== null && !line.trimStart().startsWith("[^")) {
       const label = definition[1]!.toLowerCase().replace(/\s+/g, " ");
       if (!options.references.has(label)) options.references.set(label, definition[2]!);
       spaced = place.spaced;
-      i++;
+      i += below === null ? 1 : 2;
       continue;
     }
 

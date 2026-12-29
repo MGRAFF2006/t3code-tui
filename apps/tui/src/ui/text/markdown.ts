@@ -198,6 +198,7 @@ export function createMarkdown(key: string, options: MarkdownOptions = {}): Mark
   function layout(): void {
     rows.length = done;
     const lines = source.slice(tail).split(/\r?\n/);
+    if (tail === 0) lines[0] = lines[0]!.replace(/^\u{feff}/u, "");
     const known = references.size;
     const nodes = parseBlocks(lines, { open, references });
     if (references.size > known && tail > 0) {

@@ -51,7 +51,9 @@ const ANGLE_LINK = /<((?:https?|mailto|ftp):[^\s<>]*|[\w.+-]+@[\w-]+(?:\.[\w-]+)
 const TAG = /<\/?([a-z][a-z\d-]*)(?:\s[^<>]*)?\/?>|<!--[\s\S]*?-->/iy;
 /** Tags that only shape text. Others are shown, because they may be what the text is about. */
 const SHAPING = new Set(
-  "a b br code details div em i kbd p s small span strong sub summary sup u".split(" "),
+  "a b br center code details div em h1 h2 h3 i kbd p picture s small source span strong sub summary sup u".split(
+    " ",
+  ),
 );
 const DESTINATION =
   /\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
@@ -92,6 +94,11 @@ function closingBracket(text: string, from: number): number {
 }
 
 const isWeb = (address: string) => /^(?:https?|mailto|ftp):/i.test(address);
+
+const imageOf = (name: string) => ({
+  text: name === "" ? "[Image]" : `[Image: ${name}]`,
+  quiet: true,
+});
 
 function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piece> {
   const pieces: Array<Piece> = [];
@@ -199,8 +206,7 @@ function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piec
         i = from + 1;
         continue;
       }
-      if (image)
-        push({ text: `[Image${label === "" ? "" : `: ${label}`}]`, quiet: true, link: target });
+      if (image) push({ ...imageOf(label), link: target });
       else {
         push({ text: "" });
         const inner = scan(label === "" ? target : label, options, true);
@@ -235,6 +241,12 @@ function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piec
         i += link[0].length;
       } else if (tag !== null && (name === undefined || SHAPING.has(name))) {
         if (name === "br") push({ text: "\n" });
+        i += tag[0].length;
+      } else if (tag !== null) {
+        const alt = /\salt=(?:"([^"]*)"|'([^']*)')/i.exec(tag[0]);
+        const source = /\ssrc=["']?([^"'\s>]+)/i.exec(tag[0])?.[1];
+        if (name === "img") push({ ...imageOf(alt?.[1] ?? alt?.[2] ?? ""), link: source });
+        else pending += tag[0];
         i += tag[0].length;
       } else {
         pending += char;
@@ -320,7 +332,7 @@ function styleOf(piece: Piece, base: Style | undefined, baseKey: string): Style 
       ...(piece.flags & STRIKE && { strike: true }),
       ...(piece.code && base?.ink === undefined && { ink: "code" as const }),
       ...(piece.quiet && { ink: "quiet" as const }),
-      ...(piece.link !== undefined && { underline: true }),
+      ...(piece.link !== undefined && !piece.quiet && { underline: true }),
       ...(piece.link !== undefined && isWeb(piece.link) && { link: piece.link }),
     };
     styles.set(key, style);

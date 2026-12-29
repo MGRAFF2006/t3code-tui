@@ -51,7 +51,7 @@ export function wrap(
   let row: Array<Piece> = [];
   let used = 0;
   let room = firstRoom;
-  let joint: Line["wrapped"] = false;
+  let joint: boolean | "space" = false;
   /** The word being collected. It may change its style in the middle. */
   let word: Array<Piece> = [];
   let wordWidth = 0;
@@ -63,7 +63,7 @@ export function wrap(
     if (last !== undefined && last.style === style) last.text += text;
     else to.push({ text, style });
   };
-  const flush = (next: Line["wrapped"]) => {
+  const flush = (next: boolean | "space") => {
     const isFirst = lines.length === 0;
     const gutter = isFirst ? firstGutter : restGutter;
     lines.push({

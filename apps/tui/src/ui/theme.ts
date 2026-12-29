@@ -1,6 +1,6 @@
 /**
  * From meaning to colour. Neutrals are mixed from the terminal's own text and background. A state colour comes from the
- * terminal's palette if it still means the same there, otherwise it is ours.
+ * terminal's palette if it still means the same there and is as easy to see, otherwise it is ours.
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
 import { meaningOf, type Meaning } from "./screen/style.ts";
@@ -15,6 +15,9 @@ export interface ThemeOptions {
 export type Theme = (style: number) => CellStyle;
 
 const READABLE = 4.6;
+/** What a colour of the terminal needs to stand for a state. Pastels pass, the greyish defaults of Alacritty do not. */
+const THEIRS_READABLE = 4.5;
+const THEIRS_VIVID = 0.36;
 
 const mix = (from: Rgb, to: Rgb, share: number): Rgb => [
   Math.round(from[0] + (to[0] - from[0]) * share),
@@ -34,6 +37,13 @@ export function contrast(one: Rgb, other: Rgb): number {
   const a = luminance(one);
   const b = luminance(other);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** 0 for grey, 1 for the purest form of a colour at its lightness. */
+function saturation(color: Rgb): number {
+  const most = Math.max(...color);
+  const least = Math.min(...color);
+  return most === least ? 0 : (most - least) / (255 - Math.abs(most + least - 255));
 }
 
 /** 0 to 360, or null for a colour that is nearly grey. */
@@ -104,14 +114,17 @@ function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
     const same =
       angle !== null &&
       ((angle >= from && angle <= to) || (angle + 360 >= from && angle + 360 <= to));
-    return readable(same ? theirs! : light ? onLight : onDark);
+    return same &&
+      contrast(theirs!, ground) >= THEIRS_READABLE &&
+      saturation(theirs!) >= THEIRS_VIVID
+      ? theirs!
+      : readable(light ? onLight : onDark);
   };
   const colors = Object.fromEntries(
     (Object.keys(HUES) as Array<Hue>).map((name) => [name, hue(name)]),
   ) as Record<Hue, Rgb>;
   const quiet = readable(mix(ground, text, 0.42));
   const rule = mix(ground, text, 0.24);
-  const literal = mix(text, colors.done, 0.35);
   const papers: Record<Paper, Rgb> = {
     marked: mix(ground, text, 0.12),
     selected: mix(ground, text, 0.28),
@@ -122,8 +135,7 @@ function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
     const name = HUE_OF[ink];
     if (name !== undefined) return colors[name];
     if (QUIET.has(ink)) return quiet;
-    if (ink === "rule") return rule;
-    return ink === "string" ? literal : null;
+    return ink === "rule" ? rule : null;
   };
   return (style) => {
     const meaning = meaningOf(style);
