@@ -19,24 +19,18 @@ import {
   EMPTY_ENVIRONMENT_THREAD_STATE,
   threadErrorText,
 } from "@t3tools/client-runtime/state/threads";
-import {
-  turnItemDetailRevision,
-  turnItemOutputText,
-} from "@t3tools/client-runtime/work-log/item-detail";
-import type { ThreadFeedActivity } from "@t3tools/client-runtime/work-log/thread-feed";
+import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type {
-  OrchestrationV2ThreadProjection,
-  OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Atoms } from "./atoms.ts";
+import { detailText } from "./detail.ts";
 import type { Drafts } from "./drafts.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { createFeed } from "./feed.ts";
@@ -75,26 +69,6 @@ export interface ThreadServices {
     readonly refresh: () => void;
     readonly close: () => void;
   };
-}
-
-/** Everything an activity shows when opened: what was asked, then what came back. */
-function detailText(activity: ThreadFeedActivity, item: OrchestrationV2TurnItem): string {
-  const output = turnItemOutputText(item);
-  const parts = (() => {
-    switch (item.type) {
-      case "command_execution":
-        return [`$ ${item.input}`, output, item.exitCode ? `Exit code ${item.exitCode}` : null];
-      case "reasoning":
-        return [item.text];
-      case "file_change":
-        return [item.diffStr ?? activity.getFullDetail()];
-      case "dynamic_tool":
-        return [JSON.stringify(item.input, null, 2), output];
-      default:
-        return [output ?? activity.getFullDetail() ?? activity.detail];
-    }
-  })();
-  return parts.filter((part) => typeof part === "string" && part !== "").join("\n\n");
 }
 
 export function createVisits(services: Pick<ThreadServices, "atoms">) {
