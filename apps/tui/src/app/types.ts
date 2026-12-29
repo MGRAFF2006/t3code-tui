@@ -297,10 +297,17 @@ export interface App {
   readonly fail: (text: string, retry?: () => void) => void;
   /** Work that takes time: shown in the status rule until it is done. */
   readonly busy: <A>(words: string, work: Promise<A>) => Promise<A>;
+  /** The words of `busy` while something takes time. */
+  readonly working: () => string | null;
   /** Waits for a result and says what failed. */
   readonly act: (
     work: () => Promise<Result>,
-    done?: { readonly say?: string; readonly undo?: () => Promise<Result> },
+    done?: {
+      readonly say?: string;
+      readonly undo?: () => Promise<Result>;
+      /** What the status rule says when the answer takes its time. */
+      readonly busy?: string;
+    },
   ) => Promise<boolean>;
   readonly copy: (text: string, what: string) => void;
   readonly redraw: (reason?: "input" | "data") => void;

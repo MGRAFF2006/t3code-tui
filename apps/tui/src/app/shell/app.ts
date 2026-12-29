@@ -1,8 +1,9 @@
 /** The running program: pages, sheets and results, drawn as one screen. */
 import type { Terminal } from "../../term/types.ts";
 import { drawHints } from "../../ui/blocks/bars.ts";
-import { inked, quiet } from "../../ui/blocks/text.ts";
+import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
+import { wrap } from "../../ui/text/wrap.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
 import type { T3Client, ThreadRef } from "../../client/types.ts";
 import { areas } from "../areas.ts";
@@ -23,6 +24,7 @@ import { createUndo } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
+const SLOW_MS = 300;
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -156,8 +158,15 @@ export function createApp(options: AppOptions): RunningApp {
         redraw();
       }
     },
+    working: () => busy,
     act: async (work, done = {}) => {
-      const result = await work();
+      const working = work();
+      // Most answers come at once. Only what takes longer says so.
+      const stopWaiting = clock.later(SLOW_MS, () => {
+        void app.busy(done.busy ?? "One moment", working);
+      });
+      const result = await working;
+      stopWaiting();
       if (!result.ok) {
         app.fail(result.message, () => void app.act(work, done));
         return false;
@@ -186,8 +195,8 @@ export function createApp(options: AppOptions): RunningApp {
     undo: {
       possible: undo.possible,
       run: () => {
-        const work = undo.run();
-        if (work) void app.act(() => work, { say: "Undone." });
+        const step = undo.take();
+        if (step) void app.act(step, { say: "Undone." });
       },
     },
   };
@@ -267,7 +276,8 @@ export function createApp(options: AppOptions): RunningApp {
     const top = stack.top();
     const wide = top?.place === "wide";
     const before = stack.before();
-    const layout = layoutOf(width, height, settings, {
+    const bottom = noticeRows(width);
+    const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
       wide,
       before: before !== null,
@@ -284,7 +294,7 @@ export function createApp(options: AppOptions): RunningApp {
         small,
         screen: height,
         corner: layout.beside !== null && page === before ? [] : corner(page),
-        busy: options.active || (options.sheet && inList) ? busy : null,
+        busy: options.active ? busy : null,
         ruled: page === list,
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,
@@ -302,13 +312,32 @@ export function createApp(options: AppOptions): RunningApp {
       layout.beside && top ? part(layout.beside, top, { active: !inList, sheet: true }) : null,
     ].filter((page) => page !== null);
     for (const x of layout.dividers)
-      for (let y = 0; y < height - 1; y += 1) surface.text(x, y, "│", { ink: "rule" });
-    drawBottom(surface, sheet);
+      for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
+    drawBottom(surface, sheet, bottom);
     show(drawn);
     schedule(drawn);
   }
 
-  function drawBottom(surface: Surface, sheet: OpenSheet | null): void {
+  /** A failure is said in full. When it does not fit in the last row, the page gives up one or two. */
+  function noticeRows(width: number): ReadonlyArray<ReadonlyArray<Span>> {
+    const notice = feedback.notice();
+    if (!notice) return [[]];
+    const again =
+      notice.kind === "failed" && notice.run !== null
+        ? [{ text: "   " }, bold("^R"), quiet(" tries again")]
+        : [];
+    const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
+    if (notice.kind !== "failed") return [[text]];
+    return wrap([text, ...again], width - 2)
+      .slice(0, 3)
+      .map(({ spans }) => spans);
+  }
+
+  function drawBottom(
+    surface: Surface,
+    sheet: OpenSheet | null,
+    rows: ReadonlyArray<ReadonlyArray<Span>>,
+  ): void {
     const { width, height } = surface;
     const y = height - 1;
     const page = active();
@@ -330,12 +359,17 @@ export function createApp(options: AppOptions): RunningApp {
     })();
     const notice = feedback.notice();
     if (notice) {
-      drawHints(surface, y, [], right);
-      const again =
-        notice.kind === "failed" && notice.run !== null ? [quiet("   ^R tries again")] : [];
-      const ink = notice.kind === "said" ? "text" : "woke";
+      if (notice.kind !== "failed") drawHints(surface, y, [], right);
       const room = width - 2 - (right ? right.keys.length + right.label.length + 4 : 0);
-      surface.text(1, y, [inked(notice.text, ink), ...again], undefined, room);
+      rows.forEach((spans, index) =>
+        surface.text(
+          1,
+          height - rows.length + index,
+          spans,
+          undefined,
+          notice.kind === "failed" ? width - 2 : room,
+        ),
+      );
       return;
     }
     const hints = sheet ? sheetHints(sheet, host) : hintsOf(app, page.hints());

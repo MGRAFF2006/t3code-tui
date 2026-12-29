@@ -33,6 +33,11 @@ export function createThreadList(app: App): Page {
   const query = () => (filter ? lineText(filter) : "");
   const marked = (): ThreadRow | null =>
     app.overview().threads.find((row) => row.key === state.mark) ?? null;
+  const isAway = () => {
+    const id = marked()?.ref.environmentId;
+    const phase = app.overview().hosts.find((host) => host.environmentId === id)?.phase;
+    return phase !== undefined && phase !== "connected" && phase !== "connecting";
+  };
   const set = (next: ListState) => {
     state = next;
     app.redraw();
@@ -80,6 +85,7 @@ export function createThreadList(app: App): Page {
     const { threads, hosts, problem, freshness } = app.overview();
     if (problem !== null) return problem;
     if (threads.length > 0) return "No thread matches.";
+    if (hosts.length === 0 && app.working() !== null) return "One moment.";
     if (hosts.length === 0) return "No machine is connected yet. ^K “Connect” helps.";
     if (freshness === "cached") return `Connecting to ${hosts[0]!.label}`;
     return "No threads yet. ^N starts the first one.";
@@ -90,23 +96,26 @@ export function createThreadList(app: App): Page {
     title: () => ({ text: "Threads" }),
     places: () => ["list"],
     hints: () =>
-      typing
-        ? [
-            { id: "page.enter", label: "open" },
-            { keys: "↑↓", label: "move" },
-            { keys: "Tab", label: "keep the filter", run: () => page.moves?.other?.() },
-            { id: "page.back", label: "clear" },
-          ]
-        : [
-            "page.step",
-            "page.enter",
-            "page.filter",
-            "thread.settle",
-            "app.quit",
-            "thread.snooze",
-            "app.new",
-            "app.next",
-          ],
+      app.overview().threads.length === 0
+        ? ["app.new", "app.quit"]
+        : typing
+          ? [
+              { id: "page.enter", label: "open" },
+              { keys: "↑↓", label: "move" },
+              { keys: "Tab", label: "keep the filter", run: () => page.moves?.other?.() },
+              { id: "page.back", label: "clear" },
+            ]
+          : [
+              "page.step",
+              "page.enter",
+              ...(isAway() ? ["app.goOn"] : []),
+              "page.filter",
+              "thread.settle",
+              "app.quit",
+              "thread.snooze",
+              "app.new",
+              "app.next",
+            ],
     corner,
     marked: () => (marked() ? ["thread"] : []),
     thread: () => marked()?.ref ?? null,
@@ -185,7 +194,13 @@ export function createThreadList(app: App): Page {
     moves: {
       step: (by) => set(move(state, list, height, by)),
       turn: (by) => set(turnList(state, list, height, by)),
-      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
+      edge: (to) => {
+        // The end is the last thread. The folds below it are one more step away.
+        const last = list.body.findLast((item) => item?.kind === "row");
+        if (to === "end" && last?.kind === "row" && last.key !== state.mark)
+          set(markKey(state, list, height, last.key));
+        else set(move(state, list, height, to === "start" ? -Infinity : Infinity));
+      },
       enter,
       other: () => {
         if (typing) typing = false;

@@ -32,11 +32,12 @@ function letterOf({ id, project }: Decision): string {
 
 export interface RequestHost {
   readonly now: () => number;
-  readonly decide: (request: Approval, decision: Decision) => void;
+  /** Both resolve once the server took the answer or refused it. */
+  readonly decide: (request: Approval, decision: Decision) => Promise<unknown>;
   readonly answer: (
     request: Extract<Request, { kind: "question" }>,
     answers: Readonly<Record<string, Answer>>,
-  ) => void;
+  ) => Promise<unknown>;
   readonly blocked: (reason: string) => void;
   readonly redraw: () => void;
 }
@@ -59,6 +60,14 @@ export function createRequestDock(host: RequestHost): RequestDock {
   let question = 0;
   let answers: Record<string, Answer> = {};
   let readyAt = 0;
+  /** An answer is on its way. Until it arrived there is no second one. */
+  let answering = false;
+  const once = (work: Promise<unknown>) => {
+    answering = true;
+    void work.finally(() => {
+      answering = false;
+    });
+  };
 
   const asked = () => (request?.kind === "question" ? request.questions[question] : undefined);
   const guard = () => {
@@ -73,7 +82,11 @@ export function createRequestDock(host: RequestHost): RequestDock {
     if (!now) return [];
     const chosen = answers[now.id]?.selected ?? [];
     return now.options.map((option, index) => ({
-      ...answerRow(String(index + 1), option.label, option.description),
+      ...answerRow(
+        String(index + 1),
+        option.label,
+        option.description === option.label ? undefined : option.description,
+      ),
       bold: chosen.includes(option.value),
       ...(now.multiple && chosen.includes(option.value) && { icon: icon("done") }),
     }));
@@ -84,18 +97,18 @@ export function createRequestDock(host: RequestHost): RequestDock {
     if (question + 1 < request.questions.length) {
       question += 1;
       pick = CHOOSE_START;
-    } else host.answer(request, answers);
+    } else once(host.answer(request, answers));
     host.redraw();
   };
   const choose = (index: number) => {
-    if (request === null) return;
+    if (request === null || answering) return;
     if (request.blocked !== null) {
       host.blocked(request.blocked);
       return;
     }
     if (request.kind === "approval") {
       const decision = request.decisions[index];
-      if (decision) host.decide(request, decision);
+      if (decision) once(host.decide(request, decision));
       return;
     }
     const now = asked();

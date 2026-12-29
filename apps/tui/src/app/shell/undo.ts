@@ -6,8 +6,8 @@ const KEPT = 20;
 export interface Undo {
   readonly push: (run: () => Promise<Result>) => void;
   readonly possible: () => boolean;
-  /** null when there is nothing to take back. */
-  readonly run: () => Promise<Result> | null;
+  /** Takes the last step off. null when there is nothing to take back. */
+  readonly take: () => (() => Promise<Result>) | null;
 }
 
 export function createUndo(): Undo {
@@ -17,9 +17,6 @@ export function createUndo(): Undo {
       steps = [...steps.slice(1 - KEPT), run];
     },
     possible: () => steps.length > 0,
-    run: () => {
-      const step = steps.pop();
-      return step ? step() : null;
-    },
+    take: () => steps.pop() ?? null,
   };
 }

@@ -75,12 +75,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     now: clock.now,
     redraw: () => app.redraw(),
     blocked: (reason) => app.fail(reason),
-    decide: (request, decision) => {
-      void app.act(() => handle.decide(request.id, decision.id), { say: `${decision.label}.` });
-    },
-    answer: (request, answers) => {
-      void app.act(() => handle.answer(request.id, answers), { say: "Answered." });
-    },
+    decide: (request, decision) =>
+      app.act(() => handle.decide(request.id, decision.id), {
+        say: `${decision.label}.`,
+        busy: "Sending your answer",
+      }),
+    answer: (request, answers) =>
+      app.act(() => handle.answer(request.id, answers), {
+        say: "Answered.",
+        busy: "Sending your answer",
+      }),
   });
   const go = (next: Where) => {
     if (next === "request") {
@@ -423,6 +427,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         const entry = handle.get().entries.find((each) => each.key === key);
         if (entry && "text" in entry) app.copy(entry.text, "Text");
         else if (entry && "label" in entry) app.copy(entry.label, "Text");
+        else app.say("There is no text to copy here.");
       },
     },
     stop: () => {

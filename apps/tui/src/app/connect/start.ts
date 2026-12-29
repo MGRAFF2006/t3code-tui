@@ -9,7 +9,10 @@ export async function connectAtStart(app: App, pairingLink: string | null): Prom
     else app.push(createConnectPage(app, paired.message));
     return;
   }
-  const local = await app.client.connectLocal();
+  const connecting = app.client.connectLocal();
+  const local = await (app.overview().hosts.length > 0
+    ? connecting
+    : app.busy("Looking for T3 Code on this machine", connecting));
   // With a machine that is only away there is something to read, and its state says so.
   if (app.overview().hosts.length > 0) return;
   if (app.page().key === "threads")

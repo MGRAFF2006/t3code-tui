@@ -106,6 +106,18 @@ it("a failed action says why and tries again with Ctrl+R", async () => {
   expect(hints(test)).toContain("Settled");
 });
 
+it("sends one answer while the server takes its time, and says that it does", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+g>");
+  await test.pass(400);
+  test.client.fake.latency(60_000);
+  await test.play("y");
+  await test.pass(400);
+  expect(test.screen.text()).toContain("Sending your answer");
+  await test.play("n");
+  expect(test.screen.text()).toContain("Pending Approval");
+});
+
 it("reads Esc and a quick letter over SSH as Esc, then the letter", async () => {
   const test = createTestApp();
   await test.play("<down><down><down><down><down><enter>", "<alt+s>");
