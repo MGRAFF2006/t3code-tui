@@ -4,15 +4,18 @@
  */
 import type {
   EnvironmentId,
-  ModelSelection,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  ProviderApprovalDecision,
+  ProviderInteractionMode,
+  RuntimeMode,
+} from "@t3tools/contracts/providerPolicy";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
-import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/threadFeed";
+import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/thread-feed";
 
 /** A value that can be read now and watched. `get` returns the same object until something changed. */
 export interface Signal<A> {
@@ -55,6 +58,9 @@ export interface ThreadRow {
   readonly woke: boolean;
   readonly pinned: boolean;
   readonly shelf: "active" | "settled" | "snoozed";
+  /** When a snoozed thread comes back. */
+  readonly snoozedUntil: number | null;
+  /** A command the agent left running in the background, such as a dev server. */
   readonly terminalRunning: boolean;
   readonly hasDraft: boolean;
   readonly branch: string | null;
@@ -78,28 +84,59 @@ export type Request =
       readonly title: string;
       /** The exact command, or the files, that would run or change. Never shortened here. */
       readonly detail: string | null;
-      readonly decisions: ReadonlyArray<{ readonly id: string; readonly label: string }>;
+      /** Why the agent wants it, in the agent's words. */
+      readonly reason: string | null;
+      /** Set when it can no longer be answered, with what to do instead. */
+      readonly blocked: string | null;
+      readonly decisions: ReadonlyArray<{
+        readonly id: ProviderApprovalDecision;
+        readonly label: string;
+      }>;
     }
   | {
       readonly kind: "question";
       readonly id: RuntimeRequestId;
+      readonly blocked: string | null;
+      /** The person may close it without answering. */
+      readonly dismissible: boolean;
       readonly questions: ReadonlyArray<{
         readonly id: string;
         readonly header: string;
         readonly text: string;
-        readonly options: ReadonlyArray<{ readonly label: string; readonly description: string }>;
+        /** `value` goes into the answer; it can differ from the label. */
+        readonly options: ReadonlyArray<{
+          readonly value: string;
+          readonly label: string;
+          readonly description: string;
+        }>;
         readonly multiple: boolean;
         readonly freeText: boolean;
+        readonly required: boolean;
       }>;
     };
+
+/** The answer to one question. Text wins over selected options, as in the other clients. */
+export interface Answer {
+  readonly selected: ReadonlyArray<string>;
+  readonly text: string;
+}
 
 export interface QueuedMessage {
   readonly id: string;
   readonly text: string;
 }
 
+/** A message sent from here that the server has not confirmed yet. */
+export interface UnconfirmedMessage {
+  readonly id: string;
+  readonly text: string;
+  /** null while it is on its way or waits for the connection. Set when the server refused it. */
+  readonly problem: string | null;
+}
+
 export interface OpenThread {
   readonly ref: ThreadRef;
+  readonly title: string;
   readonly freshness: Freshness;
   readonly loading: boolean;
   readonly problem: string | null;
@@ -110,8 +147,11 @@ export interface OpenThread {
   readonly running: boolean;
   readonly requests: ReadonlyArray<Request>;
   readonly queued: ReadonlyArray<QueuedMessage>;
-  /** Sent from here and not yet confirmed by the server. */
-  readonly unconfirmed: ReadonlyArray<{ readonly id: string; readonly text: string; readonly problem: string | null }>;
+  /** After Stop the queue waits until the person resumes it. */
+  readonly queuePaused: boolean;
+  readonly unconfirmed: ReadonlyArray<UnconfirmedMessage>;
+  /** What `send` accepts right now. Idle threads only take `send`. */
+  readonly deliveries: ReadonlyArray<Delivery>;
   readonly settings: ThreadSettings;
   readonly contextUsedPercent: number | null;
 }
@@ -127,7 +167,13 @@ export interface ModelChoice {
   readonly selection: ModelSelection;
   readonly label: string;
   readonly providerLabel: string;
+  /** Why it cannot run now, in one sentence. null when it can. */
   readonly unavailable: string | null;
+  /** The one a new thread starts with. */
+  readonly isDefault: boolean;
+  readonly runtimeModes: ReadonlyArray<RuntimeMode>;
+  readonly planMode: boolean;
+  /** Change one with `withModelOption` from `client/models.ts`. */
   readonly options: ReadonlyArray<{
     readonly id: string;
     readonly label: string;
@@ -136,34 +182,58 @@ export interface ModelChoice {
   }>;
 }
 
+/** `send` lets T3 choose: start when idle, otherwise what the server does with a follow-up. */
 export type Delivery = "send" | "steer" | "queue" | "restart";
 
 /** Every action resolves to a result; it never throws at the interface. */
-export type Result = { readonly ok: true } | { readonly ok: false; readonly message: string };
+export type Result = { readonly ok: true } | Failure;
+export interface Failure {
+  readonly ok: false;
+  readonly message: string;
+}
+
+/**
+ * `waiting` means the text is safe on disk and goes out once the connection is back; it shows in `unconfirmed`.
+ * `delivery` is what really happened, which can differ from what was asked.
+ */
+export type SendResult =
+  | { readonly ok: true; readonly state: "delivered" | "waiting"; readonly delivery: Delivery }
+  | Failure;
 
 export interface ThreadHandle extends Signal<OpenThread> {
   /** Tells the server the person is looking at it, which clears Done and Woke. */
   setVisible(visible: boolean): void;
-  toggleGroup(groupId: string): void;
+  /** Opens or closes a fold: a `run-fold` entry's `id`, or the `groupId` of a work or agent toggle. */
+  toggleGroup(id: string): void;
   loadEarlier(): Promise<Result>;
-  /** Full text of one folded or shortened entry. */
+  /** Full text of one activity, by `ThreadFeedActivity.id`. null when there is none or it cannot be read now. */
   detail(activityId: string): Promise<string | null>;
-  send(text: string, delivery: Delivery): Promise<Result>;
+  /** Clears the draft as soon as the text is safe on disk. */
+  send(text: string, delivery: Delivery): Promise<SendResult>;
+  retryUnconfirmed(id: string): Promise<SendResult>;
+  /** Gives up on a message. A message that may have left stays until the server answers. */
+  discardUnconfirmed(id: string): Promise<Result>;
   interrupt(): Promise<Result>;
-  decide(id: RuntimeRequestId, decision: string): Promise<Result>;
+  decide(id: RuntimeRequestId, decision: ProviderApprovalDecision): Promise<Result>;
   answer(
     id: RuntimeRequestId,
-    answers: Readonly<Record<string, ReadonlyArray<string>>>,
+    /** By question id. */
+    answers: Readonly<Record<string, Answer>>,
   ): Promise<Result>;
+  dismiss(id: RuntimeRequestId): Promise<Result>;
   editQueued(id: string, text: string): Promise<Result>;
   cancelQueued(id: string): Promise<Result>;
+  /** Steers the running turn with it, or starts it when nothing runs. */
   sendQueuedNow(id: string): Promise<Result>;
+  /** Puts it before another queued message, or last. */
+  moveQueued(id: string, before: string | null): Promise<Result>;
+  resumeQueue(): Promise<Result>;
   readonly models: Signal<ReadonlyArray<ModelChoice>>;
   setModel(selection: ModelSelection): Promise<Result>;
   setRuntimeMode(mode: RuntimeMode): Promise<Result>;
   setInteractionMode(mode: ProviderInteractionMode): Promise<Result>;
   /** Kept on this machine per thread and restored after a crash. */
-  readonly draft: { get(): string; set(text: string): void };
+  readonly draft: Signal<string> & { set(text: string): void };
   close(): void;
 }
 
@@ -177,11 +247,13 @@ export interface T3Client {
     readonly text: string;
     readonly model: ModelSelection | null;
     readonly worktree: boolean;
-  }): Promise<Result & { readonly ref?: ThreadRef }>;
+  }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
   modelsFor(environmentId: EnvironmentId, projectId: ProjectId): Signal<ReadonlyArray<ModelChoice>>;
   /** Signs in to the T3 server of this machine without asking the person. */
   connectLocal(): Promise<Result>;
   pair(url: string): Promise<Result>;
   retry(environmentId: EnvironmentId): void;
+  /** Removes a saved machine with its credential, cache and drafts from this device. */
+  forget(environmentId: EnvironmentId): Promise<Result>;
   close(): Promise<void>;
 }

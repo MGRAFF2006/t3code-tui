@@ -1,0 +1,477 @@
+/** Builds a server projection step by step, so the fake goes through T3's real feed and folds. */
+import {
+  MessageId,
+  NodeId,
+  PlanId,
+  type ProjectId,
+  ProviderSessionId,
+  RunId,
+  RuntimeRequestId,
+  type ThreadId,
+  TurnItemId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2TurnItem,
+  OrchestrationV2UserInputQuestion,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import * as DateTime from "effect/DateTime";
+
+type Projection = OrchestrationV2ThreadProjection;
+type Run = Projection["runs"][number];
+type ItemOf<T extends OrchestrationV2TurnItem["type"]> = Extract<
+  OrchestrationV2TurnItem,
+  { readonly type: T }
+>;
+type Shared =
+  | "id"
+  | "threadId"
+  | "runId"
+  | "nodeId"
+  | "providerThreadId"
+  | "providerTurnId"
+  | "nativeItemRef"
+  | "parentItemId"
+  | "ordinal"
+  | "status"
+  | "title"
+  | "startedAt"
+  | "completedAt"
+  | "updatedAt";
+type Own<T extends OrchestrationV2TurnItem["type"]> = Omit<ItemOf<T>, Shared> &
+  Partial<Pick<ItemOf<T>, "status" | "title">>;
+
+const at = (ms: number) => DateTime.makeUnsafe(ms);
+
+export class FakeThread {
+  readonly id: ThreadId;
+  projection: Projection;
+  now: number;
+  private counter = 0;
+
+  constructor(
+    id: ThreadId,
+    projectId: ProjectId,
+    title: string,
+    model: ModelSelection,
+    startedAt: number,
+  ) {
+    this.id = id;
+    this.now = startedAt;
+    const time = at(startedAt);
+    this.projection = {
+      thread: {
+        id,
+        projectId,
+        title,
+        providerInstanceId: ProviderInstanceId.make(model.instanceId),
+        modelSelection: model,
+        runtimeMode: "approval-required",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: null,
+        activeProviderThreadId: null,
+        lineage: { rootThreadId: id, parentThreadId: null, relationshipToParent: null },
+        forkedFrom: null,
+        createdBy: "user",
+        creationSource: "web",
+        createdAt: time,
+        updatedAt: time,
+        archivedAt: null,
+        settledOverride: null,
+        settledAt: null,
+        lastVisitedAt: null,
+        deletedAt: null,
+      },
+      runs: [],
+      attempts: [],
+      nodes: [],
+      subagents: [],
+      providerSessions: [],
+      providerThreads: [],
+      providerTurns: [],
+      runtimeRequests: [],
+      messages: [],
+      plans: [],
+      turnItems: [],
+      checkpointScopes: [],
+      checkpoints: [],
+      contextHandoffs: [],
+      contextTransfers: [],
+      visibleTurnItems: [],
+      updatedAt: time,
+    };
+  }
+
+  get run(): Run | undefined {
+    return this.projection.runs.findLast((run) => run.status === "running");
+  }
+
+  wait(seconds: number): this {
+    this.now += seconds * 1000;
+    return this;
+  }
+
+  configure(patch: Partial<Projection["thread"]>): this {
+    this.projection = { ...this.projection, thread: { ...this.projection.thread, ...patch } };
+    return this;
+  }
+
+  /** A message from the person that starts a run, or waits in the queue behind the current one. */
+  ask(
+    text: string,
+    options: { readonly queued?: boolean; readonly messageId?: string } = {},
+  ): this {
+    const messageId = MessageId.make(options.messageId ?? this.next("message"));
+    const runId = RunId.make(this.next("run"));
+    const run: Run = {
+      id: runId,
+      threadId: this.id,
+      ordinal: this.projection.runs.length + 1,
+      providerInstanceId: this.projection.thread.providerInstanceId,
+      modelSelection: this.projection.thread.modelSelection,
+      providerThreadId: null,
+      userMessageId: messageId,
+      rootNodeId: null,
+      activeAttemptId: null,
+      status: options.queued ? "queued" : "running",
+      ...(options.queued
+        ? { queuePosition: this.projection.runs.filter((r) => r.status === "queued").length + 1 }
+        : {}),
+      requestedAt: at(this.now),
+      startedAt: options.queued ? null : at(this.now),
+      completedAt: null,
+      checkpointId: null,
+      contextHandoffId: null,
+    };
+    this.projection = {
+      ...this.projection,
+      runs: [...this.projection.runs, run],
+      messages: [
+        ...this.projection.messages,
+        {
+          id: messageId,
+          threadId: this.id,
+          runId,
+          nodeId: null,
+          role: "user",
+          text,
+          attachments: [],
+          streaming: false,
+          createdBy: "user",
+          creationSource: "web",
+          createdAt: at(this.now),
+          updatedAt: at(this.now),
+        },
+      ],
+    };
+    if (!options.queued) this.userItem(messageId, text, runId, "turn_start");
+    return this;
+  }
+
+  steer(text: string, messageId?: string): this {
+    this.userItem(
+      MessageId.make(messageId ?? this.next("message")),
+      text,
+      this.run?.id ?? null,
+      "steer",
+    );
+    return this;
+  }
+
+  say(text: string, options: { readonly streaming?: boolean } = {}): this {
+    return this.item("assistant_message", {
+      type: "assistant_message",
+      messageId: MessageId.make(this.next("reply")),
+      text,
+      streaming: options.streaming ?? false,
+      status: options.streaming ? "running" : "completed",
+    });
+  }
+
+  think(text: string): this {
+    return this.item("reasoning", { type: "reasoning", text, streaming: false });
+  }
+
+  command(input: string, output: string, exitCode = 0): this {
+    return this.item("command_execution", {
+      type: "command_execution",
+      input,
+      output,
+      exitCode,
+      status: exitCode === 0 ? "completed" : "failed",
+    });
+  }
+
+  read(path: string): this {
+    return this.item("dynamic_tool", {
+      type: "dynamic_tool",
+      toolName: "Read",
+      title: "Read",
+      input: { file_path: path },
+    });
+  }
+
+  edit(path: string, oldStr: string, newStr: string): this {
+    return this.item("file_change", {
+      type: "file_change",
+      fileName: path,
+      operation: "edit",
+      oldStr,
+      newStr,
+      additions: newStr.split("\n").length,
+      deletions: oldStr.split("\n").length,
+    });
+  }
+
+  search(pattern: string, files: ReadonlyArray<string>): this {
+    return this.item("file_search", {
+      type: "file_search",
+      pattern,
+      results: files.map((fileName) => ({ fileName })),
+    });
+  }
+
+  plan(markdown: string): this {
+    return this.item("proposed_plan", {
+      type: "proposed_plan",
+      planId: PlanId.make(this.next("plan")),
+      markdown,
+      streaming: false,
+    });
+  }
+
+  requestApproval(prompt: string, reason: string): this {
+    const requestId = this.request("command");
+    return this.item("approval_request", {
+      type: "approval_request",
+      requestId,
+      requestKind: "command",
+      prompt,
+      reason,
+      status: "waiting",
+    });
+  }
+
+  requestAnswer(questions: ReadonlyArray<OrchestrationV2UserInputQuestion>): this {
+    const requestId = this.request("user_input");
+    return this.item("user_input_request", {
+      type: "user_input_request",
+      requestId,
+      questions,
+      status: "waiting",
+    });
+  }
+
+  resolve(requestId: string): this {
+    this.projection = {
+      ...this.projection,
+      runtimeRequests: this.projection.runtimeRequests.map((request) =>
+        request.id === requestId
+          ? { ...request, status: "resolved", resolvedAt: at(this.now) }
+          : request,
+      ),
+    };
+    this.patchItems(
+      (item) => "requestId" in item && item.requestId === requestId,
+      (item) => ({ ...item, status: "completed", completedAt: at(this.now) }),
+    );
+    return this;
+  }
+
+  /** Ends the current run and starts the next queued message unless the person stopped it. */
+  finish(status: "completed" | "failed" | "interrupted" = "completed"): this {
+    const current = this.run;
+    if (!current) return this;
+    this.patchItems(
+      (item) =>
+        item.runId === current.id && (item.status === "running" || item.status === "waiting"),
+      (item) =>
+        ({
+          ...item,
+          status: status === "completed" ? "completed" : "interrupted",
+          completedAt: at(this.now),
+          ...("streaming" in item ? { streaming: false } : {}),
+        }) as OrchestrationV2TurnItem,
+    );
+    this.projection = {
+      ...this.projection,
+      runs: this.projection.runs.map((run) =>
+        run.id === current.id
+          ? { ...run, status, completedAt: at(this.now) }
+          : run.status === "queued" && status === "interrupted"
+            ? { ...run, queueHeld: true }
+            : run,
+      ),
+      runtimeRequests: this.projection.runtimeRequests.map((request) =>
+        request.status === "pending" ? { ...request, status: "cancelled" } : request,
+      ),
+    };
+    if (status === "completed") this.startNext();
+    return this;
+  }
+
+  startNext(runId?: string): void {
+    const queued = this.projection.runs.filter((run) => run.status === "queued");
+    const next = runId ? queued.find((run) => run.id === runId) : queued[0];
+    if (!next || this.run) return;
+    this.projection = {
+      ...this.projection,
+      runs: this.projection.runs.map(({ queueHeld: _held, ...run }) =>
+        run.id === next.id ? { ...run, status: "running", startedAt: at(this.now) } : run,
+      ),
+    };
+    const message = this.projection.messages.find((entry) => entry.id === next.userMessageId);
+    this.userItem(next.userMessageId, message?.text ?? "", next.id, "queued_turn");
+  }
+
+  editQueue(change: (runs: ReadonlyArray<Run>) => ReadonlyArray<Run>): void {
+    const others = this.projection.runs.filter((run) => run.status !== "queued");
+    const queued = change(this.projection.runs.filter((run) => run.status === "queued"));
+    this.projection = {
+      ...this.projection,
+      runs: [...others, ...queued.map((run, index) => ({ ...run, queuePosition: index + 1 }))],
+    };
+  }
+
+  setMessageText(messageId: string, text: string): void {
+    this.projection = {
+      ...this.projection,
+      messages: this.projection.messages.map((message) =>
+        message.id === messageId ? { ...message, text } : message,
+      ),
+    };
+  }
+
+  /** Adds text to the reply that streams now. */
+  stream(text: string, done: boolean): void {
+    const target = this.projection.turnItems.findLast(
+      (item) => item.type === "assistant_message" && item.streaming,
+    );
+    if (!target) return;
+    this.patchItems(
+      (item) => item.id === target.id,
+      (item) =>
+        item.type === "assistant_message"
+          ? {
+              ...item,
+              text: item.text + text,
+              streaming: !done,
+              status: done ? "completed" : "running",
+              completedAt: done ? at(this.now) : null,
+              updatedAt: at(this.now),
+            }
+          : item,
+    );
+  }
+
+  private next(kind: string): string {
+    this.counter += 1;
+    return `${this.id}:${kind}:${this.counter}`;
+  }
+
+  private request(kind: "command" | "user_input") {
+    const id = RuntimeRequestId.make(this.next("request"));
+    this.projection = {
+      ...this.projection,
+      runtimeRequests: [
+        ...this.projection.runtimeRequests,
+        {
+          id,
+          nodeId: NodeId.make(this.next("node")),
+          providerTurnId: null,
+          nativeRequestRef: null,
+          kind,
+          status: "pending",
+          responseCapability: {
+            type: "live",
+            providerSessionId: ProviderSessionId.make("session-fake"),
+          },
+          createdAt: at(this.now),
+          resolvedAt: null,
+        },
+      ],
+    };
+    return id;
+  }
+
+  private userItem(
+    messageId: MessageId,
+    text: string,
+    runId: RunId | null,
+    inputIntent: ItemOf<"user_message">["inputIntent"],
+  ) {
+    this.item(
+      "user_message",
+      {
+        type: "user_message",
+        createdBy: "user",
+        creationSource: "web",
+        messageId,
+        inputIntent,
+        text,
+        attachments: [],
+      },
+      runId,
+    );
+  }
+
+  private item<T extends OrchestrationV2TurnItem["type"]>(
+    _type: T,
+    own: Own<T>,
+    runId: RunId | null = this.run?.id ?? null,
+  ): this {
+    this.now += 2_000;
+    const id = TurnItemId.make(this.next("item"));
+    const ordinal = this.projection.turnItems.length;
+    const open = own.status === "running" || own.status === "waiting";
+    const item = {
+      id,
+      threadId: this.id,
+      runId,
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal,
+      status: "completed",
+      title: null,
+      startedAt: at(this.now - 1_500),
+      completedAt: open ? null : at(this.now),
+      updatedAt: at(this.now),
+      ...own,
+    } as unknown as OrchestrationV2TurnItem;
+    this.projection = {
+      ...this.projection,
+      turnItems: [...this.projection.turnItems, item],
+      visibleTurnItems: [
+        ...this.projection.visibleTurnItems,
+        {
+          position: ordinal,
+          visibility: "local",
+          sourceThreadId: this.id,
+          sourceItemId: id,
+          item,
+        },
+      ],
+      updatedAt: at(this.now),
+    };
+    return this;
+  }
+
+  private patchItems(
+    match: (item: OrchestrationV2TurnItem) => boolean,
+    change: (item: OrchestrationV2TurnItem) => OrchestrationV2TurnItem,
+  ): void {
+    this.projection = {
+      ...this.projection,
+      turnItems: this.projection.turnItems.map((item) => (match(item) ? change(item) : item)),
+      visibleTurnItems: this.projection.visibleTurnItems.map((row) =>
+        match(row.item) ? { ...row, item: change(row.item) } : row,
+      ),
+    };
+  }
+}
