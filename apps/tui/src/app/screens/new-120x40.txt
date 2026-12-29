@@ -1,0 +1,94 @@
+120x40, cursor 46,38
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ New thread                                                    2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │   What should the agent do?
+                                          │   On homelab-dev.
+                                          │
+                                          │   Project       scoreboard          from the marked thread
+                                          │   Workspace     Current checkout    main
+                                          │   Model         Claude Opus 5.5     High
+                                          │
+                                          │   ^O changes any of these
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ scoreboard  Pinned                       │ ❯ Ask anything. @ files, $ skills, / commands
+ Enter start   ^J new line   ^O options   Esc back   ^S start, next one   ^Q quit                       ^K all commands
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaa                                                    dddddddddddee
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ f eeeeeeeeeeeeeeeeeeeee               ee c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      ee c
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
+   eeeeeeeeeeeeeeeeeeeeeeee            ee c
+                                          c
+ eeeeeeeeeee   eeeeeeeeeeee               c
+                                          c
+                                          c
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c   eeeeeeeeeeeeeee
+                                          c
+                                          c   eeeeeeeeeeeeee                    eeeeeeeeeeeeeeeeeeeeee
+                                          c   eeeeeeeeeeeeee                    eeee
+                                          c   eeeeeeeeeeeeee                    eeee
+                                          c
+                                          c   aaeeeeeeeeeeeeeeeeeeeee
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           eeeeeeee                       c j eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ aaaaaeeeeee   aaeeeeeeeee   aaeeeeeeee   aaaeeeee   aaeeeeeeeeeeeeeeee   aaeeeee                       aaeeeeeeeeeeeee
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  needs bold
+e  quiet
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent bold

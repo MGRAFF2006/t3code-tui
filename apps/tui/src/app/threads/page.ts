@@ -28,6 +28,7 @@ export function createThreadList(app: App): Page {
   let filter: LineState | null = null;
   let typing = false;
   let open: ReadonlySet<string> = new Set();
+  let followed: string | null = null;
 
   const query = () => (filter ? lineText(filter) : "");
   const marked = (): ThreadRow | null =>
@@ -79,7 +80,7 @@ export function createThreadList(app: App): Page {
     const { threads, hosts, problem, freshness } = app.overview();
     if (problem !== null) return problem;
     if (threads.length > 0) return "No thread matches.";
-    if (hosts.length === 0) return "No machine is connected yet.";
+    if (hosts.length === 0) return "No machine is connected yet. ^K “Connect” helps.";
     if (freshness === "cached") return `Connecting to ${hosts[0]!.label}`;
     return "No threads yet. ^N starts the first one.";
   };
@@ -123,6 +124,12 @@ export function createThreadList(app: App): Page {
         }),
       );
       state = reconcile(state, list, height);
+      // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
+      const beside = app.openKey();
+      if (beside !== followed) {
+        followed = beside;
+        if (beside !== null) state = markKey(state, list, height, beside);
+      }
       if (list.body.length + list.pinned.length === 0) {
         surface.text(3, 1, nothingHere(), QUIET, width - 4);
         return { above: 0, below: 0 };

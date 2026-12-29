@@ -60,18 +60,13 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     terms: ["retry", "resume", "reconnect"],
     keys: ["ctrl+r"],
     hint: (app) => goOn(app)?.words ?? "go on",
-    help: "go on: retry, resume, reconnect",
+    help: "retry, resume, reconnect",
     when: (app) => goOn(app) !== null || "There is nothing to go on with.",
     run: (app) => goOn(app)?.run(),
   },
   {
     id: "app.stop",
-    name: (app) =>
-      app
-        .page()
-        .stop?.()
-        ?.words.replace(/^\^C again (.)/u, (_, first: string) => first.toUpperCase())
-        .replace(/\.$/u, "") ?? "",
+    name: (app) => app.page().stop?.()?.name ?? "",
     keys: ["ctrl+c"],
     shown: "^C^C",
     hint: "stop",
@@ -81,7 +76,7 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
       const stop = app.page().stop?.();
       if (!stop) return;
       if (key === undefined) stop.run();
-      else app.arm(stop.words, stop.run, stop.still);
+      else app.arm(`${stop.name}? ^C again does it.`, stop.run, stop.still);
     },
   },
   {

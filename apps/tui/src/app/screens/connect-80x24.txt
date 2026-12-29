@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Connect
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+   T3 Code is not connected
+   T3 Code does not run on this machine. Start it and look again.
+
+▎  1  Look again    for T3 Code on this machine
+   2  Sign in here  asks T3 Code on this machine for new access
+   3  Pair          with another machine, by its link
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+ 1 2 3 choose   ↑↓ move   Enter choose   Esc back   ^Q quit          ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+   aaaaaaaaaaaaaaaaaaaaaaaa
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+deefffffffffffffffgggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   aaa            ccccccccccccccccccccccccccccccccccccccccccccc
+   aaa            ccccccccccccccccccccccccccccccccccc
+
+
+
+
+
+
+
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ aaaaaccccccc   aaccccc   aaaaaccccccc   aaaccccc   aaccccc          accccccccc
+--------------------------------------------------------------------------------
+a  text bold
+b  rule
+c  quiet
+d  accent on marked
+e  text on marked
+f  text bold on marked
+g  quiet on marked

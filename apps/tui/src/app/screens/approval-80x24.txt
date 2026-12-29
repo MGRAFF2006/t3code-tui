@@ -1,0 +1,57 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Add keyboard control for penalties   scoreboard                 1 needs you ^G
+────────────────────────────────────────────────────────────────────── ↑ 1 line
+
+ ▸ Working                                                                20:48
+
+ ▸ Read 1 file and changed 1 file                                 20:48      3s
+
+   The keys are in place. I want to run the display tests next.
+
+   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+   src/input/keys.test.ts && git diff --stat
+
+ ! Pending Approval  Run this command? ─────────────────────────────────────────
+ $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+   src/input/keys.test.ts && git diff --stat
+   Checks that the new keys do not clash with the timer.
+
+   y  Allow once
+   a  Allow for this session
+   n  Decline
+
+ Waiting for you, 11m ────────────────────────────── Opus 5.5, High, Supervised
+ ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   ^C^C stop   Esc read             ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+
+ b bbbbbbb                                                                bbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
+
+
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ cccccccccccccccccc                    ddddddddddddddddddddddddddddddddddddddddd
+ b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   aaa
+   aaa
+   aaa
+
+ eeeeeeeeeeeeeeeeeeee dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb             abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  needs

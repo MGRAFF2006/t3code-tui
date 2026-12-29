@@ -1,0 +1,95 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+▎  Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │ ❯ The golden score timer loses about a second every time the referee  20:29
+                                          │   pauses. Find out why and fix it.
+                                          │
+                                          │ ▸ Worked for 16s                                                      20:29
+                                          │
+                                          │   The drift came from restarting the interval on every resume. Each restart
+                                          │   dropped the part of a second that had already passed.
+                                          │
+                                          │   - `Timer` now stores the deadline and derives the rest from it.
+                                          │   - Pausing keeps the exact remainder in milliseconds.
+                                          │
+                                          │     export function remaining(timer: Timer, now: number) {
+                                          │       return timer.pausedAt === null ? timer.deadline - now :
+                                          │   ↪ timer.deadline - timer.pausedAt;
+                                          │     }
+                                          │
+                                          │   Case        Before   After
+                                          │   ──────────────────────────
+                                          │   1 pause      0.9 s    0 ms
+                                          │   12 pauses   10.7 s    0 ms
+                                          │
+                                          │   All 48 tests pass.
+                                          │
+                                          │▎± Changed 1 file  +1 −1
+                                          │
+──────────────────────────────────────────│───────────────────────────────────────────────── Opus 5.5, High, Supervised
+ scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   c copy   s settle   Tab write   Esc threads   n p your messages                      ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ f ddddddddddddddddddddd               dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+d                                     ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+   dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c
+                                          c d dddddddddddddd                                                      ddddd
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c   ddiiiiiii                aaaaaaaa
+                                          c   dd
+                                          c
+                                          c     jjjjjj jjjjjjjj
+                                          c       jjjjjj
+                                          c   dd
+                                          c
+                                          c
+                                          c   aaaa        aaaaaa   aaaaa
+                                          c   cccccccccccccccccccccccccc
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          ckd
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd
+           dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaaddddd   addddd   addddddd   aaadddddd   aaadddddddd   aaadddddddddddddd                      addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  woke bold
+i  code
+j  keyword
+k  accent

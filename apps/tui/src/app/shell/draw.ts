@@ -71,7 +71,8 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
   const rows = rowsOf(open);
   const text = sheet.kind === "choose" && sheet.text ? paragraph(sheet.text, width) : [];
   const above = text.length > 0 ? text.length + 1 : 0;
-  open.pick = sizedPick(open.pick, rows.length, Math.max(1, most - above));
+  const share = sheet.kind === "pick" && sheet.long ? Math.floor(screen / 3) : most - above;
+  open.pick = sizedPick(open.pick, rows.length, Math.max(1, share));
   const { height } = open.pick;
   return {
     title,
@@ -90,7 +91,7 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
 }
 
 /** The line of the sheet on top, or that of the page. */
-function lineOf(options: DrawPage): PageLine | null {
+function lineOf(options: DrawPage, width: number): PageLine | null {
   const { sheet: open, page, active, host } = options;
   if (open?.line) {
     const { sheet } = open;
@@ -105,7 +106,7 @@ function lineOf(options: DrawPage): PageLine | null {
   if (open?.sheet.kind === "text")
     return {
       state: EMPTY_LINE,
-      placeholder: open.sheet.foot,
+      placeholder: open.sheet.foot(width),
       focused: false,
       change: () => {},
       focus: () => {},
@@ -146,7 +147,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   const inColumn = (y: number, rows: number) =>
     surface.sub({ x: column.x, y, width: column.width, height: rows });
 
-  const line = lineOf(options);
+  const line = lineOf(options, column.width);
   let boxed = line?.state ?? EMPTY_LINE;
   if (line) {
     boxed = sizedLine(line.state, column.width, Math.max(1, Math.floor(screen / 3)));
@@ -176,6 +177,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       ? page.body(inColumn(top, bottom - top), {
           active: active && sheet === null,
           focused: active && sheet === null && !cursor,
+          small,
         })
       : NO_ROWS;
 
@@ -186,7 +188,9 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       1,
       column,
       [],
-      seen.above > 0 ? [quiet(`↑ ${seen.above} ${ruled ? "more" : "lines"}`)] : [],
+      seen.above > 0
+        ? [quiet(`↑ ${seen.above} ${ruled ? "more" : seen.above === 1 ? "line" : "lines"}`)]
+        : [],
     );
   if (sheet) {
     // A click beside the sheet closes it, and does nothing else.

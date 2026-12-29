@@ -1,0 +1,65 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Threads                                                         laptop offline
+────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+ ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ $ Watch the restore run                  Running command   homelab          5m
+ ✗ Nightly backup check fails on proxmox  Failed            homelab         43m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+ ◷ Plan the switch to ZFS mirrors         Woke              homelab          2d
+   Move member list to server rendering                     judo-club-site   2h
+   Refactor the alert rules                                 homelab          1d
+
+ ▸ 1 snoozed   ▸ 61 settled
+
+
+ Snooze until ──────────────────────────────────────────────────────────────────
+   1  1 hour          22:00
+   2  3 hours         Tomorrow 00:00
+   3  Tomorrow        09:00
+   4  Next week       Monday 09:00
+
+────────────────────────────────────────────────────────────────────────────────
+ scoreboard  Pinned
+ 1 2 3 4 choose   Esc back                                           ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa                                                         bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    dddddddddddddd  ddd
+ g ddddddddddddddddddddd                  hhhhhhhhhhhhhhh   ddddddd          dd
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  jjjjjj            ddddddd         ddd
+ k aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  llll              dddddddddd      ddd
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa         bbbb              ddddddd          dd
+   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
+   dddddddddddddddddddddddd                                 ddddddd          dd
+
+ ddddddddddd   dddddddddddd
+
+
+ aaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   aaa              ddddddd
+   aaa              dddddddddddddddd
+   aaa              ddddddd
+   aaa              dddddddddddddd
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd
+ aaaaaaaddddddd   aaaddddd                                           addddddddd
+--------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  needs
+g  running bold
+h  running
+i  failed bold
+j  failed
+k  done bold
+l  done
+m  woke bold

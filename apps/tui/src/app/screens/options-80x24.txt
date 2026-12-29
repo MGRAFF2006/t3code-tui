@@ -1,0 +1,61 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 22 lines
+
+ ± Changed 1 file  +1 −1
+
+ Options for this thread ───────────────────────────────────────────────────────
+   Model             ✓ Claude Opus 5.5
+▎                      Claude Sonnet 5.5
+                       Claude Haiku 5.5
+                       GPT-5.4
+                       Cursor Auto  Cursor: Not signed in. Run `cursor-agent l…
+   Effort              Low
+                       Medium
+                     ✓ High
+                       Extra high
+   Fast mode           On
+                     ✓ Off
+   Permissions       ✓ Supervised
+                       Auto-accept edits
+                       Full access
+   ↓ 2 more
+────────────────────────────────────────────────────────────────────── 16 of 16
+ ❯ Type to filter: sonnet, low, supervised, plan
+ Enter choose   ↑↓ move   Esc back                              ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+
+ b
+
+ aaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa
+effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaabbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaaaaaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaaaaa
+   bbbbbbbbbbbbbbbbbbaaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbbbbbbbbbbbbaa
+   bbbbbbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb                              aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
+h  text bold on marked
+i  accent bold

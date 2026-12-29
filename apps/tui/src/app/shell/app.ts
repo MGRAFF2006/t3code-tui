@@ -317,7 +317,8 @@ export function createApp(options: AppOptions): RunningApp {
       typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys",
     );
     const right = (() => {
-      if (sheet?.sheet.kind === "pick" && sheet.sheet.right) return sheet.sheet.right;
+      if (sheet?.sheet.kind === "pick" && sheet.sheet.right && width >= 80)
+        return sheet.sheet.right;
       if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;
       return all
         ? {

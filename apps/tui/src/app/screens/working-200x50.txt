@@ -1,0 +1,115 @@
+200x50, cursor 122,48
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Watch the restore run   homelab                                                                    offline
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+▎$ Watch the restore run            homelab          5m │
+ ✗ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ◷ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+   Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                  ❯ Restore the snapshot and watch it.                                                                 20:54
+                                                        │
+                                                        │                  ▸ Working                                                                                            20:54
+                                                        │
+                                                        │                  ▸ Ran tail                                                                                   20:54  5m 57s
+                                                        │
+                                                        │                  ▸ Tasks 1 of 3  Watch the restore
+                                                        │
+                                                        │                  ❯ When it is done, compare the checksums.                                                           queued
+                                                        │
+────────────────────────────────────────────────────────│───────────────── ○ Reconnecting to laptop ────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
+ homelab  Running command  laptop does not answer. Che… │                  ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^O options   ^J new line                                                                                        ^K all commands
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaa   ddddddd                                                                    eeeeeee
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
+ f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+dg                                  ddddddd          dd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+   dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                 ddddd
+                                                        c
+                                                        c                  d ddddddd                                                                                            ddddd
+                                                        c
+                                                        c                  d dddddddd                                                                                   ddddddddddddd
+                                                        c
+                                                        c                  d ddddddddddddddddddddddddddddddd
+                                                        c
+                                                        c                  d ddddddddddddddddddddddddddddddddddddddd                                                           dddddd
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
+        jjjjjjjjjjjjjjjjjdddddddddddddddddddddddddddddd c                  k
+ aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aadddddddd   aaddddddddd                                                                                        aaddddddddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  woke bold
+f  needs bold
+g  running bold
+h  failed bold
+i  done bold
+j  running
+k  accent bold

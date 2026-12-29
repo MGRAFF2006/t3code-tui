@@ -1,0 +1,44 @@
+60x15, cursor 38,13
+------------------------------------------------------------
+ Threads                                     laptop offline
+────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋  scoreboard       1h
+ ! Add keyboard control for penalties   scoreboard      11m
+ ? Which date format for the training…  judo-club-site  19m
+ $ Watch the restore run                homelab          5m
+ ✗ Nightly backup check fails on prox…  homelab         43m
+ ✓ Golden score timer drifts after a…   scoreboard      30m
+ ◷ Plan the switch to ZFS mirrors       homelab          2d
+   Move member list to server renderi…  judo-club-site   2h
+   ↓ 1 more
+ ▸ 1 snoozed   ▸ 61 settled
+ Rename thread ─────────────────────────────────────────────
+ ❯ Größere Anzeige für 日本語 names 🥋
+ Enter rename   Esc back
+------------------------------------------------------------
+ aaaaaaa                                     bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
+ f ddddddddddddddddddddd                ddddddd          dd
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddddd         ddd
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddddd          dd
+   ddddddddddddddddddddddddddddddddddd  dddddddddddddd   dd
+   dddddddd
+ ddddddddddd   dddddddddddd
+ aaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccc
+ j
+ aaaaaddddddd   aaaddddd
+------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent bold

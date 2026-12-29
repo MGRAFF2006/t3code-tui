@@ -1,0 +1,56 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 18 lines
+   1 pause      0.9 s    0 ms
+   12 pauses   10.7 s    0 ms
+
+   All 48 tests pass.
+
+ ± Changed 1 file  +1 −1
+
+ Keys ──────────────────────────────────────────────────────────────────────────
+   Everywhere                          Reading
+   ^G      next that needs you         ↑↓      move (also j k)
+   ^K      threads and commands        Enter   open or close
+   ^N      new thread                  n p     next, previous that matters
+   ^O      model and options           Space   page (also PgUp PgDn)
+   ^Q      quit, agents go on          g G     start, end
+   ^Z      undo                        Tab     write, and back to reading
+   ^R      retry, resume, reconnect    c       copy
+                                       Esc     one place back
+                                       m       all actions for the marked one
+                                       s z     settle, snooze
+ ^ means Ctrl ──────────────────────────────────────────────────────────────────
+ ❯ See the cursor: letters are text. No cursor: letters are commands.
+ Esc back   ^K find any command by name
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+
+
+
+
+
+ b
+
+ aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbb                          bbbbbbb
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+                                       aaaaaaaa
+                                       aaaaaaaa
+                                       aaaaaaaa
+ bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule

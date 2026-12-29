@@ -3,12 +3,19 @@
  * State goes in and a new one comes out.
  */
 import type { TerminalEvent } from "../../term/types.ts";
-import * as Editor from "../editor/index.ts";
+// Not from its index: suggestions and matching load T3's packages, which the first screen must not wait for.
+import { cleared } from "../editor/browse.ts";
+import { fromText, isEmpty, plainText } from "../editor/document.ts";
+import { draw } from "../editor/draw.ts";
+import { ignored, press, type Step } from "../editor/keys.ts";
+import { point } from "../editor/mouse.ts";
+import { paste } from "../editor/paste.ts";
+import { createEditor, type EditorState, height, sized } from "../editor/state.ts";
 import { SYMBOLS } from "../icons.ts";
 import type { Surface } from "../types.ts";
 
-export type LineState = Editor.EditorState;
-export type LineStep = Editor.Step;
+export type LineState = EditorState;
+export type LineStep = Step;
 
 /** Bar, symbol and an empty column stand before the text. */
 const TEXT_AT = 3;
@@ -16,24 +23,25 @@ const TEXT_AT = 3;
 export const createLine = (
   options: { readonly text?: string; readonly multiline?: boolean } = {},
 ): LineState =>
-  Editor.createEditor(
-    { multiline: options.multiline ?? false },
-    Editor.fromText(options.text ?? ""),
-  );
+  createEditor({ multiline: options.multiline ?? false }, fromText(options.text ?? ""));
 
-export const lineText = (line: LineState): string => Editor.plainText(line.document);
-export const lineIsEmpty = (line: LineState): boolean => Editor.isEmpty(line.document);
-export const updateLine = (line: LineState, event: TerminalEvent): LineStep =>
-  Editor.update(line, event);
-export const clearedLine = (line: LineState): LineState => Editor.cleared(line);
+export const lineText = (line: LineState): string => plainText(line.document);
+export const lineIsEmpty = (line: LineState): boolean => isEmpty(line.document);
+export function updateLine(line: LineState, event: TerminalEvent): LineStep {
+  if (event.type === "key") return press(line, event);
+  if (event.type === "mouse") return point(line, event);
+  if (event.type === "paste") return { state: paste(line, event.text), handled: true, copy: null };
+  return ignored(line);
+}
+export const clearedLine = (line: LineState): LineState => cleared(line);
 
 export const withLineText = (line: LineState, text: string): LineState =>
   text === lineText(line) ? line : createLine({ text, multiline: line.options.multiline });
 
 /** Fits the line into a column. Call before asking for the height or drawing. */
 export const sizedLine = (line: LineState, width: number, most: number): LineState =>
-  Editor.sized(line, Math.max(1, width - TEXT_AT), most);
-export const lineHeight = (line: LineState): number => Editor.height(line);
+  sized(line, Math.max(1, width - TEXT_AT), most);
+export const lineHeight = (line: LineState): number => height(line);
 
 /** `y` is the first row. The hint shows while nothing is typed. */
 export function drawLine(
@@ -57,9 +65,9 @@ export function drawLine(
   const area = surface.sub(rect);
   if (lineIsEmpty(line) && placeholder !== "")
     area.text(0, 0, placeholder, { ink: "quiet" }, area.width - 1);
-  Editor.draw(line, area, focused);
+  draw(line, area, focused);
   surface.hit({ ...rect, x: 0, width: surface.width }, (event) => {
-    const step = Editor.update(line, { ...event, x: event.x - TEXT_AT });
+    const step = point(line, { ...event, x: event.x - TEXT_AT });
     if (!step.handled) return false;
     onMouse(step);
     return true;

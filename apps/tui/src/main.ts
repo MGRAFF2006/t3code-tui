@@ -62,8 +62,12 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
       void client.close().finally(() => process.exit(0));
     },
   });
-  const { connectAtStart, firstThread } = await import("./app/connect/start.ts");
+  const [{ connectAtStart, firstThread }, { loadMatching }] = await Promise.all([
+    import("./app/connect/start.ts"),
+    import("./app/matching.ts"),
+  ]);
   if (thread !== null) (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
   await connectAtStart(app, pair);
   if (thread === null) firstThread(app);
+  await loadMatching();
 }

@@ -1,0 +1,94 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Add keyboard control for penalties   scoreboard              1 needs you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+▎! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ ❯ Let the table official add shido with the keyboard.                 20:48
+                                          │
+                                          │ ▸ Working                                                             20:48
+                                          │
+                                          │ ▸ Read 1 file and changed 1 file                              20:48      3s
+                                          │
+                                          │   The keys are in place. I want to run the display tests next.
+                                          │
+                                          │   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+                                          │   src/input/keys.test.ts && git diff --stat
+                                          │
+                                          │ ! Pending Approval  Run this command? ──────────────────────────────────────
+                                          │ $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+                                          │   src/input/keys.test.ts && git diff --stat
+                                          │   Checks that the new keys do not clash with the timer.
+                                          │
+                                          │   y  Allow once
+                                          │   a  Allow for this session
+                                          │   n  Decline
+                                          │
+──────────────────────────────────────────│ Waiting for you, 11m ─────────────────────────── Opus 5.5, High, Supervised
+ scoreboard  Pending Approval  feat/pena… │ ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              eeeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ f ddddddddddddddddddddd               dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+   dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
+                                          c
+                                          c d ddddddd                                                             ddddd
+                                          c
+                                          c d dddddddddddddddddddddddddddddd                              ddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                          c   ddddddddddddddddddddddddddddddddddddddddd
+                                          c
+                                          c eeeeeeeeeeeeeeeeee                    cccccccccccccccccccccccccccccccccccccc
+                                          c d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                          c
+                                          c   aaa
+                                          c   aaa
+                                          c   aaa
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjj ccccccccccccccccccccccccccc dddddddddddddddddddddddddd
+           jjjjjjjjjjjjjjjjjjdddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
+ aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                     addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  needs

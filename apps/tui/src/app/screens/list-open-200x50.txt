@@ -1,0 +1,115 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Add keyboard control for penalties   scoreboard                                             1 needs you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+▎! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+ $ Watch the restore run            homelab          5m │
+ ✗ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ◷ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+   Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                  ❯ Let the table official add shido with the keyboard.                                                20:48
+                                                        │
+                                                        │                  ▸ Working                                                                                            20:48
+                                                        │
+                                                        │                  ▸ Read 1 file and changed 1 file                                                             20:48      3s
+                                                        │
+                                                        │                    The keys are in place. I want to run the display tests next.
+                                                        │
+                                                        │                 ▎  pnpm --filter @scoreboard/display exec vitest run --reporter=dot src/input/keys.test.ts && git diff
+                                                        │                 ▎  --stat
+                                                        │
+                                                        │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────────────────────────────────────
+                                                        │                  $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot src/input/keys.test.ts && git diff
+                                                        │                    --stat
+                                                        │                    Checks that the new keys do not clash with the timer.
+                                                        │
+                                                        │                    y  Allow once
+                                                        │                    a  Allow for this session
+                                                        │                    n  Decline
+                                                        │
+────────────────────────────────────────────────────────│───────────────── Waiting for you, 11m ────────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
+ scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ Tab to decline and say what to do instead
+ ↑↓ move   Enter open   c copy   s settle   Tab answer   Esc threads   n p your messages                                                                                                     ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ f ddddddddddddddddddddd            ddddddd          dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+   dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                ddddd
+                                                        c
+                                                        c                  d ddddddd                                                                                            ddddd
+                                                        c
+                                                        c                  d dddddddddddddddddddddddddddddd                                                             ddddddddddddd
+                                                        c
+                                                        c
+                                                        c
+                                                        c                 j  ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                                        c                 j  dddddd
+                                                        c
+                                                        cccccccccccccccccc eeeeeeeeeeeeeeeeee                    ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                                        c                  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaa
+                                                        c                    ddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                                        c
+                                                        c                    aaa
+                                                        c                    aaa
+                                                        c                    aaa
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc kkkkkkkkkkkkkkkkkkkk cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
+           kkkkkkkkkkkkkkkkkkddddddddddddddddddd        c                  c ddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaaddddd   addddd   addddddd   aaaddddddd   aaadddddddd   aaadddddddddddddd                                                                                                     addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent
+k  needs

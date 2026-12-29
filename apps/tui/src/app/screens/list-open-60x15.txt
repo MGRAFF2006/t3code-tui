@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Add keyboard control for penalties          1 needs you ^G
+
+▎  pnpm --filter @scoreboard/display exec vitest run
+▎  --reporter=dot src/input/keys.test.ts && git diff --stat
+ ! Pending Approval  Run this command? ─────────────────────
+ $ pnpm --filter @scoreboard/display exec vitest run
+   --reporter=dot src/input/keys.test.ts && git diff --stat
+   Checks that the new keys do not clash with the timer.
+
+   y  Allow once
+   a  Allow for this session
+   n  Decline
+ Waiting for you, 11m ──────────────────────────── Opus 5.5
+ ❯ Tab to decline and say what to do instead
+ ↑↓ move   Enter open   c copy   Esc threads     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbbcc
+
+d  ccccccccccccccccccccccccccccccccccccccccccccccccc
+d  cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbb                    eeeeeeeeeeeeeeeeeeeee
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   ccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+   aaa
+   aaa
+   aaa
+ ffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccc
+ e ccccccccccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   accccc   aaacccccccc     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  rule
+f  needs

@@ -1,7 +1,7 @@
 /** Ctrl+K: threads in the order of the desktop search, and every command of the action table. */
-import { foldSearchQuery, rankSearchItems, scoreSearchTerms } from "@t3tools/shared/paletteSearch";
 import type { Search, SearchHit } from "../../client/areas/search/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
+import { matching } from "../matching.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
 import type { Action, App, PickRow } from "../types.ts";
@@ -63,12 +63,8 @@ export function openPalette(app: App): void {
   let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
   let lastHits: unknown = null;
 
-  const rank = (query: string): ReadonlyArray<Action> => {
-    const wanted = foldSearchQuery(query);
-    return rankSearchItems(commands, (action, options) =>
-      scoreSearchTerms(wanted, [app.table.nameOf(action), ...(action.terms ?? [])], options),
-    ).map(({ item }) => item);
-  };
+  const rank = (query: string): ReadonlyArray<Action> =>
+    matching(commands, query, (action) => [app.table.nameOf(action), ...(action.terms ?? [])]);
   const find = (query: string): ReadonlyArray<PickRow> => {
     if (search === null) {
       search = app.client.search();
@@ -79,9 +75,9 @@ export function openPalette(app: App): void {
     if (known?.query === query && lastHits === hits) return known.rows;
     lastHits = hits;
     const ranked = rank(query);
-    const start = foldSearchQuery(query);
+    const start = query.toLowerCase();
     const first = ranked
-      .filter((action) => foldSearchQuery(app.table.nameOf(action)).startsWith(start))
+      .filter((action) => app.table.nameOf(action).toLowerCase().startsWith(start))
       .slice(0, FIRST_COMMANDS);
     const rows = [
       ...first.map((action) => commandRow(app, action)),
@@ -100,6 +96,7 @@ export function openPalette(app: App): void {
     title: "Threads and commands",
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
+    long: true,
     empty: "No thread and no command matches.",
     right: { keys: "", label: "the keys on the right are the short way" },
     total: () => app.overview().threads.length + commands.length,

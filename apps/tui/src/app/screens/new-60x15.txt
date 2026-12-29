@@ -1,0 +1,39 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ New thread                                   2 need you ^G
+
+   What should the agent do?
+   On homelab-dev.
+
+   Project       scoreboard          from the marked thread
+   Workspace     Current checkout    main
+   Model         Claude Opus 5.5     High
+
+   ^O changes any of these
+
+
+────────────────────────────────────────────────────────────
+ ❯ Ask anything. @ files, $ skills, / commands
+ Enter start   ^J new line   ^O options   Esc back
+------------------------------------------------------------
+ aaaaaaaaaa                                   bbbbbbbbbbbcc
+
+   aaaaaaaaaaaaaaaaaaaaaaaaa
+   ccccccccccccccc
+
+   cccccccccccccc                    cccccccccccccccccccccc
+   cccccccccccccc                    cccc
+   cccccccccccccc                    cccc
+
+   aaccccccccccccccccccccc
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ e ccccccccccccccccccccccccccccccccccccccccccc
+ aaaaacccccc   aaccccccccc   aacccccccc   aaaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent bold

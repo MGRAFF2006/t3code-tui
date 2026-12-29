@@ -1,0 +1,38 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+ ± Changed 1 file  +1 −1
+ Keys ─────────────────────────────────────────── ↓ 10 more
+   Reading
+   ↑↓      move (also j k)
+   Enter   open or close
+   n p     next, previous that matters
+   Space   page (also PgUp PgDn)
+   g G     start, end
+   Tab     write, and back to reading
+   c       copy
+   Esc     one place back
+ ^ means Ctrl ──────────────────────────────────────────────
+ ❯ Without a cursor, letters are commands.
+ Esc back   ^K find any command by name
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ c
+ aaaa ddddddddddddddddddddddddddddddddddddddddddd ccccccccc
+   ccccccc
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+   aaaaaaaa
+ cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
+ d ccccccccccccccccccccccccccccccccccccccc
+ aaaccccc   aaccccccccccccccccccccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule

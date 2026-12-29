@@ -1,0 +1,94 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Which date format for the training calen…   judo-club-site   1 needs you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │
+▎? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ ❯ Build the training calendar page.                                   20:40
+                                          │
+                                          │ ▸ Working                                                             20:40
+                                          │
+                                          │ ▸ How should training dates look? · Which groups get their   20:40  19m 57s
+                                          │   own colour?
+                                          │
+                                          │ ? Awaiting Input  1 of 2 ───────────────────────────────────────────────────
+                                          │   How should training dates look?
+                                          │
+                                          │   1  Di, 14.01.  Short, as on the club's paper plan
+                                          │   2  2027-01-14  ISO, sorts well
+                                          │   3  Dienstag, 14. Januar  Long, best on phones
+                                          │
+──────────────────────────────────────────│ Waiting for you, 19m ──────────────────────────── GPT-5.4, High, Supervised
+ judo-club-site  Awaiting Input           │ ❯ Tab to type your answer
+ 1 2 3 answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddddddd   eeeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ f ddddddddddddddddddddd               dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+   dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                   ddddd
+                                          c
+                                          c d ddddddd                                                             ddddd
+                                          c
+                                          c d dddddddddddddddddddddddddddddddddddddddddddddddddddddddd   dddddddddddddd
+                                          c   ddddddddddd
+                                          c
+                                          c eeeeeeeeeeeeeeeedddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c
+                                          c   aaa          dddddddddddddddddddddddddddddddddddd
+                                          c   aaa          ddddddddddddddddd
+                                          c   aaa                    dddddddddddddddddddddd
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjj cccccccccccccccccccccccccccc ddddddddddddddddddddddddd
+               jjjjjjjjjjjjjjjj           c c ddddddddddddddddddddddd
+ aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                     addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  needs

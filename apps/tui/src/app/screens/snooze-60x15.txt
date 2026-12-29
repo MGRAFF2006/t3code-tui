@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Threads                                     laptop offline
+────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋  scoreboard       1h
+ ! Add keyboard control for penalties   scoreboard      11m
+ ? Which date format for the training…  judo-club-site  19m
+   ↓ 6 more
+ ▸ 1 snoozed   ▸ 61 settled
+ Snooze until ──────────────────────────────────────────────
+   1  1 hour          22:00
+   2  3 hours         Tomorrow 00:00
+   3  Tomorrow        09:00
+   4  Next week       Monday 09:00
+────────────────────────────────────────────────────────────
+ scoreboard  Pinned
+ 1 2 3 4 choose   Esc back                       ? all keys
+------------------------------------------------------------
+ aaaaaaa                                     bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
+   dddddddd
+ ddddddddddd   dddddddddddd
+ aaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccc
+   aaa              ddddddd
+   aaa              dddddddddddddddd
+   aaa              ddddddd
+   aaa              dddddddddddddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd
+ aaaaaaaddddddd   aaaddddd                       addddddddd
+------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold

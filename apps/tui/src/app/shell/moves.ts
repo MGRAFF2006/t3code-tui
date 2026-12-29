@@ -33,8 +33,8 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.turn",
     keys: ["pageup", "pagedown", "space"],
-    shown: "PgUp PgDn",
-    help: "page (also Space)",
+    shown: "Space",
+    help: "page (also PgUp PgDn)",
     when: has("turn"),
     run: (app, key) => app.page().moves?.turn?.(key === "pageup" ? -1 : 1),
   },
@@ -51,7 +51,8 @@ export const moveActions: ReadonlyArray<Action> = [
     id: "page.other",
     keys: ["tab"],
     hint: "write",
-    help: "write, and back to reading",
+    help: (app) =>
+      app.page().places().includes("list") ? "to the open page" : "write, and back to reading",
     when: has("other"),
     run: (app) => app.page().moves?.other?.(),
   },

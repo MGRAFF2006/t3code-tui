@@ -1,0 +1,161 @@
+/** What a person does in a row, from the keys to what stands on the screen. */
+import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../client/fake.ts";
+import { createTestApp } from "./testing.ts";
+
+const hints = (test: ReturnType<typeof createTestApp>) =>
+  test.screen.row(test.screen.terminal.rows - 1);
+
+it("goes from one waiting thread to the next, answers, settles and undoes", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+g>");
+  expect(test.screen.row(0)).toContain("Add keyboard control for penalties");
+  // A key that was meant for something else approves nothing.
+  await test.play("y");
+  expect(test.screen.text()).toContain("Pending Approval");
+  await test.pass(400);
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("Pending Approval");
+  await test.play("y");
+  expect(test.screen.text()).not.toContain("Pending Approval");
+
+  await test.play("<ctrl+g>");
+  expect(test.screen.row(0)).toContain("Which date format");
+  await test.pass(400);
+  await test.play("2");
+  expect(test.screen.text()).toContain("Which groups get their own colour?");
+  await test.play("13<enter>");
+  expect(test.screen.text()).not.toContain("Awaiting Input");
+
+  await test.play("<ctrl+g>");
+  expect(test.screen.row(0)).toContain("Nightly backup check");
+  await test.play("<escape><escape>");
+  await test.play("<ctrl+k>golden<enter><escape>s");
+  expect(hints(test)).toContain("Settled. ^Z undoes");
+  const golden = () =>
+    test.app.overview().threads.find((row) => row.title.startsWith("Golden"))?.shelf;
+  expect(golden()).toBe("settled");
+  await test.play("<escape><ctrl+z>");
+  expect(golden()).toBe("active");
+  await test.pass(4_000);
+  expect(hints(test)).not.toContain("Undone");
+});
+
+it("sends, queues while the agent works, and stops with two presses", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "And the search?<enter>");
+  expect(test.screen.text()).toContain("❯ And the search?");
+  expect(hints(test)).toContain("Enter queue   ^S steer");
+  await test.play("Then the filter<enter>");
+  expect(test.screen.text()).toMatch(/Then the filter +queued/u);
+  await test.play("<ctrl+c>");
+  expect(hints(test)).toContain("Stop this turn? ^C again does it.");
+  await test.play("<ctrl+c>");
+  expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
+  await test.play("<ctrl+r>");
+  expect(test.screen.text()).not.toContain("Stopped. 1 queued");
+});
+
+it("the second Ctrl+C does nothing when the turn ended before it", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "And the search?<enter>", "<ctrl+c>");
+  for (let step = 0; step < 60; step += 1) test.client.fake.step();
+  await test.play("<ctrl+c>");
+  expect(test.hasQuit()).toBe(false);
+  expect(hints(test)).not.toContain("Stopped");
+});
+
+it("declines with words, but not with words that were there before the request", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+g><tab>", "Not here");
+  expect(test.screen.text()).toContain("Enter declines this and sends your message");
+  await test.play("<enter>");
+  expect(test.screen.text()).not.toContain("Pending Approval");
+  expect(test.screen.text()).toContain("Not here");
+});
+
+it("comes back to the same row and keeps the draft", async () => {
+  const test = createTestApp();
+  await test.play("<down><down><down><down><down><enter>", "half a thought", "<escape><escape>");
+  expect(test.screen.find("▎")?.y).toBe(7);
+  expect(test.screen.cursor).toBeNull();
+  await test.play("<up><down><enter>");
+  expect(test.screen.text()).toContain("❯ half a thought");
+});
+
+it("starts a thread and opens it", async () => {
+  const test = createTestApp({ folder: "/home/mathis/Projects/judo-club-site/src" });
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toContain("judo-club-site");
+  await test.play("<ctrl+o>", "scoreb<enter>", "<ctrl+o>", "new worktree from<enter>");
+  expect(test.screen.text()).toMatch(/Workspace +New worktree/u);
+  await test.play("Show the clock on the big display<enter>");
+  expect(test.screen.row(0)).toContain("Show the clock on the big display");
+  await test.play("<escape><escape>");
+  expect(test.screen.text()).toContain("Threads");
+});
+
+it("a failed action says why and tries again with Ctrl+R", async () => {
+  const test = createTestApp();
+  test.client.fake.failNext("settle", "homelab-dev did not answer.");
+  await test.play("s");
+  expect(hints(test)).toContain("homelab-dev did not answer.   ^R tries again");
+  await test.pass(10_000);
+  expect(hints(test)).toContain("did not answer");
+  await test.play("<ctrl+r>");
+  expect(hints(test)).toContain("Settled");
+});
+
+it("reads Esc and a quick letter over SSH as Esc, then the letter", async () => {
+  const test = createTestApp();
+  await test.play("<down><down><down><down><down><enter>", "<alt+s>");
+  expect(test.app.overview().threads.filter((row) => row.shelf === "settled")).toHaveLength(2);
+});
+
+it("keeps the marked row where it is when threads arrive above it", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client, size: [80, 15] });
+  await test.play("<end><up><up>");
+  const before = test.screen.find("▎");
+  const project = client.overview.get().projects[0]!;
+  for (const text of ["One more", "And another"])
+    await client.startThread({
+      environmentId: project.environmentId,
+      projectId: project.id,
+      text,
+      model: null,
+      workspace: { kind: "project" },
+    });
+  await test.pass(0);
+  expect(test.screen.find("▎")).toEqual(before);
+});
+
+it("widens and hides the list, and remembers both", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("++");
+  expect(test.settings().listWidth).toBe(46);
+  await test.play("w");
+  expect(test.settings().listHidden).toBe(true);
+  expect(test.screen.row(5)).not.toContain("│");
+  await test.play("w");
+  expect(test.screen.row(5)).toContain("│");
+});
+
+it("works with the mouse alone", async () => {
+  const test = createTestApp();
+  const click = async (text: string) => {
+    const at = test.screen.find(text)!;
+    test.screen.click(at.x, at.y);
+    await test.pass(0);
+  };
+  await click("Golden score");
+  expect(test.screen.row(0)).toContain("Golden score");
+  await click("^K all commands");
+  expect(test.screen.text()).toContain("Threads and commands");
+  await click("Esc back");
+  await click("Esc read");
+  await click("Esc threads");
+  expect(test.screen.row(0)).toContain("Threads");
+  await click("▸ 1 snoozed");
+  expect(test.screen.text()).toContain("Trainer-Login");
+});

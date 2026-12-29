@@ -1,0 +1,71 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Threads                                                         laptop offline
+────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+ ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+▎? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ $ Watch the restore run                  Running command   homelab          5m
+ ✗ Nightly backup check fails on proxmox  Failed            homelab         43m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+ ◷ Plan the switch to ZFS mirrors         Woke              homelab          2d
+   Move member list to server rendering                     judo-club-site   2h
+   Refactor the alert rules                                 homelab          1d
+
+ ▸ 1 snoozed   ▸ 61 settled
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ judo-club-site  Awaiting Input
+ ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa                                                         bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
+ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiikkkkkkkkkkkkkkiiiilllllllllllllliillli
+ m ddddddddddddddddddddd                  nnnnnnnnnnnnnnn   ddddddd          dd
+ o aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  pppppp            ddddddd         ddd
+ q aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  rrrr              dddddddddd      ddd
+ s aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa         bbbb              ddddddd          dd
+   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
+   dddddddddddddddddddddddd                                 ddddddd          dd
+
+ ddddddddddd   dddddddddddd
+
+
+
+
+
+
+
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+               ffffffffffffffff
+ aaddddd   aaaaaddddd   addddddd   addddddd   aaddddd   addddddd     addddddddd
+--------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  needs
+g  accent on marked
+h  needs bold on marked
+i  text on marked
+j  text bold on marked
+k  needs on marked
+l  quiet on marked
+m  running bold
+n  running
+o  failed bold
+p  failed
+q  done bold
+r  done
+s  woke bold

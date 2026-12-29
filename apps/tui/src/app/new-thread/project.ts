@@ -19,7 +19,7 @@ export function startingProject(
         project.environmentId === row.ref.environmentId && project.title === row.projectTitle,
     );
   const open = app.openKey() === null ? null : ofThread();
-  if (open) return { project: open, why: "as in the open thread" };
+  if (open) return { project: open, why: "from the open thread" };
   const here =
     folder === null
       ? undefined
@@ -28,7 +28,7 @@ export function startingProject(
           .toSorted((a, b) => b.path.length - a.path.length)[0];
   if (here) return { project: here, why: "the folder you started in" };
   const marked = ofThread();
-  if (marked) return { project: marked, why: "as in the marked thread" };
+  if (marked) return { project: marked, why: "from the marked thread" };
   const last = threads[0] && ofThread(threads[0]);
   if (last) return { project: last, why: "used last" };
   return own[0] ? { project: own[0], why: own[0].path } : null;

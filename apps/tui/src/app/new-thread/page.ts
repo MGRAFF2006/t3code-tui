@@ -190,10 +190,10 @@ export function createNewThread(app: App, options: { readonly folder: string | n
     places: () => ["new-thread", "write"],
     hints: () => [
       "new.start",
-      "new.another",
       "box.newLine",
       "app.options",
       "page.back",
+      "new.another",
       "app.quit",
     ],
     status: () => ({ left: [], right: [] }),
@@ -257,7 +257,7 @@ export function createNewThread(app: App, options: { readonly folder: string | n
         surface.text(
           3,
           y + 3 + index,
-          [quiet(padded(name, NAMES)), { text: `${padded(value, VALUES)}  ` }, quiet(about)],
+          [quiet(padded(name, NAMES)), { text: padded(`${value} `, VALUES) }, quiet(about)],
           undefined,
           width - 4,
         );

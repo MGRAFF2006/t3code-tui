@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   ↪ now : timer.deadline - timer.pausedAt;
+     }
+
+   Case        Before   After
+   ──────────────────────────
+   1 pause      0.9 s    0 ms
+   12 pauses   10.7 s    0 ms
+
+   All 48 tests pass.
+
+▎± Changed 1 file  +1 −1
+────────────────────────────────────────────────── Opus 5.5
+ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   c copy   Esc threads     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+   cc
+
+
+   aaaa        aaaaaa   aaaaa
+   dddddddddddddddddddddddddd
+
+
+
+
+
+ec
+dddddddddddddddddddddddddddddddddddddddddddddddddd cccccccc
+ d ccccccccccccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   accccc   aaacccccccc     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent

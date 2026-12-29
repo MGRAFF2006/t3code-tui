@@ -1,0 +1,44 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Threads                                     laptop offline
+────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋  scoreboard       1h
+ ! Add keyboard control for penalties   scoreboard      11m
+   ↓ 7 more
+ ▸ 1 snoozed   ▸ 61 settled
+ Actions for Größere Anzeige für 日本語 names 🥋 ───────────
+▎  Settle thread                                          s
+   Snooze thread                                          z
+   Mark unread                                            u
+   Rename thread                                          r
+   Copy thread ID
+──────────────────────────────────────────────────── 5 of 5
+ ❯ Type to filter
+ Enter run   ↑↓ move   Esc back
+------------------------------------------------------------
+ aaaaaaa                                     bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+   dddddddd
+ ddddddddddd   dddddddddddd
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccc
+fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
+                                                          d
+                                                          d
+                                                          d
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd
+ j dddddddddddddd
+ aaaaadddd   aaddddd   aaaddddd
+------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  text on marked
+h  text bold on marked
+i  quiet on marked
+j  accent bold

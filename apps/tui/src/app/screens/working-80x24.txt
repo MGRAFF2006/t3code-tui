@@ -1,0 +1,58 @@
+80x24, cursor 48,22
+--------------------------------------------------------------------------------
+ Watch the restore run   homelab                                        offline
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+ ❯ Restore the snapshot and watch it.                                     20:54
+
+ ▸ Working                                                                20:54
+
+ ▸ Ran tail                                                       20:54  5m 57s
+
+ ▸ Tasks 1 of 3  Watch the restore
+
+ ❯ When it is done, compare the checksums.                               queued
+
+ ○ Reconnecting to laptop ────────────────────────── Opus 5.5, High, Supervised
+ ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter send later   ^S send later   ^R try now   Esc read       ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaa   bbbbbbb                                        ccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                     bbbbb
+
+ b bbbbbbb                                                                bbbbb
+
+ b bbbbbbbb                                                       bbbbbbbbbbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                               bbbbbb
+
+ eeeeeeeeeeeeeeeeeeeeeeee dddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
+ f
+ aaaaabbbbbbbbbbb   aabbbbbbbbbbb   aabbbbbbbb   aaabbbbb       aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  woke bold
+d  rule
+e  woke
+f  accent bold

@@ -268,7 +268,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         "page.enter",
         "page.copy",
         "thread.settle",
-        "page.other",
+        { id: "page.other", label: requests.current() ? "answer" : "write" },
         { id: "page.back", label: "threads" },
         { id: "page.jump", label: "your messages" },
       ];
@@ -313,6 +313,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     stays: true,
     thread: () => ref,
     submit,
+    away,
+    canSendQueued: () =>
+      lineText(line) === "" && handle.get().entries.some((entry) => entry.kind === "queued"),
     title: () => {
       const now = row();
       return {
@@ -343,7 +346,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         return { above: 0, below: 0 };
       }
       // One empty row keeps the newest line off the rule below it.
-      const room = Math.max(1, height - (height > 11 ? 1 : 0));
+      const room = Math.max(1, height - (view.small ? 0 : 1));
       all = measureParts(partsOf(thread.entries, clock.now()), width, room);
       return drawReading(surface.sub({ x: 0, y: 0, width, height: room }), reading, all, {
         focused: view.focused && where === "read",
@@ -423,11 +426,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       },
     },
     stop: () => {
-      const { running: busy } = handle.get();
+      const { running: busy, runningSince } = handle.get();
       if (!busy) return null;
       return {
-        words: "^C again stops this turn.",
-        still: () => handle.get().running,
+        name: "Stop this turn",
+        // Another turn may have begun meanwhile, and nobody asked to stop that one.
+        still: () => handle.get().running && handle.get().runningSince === runningSince,
         run: () => void app.act(() => handle.interrupt(), { say: "Stopped." }),
       };
     },

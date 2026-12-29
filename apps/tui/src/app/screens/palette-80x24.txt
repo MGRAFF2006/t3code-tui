@@ -1,0 +1,62 @@
+80x24, cursor 5,22
+--------------------------------------------------------------------------------
+ Add keyboard control for penalties   scoreboard                 1 needs you ^G
+───────────────────────────────────────────────────────────────────── ↑ 2 lines
+ ▸ Working                                                                20:48
+
+ ▸ Read 1 file and changed 1 file                                 20:48      3s
+
+   The keys are in place. I want to run the display tests next.
+
+   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+   src/input/keys.test.ts && git diff --stat
+
+ Threads and commands ──────────────────────────────────────────────────────────
+▎  Settle thread                                                              s
+ ✓ Golden score timer drifts after a pause  scoreboard                      30m
+   Move member list to server rendering  judo-club-site                      2h
+   Connect
+
+
+
+
+
+─────────────────────────────────────────────────────────────────────── 4 of 31
+ ❯ se
+ Enter run   ↑↓ move   Esc back         the keys on the right are the short way
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccccbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+ b bbbbbbb                                                                bbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
+
+
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+effgggggggggggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffhf
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb                      bbb
+                                       bbbbbbbbbbbbbbbb                      bb
+
+
+
+
+
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
+ j
+ aaaaabbbb   aabbbbb   aaabbbbb        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  quiet on marked
+i  done bold
+j  accent bold

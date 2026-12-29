@@ -43,7 +43,7 @@ export interface Action {
   /** One or two words for the hint line. */
   readonly hint?: string | ((app: App) => string);
   /** What the keys sheet says. Left out: the action is not listed there. */
-  readonly help?: string;
+  readonly help?: string | ((app: App) => string);
   /** The key and words of the keys sheet when it speaks for a second action too: `s z`. */
   readonly helpKeys?: string;
   /** The kind of thing it acts on, see `Page.marked`. It is then listed in `m`. */
@@ -105,6 +105,8 @@ export interface PageView {
   readonly active: boolean;
   /** And there is no cursor, so the bar shows where they go. */
   readonly focused: boolean;
+  /** Under 20 rows: no empty rows to set things apart. */
+  readonly small: boolean;
 }
 
 /** One place on the screen, from the title line to the hints. Everything is asked again for each frame. */
@@ -145,7 +147,8 @@ export interface Page {
   readonly goOn?: () => { readonly words: string; readonly run: () => void } | null;
   /** `^C` `^C`: what the second press stops, or null when nothing runs. */
   readonly stop?: () => {
-    readonly words: string;
+    /** `Stop this turn`. The first press says it, Ctrl+K lists it. */
+    readonly name: string;
     readonly run: () => void;
     readonly still: () => boolean;
   } | null;
@@ -191,6 +194,8 @@ interface SheetBase {
 /** Rows with a key in front, for up to nine fixed answers. No cursor. */
 export interface ChooseSheet extends SheetBase {
   readonly kind: "choose";
+  /** What the keys do, `choose` if left out. */
+  readonly verb?: string;
   /** Said above the answers. */
   readonly text?: string;
   readonly answers: ReadonlyArray<{
@@ -214,6 +219,8 @@ export interface PickSheet extends SheetBase {
   readonly text?: string;
   /** Called for each frame. The page keeps what is expensive. */
   readonly rows: (query: string) => ReadonlyArray<PickRow>;
+  /** For lists without an end: a third of the screen, so that the page behind stays readable. */
+  readonly long?: boolean;
   /** How many there are without a filter. */
   readonly total?: () => number;
   readonly empty?: string;
@@ -245,7 +252,7 @@ export interface TextSheet extends SheetBase {
   readonly lines: (width: number) => ReadonlyArray<Line>;
   readonly status: string;
   /** Stands where the line is. */
-  readonly foot: string;
+  readonly foot: (width: number) => string;
 }
 
 export type Sheet = ChooseSheet | PickSheet | AskSheet | FormSheet | TextSheet;

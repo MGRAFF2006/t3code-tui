@@ -27,7 +27,7 @@ export const settingsActions: ReadonlyArray<Action> = [
   {
     id: "setting.enter",
     name: "While the agent works, Enter",
-    terms: ["queue", "steer", "setting"],
+    terms: ["queue", "steer"],
     run: choose("While the agent works, Enter", "enterWhileWorking", [
       ["queue", "queues", "the message waits for the end of the turn"],
       ["steer", "steers", "the agent reads it at its next step"],
@@ -36,7 +36,7 @@ export const settingsActions: ReadonlyArray<Action> = [
   {
     id: "setting.symbols",
     name: "Symbols",
-    terms: ["nerd font", "icons", "setting"],
+    terms: ["nerd font", "icons"],
     run: choose("Symbols", "symbols", [
       ["plain", "Plain", "● ✓ ✗ ◷ work with every font"],
       ["nerd", "Nerd Font", "    are icons if your font has them"],
@@ -45,7 +45,7 @@ export const settingsActions: ReadonlyArray<Action> = [
   {
     id: "setting.colours",
     name: "Light or dark",
-    terms: ["theme", "colors", "setting"],
+    terms: ["theme", "colors"],
     run: choose("Light or dark", "colours", [
       ["terminal", "Like the terminal", "follows it when it changes"],
       ["dark", "Dark", ""],
@@ -55,7 +55,7 @@ export const settingsActions: ReadonlyArray<Action> = [
   {
     id: "setting.bell",
     name: "Bell when a thread needs you",
-    terms: ["sound", "notification", "setting"],
+    terms: ["sound", "notification"],
     run: choose("Bell when a thread needs you", "bell", [
       [true, "On", "rings while the terminal is not in front"],
       [false, "Off", "the title still counts them"],

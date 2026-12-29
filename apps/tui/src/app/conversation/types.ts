@@ -14,6 +14,10 @@ export interface Conversation extends Page {
   readonly stays: true;
   /** What runs `Enter` and `Ctrl+S` in the box. */
   readonly submit: (how: "enter" | "other") => void;
+  /** The machine is not there, so messages wait. */
+  readonly away: () => boolean;
+  /** The box is empty and a message waits, so `Ctrl+S` sends that one. */
+  readonly canSendQueued: () => boolean;
 }
 
 export type CreateConversation = (

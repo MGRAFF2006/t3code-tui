@@ -1,0 +1,99 @@
+120x40, cursor 48,38
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Add keyboard control for penalties   scoreboard              1 needs you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+▎! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │ ❯ Let the table official add shido with the keyboard.                 20:48
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │ ▸ Working                                                             20:48
+                                          │
+                                          │ ▸ Read 1 file and changed 1 file                              20:48      3s
+                                          │
+                                          │   The keys are in place. I want to run the display tests next.
+                                          │
+                                          │   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
+                                          │   src/input/keys.test.ts && git diff --stat
+                                          │
+                                          │ Threads and commands ───────────────────────────────────────────────────────
+                                          │▎  Settle thread                                                           s
+                                          │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
+                                          │   Move member list to server rendering  judo-club-site                   2h
+                                          │   Connect
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 4 of 33
+ scoreboard  Pending Approval  feat/pena… │ ❯ se
+ Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              eeeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ f ddddddddddddddddddddd               dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+   dddddddddddddddddddddddd            dd c
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
+ ddddddddddd   dddddddddddd               c
+                                          c d ddddddd                                                             ddddd
+                                          c
+                                          c d dddddddddddddddddddddddddddddd                              ddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                          c   ddddddddddddddddddddddddddddddddddddddddd
+                                          c
+                                          c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          cjkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
+                                          c h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
+                                          c                                       dddddddddddddddd                   dd
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
+           nnnnnnnnnnnnnnnnnndddddddddddd c o
+ aaaaadddd   aaddddd   aaaddddd                                                dddddddddddddddddddddddddddddddddddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent on marked
+k  text on marked
+l  text bold on marked
+m  quiet on marked
+n  needs
+o  accent bold

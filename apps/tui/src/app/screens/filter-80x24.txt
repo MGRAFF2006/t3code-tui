@@ -1,0 +1,63 @@
+80x24, cursor 7,22
+--------------------------------------------------------------------------------
+ Threads                                                         laptop offline
+────────────────────────────────────────────────────────────────────────────────
+▎? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+   Move member list to server rendering                     judo-club-site   2h
+
+ ▾ 1 snoozed
+   Trainer-Login mit Passkeys prüfen                        judo-club-site   1d
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Filter ─────────────────────────────────────────────────────────────── 3 of 11
+ ❯ judo
+ Enter open   ↑↓ move   Tab keep the filter   Esc clear         ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaa                                                         bbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+defgggggggggggggggggggggggggggggggggggggffhhhhhhhhhhhhhhffffiiiiiiiiiiiiiiffiiif
+   jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj                     jjjjjjjjjjjjjj   jj
+
+ jjjjjjjjjjj
+   jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj                        jjjjjjjjjjjjjj   jj
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ aaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc jjjjjjj
+ k
+ aaaaajjjjj   aajjjjj   aaajjjjjjjjjjjjjjjj   aaajjjjjj         aajjjjjjjjjjjjj
+--------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  accent on marked
+e  needs bold on marked
+f  text on marked
+g  text bold on marked
+h  needs on marked
+i  quiet on marked
+j  quiet
+k  accent bold

@@ -1,0 +1,98 @@
+120x40, cursor 46,38
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │                                                               2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ $ Watch the restore run               5m │
+ ✗ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ◷ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │   Enter opens the marked thread
+                                          │   ^N    starts a new one
+                                          │   ^K    finds threads and commands
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
+                                          │▎  Settle thread                                                           s
+                                          │   Snooze thread                                                           z
+                                          │   Mark unread                                                             u
+                                          │   Rename thread                                                           r
+                                          │   Copy thread ID
+                                          │
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────────── 5 of 5
+ scoreboard  Pinned                       │ ❯ Type to filter
+ Enter run   ↑↓ move   Esc back                                                                         ^K all commands
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c                                                               dddddddddddee
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ f eeeeeeeeeeeeeeeeeeeee               ee c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      ee c
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
+   eeeeeeeeeeeeeeeeeeeeeeee            ee c
+                                          c
+ eeeeeeeeeee   eeeeeeeeeeee               c
+                                          c
+                                          c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+                                          c   aaeeeeeeeeeeeeeeeeeeee
+                                          c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccc
+                                          cjkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
+                                          c                                                                           e
+                                          c                                                                           e
+                                          c                                                                           e
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeee
+           eeeeeeee                       c n eeeeeeeeeeeeee
+ aaaaaeeee   aaeeeee   aaaeeeee                                                                         aaeeeeeeeeeeeee
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  needs bold
+e  quiet
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent on marked
+k  text on marked
+l  text bold on marked
+m  quiet on marked
+n  accent bold

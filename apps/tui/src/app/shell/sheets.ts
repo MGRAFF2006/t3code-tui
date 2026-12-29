@@ -152,7 +152,7 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
   if (sheet.kind === "form") return [enter("change"), move, ...(sheet.hints ?? []), out];
   if (sheet.kind === "text") return [out, ...(sheet.hints ?? [])];
   return [
-    { keys: sheet.answers.map(({ key }) => key).join(" "), label: "answer" },
+    { keys: sheet.answers.map(({ key }) => key).join(" "), label: sheet.verb ?? "choose" },
     ...(sheet.hints ?? []),
     out,
   ];

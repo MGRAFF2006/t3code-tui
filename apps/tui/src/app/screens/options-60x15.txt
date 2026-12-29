@@ -1,0 +1,43 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+ ± Changed 1 file  +1 −1
+ Options for this thread ───────────────────────────────────
+   Model             ✓ Claude Opus 5.5
+▎                      Claude Sonnet 5.5
+                       Claude Haiku 5.5
+                       GPT-5.4
+                       Cursor Auto  Cursor: Not signed in.…
+   Effort              Low
+                       Medium
+                     ✓ High
+   ↓ 8 more
+────────────────────────────────────────────────── 16 of 16
+ ❯ Type to filter: sonnet, low, supervised, plan
+ Enter choose   ↑↓ move   Esc back
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ c
+ aaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddd
+   ccccccccccccccccccaaaaaaaaaaaaaaaaa
+effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffff
+   ccccccccccccccccccaa
+   ccccccccccccccccccaa
+   ccccccccccccccccccaaccccccccccc  ccccccccccccccccccccccc
+   ccccccccccccccccccaa
+   ccccccccccccccccccaa
+   ccccccccccccccccccaaaaaa
+   cccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddd cccccccc
+ i ccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaccccccc   aaccccc   aaaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
+h  text bold on marked
+i  accent bold

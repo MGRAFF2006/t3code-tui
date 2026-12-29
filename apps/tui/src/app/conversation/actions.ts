@@ -8,7 +8,9 @@ const conversation = (app: App) => {
 };
 const working = (app: App) => app.page().ticking?.() === true;
 const words = (app: App, enter: boolean) => {
-  if (!working(app)) return enter ? "send" : "send";
+  if (!enter && conversation(app)?.canSendQueued()) return "send queued";
+  if (conversation(app)?.away()) return "send later";
+  if (!working(app)) return "send";
   const queues = (app.settings().enterWhileWorking === "queue") === enter;
   return queues ? "queue" : "steer";
 };
@@ -24,12 +26,12 @@ export const conversationActions: ReadonlyArray<Action> = [
   },
   {
     id: "box.other",
-    name: "Send the first queued message now",
+    name: (app) => (conversation(app)?.canSendQueued() ? "Send the first queued message now" : ""),
     keys: ["ctrl+s"],
     where: ["conversation"],
     hint: (app) => words(app, false),
     help: "steer instead of queue, or the other way round",
-    when: working,
+    when: (app) => working(app) || conversation(app)?.canSendQueued() === true,
     run: (app) => conversation(app)?.submit("other"),
   },
 ];

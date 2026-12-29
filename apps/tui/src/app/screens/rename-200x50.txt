@@ -1,0 +1,114 @@
+200x50, cursor 112,48
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                                                                                                               2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+ $ Watch the restore run            homelab          5m │
+ ✗ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ◷ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+   Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                    Enter opens the marked thread
+                                                        │                    ^N    starts a new one
+                                                        │                    ^K    finds threads and commands
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│───────────────── Rename thread ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ scoreboard  Pinned                                     │                  ❯ Größere Anzeige für 日本語 names 🥋
+ Enter rename   Esc back                                                                                                                                                                ^K all commands
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                                                                                                               dddddddddddee
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeee       ee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee  eee c
+ f eeeeeeeeeeeeeeeeeeeee            eeeeeee          ee c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee         eee c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee          ee c
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
+   eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
+                                                        c
+ eeeeeeeeeee   eeeeeeeeeeee                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+                                                        c                    aaeeeeeeeeeeeeeeeeeeee
+                                                        c                    aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc aaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           eeeeeeee                                     c                  j
+ aaaaaeeeeeee   aaaeeeee                                                                                                                                                                aaeeeeeeeeeeeee
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  needs bold
+e  quiet
+f  running bold
+g  failed bold
+h  done bold
+i  woke bold
+j  accent bold

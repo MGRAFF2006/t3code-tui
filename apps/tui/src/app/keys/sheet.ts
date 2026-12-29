@@ -20,12 +20,21 @@ const NAMES: Readonly<Record<string, string>> = {
 
 function entries(app: App, actions: ReadonlyArray<Action>): ReadonlyArray<Entry> {
   return actions
-    .filter((action) => action.help !== undefined && app.table.possible(action) !== false)
-    .map((action) => ({ keys: action.helpKeys ?? app.table.keyOf(action), words: action.help! }));
+    .filter((action) => {
+      const possible = app.table.possible(action);
+      return action.help !== undefined && (possible === true || (possible && isGlobal(action)));
+    })
+    .map((action) => ({
+      keys: action.helpKeys ?? app.table.keyOf(action),
+      words: typeof action.help === "function" ? action.help(app) : action.help!,
+    }));
 }
 
 const isGlobal = ({ keys, where }: Action) =>
-  where === undefined && (keys?.some((key) => key.startsWith("ctrl+")) ?? false);
+  where === undefined && (keys?.[0]?.startsWith("ctrl+") ?? false);
+/** The daily ones first. */
+const ORDER = "gkndofcqptzr";
+const orderOf = ({ keys }: Action) => ORDER.indexOf(keys?.[0]?.at(-1) ?? "");
 
 const cell = ({ keys, words }: Entry): ReadonlyArray<Span> => [
   { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: { bold: true } },
@@ -35,7 +44,10 @@ const cell = ({ keys, words }: Entry): ReadonlyArray<Span> => [
 export function openKeys(app: App): void {
   const places = app.page().places();
   const place = Object.keys(NAMES).find((name) => places.includes(name)) ?? "read";
-  const everywhere = entries(app, app.table.all.filter(isGlobal));
+  const everywhere = entries(
+    app,
+    app.table.all.filter(isGlobal).toSorted((a, b) => orderOf(a) - orderOf(b)),
+  );
   const here = entries(
     app,
     app.table.all.filter(
@@ -81,7 +93,10 @@ export function openKeys(app: App): void {
     kind: "text",
     title: "Keys",
     status: "^ means Ctrl",
-    foot: "See the cursor: letters are text. No cursor: letters are commands.",
+    foot: (width) =>
+      width < 72
+        ? "Without a cursor, letters are commands."
+        : "See the cursor: letters are text. No cursor: letters are commands.",
     hints: [
       { keys: "^K", label: "find any command by name", run: () => app.table.run("app.commands") },
     ],
