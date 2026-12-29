@@ -11,7 +11,7 @@ export interface VirtualCell {
 
 const blank = (style = "0"): VirtualCell => ({ text: " ", style, link: "" });
 const SEQUENCE =
-  /\x1b(?:\[([<>=?]?[\d;:]*)([A-Za-z])|\](\d+);([^\x07\x1b]*)(?:\x07|\x1b\\)|_[^\x1b]*\x1b\\)/y;
+  /\x1b(?:\[([<>=?]?[\d;:]*)([A-Za-z])|\](\d+);([^\x07\x1b]*)(?:\x07|\x1b\\)|[_P][^\x1b]*\x1b\\)/y;
 
 export class VirtualTerminal {
   cells: Array<Array<VirtualCell>> = [];

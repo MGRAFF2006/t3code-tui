@@ -102,7 +102,10 @@ export interface Surface {
    * areas only when the button goes up without a drag, together with its release, so that selecting is never a click.
    */
   selectable(rect: Rect): void;
-  /** Draws an image if the terminal can, otherwise returns false and draws nothing. */
+  /**
+   * Draws an image if the terminal can, otherwise returns false and draws nothing. Also false while a part of it is
+   * scrolled away. `imageCells` in image/images.ts gives a rectangle in its proportions.
+   */
   image(rect: Rect, image: { readonly id: string; readonly png: Uint8Array }): boolean;
 }
 

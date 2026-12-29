@@ -4,7 +4,8 @@ import { nerdIcon } from "../icons.ts";
 import { measure, take } from "../text/cells.ts";
 import { clean } from "../text/clean.ts";
 import type { Line, Rect, Span, Style, Surface } from "../types.ts";
-import { Grid } from "./grid.ts";
+import type { PlacedImage } from "../image/images.ts";
+import { type Grid, imageGlyph } from "./grid.ts";
 import type { RowInfo } from "./selection.ts";
 import { ICON, styleNumber } from "./style.ts";
 
@@ -25,15 +26,23 @@ export interface Frame {
   readonly hits: Array<HitArea>;
   readonly selectable: Array<Rect>;
   readonly rows: Array<RowInfo>;
+  readonly images: Array<PlacedImage>;
+  readonly canShow: (png: Uint8Array) => boolean;
 }
 
-export const createFrame = (grid: Grid, nerd = false): Frame => ({
+export const createFrame = (
+  grid: Grid,
+  nerd = false,
+  canShow: Frame["canShow"] = () => false,
+): Frame => ({
   grid,
   nerd,
   cursor: null,
   hits: [],
   selectable: [],
   rows: [],
+  images: [],
+  canShow,
 });
 
 const NONE: ReadonlyArray<Span> = [];
@@ -177,7 +186,17 @@ export class GridSurface implements Surface {
     if (visible.width > 0 && visible.height > 0) this.frame.selectable.push(visible);
   }
 
-  image(): boolean {
-    return false;
+  image(rect: Rect, image: { readonly id: string; readonly png: Uint8Array }): boolean {
+    const visible = this.visible(rect);
+    const whole = visible.width === rect.width && visible.height === rect.height;
+    if (!whole || rect.width < 1 || rect.height < 1 || !this.frame.canShow(image.png)) return false;
+    const { grid } = this.frame;
+    this.paint(rect, {});
+    for (let y = visible.y; y < visible.y + visible.height; y++) {
+      const from = y * grid.width + visible.x;
+      grid.glyphs.fill(imageGlyph(image.id), from, from + visible.width);
+    }
+    this.frame.images.push({ ...image, rect: visible });
+    return true;
   }
 }

@@ -1,9 +1,13 @@
+// oxlint-disable effecttsgo/node-builtin-import -- a plain script
 /**
  * Shows the drawing layer in a real terminal: `node demo.ts` or `bun demo.ts`.
  * Arrows, wheel or click move the mark, Tab swaps the page, `n` Nerd Font, Space starts and stops the stream, `q` ends.
  */
+import * as NodeFS from "node:fs";
+
 import { openTerminal } from "../term/terminal.ts";
 import { icon, type SymbolName } from "./icons.ts";
+import { imageCells } from "./image/images.ts";
 import { createRenderer } from "./renderer.ts";
 import { INKS } from "./screen/style.ts";
 import { createMarkdown, createText } from "./text/markdown.ts";
@@ -61,7 +65,12 @@ const QUIET: Style = { ink: "quiet" };
 const terminal = openTerminal();
 const renderer = createRenderer(terminal);
 let marked = Number(process.env.DEMO_MARK ?? 1);
-const PAGES = { list: drawList, styles: drawStyles, conversation: drawConversation };
+const PAGES = {
+  list: drawList,
+  styles: drawStyles,
+  conversation: drawConversation,
+  image: drawImage,
+};
 type Page = keyof typeof PAGES;
 const names = Object.keys(PAGES) as Array<Page>;
 let page: Page = names.find((name) => name === process.env.DEMO_PAGE) ?? "list";
@@ -192,6 +201,21 @@ function drawConversation(surface: Surface): void {
   const lines = CONVERSATION.flatMap((block) => [...block.lines(surface.width), { spans: [] }]);
   const from = Math.max(0, lines.length - height);
   lines.slice(from).forEach((line, i) => surface.line(2 + i, line));
+}
+
+const png = process.env.DEMO_IMAGE ? NodeFS.readFileSync(process.env.DEMO_IMAGE) : null;
+
+/** The mark moves the picture. */
+function drawImage(surface: Surface): void {
+  surface.line(0, { spans: [{ text: " Image", style: { bold: true } }] });
+  surface.rule(1);
+  if (png === null) return void surface.text(1, 3, "Set DEMO_IMAGE to a PNG file.");
+  const most = { width: surface.width - 20, height: surface.height - 8 };
+  const size = imageCells(png, most, terminal.capabilities.cellPixels);
+  if (size === null) return;
+  surface.text(0, 4, "text at the left");
+  const shown = surface.image({ x: 18, y: 2 + marked, ...size }, { id: "demo", png });
+  surface.text(1, surface.height - 3, shown ? `${size.width}x${size.height}` : "[Image: demo.png]");
 }
 
 renderer.setView((surface) => {

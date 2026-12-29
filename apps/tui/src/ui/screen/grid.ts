@@ -22,6 +22,18 @@ function glyphOf(cluster: string): number {
   return glyph;
 }
 
+/** A blank that the text layer leaves alone, because a picture is in front of it. */
+export function imageGlyph(id: string): number {
+  const key = `\0${id}`;
+  let glyph = clusterGlyphs.get(key);
+  if (glyph === undefined) {
+    glyph = FIRST_CLUSTER + clusterTexts.length;
+    clusterTexts.push(" ");
+    clusterGlyphs.set(key, glyph);
+  }
+  return glyph;
+}
+
 export const isCluster = (glyph: number) => glyph >= FIRST_CLUSTER;
 export const glyphText = (glyph: number) =>
   glyph >= FIRST_CLUSTER ? clusterTexts[glyph - FIRST_CLUSTER]! : String.fromCodePoint(glyph);

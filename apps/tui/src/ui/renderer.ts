@@ -1,4 +1,5 @@
 import type { MouseEvent, Terminal } from "../term/types.ts";
+import { Images } from "./image/images.ts";
 import { createLook, difference, type Look } from "./screen/difference.ts";
 import { Grid } from "./screen/grid.ts";
 import { MouseRouter } from "./screen/mouse.ts";
@@ -48,6 +49,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   const clock = options.clock ?? REAL_CLOCK;
   const interval = options.dataInterval ?? 1000 / 30;
   const mouse = new MouseRouter();
+  const images = new Images();
   let { theme = {}, nerdFont = false } = options;
   let look: Look = makeLook();
   let view: ((surface: Surface) => void) | null = null;
@@ -89,13 +91,18 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     }
     lastFrame = clock.now();
     spare.clear();
-    frame = createFrame(spare, nerdFont);
+    const { capabilities, encode } = terminal;
+    frame = createFrame(spare, nerdFont, (png) => images.canShow(png, capabilities));
     view(GridSurface.whole(frame));
     if (selection?.apply(spare, frame.rows, frame.selectable) === false) dropSelection();
-    const changes = difference(unknown ? null : front, spare, look);
+    const known = unknown ? null : front;
+    const changes =
+      difference(known, spare, look) +
+      images.update(frame.images, known, spare, capabilities, encode);
     const moved = cursor?.x !== frame.cursor?.x || cursor?.y !== frame.cursor?.y;
     if (changes === "" && !moved) return;
     if (!terminal.writeFrame(changes, frame.cursor)) {
+      images.undo();
       behind = true;
       missed = true;
       return;
@@ -198,7 +205,11 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
 
   const offEvent = terminal.onEvent((event) => {
     if (event.type === "mouse") onMouse(event);
-    else if (event.type === "resize" || event.type === "changed") redraw();
+    else if (event.type === "resize") redraw();
+    else if (event.type === "changed") {
+      images.forget();
+      redraw();
+    }
   });
   const offDrain = terminal.onDrain(() => {
     behind = false;
