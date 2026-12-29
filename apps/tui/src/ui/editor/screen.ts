@@ -1,8 +1,6 @@
 /** Test help: types like a person, and shows what a person would see. */
 import type { KeyEvent, MouseEvent, TerminalEvent } from "../../term/types.ts";
-import { glyphText, Grid, REST } from "../screen/grid.ts";
-import { meaningOf } from "../screen/style.ts";
-import { type Frame, GridSurface } from "../screen/surface.ts";
+import { createTestScreen } from "../testing.ts";
 import { nextStop } from "./cells.ts";
 import { draw, type EditorState, height, sized, update } from "./index.ts";
 
@@ -54,20 +52,21 @@ export function play(
 
 /** Rows as seen: `|` is the cursor, `‹ ›` the selection. */
 export function show(state: EditorState): ReadonlyArray<string> {
-  const grid = new Grid(state.width, height(state));
-  const frame: Frame = { grid, nerd: false, cursor: null, hits: [] };
-  draw(state, GridSurface.whole(frame), true);
-  return Array.from({ length: grid.height }, (_, y) => {
+  const rows = height(state);
+  const screen = createTestScreen({ columns: state.width, rows });
+  screen.renderer.setView((surface) => draw(state, surface, true));
+  const { cursor } = screen;
+  return Array.from({ length: rows }, (_, y) => {
     let line = "";
     let selected = false;
-    for (let x = 0; x < grid.width; x += 1) {
-      const at = y * grid.width + x;
-      const glyph = grid.glyphs[at] ?? REST;
-      const now = meaningOf(grid.styles[at] ?? 0).paper === "selected";
-      if (now !== selected) line += now ? "‹" : "›";
-      selected = now;
-      if (frame.cursor?.x === x && frame.cursor.y === y) line += "|";
-      if (glyph !== REST) line += glyphText(glyph);
+    for (let x = 0; x < state.width; x += 1) {
+      const { text, paper } = screen.cell(x, y);
+      if ((paper === "selected") !== selected) {
+        selected = !selected;
+        line += selected ? "‹" : "›";
+      }
+      if (cursor?.x === x && cursor.y === y) line += "|";
+      line += text;
     }
     return `${line}${selected ? "›" : ""}`.trimEnd();
   });
