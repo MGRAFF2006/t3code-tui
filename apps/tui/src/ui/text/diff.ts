@@ -69,39 +69,43 @@ export function parsePatch(patch: string): ReadonlyArray<DiffItem> {
 
 const SIGNS = { same: " ", added: "+", removed: "-" } as const;
 
+interface CodeRow {
+  readonly spans: ReadonlyArray<Span>;
+  readonly padding: number;
+}
+
+const emptyRow = (width: number): CodeRow => ({
+  spans: [{ text: " ".repeat(width) }],
+  padding: width,
+});
+
 /** Number, sign and code of one line in `width` cells, one more row for each `width` it is too long. */
 function codeRows(
   item: DiffItem | null,
   digits: number,
   width: number,
   side: "before" | "after" = "after",
-): Array<ReadonlyArray<Span>> {
+): Array<CodeRow> {
   const kind = item?.kind;
   if (item === null || (kind !== "same" && kind !== "added" && kind !== "removed"))
-    return [[{ text: " ".repeat(width) }]];
+    return [emptyRow(width)];
   const paper: Paper | undefined = kind === "same" ? undefined : kind;
-  const on: Style | undefined = paper && { paper };
+  const on: Style = paper === undefined ? {} : { paper };
   const room = Math.max(2, width - digits - 4);
   const number = String(item[side] ?? item.before);
-  return cut(
-    [
-      on === undefined
-        ? { text: expandTabs(item.text) }
-        : { text: expandTabs(item.text), style: on },
-    ],
-    room,
-  ).map((spans, i) => {
-    const free = room - spans.reduce((sum, span) => sum + measure(span.text), 0);
-    return [
-      { text: ` ${(i === 0 ? number : "").padStart(digits)} `, style: QUIET },
-      i === 0
-        ? { text: `${SIGNS[kind]} `, style: { ...on, ink: paper ?? "quiet" } }
-        : { text: `${SYMBOLS.wrapped} `, style: { ...on, ink: "quiet" } },
-      ...spans,
-      ...(free > 0
-        ? [on === undefined ? { text: " ".repeat(free) } : { text: " ".repeat(free), style: on }]
-        : []),
-    ];
+  return cut([{ text: expandTabs(item.text), style: on }], room).map((spans, i) => {
+    const padding = room - spans.reduce((sum, span) => sum + measure(span.text), 0);
+    return {
+      padding,
+      spans: [
+        { text: ` ${(i === 0 ? number : "").padStart(digits)} `, style: QUIET },
+        i === 0
+          ? { text: `${SIGNS[kind]} `, style: { ...on, ink: paper ?? "quiet" } }
+          : { text: `${SYMBOLS.wrapped} `, style: { ...on, ink: "quiet" } },
+        ...spans,
+        ...(padding > 0 ? [{ text: " ".repeat(padding), style: on }] : []),
+      ],
+    };
   });
 }
 
@@ -122,9 +126,9 @@ const plainRow = (item: DiffItem, index: number, digits: number, width: number):
 function unified(items: ReadonlyArray<DiffItem>, digits: number, width: number): Array<DiffRow> {
   return items.flatMap((item, index) => {
     if (item.kind === "hunk" || item.kind === "note") return [plainRow(item, index, digits, width)];
-    return codeRows(item, digits, width - 1).map((spans, i): DiffRow => ({
+    return codeRows(item, digits, width - 1).map(({ spans, padding }, i): DiffRow => ({
       item: index,
-      line: { spans, gutter: digits + 4, ...(i > 0 && { wrapped: true }) },
+      line: { spans, padding, gutter: digits + 4, ...(i > 0 && { wrapped: true }) },
     }));
   });
 }
@@ -135,21 +139,20 @@ function split(items: ReadonlyArray<DiffItem>, digits: number, width: number): A
   const pair = (left: number | null, right: number | null) => {
     const one = codeRows(left === null ? null : items[left]!, digits, half, "before");
     const two = codeRows(right === null ? null : items[right]!, digits, half);
-    const blank = [{ text: " ".repeat(half) }];
-    for (let i = 0; i < Math.max(one.length, two.length); i++)
+    for (let i = 0; i < Math.max(one.length, two.length); i++) {
+      const first = one[i] ?? emptyRow(half);
+      const second = two[i] ?? emptyRow(half);
       rows.push({
         item: right ?? left!,
         line: {
-          spans: [
-            ...(one[i] ?? blank),
-            { text: "│", style: { ink: "rule" } },
-            ...(two[i] ?? blank),
-          ],
+          spans: [...first.spans, { text: "│", style: { ink: "rule" } }, ...second.spans],
           gutter: digits + 4,
-          second: { at: half + 1, gutter: digits + 4 },
+          padding: second.padding,
+          second: { at: half + 1, gutter: digits + 4, firstEnd: half - first.padding },
           ...(i > 0 && { wrapped: true }),
         },
       });
+    }
   };
   for (let i = 0; i < items.length;) {
     const item = items[i]!;

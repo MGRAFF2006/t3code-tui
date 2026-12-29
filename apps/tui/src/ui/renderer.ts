@@ -1,8 +1,9 @@
-import type { Terminal } from "../term/types.ts";
+import type { MouseEvent, Terminal } from "../term/types.ts";
 import { createLook, difference, type Look } from "./screen/difference.ts";
 import { Grid } from "./screen/grid.ts";
 import { MouseRouter } from "./screen/mouse.ts";
-import { type Frame, GridSurface } from "./screen/surface.ts";
+import { contains, Selection } from "./screen/selection.ts";
+import { createFrame, type Frame, GridSurface } from "./screen/surface.ts";
 import { createTheme, type ThemeOptions } from "./theme.ts";
 import type { Renderer, Surface } from "./types.ts";
 
@@ -24,12 +25,17 @@ const REAL_CLOCK: Clock = {
   },
 };
 
+/** Milliseconds between steps while a selection scrolls. */
+const SCROLL_INTERVAL = 50;
+
 export interface RendererOptions {
   readonly theme?: ThemeOptions;
   readonly nerdFont?: boolean;
   /** Milliseconds between frames that only show new data. */
   readonly dataInterval?: number;
   readonly clock?: Clock;
+  /** The person has selected text with the mouse and let go. */
+  readonly onSelect?: (text: string) => void;
 }
 
 export interface OwnRenderer extends Renderer {
@@ -50,7 +56,11 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   /** The terminal shows something else than `front`. */
   let unknown = true;
   let cursor: Frame["cursor"] = null;
-  let hits: Frame["hits"] = [];
+  let frame = createFrame(front);
+  let selection: Selection | null = null;
+  /** The button went down on text and has not moved yet: a click, or the beginning of a selection. */
+  let pressed: MouseEvent | null = null;
+  let cancelScroll: (() => void) | null = null;
   let soon = false;
   let cancelTimer: (() => void) | null = null;
   let lastFrame = Number.NEGATIVE_INFINITY;
@@ -79,9 +89,9 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     }
     lastFrame = clock.now();
     spare.clear();
-    const frame: Frame = { grid: spare, nerd: nerdFont, cursor: null, hits: [] };
+    frame = createFrame(spare, nerdFont);
     view(GridSurface.whole(frame));
-    hits = frame.hits;
+    if (selection?.apply(spare, frame.rows, frame.selectable) === false) dropSelection();
     const changes = difference(unknown ? null : front, spare, look);
     const moved = cursor?.x !== frame.cursor?.x || cursor?.y !== frame.cursor?.y;
     if (changes === "" && !moved) return;
@@ -118,8 +128,76 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     request("input");
   }
 
+  function dropSelection(): void {
+    selection = null;
+    cancelScroll?.();
+    cancelScroll = null;
+  }
+
+  /** While the button is held beyond the edge the text scrolls, through whoever listens to the wheel there. */
+  function scrollOn(): void {
+    cancelScroll = null;
+    const by = selection?.scrolls(front.height) ?? 0;
+    if (by === 0 || pressed === null) return;
+    const action = by < 0 ? "wheel-up" : "wheel-down";
+    mouse.send({ ...pressed, action, button: null }, frame.hits);
+    request("input");
+    cancelScroll = clock.later(SCROLL_INTERVAL, scrollOn);
+  }
+
+  function select(event: MouseEvent, areaIndex: number): Selection {
+    return new Selection(front, frame.rows, frame.selectable, areaIndex, event);
+  }
+
+  function onMouse(event: MouseEvent): void {
+    const areaOf = ({ x, y }: MouseEvent) =>
+      frame.selectable.findLastIndex((area) => contains(area, x, y));
+    if (event.action === "press") {
+      if (selection !== null) {
+        dropSelection();
+        request("input");
+      }
+      pressed = event.button === "left" && areaOf(event) >= 0 ? event : null;
+      if (pressed === null) mouse.send(event, frame.hits);
+      else if (event.clicks > 1) {
+        selection = select(event, areaOf(event));
+        request("input");
+      }
+      return;
+    }
+    if (pressed === null || (event.action !== "drag" && event.action !== "release")) {
+      mouse.send(event, frame.hits);
+      return;
+    }
+    if (event.action === "drag") {
+      if (selection === null && (event.x !== pressed.x || event.y !== pressed.y)) {
+        const areaIndex = areaOf(pressed);
+        if (areaIndex >= 0) selection = select(pressed, areaIndex);
+      }
+      if (selection === null) return;
+      selection.drag(event.x, event.y);
+      if (selection.scrolls(front.height) !== 0 && cancelScroll === null) scrollOn();
+      request("input");
+      return;
+    }
+    cancelScroll?.();
+    cancelScroll = null;
+    if (selection === null) {
+      mouse.send(pressed, frame.hits);
+      mouse.send(event, frame.hits);
+    } else {
+      selection.release();
+      const text = selection.text();
+      if (text === "") {
+        dropSelection();
+        request("input");
+      } else options.onSelect?.(text);
+    }
+    pressed = null;
+  }
+
   const offEvent = terminal.onEvent((event) => {
-    if (event.type === "mouse") mouse.send(event, hits);
+    if (event.type === "mouse") onMouse(event);
     else if (event.type === "resize" || event.type === "changed") redraw();
   });
   const offDrain = terminal.onDrain(() => {
@@ -143,10 +221,18 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       if (next.nerdFont !== undefined) nerdFont = next.nerdFont;
       redraw();
     },
-    selection: { text: () => null, clear: () => {} },
+    selection: {
+      text: () => selection?.text() ?? null,
+      clear() {
+        if (selection === null) return;
+        dropSelection();
+        request("input");
+      },
+    },
     stop() {
       stopped = true;
       cancelTimer?.();
+      cancelScroll?.();
       offEvent();
       offDrain();
     },

@@ -7,7 +7,7 @@ import { createTheme } from "../theme.ts";
 import type { Ink, Paper, Style } from "../types.ts";
 import { createLook, difference } from "./difference.ts";
 import { glyphText, Grid, REST } from "./grid.ts";
-import { type Frame, GridSurface } from "./surface.ts";
+import { createFrame, GridSurface } from "./surface.ts";
 import { VirtualTerminal } from "./virtual-terminal.ts";
 
 /** Repeatable random numbers. */
@@ -41,8 +41,7 @@ const INKS: ReadonlyArray<Ink> = ["text", "quiet", "accent", "failed"];
 const PAPERS: ReadonlyArray<Paper> = ["marked", "added"];
 
 function scribble(grid: Grid, random: ReturnType<typeof randomFrom>): void {
-  const frame: Frame = { grid, nerd: false, cursor: null, hits: [] };
-  const screen = GridSurface.whole(frame);
+  const screen = GridSurface.whole(createFrame(grid));
   const style = (): Style => ({
     ink: random.pick(INKS),
     ...(random.below(3) === 0 && { bold: true }),
@@ -114,7 +113,7 @@ describe("difference", () => {
     const front = new Grid(80, 24);
     const back = new Grid(80, 24);
     for (const grid of [front, back])
-      GridSurface.whole({ grid, nerd: false, cursor: null, hits: [] }).text(0, 3, "some text here");
+      GridSurface.whole(createFrame(grid)).text(0, 3, "some text here");
     expect(difference(front, back, look)).toBe("");
     back.put(5, 3, "T", 0, 0, 80);
     expect(difference(front, back, look)).toBe(`${String.fromCharCode(27)}[4;6HT`);

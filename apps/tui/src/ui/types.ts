@@ -56,8 +56,10 @@ export interface Line {
   readonly gutter?: number;
   /** This row continues the row before it, so copying joins them: directly, or with the space the break took. */
   readonly wrapped?: boolean | "space";
-  /** Two texts side by side, such as old and new: where the second begins, and its own gutter. */
-  readonly second?: { readonly at: number; readonly gutter: number };
+  /** Cells at the end of the spans that only carry a paper and are never copied. */
+  readonly padding?: number;
+  /** Two texts side by side, such as old and new: where the second begins, its gutter, and the end of the first. */
+  readonly second?: { readonly at: number; readonly gutter: number; readonly firstEnd: number };
   /** Whole-row background. */
   readonly paper?: Paper;
 }
@@ -95,7 +97,10 @@ export interface Surface {
    * asked. x and y of the event count from the top left of the area. Drag and release go where the press went.
    */
   hit(rect: Rect, onMouse: (event: MouseEvent) => boolean | void): void;
-  /** Rows inside become selectable text; copying follows `gutter` and `wrapped`. */
+  /**
+   * Text inside can be selected with the mouse; copying follows `gutter` and `wrapped`. A press inside reaches `hit`
+   * areas only when the button goes up without a drag, together with its release, so that selecting is never a click.
+   */
   selectable(rect: Rect): void;
   /** Draws an image if the terminal can, otherwise returns false and draws nothing. */
   image(rect: Rect, image: { readonly id: string; readonly png: Uint8Array }): boolean;
@@ -111,6 +116,7 @@ export interface Renderer {
   /** Asks for a frame. Many requests become one; keys are drawn at once, streaming at most 30 times a second. */
   request(reason: "input" | "data"): void;
   setView(draw: (surface: Surface) => void): void;
+  /** What the mouse has selected. The next press anywhere clears it. */
   readonly selection: { text(): string | null; clear(): void };
   stop(): void;
 }

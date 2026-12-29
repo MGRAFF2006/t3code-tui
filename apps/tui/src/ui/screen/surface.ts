@@ -5,6 +5,7 @@ import { measure, take } from "../text/cells.ts";
 import { clean } from "../text/clean.ts";
 import type { Line, Rect, Span, Style, Surface } from "../types.ts";
 import { Grid } from "./grid.ts";
+import type { RowInfo } from "./selection.ts";
 import { ICON, styleNumber } from "./style.ts";
 
 export interface HitArea {
@@ -22,7 +23,18 @@ export interface Frame {
   readonly nerd: boolean;
   cursor: { readonly x: number; readonly y: number } | null;
   readonly hits: Array<HitArea>;
+  readonly selectable: Array<Rect>;
+  readonly rows: Array<RowInfo>;
 }
+
+export const createFrame = (grid: Grid, nerd = false): Frame => ({
+  grid,
+  nerd,
+  cursor: null,
+  hits: [],
+  selectable: [],
+  rows: [],
+});
 
 const NONE: ReadonlyArray<Span> = [];
 const RULE_STYLE = styleNumber({ ink: "rule" });
@@ -102,13 +114,19 @@ export class GridSurface implements Surface {
       this.paint({ x: 0, y, width: this.width, height: 1 }, { paper: line.paper });
     const right = line.right ?? NONE;
     const edge = this.width - 1;
-    if (right.length === 0) {
-      this.text(0, y, line.spans, undefined, edge);
-      return;
-    }
-    const width = widthOf(right);
-    this.text(0, y, line.spans, undefined, edge - width - 1);
-    this.text(Math.max(0, edge - width), y, right, undefined, Math.min(width, edge));
+    const width = right.length === 0 ? 0 : widthOf(right);
+    const used = this.text(0, y, line.spans, undefined, width === 0 ? edge : edge - width - 1);
+    if (width > 0) this.text(Math.max(0, edge - width), y, right, undefined, Math.min(width, edge));
+    const { second, gutter = 0, wrapped = false, padding = 0 } = line;
+    const end = this.x + used - padding;
+    this.frame.rows.push({
+      y: this.y + y,
+      x: this.x,
+      gutter,
+      end: second === undefined ? end : this.x + second.firstEnd,
+      wrapped,
+      ...(second && { second: { at: second.at, gutter: second.gutter, end } }),
+    });
   }
 
   rule(y: number, left: ReadonlyArray<Span> = NONE, right: ReadonlyArray<Span> = NONE): void {
@@ -154,7 +172,10 @@ export class GridSurface implements Surface {
     this.frame.hits.push({ rect: visible, x: this.x + rect.x, y: this.y + rect.y, onMouse });
   }
 
-  selectable(_rect: Rect): void {}
+  selectable(rect: Rect): void {
+    const visible = this.visible(rect);
+    if (visible.width > 0 && visible.height > 0) this.frame.selectable.push(visible);
+  }
 
   image(): boolean {
     return false;
