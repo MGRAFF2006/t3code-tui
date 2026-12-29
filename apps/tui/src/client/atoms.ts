@@ -3,6 +3,7 @@ import { createEnvironmentCatalogAtoms } from "@t3tools/client-runtime/state/con
 import { createOrchestrationEnvironmentAtoms } from "@t3tools/client-runtime/state/orchestration";
 import { createEnvironmentPresentationAtoms } from "@t3tools/client-runtime/state/presentation";
 import { createEnvironmentProjectAtoms } from "@t3tools/client-runtime/state/projects";
+import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
 import { createServerEnvironmentAtoms } from "@t3tools/client-runtime/state/server";
 import { createEnvironmentSessionAtoms } from "@t3tools/client-runtime/state/session";
 import { createEnvironmentShellAtoms } from "@t3tools/client-runtime/state/shell";
@@ -13,6 +14,7 @@ import {
   createThreadEnvironmentAtoms,
   createThreadFamilyAtoms,
 } from "@t3tools/client-runtime/state/threads";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Atom from "effect/reactivity/Atom";
 import type { ClientFolders } from "./files.ts";
 import * as Platform from "./platform.ts";
@@ -62,6 +64,10 @@ export function createAtoms(folders: ClientFolders) {
       snapshotAtom: commands.snapshotAtom,
     }),
     terminals: createTerminalEnvironmentAtoms(runtime),
+    readRefs: createEnvironmentRpcCommand(runtime, {
+      label: "tui:read-refs",
+      tag: WS_METHODS.vcsListRefs,
+    }),
     orchestration: createOrchestrationEnvironmentAtoms(runtime),
   };
 }

@@ -120,11 +120,8 @@ export function createSender(input: {
                     ? {
                         prepareWorktree: {
                           projectCwd: start.worktree.projectCwd,
-                          // Newer servers pick the project's default branch themselves.
-                          ...(registry.get(atoms.server.configValueAtom(environmentId))?.environment
-                            .capabilities.worktreeLaunchWithoutBaseRef === true
-                            ? {}
-                            : { baseBranch: "HEAD" }),
+                          baseBranch: start.worktree.baseBranch,
+                          startFromOrigin: start.worktree.fromOrigin,
                         },
                         runSetupScript: true,
                       }

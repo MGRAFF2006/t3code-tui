@@ -1,15 +1,14 @@
 /** The connected part of the client. Loaded after the first screen because Effect and client-runtime are heavy. */
-// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
+// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- the edge between atoms and the interface
 import {
   ConnectionOnboarding,
   connectionRoutes,
   routeHttpBaseUrl,
 } from "@t3tools/client-runtime/connection";
 import { createRuntimeCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { EnvironmentId, ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -24,6 +23,7 @@ import type { Outbox } from "./outbox.ts";
 import { createOverviewAtom } from "./rows.ts";
 import { createSender } from "./send.ts";
 import { createSignal, keepRows, type Source } from "./signal.ts";
+import { startThread } from "./start.ts";
 import { createVisits, openThread, type ThreadServices } from "./thread.ts";
 import type { ModelChoice, Overview, Result, T3Client } from "./types.ts";
 
@@ -356,37 +356,7 @@ export function startLive(input: LiveInput): LiveClient {
       }
       return models;
     },
-    startThread: async ({ environmentId, projectId, text, model, worktree }) => {
-      if (text.trim() === "") return failure("Write a message first.");
-      const project = projectOf(environmentId, projectId);
-      const config = configOf(environmentId);
-      if (!project || !config)
-        return failure(`${hostLabel(environmentId)} has not loaded this project yet. Try again.`);
-      const selection = model ?? defaultModel(config, projectId, project, Date.now());
-      if (!selection)
-        return failure(
-          `No agent is ready on ${hostLabel(environmentId)}. Set one up in T3 Code's settings.`,
-        );
-      const ref = { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
-      const { settings } = resolveProjectSettings(config.settings, projectId, project);
-      const sent = await sender.send(
-        {
-          ref,
-          text,
-          delivery: "send",
-          modelSelection: selection,
-          runtimeMode: settings.defaultRuntimeMode,
-          interactionMode: "default",
-          start: {
-            projectId,
-            title: text.trim().split("\n")[0]!.slice(0, 80),
-            worktree: worktree ? { projectCwd: project.workspaceRoot } : null,
-          },
-        },
-        () => {},
-      );
-      return sent.ok ? { ...sent, ref } : sent;
-    },
+    startThread: (request) => startThread(services, request),
     connectLocal: () =>
       (connecting ??= connectLocal().finally(() => {
         connecting = null;

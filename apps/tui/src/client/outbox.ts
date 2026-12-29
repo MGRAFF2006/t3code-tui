@@ -29,7 +29,11 @@ export interface OutboxEntry {
   readonly start: {
     readonly projectId: string;
     readonly title: string;
-    readonly worktree: { readonly projectCwd: string } | null;
+    readonly worktree: {
+      readonly projectCwd: string;
+      readonly baseBranch: string;
+      readonly fromOrigin: boolean;
+    } | null;
   } | null;
 }
 
