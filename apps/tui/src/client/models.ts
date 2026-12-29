@@ -67,7 +67,9 @@ function providerProblem(
 export function defaultModel(
   config: ServerConfig,
   projectId: ProjectId | null,
-  project: ProjectDefaults & { readonly defaultModelSelection?: ModelSelection | null },
+  project:
+    | (ProjectDefaults & { readonly defaultModelSelection?: ModelSelection | null })
+    | undefined,
   now: number,
 ): ModelSelection | null {
   const settings = resolveProjectSettings(config.settings, projectId, project).settings;

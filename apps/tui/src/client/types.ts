@@ -60,7 +60,7 @@ export interface ThreadRow {
   readonly shelf: "active" | "settled" | "snoozed";
   /** When a snoozed thread comes back. */
   readonly snoozedUntil: number | null;
-  /** A command the agent left running in the background, such as a dev server. */
+  /** A command runs in one of the thread's T3 terminals. */
   readonly terminalRunning: boolean;
   readonly hasDraft: boolean;
   readonly branch: string | null;
@@ -70,6 +70,8 @@ export interface ThreadRow {
 }
 
 export interface Overview {
+  /** Something that stops the whole client, such as an unreadable file of saved machines. */
+  readonly problem: string | null;
   readonly freshness: Freshness;
   readonly hosts: ReadonlyArray<Host>;
   readonly projects: ReadonlyArray<Project>;
@@ -197,7 +199,13 @@ export interface Failure {
  * `delivery` is what really happened, which can differ from what was asked.
  */
 export type SendResult =
-  | { readonly ok: true; readonly state: "delivered" | "waiting"; readonly delivery: Delivery }
+  | {
+      readonly ok: true;
+      /** The message id, as in `unconfirmed` and later in the feed. */
+      readonly id: string;
+      readonly state: "delivered" | "waiting";
+      readonly delivery: Delivery;
+    }
   | Failure;
 
 export interface ThreadHandle extends Signal<OpenThread> {

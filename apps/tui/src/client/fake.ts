@@ -95,6 +95,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   const rows = () =>
     [...entries.values()].map((entry) => entry.row).toSorted((a, b) => section(a) - section(b));
   const overview = createSignal<Overview>({
+    problem: null,
     freshness,
     hosts,
     projects: Object.values(fakeProjects),
@@ -154,7 +155,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     if (offline(entry)) {
       entry.pending = [...without, { ...message, problem: null }];
       update(entry);
-      return { ok: true, state: "waiting", delivery: message.delivery };
+      return { ok: true, id: message.id, state: "waiting", delivery: message.delivery };
     }
     if (refusal !== null) {
       const problem = refusal;
@@ -165,7 +166,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     }
     entry.pending = without;
     const delivery = deliver(entry, message.id, message.text, message.delivery);
-    return { ok: true, state: "delivered", delivery };
+    return { ok: true, id: message.id, state: "delivered", delivery };
   };
 
   const step = () => {

@@ -1,0 +1,217 @@
+/** The overview from client-runtime's shells, with T3's own order and status rules. */
+import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
+import {
+  type EnvironmentThreadShell,
+  resolveThreadWorkingStartedAt,
+} from "@t3tools/client-runtime/state/models";
+import {
+  createMemoizedSectionThreadSorters,
+  createMemoizedSettledThreadSorter,
+  partitionThreadList,
+} from "@t3tools/client-runtime/state/thread-list";
+import {
+  hasUnseenRunFailure,
+  isThreadWokeUnseen,
+  threadWokeAt,
+} from "@t3tools/client-runtime/state/thread-settled";
+import {
+  hasUnseenCompletion,
+  resolveThreadListRowStatus,
+} from "@t3tools/client-runtime/state/thread-status";
+import {
+  type AuthEnvironmentScope,
+  AuthTerminalReadScope,
+  sessionGrantsScope,
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as Cause from "effect/Cause";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type { Atoms } from "./atoms.ts";
+import { errorSentence, hostProblem } from "./errors.ts";
+import { keep, keepRows } from "./signal.ts";
+import type { Host, Overview, Project, ThreadRow } from "./types.ts";
+
+const time = (iso: string | null | undefined): number | null => {
+  const ms = Date.parse(iso ?? "");
+  return Number.isNaN(ms) ? null : ms;
+};
+
+export const wokeAt = (thread: EnvironmentThreadShell, now: string): string | null => {
+  const at = threadWokeAt(thread, { now });
+  return isThreadWokeUnseen({
+    wokeAt: at,
+    settled: thread.settledOverride === "settled",
+    lastVisitedAt: thread.lastVisitedAt,
+    latestRunCompletedAt: thread.latestRun?.completedAt ?? null,
+  })
+    ? at
+    : null;
+};
+
+const PHASES = {
+  // Only before the first attempt; turned-off machines are not listed.
+  available: "connecting",
+  offline: "offline",
+  connecting: "connecting",
+  reconnecting: "reconnecting",
+  connected: "connected",
+  error: "blocked",
+  unsupported: "blocked",
+} as const satisfies Record<string, Host["phase"]>;
+
+export function createOverviewAtom(input: {
+  readonly atoms: Atoms;
+  /** Bumped when a snooze ends. */
+  readonly clockAtom: Atom.Atom<number>;
+  readonly draftsAtom: Atom.Atom<ReadonlySet<string>>;
+  readonly onNextWake: (at: string | null) => void;
+  readonly initial: Overview;
+}) {
+  const { atoms } = input;
+  const hasScope = (get: Atom.AtomContext, id: EnvironmentId, scope: AuthEnvironmentScope) => {
+    const session = AsyncResult.getOrElse(get(atoms.session.sessionStateAtom(id)), () => null);
+    return session !== null && sessionGrantsScope(session, scope);
+  };
+  let runningTerminals: ReadonlySet<string> = new Set();
+  const runningTerminalsAtom = Atom.make((get) => {
+    const running = new Set<string>();
+    for (const environmentId of enabledEnvironmentIds(get(atoms.catalog.catalogValueAtom))) {
+      if (get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected") continue;
+      if (!hasScope(get, environmentId, AuthTerminalReadScope)) continue;
+      const terminals = AsyncResult.getOrElse(
+        get(atoms.terminals.metadata({ environmentId, input: null })),
+        () => [],
+      );
+      for (const terminal of terminals)
+        if (terminal.hasRunningSubprocess) running.add(`${environmentId}:${terminal.threadId}`);
+    }
+    if (
+      running.size !== runningTerminals.size ||
+      [...running].some((key) => !runningTerminals.has(key))
+    )
+      runningTerminals = running;
+    return runningTerminals;
+  });
+
+  const sortSections = createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
+  const sortSettled = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
+  let shown = input.initial;
+
+  return Atom.make((get): Overview => {
+    get(input.clockAtom);
+    // oxlint-disable-next-line effecttsgo/global-date -- atoms run outside an Effect runtime
+    const now = new Date().toISOString();
+    const catalog = get(atoms.catalog.catalogValueAtom);
+    if (!catalog.isReady) {
+      const failed = get(atoms.catalog.catalogAtom);
+      if (failed._tag === "Failure")
+        shown = keep(shown, {
+          ...shown,
+          problem: errorSentence(
+            Cause.squash(failed.cause),
+            "This machine",
+            "The saved machines could not be read.",
+          ),
+        });
+      return shown;
+    }
+    const hosts = [...enabledEnvironmentIds(catalog)].map((environmentId): Host => {
+      const view = get(atoms.presentations.presentationAtom(environmentId));
+      const label =
+        view?.serverConfig?.environment.label ??
+        catalog.entries.get(environmentId)?.target.label ??
+        environmentId;
+      const phase = PHASES[view?.connection.phase ?? "connecting"];
+      return {
+        environmentId,
+        label,
+        phase,
+        problem: view === null ? null : hostProblem(label, view.connection),
+      };
+    });
+    const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));
+    const projects = get(atoms.projects.projectsAtom).map((project): Project => ({
+      environmentId: project.environmentId,
+      id: project.id,
+      title: project.title,
+      path: project.workspaceRoot,
+    }));
+    const projectTitles = new Map(
+      projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
+    );
+    const drafts = get(input.draftsAtom);
+    const terminals = get(runningTerminalsAtom);
+    const list = partitionThreadList({
+      threads: get(atoms.threadShells.navigationThreadShellsAtom),
+      now,
+      delegatedUnderParent: get(atoms.threadShells.delegatedUnderParentAtom),
+      sortSections,
+      sortSettled,
+    });
+    input.onNextWake(list.nextSnoozeWakeAt);
+
+    const row = (
+      thread: EnvironmentThreadShell,
+      shelf: ThreadRow["shelf"],
+      pinned: boolean,
+    ): ThreadRow => {
+      const key = `${thread.environmentId}:${thread.id}`;
+      const status = resolveThreadListRowStatus(thread);
+      return {
+        ref: { environmentId: thread.environmentId, threadId: thread.id },
+        key,
+        title: thread.title,
+        projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
+        hostLabel: labels.get(thread.environmentId) ?? "",
+        status,
+        unread:
+          (status === "ready" && hasUnseenCompletion(thread)) ||
+          (status === "failed" && hasUnseenRunFailure(thread)),
+        woke: status === "ready" && wokeAt(thread, now) !== null,
+        pinned,
+        shelf,
+        snoozedUntil: shelf === "snoozed" ? time(thread.snoozedUntil) : null,
+        terminalRunning: terminals.has(key),
+        hasDraft: drafts.has(key),
+        branch: thread.branch,
+        updatedAt: time(thread.updatedAt) ?? 0,
+        runningSince:
+          status === "working" || status === "preparing"
+            ? time(resolveThreadWorkingStartedAt(thread))
+            : status === "waiting"
+              ? time(thread.latestRun?.completedAt)
+              : null,
+      };
+    };
+    const live = hosts.every(
+      (host) => get(atoms.shells.stateValueAtom(host.environmentId)).status === "live",
+    );
+    // A machine that never loaded anything has no rows; until then the last run's rows stay.
+    const waiting =
+      !live &&
+      list.visibleThreads.length === 0 &&
+      hosts.some((host) => host.phase === "connecting");
+    shown = keep(shown, {
+      problem: null,
+      freshness: live ? "live" : "cached",
+      hosts: keepRows(shown.hosts, hosts, (host) => host.environmentId),
+      projects: waiting
+        ? shown.projects
+        : keepRows(shown.projects, projects, (item) => `${item.environmentId}:${item.id}`),
+      threads: waiting
+        ? shown.threads
+        : keepRows(
+            shown.threads,
+            [
+              ...list.pinnedThreads.map((thread) => row(thread, "active", true)),
+              ...list.activeThreads.map((thread) => row(thread, "active", false)),
+              ...list.snoozedThreads.map((thread) => row(thread, "snoozed", false)),
+              ...list.settledThreads.map((thread) => row(thread, "settled", false)),
+            ],
+            (item) => item.key,
+          ),
+    });
+    return shown;
+  });
+}
