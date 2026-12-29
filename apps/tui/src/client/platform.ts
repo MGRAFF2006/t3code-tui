@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/global-fetch -- this is where the shared HTTP client gets its transport
 /** What client-runtime needs from this machine, and the shared services this client uses from it. */
 import {
   Connection,
@@ -68,7 +69,8 @@ export const layer = (folders: ClientFolders) => {
   const host = Layer.mergeAll(
     Storage.layer(folders.config),
     Cache.layer(folders.cache),
-    layerRemoteHttpClient(globalThis.fetch),
+    // A redirect could carry a pairing code or a token to another host. T3 servers never answer with one.
+    layerRemoteHttpClient((input, init) => globalThis.fetch(input, { ...init, redirect: "error" })),
     Socket.layerWebSocketConstructorGlobal,
     SecureRandom.layerWebCrypto,
     Digest.layerWebCrypto,

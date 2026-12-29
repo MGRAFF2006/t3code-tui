@@ -13,11 +13,18 @@ const HOMELAB = EnvironmentId.make("env-homelab");
 const LAPTOP = EnvironmentId.make("env-laptop");
 
 export const fakeHosts: ReadonlyArray<Host> = [
-  { environmentId: HOMELAB, label: "homelab-dev", phase: "connected", problem: null },
+  {
+    environmentId: HOMELAB,
+    label: "homelab-dev",
+    phase: "connected",
+    signIn: false,
+    problem: null,
+  },
   {
     environmentId: LAPTOP,
     label: "laptop",
     phase: "offline",
+    signIn: false,
     problem: "laptop does not answer. Check that it is awake and T3 Code is running there.",
   },
 ];

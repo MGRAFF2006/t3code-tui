@@ -124,11 +124,18 @@ export function createOverviewAtom(input: {
         catalog.entries.get(environmentId)?.target.label ??
         environmentId;
       const phase = PHASES[view?.connection.phase ?? "connecting"];
+      const failure = AsyncResult.getOrElse(
+        get(atoms.catalog.stateAtom(environmentId)),
+        () => null,
+      )?.lastFailure;
       return {
         environmentId,
         label,
         phase,
-        problem: view === null ? null : hostProblem(label, view.connection),
+        signIn:
+          phase === "blocked" &&
+          (failure?.reason === "authentication" || failure?.reason === "permission"),
+        problem: view === null ? null : hostProblem(label, view.connection, failure?.failureCause),
       };
     });
     const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));

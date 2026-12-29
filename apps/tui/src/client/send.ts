@@ -15,16 +15,20 @@ import {
   CommandId,
   EnvironmentId,
   MessageId,
+  PlanId,
   ProjectId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import type { Uploads } from "./uploads.ts";
 import type { Atoms } from "./atoms.ts";
+import type { Drafts } from "./drafts.ts";
 import { errorSentence, failure } from "./errors.ts";
-import type { Outbox, OutboxEntry } from "./outbox.ts";
+import type { Outbox, OutboxEntry, OutboxMessage } from "./outbox.ts";
 import type { Delivery, Failure, Result, SendResult, ThreadRef } from "./types.ts";
 
 export interface NewMessage {
@@ -35,7 +39,11 @@ export interface NewMessage {
   readonly modelSelection: ModelSelection | null;
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
-  readonly start: OutboxEntry["start"];
+  readonly attachments: OutboxMessage["attachments"];
+  readonly sourcePlan: OutboxMessage["sourcePlan"];
+  readonly start: OutboxMessage["start"];
+  /** The box the text came from. */
+  readonly draftKey: string;
 }
 
 /** What happened to a message, read from the thread once the server has it. */
@@ -52,37 +60,60 @@ export function observedDelivery(
 }
 
 export interface Sender {
-  /** `stored` runs when the text is safe on disk. */
-  readonly send: (message: NewMessage, stored: () => void) => Promise<SendResult>;
+  /** Stores the message, and in the same step removes the draft it came from. */
+  readonly send: (message: NewMessage) => Promise<SendResult>;
   readonly retry: (id: string) => Promise<SendResult>;
   readonly discard: (id: string) => Result;
   readonly close: () => void;
 }
 
+type Refused = { readonly refused: string };
+/** `later` when it is unknown whether the server has it, or it never left. */
+type Outcome = "delivered" | "later" | "gone" | Refused;
+
+const BUSY_RETRY_MS = 3_000;
+
 export function createSender(input: {
   readonly atoms: Atoms;
   readonly registry: AtomRegistry.AtomRegistry;
   readonly outbox: Outbox;
+  readonly drafts: Pick<Drafts, "consume">;
+  readonly attachments: Uploads;
   readonly hostLabel: (environmentId: EnvironmentId) => string;
 }): Sender {
-  const { atoms, registry, outbox } = input;
-  const inFlight = new Map<string, Promise<SendResult>>();
+  const { atoms, registry, outbox, drafts, attachments } = input;
+  /** Threads whose messages go out now. */
+  const working = new Set<string>();
   const attempts = new Map<string, number>();
-  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Who waits for the outcome of a message, by message id. */
+  const waiters = new Map<string, (result: SendResult) => void>();
   let closed = false;
 
+  const keyOf = (entry: Pick<OutboxMessage, "environmentId" | "threadId">) =>
+    `${entry.environmentId}:${entry.threadId}`;
   const connected = (environmentId: string) =>
     registry.get(atoms.presentations.connectionPhaseAtom(EnvironmentId.make(environmentId))) ===
     "connected";
+  const settle = (entry: OutboxMessage, outcome: "delivered" | "waiting" | Refused) => {
+    waiters.get(entry.id)?.(
+      typeof outcome === "string"
+        ? { ok: true, id: entry.id, state: outcome, delivery: entry.delivery }
+        : failure(outcome.refused),
+    );
+    waiters.delete(entry.id);
+  };
 
-  const dispatch = async (entry: OutboxEntry): Promise<SendResult> => {
+  const dispatch = async (entry: OutboxEntry): Promise<Outcome> => {
     const environmentId = EnvironmentId.make(entry.environmentId);
-    const threadId = ThreadId.make(entry.threadId);
     const modelSelection = entry.modelSelection as ModelSelection | null;
     const runtimeMode = entry.runtimeMode as RuntimeMode;
     const interactionMode = entry.interactionMode as ProviderInteractionMode;
-    const { start } = entry;
-    outbox.put({ ...entry, attempted: true, problem: null });
+    const { start, sourcePlan } = entry;
+    const uploaded = await attachments.upload(environmentId, entry.attachments);
+    if (uploaded === "later") return "later";
+    if ("refused" in uploaded) return uploaded;
+    if (!outbox.leaving(entry.id)) return "gone";
     const result = await runAtomCommand(
       registry,
       atoms.commands.startTurn,
@@ -90,14 +121,22 @@ export function createSender(input: {
         environmentId,
         input: {
           commandId: CommandId.make(entry.commandId),
-          threadId,
+          threadId: ThreadId.make(entry.threadId),
           message: {
             messageId: MessageId.make(entry.id),
             role: "user",
-            text: entry.text,
-            attachments: [],
+            text: restoreAttachmentOnlyBootstrapPrompt(entry.text, uploaded.length > 0),
+            attachments: uploaded,
           },
           ...(modelSelection ? { modelSelection } : {}),
+          ...(sourcePlan
+            ? {
+                sourceProposedPlan: {
+                  threadId: ThreadId.make(sourcePlan.threadId),
+                  planId: PlanId.make(sourcePlan.planId),
+                },
+              }
+            : {}),
           runtimeMode,
           interactionMode,
           createdAt: entry.createdAt,
@@ -132,171 +171,184 @@ export function createSender(input: {
       },
       { reportFailure: false },
     );
-    if (result._tag === "Success") {
-      attempts.delete(entry.id);
-      outbox.remove(entry.id);
-      return { ok: true, id: entry.id, state: "delivered", delivery: entry.delivery };
-    }
+    if (result._tag === "Success") return "delivered";
     const error = squashAtomCommandFailure(result);
-    if (
-      isAtomCommandInterrupted(result) ||
+    return isAtomCommandInterrupted(result) ||
       isAtomCommandOutcomeUnknown(result) ||
       shouldRetryThreadOutboxDelivery(error)
-    ) {
-      const attempt = (attempts.get(entry.id) ?? 0) + 1;
-      attempts.set(entry.id, attempt);
-      if (!closed) {
-        const timer = setTimeout(() => {
-          timers.delete(timer);
-          drain();
-        }, threadOutboxRetryDelayMs(attempt));
-        timers.add(timer);
-      }
-      return { ok: true, id: entry.id, state: "waiting", delivery: entry.delivery };
-    }
-    const problem = errorSentence(
-      error,
-      input.hostLabel(environmentId),
-      "The server refused this message.",
+      ? "later"
+      : {
+          refused: errorSentence(
+            error,
+            input.hostLabel(environmentId),
+            "The server refused this message.",
+          ),
+        };
+  };
+
+  const again = (thread: Pick<OutboxMessage, "environmentId" | "threadId">, ms: number) => {
+    const key = keyOf(thread);
+    if (closed || timers.has(key)) return;
+    timers.set(
+      key,
+      setTimeout(() => {
+        timers.delete(key);
+        void work(thread);
+      }, ms),
     );
-    // The server remembers its refusal by command id, so another try needs a new one.
-    outbox.put({ ...entry, commandId: crypto.randomUUID(), attempted: false, problem });
-    return failure(problem);
   };
 
-  const deliver = (entry: OutboxEntry): Promise<SendResult> => {
-    const running = inFlight.get(entry.id);
-    if (running) return running;
-    const delivery = dispatch(entry)
-      .catch((cause: unknown) => failure(errorSentence(cause, "This machine", "Sending failed.")))
-      .finally(() => inFlight.delete(entry.id));
-    // Messages written meanwhile wait behind this one.
-    void delivery.then((result) => {
-      if (!result.ok || result.state === "delivered") drain();
-    });
-    inFlight.set(entry.id, delivery);
-    return delivery;
-  };
-
-  /** One message per thread at a time, oldest first, so they arrive in the order they were written. */
-  const drain = () => {
-    if (closed) return;
-    const busy = new Set<string>();
-    for (const entry of outbox.get()) {
-      const thread = `${entry.environmentId}:${entry.threadId}`;
-      if (busy.has(thread) || entry.problem !== null) continue;
-      busy.add(thread);
-      if (!inFlight.has(entry.id) && connected(entry.environmentId)) void deliver(entry);
+  /** Sends a thread's messages one after the other, oldest first, until one has to wait. */
+  const work = async (thread: Pick<OutboxMessage, "environmentId" | "threadId">) => {
+    const key = keyOf(thread);
+    if (closed || working.has(key) || timers.has(key) || !connected(thread.environmentId)) return;
+    working.add(key);
+    try {
+      while (!closed && connected(thread.environmentId)) {
+        const entry = outbox.claim(thread.environmentId, thread.threadId);
+        if (entry === "none") break;
+        if (entry === "busy") {
+          again(thread, BUSY_RETRY_MS);
+          break;
+        }
+        const outcome = await dispatch(entry).catch((cause: unknown): Outcome => ({
+          refused: errorSentence(cause, "This machine", "Sending failed."),
+        }));
+        if (closed) return;
+        if (outcome === "later") {
+          const attempt = (attempts.get(key) ?? 0) + 1;
+          attempts.set(key, attempt);
+          outbox.release(entry.id);
+          again(thread, threadOutboxRetryDelayMs(attempt));
+          break;
+        }
+        attempts.delete(key);
+        if (outcome === "delivered") {
+          outbox.complete(entry.id);
+          attachments.drop(entry.attachments);
+          settle(entry, "delivered");
+        } else if (outcome !== "gone") {
+          // The server remembers its refusal by command id, so another try needs a new one.
+          outbox.refuse(entry.id, outcome.refused, crypto.randomUUID());
+          settle(entry, outcome);
+        }
+      }
+    } finally {
+      working.delete(key);
+      for (const entry of outbox.get()) if (keyOf(entry) === key) settle(entry, "waiting");
     }
+  };
+
+  /** A new connection or the person's own wish does not wait for the next automatic try. */
+  const hurry = (key?: string) => {
+    for (const [waiting, timer] of timers) {
+      if (key !== undefined && key !== waiting) continue;
+      clearTimeout(timer);
+      timers.delete(waiting);
+    }
+  };
+
+  const drain = () => {
+    const threads = new Map(
+      outbox
+        .get()
+        .filter((entry) => entry.problem === null)
+        .map((entry) => [keyOf(entry), entry]),
+    );
+    for (const entry of threads.values()) void work(entry);
   };
 
   /** Settles when the server answered, or as soon as the connection is gone. */
-  const untilDisconnected = (entry: OutboxEntry, sent: Promise<SendResult>) =>
-    new Promise<SendResult>((resolve) => {
-      const phase = atoms.presentations.connectionPhaseAtom(
-        EnvironmentId.make(entry.environmentId),
+  const attempt = (entry: OutboxMessage): Promise<SendResult> =>
+    new Promise((resolve) => {
+      const environmentId = EnvironmentId.make(entry.environmentId);
+      if (!connected(environmentId))
+        return resolve({ ok: true, id: entry.id, state: "waiting", delivery: entry.delivery });
+      const stop = registry.subscribe(
+        atoms.presentations.connectionPhaseAtom(environmentId),
+        (phase) => {
+          if (phase !== "connected") settle(entry, "waiting");
+        },
       );
-      const stop = registry.subscribe(phase, (value) => {
-        if (value === "connected") return;
-        stop();
-        resolve({ ok: true, id: entry.id, state: "waiting", delivery: entry.delivery });
-      });
-      void sent.then((result) => {
+      waiters.set(entry.id, (result) => {
         stop();
         resolve(result);
       });
+      void work(entry);
     });
 
-  const attempt = async (entry: OutboxEntry): Promise<SendResult> => {
-    const waiting = { ok: true, id: entry.id, state: "waiting", delivery: entry.delivery } as const;
-    if (!connected(entry.environmentId)) return waiting;
-    const earlier = outbox
-      .get()
-      .find(
-        (item) =>
-          item.environmentId === entry.environmentId &&
-          item.threadId === entry.threadId &&
-          item.problem === null,
-      );
-    if (earlier !== undefined && earlier.id !== entry.id) {
-      drain();
-      return waiting;
-    }
-    return untilDisconnected(entry, deliver(entry));
-  };
-
   const watched = new Map<EnvironmentId, () => void>();
-  const stopPhases = registry.subscribe(
-    atoms.catalog.catalogValueAtom,
-    ({ entries }) => {
-      for (const environmentId of entries.keys()) watch(environmentId);
-    },
-    { immediate: true },
-  );
-  function watch(environmentId: EnvironmentId) {
+  const watch = (environmentId: EnvironmentId) => {
     if (watched.has(environmentId)) return;
     watched.set(
       environmentId,
       registry.subscribe(
         atoms.presentations.connectionPhaseAtom(environmentId),
         (phase) => {
-          if (phase === "connected") drain();
+          if (phase !== "connected") return;
+          hurry();
+          drain();
         },
         { immediate: true },
       ),
     );
-  }
+  };
+  const stops = [
+    registry.subscribe(
+      atoms.catalog.catalogValueAtom,
+      ({ entries }) => {
+        for (const environmentId of entries.keys()) watch(environmentId);
+      },
+      { immediate: true },
+    ),
+    // Another client wrote a message and closed, or gave one back.
+    outbox.subscribe(() => queueMicrotask(drain)),
+  ];
 
   return {
-    send: async (message, stored) => {
-      const entry: OutboxEntry = {
-        version: 1,
+    send: async ({ ref, draftKey, ...message }) => {
+      const entry: OutboxMessage = {
+        ...message,
         id: crypto.randomUUID(),
-        commandId: crypto.randomUUID(),
-        environmentId: message.ref.environmentId,
-        threadId: message.ref.threadId,
-        text: message.text,
-        delivery: message.delivery,
-        modelSelection: message.modelSelection,
-        runtimeMode: message.runtimeMode,
-        interactionMode: message.interactionMode,
+        environmentId: ref.environmentId,
+        threadId: ref.threadId,
         createdAt: new Date().toISOString(),
-        attempted: false,
-        problem: null,
-        start: message.start,
       };
+      let consumed = () => {};
       try {
-        outbox.put(entry);
+        outbox.add(entry, crypto.randomUUID(), () => {
+          consumed = drafts.consume(draftKey, message.text);
+        });
       } catch {
         return failure(
           "The message could not be saved on this machine. Check the free disk space.",
         );
       }
-      stored();
+      consumed();
       return attempt(entry);
     },
     retry: async (id) => {
       const entry = outbox.get().find((item) => item.id === id);
-      if (!entry) return failure("This message is already sent.");
-      const next = { ...entry, problem: null };
-      outbox.put(next);
-      return attempt(next);
+      if (!entry || !outbox.retry(id)) return failure("This message is already sent.");
+      hurry(keyOf(entry));
+      return attempt(entry);
     },
-    discard: (id): Result | Failure => {
+    discard: (id) => {
       const entry = outbox.get().find((item) => item.id === id);
-      if (!entry) return failure("This message is already sent.");
-      if (entry.attempted && entry.problem === null)
+      const outcome = outbox.discard(id);
+      if (outcome === "gone" || !entry) return failure("This message is already sent.");
+      if (outcome === "maybe sent")
         return failure(
           `This message may already have reached ${input.hostLabel(EnvironmentId.make(entry.environmentId))}. It clears once that machine answers.`,
         );
-      outbox.remove(id);
+      attachments.drop(entry.attachments);
       return { ok: true };
     },
     close: () => {
       closed = true;
-      stopPhases();
-      for (const stop of watched.values()) stop();
-      for (const timer of timers) clearTimeout(timer);
+      for (const entry of outbox.get()) settle(entry, "waiting");
+      for (const stop of [...stops, ...watched.values()]) stop();
+      for (const timer of timers.values()) clearTimeout(timer);
     },
   };
 }

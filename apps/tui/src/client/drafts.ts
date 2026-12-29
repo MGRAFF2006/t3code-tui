@@ -1,136 +1,179 @@
 /**
- * One file per thread and running client. A client writes only its own files, so two of them never
- * overwrite each other; what a closed or crashed client left is taken over by the next one.
+ * One draft per box and running client, so two clients typing in the same thread never overwrite each other. What a
+ * closed or crashed client left is taken over by the next one that opens the thread.
  */
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
-import * as NodeFS from "node:fs";
-import * as NodePath from "node:path";
-import {
-  clientIsRunning,
-  fileName,
-  listFiles,
-  readText,
-  removeFile,
-  thisClient,
-  writeText,
-} from "./files.ts";
+// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
+import type { AttachmentFiles } from "./attachments.ts";
 import { createSignal, type Source } from "./signal.ts";
-import type { Signal } from "./types.ts";
+import { ownedByOther, type Store, transaction } from "./store.ts";
+import type { Attachment, Draft, Signal } from "./types.ts";
 
 const WRITE_EVERY_MS = 200;
-
-interface StoredDraft {
-  readonly key: string;
-  readonly text: string;
-  readonly updatedAt: number;
-}
+const NONE: ReadonlyArray<Attachment> = [];
 
 export interface Drafts {
-  readonly open: (key: string) => Signal<string> & { set(text: string): void };
-  /** Threads with a draft, as `environment:thread` keys. */
+  /** `environment:thread`, or `new:environment:project` for the box of a new thread. */
+  readonly open: (key: string) => Draft;
+  /** Threads with a draft. */
   readonly keys: Signal<ReadonlySet<string>>;
-  readonly forget: (matches: (key: string) => boolean) => void;
+  /** Removes the draft inside the caller's transaction when it still says `text`; returns what to run after it. */
+  readonly consume: (key: string, text: string) => () => void;
+  readonly forget: (environmentId: string) => void;
+  /** Files that drafts still need. */
+  readonly files: () => ReadonlyArray<string>;
   readonly flush: () => void;
 }
 
-function readDraft(path: string): StoredDraft | null {
-  try {
-    const value: unknown = JSON.parse(readText(path) ?? "null");
-    if (typeof value !== "object" || value === null) return null;
-    const { key, text, updatedAt } = value as Partial<Record<keyof StoredDraft, unknown>>;
-    return typeof key === "string" && typeof text === "string" && typeof updatedAt === "number"
-      ? { key, text, updatedAt }
-      : null;
-  } catch {
-    return null;
-  }
+interface OpenDraft {
+  readonly text: Source<string>;
+  readonly attachments: Source<ReadonlyArray<Attachment>>;
 }
 
-export function createDrafts(stateFolder: string, client = thisClient): Drafts {
-  const folder = NodePath.join(stateFolder, "drafts");
-  const own = (key: string) => NodePath.join(folder, `${fileName(key)}.${client}.json`);
-  const open = new Map<string, Source<string>>();
+const attachmentsOf = (row: Record<string, unknown>) =>
+  JSON.parse(String(row.attachments)) as ReadonlyArray<Attachment>;
+
+export function createDrafts(store: Store, files: AttachmentFiles): Drafts {
+  const { database, client } = store;
+  const write = database.prepare(
+    `INSERT INTO drafts (key, client, text, attachments, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT DO UPDATE SET text = excluded.text, attachments = excluded.attachments, updated_at = excluded.updated_at`,
+  );
+  const remove = database.prepare("DELETE FROM drafts WHERE key = ? AND client = ?");
+  const candidates = database.prepare(
+    "SELECT client, text, attachments FROM drafts WHERE key = ? ORDER BY updated_at DESC",
+  );
+  const all = database.prepare("SELECT key, client, attachments FROM drafts");
+  const open = new Map<string, OpenDraft>();
   const unsaved = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  const left = listFiles(folder, ".json").flatMap((path) => {
-    const owner = NodePath.basename(path).split(".")[1] ?? "";
-    if (owner !== client && clientIsRunning(owner)) return [];
-    const draft = readDraft(path);
-    return draft === null ? [] : [{ path, ...draft }];
-  });
-  const keys = createSignal<ReadonlySet<string>>(new Set(left.map((draft) => draft.key)));
+  const isEmpty = ({ text, attachments }: OpenDraft) =>
+    text.get() === "" && attachments.get().length === 0;
+  const readKeys = () => {
+    const found = new Set<string>();
+    for (const row of all.all()) {
+      const key = String(row.key);
+      if (!open.has(key) && !ownedByOther(store, row.client)) found.add(key);
+    }
+    for (const [key, draft] of open) if (!isEmpty(draft)) found.add(key);
+    return found;
+  };
+  const keys = createSignal<ReadonlySet<string>>(readKeys());
+  const publishKeys = () => {
+    const next = readKeys();
+    const now = keys.get();
+    if (next.size !== now.size || [...next].some((key) => !now.has(key))) keys.set(next);
+  };
+  store.revision.subscribe(publishKeys);
 
   const flush = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
-    for (const key of unsaved) {
-      const text = open.get(key)?.get() ?? "";
-      if (text === "") removeFile(own(key));
-      else writeText(own(key), JSON.stringify({ key, text, updatedAt: Date.now() }));
-      unsaved.delete(key);
-    }
+    if (unsaved.size === 0) return;
+    transaction(database, () => {
+      for (const key of unsaved) {
+        const draft = open.get(key);
+        if (draft === undefined || isEmpty(draft)) remove.run(key, client);
+        else
+          write.run(
+            key,
+            client,
+            draft.text.get(),
+            JSON.stringify(draft.attachments.get()),
+            Date.now(),
+          );
+      }
+    });
+    unsaved.clear();
   };
 
-  /** Takes over the newest draft a closed client left; older ones wait behind it. */
-  const adopt = (key: string): string => {
-    const candidates = left
-      .filter((draft) => draft.key === key)
-      .toSorted((a, b) => b.updatedAt - a.updatedAt);
-    for (const draft of candidates) {
-      left.splice(left.indexOf(draft), 1);
-      if (draft.path === own(key)) return draft.text;
-      try {
-        NodeFS.renameSync(draft.path, own(key));
-        return draft.text;
-      } catch {
-        // Another client took it over first.
+  /** Takes over the newest draft without a running owner; older ones wait behind it. */
+  const adopt = (key: string): OpenDraft =>
+    transaction(database, () => {
+      const left = candidates.all(key).find((row) => !ownedByOther(store, row.client));
+      if (left === undefined) return { text: createSignal(""), attachments: createSignal(NONE) };
+      if (left.client !== client) {
+        remove.run(key, String(left.client));
+        write.run(key, client, String(left.text), String(left.attachments), Date.now());
       }
-    }
-    return "";
-  };
+      return {
+        text: createSignal(String(left.text)),
+        attachments: createSignal(attachmentsOf(left)),
+      };
+    });
 
   return {
     keys,
     flush,
+    files: () => all.all().flatMap((row) => attachmentsOf(row).map((file) => file.id)),
     open: (key) => {
-      let text = open.get(key);
-      if (text === undefined) {
-        text = createSignal(adopt(key));
-        open.set(key, text);
+      let known = open.get(key);
+      if (known === undefined) {
+        known = adopt(key);
+        open.set(key, known);
       }
-      const draft = text;
+      const { text, attachments } = known;
+      const changed = () => {
+        publishKeys();
+        unsaved.add(key);
+        timer ??= setTimeout(flush, WRITE_EVERY_MS);
+      };
       return {
-        get: draft.get,
-        subscribe: draft.subscribe,
+        get: text.get,
+        subscribe: text.subscribe,
         set: (next) => {
-          if (next === draft.get()) return;
-          draft.set(next);
-          if ((next !== "") !== keys.get().has(key)) {
-            const nextKeys = new Set(keys.get());
-            if (next === "") nextKeys.delete(key);
-            else nextKeys.add(key);
-            keys.set(nextKeys);
-          }
-          unsaved.add(key);
-          // A cleared draft was sent; it must not come back after a crash.
-          if (next === "") flush();
-          else timer ??= setTimeout(flush, WRITE_EVERY_MS);
+          if (next === text.get()) return;
+          text.set(next);
+          changed();
+        },
+        attachments: { get: attachments.get, subscribe: attachments.subscribe },
+        attach: async (source) => {
+          const added = await files.add(source).catch(() => ({
+            ok: false as const,
+            message: "The file could not be copied. Check the free disk space.",
+          }));
+          if ("ok" in added) return added;
+          attachments.set([...attachments.get(), added]);
+          changed();
+          return { ok: true };
+        },
+        detach: (id) => {
+          const removed = attachments.get().filter((file) => file.id === id);
+          if (removed.length === 0) return;
+          attachments.set(attachments.get().filter((file) => file.id !== id));
+          files.drop(removed);
+          changed();
         },
       };
     },
-    forget: (matches) => {
-      for (const draft of left.filter((item) => matches(item.key))) {
-        removeFile(draft.path);
-        left.splice(left.indexOf(draft), 1);
-      }
-      for (const [key, text] of open) {
-        if (!matches(key)) continue;
-        text.set("");
+    consume: (key, sent) => {
+      const draft = open.get(key);
+      if (draft?.text.get() !== sent) return () => {};
+      remove.run(key, client);
+      return () => {
         unsaved.delete(key);
-        removeFile(own(key));
+        draft.text.set("");
+        draft.attachments.set(NONE);
+        publishKeys();
+      };
+    },
+    forget: (environmentId) => {
+      const belongs = (key: string) =>
+        key.startsWith(`${environmentId}:`) || key.startsWith(`new:${environmentId}:`);
+      transaction(database, () => {
+        for (const row of all.all()) {
+          if (!belongs(String(row.key))) continue;
+          files.drop(attachmentsOf(row));
+          remove.run(String(row.key), String(row.client));
+        }
+      });
+      for (const [key, draft] of open) {
+        if (!belongs(key)) continue;
+        unsaved.delete(key);
+        draft.text.set("");
+        draft.attachments.set(NONE);
       }
-      keys.set(new Set([...keys.get()].filter((key) => !matches(key))));
+      publishKeys();
     },
   };
 }

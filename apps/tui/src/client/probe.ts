@@ -1,6 +1,6 @@
 /**
  * Runs the whole core loop against a real test server and prints what happened.
- *   node src/client/probe.ts FOLDER T3_HOME RESTART_COMMAND
+ *   node src/client/probe.ts FOLDER T3_HOME RESTART_COMMAND SERVER_SOURCE
  * Only for disposable servers with the `Replay (dev)` provider: it starts threads and restarts the server.
  */
 // oxlint-disable effecttsgo/global-date, effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-console -- a plain script
@@ -12,8 +12,9 @@ import { createClient } from "./index.ts";
 import { findLocalServer, issuePairingCode } from "./local.ts";
 import type { OpenThread, Overview, Signal, T3Client, ThreadHandle, ThreadRef } from "./types.ts";
 
-const [, , folder = "", home = "", restart = ""] = process.argv;
-if (!folder || !home) throw new Error("usage: probe.ts FOLDER T3_HOME [RESTART_COMMAND]");
+const [, , folder = "", home = "", restart = "", serverSource = ""] = process.argv;
+if (!folder || !home)
+  throw new Error("usage: probe.ts FOLDER T3_HOME [RESTART_COMMAND] [SERVER_SOURCE]");
 
 const startedAt = performance.now();
 const at = () => `${((performance.now() - startedAt) / 1000).toFixed(1)}s`.padStart(6);
@@ -225,7 +226,9 @@ async function messageDuringApproval(client: T3Client) {
     const asked = thread.get().requests[0]!.id;
     const text = `Do it differently (${delivery}).`;
     const sent =
-      delivery === "redirect" ? await thread.redirect(text) : await thread.send(text, delivery);
+      delivery === "redirect"
+        ? await thread.redirect(text, [asked])
+        : await thread.send(text, delivery);
     await pause(4_000);
     const { requests: open, queued, running, feed } = thread.get();
     const same = open.some((request) => request.id === asked);
@@ -285,9 +288,9 @@ async function organizing(client: T3Client) {
     client.overview.get().threads.find((entry) => entry.ref.threadId === ref.threadId);
   const becomes = (name: string, wanted: () => boolean) =>
     until(client.overview, wanted, 5_000).then((ok) => report(name, ok, row()?.shelf));
-  thread.setVisible(true);
+  thread.seen(thread.get().upTo);
   await becomes("opening clears the news", () => row()?.unread === false);
-  thread.setVisible(false);
+  thread.hidden();
   await client.markUnread(ref);
   await becomes("mark unread", () => row()?.unread === true);
   await client.settle(ref, true);
@@ -301,6 +304,57 @@ async function organizing(client: T3Client) {
   await client.rename(ref, "Größe 日本 🥋");
   await becomes("rename", () => row()?.title === "Größe 日本 🥋");
   thread.close();
+}
+
+/** The owner's own command, to look at and end sessions like a person would on the server. */
+function sessions() {
+  const cli = (...args: Array<string>) =>
+    NodeChildProcess.execFileSync(
+      "node",
+      ["src/bin.ts", "auth", "session", ...args, "--base-dir", home],
+      {
+        cwd: serverSource,
+        encoding: "utf8",
+      },
+    );
+  const mine = () => {
+    const listed: unknown = JSON.parse(cli("list", "--json"));
+    const all = (Array.isArray(listed) ? listed : []) as Array<{
+      sessionId: string;
+      client?: { label?: string };
+    }>;
+    return all.filter((session) => session.client?.label === "T3 Code terminal");
+  };
+  return {
+    count: () => mine().length,
+    revoke: () => {
+      for (const session of mine()) cli("revoke", session.sessionId);
+    },
+  };
+}
+
+async function access(client: T3Client) {
+  if (!serverSource) return;
+  const server = sessions();
+  const host = () => client.overview.get().hosts[0];
+  server.revoke();
+  report(
+    "revoked access is shown",
+    await until(client.overview, () => host()?.signIn === true),
+    host(),
+  );
+  await pause(4_000);
+  report("and not renewed silently", host()?.signIn === true && server.count() === 0);
+  const again = await client.connectLocal();
+  report("nor on the next start", !again.ok && server.count() === 0, again);
+  report("signing in on request works", (await client.signInLocal()).ok, host());
+  const { environmentId } = host()!;
+  const forgotten = await client.forget(environmentId);
+  report("forget ends the session on the server", forgotten.ok && server.count() === 0, forgotten);
+  const removed = await client.connectLocal();
+  report("a removed machine stays removed", !removed.ok, removed);
+  report("until the person signs in", (await client.signInLocal()).ok);
+  await until(client.overview, (value) => value.freshness === "live");
 }
 
 async function restarts(client: T3Client) {
@@ -390,7 +444,7 @@ const client = createClient({ folder: NodePath.join(folder, "main"), t3Home: hom
 console.log(
   `${at()} info list on screen, ${client.overview.get().threads.length} threads from disk`,
 );
-const parts = { basics, requests, organizing, messageDuringApproval, restarts, lostSends };
+const parts = { basics, requests, organizing, messageDuringApproval, access, restarts, lostSends };
 const only = process.env.PROBE_ONLY?.split(",");
 try {
   await signIn(client);

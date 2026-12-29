@@ -1,6 +1,7 @@
 /** Every failure as one plain sentence a person can act on. */
 import "./i18n.ts";
 import {
+  type ConnectionFailureCause,
   type EnvironmentConnectionPresentation,
   connectionErrorText,
 } from "@t3tools/client-runtime/connection";
@@ -50,6 +51,7 @@ export function commandResult(
 export function hostProblem(
   label: string,
   connection: EnvironmentConnectionPresentation,
+  cause: ConnectionFailureCause | undefined,
 ): string | null {
   switch (connection.phase) {
     case "connected":
@@ -66,6 +68,10 @@ export function hostProblem(
     }
     case "error":
     case "unsupported": {
+      if (cause === "session_revoked")
+        return `This client's access to ${label} was taken away. Sign in again to use it.`;
+      if (cause === "session_expired")
+        return `This client's access to ${label} has run out. Sign in again.`;
       const reason = connectionErrorText(connection);
       return reason === null
         ? `${label} refused the connection. Run \`t3 pair\` there and pair it again.`

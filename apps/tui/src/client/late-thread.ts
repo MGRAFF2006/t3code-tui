@@ -19,6 +19,7 @@ export function lateThread(input: {
     feed: [],
     hasEarlier: false,
     loadingEarlier: false,
+    upTo: 0,
     seenAt: null,
     runningSince: row?.runningSince ?? null,
     tasks: [],
@@ -39,7 +40,6 @@ export function lateThread(input: {
   });
   const models = createSignal<ReadonlyArray<ModelChoice>>([]);
   let handle: ThreadHandle | null = null;
-  let visible = false;
   let closed = false;
   const ready = loading.then((client) => {
     const opened = client.open(ref);
@@ -49,7 +49,6 @@ export function lateThread(input: {
     state.set(opened.get());
     models.set(opened.models.get());
     if (closed) opened.close();
-    else opened.setVisible(visible);
     return opened;
   });
   ready.catch(() =>
@@ -62,10 +61,10 @@ export function lateThread(input: {
     subscribe: state.subscribe,
     draft,
     models,
-    setVisible: (next) => {
-      visible = next;
-      handle?.setVisible(next);
-    },
+    // Nothing live is drawn before the handle exists, so there is nothing to have seen.
+    seen: (upTo) => handle?.seen(upTo),
+    hidden: () => handle?.hidden(),
+    releaseEarlier: () => handle?.releaseEarlier(),
     groupTime: (id) => handle?.groupTime(id) ?? null,
     toggleGroup: (id) => handle?.toggleGroup(id),
     detail: (id) =>
@@ -75,7 +74,7 @@ export function lateThread(input: {
       ),
     loadEarlier: () => late((opened) => opened.loadEarlier()),
     send: (text, delivery) => late((opened) => opened.send(text, delivery)),
-    redirect: (text) => late((opened) => opened.redirect(text)),
+    redirect: (text, shown) => late((opened) => opened.redirect(text, shown)),
     retryUnconfirmed: (id) => late((opened) => opened.retryUnconfirmed(id)),
     discardUnconfirmed: (id) => late((opened) => opened.discardUnconfirmed(id)),
     interrupt: () => late((opened) => opened.interrupt()),

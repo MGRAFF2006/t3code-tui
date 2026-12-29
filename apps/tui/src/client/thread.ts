@@ -1,19 +1,7 @@
 /** One open thread: a live subscription while it is open, turned into plain values at most 30 times a second. */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- the edge between atoms and the interface
-import {
-  executeAtomQuery,
-  runAtomCommand,
-  type AtomCommand,
-} from "@t3tools/client-runtime/state/runtime";
-import { buildPendingUserInputAnswers } from "@t3tools/client-runtime/state/pending-user-input";
-import {
-  type ApprovalResponder,
-  declinePendingApprovals,
-  derivePendingThreadRequests,
-  sendApprovalFeedback,
-} from "@t3tools/client-runtime/state/thread-requests";
+import { executeAtomQuery, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
-import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/thread-workflows";
 import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
 import {
   EMPTY_ENVIRONMENT_THREAD_STATE,
@@ -21,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/threads";
 import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
-import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
@@ -29,30 +17,23 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { detailText } from "./detail.ts";
 import type { Drafts } from "./drafts.ts";
-import { commandResult, done, failure, notConnected } from "./errors.ts";
+import { commandResult, done, failure } from "./errors.ts";
 import { createFeed } from "./feed.ts";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
 import { wokeAt } from "./rows.ts";
-import { observedDelivery, resolveDelivery, type Sender } from "./send.ts";
+import type { Sender } from "./send.ts";
 import { createSignal, keep } from "./signal.ts";
-import type {
-  Delivery,
-  ModelChoice,
-  OpenThread,
-  Result,
-  SendResult,
-  Signal,
-  ThreadHandle,
-  ThreadRef,
-} from "./types.ts";
+import type { ModelChoice, OpenThread, Signal, ThreadHandle, ThreadRef } from "./types.ts";
 import { threadControls } from "./view.ts";
 
 const FRAME_MS = 33;
-const ARRIVAL_MS = 1_000;
+/** Older pages stay in memory while the thread is open, about 3 kB for each entry. */
+const MAX_LOADED_ITEMS = 5_000;
 
 export interface ThreadServices {
   readonly atoms: Atoms;
@@ -71,26 +52,39 @@ export interface ThreadServices {
   };
 }
 
-export function createVisits(services: Pick<ThreadServices, "atoms">) {
-  const { atoms } = services;
-  return createThreadVisitTracker({
+/** The newest thing in a projection, so that a result is only seen when it was part of what was drawn. */
+const newestTime = (data: OrchestrationV2ThreadProjection): number =>
+  Math.max(
+    data.updatedAt.epochMilliseconds,
+    ...data.runs.slice(-3).map((run) => run.completedAt?.epochMilliseconds ?? 0),
+  );
+
+/**
+ * T3's visit tracker for one thread, but it only learns what the person has seen: the interface may be a few updates
+ * behind the server, and a result nobody saw must stay unread.
+ */
+const visitsOf = ({ atoms }: ThreadServices, ref: ThreadRef, seenAtom: Atom.Atom<number>) =>
+  createThreadVisitTracker({
     threadOpens: appThreadOpens,
-    threadShellAtom: (ref) =>
+    threadShellAtom: () =>
       Atom.make((get) => {
         const shell = get(atoms.threadShells.threadShellAtom(ref));
-        return shell && { ...shell, wokeAt: wokeAt(shell, new Date().toISOString()) };
+        const seen = get(seenAtom);
+        if (shell === null || seen === 0) return null;
+        const at = (iso: string | null | undefined) => Date.parse(iso ?? "");
+        return {
+          ...shell,
+          updatedAt: at(shell.updatedAt) > seen ? new Date(seen).toISOString() : shell.updatedAt,
+          latestRun: at(shell.latestRun?.completedAt) > seen ? null : shell.latestRun,
+          wokeAt: wokeAt(shell, new Date().toISOString()),
+        };
       }),
     sessionGenerationAtom: atoms.catalog.sessionGenerationAtom,
     visit: atoms.commands.visit,
-  });
-}
+  })(ref);
 
-export function openThread(
-  services: ThreadServices,
-  visits: ReturnType<typeof createVisits>,
-  ref: ThreadRef,
-): ThreadHandle {
-  const { atoms, registry, outbox, sender } = services;
+export function openThread(services: ThreadServices, ref: ThreadRef): ThreadHandle {
+  const { atoms, registry, outbox } = services;
   const { environmentId, threadId } = ref;
   const host = () => services.hostLabel(environmentId);
   const feed = createFeed();
@@ -100,6 +94,8 @@ export function openThread(
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);
   const providersAtom = atoms.server.providersValueAtom(environmentId);
   let loadingEarlier = false;
+  /** Between two subscriptions; the shown entries stay until the new ones are there. */
+  let releasing = false;
   /** A model of another provider replaces the running session, so it waits for the next message. */
   let pickedModel: ModelSelection | null = null;
 
@@ -124,10 +120,12 @@ export function openThread(
       ? EMPTY_ENVIRONMENT_THREAD_STATE
       : AsyncResult.getOrElse(registry.get(stateAtom), () => EMPTY_ENVIRONMENT_THREAD_STATE);
   const projection = () => Option.getOrNull(threadState().data);
+  const connected = () => registry.get(phaseAtom) === "connected";
 
   const read = (previous?: OpenThread): OpenThread => {
     const state = threadState();
     const data = Option.getOrNull(state.data);
+    if (data !== null) releasing = false;
     const shell = registry.get(shellAtom);
     const providers = registry.get(providersAtom) ?? [];
     const source = data?.thread ?? shell;
@@ -136,7 +134,7 @@ export function openThread(
       pickedModel ??
       source?.modelSelection ??
       (starting?.modelSelection as ModelSelection | null | undefined);
-    const live = state.status === "live" && registry.get(phaseAtom) === "connected";
+    const live = state.status === "live" && connected();
     const { interruptibleRunId: _run, ...controls } = data
       ? threadControls(data, canSaveRules())
       : {
@@ -156,7 +154,8 @@ export function openThread(
       ref,
       title: source?.title ?? starting?.start?.title ?? previous?.title ?? "",
       freshness: live ? "live" : "cached",
-      loading: data === null && Option.isNone(state.error) && state.status !== "deleted",
+      loading:
+        data === null && !releasing && Option.isNone(state.error) && state.status !== "deleted",
       problem:
         state.status === "deleted"
           ? "This thread was deleted."
@@ -166,14 +165,17 @@ export function openThread(
             }),
       feed: data
         ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
-        : [],
+        : releasing
+          ? (previous?.feed ?? [])
+          : [],
       hasEarlier: state.history.hasMoreHistory,
       loadingEarlier,
+      upTo: live && data ? newestTime(data) : 0,
       seenAt,
       ...controls,
       unconfirmed: mine()
         .filter((entry) => !known.has(entry.id))
-        .map(({ id, text, problem }) => ({ id, text, problem })),
+        .map(({ id, text, attachments, problem }) => ({ id, text, attachments, problem })),
       settings: {
         model: model ?? ({ instanceId: "", model: "" } as unknown as ModelSelection),
         modelLabel: model ? modelLabel(providers, model) : "",
@@ -241,69 +243,6 @@ export function openThread(
   attach();
   emit();
 
-  const run = async <Input extends { readonly threadId: ThreadId }, A, E>(
-    command: AtomCommand<{ readonly environmentId: EnvironmentId; readonly input: Input }, A, E>,
-    input: Omit<Input, "threadId">,
-    fallback: string,
-  ): Promise<Result> =>
-    commandResult(
-      await runAtomCommand(
-        registry,
-        command,
-        { environmentId, input: { ...input, threadId } as unknown as Input },
-        { reportFailure: false },
-      ),
-      host(),
-      fallback,
-    );
-  const workflow = () => {
-    const data = projection();
-    return data && deriveThreadQueueWorkflowState(data);
-  };
-
-  /** Where the message ended up, once the live thread shows it. */
-  const arrival = (messageId: string) =>
-    new Promise<Delivery | null>((resolve) => {
-      const settle = (value: Delivery | null) => {
-        clearTimeout(limit);
-        stop();
-        resolve(value);
-      };
-      const limit = setTimeout(() => settle(null), ARRIVAL_MS);
-      const stop = registry.subscribe(stateAtom, () => {
-        const seen = observedDelivery(projection(), messageId);
-        if (seen !== null) settle(seen);
-      });
-      const seen = observedDelivery(projection(), messageId);
-      if (seen !== null) settle(seen);
-    });
-
-  const post = async (text: string, delivery: Delivery): Promise<SendResult> => {
-    const { running, settings } = state.get();
-    if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
-
-    const model = pickedModel;
-    const result = await sender.send(
-      {
-        ref,
-        text,
-        delivery,
-        modelSelection: model,
-        runtimeMode: settings.runtimeMode,
-        interactionMode: settings.interactionMode,
-        start: null,
-      },
-      () => {
-        if (draft.get() === text) draft.set("");
-      },
-    );
-    if (!result.ok) return result;
-    if (pickedModel === model) pickedModel = null;
-    return result.state === "delivered" && running && delivery !== "restart"
-      ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
-      : result;
-  };
-
   const loadWork = (anchors: ReadonlyArray<string>) => {
     for (const workAnchorId of anchors)
       void runAtomCommand(
@@ -314,13 +253,12 @@ export function openThread(
       );
   };
 
+  /** How much of the thread the person has seen, in the server's time. */
+  const seenAtom = Atom.make(0).pipe(Atom.keepAlive);
   let stopVisit: (() => void) | null = null;
-  const setVisible = (visible: boolean) => {
-    if (visible && stopVisit === null && !closed) stopVisit = registry.mount(visits(ref));
-    if (!visible) {
-      stopVisit?.();
-      stopVisit = null;
-    }
+  const hidden = () => {
+    stopVisit?.();
+    stopVisit = null;
   };
 
   return {
@@ -328,7 +266,12 @@ export function openThread(
     subscribe: state.subscribe,
     models,
     draft,
-    setVisible,
+    hidden,
+    seen: (upTo) => {
+      if (closed || upTo === 0) return;
+      registry.set(seenAtom, Math.max(registry.get(seenAtom), upTo));
+      stopVisit ??= registry.mount(visitsOf(services, ref, seenAtom));
+    },
     toggleGroup: (id) => {
       loadWork(feed.toggle(id));
       emit();
@@ -336,6 +279,10 @@ export function openThread(
     groupTime: feed.groupTime,
     loadEarlier: async () => {
       if (loadingEarlier || !state.get().hasEarlier) return done;
+      if ((projection()?.visibleTurnItems.length ?? 0) >= MAX_LOADED_ITEMS)
+        return failure(
+          "That is as far back as this client keeps at once. Search for older messages instead.",
+        );
       loadingEarlier = true;
       emit();
       const result = await runAtomCommand(
@@ -374,139 +321,32 @@ export function openThread(
         ? detailText(activity, fetched.value.item) || null
         : null;
     },
-    send: async (text, asked) => {
-      if (text.trim() === "") return failure("Write a message first.");
-      const { running, deliveries } = state.get();
-      const delivery = resolveDelivery(asked, running, deliveries);
-      return typeof delivery === "string" ? post(text, delivery) : delivery;
+    releaseEarlier: () => {
+      if (!connected() || !threadState().history.expanded) return;
+      releasing = true;
+      stopState?.();
+      stopState = null;
+      attach();
     },
-    redirect: async (text) => {
-      if (text.trim() === "") return failure("Write a message first.");
-      const data = projection();
-      if (!data || registry.get(phaseAtom) !== "connected") return failure(notConnected(host()));
-      const { approvals } = derivePendingThreadRequests(data);
-      const answer: ApprovalResponder = (requestId, decision, feedback) =>
-        runAtomCommand(
-          registry,
-          atoms.commands.respondToApproval,
-          {
-            environmentId,
-            input: { threadId, requestId, decision, ...(feedback ? { feedback } : {}) },
-          },
-          { reportFailure: false },
-        );
-      const first = approvals[0];
-      if (first?.supportsFeedback && first.responseCapability === "live") {
-        // The agent reads the text as the reason of the refusal, inside the same turn.
-        if (!(await sendApprovalFeedback(first, text, answer)))
-          return failure("The approval could not be declined. It may be answered already.");
-        if (draft.get() === text) draft.set("");
-        return { ok: true, id: first.requestId, state: "delivered", delivery: "steer" };
-      }
-      if (!(await declinePendingApprovals(approvals, answer)))
-        return failure("The approval could not be declined. It may be answered already.");
-      return post(text, "send");
-    },
-    retryUnconfirmed: sender.retry,
-    discardUnconfirmed: async (id) => sender.discard(id),
-    interrupt: async () => {
-      const data = projection();
-      const controls = data && threadControls(data);
-      if (!controls?.running) return failure("Nothing is running in this thread.");
-      // A run that is only starting has no id to stop yet; without one the server stops the thread.
-      const runId = controls.interruptibleRunId;
-      return run(
-        atoms.commands.interruptTurn,
-        runId === null ? {} : { runId },
-        "The agent could not be stopped.",
-      );
-    },
-    decide: (requestId, decision) =>
-      run(
-        atoms.commands.respondToApproval,
-        { requestId, decision },
-        "The answer did not reach the agent.",
-      ),
-    answer: async (requestId, given) => {
-      const data = projection();
-      const request =
-        data &&
-        derivePendingThreadRequests(data).userInputs.find((item) => item.requestId === requestId);
-      if (!request) return failure("This question is already answered.");
-      const answers = buildPendingUserInputAnswers(
-        request.questions,
-        Object.fromEntries(
-          Object.entries(given).map(([id, answer]) => [
-            id,
-            { selectedOptionValues: answer.selected, customAnswer: answer.text },
-          ]),
-        ),
-      );
-      if (answers === null) return failure("Answer every question first.");
-      return run(
-        atoms.commands.respondToUserInput,
-        { requestId, answers },
-        "The answer did not reach the agent.",
-      );
-    },
-    dismiss: (requestId) =>
-      run(atoms.commands.dismissUserInput, { requestId }, "The question could not be closed."),
-    editQueued: (id, text) =>
-      text.trim() === ""
-        ? Promise.resolve(failure("A queued message cannot be empty. Remove it instead."))
-        : run(
-            atoms.commands.editQueuedRun,
-            { runId: id as RunId, text },
-            "It may have started already.",
-          ),
-    cancelQueued: (id) =>
-      run(atoms.commands.cancelQueuedRun, { runId: id as RunId }, "It may have started already."),
-    moveQueued: (id, before) =>
-      run(
-        atoms.commands.reorderQueuedRun,
-        { runId: id as RunId, beforeRunId: before as RunId | null },
-        "The queue could not be changed.",
-      ),
-    sendQueuedNow: async (id) => {
-      const queue = workflow();
-      if (queue?.canSendNow)
-        return run(
-          atoms.commands.resumeThreadQueue,
-          { runId: id as RunId },
-          "It could not be started.",
-        );
-      if (queue?.activeRun && queue.canPromoteToSteer)
-        return run(
-          atoms.commands.promoteQueuedRun,
-          { queuedRunId: id as RunId, targetRunId: queue.activeRun.id },
-          "It could not be sent now.",
-        );
-      return failure("This agent cannot take a message while it works. Stop it first.");
-    },
-    resumeQueue: () => run(atoms.commands.resumeThreadQueue, {}, "The queue could not be resumed."),
-    setModel: async (selection) => {
-      const current = projection()?.thread.modelSelection;
-      if (current && current.instanceId !== selection.instanceId) {
+    ...threadActions(services, {
+      ref,
+      state,
+      draft,
+      projection,
+      projectionAtom: stateAtom,
+      connected,
+      pickedModel: () => pickedModel,
+      pickModel: (selection) => {
+        if (closed) return;
         pickedModel = selection;
         emit();
         models.refresh();
-        return done;
-      }
-      pickedModel = null;
-      return run(
-        atoms.commands.setModelSelection,
-        { modelSelection: selection },
-        "The model could not be changed.",
-      );
-    },
-    setRuntimeMode: (runtimeMode) =>
-      run(atoms.commands.setRuntimeMode, { runtimeMode }, "The access mode could not be changed."),
-    setInteractionMode: (interactionMode) =>
-      run(atoms.commands.setInteractionMode, { interactionMode }, "The mode could not be changed."),
+      },
+    }),
     close: () => {
       if (closed) return;
       closed = true;
-      setVisible(false);
+      hidden();
       if (timer !== null) clearTimeout(timer);
       stopState?.();
       models.close();

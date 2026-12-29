@@ -26,7 +26,10 @@ import {
   runStopRequested,
 } from "@t3tools/client-runtime/state/thread-workflows";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
-import type { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
+import type {
+  ProviderApprovalDecision,
+  ProviderRequestKind,
+} from "@t3tools/contracts/providerPolicy";
 import type { Delivery, QueuedMessage, Request, Task, TurnChanges } from "./types.ts";
 
 const GONE =
@@ -44,14 +47,34 @@ const DEFAULT_DECISIONS = [
   { id: "decline", label: "Decline", project: false, warning: null },
 ] as const;
 
-function approval(request: ThreadPendingApproval, canSaveRules: boolean): Request {
+const refuses = (decision: ProviderApprovalDecision) =>
+  decision === "decline" || decision === "cancel";
+
+/** The provider can ask before the server knows what for. Nobody may allow what they cannot read. */
+function approval(
+  request: ThreadPendingApproval,
+  loading: boolean,
+  canSaveRules: boolean,
+): Request {
   const hooks = request.pushHooks;
+  const decisions =
+    request.options
+      ?.filter((option) => option.scope !== "project" || canSaveRules)
+      .map((option) => ({
+        id: option.decision,
+        label: option.scope === "project" ? "Always allow in this project" : option.label,
+        project: option.scope === "project",
+        warning: option.warning ?? null,
+      })) ?? DEFAULT_DECISIONS;
   return {
     kind: "approval",
     id: request.requestId,
-    title: hooks
-      ? "Run this repository's push hooks?"
-      : (request.appName ?? APPROVAL_TITLES[request.requestKind] ?? "Allow this?"),
+    loading,
+    title: loading
+      ? "The agent asks for something. Details are still loading."
+      : hooks
+        ? "Run this repository's push hooks?"
+        : (request.appName ?? APPROVAL_TITLES[request.requestKind] ?? "Allow this?"),
     detail: hooks
       ? pushHooksApprovalRows(hooks)
           .map((row) => `${row.label}: ${row.code}`)
@@ -59,15 +82,7 @@ function approval(request: ThreadPendingApproval, canSaveRules: boolean): Reques
       : (request.detail ?? null),
     reason: request.reason ?? null,
     blocked: request.responseCapability === "live" ? null : GONE,
-    decisions:
-      request.options
-        ?.filter((option) => option.scope !== "project" || canSaveRules)
-        .map((option) => ({
-          id: option.decision,
-          label: option.scope === "project" ? "Always allow in this project" : option.label,
-          project: option.scope === "project",
-          warning: option.warning ?? null,
-        })) ?? DEFAULT_DECISIONS,
+    decisions: loading ? decisions.filter((option) => refuses(option.id)) : decisions,
   };
 }
 
@@ -168,7 +183,15 @@ export function threadControls(
       ? (runtime?.activeRunId ?? null)
       : null,
     requests: [
-      ...pending.approvals.map((entry) => approval(entry, canSaveRules)),
+      ...pending.approvals.map((entry) =>
+        approval(
+          entry,
+          !projection.turnItems.some(
+            (item) => item.type === "approval_request" && item.requestId === entry.requestId,
+          ),
+          canSaveRules,
+        ),
+      ),
       ...pending.userInputs.map(question),
     ],
     queued: workflow.queuedRuns.map(({ run, text }) => ({ id: run.id, text })),

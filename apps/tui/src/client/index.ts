@@ -5,11 +5,13 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- runs before the Effect runtime exists
 import * as NodePath from "node:path";
 import { createDrafts } from "./drafts.ts";
+import { createAttachmentFiles } from "./attachments.ts";
 import { clientFolders, readText, writeText } from "./files.ts";
 import { lateThread } from "./late-thread.ts";
 import type { LiveClient } from "./live.ts";
 import { createOutbox } from "./outbox.ts";
 import { createSignal } from "./signal.ts";
+import { openStore } from "./store.ts";
 import type { Failure, ModelChoice, Overview, Signal, T3Client } from "./types.ts";
 
 export interface ClientOptions {
@@ -54,8 +56,10 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
 
 export function createClient(options: ClientOptions = {}): T3Client {
   const folders = clientFolders(options.folder);
-  const drafts = createDrafts(folders.state);
-  const outbox = createOutbox(folders.state);
+  const store = openStore(folders.state);
+  const files = createAttachmentFiles(folders.state);
+  const drafts = createDrafts(store, files);
+  const outbox = createOutbox(store);
   const overviewFile = NodePath.join(folders.cache, "overview.json");
   const overview = createSignal(savedOverview(overviewFile, drafts.keys.get()));
 
@@ -89,6 +93,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
         overview,
         drafts,
         outbox,
+        files,
       });
       return live;
     });
@@ -136,8 +141,10 @@ export function createClient(options: ClientOptions = {}): T3Client {
     snooze: (ref, time) => later((client) => client.snooze(ref, time)),
     markUnread: (ref) => later((client) => client.markUnread(ref)),
     rename: (ref, title) => later((client) => client.rename(ref, title)),
+    newDraft: (environmentId, projectId) => drafts.open(`new:${environmentId}:${projectId}`),
     startThread: (input) => later((client) => client.startThread(input)),
     connectLocal: () => later((client) => client.connectLocal()),
+    signInLocal: () => later((client) => client.signInLocal()),
     pair: (url) => later((client) => client.pair(url)),
     retry: (environmentId) => {
       void loading.then(
@@ -154,6 +161,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
       if (live !== null) save();
       else if (saving !== null) clearTimeout(saving);
       await live?.close();
+      store.close();
     },
   };
 }

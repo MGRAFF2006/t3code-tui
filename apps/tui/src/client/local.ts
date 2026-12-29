@@ -1,51 +1,43 @@
 /** Finds the T3 server of this machine and gets a one-time pairing code from its owner's own command line. */
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch -- plain host access before any connection exists
 import * as NodeChildProcess from "node:child_process";
-import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import {
-  AuthOrchestrationOperateScope,
-  AuthOrchestrationReadScope,
-  AuthSettingsWriteScope,
-  AuthTerminalReadScope,
-} from "@t3tools/contracts/auth";
 import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
 import { readText } from "./files.ts";
+import {
+  canCheckProcesses,
+  type OwnerCommand,
+  ownerCommands,
+  processProblem,
+} from "./local-process.ts";
+import { LOCAL_SCOPES } from "./scopes.ts";
 import type { Failure } from "./types.ts";
 
-/**
- * Read threads, work in them, see whether a terminal runs, and save "always allow in this project",
- * which the server stores as a setting. Nothing else is asked for.
- */
-const SCOPES = [
-  AuthOrchestrationReadScope,
-  AuthOrchestrationOperateScope,
-  AuthTerminalReadScope,
-  AuthSettingsWriteScope,
-];
 const PROBE_TIMEOUT_MS = 3_000;
 const COMMAND_TIMEOUT_MS = 30_000;
 
-export interface LocalServer {
-  readonly home: string;
+/** What a server wrote about itself. Not to be trusted before `processProblem` agrees. */
+export interface RunningServer {
   readonly origin: string;
-  readonly environmentId: string;
   readonly pid: number;
   /** Changes with every start of the server. */
   readonly startedAt: string;
   readonly version: string | null;
 }
 
-interface OwnerCommand {
-  readonly file: string;
-  readonly args: ReadonlyArray<string>;
-  readonly env?: Readonly<Record<string, string>>;
+export interface LocalServer extends RunningServer {
+  readonly home: string;
+  readonly environmentId: string;
 }
 
 const failure = (message: string): Failure => ({ ok: false, message });
 const NOT_RUNNING =
   "No T3 Code server runs on this machine. Open T3 Code or run `t3 serve`, then try again.";
+
+/** The checks that make a silent sign-in safe read /proc, which only Linux has. */
+const PAIR_INSTEAD =
+  "This client signs in by itself only on Linux. Run `t3 pair` and connect with the link it prints.";
 
 export const t3Home = (override?: string) =>
   NodePath.resolve(override ?? (process.env.T3CODE_HOME || NodePath.join(NodeOS.homedir(), ".t3")));
@@ -71,9 +63,7 @@ function isAlive(pid: number): boolean {
 }
 
 /** What the server wrote about itself, without asking it. */
-export function readRunningServer(
-  home: string,
-): Pick<LocalServer, "origin" | "pid" | "startedAt" | "version"> | null {
+export function readRunningServer(home: string): RunningServer | null {
   let text: string | null;
   try {
     text = readText(NodePath.join(home, "userdata", "server-runtime.json"));
@@ -94,6 +84,14 @@ export function readRunningServer(
 export async function findLocalServer(home: string): Promise<LocalServer | Failure> {
   const running = readRunningServer(home);
   if (running === null) return failure(NOT_RUNNING);
+  if (!canCheckProcesses()) return failure(PAIR_INSTEAD);
+  const problem = processProblem(running);
+  if (problem !== null)
+    return failure(
+      problem === "not yours"
+        ? "The T3 Code server on this machine belongs to another account. Pair with it by link instead."
+        : NOT_RUNNING,
+    );
   let descriptor: Record<string, unknown>;
   try {
     const response = await fetch(`${running.origin}/.well-known/t3/environment`, {
@@ -119,47 +117,6 @@ export async function findLocalServer(home: string): Promise<LocalServer | Failu
         : "T3 Code on this machine is newer than this client. Update the terminal client.",
     );
   return { ...running, home, environmentId };
-}
-
-/** The command the running server was started with, so it matches the server's version and database. */
-function fromProcess(pid: number): OwnerCommand | null {
-  try {
-    const file = NodeFS.readlinkSync(`/proc/${pid}/exe`).replace(/ \(deleted\)$/u, "");
-    const args = NodeFS.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
-    // A standalone build is the command itself. Otherwise Node or Electron runs a script.
-    if (/^t3(?:\.exe)?$/u.test(NodePath.basename(file))) return { file, args: [] };
-    const script = args.findIndex((arg) => /(?:^|[\\/])bin\.[cm]?[jt]s$/u.test(arg));
-    if (script < 1) return null;
-    const cwd = NodeFS.readlinkSync(`/proc/${pid}/cwd`);
-    const electron = NodeFS.readFileSync(`/proc/${pid}/environ`, "utf8")
-      .split("\0")
-      .includes("ELECTRON_RUN_AS_NODE=1");
-    return {
-      file,
-      args: [NodePath.resolve(cwd, args[script]!)],
-      ...(electron ? { env: { ELECTRON_RUN_AS_NODE: "1" } } : {}),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function ownerCommands(server: LocalServer): ReadonlyArray<OwnerCommand> {
-  const { home, pid, version } = server;
-  const running = fromProcess(pid);
-  const installed = [
-    ...(version === null ? [] : [NodePath.join(home, "runtime", "versions", version, "t3")]),
-    // Written by the desktop app.
-    NodePath.join(home, "bin", "t3"),
-    ...(process.env.PATH ?? "")
-      .split(NodePath.delimiter)
-      .filter((folder) => NodePath.isAbsolute(folder))
-      .map((folder) => NodePath.join(folder, "t3")),
-  ].filter((file) => NodeFS.existsSync(file));
-  return [
-    ...(running === null ? [] : [running]),
-    ...[...new Set(installed)].map((file) => ({ file, args: [] })),
-  ];
 }
 
 const run = (command: OwnerCommand, args: ReadonlyArray<string>) =>
@@ -188,26 +145,32 @@ export async function issuePairingCode(
   server: LocalServer,
 ): Promise<{ readonly ok: true; readonly code: string } | Failure> {
   const commands = ownerCommands(server);
-  for (const command of commands) {
-    const output = await run(command, [
-      "auth",
-      "pairing",
-      "create",
-      "--base-dir",
-      server.home,
-      ...SCOPES.flatMap((scope) => ["--scope", scope]),
-      "--ttl",
-      "5m",
-      "--label",
-      "T3 Code terminal",
-      "--json",
-    ]);
-    const { credential } = parse(output);
-    if (typeof credential === "string" && credential !== "") return { ok: true, code: credential };
-  }
+  const issue = [
+    "auth",
+    "pairing",
+    "create",
+    "--base-dir",
+    server.home,
+    "--ttl",
+    "5m",
+    "--label",
+    "T3 Code terminal",
+    "--json",
+  ];
+  const scopes = LOCAL_SCOPES.flatMap((scope) => ["--scope", scope]);
+  for (const command of commands)
+    // An older server may not know a newer scope. Its own default is never wider than the list.
+    for (const args of [[...issue, ...scopes], issue]) {
+      const { credential } = parse(await run(command, args));
+      if (typeof credential !== "string" || credential === "") continue;
+      // The code goes to this address next, so the process behind it is checked once more.
+      return processProblem(server) === null
+        ? { ok: true, code: credential }
+        : failure("T3 Code restarted meanwhile. Try again.");
+    }
   return failure(
     commands.length === 0
-      ? "The `t3` command of this machine's T3 Code was not found. Open T3 Code once, then try again."
+      ? "The command of this machine's T3 Code was not found. Open T3 Code once, then try again."
       : "T3 Code did not issue access to this client. Restart T3 Code, then try again.",
   );
 }

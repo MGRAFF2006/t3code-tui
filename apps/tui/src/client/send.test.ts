@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import -- the outbox under test is a folder
+// oxlint-disable effecttsgo/node-builtin-import -- the store under test is a folder
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -8,23 +8,32 @@ import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Atoms } from "./atoms.ts";
+import { createAttachmentFiles } from "./attachments.ts";
+import { createDrafts } from "./drafts.ts";
+import { thisClient } from "./files.ts";
 import { createOutbox } from "./outbox.ts";
 import { createSender, type NewMessage } from "./send.ts";
+import { openStore } from "./store.ts";
 
 const environmentId = EnvironmentId.make("env");
-const message: NewMessage = {
+const message = (text: string): NewMessage => ({
   ref: { environmentId, threadId: ThreadId.make("thread") },
-  text: "once",
+  draftKey: "env:thread",
+  text,
   delivery: "send",
   modelSelection: null,
   runtimeMode: "full-access",
   interactionMode: "default",
+  attachments: [],
+  sourcePlan: null,
   start: null,
-};
+});
 
-/** A server that takes the first command but loses its answer, and later ones as `answer` says. */
-function fakeServer(answer: "ok" | "refused") {
-  const commandIds: Array<string> = [];
+type Answer = "lost" | "ok" | "refused";
+
+/** A server that notes every command and answers in the given order, then always `ok`. */
+function fakeServer(...answers: Array<Answer>) {
+  const received: Array<{ readonly commandId: string; readonly text: string }> = [];
   const phase = Atom.make<string>("connected").pipe(Atom.keepAlive);
   const atoms = {
     presentations: { connectionPhaseAtom: () => phase },
@@ -34,60 +43,97 @@ function fakeServer(answer: "ok" | "refused") {
     commands: {
       startTurn: {
         label: "start-turn",
-        run: (_registry: unknown, target: { readonly input: { readonly commandId: string } }) =>
+        run: (
+          _registry: unknown,
+          { input }: { input: { commandId: string; message: { text: string } } },
+        ) =>
           Effect.suspend(() => {
-            commandIds.push(target.input.commandId);
+            received.push({ commandId: input.commandId, text: input.message.text });
+            const answer = answers.shift() ?? "ok";
             if (answer === "refused")
               return Effect.fail({ _tag: "OrchestrationDispatchCommandError", message: "No." });
-            return commandIds.length === 1 ? Effect.interrupt : Effect.succeed({ sequence: 1 });
+            return answer === "lost" ? Effect.interrupt : Effect.succeed({ sequence: 1 });
           }),
       },
     },
   };
-  return { atoms: atoms as unknown as Atoms, commandIds };
+  return { atoms: atoms as unknown as Atoms, received, phase };
+}
+
+const newFolder = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-store-"));
+
+function client(folder: string, atoms: Atoms, name = thisClient) {
+  const store = openStore(folder, name);
+  const drafts = createDrafts(store, createAttachmentFiles(folder));
+  const outbox = createOutbox(store);
+  const registry = AtomRegistry.make();
+  const sender = createSender({
+    atoms,
+    registry,
+    outbox,
+    drafts,
+    attachments: { upload: async () => [], drop: () => {} },
+    hostLabel: () => "box",
+  });
+  return {
+    drafts,
+    outbox,
+    sender,
+    registry,
+    close: () => {
+      sender.close();
+      store.close();
+    },
+  };
 }
 
 it("sends a message again under the same command id after a lost answer and a restart", async () => {
-  const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-outbox-"));
-  const { atoms, commandIds } = fakeServer("ok");
-  const start = () => {
-    const registry = AtomRegistry.make();
-    const outbox = createOutbox(folder);
-    return { outbox, sender: createSender({ atoms, registry, outbox, hostLabel: () => "box" }) };
-  };
-  const before = start();
-  const lost = await before.sender.send(message, () =>
-    expect(
-      createOutbox(folder)
-        .get()
-        .map((entry) => entry.text),
-    ).toEqual(["once"]),
-  );
-  expect(lost).toMatchObject({ ok: true, state: "waiting" });
-  before.sender.close();
+  const folder = newFolder();
+  const { atoms, received } = fakeServer("lost");
+  const before = client(folder, atoms);
+  const draft = before.drafts.open("env:thread");
+  draft.set("once");
+  before.drafts.flush();
+  expect(await before.sender.send(message("once"))).toMatchObject({ state: "waiting" });
+  expect(draft.get()).toBe("");
+  before.close();
 
-  const after = start();
+  const after = client(folder, atoms);
+  expect(after.drafts.open("env:thread").get()).toBe("");
   await expect.poll(() => after.outbox.get().length).toBe(0);
-  after.sender.close();
-  expect(commandIds).toHaveLength(2);
-  expect(commandIds[1]).toBe(commandIds[0]);
-  expect(createOutbox(folder).get()).toEqual([]);
+  after.close();
+  expect(received).toHaveLength(2);
+  expect(received[1]).toEqual(received[0]);
 });
 
 it("keeps a refused message and tries it again under a new command id", async () => {
-  const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-outbox-"));
-  const { atoms, commandIds } = fakeServer("refused");
-  const outbox = createOutbox(folder);
-  const sender = createSender({
-    atoms,
-    registry: AtomRegistry.make(),
-    outbox,
-    hostLabel: () => "box",
-  });
-  expect(await sender.send(message, () => {})).toEqual({ ok: false, message: "No." });
-  const entry = createOutbox(folder).get()[0]!;
+  const { atoms, received } = fakeServer("refused", "refused");
+  const { outbox, sender, close } = client(newFolder(), atoms);
+  expect(await sender.send(message("once"))).toEqual({ ok: false, message: "No." });
+  const [entry] = outbox.get();
   expect(entry).toMatchObject({ text: "once", problem: "No.", attempted: false });
-  await sender.retry(entry.id);
-  expect(new Set(commandIds).size).toBe(2);
-  sender.close();
+  await sender.retry(entry!.id);
+  expect(new Set(received.map(({ commandId }) => commandId)).size).toBe(2);
+  close();
+});
+
+it("keeps the order across two clients and never sends what one of them discarded", async () => {
+  const folder = newFolder();
+  const { atoms, received, phase } = fakeServer();
+  const first = client(folder, atoms);
+  // The same process stands for a second client that still runs.
+  const second = client(folder, atoms, `${thisClient}-b`);
+  for (const { registry } of [first, second]) registry.set(phase, "reconnecting");
+  await first.sender.send(message("one"));
+  await second.sender.send(message("two"));
+  await first.sender.send(message("three"));
+  const two = second.outbox.get().find((entry) => entry.text === "two")!;
+  expect(second.sender.discard(two.id)).toEqual({ ok: true });
+
+  for (const { registry } of [first, second]) registry.set(phase, "connected");
+  await expect.poll(() => received.length).toBe(2);
+  await expect.poll(() => createOutbox(openStore(folder, "1-0")).get().length).toBe(0);
+  expect(received.map(({ text }) => text)).toEqual(["one", "three"]);
+  first.close();
+  second.close();
 });

@@ -12,11 +12,17 @@ type StartInput = Parameters<T3Client["startThread"]>[0];
 
 const TITLE_LENGTH = 80;
 
+export const newThreadDraft = (environmentId: string, projectId: string) =>
+  `new:${environmentId}:${projectId}`;
+
 export async function startThread(
-  { atoms, registry, sender, hostLabel }: ThreadServices,
+  { atoms, registry, sender, drafts, hostLabel }: ThreadServices,
   { environmentId, projectId, text, model, worktree }: StartInput,
 ): ReturnType<T3Client["startThread"]> {
-  if (text.trim() === "") return failure("Write a message first.");
+  const draftKey = newThreadDraft(environmentId, projectId);
+  const draft = drafts.open(draftKey);
+  const attachments = draft.get() === text ? draft.attachments.get() : [];
+  if (text.trim() === "" && attachments.length === 0) return failure("Write a message first.");
   const host = hostLabel(environmentId);
   const project = registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
   const config = registry.get(atoms.server.configValueAtom(environmentId));
@@ -57,21 +63,24 @@ export async function startThread(
   if (source !== null && "ok" in source) return source;
 
   const ref = { environmentId, threadId: ThreadId.make(crypto.randomUUID()) };
-  const sent = await sender.send(
-    {
-      ref,
-      text,
-      delivery: "send",
-      modelSelection: selection,
-      runtimeMode: settings.defaultRuntimeMode,
-      interactionMode: "default",
-      start: {
-        projectId,
-        title: text.trim().split("\n")[0]!.slice(0, TITLE_LENGTH),
-        worktree: source && { projectCwd: project.workspaceRoot, ...source },
-      },
+  const sent = await sender.send({
+    ref,
+    text,
+    delivery: "send",
+    modelSelection: selection,
+    runtimeMode: settings.defaultRuntimeMode,
+    interactionMode: "default",
+    attachments,
+    draftKey,
+    sourcePlan: null,
+    start: {
+      projectId,
+      title: (text.trim().split("\n")[0] || attachments[0]?.name || "New thread").slice(
+        0,
+        TITLE_LENGTH,
+      ),
+      worktree: source && { projectCwd: project.workspaceRoot, ...source },
     },
-    () => {},
-  );
+  });
   return sent.ok ? { ...sent, ref } : sent;
 }

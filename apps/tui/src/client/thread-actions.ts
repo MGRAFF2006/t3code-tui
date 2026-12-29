@@ -1,0 +1,274 @@
+/** What a person can do in an open thread. Each action ends in a result, never in an exception. */
+// oxlint-disable effecttsgo/global-timers -- the edge between atoms and the interface
+import { type AtomCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { buildPendingUserInputAnswers } from "@t3tools/client-runtime/state/pending-user-input";
+import {
+  type ApprovalResponder,
+  declinePendingApprovals,
+  derivePendingThreadRequests,
+  sendApprovalFeedback,
+} from "@t3tools/client-runtime/state/thread-requests";
+import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/thread-workflows";
+import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import type * as Atom from "effect/reactivity/Atom";
+import { commandResult, done, failure, notConnected } from "./errors.ts";
+import { observedDelivery, resolveDelivery } from "./send.ts";
+import type { ThreadServices } from "./thread.ts";
+import type {
+  Delivery,
+  Draft,
+  OpenThread,
+  Result,
+  SendResult,
+  Signal,
+  ThreadHandle,
+  ThreadRef,
+} from "./types.ts";
+import { threadControls } from "./view.ts";
+
+const ARRIVAL_MS = 1_000;
+const QUIET = { reportFailure: false } as const;
+const NOT_DECLINED = "The approval could not be declined. It may be answered already.";
+const ANOTHER_APPROVAL = "Another approval is waiting. Read it first, then send again.";
+
+/** The live state an action reads. */
+export interface ThreadCore {
+  readonly ref: ThreadRef;
+  readonly state: Signal<OpenThread>;
+  readonly draft: Draft;
+  readonly projection: () => OrchestrationV2ThreadProjection | null;
+  readonly projectionAtom: Atom.Atom<unknown>;
+  readonly connected: () => boolean;
+  readonly pickedModel: () => ModelSelection | null;
+  readonly pickModel: (selection: ModelSelection | null) => void;
+}
+
+type Actions = Omit<
+  ThreadHandle,
+  | "get"
+  | "subscribe"
+  | "seen"
+  | "hidden"
+  | "toggleGroup"
+  | "groupTime"
+  | "loadEarlier"
+  | "releaseEarlier"
+  | "detail"
+  | "models"
+  | "draft"
+  | "close"
+>;
+
+export function threadActions(services: ThreadServices, core: ThreadCore): Actions {
+  const { atoms, registry, sender } = services;
+  const { ref, state, draft, projection, connected } = core;
+  const { environmentId, threadId } = ref;
+  const host = () => services.hostLabel(environmentId);
+
+  const run = async <Input extends { readonly threadId: ThreadId }, A, E>(
+    command: AtomCommand<{ readonly environmentId: EnvironmentId; readonly input: Input }, A, E>,
+    input: Omit<Input, "threadId">,
+    fallback: string,
+  ): Promise<Result> =>
+    commandResult(
+      await runAtomCommand(
+        registry,
+        command,
+        { environmentId, input: { ...input, threadId } as unknown as Input },
+        QUIET,
+      ),
+      host(),
+      fallback,
+    );
+  const workflow = () => {
+    const data = projection();
+    return data && deriveThreadQueueWorkflowState(data);
+  };
+
+  /** Where the message ended up, once the live thread shows it. */
+  const arrival = (messageId: string) =>
+    new Promise<Delivery | null>((resolve) => {
+      const settle = (value: Delivery | null) => {
+        clearTimeout(limit);
+        stop();
+        resolve(value);
+      };
+      const limit = setTimeout(() => settle(null), ARRIVAL_MS);
+      const stop = registry.subscribe(core.projectionAtom, () => {
+        const seen = observedDelivery(projection(), messageId);
+        if (seen !== null) settle(seen);
+      });
+      const seen = observedDelivery(projection(), messageId);
+      if (seen !== null) settle(seen);
+    });
+
+  const post = async (text: string, delivery: Delivery): Promise<SendResult> => {
+    const { running, settings } = state.get();
+    if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
+
+    const model = core.pickedModel();
+    const result = await sender.send({
+      ref,
+      text,
+      delivery,
+      modelSelection: model,
+      runtimeMode: settings.runtimeMode,
+      interactionMode: settings.interactionMode,
+      attachments: draft.get() === text ? draft.attachments.get() : [],
+      sourcePlan: null,
+      start: null,
+      draftKey: `${environmentId}:${threadId}`,
+    });
+    if (!result.ok) return result;
+    if (core.pickedModel() === model) core.pickModel(null);
+    return result.state === "delivered" && running && delivery !== "restart"
+      ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
+      : result;
+  };
+
+  return {
+    send: async (text, asked) => {
+      if (text.trim() === "" && draft.attachments.get().length === 0)
+        return failure("Write a message first.");
+      const { running, deliveries } = state.get();
+      const delivery = resolveDelivery(asked, running, deliveries);
+      return typeof delivery === "string" ? post(text, delivery) : delivery;
+    },
+    redirect: async (text, shown) => {
+      if (text.trim() === "") return failure("Write a message first.");
+      const pending = () => {
+        const data = projection();
+        return data ? derivePendingThreadRequests(data).approvals : [];
+      };
+      if (!connected()) return failure(notConnected(host()));
+      const answer: ApprovalResponder = (requestId, decision, feedback) =>
+        runAtomCommand(
+          registry,
+          atoms.commands.respondToApproval,
+          {
+            environmentId,
+            input: { threadId, requestId, decision, ...(feedback ? { feedback } : {}) },
+          },
+          QUIET,
+        );
+      const unseen = () => pending().some((request) => !shown.includes(request.requestId));
+      if (unseen()) return failure(ANOTHER_APPROVAL);
+      const approvals = pending();
+      const first = approvals[0];
+      const { attachments } = draft;
+      if (
+        first?.supportsFeedback &&
+        first.responseCapability === "live" &&
+        attachments.get().length === 0
+      ) {
+        // The agent reads the text as the reason of the refusal, inside the same turn.
+        if (!(await sendApprovalFeedback(first, text, answer))) return failure(NOT_DECLINED);
+        if (draft.get() === text) draft.set("");
+        return { ok: true, id: first.requestId, state: "delivered", delivery: "steer" };
+      }
+      if (!(await declinePendingApprovals(approvals, answer))) return failure(NOT_DECLINED);
+      return unseen() ? failure(ANOTHER_APPROVAL) : post(text, "send");
+    },
+    retryUnconfirmed: sender.retry,
+    discardUnconfirmed: async (id) => sender.discard(id),
+    interrupt: async () => {
+      const data = projection();
+      const controls = data && threadControls(data);
+      if (!controls?.running) return failure("Nothing is running in this thread.");
+      // A run that is only starting has no id to stop yet; without one the server stops the thread.
+      const runId = controls.interruptibleRunId;
+      return run(
+        atoms.commands.interruptTurn,
+        runId === null ? {} : { runId },
+        "The agent could not be stopped.",
+      );
+    },
+    decide: async (requestId, decision) => {
+      const request = state.get().requests.find((entry) => entry.id === requestId);
+      if (request?.kind !== "approval") return failure("This is already answered.");
+      // Checked here as well as in the interface: what nobody could read, nobody allowed.
+      if (request.loading && decision !== "decline" && decision !== "cancel")
+        return failure("What the agent wants to do is still loading. You can only decline it now.");
+      return run(
+        atoms.commands.respondToApproval,
+        { requestId, decision },
+        "The answer did not reach the agent.",
+      );
+    },
+    answer: async (requestId, given) => {
+      const data = projection();
+      const request =
+        data &&
+        derivePendingThreadRequests(data).userInputs.find((item) => item.requestId === requestId);
+      if (!request) return failure("This question is already answered.");
+      const answers = buildPendingUserInputAnswers(
+        request.questions,
+        Object.fromEntries(
+          Object.entries(given).map(([id, answer]) => [
+            id,
+            { selectedOptionValues: answer.selected, customAnswer: answer.text },
+          ]),
+        ),
+      );
+      if (answers === null) return failure("Answer every question first.");
+      return run(
+        atoms.commands.respondToUserInput,
+        { requestId, answers },
+        "The answer did not reach the agent.",
+      );
+    },
+    dismiss: (requestId) =>
+      run(atoms.commands.dismissUserInput, { requestId }, "The question could not be closed."),
+    editQueued: (id, text) =>
+      text.trim() === ""
+        ? Promise.resolve(failure("A queued message cannot be empty. Remove it instead."))
+        : run(
+            atoms.commands.editQueuedRun,
+            { runId: id as RunId, text },
+            "It may have started already.",
+          ),
+    cancelQueued: (id) =>
+      run(atoms.commands.cancelQueuedRun, { runId: id as RunId }, "It may have started already."),
+    moveQueued: (id, before) =>
+      run(
+        atoms.commands.reorderQueuedRun,
+        { runId: id as RunId, beforeRunId: before as RunId | null },
+        "The queue could not be changed.",
+      ),
+    sendQueuedNow: async (id) => {
+      const queue = workflow();
+      if (queue?.canSendNow)
+        return run(
+          atoms.commands.resumeThreadQueue,
+          { runId: id as RunId },
+          "It could not be started.",
+        );
+      if (queue?.activeRun && queue.canPromoteToSteer)
+        return run(
+          atoms.commands.promoteQueuedRun,
+          { queuedRunId: id as RunId, targetRunId: queue.activeRun.id },
+          "It could not be sent now.",
+        );
+      return failure("This agent cannot take a message while it works. Stop it first.");
+    },
+    resumeQueue: () => run(atoms.commands.resumeThreadQueue, {}, "The queue could not be resumed."),
+    setModel: async (selection) => {
+      const current = projection()?.thread.modelSelection;
+      const elsewhere = current !== undefined && current.instanceId !== selection.instanceId;
+      core.pickModel(elsewhere ? selection : null);
+      return elsewhere
+        ? done
+        : run(
+            atoms.commands.setModelSelection,
+            { modelSelection: selection },
+            "The model could not be changed.",
+          );
+    },
+    setRuntimeMode: (runtimeMode) =>
+      run(atoms.commands.setRuntimeMode, { runtimeMode }, "The access mode could not be changed."),
+    setInteractionMode: (interactionMode) =>
+      run(atoms.commands.setInteractionMode, { interactionMode }, "The mode could not be changed."),
+  };
+}

@@ -104,35 +104,3 @@ export function clientIsRunning(client: string): boolean {
   }
   return processStart(id) === start;
 }
-
-const LOCK_WAIT_MS = 5_000;
-
-/** Runs `change` while no other client changes the same file. A lock of a dead client is taken over. */
-export function withFileLock<A>(path: string, change: () => A): A {
-  const lock = `${path}.lock`;
-  privateFolder(NodePath.dirname(path));
-  const deadline = performance.now() + LOCK_WAIT_MS;
-  for (;;) {
-    try {
-      NodeFS.writeFileSync(lock, thisClient, { mode: 0o600, flag: "wx" });
-      break;
-    } catch (error) {
-      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
-      const owner = readText(lock);
-      if (owner !== null && owner !== "" && !clientIsRunning(owner)) removeFile(lock);
-      else if (performance.now() > deadline)
-        throw new Error(
-          "Another terminal client is holding the saved machines. Close it, then try again.",
-          {
-            cause: error,
-          },
-        );
-      else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
-    }
-  }
-  try {
-    return change();
-  } finally {
-    removeFile(lock);
-  }
-}

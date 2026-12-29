@@ -1,6 +1,9 @@
 /**
  * The seam between T3 data and the terminal interface. Everything above it draws and reads keys and knows no Effect,
  * RPC or cache. Everything below it knows no terminal. The interface may grow; the direction of knowledge may not change.
+ *
+ * Text crosses it as it is. Titles, messages, commands, file names and errors can hold control characters and escape
+ * sequences, written by agents or by the programs they ran. The drawing layer cleans every string before measuring it.
  */
 import type {
   EnvironmentId,
@@ -35,6 +38,8 @@ export interface Host {
   readonly environmentId: EnvironmentId;
   readonly label: string;
   readonly phase: "connecting" | "connected" | "reconnecting" | "offline" | "blocked";
+  /** The machine refuses this client's access. Only the person may ask for new access: `signInLocal` or `pair`. */
+  readonly signIn: boolean;
   /** One plain sentence for the person when something is wrong, with what they can do. */
   readonly problem: string | null;
 }
@@ -88,6 +93,8 @@ export type Request =
       readonly kind: "approval";
       readonly id: RuntimeRequestId;
       readonly title: string;
+      /** The agent asked, but what it wants to do has not arrived yet. Until then only a refusal is possible. */
+      readonly loading: boolean;
       /** The exact command, or the files, that would run or change. Never shortened here. */
       readonly detail: string | null;
       /** Why the agent wants it, in the agent's words. */
@@ -135,10 +142,31 @@ export interface QueuedMessage {
   readonly text: string;
 }
 
+/** A file or image on its way into a message, copied when it was added. */
+export interface Attachment {
+  readonly id: string;
+  readonly type: "image" | "file";
+  readonly name: string;
+  readonly mimeType: string;
+  readonly sizeBytes: number;
+}
+export type AttachmentSource =
+  | { readonly path: string }
+  | { readonly name: string; readonly bytes: Uint8Array };
+
+/** What is typed into a box but not sent, kept on this machine and restored after a crash. */
+export interface Draft extends Signal<string> {
+  set(text: string): void;
+  readonly attachments: Signal<ReadonlyArray<Attachment>>;
+  attach(source: AttachmentSource): Promise<Result>;
+  detach(id: string): void;
+}
+
 /** A message sent from here that the server has not confirmed yet. */
 export interface UnconfirmedMessage {
   readonly id: string;
   readonly text: string;
+  readonly attachments: ReadonlyArray<Attachment>;
   /** null while it is on its way or waits for the connection. Set when the server refused it. */
   readonly problem: string | null;
 }
@@ -167,6 +195,8 @@ export interface OpenThread {
   readonly feed: ReadonlyArray<ThreadFeedEntry>;
   readonly hasEarlier: boolean;
   readonly loadingEarlier: boolean;
+  /** How far this state reaches, in the server's time. Hand it to `seen` once it is drawn. 0 while cached. */
+  readonly upTo: number;
   /** When the person last saw this thread, taken when it was opened. Later entries are new. */
   readonly seenAt: number | null;
   readonly running: boolean;
@@ -218,6 +248,8 @@ export type Delivery = "send" | "steer" | "queue" | "restart";
 
 /** Every action resolves to a result; it never throws at the interface. */
 export type Result = { readonly ok: true } | Failure;
+/** `note` says what the person still has to do on the other machine. */
+export type ForgetResult = { readonly ok: true; readonly note: string | null } | Failure;
 export interface Failure {
   readonly ok: false;
   readonly message: string;
@@ -238,24 +270,35 @@ export type SendResult =
   | Failure;
 
 export interface ThreadHandle extends Signal<OpenThread> {
-  /** Tells the server the person is looking at it, which clears Done and Woke. */
-  setVisible(visible: boolean): void;
+  /**
+   * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
+   * up to there are no longer new. What arrived since then stays unread.
+   */
+  seen(upTo: number): void;
+  /** The thread is no longer on screen, or the terminal lost the focus. */
+  hidden(): void;
   /** Opens or closes a fold: a `run-fold` entry's `id`, or the `groupId` of a work or agent toggle. */
   toggleGroup(id: string): void;
   /** When the calls behind a closed work toggle ran, by its `groupId`. */
   groupTime(
     groupId: string,
   ): { readonly startedAt: number; readonly endedAt: number | null } | null;
+  /** Puts older entries in front. The entries already there keep their ids, so a view can hold its place by id. */
   loadEarlier(): Promise<Result>;
+  /** Lets go of loaded older entries, for a reader who is back at the end. Does nothing while offline. */
+  releaseEarlier(): void;
   /** Full text of one activity, by `ThreadFeedActivity.id`. null when there is none or it cannot be read now. */
   detail(activityId: string): Promise<string | null>;
-  /** Clears the draft as soon as the text is safe on disk. */
+  /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */
   send(text: string, delivery: Delivery): Promise<SendResult>;
   /**
    * For a message written while an approval waits: declines it, then tells the agent what to do instead. A queued message
    * waits behind the approval, and whether a steer gets past it depends on the provider. Fails while offline.
+   *
+   * `shown` are the approvals the person saw while writing. Only those are declined; when another one waits by then,
+   * nothing is sent, so nobody refuses what they never read.
    */
-  redirect(text: string): Promise<SendResult>;
+  redirect(text: string, shown: ReadonlyArray<RuntimeRequestId>): Promise<SendResult>;
   retryUnconfirmed(id: string): Promise<SendResult>;
   /** Gives up on a message. A message that may have left stays until the server answers. */
   discardUnconfirmed(id: string): Promise<Result>;
@@ -278,8 +321,7 @@ export interface ThreadHandle extends Signal<OpenThread> {
   setModel(selection: ModelSelection): Promise<Result>;
   setRuntimeMode(mode: RuntimeMode): Promise<Result>;
   setInteractionMode(mode: ProviderInteractionMode): Promise<Result>;
-  /** Kept on this machine per thread and restored after a crash. */
-  readonly draft: Signal<string> & { set(text: string): void };
+  readonly draft: Draft;
   close(): void;
 }
 
@@ -300,11 +342,18 @@ export interface T3Client {
   markUnread(ref: ThreadRef): Promise<Result>;
   rename(ref: ThreadRef, title: string): Promise<Result>;
   modelsFor(environmentId: EnvironmentId, projectId: ProjectId): Signal<ReadonlyArray<ModelChoice>>;
-  /** Signs in to the T3 server of this machine without asking the person. */
+  /** The box for a new thread in this project. `startThread` takes its attachments when the text is the draft's. */
+  newDraft(environmentId: EnvironmentId, projectId: ProjectId): Draft;
+  /**
+   * Connects to the T3 server of this machine, for every start of the client. The first time it signs in by itself. It
+   * never brings back access that was taken away or a machine the person removed.
+   */
   connectLocal(): Promise<Result>;
+  /** The person asked for access to this machine, again or for the first time. */
+  signInLocal(): Promise<Result>;
   pair(url: string): Promise<Result>;
   retry(environmentId: EnvironmentId): void;
-  /** Removes a saved machine with its credential, cache and drafts from this device. */
-  forget(environmentId: EnvironmentId): Promise<Result>;
+  /** Ends this client's access there and removes the machine with its credential, cache and drafts from here. */
+  forget(environmentId: EnvironmentId): Promise<ForgetResult>;
   close(): Promise<void>;
 }

@@ -1,0 +1,389 @@
+/** One open thread of the fake. */
+import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
+import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
+import { fail, type Simulation } from "./fake-simulate.ts";
+import type { FakeThread } from "./fake-thread.ts";
+import { createFeed } from "./feed.ts";
+import { createSignal, type Source } from "./signal.ts";
+import type {
+  Attachment,
+  AttachmentSource,
+  Delivery,
+  Draft,
+  Freshness,
+  OpenThread,
+  Result,
+  SendResult,
+  ThreadHandle,
+  ThreadRow,
+  UnconfirmedMessage,
+} from "./types.ts";
+import { threadControls } from "./view.ts";
+
+export interface Pending extends UnconfirmedMessage {
+  readonly delivery: Delivery;
+}
+
+export interface FakeDraft extends Draft {
+  readonly clear: () => void;
+}
+
+export interface Entry extends FakeEntry {
+  readonly changed: Set<() => void>;
+  readonly draft: FakeDraft;
+  pending: ReadonlyArray<Pending>;
+  streamed: number;
+  readonly seenAt: number | null;
+  /** Approvals whose details the server does not have yet. */
+  readonly withoutDetails: Set<RuntimeRequestId>;
+}
+
+const EARLIER_PAGE = 40;
+const ok: Result = { ok: true };
+const CHUNKS = STREAM_TEXT.match(/(?:\S+\s*){1,4}/gu) ?? [];
+
+export const isStreaming = (entry: Entry) =>
+  entry.thread.projection.turnItems.some(
+    (item) => item.type === "assistant_message" && item.streaming,
+  );
+
+let attachmentCount = 0;
+export function createFakeDraft(changed: () => void, simulation: Simulation): FakeDraft {
+  const text = createSignal("");
+  const attachments: Source<ReadonlyArray<Attachment>> = createSignal<ReadonlyArray<Attachment>>(
+    [],
+  );
+  const attach = (source: AttachmentSource): Result => {
+    const name = "path" in source ? (source.path.split("/").at(-1) ?? "file") : source.name;
+    if (name.startsWith("missing")) return fail(`${name} was not found.`);
+    const image = /\.(?:png|jpe?g|gif|webp)$/iu.exec(name);
+    attachmentCount += 1;
+    attachments.set([
+      ...attachments.get(),
+      {
+        id: `fake-attachment-${attachmentCount}`,
+        type: image ? "image" : "file",
+        name,
+        mimeType: image ? "image/png" : "application/octet-stream",
+        sizeBytes: "bytes" in source ? source.bytes.length : 48_213,
+      },
+    ]);
+    changed();
+    return ok;
+  };
+  return {
+    get: text.get,
+    subscribe: text.subscribe,
+    set: (next) => {
+      const had = text.get() !== "";
+      text.set(next);
+      if (had !== (next !== "")) changed();
+    },
+    attachments: { get: attachments.get, subscribe: attachments.subscribe },
+    attach: (source) => simulation.act("attach", null, () => attach(source)),
+    detach: (id) => {
+      attachments.set(attachments.get().filter((file) => file.id !== id));
+      changed();
+    },
+    clear: () => {
+      text.set("");
+      attachments.set([]);
+    },
+  };
+}
+
+/** What threads of the fake share. */
+export interface FakeWorld {
+  readonly simulation: Simulation;
+  readonly freshness: () => Freshness;
+  readonly update: (entry: Entry, patch?: Partial<ThreadRow>) => void;
+  readonly nextId: () => string;
+}
+
+const offline = ({ simulation }: FakeWorld, entry: Entry) =>
+  simulation.lost.has(entry.row.ref.environmentId);
+
+function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
+  const { thread } = entry;
+  const { id, text, delivery } = message;
+  thread.now = Math.max(thread.now, FAKE_NOW) + 1_000;
+  const busy = thread.run !== undefined;
+  if (busy && delivery === "queue") {
+    thread.ask(text, { queued: true, messageId: id });
+    world.update(entry);
+    return "queue";
+  }
+  if (busy && delivery !== "restart") {
+    thread.steer(text, id);
+    const waits = threadControls(thread.projection).requests.length > 0;
+    if (!waits && !isStreaming(entry)) thread.say("", { streaming: true });
+    world.update(entry);
+    return "steer";
+  }
+  if (busy) thread.finish("interrupted");
+  entry.streamed = 0;
+  thread.ask(text, { messageId: id }).say("", { streaming: true });
+  world.update(entry, { status: "working", shelf: "active", snoozedUntil: null, unread: false });
+  return busy ? "restart" : "send";
+}
+
+/** Shows the message as unconfirmed at once, then delivers it, keeps it for later or has it refused. */
+export async function sendFake(
+  world: FakeWorld,
+  entry: Entry,
+  message: Pending,
+): Promise<SendResult> {
+  const without = () => entry.pending.filter((item) => item.id !== message.id);
+  const waiting = { ...message, problem: null };
+  entry.pending = [...without(), waiting];
+  world.update(entry);
+  const { id, delivery } = message;
+  if (offline(world, entry)) return { ok: true, id, state: "waiting", delivery };
+  const sent = await world.simulation.act("send", null, () => null);
+  if (offline(world, entry)) return { ok: true, id, state: "waiting", delivery };
+  if (sent !== null) {
+    entry.pending = [...without(), { ...message, problem: sent.message }];
+    world.update(entry);
+    return sent;
+  }
+  entry.pending = without();
+  return { ok: true, id, state: "delivered", delivery: deliver(world, entry, message) };
+}
+
+/** One more word group for a thread that works. The last one ends the turn. */
+export function stepFake(world: FakeWorld, entry: Entry): void {
+  if (!entry.thread.run || offline(world, entry) || !isStreaming(entry)) return;
+  const chunk = CHUNKS[entry.streamed] ?? "";
+  entry.streamed += 1;
+  const last = entry.streamed >= CHUNKS.length;
+  entry.thread.now += 250;
+  entry.thread.stream(chunk, last);
+  if (!last) {
+    for (const listener of entry.changed) listener();
+    return;
+  }
+  entry.thread.finish();
+  entry.streamed = 0;
+  if (entry.thread.run) entry.thread.say("", { streaming: true });
+  world.update(entry, entry.thread.run ? {} : { unread: true, terminalRunning: false });
+}
+
+export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
+  const { thread, draft } = entry;
+  const { simulation } = world;
+  const { environmentId } = entry.row.ref;
+  const feed = createFeed();
+  let earlier = entry.earlier;
+  let loadingEarlier = false;
+  const requests = () =>
+    threadControls(thread.projection).requests.map((request) =>
+      request.kind === "approval" && entry.withoutDetails.has(request.id)
+        ? {
+            ...request,
+            loading: true,
+            title: "The agent asks for something. Details are still loading.",
+            detail: null,
+            reason: null,
+            decisions: request.decisions.filter((decision) => decision.id === "decline"),
+          }
+        : request,
+    );
+  const read = (): OpenThread => {
+    const { interruptibleRunId: _run, ...controls } = threadControls(thread.projection);
+    const { visibleTurnItems } = thread.projection;
+    const selection = thread.projection.thread.modelSelection;
+    const live = !offline(world, entry) && world.freshness() === "live";
+    return {
+      ref: entry.row.ref,
+      title: entry.row.title,
+      freshness: live ? "live" : "cached",
+      loading: false,
+      problem: null,
+      feed: feed.build({
+        projection:
+          earlier === 0
+            ? thread.projection
+            : { ...thread.projection, visibleTurnItems: visibleTurnItems.slice(earlier) },
+        hasEarlier: earlier > 0,
+      }),
+      hasEarlier: earlier > 0,
+      loadingEarlier,
+      upTo: live ? thread.now : 0,
+      seenAt: entry.seenAt,
+      ...controls,
+      requests: requests(),
+      tasks: thread.tasks,
+      changes: thread.changes,
+      // The fake has no provider session, so T3's rules cannot tell what it could steer.
+      deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
+      unconfirmed: entry.pending.map(({ delivery: _delivery, ...message }) => message),
+      settings: {
+        model: selection,
+        modelLabel:
+          fakeModels.find((choice) => choice.selection.model === selection.model)?.label ??
+          selection.model,
+        runtimeMode: thread.projection.thread.runtimeMode,
+        interactionMode: thread.projection.thread.interactionMode,
+      },
+      contextUsedPercent: Math.min(94, 8 + visibleTurnItems.length),
+    };
+  };
+  const state = createSignal(read());
+  const refresh = () => state.set(read());
+  entry.changed.add(refresh);
+
+  const act = (action: string, work: () => Result | void): Promise<Result> =>
+    simulation.act(action, environmentId as EnvironmentId, () => {
+      const result = work() ?? ok;
+      if (result.ok) world.update(entry);
+      return result;
+    });
+  const respond = (id: RuntimeRequestId, reply: string) => {
+    thread.resolve(id);
+    entry.streamed = 0;
+    if (threadControls(thread.projection).requests.length === 0)
+      thread.say(reply).say("", { streaming: true });
+  };
+  const configure = (action: string, patch: Parameters<FakeThread["configure"]>[0]) =>
+    act(action, () => void thread.configure(patch));
+  const message = (text: string, delivery: Delivery): Pending => {
+    const attachments = draft.get() === text ? draft.attachments.get() : [];
+    if (draft.get() === text) draft.clear();
+    return { id: world.nextId(), text, attachments, delivery, problem: null };
+  };
+
+  return {
+    get: state.get,
+    subscribe: state.subscribe,
+    seen: (upTo) => {
+      const { unread, woke, status } = entry.row;
+      if (upTo >= thread.now && (unread || woke || status === "failed"))
+        world.update(entry, {
+          unread: false,
+          woke: false,
+          ...(status === "failed" ? { status: "ready" } : {}),
+        });
+    },
+    hidden: () => {},
+    toggleGroup: (id) => {
+      feed.toggle(id);
+      refresh();
+    },
+    groupTime: feed.groupTime,
+    loadEarlier: async () => {
+      if (earlier === 0) return ok;
+      loadingEarlier = true;
+      refresh();
+      const loaded = await simulation.act("loadEarlier", environmentId, () => {
+        earlier = Math.max(0, earlier - EARLIER_PAGE);
+        return ok;
+      });
+      loadingEarlier = false;
+      refresh();
+      return loaded;
+    },
+    releaseEarlier: () => {
+      earlier = entry.earlier;
+      refresh();
+    },
+    detail: async (activityId) => {
+      const found = await simulation.act("detail", environmentId, () =>
+        state
+          .get()
+          .feed.flatMap((row) => (row.type === "activity-group" ? row.activities : []))
+          .find((activity) => activity.id === activityId)
+          ?.getFullDetail(),
+      );
+      return typeof found === "string" ? found : null;
+    },
+    send: async (text, delivery) =>
+      text.trim() === "" && draft.attachments.get().length === 0
+        ? fail("Write a message first.")
+        : sendFake(world, entry, message(text, delivery)),
+    redirect: async (text, shown) => {
+      if (text.trim() === "") return fail("Write a message first.");
+      const declined = await simulation.act("redirect", environmentId, () => {
+        const open = requests().filter((request) => request.kind === "approval");
+        if (open.some((request) => !shown.includes(request.id)))
+          return fail("Another approval is waiting. Read it first, then send again.");
+        for (const request of open) thread.resolve(request.id);
+        return ok;
+      });
+      return declined.ok ? sendFake(world, entry, message(text, "steer")) : declined;
+    },
+    retryUnconfirmed: async (id) => {
+      const waiting = entry.pending.find((item) => item.id === id);
+      return waiting ? sendFake(world, entry, waiting) : fail("This message is already sent.");
+    },
+    discardUnconfirmed: async (id) => {
+      if (!entry.pending.some((item) => item.id === id))
+        return fail("This message is already sent.");
+      entry.pending = entry.pending.filter((item) => item.id !== id);
+      world.update(entry);
+      return ok;
+    },
+    interrupt: () =>
+      act("interrupt", () =>
+        thread.run ? void thread.finish("interrupted") : fail("Nothing is running in this thread."),
+      ),
+    decide: (id, decision) =>
+      act("decide", () => {
+        const refused = decision === "decline" || decision === "cancel";
+        if (!refused && entry.withoutDetails.has(id))
+          return fail("What the agent wants to do is still loading. You can only decline it now.");
+        respond(id, refused ? "Understood, I leave that out." : "The tests pass.");
+      }),
+    answer: (id, answers) =>
+      act("answer", () => {
+        const given = Object.values(answers).map(
+          (answer) => answer.text || answer.selected.join(", "),
+        );
+        if (given.length === 0 || given.some((answer) => answer === ""))
+          return fail("Answer every question first.");
+        respond(id, `Thanks. I use ${given.join(" and ")}.`);
+      }),
+    dismiss: (id) => act("dismiss", () => respond(id, "I decide that myself then.")),
+    editQueued: (id, text) =>
+      act("editQueued", () => {
+        const run = thread.projection.runs.find((item) => item.id === id);
+        if (run) thread.setMessageText(run.userMessageId, text);
+      }),
+    cancelQueued: (id) =>
+      act("cancelQueued", () => thread.editQueue((runs) => runs.filter((run) => run.id !== id))),
+    sendQueuedNow: (id) =>
+      act("sendQueuedNow", () => {
+        const queued = thread.projection.runs.find((run) => run.id === id);
+        if (!queued) return;
+        if (!thread.run) {
+          thread.startNext(id);
+          thread.say("", { streaming: true });
+          return;
+        }
+        const text = thread.projection.messages.find(
+          (entry_) => entry_.id === queued.userMessageId,
+        )?.text;
+        thread.editQueue((runs) => runs.filter((run) => run.id !== id));
+        thread.steer(text ?? "", queued.userMessageId);
+      }),
+    moveQueued: (id, before) =>
+      act("moveQueued", () =>
+        thread.editQueue((runs) => {
+          const moved = runs.filter((run) => run.id === id);
+          const rest = runs.filter((run) => run.id !== id);
+          const index = rest.findIndex((run) => run.id === before);
+          return index < 0 ? [...rest, ...moved] : rest.toSpliced(index, 0, ...moved);
+        }),
+      ),
+    resumeQueue: () =>
+      act("resumeQueue", () => {
+        thread.startNext();
+        thread.say("", { streaming: true });
+      }),
+    models: createSignal(fakeModels),
+    setModel: (modelSelection) => configure("setModel", { modelSelection }),
+    setRuntimeMode: (runtimeMode) => configure("setRuntimeMode", { runtimeMode }),
+    setInteractionMode: (interactionMode) => configure("setInteractionMode", { interactionMode }),
+    draft,
+    close: () => void entry.changed.delete(refresh),
+  };
+}

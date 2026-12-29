@@ -34,7 +34,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { readText, withFileLock, writeText } from "./files.ts";
+import { readText, writeText } from "./files.ts";
+import { openDatabase, transaction } from "./store.ts";
 
 const CatalogJson = Schema.fromJsonString(ConnectionCatalogDocument);
 const decodeCatalog = Schema.decodeSync(CatalogJson);
@@ -43,6 +44,22 @@ const decodePublicJwk = Schema.decodeUnknownSync(DpopPublicJwk);
 
 export const machinesFile = (configFolder: string) =>
   NodePath.join(configFolder, "connections.json");
+
+/** One change at a time across clients. The system releases the lock when its client dies. */
+const withLock = <A>(configFolder: string, change: () => A): A => {
+  const lock = openDatabase(NodePath.join(configFolder, "lock.sqlite"));
+  try {
+    return transaction(lock, change);
+  } catch (cause) {
+    if (cause instanceof Error && cause.message.includes("database is locked"))
+      throw new Error("Another terminal client is saving machines right now. Try again.", {
+        cause,
+      });
+    throw cause;
+  } finally {
+    lock.close();
+  }
+};
 
 /** Another running client may renew a credential, so a changed file is read again. */
 function openCatalog(path: string) {
@@ -72,7 +89,7 @@ function openCatalog(path: string) {
     return document;
   };
   const update = (change: (document: ConnectionCatalogDocument) => ConnectionCatalogDocument) =>
-    withFileLock(path, () => {
+    withLock(NodePath.dirname(path), () => {
       const document = change(read());
       writeText(path, encodeCatalog(document));
       cached = { stamp: stampOf(), document };
@@ -236,7 +253,7 @@ export const layerSigner = (configFolder: string) =>
     loadOrCreateKey: Effect.try({
       try: () => {
         const path = NodePath.join(configFolder, "signing-key.pem");
-        const pem = withFileLock(path, () => {
+        const pem = withLock(configFolder, () => {
           const saved = readText(path);
           if (saved !== null) return saved;
           const created = NodeCrypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
