@@ -1,0 +1,107 @@
+#!/usr/bin/env bun
+// build [--entry FILE] [--out FILE] [--target bun-linux-x64]: one program with everything in it.
+// Runs under Bun 1.5 or newer. The version comes from Git, or from TUI_VERSION where Git does not know this checkout.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const app = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(app, "../..");
+const inApp = (...parts) => path.join(app, ...parts);
+const { values } = parseArgs({
+  options: { entry: { type: "string" }, out: { type: "string" }, target: { type: "string" } },
+});
+const entry = path.resolve(values.entry ?? inApp("src/main.ts"));
+const out = path.resolve(values.out ?? inApp("dist/t3-tui"));
+
+const git = (...args) => execFileSync("git", ["-C", app, ...args], { encoding: "utf8" }).trim();
+const version =
+  process.env.TUI_VERSION ||
+  `${JSON.parse(fs.readFileSync(inApp("package.json"), "utf8")).version}+${git("rev-parse", "--short=10", "HEAD")}${git("status", "--porcelain", "--", ".") ? ".changed" : ""}`;
+
+const shared = {
+  // The worker keeps its path below `root`, where the bridge looks for it.
+  entrypoints: [entry, inApp("src/client/worker/worker.ts")],
+  root: inApp("src"),
+  target: "bun",
+  format: "esm",
+  minify: true,
+};
+const defines = (licenses) => ({
+  "process.env.NODE_ENV": '"production"',
+  TUI_VERSION: JSON.stringify(version),
+  TUI_LICENSES: JSON.stringify(licenses),
+  TUI_WORKER: JSON.stringify("./client/worker/worker.js"),
+});
+
+async function build(options) {
+  const result = await Bun.build({ ...shared, ...options });
+  if (!result.success) throw new AggregateError(result.logs, "The build failed.");
+  return result;
+}
+
+/** Every package whose code ends up in the program, with its licence text. Equal texts are printed once. */
+function licenses(inputs) {
+  const packages = new Map();
+  for (const input of inputs) {
+    const file = fs.realpathSync(path.resolve(process.cwd(), input));
+    if (!file.includes(`${path.sep}node_modules${path.sep}`)) continue;
+    let folder = path.dirname(file);
+    let manifest;
+    // Packages can hold package.json files without a name further down.
+    for (; ; folder = path.dirname(folder)) {
+      const candidate = path.join(folder, "package.json");
+      if (!fs.existsSync(candidate)) continue;
+      manifest = JSON.parse(fs.readFileSync(candidate, "utf8"));
+      if (manifest.name && manifest.version) break;
+    }
+    packages.set(`${manifest.name} ${manifest.version}`, { folder, manifest });
+  }
+  const texts = new Map();
+  const missing = [];
+  for (const [name, { folder, manifest }] of [...packages].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const files = fs
+      .readdirSync(folder)
+      .filter((file) => /^(?:licen[cs]e|copying|notice)(?:[.-]|$)/iu.test(file));
+    const text = files.map((file) => fs.readFileSync(path.join(folder, file), "utf8").trim()).join("\n\n");
+    const licence = typeof manifest.license === "string" ? manifest.license : "unknown";
+    if (text === "") missing.push(`${name}: ${licence}, ${manifest.repository?.url ?? manifest.repository ?? manifest.homepage ?? "no address"}`);
+    else texts.set(text, [...(texts.get(text) ?? []), name]);
+  }
+  const rule = `\n\n${"-".repeat(80)}\n\n`;
+  return {
+    count: packages.size,
+    missing,
+    text: [
+      `T3 Code terminal client ${version}`,
+      `T3 Code\n\n${fs.readFileSync(path.join(root, "LICENSE"), "utf8").trim()}`,
+      ...[...texts].map(([text, names]) => `${names.join("\n")}\n\n${text}`),
+      ...(missing.length > 0
+        ? [`These packages name their licence but bring no text:\n\n${missing.join("\n")}`]
+        : []),
+      `Bun ${Bun.version}, which runs this program: MIT, with JavaScriptCore under LGPL 2 and other parts.\nhttps://bun.com/docs/project/licensing`,
+    ].join(rule),
+  };
+}
+
+const bundled = await build({ metafile: true, define: defines("") });
+const found = licenses(Object.keys(bundled.metafile.inputs));
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(`${out}-licenses.txt`, `${found.text}\n`);
+await build({
+  define: defines(found.text),
+  bytecode: true,
+  compile: {
+    outfile: out,
+    ...(values.target ? { target: values.target } : {}),
+    // The program is started in other people's folders; nothing there may change how it runs.
+    autoloadDotenv: false,
+    autoloadBunfig: false,
+    autoloadTsconfig: false,
+    autoloadPackageJson: false,
+  },
+});
+console.log(
+  `${out} ${version}: ${(fs.statSync(out).size / 1e6).toFixed(0)} MB, ${found.count} packages, ${found.missing.length} without a licence text`,
+);
