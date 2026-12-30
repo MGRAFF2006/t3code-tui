@@ -1,6 +1,6 @@
 # Terminal client acceptance evidence
 
-Client source `9c22715539e`. Runtime build label `0.2.1+05662460eb.changed` refers to the test box's upstream checkout plus the archived client source. Server 0.1.18, private test fixtures, tmux. Each recorded action used 80x24 unless noted. “Works” records the exercised path. Final checklist state belongs to the lead.
+Client source `9c22715539e`. Rows that name a commit were tried again on a test server with a build of that commit or one shortly before it. Runtime build label `0.2.1+05662460eb.changed` refers to the test box's upstream checkout plus the archived client source. Server 0.1.18, private test fixtures, tmux. Each recorded action used 80x24 unless noted. “Works” records the exercised path. Final checklist state belongs to the lead.
 
 ## 1. Core loop
 
@@ -155,13 +155,13 @@ Live PTYs in empty-init. Terminal page and list sampled at 120x40 with ASCII/no-
 
 | ID | Result | Action and limits |
 | --- | --- | --- |
-| terminal.attach | partly | Ctrl+T opened a shell in the fixture workspace. Detached, reattached through Terminals, started a second shell and switched both ways. Naming a terminal explicitly still needs proof. |
+| terminal.attach | works | Several shells of one thread in the list of terminals. Marked one, Enter opened exactly that one, with its process and variables as before. The list also closes one (24326181e5d), after a question (c73e081d4ac). |
 | terminal.layout | works | Viewed two shells via n/p, resized a full-width shell, then Ctrl+T and Esc hid it and restored the conversation. |
 | terminal.keys | works | Ran stty and saw 21x80 then 37x120, used Ctrl+C to stop the fixture sleep, and pasted a shell command via tmux paste and got the expected output. Ctrl+T detached. |
 | terminal.output | works | PgUp scrolled printed rows, c copied exactly row 19 and b on a found URL produced the exact SSH clipboard fallback link. Esc returned to the thread. |
 | terminal.close | works | Clear emptied the PTY view. Ctrl+T and Esc left shells alive. x on a running sleep asked first. n kept it, and y on retry closed it and returned to the remaining shell. |
-| terminal.script | partly | Run Test opened a scripted shell in the built-in demo. The real fixture's named t3.json action was absent from the palette, leaving actual execution and the running-command thread indicator unverified. |
-| terminal.defaults | no | Ctrl+K scrollback returned zero results and terminal settings returned only the project settings search match. No shell, work directory, scrollback or confirmation setter found. Esc returned. |
+| terminal.script | works | A script in t3.json is an offer until somebody takes it over, that is T3's rule. Project scripts (ccf2e368d42) showed both offers whole, took them over without running anything, and ^K “Run Hallo” ran one in a terminal. A running command shows as `$` and “Running command” in the thread list, after up to a minute on a busy machine. |
+| terminal.defaults | works | c73e081d4ac: shell and starting folder are settings of this client. With `sh` new shells began with it, the running one kept its process and variables, an unknown name fell back to the usual shell. A thread with a worktree began in the project folder when told to. Closing always asks. How much is kept is fixed at 5,000 lines by the server, see upstream.md. |
 
 ### Clear Terminal follow-up
 
@@ -304,15 +304,15 @@ Ran against only the private server. Temporarily enabled workflow files there, c
 | schedule.list | works | Listed a real task and saw its next time, active run and Ran just now after completion. Marked the row to read run count and project. Esc returned. |
 | schedule.edit | works | Created a daily Replay task with project, title, prompt, model and workspace. Edited timing to a one-time date and delivery to an ongoing thread. Returned from the form and verified the row and saved values. |
 | schedule.control | works | Paused, resumed, ran immediately, opened its resulting thread, then deleted the fixture with confirmation. The list returned to empty. |
-| schedule.webhook | partly | Converted a live task to webhook, required a signature, saw unsigned 401 and signed 202, inspected redacted delivery detail and rotated the token. The old URL returned 404 and the new one accepted requests. No filter/dedupe controls found, and two requests with the same delivery ID both started runs. |
+| schedule.webhook | works | ebad0c1672e and 96a8ba05085: filters, duplicate key, coalescing, old requests. On a real server the same delivery twice made one run, a filtered request none, and three requests with one coalesce key made one run with the last body. Skipping old requests needs T3 Connect to hold one, so that is only tested with made-up data. |
 | workflow.runs | works | Opened a real waiting workflow, answered, and read its completed step and result. In the demo, selected Write the change → Enter, opened its linked scoreboard thread, and returned to the run with Esc twice. |
 | workflow.control | works | Answered the live workflow and saw its result. Cancelled a separate pending run through x and its confirmation. Resumed a paused run in the interactive demo. |
-| workflow.definitions | partly | Workflows showed the fixture definition and that it starts only by a person. Copied and ran the in-app example. No definition editor or editor handoff was exposed for the existing definition. |
+| workflow.definitions | works | 9d93aca4304: the files open in the person's editor. On a real server: saved and undone, refused with T3's reason and line while the file stayed as it was, a new file, deleted and brought back. T3 kept a file that a waiting run needs. The stage of a real run opened its thread. |
 
 Upstream source check for this slice:
 
-- Scheduled-task webhooks expose **Add filter** and the optional **Duplicate request key** in the web task editor. Set the key to `{{headers.x-github-delivery}}` to dedupe the header used in this fixture. The server runs every qualifying request when `schedule.dedupe` is absent, so the two accepted requests confirm normal default behavior. The TUI gap is configuring the filters and duplicate request key. [Web task editor](../../web/src/components/settings/ScheduledTasksSettings.tsx#L2375), [filter control](../../web/src/components/settings/ScheduledTasksSettings.tsx#L315), [server dedupe](../../server/src/scheduledTasks/webhookDedupe.ts#L56).
-- T3's web Workflows page has **Definitions**, which mounts `WorkflowDefinitionEditor`. Its Save action calls `saveWorkflowDefinition` when the environment grants permission. The TUI listed the definition but exposed no editor or handoff. [Web Workflows page](../../web/src/components/workflows/WorkflowsPage.tsx#L399), [web definition editor](../../web/src/components/workflows/WorkflowDefinitionEditor.tsx#L127).
+- Before ebad0c1672e: scheduled-task webhooks expose **Add filter** and the optional **Duplicate request key** in the web task editor. Set the key to `{{headers.x-github-delivery}}` to dedupe the header used in this fixture. The server runs every qualifying request when `schedule.dedupe` is absent, so the two accepted requests confirm normal default behavior. The TUI gap is configuring the filters and duplicate request key. [Web task editor](../../web/src/components/settings/ScheduledTasksSettings.tsx#L2375), [filter control](../../web/src/components/settings/ScheduledTasksSettings.tsx#L315), [server dedupe](../../server/src/scheduledTasks/webhookDedupe.ts#L56).
+- Before 9d93aca4304: T3's web Workflows page has **Definitions**, which mounts `WorkflowDefinitionEditor`. Its Save action calls `saveWorkflowDefinition` when the environment grants permission. The TUI listed the definition but exposed no editor or handoff. [Web Workflows page](../../web/src/components/workflows/WorkflowsPage.tsx#L399), [web definition editor](../../web/src/components/workflows/WorkflowDefinitionEditor.tsx#L127).
 
 ## 15. Notifications
 
@@ -334,12 +334,12 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 | ID | Result | Action and limits |
 | --- | --- | --- |
 | browser.open | works | Browser → New tab opened two URLs on the fixture's loopback port. Quit, connected via a separately paired TUI configuration, and found the same two tabs in the same thread. Esc returned to the thread. |
-| browser.tabs | partly | Moved between two live tabs, copied the selected URL, closed a tab with x, and restored it with Ctrl+Z. Esc returned. Within-page navigation, reload, zoom and find still need proof. |
-| browser.profile | no | Searched Browser profiles and Import browser in Ctrl+K and checked Browser actions. No profile creation, clear, defaults or import handoff appeared. Esc returned. |
-| browser.viewport | partly | Open this in T3 Code's browser view matched the viewport search and copied the thread URL. Changing emulation and appearance needs a working browser frontend. |
-| browser.capture | partly | Capture in Ctrl+K offered the browser handoff, which copied the thread URL. Picking, annotating, capturing and attaching a page element need a working browser frontend. |
+| browser.tabs | works | 531ca818e20, with a real Chrome on the machine: another address, back, forward, reload (the page saw `no-cache` when asked without the cache), zoom 150 %. Finding text in a page exists only in T3's desktop app, because the browser there does it. Way out: Enter opens the page in one's own browser. |
+| browser.profile | works | 531ca818e20: a profile of one's own began without cookies, kept its own, lost them on request and was removed with its tabs, while the default one kept its cookies. T3 keeps the list with each client. Copying sign-ins from Chrome or Firefox needs the desktop app on the computer that has them, because it reads that browser's own files. |
+| browser.viewport | works | 531ca818e20: iPhone SE turned, 150 %, dark. A picture of the page showed it so. Any size and T3's devices can be chosen. |
+| browser.capture | partly | 531ca818e20: `i` puts a picture of the page into the message, looked at and correct. Picking an element, drawing on it and recording need a pointer on the picture. Way out: “Open this in T3 Code's browser view”. |
 | browser.access | works | Turned host Agent browser access and Preview tunnel off, then restored both through their confirmation and verified both were on. Esc returned from host settings. |
-| browser.take-control | partly | Searched for Take control and copied the thread's browser-view link. Taking and releasing the agent's preview still needs proof in a working browser frontend. |
+| browser.take-control | works | 531ca818e20: took control, steered the tab while holding it, gave it back. An agent in the tab is only interrupted after a question. That question was tried with made-up data, not with a real agent in the tab. |
 | device.sources | partly | Devices → Look for devices again left the live list empty. Where devices come from pointed to browser Settings → Devices, and Esc returned. Configuring and testing a real source needs a working browser frontend and a device service. |
 | device.control | partly | In the demo, chose an off Pixel Fold, opened it for a thread and saw it in use. Its browser handoff copied a link. x → y powered it off and cleared the thread association. Controlling a real device needs a device service and working browser frontend. |
 | device.capture | partly | Opening a demo simulator for a thread copied the device browser handoff. Capturing the screen and attaching interaction context need a device with a working browser view. |
@@ -377,4 +377,4 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 | host.process | works | Started a 90-second sleep in the owned TUI shell and verified its PID and ancestry under the fixture server. In Diagnostics selected the fresh sleep → x → 1 Ask it to end, saw confirmation and verified its PID exited early. Esc returned. |
 | host.telemetry | partly | Host Settings → Telemetry changed Minimal to Off and displayed the new value. The reset prompted before increasing collection. Testing a trace or metrics destination had no exposed action. |
 | host.licenses | works | About showed app and live host versions. l opened the third-party licenses, Esc returned, c copied the report, and b copied the support page address as the SSH fallback. |
-| host.wrapped | no | Ctrl+K Year summary found no match. No yearly summary viewer or share handoff appeared in About. |
+| host.wrapped | works | c136bed112b: “Year summary”, a page to read with T3's own numbers, title and comparisons. Shown on a real server with 1,731 made-up messages over the year, and with too few to tell anything. `b` leads to the page with the card to share. |
