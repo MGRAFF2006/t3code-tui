@@ -1,13 +1,10 @@
 /** The running program: pages, sheets and results, drawn as one screen. */
 import type { Terminal, TerminalEvent } from "../../term/types.ts";
-import { drawHints } from "../../ui/blocks/bars.ts";
 import { takeMark } from "../../ui/blocks/marks.ts";
-import { bold, inked, quiet } from "../../ui/blocks/text.ts";
+import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
-import { shorten } from "../../ui/text/cells.ts";
-import { wrap } from "../../ui/text/wrap.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
-import type { Result, T3Client, ThreadRef } from "../../client/types.ts";
+import type { T3Client, ThreadRef } from "../../client/types.ts";
 import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
 import { createConversation } from "../conversation/page.ts";
@@ -18,25 +15,23 @@ import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
-import type { Action, App, Clock, Page, Sheet } from "../types.ts";
+import type { App, Clock, Page, Sheet } from "../types.ts";
+import { createActing } from "./acting.ts";
+import { drawBottom, noticeRows } from "./bottom.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
+import { followMachines } from "./machines.ts";
 import { route, type RouteHost } from "./route.ts";
-import { enterIfDue, openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
+import { enterIfDue, openSheet, type OpenSheet, rowsOf } from "./sheets.ts";
 import { createStack } from "./stack.ts";
 import { createSteadyMark } from "./steady-mark.ts";
-import { actionFor, createTable, hintsOf } from "./table.ts";
-import { createTrail, type Visit } from "./trail.ts";
-import { createUndo, pageOf, undoneWords } from "./undo.ts";
+import { actionFor, createTable } from "./table.ts";
+import { createBeen } from "./been.ts";
+import { createUndo } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
-/** Letters of a title in front of what failed. */
-const NAMED = 32;
-const SLOW_MS = 300;
-const MISTAKE =
-  "This did not work because of a mistake in this client. Check whether it went through.";
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -101,40 +96,7 @@ export function createApp(options: AppOptions): RunningApp {
   const actsOnRow = (event: TerminalEvent) =>
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
-  /** The action that runs right now. A page it opens can be opened by it again. */
-  let opening: string | null = null;
-  const openedBy = new WeakMap<Page, string>();
-  /** What acts on a marked row, or only somewhere, would open something else the next time. */
-  const remembered = (action: Action): Action =>
-    action.on !== undefined || action.where !== undefined
-      ? action
-      : {
-          ...action,
-          run: (given, key) => {
-            const before = opening;
-            opening = action.id;
-            try {
-              action.run(given, key);
-            } finally {
-              opening = before;
-            }
-          },
-        };
-  const visitOf = (page: Page | null): Visit | null => {
-    if (!page) return null;
-    const { key } = page;
-    const thread = page.thread?.() ?? null;
-    if (thread && key === `thread:${keyOf(thread)}`) return { key, thread, action: null };
-    const action = openedBy.get(page);
-    return action === undefined ? null : { key, thread, action };
-  };
-  const trail = createTrail(
-    ({ thread }) =>
-      thread === null ||
-      client.overview
-        .get()
-        .hosts.some(({ environmentId }) => environmentId === thread.environmentId),
-  );
+  const been = createBeen(client);
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
 
   const configure = () =>
@@ -215,7 +177,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     push: (page) => {
       app.closeSheets();
-      if (opening !== null) openedBy.set(page, opening);
+      been.opened(page);
       stack.push(page);
       redraw();
     },
@@ -278,43 +240,7 @@ export function createApp(options: AppOptions): RunningApp {
       }
     },
     working: busyWords,
-    act: async (work, done = {}) => {
-      // What the last action said is over, and what this one says belongs to the page it began on.
-      if (feedback.notice()?.kind === "said") feedback.clear();
-      const from = active();
-      const visit = visitNow();
-      const working = (async () => work())();
-      // Most answers come at once. Only what takes longer says so.
-      const stopWaiting = clock.later(SLOW_MS, () => {
-        void app.busy(done.busy ?? "One moment", working);
-      });
-      // What is thrown is a mistake of this client. It must not take the program with it.
-      const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
-      stopWaiting();
-      if (!result.ok) {
-        const elsewhere = active() === from ? null : from.thread?.();
-        const about = done.about ?? (elsewhere ? keyOf(elsewhere) : undefined);
-        const thread =
-          about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
-        // Meanwhile the row may have left and come back, and the bar with it to another one.
-        if (thread && done.about !== undefined) list.mark(thread.key);
-        const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
-        app.fail(`${name}${result.message}`, () => void app.act(work, done));
-        return false;
-      }
-      if (done.undo)
-        undo.push({
-          run: done.undo,
-          about: done.about,
-          undoes: done.undoes,
-          said: done.say ?? null,
-          page: pageOf(from),
-          visit,
-        });
-      if (done.say !== undefined && active() === from) app.say(done.say);
-      redraw();
-      return true;
-    },
+    act: (work, done) => acting.act(work, done),
     copy: (text, what, amount) => {
       void terminal.copy(text).then((how) => {
         if (how === "failed")
@@ -339,14 +265,14 @@ export function createApp(options: AppOptions): RunningApp {
       () => app,
       areas({ columns: () => terminal.columns, folder: options.folder }).map((area) => ({
         ...area,
-        actions: area.actions.map(remembered),
+        actions: area.actions.map(been.remembered),
       })),
     ),
     history: { keys: () => visited },
     trail: {
-      possible: (by) => trail.next(by) !== null,
+      possible: (by) => been.next(by) !== null,
       go: (by) => {
-        const visit = trail.step(by);
+        const visit = been.step(by);
         if (!visit) return;
         if (visit.thread) app.openThread(visit.thread);
         if (visit.action !== null) app.table.run(visit.action);
@@ -355,46 +281,13 @@ export function createApp(options: AppOptions): RunningApp {
     },
     undo: {
       possible: () => undo.next(active()) !== null,
-      push: (run, about) =>
-        undo.push({
-          run,
-          about,
-          undoes: undefined,
-          said: null,
-          page: pageOf(active()),
-          visit: visitNow(),
-        }),
-      run: () => {
-        const step = undo.next(active());
-        if (!step) return;
-        const title = steady.get().threads.find(({ key }) => key === step.about)?.title ?? null;
-        const takeBack = () => {
-          undo.remove(step);
-          void app
-            .act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) })
-            .then((done) => {
-              if (done && step.about !== undefined) list.mark(step.about);
-              redraw();
-            });
-        };
-        if (!step.page.isFile || step.visit === visitNow()) {
-          takeBack();
-          return;
-        }
-        app.open({
-          kind: "choose",
-          title: `Take back the last change in ${step.page.title}?`,
-          text: `${(step.said ?? "").replace(/\s*\^Z.*$/u, "")} That was before you went somewhere else.`.trimStart(),
-          answers: [
-            { key: "y", label: "Take it back", run: takeBack },
-            { key: "n", label: "Leave it as it is", run: () => {} },
-          ],
-        });
-      },
+      push: (run, about) => acting.push(run, about),
+      run: () => acting.takeBack(),
     },
   };
   const list = createThreadList(app);
   const nothing = createNothing(app);
+  const acting = createActing({ app, undo, feedback, visitNow, mark: (key) => list.mark(key) });
 
   const host: RouteHost = {
     app,
@@ -475,8 +368,8 @@ export function createApp(options: AppOptions): RunningApp {
     const wide = top?.place === "wide";
     const full = top?.place === "full" && !inList;
     const before = stack.before();
-    trail.at(visitOf(top));
-    const bottom = noticeRows(width);
+    been.at(top);
+    const bottom = noticeRows(feedback.notice(), width);
     const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
       wide,
@@ -523,7 +416,14 @@ export function createApp(options: AppOptions): RunningApp {
     ].filter((page) => page !== null);
     for (const x of layout.dividers)
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
-    drawBottom(surface, sheet, bottom);
+    drawBottom(surface, {
+      app,
+      sheet,
+      host,
+      typing: isTyping(),
+      notice: feedback.notice(),
+      rows: bottom,
+    });
     steadyMark.drawn(place(), takeMark());
     show(drawn);
     const open = top?.thread?.();
@@ -536,98 +436,20 @@ export function createApp(options: AppOptions): RunningApp {
       app.say(quiets.shift()!);
   }
 
-  /** A failure is said in full. When it does not fit in the last row, the page gives up one or two. */
-  function noticeRows(width: number): ReadonlyArray<ReadonlyArray<Span>> {
-    const notice = feedback.notice();
-    if (!notice) return [[]];
-    const again =
-      notice.kind === "failed" && notice.run !== null
-        ? [{ text: "   " }, bold("^R"), quiet(" tries again")]
-        : [];
-    const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
-    if (notice.kind !== "failed") return [[text]];
-    return wrap([text, ...again], width - 2)
-      .slice(0, 3)
-      .map(({ spans }) => spans);
-  }
-
-  function drawBottom(
-    surface: Surface,
-    sheet: OpenSheet | null,
-    rows: ReadonlyArray<ReadonlyArray<Span>>,
-  ): void {
-    const { width, height } = surface;
-    const y = height - 1;
-    const page = active();
-    const typing = isTyping();
-    const all = app.table.find(
-      typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys",
-    );
-    const right = (() => {
-      if (sheet === null && page.shell?.typing() === true)
-        return { keys: "", label: "all other keys go to the shell" };
-      if (sheet?.sheet.kind === "pick" && sheet.sheet.right && width >= 80)
-        return sheet.sheet.right;
-      if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;
-      return all
-        ? {
-            keys: app.table.keyOf(all),
-            label: typing ? "all commands" : "all keys",
-            run: () => app.table.run(all.id),
-          }
-        : null;
-    })();
-    const notice = feedback.notice();
-    if (notice) {
-      if (notice.kind !== "failed") drawHints(surface, y, [], right);
-      const room = width - 2 - (right ? right.keys.length + right.label.length + 4 : 0);
-      rows.forEach((spans, index) =>
-        surface.text(
-          1,
-          height - rows.length + index,
-          spans,
-          undefined,
-          notice.kind === "failed" ? width - 2 : room,
-        ),
-      );
-      return;
-    }
-    const hints = sheet ? sheetHints(sheet, host) : hintsOf(app, page.hints());
-    drawHints(surface, y, hints, right);
-  }
-
   const alerts = createAlerts({ terminal, clock, settings: () => settings, overview: steady.get });
   alerts.look();
-  const lost = new Set<string>();
-  const told = new Set<string>();
-  let connectedTo = new Set<string>();
-  /** A thread of a machine that was removed here would stay open and say that it loads. */
-  const leaveGone = () => {
-    const { hosts, freshness } = client.overview.get();
-    if (freshness !== "live") return;
-    const now = new Set<string>(hosts.map(({ environmentId }) => environmentId));
-    const before = connectedTo;
-    // Known first, because closing a page can change the overview again.
-    connectedTo = now;
-    for (const page of stack.pages()) {
-      const id = page.thread?.()?.environmentId;
-      if (id !== undefined && before.has(id) && !now.has(id)) stack.leave(page);
-    }
-  };
-  leaveGone();
-  const offOverview = client.overview.subscribe(() => {
-    leaveGone();
-    for (const { environmentId, label, phase } of client.overview.get().hosts)
-      if (phase === "reconnecting") lost.add(environmentId);
-      else if (phase === "connected" && lost.delete(environmentId) && !feedback.notice())
-        app.say(`${label} is back.`);
-    for (const { environmentId, notice } of client.overview.get().hosts)
-      if (notice !== null && !told.has(environmentId)) {
-        told.add(environmentId);
-        quiets.push(notice);
-      }
-    alerts.look();
-    redraw("data");
+  const offMachines = followMachines({
+    client,
+    pages: stack.pages,
+    leave: stack.leave,
+    say: (text) => {
+      if (!feedback.notice()) app.say(text);
+    },
+    whenQuiet: (text) => quiets.push(text),
+    changed: () => {
+      alerts.look();
+      redraw("data");
+    },
   });
   const offEvents = terminal.onEvent((event) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
@@ -661,7 +483,7 @@ export function createApp(options: AppOptions): RunningApp {
   return {
     ...app,
     stop: () => {
-      offOverview();
+      offMachines();
       offEvents();
       stopTick?.();
       feedback.clear();

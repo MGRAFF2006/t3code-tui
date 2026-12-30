@@ -1,0 +1,110 @@
+/** Runs what an action asks of a machine: says what came of it, and keeps how to take it back. */
+import type { Result } from "../../client/types.ts";
+import { shorten } from "../../ui/text/cells.ts";
+import type { App } from "../types.ts";
+import type { Feedback } from "./feedback.ts";
+import { pageOf, type Undo, undoneWords } from "./undo.ts";
+
+/** Letters of a title in front of what failed. */
+const NAMED = 32;
+const SLOW_MS = 300;
+const MISTAKE =
+  "This did not work because of a mistake in this client. Check whether it went through.";
+
+export interface Acting {
+  readonly act: App["act"];
+  readonly push: App["undo"]["push"];
+  readonly takeBack: () => void;
+}
+
+export function createActing(host: {
+  readonly app: App;
+  readonly undo: Undo;
+  readonly feedback: Feedback;
+  /** Another number after each change of the page the keys go to. */
+  readonly visitNow: () => number;
+  /** Puts the bar of the list on this thread. */
+  readonly mark: (key: string) => void;
+}): Acting {
+  const { app, undo, feedback, visitNow, mark } = host;
+  const threadOf = (key: string | undefined) =>
+    key === undefined ? undefined : app.overview().threads.find((row) => row.key === key);
+
+  const act: App["act"] = async (work, done = {}) => {
+    // What the last action said is over, and what this one says belongs to the page it began on.
+    if (feedback.notice()?.kind === "said") feedback.clear();
+    const from = app.page();
+    const visit = visitNow();
+    const working = (async () => work())();
+    // Most answers come at once. Only what takes longer says so.
+    const stopWaiting = app.clock.later(SLOW_MS, () => {
+      void app.busy(done.busy ?? "One moment", working);
+    });
+    // What is thrown is a mistake of this client. It must not take the program with it.
+    const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
+    stopWaiting();
+    if (!result.ok) {
+      const elsewhere = app.page() === from ? null : from.thread?.();
+      const thread = threadOf(
+        done.about ?? (elsewhere ? `${elsewhere.environmentId}:${elsewhere.threadId}` : undefined),
+      );
+      // Meanwhile the row may have left and come back, and the bar with it to another one.
+      if (thread && done.about !== undefined) mark(thread.key);
+      const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
+      app.fail(`${name}${result.message}`, () => void act(work, done));
+      return false;
+    }
+    if (done.undo)
+      undo.push({
+        run: done.undo,
+        about: done.about,
+        undoes: done.undoes,
+        said: done.say ?? null,
+        page: pageOf(from),
+        visit,
+      });
+    if (done.say !== undefined && app.page() === from) app.say(done.say);
+    app.redraw();
+    return true;
+  };
+
+  return {
+    act,
+    push: (run, about) =>
+      undo.push({
+        run,
+        about,
+        undoes: undefined,
+        said: null,
+        page: pageOf(app.page()),
+        visit: visitNow(),
+      }),
+    takeBack: () => {
+      const step = undo.next(app.page());
+      if (!step) return;
+      const title = threadOf(step.about)?.title ?? null;
+      const takeBack = () => {
+        undo.remove(step);
+        void act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) }).then(
+          (done) => {
+            if (done && step.about !== undefined) mark(step.about);
+            app.redraw();
+          },
+        );
+      };
+      if (!step.page.isFile || step.visit === visitNow()) {
+        takeBack();
+        return;
+      }
+      app.open({
+        kind: "choose",
+        title: `Take back the last change in ${step.page.title}?`,
+        text: `${(step.said ?? "").replace(/\s*\^Z.*$/u, "")} That was before you went somewhere else.`.trimStart(),
+        answers: [
+          { key: "n", label: "Leave it as it is", run: () => {} },
+          { key: "y", label: "Take it back", run: takeBack },
+        ],
+      });
+    },
+  };
+}

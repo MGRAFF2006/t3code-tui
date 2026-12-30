@@ -1,0 +1,72 @@
+/** The last row: hints, or what there is to say in their place. */
+import { drawHints } from "../../ui/blocks/bars.ts";
+import { bold, inked, quiet } from "../../ui/blocks/text.ts";
+import { wrap } from "../../ui/text/wrap.ts";
+import type { Span, Surface } from "../../ui/types.ts";
+import type { App } from "../types.ts";
+import type { Feedback } from "./feedback.ts";
+import { type OpenSheet, type SheetHost, sheetHints } from "./sheets.ts";
+import { hintsOf } from "./table.ts";
+
+type Notice = ReturnType<Feedback["notice"]>;
+type Rows = ReadonlyArray<ReadonlyArray<Span>>;
+
+/** A failure is said in full. When it does not fit in the last row, the page gives up one or two. */
+export function noticeRows(notice: Notice, width: number): Rows {
+  if (!notice) return [[]];
+  const again =
+    notice.kind === "failed" && notice.run !== null
+      ? [{ text: "   " }, bold("^R"), quiet(" tries again")]
+      : [];
+  const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
+  if (notice.kind !== "failed") return [[text]];
+  return wrap([text, ...again], width - 2)
+    .slice(0, 3)
+    .map(({ spans }) => spans);
+}
+
+export function drawBottom(
+  surface: Surface,
+  options: {
+    readonly app: App;
+    readonly sheet: OpenSheet | null;
+    readonly host: SheetHost;
+    /** Letters are text here. */
+    readonly typing: boolean;
+    readonly notice: Notice;
+    readonly rows: Rows;
+  },
+): void {
+  const { app, sheet, host, typing, notice, rows } = options;
+  const { width, height } = surface;
+  const page = app.page();
+  const all = app.table.find(typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys");
+  const right = (() => {
+    if (sheet === null && page.shell?.typing() === true)
+      return { keys: "", label: "all other keys go to the shell" };
+    if (sheet?.sheet.kind === "pick" && sheet.sheet.right && width >= 80) return sheet.sheet.right;
+    if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;
+    return all
+      ? {
+          keys: app.table.keyOf(all),
+          label: typing ? "all commands" : "all keys",
+          run: () => app.table.run(all.id),
+        }
+      : null;
+  })();
+  if (!notice) {
+    drawHints(
+      surface,
+      height - 1,
+      sheet ? sheetHints(sheet, host) : hintsOf(app, page.hints()),
+      right,
+    );
+    return;
+  }
+  const isFailure = notice.kind === "failed";
+  if (!isFailure) drawHints(surface, height - 1, [], right);
+  const room = width - 2 - (right ? right.keys.length + right.label.length + 4 : 0);
+  rows.forEach((spans, index) =>
+    surface.text(1, height - rows.length + index, spans, undefined, isFailure ? width - 2 : room),
+  );
+}
