@@ -6,6 +6,7 @@ import type { Item } from "../../ui/blocks/list.ts";
 import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
+import { createFilter } from "../filter.ts";
 import { createList } from "../list.ts";
 import { pickPlace, type Place, placesOf } from "../tools/known.ts";
 import type { App, HintEntry, Page } from "../types.ts";
@@ -60,6 +61,9 @@ function rowOf({ because, name, repository }: RepositoryAccount): string | null 
 export function createAccountsPage(app: App, start: Place): AccountsPage {
   let place = start;
   let isOpen = false;
+  let narrow = false;
+  const filter = createFilter(app, "A forge or a tracker");
+  const isLooking = () => filter.query() !== "";
   const forges = () => forgesOn(app, place.host.environmentId);
   const trackers = () => trackersOn(app, place.host.environmentId);
   const account = () => accountOf(app, place);
@@ -96,7 +100,7 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
       ...(now.repository === null
         ? []
         : [
-            row("goes", "Comments, reviews and merges", [
+            row("goes", narrow ? "Comments and merges" : "Comments, reviews and merges", [
               now.account === null
                 ? quiet(accountWords(now))
                 : { text: accountWords(now), style: { bold: true } },
@@ -172,7 +176,16 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
       .accounts.filter(({ state }) => state !== "not connected");
   const locked = () => forges().get().locked ?? trackers().get().locked;
 
-  const items = (): ReadonlyArray<Item> => {
+  /** While somebody looks for one, only what fits, and all of it in the open. */
+  const items = () =>
+    isLooking()
+      ? parts().filter(
+          (item) =>
+            item.kind === "row" &&
+            filter.fits(`${item.title} ${item.note ?? ""} ${item.columns[0]?.text ?? ""}`),
+        )
+      : parts();
+  const parts = (): ReadonlyArray<Item> => {
     const code = forges().get();
     const issues = trackers().get();
     if (code.loading && issues.loading)
@@ -226,12 +239,13 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
               label: `Connect ${[...(first.length > 0 ? [first.join(", ")] : []), last].join(" or ")}`,
               open: isOpen,
             },
-            ...(isOpen ? free.map(({ item }) => item) : []),
+            ...(isOpen || isLooking() ? free.map(({ item }) => item) : []),
           ]),
     ];
   };
 
   const enter = () => {
+    filter.settle();
     const mark = list.mark();
     const { host, project } = place;
     const forge = forgeOf(mark);
@@ -298,14 +312,17 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
   const page: AccountsPage = {
     key: "accounts",
     title: () => ({ text: "Code and issues", where: place.host.label }),
-    places: () => ["accounts", "read"],
+    places: () =>
+      filter.typing() ? ["accounts:write", "accounts", "write"] : ["accounts", "read"],
     marked: () => ["accounts"],
     hints: (): ReadonlyArray<HintEntry> => {
       const words = enterWords();
+      if (filter.typing()) return filter.hints(words ?? "open");
       return [
         "page.step",
         ...(words === null ? [] : [{ id: "page.enter", label: words }]),
         "accounts.place",
+        "page.filter",
         "page.back",
       ];
     },
@@ -318,11 +335,20 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
         all.reduce((sum, forge) => sum + Math.max(accountsIn(forge), isBroken(forge) ? 0 : 1), 0) +
         connected().filter(({ state }) => state === "connected").length;
       return {
-        left: bad === 0 ? [] : [quiet(`${bad} to look at`)],
+        left: isLooking()
+          ? [quiet("Filter "), { text: filter.query() }]
+          : bad === 0
+            ? []
+            : [quiet(`${bad} to look at`)],
         right: accounts === 0 ? [] : [quiet(count(accounts, "account"))],
       };
     },
-    body: (surface, view) => list.body(surface, view),
+    line: filter.line,
+    back: filter.back,
+    body: (surface, view) => {
+      narrow = surface.width < 66;
+      return list.body(surface, view);
+    },
     foot: () => {
       const mark = list.mark();
       const now = account();
@@ -349,6 +375,7 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
     get moves() {
       return {
         ...list.moves,
+        ...filter.moves(),
         copy: () => {
           const now = account();
           if (list.mark() === "goes" && now?.account) app.copy(now.account, "Account");
@@ -360,7 +387,7 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
     id: "accounts",
     items,
     columns: 1,
-    empty: () => "This machine knows no forge.",
+    empty: () => (isLooking() ? "Nothing here is called that." : "This machine knows no forge."),
     enter,
   });
   return page;

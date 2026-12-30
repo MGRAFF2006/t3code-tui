@@ -26,11 +26,13 @@ export interface SignInPage extends Page {
 export interface SignInTo {
   readonly host: Agent["host"];
   readonly info: Pick<Agent["info"], "id" | "name" | "program">;
+  /** The way there, where the name alone does not say it. */
+  readonly with?: string;
 }
 
 export function createSignInPage(
   app: App,
-  { host, info }: SignInTo,
+  { host, info, with: way }: SignInTo,
   what: "sign in" | "install",
   account: SignIn = app.client.signInAgent(host.environmentId, info.id),
   /** What is said when somebody leaves before it is done. */
@@ -247,8 +249,12 @@ export function createSignInPage(
     },
     status: () => ({ left: [], right: [] }),
     body: (surface, view) => {
+      const above =
+        way === undefined
+          ? []
+          : [...paragraph(way, surface.width, { style: QUIET }), row(null, [])];
       if (account.get().step?.kind === "terminal") return shell.draw(surface, view.active);
-      lines(surface.width)
+      [...above, ...lines(surface.width)]
         .slice(0, surface.height)
         .forEach((line, y) => surface.line(y + (surface.height > 12 ? 1 : 0), line));
       surface.selectable({ x: 0, y: 0, width: surface.width, height: surface.height });

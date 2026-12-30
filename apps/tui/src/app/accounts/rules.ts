@@ -1,7 +1,7 @@
 /** Which account a host, an owner or a repository gets. */
 import type { ForgeHost } from "../../client/areas/forges/types.ts";
 import type { PickRow } from "../types.ts";
-import { type Desk, LATER, type Rule, ruleName } from "./desk.ts";
+import { type Desk, type Rule, ruleName } from "./desk.ts";
 import { accountAt, ownerOf } from "./known.ts";
 
 /** Every account of the host as an answer, the refused ones dim. */
@@ -14,6 +14,7 @@ const accountRows = (
   ...accounts.map((name) => ({
     key: name,
     title: name,
+    note: name === now ? "now" : undefined,
     bold: name === now,
     run: () => take(name),
   })),
@@ -31,12 +32,13 @@ export function pickAccount(desk: Desk, host: ForgeHost): void {
   const { app, live, forge, program } = desk;
   const set = (account: string | null) =>
     void app.act(() => live.chooseAccount(forge.kind, host.host, account), {
-      say: `${host.host}: ${account ?? `as ${program} has it`}. ${LATER}.`,
+      say: `${host.host}: ${account ?? `as ${program} has it`}.`,
       undo: () => live.chooseAccount(forge.kind, host.host, host.chosen),
     });
   app.open({
     kind: "pick",
     title: `Account for ${host.host}`,
+    start: host.chosen ?? "",
     placeholder: "Type to filter",
     enter: "take",
     rows: (query) =>
@@ -64,16 +66,27 @@ export function pickRuleAccount(
   const { app, live, forge } = desk;
   const before =
     host.rules.find(({ kind, name }) => kind === rule.kind && name === rule.name)?.account ?? null;
+  // For a new one that is whoever does it today.
+  const today =
+    before ??
+    host.rules.find(
+      ({ kind, name }) =>
+        rule.kind === "repository" &&
+        kind === "owner" &&
+        name.toLowerCase() === ownerOf(rule.name).toLowerCase(),
+    )?.account ??
+    accountAt(host);
   app.open({
     kind: "pick",
     title: `Account for ${ruleName(rule)}`,
+    start: today ?? undefined,
     placeholder: "Type to filter",
     enter: "take",
     rows: (query) =>
       filtered(
-        accountRows(desk, host, before, (account) => {
+        accountRows(desk, host, today, (account) => {
           void app.act(() => live.setRule(forge.kind, host.host, rule, account), {
-            say: `${ruleName(rule)}: ${account}. ${LATER}.`,
+            say: `${ruleName(rule)}: ${account}.`,
             undo: () => live.setRule(forge.kind, host.host, rule, before),
           });
         }),

@@ -41,7 +41,12 @@ const safeFirst = ({ answers }: ChooseSheet) =>
 
 export const openSheet = (sheet: Sheet): OpenSheet => ({
   sheet: sheet.kind === "choose" ? { ...sheet, answers: safeFirst(sheet) } : sheet,
-  pick: sheet.kind === "choose" ? CHOOSE_START : PICK_START,
+  pick:
+    sheet.kind === "choose"
+      ? CHOOSE_START
+      : sheet.kind === "pick" && sheet.start !== undefined
+        ? { ...PICK_START, key: sheet.start }
+        : PICK_START,
   line: hasLine(sheet)
     ? createLine({
         text: sheet.text ?? "",

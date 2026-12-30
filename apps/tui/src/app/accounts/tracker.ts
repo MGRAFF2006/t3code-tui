@@ -28,6 +28,10 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     fields.map(({ key, value }) => [key, another ? "" : value]),
   );
   let key = "";
+  const names = Math.max(
+    16,
+    ...[keyName, ...fields.map(({ label }) => label)].map((each) => each.length + 2),
+  );
   const connect = async () => {
     const missing = fields.find((field) => !values[field.key]);
     if (missing || key === "") {
@@ -35,16 +39,16 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
       return;
     }
     const login = { key, fields: { ...values }, ...(another && { another }) };
-    const done = await app.act(() => live.connect(one.id, login), {
-      say: `${name} is connected. Choose what each project reads.`,
-      busy: `Asking ${name}`,
-    });
+    const result = await app.busy(`Asking ${name}`, live.connect(one.id, login));
     key = "";
-    if (!done) {
+    if (!result.ok) {
+      // The same key would be refused again, so there is nothing to try again.
+      app.fail(result.message);
       app.redraw();
       return;
     }
     app.closeSheets();
+    app.say(`${name} is connected. Choose what each project reads.`);
     const known = live.get().accounts.filter((each) => each.name === name);
     const next = another ? known.at(-1) : known.find(({ id }) => id === one.id);
     // Whoever connects from the page of the account is there already.
@@ -59,7 +63,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     },
     rows: () => [
       ...fields.map((field) => ({
-        ...formRow(field.key, field.label, values[field.key] || "not written yet"),
+        ...formRow(field.key, field.label, values[field.key] || "not written yet", "", names),
         run: () =>
           app.open({
             kind: "ask",
@@ -75,7 +79,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
           }),
       })),
       {
-        ...formRow("key", keyName, key === "" ? "not typed yet" : DOTS),
+        ...formRow("key", keyName, key === "" ? "not typed yet" : DOTS, "", names),
         run: () =>
           app.open({
             kind: "ask",
@@ -96,7 +100,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
         ? []
         : [
             {
-              ...formRow("make", "", "Make one", "opens its page in the browser"),
+              ...formRow("make", "Make one", "opens its page in the browser", "", names),
               run: () => browse(app, keyPage, "Come back here with the key."),
             },
           ]),

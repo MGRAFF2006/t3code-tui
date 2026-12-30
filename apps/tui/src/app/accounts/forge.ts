@@ -56,7 +56,7 @@ function hostRows(desk: Desk, host: ForgeHost, several: boolean): ReadonlyArray<
     change: { kind: "open", run: () => pickRuleAccount(desk, host, one) },
     reset: () => {
       void app.act(() => live.setRule(kind, name, one, null), {
-        say: `The exception for ${one.name} is gone. ${LATER}.`,
+        say: `The exception for ${one.name} is gone.`,
         undo: () => live.setRule(kind, name, one, one.account),
       });
       return SILENT;
@@ -73,8 +73,7 @@ function hostRows(desk: Desk, host: ForgeHost, several: boolean): ReadonlyArray<
         host.chosen ??
         (host.active === null ? "nobody is signed in" : `${host.active}, as ${program} has it`),
       about:
-        host.note ??
-        `Where no exception says otherwise. ${count(host.accounts.length, "account")} to choose from.`,
+        overAccount !== null ? "" : (host.note ?? `Where no exception says otherwise. ${LATER}`),
       idle: host.on ? overAccount : `T3 is not to use ${name}.`,
       changed: host.chosen !== null,
       usual: `as ${program} has it`,
@@ -82,7 +81,7 @@ function hostRows(desk: Desk, host: ForgeHost, several: boolean): ReadonlyArray<
       change: { kind: "open", run: () => pickAccount(desk, host) },
       reset: () => {
         void app.act(() => live.chooseAccount(kind, name, null), {
-          say: `${name}: as ${program} has it. ${LATER}.`,
+          say: `${name}: as ${program} has it.`,
           undo: () => live.chooseAccount(kind, name, host.chosen),
         });
         return SILENT;

@@ -1,6 +1,6 @@
 /** A list of what the connected machines have. With several machines each has a heading. */
 import type { Host } from "../client/types.ts";
-import type { Item } from "../ui/blocks/list.ts";
+import type { Item, Row } from "../ui/blocks/list.ts";
 import { createList, type RowList } from "./list.ts";
 import type { App } from "./types.ts";
 
@@ -28,12 +28,18 @@ export function createMachineList(
     readonly last?: Item;
     /** What stands apart below that. */
     readonly below?: () => ReadonlyArray<Item>;
+    /** Only these rows, without headings and folds. null: all of it. */
+    readonly only?: () => ((item: Row) => boolean) | null;
     readonly enter: () => void;
   },
 ): MachineList {
   const { id, entries, last, below, enter } = options;
   const hosts = () => connectedHosts(app);
   const items = (): ReadonlyArray<Item> => {
+    const fits = options.only?.() ?? null;
+    return fits === null ? every() : every().filter((item) => item.kind === "row" && fits(item));
+  };
+  const every = (): ReadonlyArray<Item> => {
     const several = hosts().length > 1;
     const all = hosts().flatMap((host): ReadonlyArray<Item> => {
       const { words, items: own } = entries(host);
@@ -50,7 +56,12 @@ export function createMachineList(
     ...createList(app, {
       id,
       items,
-      empty: () => (hosts().length === 0 ? "No machine is connected." : "Nothing here yet."),
+      empty: () =>
+        hosts().length === 0
+          ? "No machine is connected."
+          : options.only?.() != null
+            ? "Nothing here is called that."
+            : "Nothing here yet.",
       enter,
     }),
     hosts,

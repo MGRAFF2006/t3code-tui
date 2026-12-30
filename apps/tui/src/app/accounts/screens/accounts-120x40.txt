@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ 1 to look at ─────────────────────────────────────────────────── 3 accounts
  scoreboard  Pinned                       │ The exception for judo-club says so.
- ↑↓ move   Enter go to it   o project, machine   Esc back                                                    ? all keys
+ ↑↓ move   Enter go to it   o project, machine   f filter   Esc back                                         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
            bbbbbbbb                       d
- aabbbbb   aaaaabbbbbbbbb   abbbbbbbbbbbbbbbbb   aaabbbbb                                                    abbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbb   abbbbbbbbbbbbbbbbb   abbbbbbb   aaabbbbb                                         abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

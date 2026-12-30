@@ -47,7 +47,8 @@ export function askOtherHost(desk: Desk): void {
     run: (typed) => {
       const text = typed.trim().toLowerCase();
       const host = URL.canParse(text) ? new URL(text).host : text;
-      if (!/^[a-z0-9.-]+(?::\d+)?$/u.test(host)) return "Write the address like git.example.com.";
+      if (!/^(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::\d+)?$/u.test(host))
+        return "Write a name with a dot, like git.example.com, or localhost.";
       askToken(desk, host);
       return null;
     },
@@ -60,15 +61,17 @@ export function takeAwayToken({ app, live, forge, program }: Desk, host: string)
   confirmed(
     app,
     `Take the token for ${host} away?`,
-    forge.app?.signedIn === true && forge.app.host === host
-      ? "Without it T3 uses its app."
-      : account
-        ? `Without it T3 uses ${account} from ${program}.`
-        : `Without it nobody is signed in to ${host}.`,
+    `${
+      forge.app?.signedIn === true && forge.app.host === host
+        ? "Without it T3 uses its app."
+        : account
+          ? `Without it T3 uses ${account} from ${program}.`
+          : `Without it nobody is signed in to ${host}.`
+    } ${forge.name} itself still knows it.`,
     "Take it away",
     () =>
       void app.act(() => live.setLogin(forge.kind, host, null), {
-        say: `The token for ${host} is gone. The forge itself still knows it.`,
+        say: `The token for ${host} is gone.`,
       }),
   );
 }
@@ -85,9 +88,10 @@ export function openApp(desk: Desk): void {
           host: at,
           info: {
             id: ProviderInstanceId.make("forge"),
-            name: t3.name,
+            name: forge.name,
             program: t3.name,
           },
+          with: "with T3's app",
         },
         "sign in",
         app.client.signInForge(at.environmentId, forge.kind),

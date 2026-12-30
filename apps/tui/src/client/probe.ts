@@ -260,7 +260,7 @@ async function workerDeath() {
   report("a call on the way is answered", !asked.ok, asked);
   report(
     "the person is told",
-    client.overview.get().problem !== null,
+    await until(client.overview, ({ problem }) => problem !== null, 2_000),
     client.overview.get().problem,
   );
   const back = performance.now();

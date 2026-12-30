@@ -184,7 +184,7 @@ export function fakeProviders(
           }),
           driver: kind,
           keepsSessions: kind === "acpRegistry",
-          program: like?.program ?? name,
+          program: kind === "acpRegistry" ? name : (like?.program ?? name),
         };
         state.set({ ...state.get(), providers: [...providers, added] });
       },

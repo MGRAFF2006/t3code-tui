@@ -58,3 +58,14 @@ it("the first team that is ticked gets the issues of agents", async () => {
   expect(test.screen.text()).toMatch(/scoreboard +WEB, SCO/u);
   expect(test.screen.text()).toContain("Issues of agents go to WEB, Website.");
 });
+
+it("Enter on the accounts leaves everything as it is, until another one is marked", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "<enter>", "<enter>");
+  expect(test.screen.text()).toMatch(/▎ +judo-club +now/u);
+  await test.play("<enter>");
+  expect(test.screen.text()).toMatch(/judo-club, all of it +judo-club/u);
+  // A new exception begins at whoever does it today.
+  await test.play("<down><enter>", "judo-club/website<enter>");
+  expect(test.screen.text()).toMatch(/▎ +judo-club +now/u);
+});

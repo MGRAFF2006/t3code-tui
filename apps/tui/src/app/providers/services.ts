@@ -80,7 +80,8 @@ export interface ServiceRows {
   readonly failed: () => number;
 }
 
-export function createServiceRows(app: App): ServiceRows {
+/** `looks`: somebody looks for one, so nothing stays behind a fold. */
+export function createServiceRows(app: App, looks: () => boolean): ServiceRows {
   /** Only what somebody opened or closed. Until then a part is open while something in it failed. */
   const chosen = new Map<string, boolean>();
   const all = (sort: Sort): ReadonlyArray<Marked> =>
@@ -91,7 +92,7 @@ export function createServiceRows(app: App): ServiceRows {
         .items.map((one) => ({ sort, host, one })),
     );
   const isBad = ({ one }: Marked) => one.on && one.problem !== null;
-  const isOpen = (sort: Sort) => chosen.get(sort.key) ?? all(sort).some(isBad);
+  const isOpen = (sort: Sort) => looks() || (chosen.get(sort.key) ?? all(sort).some(isBad));
   const at = (mark: string | null) =>
     SORTS.flatMap(all).find((marked) => keyOf(marked) === mark) ?? null;
   const edge = ({ host, one }: Marked): Span => {
@@ -289,7 +290,7 @@ function openForm(
       ...(before && sort.key === "generators"
         ? [
             {
-              ...formRow("try", "", "Try it", "a model answers once, for a fraction of a cent"),
+              ...formRow("try", "Try it", "a model answers once, for a fraction of a cent"),
               run: tryIt,
             },
           ]

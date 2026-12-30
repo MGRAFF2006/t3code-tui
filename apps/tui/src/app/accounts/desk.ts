@@ -4,7 +4,8 @@ import type { Host } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
 export type Rule = ForgeHost["rules"][number];
-export const LATER = "Agents have it from their next turn, some only after a new start";
+/** With Claude. Others only have it after a new start. */
+export const LATER = "Agents have a change from their next turn.";
 export const ruleName = ({ kind, name }: Pick<Rule, "kind" | "name">) =>
   kind === "owner" ? `${name}, all of it` : name;
 

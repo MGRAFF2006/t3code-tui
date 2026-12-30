@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Code and issues                              2 need you ^G
    For judo-club/scoreboard
-▎  Comments, reviews and…                         judo-club
+▎  Comments and merges                            judo-club
    Pushes                   with Git's own access, over SSH
    Issues from                        Linear judo-club: SCO
 

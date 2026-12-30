@@ -4,6 +4,7 @@ import type { Item } from "../../ui/blocks/list.ts";
 import { inked, quiet } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
+import { createFilter } from "../filter.ts";
 import { count } from "../format.ts";
 import { createMachineList } from "../machine-list.ts";
 import type { App, HintEntry, Page } from "../types.ts";
@@ -38,9 +39,12 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
     );
   const keyOf = ({ host, info }: Agent) => `${host.environmentId}:${info.id}`;
   const agent = () => agents().find((each) => keyOf(each) === list.mark()) ?? null;
-  const services = createServiceRows(app);
+  const filter = createFilter(app, "An agent, a text generator or a usage source");
+  const isLooking = () => filter.query() !== "";
+  const services = createServiceRows(app, isLooking);
   const service = () => services.at(list.mark());
   const enter = () => {
+    filter.settle();
     const now = agent();
     const other = services.enter(list.mark());
     if (other) {
@@ -52,8 +56,8 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
   };
 
   /** Somebody who never installed it does not miss it. */
-  const isMissing = ({ state, version, canInstall }: ProviderInfo) =>
-    canInstall || (state === "attention" && version === null);
+  const isMissing = ({ state, version, canInstall, account }: ProviderInfo) =>
+    canInstall || (state === "attention" && version === null && !account.canSignIn);
   const rowOf = (each: Agent): Item => {
     const { name, program, state: how, headline, version, updating, update } = each.info;
     return {
@@ -91,6 +95,11 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
       columns: [],
     },
     below: services.items,
+    only: () =>
+      isLooking()
+        ? ({ title, note, columns }) =>
+            filter.fits([title, note, ...columns.map(({ text }) => text)].join(" "))
+        : null,
     enter: () => enter(),
   });
 
@@ -100,20 +109,23 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
     agent,
     service,
     title: () => ({ text: "Providers", ...list.where() }),
-    places: () => ["providers", "read"],
+    places: () =>
+      filter.typing() ? ["providers:write", "providers", "write"] : ["providers", "read"],
+    line: filter.line,
+    back: filter.back,
     marked: () => (agent() ? ["provider"] : service() ? ["service"] : []),
     hints: (): ReadonlyArray<HintEntry> => {
       const now = agent();
       const step = now && nextStep(now.info);
+      const label =
+        services.enter(list.mark())?.words ??
+        (step ? STEP_WORDS[step] : list.mark() === ADD ? "add one" : "settings");
+      if (filter.typing()) return filter.hints(label);
       return [
         "page.step",
-        {
-          id: "page.enter",
-          label:
-            services.enter(list.mark())?.words ??
-            (step ? STEP_WORDS[step] : list.mark() === ADD ? "add one" : "settings"),
-        },
+        { id: "page.enter", label },
         ...(now ? ["app.menu"] : service() ? ["services.turn", "services.remove"] : []),
+        "page.filter",
         "page.back",
       ];
     },
@@ -124,8 +136,9 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
       ).length;
       const failed = services.failed();
       return {
-        left:
-          due + failed > 0
+        left: isLooking()
+          ? [quiet("Filter "), { text: filter.query() }]
+          : due + failed > 0
             ? [
                 quiet(
                   [
@@ -157,14 +170,18 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
       if (words !== null) return [{ text: words }];
       return [quiet([info.email, info.models.join(", ")].filter(Boolean).join("   "))];
     },
-    moves: {
-      ...list.moves,
-      copy: () => {
-        const now = agent();
-        const other = service();
-        if (other) app.copy(other.one.address, "Address");
-        if (now) app.copy(`${now.info.name} ${now.info.version ?? ""}`.trim(), "Name and version");
-      },
+    get moves() {
+      return {
+        ...list.moves,
+        ...filter.moves(),
+        copy: () => {
+          const now = agent();
+          const other = service();
+          if (other) app.copy(other.one.address, "Address");
+          if (now)
+            app.copy(`${now.info.name} ${now.info.version ?? ""}`.trim(), "Name and version");
+        },
+      };
     },
   };
 }

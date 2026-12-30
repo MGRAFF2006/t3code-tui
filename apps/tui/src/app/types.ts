@@ -265,6 +265,8 @@ export interface PickSheet extends SheetBase {
   readonly kind: "pick";
   readonly placeholder: string;
   readonly text?: string;
+  /** The key of the row that is marked first: what is set now. Otherwise the first one is. */
+  readonly start?: string | undefined;
   /** Called for each frame. The page keeps what is expensive. */
   readonly rows: (query: string) => ReadonlyArray<PickRow>;
   /** For lists without an end: a third of the screen, so that the page behind stays readable. */

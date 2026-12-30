@@ -183,7 +183,7 @@ async function askKind(app: App, host: Host): Promise<void> {
             {
               key: "command",
               title: "One by its command",
-              note: "it is on that machine already and speaks the same protocol",
+              note: "already on that machine",
               run: () => askCommand(app, host, (id) => goOn(app, host, id)),
             },
           ].filter(({ title }) => title.toLowerCase().includes(query.trim().toLowerCase())),
