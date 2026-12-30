@@ -1,6 +1,6 @@
 # Test box
 
-All builds, tests and terminal runs happen on a Boat box, never on homelab-dev. `~/.cache/tui-box/b 'cmd'` runs a
+Builds, tests and terminal runs happen on a Boat box, or on homelab-dev as said below. `~/.cache/tui-box/b 'cmd'` runs a
 command there (ssh, IPv4). Copy with `scp -F ~/.cache/tui-box/ssh_config` or `rsync -e 'ssh -F ~/.cache/tui-box/ssh_config'`,
 host name `tuibox`.
 
@@ -23,8 +23,11 @@ host name `tuibox`.
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
   scratch folders of every session on this machine; one agent ran another session's script that way.
-- **homelab-dev is shared and overbooked: no builds, no test runs, no servers there.** Everything runs on the box. The one
-  exception, a try with a real Claude or Codex, needs the lead's word each time and is one small server for as short as possible.
+- **Where things run (since 2026-12-30, 15:00).** Boat hours are scarce. `tui-critic` runs only while a critic works: nobody else
+  uses it. Builds, tests and disposable servers run on `tui-build` or on homelab-dev, there every big job (whole test runs,
+  builds, smoke) through `~/.local/bin/heavy COMMAND`, in a folder of your own that you remove afterwards. Mathis's running T3
+  servers and `~/.t3/userdata` stay untouched, your servers have their own base folder and port, and tries with a real Claude or
+  Codex still need the lead's word each time.
 - **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
   lead puts repairs there, by cherry-pick. So keep every repair in a commit of its own and say its hash.
 - **Nothing is copied back from the box by hand, by rsync or by a script of your own.** That silently undid other people's work
