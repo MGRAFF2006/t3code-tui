@@ -23,6 +23,8 @@ host name `tuibox`.
   person behind a real sshd whose shell greets with JSON, Tailscale serving https, T3 installed, from source, and installed or
   started after a yes). It needs about three minutes, starts on the box, and ends with 1 when a try failed:
   `~/bin/one ~/t/NAME/apps/tui/scripts/ssh-rehearsal PROGRAM --server ~/w/next/apps/server`
+  A failure says what the page of the machine, the https in front of T3 and T3's log know. It needs Bun 1.5: `/usr/local/bin/bun`
+  on the critic box is 1.3, where no WebSocket gets through the script's https, so put `~/.bun/bin` in front of PATH there.
   On 2026-12-30 two releases could not connect a machine with Tailscale, because every try had been without one.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.

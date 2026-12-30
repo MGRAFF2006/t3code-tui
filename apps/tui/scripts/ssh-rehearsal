@@ -16,6 +16,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { COMMAND, OLD_COMMAND, REPOSITORY } from "../src/name.ts";
 
+// In older ones the answer to a WebSocket never leaves an https server, so the way over https would fail through this script.
+if (!Bun.semver.satisfies(Bun.version, ">=1.5.0")) {
+  console.error(`It needs Bun 1.5 or newer, and this is ${Bun.version} (${process.execPath}).`);
+  process.exit(2);
+}
+
 const app = path.resolve(import.meta.dirname, "..");
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -149,22 +155,46 @@ const connected = (what, wait = 45_000) =>
     if (shown.startsWith(" New thread")) press("Escape");
     return isConnected(shown);
   }, wait);
-/** The way that is in use, as the page of the machine names it. */
-async function way(wanted) {
+async function openMachinePage() {
   press("Escape");
   press("C-k");
-  await see("the palette", "Threads and commands");
+  await see("the palette", "Threads and commands", 10_000);
   type("environments");
   await pause(500);
   press("Enter");
-  await see("the machines", "Connect a machine");
+  await see("the machines", "Connect a machine", 10_000);
   press("g");
   if (!screen().split("\n").some((line) => line.startsWith("▎") && line.includes(called))) press("Down");
   press("Enter");
-  await see("the page of the machine", "Ways to it");
+  await see("the page of the machine", "Ways to it", 10_000);
+}
+/** The way that is in use, as the page of the machine names it. */
+async function way(wanted) {
+  await openMachinePage();
   const line = /Ways to it.*/u.exec(screen())[0];
   if (!line.includes(wanted) || !line.includes("in use")) throw wrong(`It should be used through ${wanted}.`);
   for (let left = 0; left < 3; left += 1) press("Escape");
+}
+/** The QR code holds the pairing link too. */
+const withoutSecrets = (text) => text.replaceAll(/^.*[▀▄█].*\n?/gmu, "").replaceAll(/((?:token|credential|code|ticket)["']?\s*[=:]\s*)\S+/giu, "$1...");
+/** What the program, the https in front of T3 and T3 itself know about a failure, without any code or token. */
+async function reasons() {
+  const known = [];
+  try {
+    await openMachinePage();
+    known.push(["The page of the machine", screen()]);
+    if (screen().includes("Not reached")) {
+      press("g");
+      press("Enter");
+      await pause(1_000);
+      known.push(["Why it is not reached", screen()]);
+    }
+  } catch {
+    known.push(["The page of the machine did not open", screen()]);
+  }
+  if (asked.length > 0) known.push(["The last requests over https", asked.slice(-15).join("\n")]);
+  if (fs.existsSync(inHome("server.log"))) known.push(["The end of the log of T3 there", withoutSecrets(fs.readFileSync(inHome("server.log"), "utf8")).slice(-1_500)]);
+  return known.map(([title, text]) => `${title}:\n${text.replaceAll(/\n\s*(?=\n)/gu, "").trimEnd()}`).join("\n\n");
 }
 async function quit() {
   press("C-q");
@@ -243,12 +273,22 @@ async function makeMachine() {
   root("sh", "-c", `echo '127.0.0.1 ${name}' >>/etc/hosts`);
   proxy = serveSecurely(secure);
 }
+/** What came over https and what T3 said to it. Without what stands behind "?", where tickets are. */
+const asked = [];
+function note(request) {
+  const at = asked.push("") - 1;
+  const say = (what) => (asked[at] = `${request.headers.upgrade ?? request.method} ${request.url.split("?")[0]}: ${what}`);
+  say("no answer");
+  return say;
+}
 /** What Tailscale Serve does: https in front of T3, which learns from the headers how it was asked. */
 function serveSecurely(at) {
   const forwarded = { "x-forwarded-proto": "https", "x-forwarded-host": `${name}:${at}`, "x-forwarded-for": "100.80.9.9" };
   const files = { key: fs.readFileSync(inHome("tls.key")), cert: fs.readFileSync(inHome("tls.pem")) };
   const front = https.createServer(files, (request, response) => {
+    const say = note(request);
     const behind = http.request({ host: "127.0.0.1", port, path: request.url, method: request.method, headers: { ...request.headers, ...forwarded } }, (answer) => {
+      say(answer.statusCode);
       response.writeHead(answer.statusCode, answer.headers);
       answer.pipe(response);
     });
@@ -256,12 +296,14 @@ function serveSecurely(at) {
     request.pipe(behind);
   });
   front.on("upgrade", (request, client, head) => {
+    const say = note(request);
     const behind = net.connect(port, "127.0.0.1", () => {
       const lines = [];
       for (let index = 0; index < request.rawHeaders.length; index += 2) lines.push(`${request.rawHeaders[index]}: ${request.rawHeaders[index + 1]}`);
       for (const [key, value] of Object.entries(forwarded)) lines.push(`${key}: ${value}`);
       behind.write(`${request.method} ${request.url} HTTP/1.1\r\n${lines.join("\r\n")}\r\n\r\n`);
       behind.write(head);
+      behind.once("data", (answer) => say(answer.toString("latin1").split("\r\n", 1)[0]));
       behind.pipe(client).pipe(behind);
     });
     behind.on("error", () => client.destroy());
@@ -278,7 +320,7 @@ async function step(what, work) {
     console.log(`  ok     ${String(((performance.now() - begun) / 1_000).toFixed(1)).padStart(5)} s  ${what}`);
   } catch (error) {
     failures.push(what);
-    console.log(`  FAILS           ${what}\n${String(error?.message ?? error).replaceAll(/^/gmu, "    ")}`);
+    console.log(`  FAILS           ${what}\n${`${error?.message ?? error}\n\n${await reasons()}`.replaceAll(/^/gmu, "    ")}`);
   }
 }
 
@@ -345,6 +387,7 @@ try {
       await quit();
     });
     await step("uses https where T3 there listens only for itself", async () => {
+      asked.length = 0;
       await startT3(command, "127.0.0.1");
       const trust = { NODE_EXTRA_CA_CERTS: inHome("ca.pem") };
       start(`${client}-https`, program, trust);
