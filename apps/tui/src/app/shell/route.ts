@@ -1,7 +1,7 @@
 /** Where an event goes: sheet, line, action table, page. This is the only place that handles keys. */
 import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
 import { updateLine } from "../../ui/blocks/line.ts";
-import { nameOf, pressed } from "../keys.ts";
+import { nameOf, pressed, types } from "../keys.ts";
 import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
@@ -45,6 +45,12 @@ function answersNotice({ feedback }: RouteHost, name: string): boolean {
   return true;
 }
 
+/** `Settled. ^Z undoes` stands on the screen. */
+const offersUndo = ({ app, feedback }: RouteHost): boolean => {
+  const notice = feedback.notice();
+  return notice?.kind === "said" && notice.text.includes("^Z") && app.undo.possible();
+};
+
 function key(host: RouteHost, event: KeyEvent): void {
   const { app } = host;
   const name = nameOf(event);
@@ -61,7 +67,13 @@ function key(host: RouteHost, event: KeyEvent): void {
     if (!sheetEvent(sheet, event, host) && name !== "ctrl+z") runKey(host, name, true);
     return;
   }
+  // As long as a result offers it, that is what is taken back. It goes with the first letter that is typed.
+  if (name === "ctrl+z" && offersUndo(host)) {
+    app.undo.run();
+    return;
+  }
   const page = app.page();
+  if (types(event) && page.line?.()?.focused === true && offersUndo(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
   if (line?.focused) {
@@ -117,6 +129,7 @@ export function route(host: RouteHost, event: TerminalEvent): void {
     return;
   }
   const page = host.app.page();
+  if (page.line?.()?.focused === true && offersUndo(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
   if (!line?.focused) {

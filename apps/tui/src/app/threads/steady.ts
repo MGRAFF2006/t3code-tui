@@ -5,6 +5,8 @@
 import type { Host, Overview, ThreadRow } from "../../client/types.ts";
 
 export const STEADY_MS = 5_000;
+/** The list of a machine follows its connection within this time, usually at once. */
+const CATCH_UP_MS = 2_000;
 
 const GONE: ReadonlySet<ThreadRow["status"]> = new Set(["connecting", "reconnecting", "offline"]);
 const isLost = ({ phase }: Host) =>
@@ -21,6 +23,11 @@ export const isAway = (overview: Overview, row: ThreadRow): boolean => {
   return host !== undefined && isLost(host);
 };
 
+/** Machines whose rows are still those of the last run. */
+const old = new WeakMap<Overview, ReadonlySet<string>>();
+export const isFromLastRun = (overview: Overview, row: ThreadRow): boolean =>
+  old.get(overview)?.has(row.ref.environmentId) === true;
+
 export interface Steady {
   readonly get: () => Overview;
 }
@@ -35,6 +42,8 @@ export function createSteady(input: {
   const started = now();
   const lostAt = new Map<string, number>();
   const statuses = new Map<string, ThreadRow["status"]>();
+  /** When a machine connected. It is only missing here before its first connection. */
+  const connectedAt = new Map<string, number>();
   const replaced = new WeakMap<ThreadRow, ThreadRow>();
   let kept: { readonly from: Overview; readonly by: string; readonly overview: Overview } | null =
     null;
@@ -44,8 +53,21 @@ export function createSteady(input: {
       const from = source();
       const at = now();
       const gone = new Set<string>();
+      const behind = new Set<string>();
       for (const host of from.hosts) {
         const id = host.environmentId;
+        if (host.phase === "connected" && !connectedAt.has(id)) {
+          connectedAt.set(id, at);
+          if (from.freshness !== "live") later(CATCH_UP_MS);
+        }
+        const connected = connectedAt.get(id);
+        if (host.phase === "connecting" && connected === undefined) behind.add(id);
+        else if (
+          from.freshness !== "live" &&
+          connected !== undefined &&
+          at - connected < CATCH_UP_MS
+        )
+          behind.add(id);
         if (!isLost(host)) {
           lostAt.delete(id);
           continue;
@@ -59,7 +81,7 @@ export function createSteady(input: {
         }
         if (at - lostAt.get(id)! >= STEADY_MS) gone.add(id);
       }
-      const by = [...gone].join(" ");
+      const by = `${[...gone].join(" ")}|${[...behind].join(" ")}`;
       if (kept?.from === from && kept.by === by) return kept.overview;
       const threads = from.threads.map((row) => {
         if (!GONE.has(row.status)) {
@@ -73,6 +95,7 @@ export function createSteady(input: {
       });
       const overview = { ...from, threads };
       away.set(overview, gone);
+      old.set(overview, behind);
       kept = { from, by, overview };
       return overview;
     },

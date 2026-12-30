@@ -79,11 +79,14 @@ export function createThreadList(app: App): ThreadList {
     return row !== null && isAway(app.overview(), row);
   };
   const set = (next: ListState) => {
+    // Whoever moves the mark does not want it back at the open thread.
+    followed = app.openKey();
     state = next;
     app.redraw();
   };
 
   const toggle = (key: string) => {
+    followed = app.openKey();
     if (key === OLDER) {
       void app.act(() => app.client.loadOlder());
       return;
@@ -251,8 +254,9 @@ export function createThreadList(app: App): ThreadList {
       // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
       const beside = app.openKey();
       if (beside !== followed) {
-        followed = beside;
+        // A thread that was just started can be open before its row is here.
         if (beside !== null) state = markKey(state, list, height, beside);
+        if (beside === null || state.mark === beside) followed = beside;
       }
       if (list.body.length + list.pinned.length === 0) {
         for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())
@@ -317,8 +321,14 @@ export function createThreadList(app: App): ThreadList {
           }
         : null,
     foot: (width) => {
-      const row = marked();
+      const beside = app.openKey();
+      const isBehind = beside !== null && beside !== followed && beside !== state.mark;
+      // As long as the bar is still at the row before, the line is about the thread on the screen.
+      const row = isBehind
+        ? (app.overview().threads.find(({ key }) => key === beside) ?? null)
+        : marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
+      if (isBehind) return [];
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
     moves: {

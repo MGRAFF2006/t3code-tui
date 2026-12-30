@@ -3,7 +3,7 @@ import { icon, type SymbolName } from "../../ui/icons.ts";
 import type { Ink, Span } from "../../ui/types.ts";
 import type { Overview, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
-import { isAway } from "./steady.ts";
+import { isAway, isFromLastRun } from "./steady.ts";
 
 export interface ThreadState {
   readonly symbol: SymbolName | null;
@@ -50,11 +50,15 @@ const AWAY = state("offline", "Offline", "quiet");
 
 export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   if (isAway(overview, row)) return AWAY;
+  // What is put away asks for nothing, also when nobody looked at how it ended.
+  if (row.shelf === "settled") return READ;
+  // The list kept from the last run does not know what was read since, here or in another app.
+  const isOld = row.unread && isFromLastRun(overview, row);
   const known = BY_STATUS[row.status];
-  if (known) return known;
+  if (known) return isOld && row.status === "failed" ? READ : known;
   if (row.planReady) return PLAN;
   if (row.woke) return WOKE;
-  if (row.unread) return DONE;
+  if (row.unread && !isOld) return DONE;
   if (row.terminalRunning) return RUNNING;
   if (row.status === "preparing") return PREPARING;
   if (row.status === "working") return WORKING;

@@ -443,3 +443,49 @@ it("shows a comment that was found as words, not as its tag", () => {
   ).toBe("… src/a.ts clamp is wrong");
   expect(asRead('const side = x("a"); y="b"')).toBe('const side = x("a"); y="b"');
 });
+
+it("keeps the marked row in sight when the list loses room", async () => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<end>");
+  const marked = () => test.screen.text().includes("▎");
+  test.screen.resize(80, 14);
+  await test.pass(0);
+  expect(marked()).toBe(true);
+});
+
+it("undoes what the line offers, also with the cursor in a box, until something is typed", async () => {
+  const test = createTestApp();
+  const pinned = () =>
+    test.app.overview().threads.find((row) => row.title.startsWith("Golden"))?.pinned;
+  await test.play("<ctrl+k>golden<enter>", "<ctrl+k>pin thread<enter>");
+  expect(test.screen.text()).toContain("^Z undoes");
+  expect(test.app.page().line?.()?.focused).toBe(true);
+  await test.play("<ctrl+z>");
+  expect(pinned()).toBe(false);
+  await test.play("<ctrl+k>pin thread<enter>", "x");
+  expect(test.screen.text()).not.toContain("^Z undoes");
+  await test.play("<ctrl+z>");
+  expect(pinned()).toBe(true);
+});
+
+it("shows nothing as new that was only new when the last run ended, and nothing settled as unread", async () => {
+  const client = createFakeClient({ cached: true });
+  const test = createTestApp({ client });
+  expect(test.screen.text()).not.toContain("Done");
+  client.fake.goLive();
+  await test.pass(0);
+  expect(test.screen.text()).toContain("Done");
+  await test.play("<ctrl+k>golden<enter><escape>s", "<escape><escape>");
+  const golden = test.app.overview().threads.find((row) => row.title.startsWith("Golden"))!;
+  await client.markUnread(golden.ref);
+  await test.play("<ctrl+k>golden");
+  expect(test.screen.text()).not.toMatch(/✓ Golden/u);
+});
+
+it("says under the list what the thread on the screen does, also before its row is there", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client, size: [120, 40] });
+  await test.play("<down><down><down><down><down><ctrl+n>Something new<enter>");
+  await test.pass(0);
+  expect(test.screen.row(38).slice(0, 40)).toContain("Working");
+});
