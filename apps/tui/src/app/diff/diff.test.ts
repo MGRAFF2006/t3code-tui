@@ -53,6 +53,15 @@ describe("screens", () => {
     await stored(test, "diff-comment-80x24");
   });
 
+  it("names Tab only while something is looked for", async () => {
+    const test = createTestApp({ size: [120, 60] });
+    await test.play(GOLDEN, UNCOMMITTED, "?");
+    expect(test.screen.text()).toContain("find (also /)");
+    expect(test.screen.text()).not.toMatch(/Tab +write/u);
+    await test.play("<escape>", "/", "clock", "<tab>");
+    expect(test.app.page().places()).toContain("diff:read");
+  });
+
   it("the commit form", async () => {
     const test = createTestApp();
     await test.play(GOLDEN, UNCOMMITTED, "vm", "commit<enter>");
