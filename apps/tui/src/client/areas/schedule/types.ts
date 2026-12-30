@@ -122,7 +122,9 @@ export interface ScheduledTasks extends Signal<ScheduledTasksState> {
   /** The last requests, newest first. */
   readonly deliveries: (
     id: ScheduledTaskId,
-  ) => Promise<{ readonly ok: true; readonly deliveries: ReadonlyArray<WebhookDelivery> } | Failure>;
+  ) => Promise<
+    { readonly ok: true; readonly deliveries: ReadonlyArray<WebhookDelivery> } | Failure
+  >;
   readonly delivery: (
     id: ScheduledTaskId,
     deliveryId: string,

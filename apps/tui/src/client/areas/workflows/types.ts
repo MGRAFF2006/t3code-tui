@@ -113,12 +113,11 @@ export interface Workflows extends Signal<WorkflowsState> {
 }
 
 /** Follows the run while it is open. */
-export interface OpenWorkflowRun
-  extends Signal<{
-    readonly loading: boolean;
-    readonly problem: string | null;
-    readonly details: WorkflowRunDetails | null;
-  }> {
+export interface OpenWorkflowRun extends Signal<{
+  readonly loading: boolean;
+  readonly problem: string | null;
+  readonly details: WorkflowRunDetails | null;
+}> {
   readonly close: () => void;
 }
 

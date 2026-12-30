@@ -1,6 +1,7 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
+import { withoutNumbers } from "../client/sentence.ts";
 import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
 import { askWhenListed } from "./preferences/symbols.ts";
@@ -488,4 +489,61 @@ it("says under the list what the thread on the screen does, also before its row 
   await test.play("<down><down><down><down><down><ctrl+n>Something new<enter>");
   await test.pass(0);
   expect(test.screen.row(38).slice(0, 40)).toContain("Working");
+});
+
+it.each(["delete", "remove", "archive"])(
+  "^K %s begins with what is done, not with a setting",
+  async (word) => {
+    const test = createTestApp();
+    await test.play(`<ctrl+k>${word}`);
+    const rows = test.screen.text().split("\n");
+    const first = rows.findIndex((row) => row.startsWith("▎"));
+    expect(rows[first]!.toLowerCase()).toContain(word);
+    expect(rows[first]).not.toMatch(/: (?:on|off|\d)/u);
+  },
+);
+
+it("takes a step back only where it was done, and says which one", async () => {
+  const test = createTestApp();
+  const titles = () => test.app.overview().projects.map(({ title }) => title);
+  await test.play("<ctrl+k>projects<enter><home>e", "<ctrl+u>Anders<enter>");
+  await test.play("<escape><ctrl+z>");
+  expect(titles()).toContain("Anders");
+  expect(hints(test)).toContain("There is nothing to undo.");
+  await test.play("<ctrl+k>projects<enter><ctrl+z>");
+  expect(titles()).not.toContain("Anders");
+  expect(hints(test)).toContain("Undone in Projects: Renamed.");
+  await test.play("<escape><home><down><down><down><down><down>s", "<ctrl+z>");
+  expect(hints(test)).toContain("Settle of “Golden score");
+});
+
+it("comes back to the same line of the changes", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>golden<enter><ctrl+d><down><down>");
+  const line = () =>
+    test.screen
+      .text()
+      .split("\n")
+      .find((row) => row.startsWith("▎"));
+  const before = line();
+  expect(before).toContain("schedule");
+  await test.play("<ctrl+d><ctrl+d>");
+  await test.pass(0);
+  expect(line()).toBe(before);
+});
+
+it("names things by what they are and never by their number", () => {
+  const id = "6493a10f-1b2c-4d3e-8f90-0123456789ab";
+  expect(withoutNumbers(`Thread ${id} has a queued message.`)).toBe(
+    "This thread has a queued message.",
+  );
+  expect(withoutNumbers(`Run run:thread:${id}:ordinal:3 does not belong to thread "${id}".`)).toBe(
+    "This turn does not belong to the thread.",
+  );
+});
+
+it("says once what a key does, also when two actions share it", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+k>member<enter><escape>?");
+  expect(test.screen.text().split(" Keys ")[1]!.match(/\^S /gu)).toHaveLength(1);
 });

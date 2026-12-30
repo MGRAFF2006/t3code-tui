@@ -23,7 +23,7 @@ import { route, type RouteHost } from "./route.ts";
 import { openSheet, type OpenSheet, sheetHints } from "./sheets.ts";
 import { createStack } from "./stack.ts";
 import { createTable, hintsOf } from "./table.ts";
-import { createUndo } from "./undo.ts";
+import { createUndo, pageOf, undoneWords } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
@@ -66,6 +66,14 @@ export function createApp(options: AppOptions): RunningApp {
   let stopTick: (() => void) | null = null;
   let tickEvery = 0;
 
+  let lastActive: Page | null = null;
+  let visits = 0;
+  /** Another number after each change of the page the keys go to. */
+  const visitNow = () => {
+    if (lastActive !== active()) visits += 1;
+    lastActive = active();
+    return visits;
+  };
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
 
   const configure = () =>
@@ -180,7 +188,10 @@ export function createApp(options: AppOptions): RunningApp {
       quiets.push(text);
       redraw();
     },
-    say: (text) => feedback.show({ text, kind: "said" }),
+    say: (text) => {
+      if (text.includes("^Z")) undo.name(text);
+      feedback.show({ text, kind: "said" });
+    },
     fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
     arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
     retry: () => {
@@ -202,6 +213,7 @@ export function createApp(options: AppOptions): RunningApp {
       // What the last action said is over, and what this one says belongs to the page it began on.
       if (feedback.notice()?.kind === "said") feedback.clear();
       const from = active();
+      const visit = visitNow();
       const working = work();
       // Most answers come at once. Only what takes longer says so.
       const stopWaiting = clock.later(SLOW_MS, () => {
@@ -220,7 +232,15 @@ export function createApp(options: AppOptions): RunningApp {
         app.fail(`${name}${result.message}`, () => void app.act(work, done));
         return false;
       }
-      if (done.undo) undo.push(done.undo, done.about);
+      if (done.undo)
+        undo.push({
+          run: done.undo,
+          about: done.about,
+          undoes: done.undoes,
+          said: done.say ?? null,
+          page: pageOf(from),
+          visit,
+        });
       if (done.say !== undefined && active() === from) app.say(done.say);
       redraw();
       return true;
@@ -251,14 +271,41 @@ export function createApp(options: AppOptions): RunningApp {
     ),
     history: { keys: () => visited },
     undo: {
-      possible: undo.possible,
-      push: undo.push,
+      possible: () => undo.next(active()) !== null,
+      push: (run, about) =>
+        undo.push({
+          run,
+          about,
+          undoes: undefined,
+          said: null,
+          page: pageOf(active()),
+          visit: visitNow(),
+        }),
       run: () => {
-        const step = undo.take();
+        const step = undo.next(active());
         if (!step) return;
-        void app.act(step.run, { say: "Undone." }).then((done) => {
-          if (done && step.about !== undefined) list.mark(step.about);
-          redraw();
+        const title = steady.get().threads.find(({ key }) => key === step.about)?.title ?? null;
+        const takeBack = () => {
+          undo.remove(step);
+          void app
+            .act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) })
+            .then((done) => {
+              if (done && step.about !== undefined) list.mark(step.about);
+              redraw();
+            });
+        };
+        if (!step.page.isFile || step.visit === visitNow()) {
+          takeBack();
+          return;
+        }
+        app.open({
+          kind: "choose",
+          title: `Take back the last change in ${step.page.title}?`,
+          text: `${(step.said ?? "").replace(/\s*\^Z.*$/u, "")} That was before you went somewhere else.`.trimStart(),
+          answers: [
+            { key: "y", label: "Take it back", run: takeBack },
+            { key: "n", label: "Leave it as it is", run: () => {} },
+          ],
         });
       },
     },
@@ -326,6 +373,7 @@ export function createApp(options: AppOptions): RunningApp {
   };
 
   function draw(surface: Surface): void {
+    visitNow();
     const { width, height } = surface;
     const count = needing().length;
     const nextTitle = count > 0 ? `(${count}) T3 Code` : "T3 Code";

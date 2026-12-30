@@ -1,28 +1,72 @@
-/** What Ctrl+Z takes back, the last thing first. */
+/** What Ctrl+Z takes back, the last thing first, and only where it was done. */
 import type { Result } from "../../client/types.ts";
+import type { Page } from "../types.ts";
 
 const KEPT = 20;
 
-interface Step {
+export interface Step {
   readonly run: () => Promise<Result>;
-  /** The key of the thread it is about. */
+  /** The key of the thread it is about. Such a step can be taken back in the list and in every conversation. */
   readonly about: string | undefined;
+  /** `Settle` */
+  readonly undoes: string | undefined;
+  /** What was said when it was done. */
+  readonly said: string | null;
+  readonly page: { readonly key: string; readonly title: string; readonly isFile: boolean };
+  /** Counts how often somebody went to another page, so that it shows whether they stayed. */
+  readonly visit: number;
 }
 
 export interface Undo {
-  readonly push: (run: () => Promise<Result>, about?: string) => void;
-  readonly possible: () => boolean;
-  /** Takes the last step off. null when there is nothing to take back. */
-  readonly take: () => Step | null;
+  readonly push: (step: Step) => void;
+  /** Names the last step by what is said about it. */
+  readonly name: (said: string) => void;
+  readonly next: (page: Page) => Step | null;
+  readonly remove: (step: Step) => void;
 }
 
+const isIn = (page: Page, place: string) => page.places().includes(place);
+
+export const pageOf = (page: Page): Step["page"] => ({
+  key: isIn(page, "list") ? "list" : page.key,
+  title: page.title().text,
+  isFile: isIn(page, "file"),
+});
+
 export function createUndo(): Undo {
-  let steps: Array<Step> = [];
+  let steps: ReadonlyArray<Step> = [];
   return {
-    push: (run, about) => {
-      steps = [...steps.slice(1 - KEPT), { run, about }];
+    push: (step) => {
+      steps = [...steps.slice(1 - KEPT), step];
     },
-    possible: () => steps.length > 0,
-    take: () => steps.pop() ?? null,
+    name: (said) => {
+      const last = steps.at(-1);
+      if (last && last.said === null) steps = [...steps.slice(0, -1), { ...last, said }];
+    },
+    next: (page) => {
+      const { key } = pageOf(page);
+      const takesThreads = key === "list" || isIn(page, "conversation");
+      return (
+        steps.findLast((step) =>
+          step.about !== undefined || step.page.key === "list"
+            ? takesThreads
+            : step.page.key === key,
+        ) ?? null
+      );
+    },
+    remove: (step) => {
+      steps = steps.filter((each) => each !== step);
+    },
   };
+}
+
+/** `Settle of “Refactor the alert rules” undone.` */
+export function undoneWords({ undoes, said, page, about }: Step, thread: string | null): string {
+  const what = undoes ?? (said ?? "").replace(/\s*\^Z.*$/u, "").replace(/\.$/u, "");
+  if (thread !== null)
+    return undoes ? `${undoes} of “${thread}” undone.` : `Undone for “${thread}”: ${what}.`;
+  if (what === "") return "Undone.";
+  return about === undefined && page.key !== "list"
+    ? `Undone in ${page.title}: ${what}.`
+    : `Undone: ${what}.`;
 }

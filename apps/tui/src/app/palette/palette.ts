@@ -62,6 +62,7 @@ function commandRow(app: App, action: Action): PickRow {
     title: name,
     right: key,
     disabled: typeof possible === "string" ? possible : null,
+    ...(isSetting(action) && { enter: "open" }),
     run: () => {
       // The key is shown once. What the command itself reports takes its place.
       if (key !== "") app.say(`${name}: ${key}`);
@@ -81,13 +82,21 @@ function recentThreads(app: App): ReadonlyArray<ThreadRow> {
     .slice(0, THREADS_AT_START);
 }
 
+/** What is done stands before what is only set, however well the words fit. */
+const isSetting = ({ id }: Action) => id.startsWith("setting.");
+const inOrder = (more: ReadonlyArray<Action>, fixed: ReadonlyArray<Action>) => [
+  ...more.filter((action) => !isSetting(action)),
+  ...fixed,
+  ...more.filter(isSetting),
+];
+
 export function openPalette(app: App, text = ""): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
   const usable = (action: Action) =>
     app.table.nameOf(action) !== "" && app.table.possible(action) !== false;
   const fixed = app.table.all.filter(usable);
   let more = app.table.more().filter(usable);
-  let commands = [...more, ...fixed];
+  let commands = inOrder(more, fixed);
   let search: Search | null = null;
   let stop = () => {};
   let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
@@ -99,7 +108,7 @@ export function openPalette(app: App, text = ""): void {
     const now = app.table.more().filter(usable);
     if (now.length === more.length && now.every(({ id }, index) => id === more[index]!.id)) return;
     more = now;
-    commands = [...more, ...fixed];
+    commands = inOrder(more, fixed);
     known = null;
   };
 
@@ -114,7 +123,9 @@ export function openPalette(app: App, text = ""): void {
     const { hits } = search.get();
     if (known?.query === query && lastHits === hits) return known.rows;
     lastHits = hits;
-    const ranked = rank(query);
+    const all = rank(query);
+    const ranked = all.filter((action) => !isSetting(action));
+    const settings = all.filter(isSetting);
     const start = query.toLowerCase();
     const first = ranked
       .filter((action) => app.table.nameOf(action).toLowerCase().startsWith(start))
@@ -125,6 +136,7 @@ export function openPalette(app: App, text = ""): void {
       ...ranked
         .filter((action) => !first.includes(action))
         .map((action) => commandRow(app, action)),
+      ...settings.map((action) => commandRow(app, action)),
       ...hits.filter((hit) => hit.snippet !== null).map((hit) => threadRow(app, hit, query)),
     ];
     known = { query, hits: search, rows };

@@ -29,11 +29,12 @@ interface Change {
   readonly words: string;
   /** For one thread. */
   readonly say: string;
+  readonly undoes: string;
 }
 /** For the ticked threads, or the one it is about. */
 const change = (
   app: App,
-  { can, run, undo, words, say }: Change,
+  { can, run, undo, words, say, undoes }: Change,
   after?: (row: ThreadRow) => void,
 ) => {
   const rows = ticked(app);
@@ -52,6 +53,7 @@ const change = (
     .act(() => run(app, row), {
       say: `${say} ^Z undoes`,
       about: row.key,
+      undoes,
       undo: () => undo(app, row),
     })
     .then((done) => done && after?.(row));
@@ -69,6 +71,7 @@ const pin = (app: App) => {
     undo: (_app, { ref }) => app.client.undoPin(ref),
     words: on ? "pinned" : "no longer pinned",
     say: on ? "Pinned." : "No longer pinned.",
+    undoes: on ? "Pin" : "Unpin",
   });
 };
 
@@ -85,6 +88,7 @@ const archive = (app: App) =>
       undo: (_app, { ref }) => app.client.unarchiveThread(ref),
       words: "archived",
       say: "Archived. ^K “Archived threads” has it.",
+      undoes: "Archive",
     },
     leave(app),
   );
@@ -189,11 +193,11 @@ export const manageActions: ReadonlyArray<Action> = [
     terms: ["name", "rename"],
     on: "thread",
     when: one((app, row) => (row.titleRunning ? "It takes a few seconds." : connected(app, row))),
-    run: withRow((app, { ref, title }) => {
+    run: withRow((app, { ref, title, key }) => {
       void app.busy("Writing a new title", app.client.regenerateTitle(ref)).then((done) => {
         if (!done.ok) app.fail(done.message);
         else {
-          app.undo.push(() => app.client.rename(ref, title));
+          app.undo.push(() => app.client.rename(ref, title), key);
           app.say(`${done.title}  ^Z brings the old title back`);
         }
       });

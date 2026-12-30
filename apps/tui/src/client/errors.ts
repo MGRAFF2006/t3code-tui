@@ -16,13 +16,14 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
 import * as Schema from "effect/Schema";
+import { withoutNumbers } from "./sentence.ts";
 import type { Failure, Result } from "./types.ts";
 
 export const failure = (message: string): Failure => ({ ok: false, message });
 export const done: Result = { ok: true };
 
 const asSentence = (message: string) => {
-  const line = message.trim().split("\n")[0]!.trim();
+  const line = withoutNumbers(message.trim().split("\n")[0]!.trim());
   return /[.!?…]$/u.test(line) ? line : `${line}.`;
 };
 

@@ -15,6 +15,7 @@ import { type Comment, readComments } from "./comments.ts";
 import { commentAt, type Desk, fileAt, goToFile, indexAt, rangeAt } from "./desk.ts";
 import { createFiles, type Files } from "./files.ts";
 import { marked } from "./find.ts";
+import { itemOf, keepPlace, type KeptPlace } from "./kept.ts";
 import {
   clampTop,
   findMark,
@@ -66,20 +67,28 @@ export interface DiffPage extends Page {
 const repositoryOf = (source: DiffSource) =>
   "repository" in source ? source.repository : undefined;
 
-export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | null): DiffPage {
+export function createDiffPage(
+  app: App,
+  ref: ThreadRef,
+  start: DiffSource | null,
+  back: KeptPlace | null = null,
+): DiffPage {
   const { client, clock } = app;
   const handle = client.open(ref);
   /** Another repository the thread works in. Its changes and commits have a page of their own. */
-  const folder = start && "repository" in start ? start.repository : undefined;
+  const begin = start ?? back?.source ?? null;
+  const folder = begin && "repository" in begin ? begin.repository : undefined;
   const where = folder === undefined ? ref : { ...ref, repository: folder };
   const repository = openRepository(app, where);
   const opened = clock.now();
-  let source: DiffSource = start ?? { kind: "working" };
+  let source: DiffSource = begin ?? { kind: "working" };
+  /** Until its file is there, or until somebody goes somewhere else. */
+  let wanted = back;
   /** Without a wish the last turn is shown, as soon as it is known which one that is. */
   let undecided = start === null;
   let commits: ReadonlyArray<Commit> = [];
   let others: ReadonlyArray<Repository> = [];
-  let only: string | null = null;
+  let only: string | null = back?.only ?? null;
   let place: Place = TOP;
   let width = 80;
   let height = 1;
@@ -156,6 +165,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
         return;
       }
       only = null;
+      wanted = null;
       place = TOP;
       restart(next);
     },
@@ -166,6 +176,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     comments,
     place: () => place,
     set: (next) => {
+      wanted = null;
       place = next;
       app.redraw();
     },
@@ -199,6 +210,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     const git = repository.state();
     if (!last && git.loading) return;
     undecided = false;
+    if (back && back.lastRun === (last?.runId ?? null)) return;
     if (last) desk.show({ kind: "turn", runId: last.runId });
     // A folder with several repositories in it is none itself. Only its threads know what changed in them.
     else if (!git.repository && thread.entries.length > 0) desk.show({ kind: "thread" });
@@ -373,7 +385,25 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
   };
 
   /** The mark can lose its row: a file was folded, or is not changed any more. */
+  const goBack = () => {
+    if (wanted === null) return;
+    const { file, line, above } = wanted;
+    const { loading, files: all } = files.state();
+    if (!all.some(({ id }) => id === file)) {
+      if (!loading) wanted = null;
+      return;
+    }
+    if (line !== null && !files.isOpen(file)) files.setOpen(file, true);
+    if (line !== null && files.items(file).length === 0) return;
+    const mark = { file, item: itemOf(files.items(file), line), comment: null };
+    rows = files.rows(width);
+    const at = findMark(rows, mark);
+    if (at < 0) return;
+    wanted = null;
+    place = { mark, from: null, top: clampTop(at - above, rows.length, height) };
+  };
   const findPlace = () => {
+    goBack();
     if (findMark(rows, place.mark) < 0) {
       const { mark } = place;
       const heading = rows.findIndex((row) => row.file === mark?.file && !row.passed);
@@ -550,6 +580,16 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
       return true;
     },
     close: () => {
+      const { mark } = place;
+      if (mark && !undecided)
+        keepPlace(app, ref, {
+          source,
+          lastRun: turnsOf(handle.get()).at(-1)?.runId ?? null,
+          only,
+          file: mark.file,
+          line: mark.item === null ? null : files.item(mark.file, mark.item),
+          above: findMark(rows, mark) - place.top,
+        });
       for (const stop of stops) stop();
       files.close();
       repository.close();

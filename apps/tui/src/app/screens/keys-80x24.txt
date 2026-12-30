@@ -5,7 +5,7 @@
    New since you left, 30m ago ────────────────────────────────────────────────
 
 
- Keys ──────────────────────────────────────────────────────────────── ↓ 2 more
+ Keys ──────────────────────────────────────────────────────────────── ↓ 1 more
    Reading                             Tab     write, and back to reading
    e       edit your message from here c       copy
    x       remove a queued message     Esc     one place back
@@ -14,13 +14,13 @@
    Shift+↑↓ move a queued message      ^G      next that needs you
    ^S      steer, or queue instead     ^K      threads and commands
    ^V      paste an image              ^N      new thread
-   ^S      the draft aside, and back   ^D      diff, and back
-   + -     width of the thread list    ^O      model and options
-   w       hide or show the list       ^F      find (also /)
-   s z     settle, snooze              ^Q      quit, agents go on
-   ↑↓      move (also j k)             ^P      files of the thread
-   Enter   open or close               ^T      terminal
-   n p     next, previous that matters ^Z      undo
+   + -     width of the thread list    ^D      diff, and back
+   w       hide or show the list       ^O      model and options
+   s z     settle, snooze              ^F      find (also /)
+   ↑↓      move (also j k)             ^Q      quit, agents go on
+   Enter   open or close               ^P      files of the thread
+   n p     next, previous that matters ^T      terminal
+   Space   page (also PgUp PgDn)       ^Z      undo
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
@@ -39,9 +39,9 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb     aaaaaaaa
    aaaaaaaa                            aaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb    aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb       aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa

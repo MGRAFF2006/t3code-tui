@@ -364,6 +364,8 @@ export interface App {
       readonly undo?: () => Promise<Result>;
       /** The thread it is about, by its key. An undo marks its row again. */
       readonly about?: string;
+      /** What an undo takes back, in a word: `Settle`. */
+      readonly undoes?: string;
       /** What the status rule says when the answer takes its time. */
       readonly busy?: string;
     },
@@ -382,7 +384,10 @@ export interface App {
   readonly undo: {
     readonly possible: () => boolean;
     readonly run: () => void;
-    /** `about` is the thread whose row is marked again afterwards. */
+    /**
+     * `about` is the thread whose row is marked again afterwards. Without one the step belongs to the page that is open,
+     * and is only taken back there. What is said next names it.
+     */
     readonly push: (step: () => Promise<Result>, about?: string) => void;
   };
   /** Two presses of Ctrl+C: the first says what the second will do. */

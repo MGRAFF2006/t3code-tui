@@ -114,9 +114,14 @@ export function fakeWorkflows(
           : [
               {
                 name,
-                kind: index === 2 ? "agent" : index === done && state === "waiting" ? "ask" : "step",
+                kind:
+                  index === 2 ? "agent" : index === done && state === "waiting" ? "ask" : "step",
                 state:
-                  index === done ? "running" : failed > 0 && index === done - 1 ? "failed" : "completed",
+                  index === done
+                    ? "running"
+                    : failed > 0 && index === done - 1
+                      ? "failed"
+                      : "completed",
                 attempts: failed > 0 && index === done - 1 ? 3 : 1,
                 detail: null,
                 thread: index === 2 ? thread(environmentId) : null,
@@ -138,7 +143,9 @@ export function fakeWorkflows(
             ...state.get(),
             runs: state
               .get()
-              .runs.map((other) => (other === one ? { ...one, updatedAt: now, ...change(one) } : other)),
+              .runs.map((other) =>
+                other === one ? { ...one, updatedAt: now, ...change(one) } : other,
+              ),
           });
           return ok;
         });
@@ -196,9 +203,7 @@ export function fakeWorkflows(
                 run: one,
                 steps: steps(environmentId, one),
                 result: one.result,
-                touched: one.about
-                  ? [{ ...one.about, thread: null, state: "open" }]
-                  : [],
+                touched: one.about ? [{ ...one.about, thread: null, state: "open" }] : [],
               }
             : null,
         };

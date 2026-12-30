@@ -51,6 +51,19 @@ const cell = ({ keys, words, works }: Entry): ReadonlyArray<Span> => [
 export function openKeys(app: App): void {
   const places = app.page().places();
   const place = Object.keys(NAMES).find((name) => places.includes(name)) ?? "read";
+  /** Two actions can share a key and take turns. Then the one it does now is the one to say. */
+  const oncePerKey = (actions: ReadonlyArray<Action>) => {
+    const works = (action: Action) => app.table.possible(action) === true;
+    return actions.filter((action) => {
+      const key = action.keys?.[0];
+      const place = action.where?.[0];
+      if (key === undefined || place === undefined || action.help === undefined) return true;
+      const rivals = actions.filter(
+        (each) => each.help !== undefined && each.keys?.[0] === key && each.where?.[0] === place,
+      );
+      return (rivals.find(works) ?? rivals[0]) === action;
+    });
+  };
   const everywhere = entries(
     app,
     app.table.all.filter(isGlobal).toSorted((a, b) => orderOf(a) - orderOf(b)),
@@ -61,7 +74,7 @@ export function openKeys(app: App): void {
   };
   const here = entries(
     app,
-    app.table.all
+    oncePerKey(app.table.all)
       .filter(
         (action) =>
           !isGlobal(action) &&

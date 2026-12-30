@@ -1,4 +1,5 @@
 /** What stands in place of the hints: results, failures and what a second Ctrl+C will do. */
+import { withoutNumbers } from "../../client/sentence.ts";
 import type { Clock } from "../types.ts";
 
 const SHOWN_MS = 4_000;
@@ -31,7 +32,7 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
     clear,
     show: (notice) => {
       clear();
-      current = { run: null, still: () => true, ...notice };
+      current = { run: null, still: () => true, ...notice, text: withoutNumbers(notice.text) };
       if (notice.kind === "failed") {
         redraw();
         return;

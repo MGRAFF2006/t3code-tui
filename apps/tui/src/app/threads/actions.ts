@@ -49,6 +49,7 @@ function settle(app: App, row: ThreadRow) {
     .act(() => app.client.settle(ref, !settled), {
       say: settled ? "Reopened. ^Z undoes" : "Settled, now at the end of the list. ^Z undoes",
       about: row.key,
+      undoes: settled ? "Reopening" : "Settle",
       undo: () => undoSettle(app, row, settled),
     })
     .then((done) => {
@@ -99,6 +100,7 @@ function snooze(app: App, row: ThreadRow) {
     void app.act(() => app.client.snooze(ref, null), {
       say: "Awake again. ^Z undoes",
       about: row.key,
+      undoes: "Waking",
       undo: () => app.client.snooze(ref, snoozedUntil),
     });
     return;
@@ -108,6 +110,7 @@ function snooze(app: App, row: ThreadRow) {
       .act(() => app.client.snooze(ref, until), {
         say: `Snoozed: ${words}. ^Z undoes`,
         about: row.key,
+        undoes: "Snooze",
         undo: () => undoSnooze(app, row),
       })
       .then((done) => {
@@ -279,6 +282,7 @@ export const threadActions: ReadonlyArray<Action> = [
             void app.act(() => app.client.rename(ref, text), {
               say: "Renamed. ^Z undoes",
               about: row.key,
+              undoes: "Renaming",
               undo: () => app.client.rename(ref, title),
             });
           return null;

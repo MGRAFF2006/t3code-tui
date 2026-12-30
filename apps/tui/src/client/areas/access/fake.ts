@@ -5,7 +5,13 @@ import type { AccessArea, AccessState } from "./types.ts";
 
 const DAY = 86_400_000;
 const READ = ["orchestration:read", "filesystem:read", "terminal:read"];
-const FULL = [...READ, "orchestration:operate", "terminal:operate", "settings:write", "access:write"];
+const FULL = [
+  ...READ,
+  "orchestration:operate",
+  "terminal:operate",
+  "settings:write",
+  "access:write",
+];
 const ok = { ok: true } as const;
 
 /** This client, a browser that is connected, a phone from last week, an open link and a device that waits. */
@@ -79,7 +85,10 @@ export function fakeAccess(
             const expiresAt = now + 900_000;
             const scopes = access === "read" ? READ : FULL;
             patch({
-              links: [{ id, label: label?.trim() || null, expiresAt, scopes }, ...state.get().links],
+              links: [
+                { id, label: label?.trim() || null, expiresAt, scopes },
+                ...state.get().links,
+              ],
             });
             return {
               ok: true as const,

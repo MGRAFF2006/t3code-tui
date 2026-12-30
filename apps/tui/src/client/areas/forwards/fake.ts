@@ -16,9 +16,7 @@ export function fakeForwards(
       const state =
         machines.get(environmentId) ??
         createSignal<ForwardsState>({
-          unavailable: local
-            ? "This machine is this computer: its ports are here already."
-            : null,
+          unavailable: local ? "This machine is this computer: its ports are here already." : null,
           forwards: [],
           listening: local ? [] : [{ port: 5173, program: "vite" }],
         });
