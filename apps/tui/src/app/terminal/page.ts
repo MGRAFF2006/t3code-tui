@@ -23,6 +23,7 @@ import { openShell, type Shell } from "./shell.ts";
 
 const WHEEL_ROWS = 3;
 const LOADING_AFTER_MS = 300;
+const HANDS_REST_MS = 800;
 /** What a program gets for a real Ctrl+T, which is ours otherwise. */
 const CTRL_T = "\x14";
 const LINK = /https?:\/\/[^\s"'<>`|)\]}]+/u;
@@ -57,6 +58,9 @@ export function createTerminalPage(
   let shell: Shell | null = null;
   let asked = app.clock.now();
   let typing = true;
+  let lastKey = { at: -Infinity, enter: false };
+  /** What to say when the page goes, while it still waits for the hands. */
+  let ending: string | null = null;
   /** Typed before the screen of the shell was there. Only then it is known how a key is written for it. */
   let early: ReadonlyArray<TerminalEvent> = [];
   let mark: Mark = { row: 0, from: null };
@@ -84,6 +88,7 @@ export function createTerminalPage(
   const row = () => mine().find((each) => each.id === id) ?? null;
 
   const drop = () => {
+    ending = null;
     shell?.close();
     shell = null;
     early = [];
@@ -122,13 +127,36 @@ export function createTerminalPage(
     app.say(words);
   };
 
+  /**
+   * It ended by itself while somebody types. Behind this page letters are commands and Enter sends a message, so the page
+   * stays and takes the keys until the hands rest.
+   */
+  const ended = (words: string) => {
+    if (!typing || lastKey.enter || app.clock.now() - lastKey.at >= HANDS_REST_MS) {
+      goOn(words);
+      return;
+    }
+    ending = words;
+    app.say(`${words} Keys go nowhere now.`);
+    const look = () => {
+      if (ending === null) return;
+      const left = lastKey.at + HANDS_REST_MS - app.clock.now();
+      if (left > 0) app.clock.later(left, look);
+      else {
+        ending = null;
+        goOn(words);
+      }
+    };
+    look();
+  };
+
   const make = () =>
     openShell(
       app,
       ref,
       id,
       { columns, rows },
-      { ...(action && { action }), onEnd: () => goOn(`${label()} ended.`) },
+      { ...(action && { action }), onEnd: () => ended(`${label()} ended.`) },
     );
 
   /** Why nothing gets through to the machine, or null when it does. */
@@ -153,6 +181,9 @@ export function createTerminalPage(
   const send = (event: TerminalEvent): boolean => {
     if (event.type === "key" && leadsOut(app, event)) return false;
     const isInput = event.type === "key" || event.type === "paste";
+    if (isInput)
+      lastKey = { at: app.clock.now(), enter: event.type === "key" && event.key === "enter" };
+    if (ending !== null) return isInput;
     if (emulator() === null && away() === null) {
       if (isInput) early = [...early, event];
       return isInput;
