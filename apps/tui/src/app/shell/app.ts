@@ -6,6 +6,7 @@ import type { OwnRenderer } from "../../ui/renderer.ts";
 import { wrap } from "../../ui/text/wrap.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
 import type { T3Client, ThreadRef } from "../../client/types.ts";
+import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
 import { createConversation } from "../conversation/page.ts";
 import { createNothing } from "../threads/nothing.ts";
@@ -57,7 +58,6 @@ export function createApp(options: AppOptions): RunningApp {
   let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
   let title = "";
-  let needed = 0;
   /** While somebody else has the screen nothing on it counts as read. */
   let watched = true;
   let stopTick: (() => void) | null = null;
@@ -264,7 +264,7 @@ export function createApp(options: AppOptions): RunningApp {
 
   /** Pages learn when they come on screen and when they leave it. */
   const show = (pages: ReadonlyArray<Page>) => {
-    const next = watched ? pages : [];
+    const next = watched && alerts.isFront() ? pages : [];
     for (const page of onScreen) if (!next.includes(page)) page.hidden?.();
     for (const page of next) if (!onScreen.includes(page)) page.shown?.();
     onScreen = next;
@@ -302,8 +302,6 @@ export function createApp(options: AppOptions): RunningApp {
   function draw(surface: Surface): void {
     const { width, height } = surface;
     const count = needing().length;
-    if (count > needed && !watched && settings.bell) terminal.bell();
-    needed = count;
     const nextTitle = count > 0 ? `(${count}) T3 Code` : "T3 Code";
     if (nextTitle !== title) terminal.setTitle((title = nextTitle));
     const problem = tooSmall(width, height);
@@ -365,6 +363,8 @@ export function createApp(options: AppOptions): RunningApp {
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
     drawBottom(surface, sheet, bottom);
     show(drawn);
+    const open = top?.thread?.();
+    alerts.working(open != null && app.rowOf(open)?.runningSince != null);
     schedule(drawn);
     if (quiets.length > 0 && feedback.notice() === null && sheets.length === 0)
       app.say(quiets.shift()!);
@@ -430,6 +430,8 @@ export function createApp(options: AppOptions): RunningApp {
     drawHints(surface, y, hints, right);
   }
 
+  const alerts = createAlerts({ terminal, clock, settings: () => settings, overview: steady.get });
+  alerts.look();
   const lost = new Set<string>();
   const told = new Set<string>();
   const offOverview = client.overview.subscribe(() => {
@@ -442,11 +444,17 @@ export function createApp(options: AppOptions): RunningApp {
         told.add(environmentId);
         quiets.push(notice);
       }
+    alerts.look();
     redraw("data");
   });
   const offEvents = terminal.onEvent((event) => {
-    if (event.type === "focus") {
+    if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
+    if (event.type === "notification") {
+      const row = steady.get().threads.find(({ key }) => key === event.id);
+      if (row) app.openThread(row.ref);
+    } else if (event.type === "focus") {
       watched = event.focused;
+      alerts.focus(watched);
       if (!watched) show([]);
     } else if (event.type !== "mouse") {
       const page = active();
@@ -468,6 +476,7 @@ export function createApp(options: AppOptions): RunningApp {
       offEvents();
       stopTick?.();
       feedback.clear();
+      alerts.stop();
       for (let page = stack.top(); page; page = stack.top()) stack.leave(page);
     },
   };

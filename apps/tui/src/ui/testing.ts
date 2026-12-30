@@ -29,6 +29,7 @@ export const TEST_CAPABILITIES: Capabilities = {
   links: true,
   clipboardWrite: "yes",
   notifications: true,
+  focusEvents: true,
   progress: true,
   images: null,
   cellPixels: { width: 10, height: 20 },
@@ -86,6 +87,8 @@ export interface TestScreen {
   readonly frames: ReadonlyArray<string>;
   readonly cursor: Cursor | null;
   readonly copied: ReadonlyArray<string>;
+  /** Bells, notifications and the progress in the tab. */
+  readonly rung: ReadonlyArray<string>;
   /** Events reach everyone who listens to the terminal, then the frame they caused is drawn. */
   send(...events: ReadonlyArray<TerminalEvent>): void;
   click(x: number, y: number): void;
@@ -134,6 +137,7 @@ export function createTestScreen(
   const drains = new Set<() => void>();
   const frames: Array<string> = [];
   const copied: Array<string> = [];
+  const rung: Array<string> = [];
   let cursor: Cursor | null = null;
   let blocked = false;
 
@@ -181,9 +185,10 @@ export function createTestScreen(
       copied.push(text);
       return "terminal";
     },
-    notify: () => {},
-    bell: () => {},
-    progress: () => {},
+    notify: (title, body) => void rung.push(`${title}: ${body}`),
+    clearNotifications: () => {},
+    bell: () => void rung.push("bell"),
+    progress: (state) => void rung.push(`progress ${state}`),
     suspend: (run) => run(),
     restore: () => {},
   };
@@ -227,6 +232,7 @@ export function createTestScreen(
     renderer,
     frames,
     copied,
+    rung,
     get cursor() {
       settle();
       return cursor;

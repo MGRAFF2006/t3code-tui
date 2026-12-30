@@ -11,6 +11,7 @@ export interface TmuxFacts {
   readonly clipboard: boolean;
   /** Shift+Enter reaches us: tmux was told to pass such keys on, and the terminal outside is one it knows. */
   readonly extendedKeys: boolean;
+  readonly focusEvents: boolean;
   readonly features: ReadonlyArray<string>;
   /** Name and version of the terminal outside, as it told tmux. */
   readonly outside: string;
@@ -291,6 +292,7 @@ export function capabilities(env: Env, answers: Answers): Capabilities {
       (answers.tmux === null || answers.tmux.features.includes("hyperlinks")),
     clipboardWrite: simple ? "no" : clipboard(answers),
     notifications: notificationForm(answers) !== null,
+    focusEvents: !simple && (answers.tmux === null || answers.tmux.focusEvents),
     progress: showsProgress(version) && (answers.tmux === null || answers.tmux.passthrough),
     images: images(env, answers),
     cellPixels: answers.cell,

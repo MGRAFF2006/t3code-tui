@@ -9,7 +9,7 @@ import { keysActions } from "./keys/sheet.ts";
 import { newThreadActions } from "./new-thread/actions.ts";
 import { optionActions } from "./options/actions.ts";
 import { paletteActions } from "./palette/actions.ts";
-import { settingsActions } from "./preferences/actions.ts";
+import { settingCommands, settingsActions } from "./preferences/actions.ts";
 import { shellActions } from "./shell/actions.ts";
 import { moveActions } from "./shell/moves.ts";
 import { terminalActions, terminalCommands } from "./terminal/actions.ts";
@@ -34,6 +34,6 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: fileActions },
   { actions: newThreadActions(() => folder) },
   { actions: connectActions },
-  { actions: settingsActions },
+  { actions: settingsActions, more: settingCommands },
   { actions: keysActions },
 ];

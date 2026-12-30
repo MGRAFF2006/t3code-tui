@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Settings   This terminal                                         2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Alerts while the terminal is not in front
+▎  Bell                                                                      on
+   Notifications                                                            off
+   When a thread needs you                                                   on
+   When a thread fails                                                       on
+   When a turn is done                                                       on
+   Progress in the tab                                                       on
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 changed ──────────────────────────────────────────────────────────── 6 of 16
+ Usually off.  A sound or a mark at the tab, as your terminal does it.
+ ↑↓ move   Enter change   x default   f filter   Esc back            ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaa   bbbbbbbbbbbbb                                         ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
+ bbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb            abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked

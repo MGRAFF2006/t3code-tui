@@ -41,6 +41,7 @@ export interface OpenTerminal extends Terminal {
 const OUR_MODES = [2027, 2031, 2048, 1036, 1039];
 const LATE_ANSWERS = 100;
 const NEW_TMUX = 2_000;
+const PROGRESS_ALIVE = 10_000;
 const LEAVE_LIMIT = 1_000;
 const MAX_CLIPBOARD = 1 << 20;
 
@@ -93,6 +94,10 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   let shape = 0;
   let progressShown = false;
   let imagesSent = false;
+  /** Our numbers for notifications that may still be there. */
+  const notified = new Map<string, string>();
+  let notifications = 0;
+  let progressTimer: ReturnType<typeof setInterval> | null = null;
   let unfinishedTimer: ReturnType<typeof setTimeout> | null = null;
   let publishTimer: ReturnType<typeof setTimeout> | null = null;
   let tmuxTimer: ReturnType<typeof setTimeout> | null = null;
@@ -168,6 +173,10 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       return;
     }
     record(answers, reply, size.columns, size.rows);
+    if (reply.kind === "command" && reply.number === 99) {
+      const id = notified.get(/^i=([^:;]+);/u.exec(reply.body)?.[1] ?? "");
+      if (id !== undefined && state === "running") send({ type: "notification", id });
+    }
     if (reply.kind === "resize") resized({ columns: reply.columns, rows: reply.rows });
     if (reply.kind === "scheme") {
       askColors();
@@ -263,6 +272,8 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       const extra = `${undo}${untitled}${images}${shape === 0 ? "" : Sequences.cursorShape(ownShape())}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
       shape = 0;
       progressShown = false;
+      if (progressTimer !== null) clearInterval(progressTimer);
+      progressTimer = null;
       imagesSent = false;
       const answering = answers.settled || rounds > 0;
       const text = `${Sequences.leave(simple, extra)}${answering ? Sequences.ATTRIBUTES_QUERY : ""}`;
@@ -397,18 +408,27 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       output.write(sequence);
       return "terminal";
     },
-    notify(heading, body) {
+    notify(heading, body, id) {
       const form = notificationForm(answers);
       if (form === null || state !== "running") return;
       const [head, text] = [plain(heading), plain(body)];
       const st = Sequences.ST;
+      const known = [...notified].find(([, each]) => each === id)?.[0];
+      const number = known ?? `t3-${process.pid}-${(notifications += 1)}`;
+      notified.set(number, id);
       const sequence =
         form === 99
-          ? `\x1b]99;i=t3:d=0;${head}${st}\x1b]99;i=t3:d=1:p=body;${text}${st}`
+          ? `\x1b]99;i=${number}:d=0:a=report;${head}${st}\x1b]99;i=${number}:d=1:p=body;${text}${st}`
           : form === 777
             ? `\x1b]777;notify;${head.replaceAll(";", ",")};${text}${st}`
             : `\x1b]9;${head}: ${text}${st}`;
       output.write(outside(sequence));
+    },
+    clearNotifications() {
+      if (notificationForm(answers) === 99 && state === "running")
+        for (const number of notified.keys())
+          output.write(outside(`\x1b]99;i=${number}:p=close;${Sequences.ST}`));
+      notified.clear();
     },
     bell() {
       if (state === "running") output.write("\x07");
@@ -424,7 +444,15 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
               ? "2;100"
               : `1;${Math.round(Math.min(100, Math.max(0, progress)))}`;
       progressShown = progress !== "none";
-      output.write(outside(`\x1b]9;4;${code}${Sequences.ST}`));
+      const sequence = outside(`\x1b]9;4;${code}${Sequences.ST}`);
+      if (progressTimer !== null) clearInterval(progressTimer);
+      // Ghostty takes it away after a while without news.
+      progressTimer = progressShown
+        ? setInterval(() => {
+            if (state === "running") output.write(sequence);
+          }, PROGRESS_ALIVE)
+        : null;
+      output.write(sequence);
     },
     async suspend(run) {
       if (state === "running") away();

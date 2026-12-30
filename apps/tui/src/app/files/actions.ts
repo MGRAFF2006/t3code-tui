@@ -34,9 +34,6 @@ const named = (app: App): ReadonlyArray<FileReference> => {
   return item?.kind === "entry" ? filesIn(item.entry) : [];
 };
 
-/** The last editor chosen in this run comes first. */
-let lastEditor: string | null = null;
-
 async function openInEditor(page: FilePage, app: App): Promise<void> {
   const ref = page.thread();
   const found = await app.client.editors(ref.environmentId);
@@ -46,9 +43,19 @@ async function openInEditor(page: FilePage, app: App): Promise<void> {
     );
     return;
   }
-  const editors = found.editors.toSorted(
-    (one, other) => Number(other.id === lastEditor) - Number(one.id === lastEditor),
-  );
+  const { editors } = found;
+  const open = ({ id, label }: (typeof editors)[number]) => {
+    const line = page.range()?.[0];
+    void app.act(
+      () => app.client.openInEditor(ref, page.path(), { editor: id, ...(line && { line }) }),
+      { say: `Opened in ${label}.` },
+    );
+  };
+  const usual = editors.find(({ id }) => id === app.settings().editor);
+  if (usual) {
+    open(usual);
+    return;
+  }
   app.open({
     kind: "pick",
     title: `Open ${page.path()} on the screen of that machine`,
@@ -57,17 +64,12 @@ async function openInEditor(page: FilePage, app: App): Promise<void> {
     rows: (query) =>
       editors
         .filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()))
-        .map(({ id, label }) => ({
-          key: id,
-          title: label,
+        .map((editor) => ({
+          key: editor.id,
+          title: editor.label,
           run: () => {
-            lastEditor = id;
-            const line = page.range()?.[0];
-            void app.act(
-              () =>
-                app.client.openInEditor(ref, page.path(), { editor: id, ...(line && { line }) }),
-              { say: `Opened in ${label}.` },
-            );
+            app.change({ editor: editor.id });
+            open(editor);
           },
         })),
   });

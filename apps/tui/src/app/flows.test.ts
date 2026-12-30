@@ -3,7 +3,7 @@ import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
 import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
-import { askWhenListed } from "./preferences/actions.ts";
+import { askWhenListed } from "./preferences/symbols.ts";
 import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
 

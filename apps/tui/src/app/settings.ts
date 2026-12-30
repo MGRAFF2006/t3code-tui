@@ -12,7 +12,17 @@ export interface Settings {
   /** null until the person was asked once. */
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
+  /** Both only ring while the terminal is not in front. */
   readonly bell: boolean;
+  readonly notifications: boolean;
+  /** What they are about. */
+  readonly alertNeeds: boolean;
+  readonly alertFailed: boolean;
+  readonly alertDone: boolean;
+  /** Shows in the terminal's tab that the open thread works. */
+  readonly progress: boolean;
+  /** The graphical editor for files, by T3's name for it. null: asks. */
+  readonly editor: string | null;
   /** Asks GitHub once a day whether there is a newer version. */
   readonly updateCheck: boolean;
   /** Old and new side by side: where there is room for it, always, or never. */
@@ -29,6 +39,12 @@ export const DEFAULTS: Settings = {
   symbols: null,
   colours: "terminal",
   bell: false,
+  notifications: false,
+  alertNeeds: true,
+  alertFailed: true,
+  alertDone: true,
+  progress: true,
+  editor: null,
   updateCheck: true,
   diffLayout: "auto",
   diffIgnoreWhitespace: false,
@@ -56,6 +72,12 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
     bell: raw.bell === true,
+    notifications: raw.notifications === true,
+    alertNeeds: raw.alertNeeds !== false,
+    alertFailed: raw.alertFailed !== false,
+    alertDone: raw.alertDone !== false,
+    progress: raw.progress !== false,
+    editor: typeof raw.editor === "string" ? raw.editor : null,
     updateCheck: raw.updateCheck !== false,
     diffLayout: oneOf(raw.diffLayout, ["auto", "split", "stacked"], "auto"),
     diffIgnoreWhitespace: raw.diffIgnoreWhitespace === true,

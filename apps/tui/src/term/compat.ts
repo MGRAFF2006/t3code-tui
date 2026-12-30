@@ -118,7 +118,7 @@ const say = (text: string) => {
 async function act(key: string): Promise<void> {
   if (key === "f2") say(`copied: ${await terminal.copy("t3 terminal ✓ äöü")}`);
   if (key === "f3") {
-    terminal.notify("T3 Code", "A notification from compat");
+    terminal.notify("T3 Code", "A notification from compat", "compat");
     say("notified");
   }
   if (key === "f4") {

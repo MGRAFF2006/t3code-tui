@@ -159,6 +159,19 @@ it("holds frames back when a slow link has not shown the earlier ones", () => {
   expect(terminal.writeFrame(big, null)).toBe(true);
 });
 
+it("says which notification was clicked, and takes them back", () => {
+  const { terminal, screen, events, type } = fakeTerminal();
+  terminal.writeFrame("", null);
+  type("\x1bP>|kitty(0.51.1)\x1b\\\x1b[?62;22c");
+  terminal.notify("Input needed", "Which format?", "thread");
+  const number = /99;i=([^:]+):d=0:a=report;Input needed/.exec(screen.written)![1]!;
+  events.length = 0;
+  type(`\x1b]99;i=${number};\x1b\\`);
+  expect(events).toEqual([{ type: "notification", id: "thread" }]);
+  terminal.clearNotifications();
+  expect(screen.written).toContain(`99;i=${number}:p=close;`);
+});
+
 it("never sends control characters from outside", async () => {
   const { terminal, screen, type } = fakeTerminal();
   terminal.writeFrame("", null);
@@ -166,7 +179,7 @@ it("never sends control characters from outside", async () => {
   await vi.advanceTimersByTimeAsync(0);
   screen.written = "";
   terminal.setTitle("a\x1b]52;c;bad\x07b");
-  terminal.notify("t\x1b\\", "b\x9c\n");
+  terminal.notify("t\x1b\\", "b\x9c\n", "1");
   expect(screen.written).toBe("\x1b]2;a ]52;c;bad b\x1b\\\x1b]9;t \\: b \x1b\\");
   const link = terminal.encode.style({ ...STYLE, link: "https://a.de/ü\x1b\\\x1b[2J" }, STYLE);
   expect(link).toBe("\x1b]8;;https://a.de/%C3%BC%5C%5B2J\x1b\\");

@@ -1,0 +1,65 @@
+/**
+ * What the settings page is made of. A source lists the scopes it knows, such as this terminal, a machine or a project,
+ * and each scope its settings. The page, Ctrl+K and the way back to a default come from that.
+ */
+import type { App } from "../types.ts";
+
+export interface Choice {
+  readonly label: string;
+  readonly note?: string;
+  readonly on: boolean;
+  readonly set: () => void;
+}
+
+/** What Enter does. */
+export type Change =
+  /** Two values: Enter takes the other one. */
+  | { readonly kind: "flip"; readonly set: () => void }
+  | { readonly kind: "choose"; readonly choices: () => ReadonlyArray<Choice> }
+  | {
+      readonly kind: "text";
+      readonly text: string;
+      readonly placeholder: string;
+      /** Returns a sentence when the text cannot be used. */
+      readonly set: (text: string) => string | null;
+    }
+  /** A list of its own, one Enter deeper. */
+  | { readonly kind: "open"; readonly run: () => void };
+
+export interface Setting {
+  /** Unique in its scope. */
+  readonly id: string;
+  readonly group: string;
+  /** The name of the desktop app where it has one. */
+  readonly name: string;
+  /** More words that find it. */
+  readonly terms?: ReadonlyArray<string>;
+  /** Never a secret, only dots for one. */
+  readonly value: string;
+  /** One sentence for the foot. */
+  readonly about: string;
+  /** Not the default, or not what a wider scope says. */
+  readonly changed: boolean;
+  /** What `x` brings back, in words: `off`, or `on, from homelab-dev`. */
+  readonly usual: string;
+  readonly change: Change;
+  readonly reset: () => void;
+  /** Why it does nothing here now. It can still be changed. */
+  readonly idle?: string | null;
+  /** Why it cannot be changed. */
+  readonly locked?: string | null;
+}
+
+export interface Scope {
+  /** `terminal`, `machine:…`, `project:…` */
+  readonly key: string;
+  readonly name: string;
+  readonly note?: string;
+  readonly settings: () => ReadonlyArray<Setting>;
+  /** In place of the rows while they are not there. */
+  readonly problem?: () => string | null;
+  /** Tells when a value changed somewhere else. */
+  readonly subscribe?: (listener: () => void) => () => void;
+}
+
+export type Source = (app: App) => ReadonlyArray<Scope>;

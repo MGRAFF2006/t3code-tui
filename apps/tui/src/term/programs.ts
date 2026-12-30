@@ -29,6 +29,7 @@ const FACTS = [
   "allow-passthrough",
   "set-clipboard",
   "extended-keys",
+  "focus-events",
   "client_termfeatures",
   "client_termtype",
   "client_termname",
@@ -44,9 +45,8 @@ export async function askTmux(env: Env): Promise<TmuxFacts | null> {
   const pane = env.TMUX_PANE ? ["-t", env.TMUX_PANE] : [];
   const answer = await run("tmux", ["display-message", "-p", ...pane, format], null);
   if (answer === null) return null;
-  const [version = "", passthrough, clipboard, extended, list = "", type = "", name = ""] = answer
-    .replace(/\n$/, "")
-    .split("\t");
+  const [version = "", passthrough, clipboard, extended, focus, list = "", type = "", name = ""] =
+    answer.replace(/\n$/, "").split("\t");
   const features = list.split(",").filter(Boolean);
   return {
     version,
@@ -56,6 +56,7 @@ export async function askTmux(env: Env): Promise<TmuxFacts | null> {
       (extended === "on" || extended === "always") &&
       features.includes("extkeys") &&
       EXTENDED_KEYS.test(type),
+    focusEvents: focus === "on" || focus === "1",
     features,
     outside: type || name,
   };

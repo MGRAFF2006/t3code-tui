@@ -47,6 +47,8 @@ export type TerminalEvent =
   | { readonly type: "paste"; readonly text: string }
   | { readonly type: "focus"; readonly focused: boolean }
   | { readonly type: "resize"; readonly columns: number; readonly rows: number }
+  /** Somebody clicked the notification with this `id`. */
+  | { readonly type: "notification"; readonly id: string }
   /** Capabilities, palette or light and dark became known or changed: draw everything again. */
   | { readonly type: "changed" };
 
@@ -67,6 +69,8 @@ export interface Capabilities {
   readonly links: boolean;
   readonly clipboardWrite: "yes" | "no" | "unknown";
   readonly notifications: boolean;
+  /** Says when it comes to the front and when it leaves. tmux only does with `focus-events on`. */
+  readonly focusEvents: boolean;
   readonly progress: boolean;
   readonly images: "kitty" | "iterm2" | "sixel" | null;
   readonly cellPixels: { readonly width: number; readonly height: number } | null;
@@ -150,7 +154,13 @@ export interface Terminal {
   setTitle(title: string): void;
   /** OSC 52, or the system tool when that is local and certain. Resolves to how it was copied. */
   copy(text: string): Promise<"terminal" | "system" | "failed">;
-  notify(title: string, body: string): void;
+  /**
+   * Nothing happens where the terminal has no notifications. A newer one with the same `id` takes the place of the
+   * older. Kitty and foot say when somebody clicks it; the others only bring the terminal to the front.
+   */
+  notify(title: string, body: string, id: string): void;
+  /** Takes back what was notified, where that is possible. */
+  clearNotifications(): void;
   bell(): void;
   progress(state: "none" | "busy" | "error" | number): void;
   /** Gives the screen to another program, such as $EDITOR, and takes it back. `changed` follows: draw everything again. */

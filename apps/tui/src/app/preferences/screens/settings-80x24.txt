@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Settings   This terminal                                         2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 7 lines
+   Changes
+   Old and new side by side                                  when there is room
+   Files open at the start                                       the first ones
+   Changes of blanks only                                                 shown
+
+   Alerts while the terminal is not in front
+▎  Bell                                                                      on
+   Notifications                                                            off
+   When a thread needs you                                                   on
+   When a thread fails                                                       on
+   When a turn is done                                                       on
+   Progress in the tab                                                       on
+
+   Files
+   Editor for “Open in editor”                                             asks
+
+   Program
+   Look for new versions                                             once a day
+
+ 1 changed ──────────────────────────────────────────────────────── 16 settings
+ Usually off.  A sound or a mark at the tab, as your terminal does it.
+ ↑↓ move   Enter change   x default   f filter   Esc back            ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaa   bbbbbbbbbbbbb                                         ccccccccccbbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+   bbbbbbb
+
+
+
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
+
+
+
+
+
+
+   bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbb                                             bbbb
+
+   bbbbbbb
+
+
+ bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+ bbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb            abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
