@@ -19,6 +19,7 @@ import { createProjects } from "./areas/projects/live.ts";
 import { createSearch } from "./areas/search/live.ts";
 import { createSettled } from "./areas/settled/live.ts";
 import { createTerminals } from "./areas/terminals/live.ts";
+import { storedStash } from "./areas/stash/store.ts";
 import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
 import { cacheOf } from "./cache.ts";
@@ -160,6 +161,9 @@ export function startLive(
     folders.state,
     new Set([
       ...drafts.files(),
+      ...storedStash(store)
+        .get()
+        .flatMap(({ attachments }) => attachments.map(({ id }) => id)),
       ...outbox.get().flatMap((entry) => entry.attachments.map((file) => file.id)),
     ]),
     Date.now(),

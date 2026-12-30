@@ -5,6 +5,7 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import { shrinkPng } from "./areas/attachments/shrink.ts";
 import { dropFiles, privateFolder, removeFile } from "./files.ts";
 import type { Attachment, AttachmentSource, Failure } from "./types.ts";
 
@@ -38,8 +39,9 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
   const at = (id: string) => NodePath.join(folder, id);
   return {
     add: async (source) => {
-      const [{ mediaMimeTypeFromExtension }, limits] = await Promise.all([
+      const [{ mediaMimeTypeFromExtension }, { readImageDimensions }, limits] = await Promise.all([
         import("@t3tools/shared/mediaPreview"),
+        import("@t3tools/shared/imageDimensions"),
         import("@t3tools/contracts/chatAttachment"),
       ]);
       let bytes: Uint8Array;
@@ -62,6 +64,14 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
       } else ({ bytes, name } = source);
       if (bytes.length === 0) return failure(`${name} is empty.`);
       const image = imageType(bytes);
+      let pixels = image ? readImageDimensions(bytes) : null;
+      if (pixels && image === "image/png" && source.largest !== undefined) {
+        const smaller = shrinkPng(bytes, pixels, source.largest);
+        if (smaller) {
+          bytes = smaller;
+          pixels = readImageDimensions(bytes);
+        }
+      }
       const limit = image
         ? limits.PROVIDER_SEND_TURN_MAX_IMAGE_BYTES
         : limits.PROVIDER_SEND_TURN_MAX_FILE_BYTES;
@@ -76,6 +86,7 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
         mimeType:
           image ?? mediaMimeTypeFromExtension(NodePath.extname(name)) ?? "application/octet-stream",
         sizeBytes: bytes.length,
+        pixels: pixels && { width: pixels.width, height: pixels.height },
       };
     },
     read: async ({ id }) => {

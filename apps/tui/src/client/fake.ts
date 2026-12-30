@@ -18,6 +18,7 @@ import { startFakeSetup } from "./areas/setup/fake.ts";
 import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeRepositories } from "./areas/repositories/fake.ts";
+import { fakeStash } from "./areas/stash/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -408,6 +409,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeGit(simulation),
     ...terminalArea,
     ...pullArea,
+    ...fakeStash(simulation, FAKE_NOW),
     ...fakeAttachments(simulation),
     ...issueArea,
     ...fakeAgents(

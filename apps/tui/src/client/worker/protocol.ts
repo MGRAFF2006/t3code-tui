@@ -1,4 +1,5 @@
 /** What the interface's thread and the worker say to each other. Only plain data; the shapes are those of `types.ts`. */
+import type { StashArea } from "../areas/stash/types.ts";
 import type { UploadStates } from "../areas/attachments/types.ts";
 import type {
   EnvironmentId,
@@ -52,7 +53,7 @@ export interface WantedFile {
 /** A thread as the worker knows it: without the box, which stays with the keyboard. */
 export type LiveThread = Omit<
   ThreadHandle,
-  "draft" | "queuedBox" | "send" | "redirect" | "rewind" | "implementPlan"
+  "draft" | "answerBox" | "queuedBox" | "send" | "redirect" | "rewind" | "implementPlan"
 > & {
   send(input: MessageInput & { readonly delivery: Delivery }): Promise<SendResult>;
   redirect(
@@ -69,7 +70,7 @@ export type LiveThread = Omit<
 export interface LiveClient extends Omit<
   T3Client,
   // The interface keeps the order of the projects; see `project-order.ts`.
-  "moveProject" | "overview" | "newDraft" | "open" | "startThread" | "terminal"
+  "moveProject" | keyof StashArea | "overview" | "newDraft" | "open" | "startThread" | "terminal"
 > {
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): LiveThread;

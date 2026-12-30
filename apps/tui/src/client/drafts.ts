@@ -2,14 +2,19 @@
  * One draft per box and running client, so two clients typing in the same thread never overwrite each other. What a
  * closed or crashed client left is taken over by the next one that opens the thread.
  */
-// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
+// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createSignal, type Source } from "./signal.ts";
 import { ownedByOther, type Store, transaction } from "./store.ts";
 import type { UploadStates } from "./areas/attachments/types.ts";
 import type { WantedFile } from "./worker/protocol.ts";
-import type { Attachment, AttachmentSource, Draft, Failure, Signal } from "./types.ts";
+import { storedStash } from "./areas/stash/store.ts";
+import type { StashArea } from "./areas/stash/types.ts";
+import type { Attachment, AttachmentSource, Draft, Failure, Result, Signal } from "./types.ts";
 
+const TAKEN = "It is not put aside any more.";
+const NOT_SAVED = "This could not be saved on this machine. Check the free disk space.";
+const failure = (message: string): Failure => ({ ok: false, message });
 const WRITE_EVERY_MS = 200;
 export const threadDraft = (environmentId: string, threadId: string) =>
   `${environmentId}:${threadId}`;
@@ -17,9 +22,12 @@ export const queuedDraft = (environmentId: string, runId: string) =>
   `queued:${environmentId}:${runId}`;
 export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
+export const answerDraft = (environmentId: string, requestId: string, questionId: string) =>
+  `answer:${environmentId}:${requestId}:${questionId}`;
 const NONE: ReadonlyArray<Attachment> = [];
 
-const environmentOf = (key: string) => key.replace(/^(?:queued|new):/u, "").split(":", 1)[0]!;
+const environmentOf = (key: string) =>
+  key.replace(/^(?:queued|new|answer):/u, "").split(":", 1)[0]!;
 
 /** Copies of attached files. */
 export interface DraftFiles {
@@ -32,7 +40,8 @@ export interface DraftFiles {
   readonly drop: (attachments: ReadonlyArray<Pick<Attachment, "id">>) => void;
 }
 
-export interface Drafts {
+export interface Drafts extends Omit<StashArea, "dropStash"> {
+  readonly dropStash: (id: string) => Result;
   /** `environment:thread`, or `new:environment:project` for the box of a new thread. */
   readonly open: (key: string) => Draft;
   /** Threads with a draft. */
@@ -81,7 +90,10 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     "SELECT client, text, attachments FROM drafts WHERE key = ? ORDER BY updated_at DESC",
   );
   const all = database.prepare("SELECT key, client, attachments FROM drafts");
+  const stash = storedStash(store);
   const open = new Map<string, OpenDraft>();
+  /** The box behind what the interface holds. */
+  const keyOf = new WeakMap<Draft, string>();
   const unsaved = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -148,9 +160,71 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       };
     });
 
+  /** Writes a box to the disk together with what `also` does, or changes nothing. */
+  const replace = (
+    key: string,
+    text: string,
+    files_: ReadonlyArray<Attachment>,
+    also: () => void,
+  ) => {
+    const draft = open.get(key)!;
+    transaction(database, () => {
+      also();
+      if (text === "" && files_.length === 0) remove.run(key, client);
+      else write.run(key, client, text, JSON.stringify(files_), Date.now());
+    });
+    unsaved.delete(key);
+    draft.text.set(text);
+    draft.attachments.set(files_);
+    store.changed();
+    publishKeys();
+    want();
+  };
+
   return {
     keys,
     flush,
+    stash: { get: stash.get, subscribe: stash.subscribe },
+    stashDraft: async (box, environmentId) => {
+      const key = keyOf.get(box);
+      if (key === undefined) return failure("This box cannot be put aside.");
+      const text = box.get();
+      const attachments = box.attachments.get();
+      if (text.trim() === "" && attachments.length === 0)
+        return failure("There is nothing to put aside.");
+      const id = crypto.randomUUID();
+      try {
+        replace(key, "", NONE, () =>
+          stash.put({ id, environmentId, text, attachments, at: Date.now() }),
+        );
+      } catch {
+        return failure(NOT_SAVED);
+      }
+      return { ok: true };
+    },
+    unstash: async (id, box) => {
+      const key = keyOf.get(box);
+      const draft = key === undefined ? undefined : open.get(key);
+      if (key === undefined || draft === undefined) return failure("This box cannot take it.");
+      if (!isEmpty(draft)) return failure("Send or clear what you typed first.");
+      const entry = stash.get().find((candidate) => candidate.id === id);
+      if (entry === undefined) return failure(TAKEN);
+      try {
+        replace(key, entry.text, entry.attachments, () => {
+          if (stash.take(id) === null) throw new Error(TAKEN);
+        });
+      } catch (error) {
+        return failure(error instanceof Error && error.message === TAKEN ? TAKEN : NOT_SAVED);
+      }
+      return { ok: true };
+    },
+    dropStash: (id) => {
+      const entry = transaction(database, () => stash.take(id));
+      if (entry === null) return failure(TAKEN);
+      files.drop(entry.attachments);
+      store.changed();
+      return { ok: true };
+    },
     open: (key) => {
       let known = open.get(key);
       if (known === undefined) {
@@ -164,7 +238,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
         unsaved.add(key);
         timer ??= setTimeout(flush, WRITE_EVERY_MS);
       };
-      return {
+      const box: Draft = {
         get: text.get,
         subscribe: text.subscribe,
         set: (next) => {
@@ -195,6 +269,8 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           want();
         },
       };
+      keyOf.set(box, key);
+      return box;
     },
     sent: (key, text) => {
       const draft = open.get(key);
@@ -219,7 +295,8 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       const belongs = (key: string) =>
         key.startsWith(`${environmentId}:`) ||
         key.startsWith(`new:${environmentId}:`) ||
-        key.startsWith(`queued:${environmentId}:`);
+        key.startsWith(`queued:${environmentId}:`) ||
+        key.startsWith(`answer:${environmentId}:`);
       transaction(database, () => {
         for (const row of all.all()) {
           if (!belongs(String(row.key))) continue;

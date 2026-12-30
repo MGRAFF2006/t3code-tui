@@ -4,7 +4,15 @@ import type { Signal, ThreadRef } from "../../types.ts";
 
 export interface Suggestion {
   readonly id: string;
-  readonly kind: "file" | "folder" | "skill" | "command";
+  readonly kind:
+    | "file"
+    | "folder"
+    | "skill"
+    | "command"
+    | "thread"
+    | "project"
+    | "model"
+    | "pull request";
   readonly label: string;
   readonly description: string;
   /** Replaces the text from `start` to `end`. */
@@ -22,7 +30,7 @@ export interface Suggestions {
   readonly problem: string | null;
 }
 
-/** Follows a box: `@` files and folders, `$` skills, `/` the agent's own commands and skills. */
+/** Follows a box: `@` files, folders, threads, projects and models, `#` pull requests, `$` skills, `/` the agent's own commands and skills. */
 export interface Suggester extends Signal<Suggestions> {
   /** After every change of the text or the cursor. */
   update(text: string, cursor: number): void;

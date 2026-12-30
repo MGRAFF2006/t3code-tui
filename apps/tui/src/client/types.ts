@@ -23,6 +23,7 @@ import type { AgentArea } from "./areas/agents/types.ts";
 import type { CloneArea } from "./areas/clone/types.ts";
 import type { WorktreeArea } from "./areas/worktrees/types.ts";
 import type { RepositoryArea } from "./areas/repositories/types.ts";
+import type { StashArea } from "./areas/stash/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
 import type { GitArea } from "./areas/git/types.ts";
@@ -177,6 +178,7 @@ export type Request =
 export interface Answer {
   readonly selected: ReadonlyArray<string>;
   readonly text: string;
+  readonly attachments?: ReadonlyArray<Attachment>;
 }
 
 /** A file or image on its way into a message, copied when it was added. */
@@ -186,10 +188,16 @@ export interface Attachment {
   readonly name: string;
   readonly mimeType: string;
   readonly sizeBytes: number;
+  /** Of a picture whose size could be read. Left out for files of sent messages. */
+  readonly pixels?: { readonly width: number; readonly height: number } | null;
 }
-export type AttachmentSource =
+export type AttachmentSource = (
   | { readonly path: string }
-  | { readonly name: string; readonly bytes: Uint8Array };
+  | { readonly name: string; readonly bytes: Uint8Array }
+) & {
+  /** The longest side in pixels. A larger PNG becomes that small; other kinds of pictures stay as they are. */
+  readonly largest?: number;
+};
 
 /** What is typed into a box but not sent, kept on this machine and restored after a crash. */
 export interface Draft extends Signal<string> {
@@ -362,6 +370,8 @@ export interface ThreadHandle
    * they stay as they are.
    */
   editQueued(id: string, text: string, attachments?: ReadonlyArray<Attachment>): Promise<Result>;
+  /** Files for the answer to a question. They go into `Answer.attachments`, and the box is empty after the answer. */
+  answerBox(id: RuntimeRequestId, questionId: string): Draft;
   /** A box of its own for editing a queued message, so that the draft of the thread is left alone. It starts empty. */
   queuedBox(id: string): Draft;
   cancelQueued(id: string): Promise<Result>;
@@ -402,6 +412,7 @@ export interface T3Client
     TerminalArea,
     AgentArea,
     AttachmentArea,
+    StashArea,
     CloneArea,
     RepositoryArea,
     WorktreeArea,

@@ -199,6 +199,10 @@ export function createClient(options: ClientOptions = {}): T3Client {
       });
     },
     ...passedOn(bridge),
+    stash: drafts.stash,
+    stashDraft: drafts.stashDraft,
+    unstash: drafts.unstash,
+    dropStash: async (id) => drafts.dropStash(id),
     moveProject: async (environmentId, projectId, before) => {
       try {
         order.move(overview.get().projects, environmentId, projectId, before);

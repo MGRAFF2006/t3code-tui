@@ -36,6 +36,35 @@ const COMMANDS = [
   ["mcp", "Lists the connected tools"],
 ] as const;
 
+const PULL_REQUESTS = [
+  [41, "fix(timer): keep the exact rest"],
+  [43, "feat(display): names in 日本語 and Umlaute"],
+  [38, "chore: update the build"],
+] as const;
+const NAMED: ReadonlyArray<Suggestion> = [
+  {
+    id: "thread:golden",
+    kind: "thread",
+    label: "Golden score timer drifts after a pause",
+    description: "Thread",
+    insert: "[Golden score timer drifts after a pause](t3-thread://v2/env-homelab/golden) ",
+  },
+  {
+    id: "model:claudeAgent:claude-opus-5-5",
+    kind: "model",
+    label: "Opus 5.5",
+    description: "Claude",
+    insert: "model:claudeAgent/claude-opus-5-5 ",
+  },
+  {
+    id: "project:homelab",
+    kind: "project",
+    label: "homelab",
+    description: "/home/mathis/Projects/homelab",
+    insert: `${serializeComposerFileLink("/home/mathis/Projects/homelab")} `,
+  },
+];
+
 const file = (path: string): Suggestion => {
   const slash = path.lastIndexOf("/");
   return {
@@ -67,12 +96,27 @@ export const fakeSuggest = (simulation: Simulation): SuggestArea => ({
         turn += 1;
         const mine = turn;
         const trigger = detectComposerTrigger(text, cursor);
-        if (trigger === null || trigger.kind === "pull-request")
-          return state.set({ ...NOTHING, text, cursor });
+        if (trigger === null) return state.set({ ...NOTHING, text, cursor });
         const query = trigger.query.toLowerCase();
         const at = { start: trigger.rangeStart, end: trigger.rangeEnd, query: trigger.query };
         const matching = <A>(items: ReadonlyArray<A>, name: (item: A) => string) =>
           items.filter((item) => name(item).toLowerCase().includes(query));
+        if (trigger.kind === "pull-request")
+          return state.set({
+            ...NOTHING,
+            text,
+            cursor,
+            at,
+            items: PULL_REQUESTS.filter(([number, title]) =>
+              `${number} ${title}`.toLowerCase().includes(query),
+            ).map(([number, title]): Suggestion => ({
+              id: `pull request:${number}`,
+              kind: "pull request",
+              label: `#${number}`,
+              description: title,
+              insert: `[#${number}](https://github.com/humunkulud/scoreboard/pull/${number}) `,
+            })),
+          });
         const skills = matching(SKILLS, ([name]) => name).map(named("skill", "$"));
         if (trigger.kind !== "path")
           return state.set({
@@ -87,7 +131,14 @@ export const fakeSuggest = (simulation: Simulation): SuggestArea => ({
           });
         state.set({ text, cursor, at, items: state.get().items, pending: true, problem: null });
         void simulation
-          .act("suggest", environmentId, () => matching(PATHS, (path) => path).map(file))
+          .act("suggest", environmentId, () =>
+            query === ""
+              ? PATHS.map(file)
+              : [
+                  ...matching(NAMED, ({ label }) => label),
+                  ...matching(PATHS, (path) => path).map(file),
+                ],
+          )
           .then((found) => {
             if (mine !== turn) return;
             state.set(

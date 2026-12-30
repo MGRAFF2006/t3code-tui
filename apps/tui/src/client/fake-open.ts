@@ -43,6 +43,7 @@ export interface Pending {
 
 export interface FakeDraft extends Draft {
   readonly clear: () => void;
+  readonly put: (text: string, attachments: ReadonlyArray<Attachment>) => void;
 }
 
 export interface Entry extends FakeEntry {
@@ -94,6 +95,7 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
         type: image ? "image" : "file",
         name,
         mimeType: image ? "image/png" : "application/octet-stream",
+        pixels: image ? { width: 160, height: 100 } : null,
         sizeBytes: "bytes" in source ? source.bytes.length : 48_213,
       },
     ]);
@@ -114,6 +116,12 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
     attach: (source) => simulation.act("attach", null, () => attach(source)),
     detach: (id) => {
       attachments.set(attachments.get().filter((file) => file.id !== id));
+      changed();
+    },
+    put: (next, files) => {
+      text.set(next);
+      attachments.set(files);
+      for (const { id } of files) start(id);
       changed();
     },
     clear: () => {
@@ -448,6 +456,11 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         respond(id, `Thanks. I use ${given.join(" and ")}.`);
       }),
     dismiss: (id) => act("dismiss", () => respond(id, "I decide that myself then.")),
+    answerBox: (request, question) => {
+      const box = boxes.get(`${request}:${question}`) ?? createFakeDraft(() => {}, simulation);
+      boxes.set(`${request}:${question}`, box);
+      return box;
+    },
     queuedBox: (id) => {
       const box = boxes.get(id) ?? createFakeDraft(() => {}, simulation);
       boxes.set(id, box);

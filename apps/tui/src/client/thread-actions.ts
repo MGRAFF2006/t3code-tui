@@ -20,6 +20,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
 import type { LinkActions } from "./areas/pulls/types.ts";
+import type { UserInputAttachments } from "@t3tools/contracts/providerPolicy";
 import type { AskActions } from "./areas/asks/types.ts";
 import { downloadAsset } from "./areas/attachments/live.ts";
 import { failedMessage } from "./areas/next/live.ts";
@@ -259,11 +260,23 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
         ),
       );
       if (answers === null) return failure("Answer every question first.");
-      return run(
+      const files: Record<string, UserInputAttachments[string]> = {};
+      const sent: Array<Attachment> = [];
+      for (const [id, { attachments = [] }] of Object.entries(given)) {
+        if (attachments.length === 0) continue;
+        const uploaded = await services.uploads.upload(environmentId, attachments);
+        if (uploaded === "later") return failure(notConnected(host()));
+        if ("refused" in uploaded) return failure(uploaded.refused);
+        files[id] = uploaded as UserInputAttachments[string];
+        sent.push(...attachments);
+      }
+      const answered = await run(
         atoms.commands.respondToUserInput,
-        { requestId, answers },
+        { requestId, answers, ...(sent.length > 0 ? { attachmentsByQuestionId: files } : {}) },
         "The answer did not reach the agent.",
       );
+      if (answered.ok) services.uploads.drop(sent);
+      return answered;
     },
     dismiss: (requestId) =>
       run(atoms.commands.dismissUserInput, { requestId }, "The question could not be closed."),

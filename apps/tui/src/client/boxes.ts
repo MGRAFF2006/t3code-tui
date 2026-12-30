@@ -11,7 +11,7 @@ import { forward } from "./worker/forward.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
-import { type Drafts, queuedDraft, threadDraft } from "./drafts.ts";
+import { answerDraft, type Drafts, queuedDraft, threadDraft } from "./drafts.ts";
 import type {
   Delivery,
   Draft,
@@ -137,7 +137,13 @@ export function openThread(
     discardUnconfirmed: (id) => act("discardUnconfirmed", id),
     interrupt: () => act("interrupt"),
     decide: (id, decision) => act("decide", id, decision),
-    answer: (id, answers) => act("answer", id, answers),
+    answer: async (id, answers) => {
+      const answered = await act("answer", id, answers);
+      if (answered.ok)
+        for (const [questionId, { attachments }] of Object.entries(answers))
+          if (attachments?.length) drafts.end(answerDraft(ref.environmentId, id, questionId));
+      return answered;
+    },
     dismiss: (id) => act("dismiss", id),
     editQueued: async (id, text, attachments) => {
       const edited = await act("editQueued", id, text, attachments);
@@ -145,6 +151,7 @@ export function openThread(
       if (edited.ok) drafts.end(queuedDraft(ref.environmentId, id));
       return edited;
     },
+    answerBox: (id, questionId) => drafts.open(answerDraft(ref.environmentId, id, questionId)),
     queuedBox: (id) => drafts.open(queuedDraft(ref.environmentId, id)),
     cancelQueued: (id) => act("cancelQueued", id),
     sendQueuedNow: (id) => act("sendQueuedNow", id),

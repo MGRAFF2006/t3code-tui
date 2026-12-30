@@ -1,7 +1,7 @@
 /** Uploads that take time, and pictures that can be drawn. */
-import * as NodeZlib from "node:zlib";
 import type { Simulation } from "../../fake-simulate.ts";
 import { createSignal } from "../../signal.ts";
+import { encodePng } from "./shrink.ts";
 import type { Attachment, Draft } from "../../types.ts";
 import type { AttachmentArea, UploadStates } from "./types.ts";
 
@@ -9,38 +9,19 @@ const WIDTH = 160;
 const HEIGHT = 100;
 
 /** A valid PNG: a scoreboard's two halves with a bright edge between them. */
-export function fakePicture(): Uint8Array {
-  const rows = Buffer.alloc(HEIGHT * (1 + WIDTH * 3));
-  for (let y = 0; y < HEIGHT; y += 1)
-    for (let x = 0; x < WIDTH; x += 1) {
-      const color =
-        Math.abs(x - WIDTH / 2) < 2
+export function fakePicture(width = WIDTH, height = HEIGHT): Uint8Array {
+  const pixels = new Uint8Array(width * height * 3);
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1)
+      pixels.set(
+        Math.abs(x - width / 2) < 2
           ? [255, 210, 90]
-          : x < WIDTH / 2
+          : x < width / 2
             ? [230, 232, 236]
-            : [30, 80 + y, 200];
-      rows.set(color, y * (1 + WIDTH * 3) + 1 + x * 3);
-    }
-  const chunk = (type: string, data: Uint8Array) => {
-    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
-    const frame = Buffer.alloc(body.length + 8);
-    frame.writeUInt32BE(data.length, 0);
-    frame.set(body, 4);
-    frame.writeUInt32BE(NodeZlib.crc32(body), body.length + 4);
-    return frame;
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(WIDTH, 0);
-  header.writeUInt32BE(HEIGHT, 4);
-  header.set([8, 2], 8);
-  return new Uint8Array(
-    Buffer.concat([
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-      chunk("IHDR", header),
-      chunk("IDAT", NodeZlib.deflateSync(rows)),
-      chunk("IEND", new Uint8Array()),
-    ]),
-  );
+            : [30, 80 + Math.round((y / height) * 100), 200],
+        (y * width + x) * 3,
+      );
+  return encodePng(width, height, pixels);
 }
 
 /** What was attached with its bytes, by attachment id. */

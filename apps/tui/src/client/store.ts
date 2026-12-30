@@ -83,6 +83,13 @@ const SCHEMA = `
     problem TEXT,
     claimed_by TEXT
   );
+  CREATE TABLE IF NOT EXISTS stash (
+    id TEXT PRIMARY KEY,
+    environment_id TEXT NOT NULL,
+    text TEXT NOT NULL,
+    attachments TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
   PRAGMA user_version = 1;
 `;
 

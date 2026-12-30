@@ -3,7 +3,9 @@
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { messages, ofKind, report, until } from "./probe-tools.ts";
+import { fakePicture } from "./areas/attachments/fake.ts";
+import { readReferences } from "./areas/suggest/references.ts";
+import { messages, ofKind, report, start, until } from "./probe-tools.ts";
 import type { T3Client, ThreadHandle } from "./types.ts";
 
 const said = (value: object) => ("message" in value ? String(value.message) : "");
@@ -122,4 +124,99 @@ async function turns(client: T3Client) {
   next.close();
 }
 
-export const asks = { secrets, turns };
+async function box(client: T3Client) {
+  const project = client.overview.get().projects.find(({ scratch }) => !scratch)!;
+  const { environmentId } = project;
+  const thread = await begin(client, "suggestions", "Zeig die Größe.");
+  await until(thread, (value) => !value.running && !value.loading);
+  const suggester = client.suggest({
+    environmentId,
+    projectId: project.id,
+    model: { instanceId: ProviderInstanceId.make("tuiReplay"), model: "plan" },
+  });
+  const offered = async (text: string, kind: string) => {
+    suggester.update(text, text.length);
+    await until(
+      suggester,
+      (value) =>
+        value.text === text && !value.pending && value.items.some((item) => item.kind === kind),
+      6_000,
+    );
+    return suggester.get().items.find((item) => item.kind === kind);
+  };
+  const named = await offered("@Zeig", "thread");
+  const model = await offered("@Replay", "model");
+  const place = await offered("@judo-club", "project");
+  report("threads, models and projects behind @", Boolean(named && model && place), {
+    named,
+    model,
+    place,
+  });
+  suggester.close();
+  const text = `Siehe ${named?.insert}und ${model?.insert}in ${place?.insert}, \`[nicht](x)\``;
+  const found = readReferences(text);
+  report(
+    "the text can be read again",
+    found.map(({ kind }) => kind).join() === "thread,model,file" &&
+      found[0]!.label.startsWith("Zeig"),
+    found,
+  );
+
+  thread.draft.set("für später");
+  await thread.draft.attach({ name: "bild.png", bytes: fakePicture(800, 400), largest: 200 });
+  const [picture] = thread.draft.attachments.get();
+  report(
+    "a picture made smaller",
+    picture?.pixels?.width === 200 && picture.pixels.height === 100,
+    picture,
+  );
+  const away = await client.stashDraft(thread.draft, environmentId);
+  const [entry] = client.stash.get();
+  report(
+    "put a draft aside",
+    away.ok && thread.draft.get() === "" && entry?.attachments.length === 1,
+    entry,
+  );
+  thread.draft.set("etwas anderes");
+  const busy = await client.unstash(entry!.id, thread.draft);
+  report("not over what is typed", !busy.ok && client.stash.get().length === 1, said(busy));
+  thread.draft.set("");
+  const back = await client.unstash(entry!.id, thread.draft);
+  const bytes = picture && (await client.attachmentBytes(environmentId, picture));
+  report(
+    "take it out again",
+    back.ok &&
+      thread.draft.get() === "für später" &&
+      client.stash.get().length === 0 &&
+      bytes?.ok === true,
+    said(back),
+  );
+  await client.stashDraft(thread.draft, environmentId);
+  const dropped = await client.dropStash(client.stash.get()[0]!.id);
+  report("or throw it away", dropped.ok && client.stash.get().length === 0);
+  thread.close();
+
+  const asking = await start(client, "question", "Ask me.");
+  await until(asking, (value) => value.requests[0]?.kind === "question", 20_000);
+  const [request] = asking.get().requests;
+  if (request?.kind !== "question") return report("a question", false);
+  const [question] = request.questions;
+  const files = asking.answerBox(request.id, question!.id);
+  await files.attach({ name: "grund.txt", bytes: new TextEncoder().encode("weil") });
+  const answered = await asking.answer(request.id, {
+    [question!.id]: {
+      selected: [question!.options[0]!.value],
+      text: "",
+      attachments: files.attachments.get(),
+    },
+  });
+  report(
+    "an answer takes files",
+    answered.ok && files.attachments.get().length === 0,
+    said(answered),
+  );
+  await asking.interrupt();
+  asking.close();
+}
+
+export const asks = { box, secrets, turns };
