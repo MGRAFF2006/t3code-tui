@@ -11,7 +11,7 @@
    Shift+↑↓ move a queued message
    ^S      steer, or queue instead
    ^V      paste an image
-   ^S      put the draft aside, or take it back
+   ^S      the draft aside, and back
  ^ means Ctrl ──────────────────────────────────────────────
  ❯ Without a cursor, letters are commands.
  Esc back   ^K find any command by name
@@ -27,7 +27,7 @@
    cccccccccccccccccccccccccccccc
    ccccccccccccccccccccccccccccccc
    aaaaaaaa
-   cccccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccc
  aaaccccc   aaccccccccccccccccccccccccc

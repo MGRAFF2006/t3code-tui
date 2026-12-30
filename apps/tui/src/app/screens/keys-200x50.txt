@@ -37,7 +37,7 @@
                                                         │                    Shift+↑↓ move a queued message      ^G      next that needs you
                                                         │                    ^S      steer, or queue instead     ^K      threads and commands
                                                         │                    ^V      paste an image              ^N      new thread
-                                                        │                    ^S      put the draft aside, or ta… ^D      diff, and back
+                                                        │                    ^S      the draft aside, and back   ^D      diff, and back
                                                         │                    + -     width of the thread list    ^O      model and options
                                                         │                    w       hide or show the list       ^F      find (also /)
                                                         │                    s z     settle, snooze              ^Q      quit, agents go on
@@ -88,7 +88,7 @@ d                                   dddddddddd      ddd c                  d ddd
                                                         c                    dddddddddddddddddddddddddddddd      aaaaaaaa
                                                         c                    ddddddddddddddddddddddddddddddd     aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
-                                                        c                    ddddddddddddddddddddddddddddddddddd aaaaaaaa
+                                                        c                    ddddddddddddddddddddddddddddddddd   aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
