@@ -35,6 +35,7 @@ export function launch(
   const { inputs, sent, group, typed } = start;
   const { environmentId, projectId, text } = sent;
   const count = inputs.length;
+  const isHere = app.here();
 
   const join = async (started: Awaited<ReturnType<App["client"]["startThread"]>>) => {
     if (!started.ok || !group) return started;
@@ -74,6 +75,7 @@ export function launch(
         at.projectId,
         () => void send(at, failed),
         () => failed(typed(), null),
+        isHere,
       );
     else void send(at, failed);
     app.redraw();

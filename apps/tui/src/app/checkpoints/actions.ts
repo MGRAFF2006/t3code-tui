@@ -22,6 +22,8 @@ function marked(app: App): Message | null {
 }
 const isYours = ({ from }: Message) => from !== "agent";
 
+const nameOf = (app: App, { ref }: Desk) => `“${app.rowOf(ref)?.title ?? "The thread"}”`;
+
 const cannotGoBack = ({ handle, box }: Desk): string | null =>
   handle.get().running
     ? "The agent is working. Stop it first with ^C ^C."
@@ -36,15 +38,18 @@ function rewind(app: App, desk: Desk, message: Message): void {
     app.fail(problem);
     return;
   }
+  const isHere = app.here();
   void handle.canRewind(message.id).then((can) => {
     if (can === null) {
       app.fail("The thread cannot go back to this message.");
       return;
     }
+    if (!isHere("You went on, so the thread did not go back.")) return;
     const { entries } = handle.get();
     const after = entries.slice(entries.findIndex(({ key }) => key === message.key) + 1);
     const yours = after.filter((entry) => entry.kind === "message" && isYours(entry)).length;
-    const go = (files: boolean) =>
+    const go = (files: boolean) => {
+      const stays = app.here();
       void app
         .busy(`Going back to ${clockTime(message.at)}`, handle.rewind(message.id, { files }))
         .then((done) => {
@@ -52,9 +57,11 @@ function rewind(app: App, desk: Desk, message: Message): void {
             app.fail(done.message);
             return;
           }
+          if (!stays(`${nameOf(app, desk)} is back there. Your message is in its box.`)) return;
           desk.go("write");
           app.say("The thread is back there. Your message is in the box.");
         });
+    };
     app.open({
       kind: "choose",
       title: `Rewind to ${clockTime(message.at)}`,
@@ -92,21 +99,25 @@ function pickMessage(app: App, desk: Desk): void {
 }
 
 async function fork(app: App, desk: Desk, from: Message | null): Promise<void> {
+  const isHere = app.here();
   const made = await app.busy("Forking", desk.handle.fork(from?.id ?? null));
   if (!made.ok) {
     app.fail(made.message);
     return;
   }
+  if (!isHere(`The fork of ${nameOf(app, desk)} is in the list.`)) return;
   app.openThread(made.ref);
   app.say("This is the fork. The thread it came from stays as it was.");
 }
 
 async function mergeBack(app: App, desk: Desk): Promise<void> {
+  const isHere = app.here();
   const done = await app.busy("Merging back", desk.handle.mergeBack());
   if (!done.ok) {
     app.fail(done.message);
     return;
   }
+  if (!isHere(`${nameOf(app, desk)} is merged back.`)) return;
   app.openThread(done.ref);
   app.say("The agent here learns what the fork did with your next message.");
 }
