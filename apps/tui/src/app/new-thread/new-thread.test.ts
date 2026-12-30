@@ -348,3 +348,19 @@ it("names the machine it starts on, also when there is only one", async () => {
   await test.play("<ctrl+n>");
   expect(test.screen.text()).toMatch(new RegExp(`Project +\\S+ +on ${label}, `, "u"));
 });
+
+it("finds projects by their machine, and begins with the machine one comes from", async () => {
+  const client = createFakeClient();
+  const { projects } = client.overview.get();
+  const laptop = projects.find(({ title }) => title === "homelab")!;
+  await client.updateProject(laptop.environmentId, laptop.id, { title: "scoreboard" });
+  client.fake.reconnect(laptop.environmentId);
+  const test = createTestApp({ client, size: [120, 40] });
+  const machines = () =>
+    [...test.screen.text().matchAll(/scoreboard +~\S+ +(\S+)/gu)].map(([, name]) => name);
+  await test.play("/restore<enter>", "<ctrl+n>", "<ctrl+o>scoreb");
+  expect(machines()).toEqual(["laptop", "homelab-dev"]);
+  await test.play("<escape><escape><escape><escape>", "/penalty<enter>", "<ctrl+n>");
+  await test.play("<ctrl+o>scoreb");
+  expect(machines()).toEqual(["homelab-dev", "laptop"]);
+});

@@ -79,6 +79,8 @@ export function createNewThread(
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
     : startingProject(app, options.folder, lastBegun(app));
+  /** The machine they come from. Of projects with the same name, its own is the likely one. */
+  const home = app.target()?.ref.environmentId ?? from?.project.environmentId;
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
   let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
@@ -548,10 +550,12 @@ export function createNewThread(
       values: [
         ...projects
           .filter((each) => !each.scratch && !each.archived)
+          .toSorted((a, b) => Number(b.environmentId === home) - Number(a.environmentId === home))
           .map((each) => ({
             key: `project:${each.environmentId}:${each.id}`,
             label: each.title,
             note: [folderHint(app, each), label(each)].filter(Boolean).join("  "),
+            terms: `${folderHint(app, each) ?? ""} ${label(each)}`,
             on: each === project,
             set: () => {
               isMachineNamed = true;
@@ -564,7 +568,7 @@ export function createNewThread(
             key: `scratch:${host.environmentId}`,
             label: "No project",
             note: hosts.length > 1 ? host.label : "",
-            terms: "scratch",
+            terms: `scratch ${host.label}`,
             on: project?.scratch === true && project.environmentId === host.environmentId,
             set: () =>
               void scratchProject(app, host.environmentId).then((found) => {
