@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 2 lines
 ▎  Golden score timer drifts after…   now │
    Größere Anzeige für 日本語 names…   1h │ ▸ Worked for 1m 20s                                                   13:42
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
                                           │   second off. Find out why and fix it. Leave the operator shortcuts
- ▸ 1 snoozed   ▸ 61 settled               │   as they are.
+   Working 0                              │   as they are.
                                           │
-                                          │ ▸ Worked for 2m 31s                                                   14:05
+ ▸ Snoozed 1   ▸ Settled 61               │ ▸ Worked for 2m 31s                                                   14:05
                                           │
                                           │   Fixed. The drift came from `useMatchClock`: it counted ticks, and the
                                           │   browser sends fewer of them while the tab is in the background. It now
@@ -37,55 +37,55 @@
                                           │▎❯ Danach bitte die Shido-Anzeige prüfen.                             queued
                                           │ ❯ Then update the changelog.                                         queued
                                           │
-──────────────────────────────────────────│ Paused. 2 queued messages wait ────────────────────── Opus 5.5, Full access
+─────────────────────────────── 9 threads │ Paused. 2 queued messages wait ────────────────────── Opus 5.5, Full access
  scoreboard  fix/golden-score             │ ❯ A new message starts the queue again too
  ^R resume   Enter send now   e edit   x remove   c copy   Tab write   Esc threads   a open all              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
-d                                     ddd c
-   ddddddddddddddddddddddddddddddddd   dd c d ddddddddddddddddd                                                   ddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                    ffffffffffffffffff
- g ddddddddddddddddddddd               dd c
- g ddddddddddddddddddddddddddddddddd  ddd c
- g dddddddddddddddddddddddddddddd      dd c d                                  hhhhii                           ddddddd
-   ddddddddddddddddddddddddddddddddd   dd c
- g dddddddddddddddddddddddd            dd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
-                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- ddddddddddd   dddddddddddd               c   aaaaaaaaaaaa
-                                          c
-                                          c d ddddddddddddddddd                                                   ddddd
-                                          c
-                                          c                              fffffffffffffff
-                                          c
-                                          c          aaaaaaaaaaaaaaaaaaaaaa
-                                          c
-                                          c     jjjjj
-                                          c     jjjjjj                                          kkkkk
-                                          c
-                                          c   aaaa                     aaaaaa   aaaaa
-                                          c   ccccccccccccccccccccccccccccccccccccccc
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa              bbbbbbbbbbbbb
-                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                          c
-                                          clmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmn
-                                          c d dddddddddddddddddddddddddd                                         dddddd
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccc ddddddddddddddddddddd
-           dddddddddddddddddd             c c dddddddddddddddddddddddddddddddddddddddd
- aaddddddd   aaaaaddddddddd   addddd   addddddd   addddd   aaadddddd   aaadddddddd   addddddddd              addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+b                                     bbb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    ffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbb               bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d b                                  hhhhii                           bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   bbbbbbbbb                              d   aaaaaaaaaaaa
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+                                          d
+                                          d                              fffffffffffffff
+                                          d
+                                          d          aaaaaaaaaaaaaaaaaaaaaa
+                                          d
+                                          d     jjjjj
+                                          d     jjjjjj                                          kkkkk
+                                          d
+                                          d   aaaa                     aaaaaa   aaaaa
+                                          d   ddddddddddddddddddddddddddddddddddddddd
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa              ccccccccccccc
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          d
+                                          dlmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmn
+                                          d b bbbbbbbbbbbbbbbbbbbbbbbbbb                                         bbbbbb
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d cccccccccccccccccccccccccccccc dddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   abbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb              abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  code
 g  quiet bold

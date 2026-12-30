@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Threads                                         laptop offline   2 need you ^G
+ Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
@@ -12,8 +12,8 @@
    Move member list to server rendering                     judo-club-site   2h
  ○ Refactor the alert rules               Offline           homelab          1d
 
- ▸ 1 snoozed   ▸ 61 settled
-
+   ↓ 1 more
+ ▸ Snoozed 1   ▸ Settled 61
  Snooze ────────────────────────────────────────────────────────────────────────
    1  In 1 hour     22:00
    2  In 3 hours    00:00
@@ -21,39 +21,39 @@
    4  Indefinitely
    5  Another time
 
-────────────────────────────────────────────────────────────────────────────────
+───────────────────────────────────────────────────────────────────── 9 threads
  scoreboard  Opus 5.5  Pinned
  1 2 3 4 5 choose   Esc back                                         ? all keys
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    dddddddddddddd  ddd
- g ddddddddddddddddddddd                  ddddddd           ddddddd          dd
- g ddddddddddddddddddddddddddddddddddddd  ddddddd           ddddddd         ddd
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              dddddddddd      ddd
- g dddddddddddddddddddddddddddddd         ddddddd           ddddddd          dd
-   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
- g dddddddddddddddddddddddd               ddddddd           ddddddd          dd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    bbbbbbbbbbbbbb  bbb
+ g bbbbbbbbbbbbbbbbbbbbb                  bbbbbbb           bbbbbbb          bb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbbbbbb         bbb
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              bbbbbbbbbb      bbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb           bbbbbbb          bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
+ g bbbbbbbbbbbbbbbbbbbbbbbb               bbbbbbb           bbbbbbb          bb
 
- ddddddddddd   dddddddddddd
-
+   bbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   aaa            ddddddd
-   aaa            ddddddd
-   aaa            ddddddd
+   aaa            bbbbbbb
+   aaa            bbbbbbb
+   aaa            bbbbbbb
    aaa
    aaa
 
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-           dddddddddddddddddd
- aaaaaaaaaddddddd   aaaddddd                                         addddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbb
+           bbbbbbbbbbbbbbbbbb
+ aaaaaaaaabbbbbbb   aaabbbbb                                         abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  needs
 g  quiet bold

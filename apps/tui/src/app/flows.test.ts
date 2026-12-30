@@ -198,7 +198,7 @@ it("works with the mouse alone", async () => {
   await click("Esc read");
   await click("Esc threads");
   expect(test.screen.row(0)).toContain("Threads");
-  await click("▸ 1 snoozed");
+  await click("▸ Snoozed 1");
   expect(test.screen.text()).toContain("Trainer-Login");
 });
 
@@ -601,9 +601,9 @@ it("says that settled threads are on their way, and does not close them again me
   const loadOlder = vi.fn(() => slow.promise);
   const test = createTestApp({ client: { ...client, overview, loadOlder } });
   await test.play("<end><down><down><enter>");
-  expect(test.screen.text()).toMatch(/▾ \d+ settled, loading/u);
+  expect(test.screen.text()).toMatch(/▾ Settled \d+, loading/u);
   await test.play("<enter>");
-  expect(test.screen.text()).toMatch(/▾ \d+ settled, loading/u);
+  expect(test.screen.text()).toMatch(/▾ Settled \d+, loading/u);
   expect(loadOlder).toHaveBeenCalledTimes(1);
   slow.resolve({ ok: true });
   await test.pass(0);

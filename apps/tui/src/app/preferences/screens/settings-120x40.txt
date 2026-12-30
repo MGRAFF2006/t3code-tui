@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Settings   This terminal                                      2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Settings   This terminal                                      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Conversation
  ! Add keyboard control for penalti…  11m │   While the agent works, Enter                                       queues
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │   Thread list beside a page                                           shown
  ○ Refactor the alert rules            1d │
                                           │   Changes
- ▸ 1 snoozed   ▸ 61 settled               │   Old and new side by side                               when there is room
+   Working 0                              │   Old and new side by side                               when there is room
                                           │   Files open at the start                                    the first ones
-                                          │   Changes of blanks only                                              shown
+ ▸ Snoozed 1   ▸ Settled 61               │   Changes of blanks only                                              shown
                                           │   Colours of changes                                          red and green
                                           │
                                           │   Alerts while the terminal is not in front
@@ -37,55 +37,55 @@
                                           │
                                           │
                                           │
-──────────────────────────────────────────│ 1 changed ───────────────────────────────────────────────────── 17 settings
+─────────────────────────────── 9 threads │ 1 changed ───────────────────────────────────────────────────── 17 settings
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaa   ddddddddddddd                                      eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddddd   dd c   dddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- f ddddddddddddddddddddd               dd c   dddd
- f ddddddddddddddddddddddddddddddddd  ddd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- f dddddddddddddddddddddddddddddd      dd c
-   ddddddddddddddddddddddddddddddddd   dd c
- f dddddddddddddddddddddddd            dd c
-                                          c   ddddddd
- ddddddddddd   dddddddddddd               c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   ddddddddddddddddddddddddddddddddddddddddd
-                                          chiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   ddddd
-                                          c   ddddddddddddddddddddddddddd                                          dddd
-                                          c
-                                          c   ddddddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
-           dddddddd                       c dddddddddddddd
- aaddddd   aaaaaddddddd   adddddddd   addddddddd   addddddd   aaaddddd                                       addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ f bbbbbbbbbbbbbbbbbbbbb               bb d   bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d   bbbbbbb
+   bbbbbbbbb                              d
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
+                                          d
+                                          d
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   bbbbb
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbb                                          bbbb
+                                          d
+                                          d   bbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+           bbbbbbbb                       d bbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbbbb   abbbbbbb   aaabbbbb                                       abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  quiet bold
 g  done bold

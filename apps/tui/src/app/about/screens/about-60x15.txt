@@ -1,9 +1,9 @@
 60x15, no cursor
 ------------------------------------------------------------
- Threads                     laptop offline   2 need you ^G
+ Threads   homelab-dev, l…   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
-   ↓ 8 more, 2 need you
+   ↓ 9 more, 2 need you
  About ─────────────────────────────────────────────────────
    T3 Code in the terminal
    Not made by the T3 Code team. It works with the T3 Code
@@ -16,24 +16,24 @@
  ❯
  l licences   c copy for a report   b its page   Esc back
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
-   ddddddddddcccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb
+   bbbbbbbbbbdddddddddd
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaaaaaaaaaaaaaaaaaaa
-   ddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   ddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbb
 
-   ddddddddddddd
-   ddddddddddddd
-   ddddddddddddd
+   bbbbbbbbbbbbb
+   bbbbbbbbbbbbb
+   bbbbbbbbbbbbb
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  e
- addddddddd   adddddddddddddddddd   addddddddd   aaaddddd
+ abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule

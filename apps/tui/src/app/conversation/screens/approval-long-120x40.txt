@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 6 lines
 ▎! Golden score timer drifts after…   11m │   with a time zone. Two snapshots are therefore reported as missing
    Größere Anzeige für 日本語 names…   1h │   although they exist:
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │   real run against the backup host.
  ○ Refactor the alert rules            1d │
                                           │ ! Pending Approval  Run this command? ────────────────────────── ↑ 20 above
- ▸ 1 snoozed   ▸ 61 settled               │   step 21 --quiet && \
+   Working 0                              │   step 21 --quiet && \
                                           │   step 22 --quiet && \
-                                          │   step 23 --quiet && \
+ ▸ Snoozed 1   ▸ Settled 61               │   step 23 --quiet && \
                                           │   step 24 --quiet && \
                                           │   step 25 --quiet && \
                                           │   step 26 --quiet && \
@@ -37,55 +37,55 @@
                                           │   y  Approve
                                           │   a  Always allow this session
                                           │   n  Decline
-──────────────────────────────────────────│ Waiting for you, 11m ──────────────────────────────── Opus 5.5, Full access
+─────────────────────────────── 9 threads │ Waiting for you, 11m ──────────────────────────────── Opus 5.5, Full access
  scoreboard  Pending Approval  fix/golde… │ ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
-de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
-   ddddddddddddddddddddddddddddddddd   dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddffffffffffffffffffffffffffffffffff
- g ddddddddddddddddddddd               dd c   ddfffffffffffffffffffffffffffffffffffff
- g ddddddddddddddddddddddddddddddddd  ddd c
- g dddddddddddddddddddddddddddddd      dd c                                 fffffffffffffffff
-   ddddddddddddddddddddddddddddddddd   dd c
- g dddddddddddddddddddddddd            dd c
-                                          c eeeeeeeeeeeeeeeeee                    cccccccccccccccccccccccccc dddddddddd
- ddddddddddd   dddddddddddd               c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaa
-                                          c   dddddddddddddddddddddddd
-                                          c
-                                          c   aaa
-                                          c   aaa
-                                          c   aaa
-ccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh cccccccccccccccccccccccccccccccc ddddddddddddddddddddd
-           hhhhhhhhhhhhhhhhhhdddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
- aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                     addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbffffffffffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbb               bb d   bbfffffffffffffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d                                 fffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d eeeeeeeeeeeeeeeeee                    dddddddddddddddddddddddddd bbbbbbbbbb
+   bbbbbbbbb                              d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+ bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaa
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbb
+                                          d
+                                          d   aaa
+                                          d   aaa
+                                          d   aaa
+ddddddddddddddddddddddddddddddd bbbbbbbbb d hhhhhhhhhhhhhhhhhhhh dddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbb d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                     abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  code
 g  quiet bold

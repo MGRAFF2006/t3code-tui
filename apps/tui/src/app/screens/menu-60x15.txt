@@ -1,6 +1,6 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
- Threads                     laptop offline   2 need you ^G
+ Threads   homelab-dev, l…   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────
 ▎  Settle thread                                          s
@@ -16,26 +16,26 @@
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
-                                                          d
-                                                          d
-                                                          d
+                                                          b
+                                                          b
+                                                          b
 
 
 
 
-   ddddddddd
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddddd
- j dddddddddddddd
- aaaaadddd   aaddddd   aaaddddd
+   bbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
+ j bbbbbbbbbbbbbb
+ aaaaabbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  accent on marked
 g  text on marked

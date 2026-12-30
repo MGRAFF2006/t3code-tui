@@ -1,39 +1,39 @@
 60x15, no cursor
 ------------------------------------------------------------
- Threads                     laptop offline   2 need you ^G
+ Threads   homelab-dev, l…   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
-   ↓ 7 more, 1 needs you
- ▸ 1 snoozed   ▸ 61 settled
+   ↓ 8 more, 1 needs you
+ ▸ Snoozed 1   ▸ Settled 61
  Snooze ────────────────────────────────────────────────────
    1  In 1 hour     22:00
    2  In 3 hours    00:00
    3  Tomorrow      09:00
    4  Indefinitely
    5  Another time
-────────────────────────────────────────────────────────────
+───────────────────────────────────────────────── 9 threads
  scoreboard  Pinned
  1 2 3 4 5 choose   Esc back                     ? all keys
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
-   ddddddddddccccccccccc
- ddddddddddd   dddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb      bbb
+   bbbbbbbbbbddddddddddd
+ bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   aaa            ddddddd
-   aaa            ddddddd
-   aaa            ddddddd
+   aaa            bbbbbbb
+   aaa            bbbbbbb
+   aaa            bbbbbbb
    aaa
    aaa
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-           dddddddd
- aaaaaaaaaddddddd   aaaddddd                     addddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbb
+           bbbbbbbb
+ aaaaaaaaabbbbbbb   aaabbbbb                     abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule

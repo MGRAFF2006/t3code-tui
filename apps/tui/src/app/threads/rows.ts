@@ -9,6 +9,7 @@ import { measure } from "../../ui/text/cells.ts";
 import { age, count, moment } from "../format.ts";
 import { stateIcon, stateOf } from "./state.ts";
 import { isAway } from "./steady.ts";
+import { isWorking, type Placed, WORKING } from "./working.ts";
 
 const WORDS = 16;
 const PROJECT = 14;
@@ -40,6 +41,7 @@ function groupWords(members: ReadonlyArray<ThreadRow>, overview: Overview): stri
 }
 
 export interface Shown {
+  readonly placed: Placed;
   readonly query: string;
   readonly open: ReadonlySet<string>;
   readonly older: OlderSettled;
@@ -108,18 +110,20 @@ export function matches(row: ThreadRow, query: string, overview: Overview): bool
 }
 
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
-  const { query, open, closed, older, width, now, ticked } = shown;
+  const { query, open, closed, older, width, now, ticked, placed } = shown;
   const filtered = query.trim() !== "";
   const hosts = showsHosts(overview, width);
   const rows = overview.threads.filter((row) => !filtered || matches(row, query, overview));
   const shelf = (name: ThreadRow["shelf"]) => rows.filter((row) => row.shelf === name);
+  const isFound = (row: ThreadRow) => !filtered || matches(row, query, overview);
+  const rest = placed.rest.filter(isFound);
   const items: Array<Item> = [];
   let group: string | null = null;
-  for (const row of shelf("active")) {
+  for (const row of rest) {
     const mark = row.group;
     const key = mark && groupKey(row);
     if (key !== null && key !== group) {
-      const members = shelf("active").filter((each) => each.group && groupKey(each) === key);
+      const members = rest.filter((each) => each.group && groupKey(each) === key);
       const isOpen = filtered || !closed.has(key);
       items.push({
         kind: "fold",
@@ -146,14 +150,27 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     items.push({ kind: "fold", key, label: label(kept.length + more), open: isOpen });
     if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now, ticked)));
   };
-  add(SNOOZED, (number) => `${number} snoozed`, shelf("snoozed"));
+  const working = placed.working.filter(isFound);
+  if (working.length > 0) {
+    const isOpen = filtered || !closed.has(WORKING);
+    const label = `Working ${working.length}`;
+    items.push({ kind: "fold", key: WORKING, label, open: isOpen, ink: "working" });
+    if (isOpen) items.push(...working.map((row) => toRow(row, overview, hosts, now, ticked)));
+  } else if (
+    !filtered &&
+    rest.length > 0 &&
+    !rest.some((row) => (row.pinned || row.group !== null) && isWorking(row, overview))
+  )
+    // That no agent works is an answer. A part that is missing would be a question.
+    items.push({ kind: "heading", text: "Working 0" });
+  add(SNOOZED, (number) => `Snoozed ${number}`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;
   const hasSettled = shelf("settled").length > 0;
   // Those that are still on the machine take a moment, and the line that was pressed is where somebody looks.
   const isWaiting = older.loading && open.has(SETTLED) && !hasSettled;
   add(
     SETTLED,
-    (number) => `${number} settled${isWaiting ? ", loading" : ""}`,
+    (number) => `Settled ${number}${isWaiting ? ", loading" : ""}`,
     shelf("settled"),
     more,
   );

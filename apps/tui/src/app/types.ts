@@ -84,6 +84,8 @@ export interface Moves {
 export interface Status {
   readonly left: ReadonlyArray<Span>;
   readonly right: ReadonlyArray<Span>;
+  /** What a click on the left words does. */
+  readonly run?: () => void;
 }
 
 /** The line of a page. Its text and cursor live in the page. */

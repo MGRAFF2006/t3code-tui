@@ -1,6 +1,6 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads               laptop offline │ Golden score timer drifts after a pause   scoreboard                     │ Uncommitted   fix/golden-score ↑1   4 files +6 −4                      2 need you ^G
+ Threads   homelab-…   laptop offline │ Golden score timer drifts after a pause   scoreboard                     │ Uncommitted   fix/golden-score ↑1   4 files +6 −4                      2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 n…   1h │                                                                          │ ▾ src/timer/timer.ts                                                           +3 −2
  ! Add keyboard control for pen…  11m │                                                                          │        export function start(timer: Timer, now: number) {
@@ -12,9 +12,9 @@
    Move member list to server r…   2h │                                                                          │   16
  ○ Refactor the alert rules        1d │                                                                          │   17   export function remaining(timer: Timer, now: number) {
                                       │                                                                          │   17 -   return timer.left;
- ▸ 1 snoozed   ▸ 61 settled           │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
+   Working 0                          │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
                                       │                                                                          │      ↪ timer.pausedAt;
-                                      │                                                                          │   19   }
+ ▸ Snoozed 1   ▸ Settled 61           │                                                                          │   19   }
                                       │                                                                          │   20
                                       │                                                                          │
                                       │                                                                          │ ▾ docs/Zeitmessung.md                                                     new  +3 −0
@@ -47,65 +47,65 @@
                                       │                                                                          │
                                       │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
-──────────────────────────────────────│──────────────────────────────────────────────────── Opus 5.5, Supervised │ File 1 of 4 ─────────────────────────────────────────────────────────────────────────
+─────────────────────────── 9 threads │──────────────────────────────────────────────────── Opus 5.5, Supervised │ File 1 of 4 ─────────────────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file   o other changes                                                                               ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaaaaa   ddddddddddddddddddddddddddddddeeeff                      ggggggggggddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddd   dd c                                                                          c d aaaaaaaaaaaaaaaaaa                                                           eeeff
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cdddddddd
- i ddddddddddddddddddddd           dd c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
- i ddddddddddddddddddddddddddddd  ddd c                                                                          cldddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-d                                 ddd c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
- i ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddd
-   ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddd
- i dddddddddddddddddddddddd        dd c                                                                          cdddddddd
-                                      c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
- ddddddddddd   dddddddddddd           c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c                                                                          cddddddoonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c                                                                          cdddddddd
-                                      c                                                                          cdddddddd
-                                      c                                                                          c
-                                      c                                                                          c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
-                                      c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                               c
-                                      c                                                                          c d aaaaaaaaaaaaaaaaaaaaa                                               dddddddddeeeff
-                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-                                      c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-                                      c d dddddddddddddd                                                   ddddd c
-                                      c                                                                          c d aaaaaaaaaaaaaaaaaadddddddddddddddddddddddd                          dddddddddeeeff
-                                      c                                                                          c        dddddddddddddddddddddd
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c   ddppppppp                aaaaaaaa                                      c
-                                      c   dd                                                                     c
-                                      c                                                                          c
-                                      c     qqqqqq qqqqqqqq                                                      c
-                                      c       qqqqqq                                                             c
-                                      c   dd                                                                     c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c   aaaa        aaaaaa   aaaaa                                             c
-                                      c   cccccccccccccccccccccccccc                                             c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c d                                  eeeff                         ddddddd c
-                                      c                                                                          c
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c ddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-           dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c c ddddddddddddddddddddddddd
- aaddddd   aaaddddd   adddddddd   aaaddddd   addddddddddddd   adddddddddd   aaaaaddddddddddd   adddddddddddddd                                                                               addddddddd
+ aaaaaaa   bbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                     d aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeff                      ggggggggggbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          d b aaaaaaaaaaaaaaaaaa                                                           eeeff
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                          d        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                          dbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb           bb d                                                                          dbbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                                          dlbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+b                                 bbb d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          dbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          dbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbb        bb d                                                                          dbbbbbbbb
+                                      d                                                                          dbbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+   bbbbbbbbb                          d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                      d                                                                          dbbbbbboonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+ bbbbbbbbbbb   bbbbbbbbbbbb           d                                                                          dbbbbbbbb
+                                      d                                                                          dbbbbbbbb
+                                      d                                                                          d
+                                      d                                                                          d b aaaaaaaaaaaaaaaaaaa                                                     bbbbbeeeff
+                                      d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                      d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                      d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       bbbbb dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                      d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                               d
+                                      d                                                                          d b aaaaaaaaaaaaaaaaaaaaa                                               bbbbbbbbbeeeff
+                                      d   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddd dbbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+                                      d                                                                          dbbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+                                      d b bbbbbbbbbbbbbb                                                   bbbbb d
+                                      d                                                                          d b aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbb                          bbbbbbbbbeeeff
+                                      d                                                                          d        bbbbbbbbbbbbbbbbbbbbbb
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d   bbppppppp                aaaaaaaa                                      d
+                                      d   bb                                                                     d
+                                      d                                                                          d
+                                      d     qqqqqq qqqqqqqq                                                      d
+                                      d       qqqqqq                                                             d
+                                      d   bb                                                                     d
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d   aaaa        aaaaaa   aaaaa                                             d
+                                      d   dddddddddddddddddddddddddd                                             d
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d                                                                          d
+                                      d b                                  eeeff                         bbbbbbb d
+                                      d                                                                          d
+ddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb d bbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+           bbbbbbbbbbbbbbbbbb         d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                            d d bbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb   abbbbbbbbbb   aaaaabbbbbbbbbbb   abbbbbbbbbbbbbb                                                                               abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  added
 f  removed
 g  needs bold

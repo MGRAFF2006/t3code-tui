@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎  Golden score timer drifts after…   now │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
    Größere Anzeige für 日本語 names…   1h │   second off. Find out why and fix it.
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │     Read    src/clock/useMatchClock.ts                                 0.1s
  ○ Refactor the alert rules            1d │     Read    src/clock/useMatchClock.test.ts and 4 more                 0.4s
                                           │▎  ✗ Ran     vp test run src/clock                                       21s
- ▸ 1 snoozed   ▸ 61 settled               │▎    FAIL  useMatchClock > keeps time over a pause
+   Working 0                              │▎    FAIL  useMatchClock > keeps time over a pause
                                           │▎    expected 175000 to be 175412
-                                          │▎        at clock.ts:1:7
+ ▸ Snoozed 1   ▸ Settled 61               │▎        at clock.ts:1:7
                                           │▎        at clock.ts:2:7
                                           │▎        at clock.ts:3:7
                                           │▎        at clock.ts:4:7
@@ -37,55 +37,55 @@
                                           │▎        at clock.ts:21:7
                                           │▎        at clock.ts:22:7
                                           │
-──────────────────────────────────────────│ ↓ 26 more, End for latest ─────────────────────────── Opus 5.5, Full access
+─────────────────────────────── 9 threads │ ↓ 26 more, End for latest ─────────────────────────── Opus 5.5, Full access
  scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-d                                     ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
-   ddddddddddddddddddddddddddddddddd   dd c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c d ddddddddddddddddd                                                   ddddd
- f ddddddddddddddddddddd               dd c
- f ddddddddddddddddddddddddddddddddd  ddd c d dddddddddddddddddddddddddddd                                ddddddddddddd
- f dddddddddddddddddddddddddddddd      dd c     dddddddd                                                           dddd
-   ddddddddddddddddddddddddddddddddd   dd c     dddddddd                                                           dddd
- f dddddddddddddddddddddddd            dd c     dddddddd                                                           dddd
-                                          cg  h dddddddd                                                            ddd
- ddddddddddd   dddddddddddd               cg    ddddddddddddddddddddddddddddddddddddddddddddd
-                                          cg    dddddddddddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    ddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          cg    dddddddddddddddddddd
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd ccccccccccccccccccccccccccc ddddddddddddddddddddd
-           dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd
- aaddddd   aaaaadddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd        addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+b                                     bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+ f bbbbbbbbbbbbbbbbbbbbb               bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d     bbbbbbbb                                                           bbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d     bbbbbbbb                                                           bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d     bbbbbbbb                                                           bbbb
+                                          dg  h bbbbbbbb                                                            bbb
+   bbbbbbbbb                              dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb               dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbbb
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb        abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  quiet bold
 g  accent

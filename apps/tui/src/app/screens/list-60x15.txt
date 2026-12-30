@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Threads                     laptop offline   2 need you ^G
+ Threads   homelab-dev, l…   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
@@ -10,32 +10,32 @@
  ✓ Golden score timer drifts after a…   scoreboard      30m
  ○ Plan the switch to ZFS mirrors       homelab          2d
    Move member list to server renderi…  judo-club-site   2h
-   ↓ 1 more
- ▸ 1 snoozed   ▸ 61 settled
-────────────────────────────────────────────────────────────
+   ↓ 2 more
+ ▸ Snoozed 1   ▸ Settled 61
+───────────────────────────────────────────────── 9 threads
  judo-club-site  Awaiting Input
  ↑↓ move   Enter open   f filter   s settle      ? all keys
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb      bbb
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjh
- k ddddddddddddddddddddd                ddddddd          dd
- k ddddddddddddddddddddddddddddddddddd  ddddddd         ddd
- l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- k dddddddddddddddddddddddddddddd       ddddddd          dd
-   ddddddddddddddddddddddddddddddddddd  dddddddddddddd   dd
-   dddddddd
- ddddddddddd   dddddddddddd
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ k bbbbbbbbbbbbbbbbbbbbb                bbbbbbb          bb
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb         bbb
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb      bbb
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       bbbbbbb          bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb
+   bbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbb
                mmmmmmmmmmmmmmmm
- aaddddd   aaaaaddddd   addddddd   addddddd      addddddddd
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb      abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  accent on marked
 g  needs bold on marked

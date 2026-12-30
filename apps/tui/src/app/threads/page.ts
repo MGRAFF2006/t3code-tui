@@ -3,14 +3,17 @@ import { drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
   arrange,
+  type Item,
   LIST_START,
   type ListState,
+  markable,
   markKey,
   move,
   page as turnList,
   reconcile,
   scroll,
   showFrom,
+  visibleRows,
 } from "../../ui/blocks/list.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
@@ -21,6 +24,7 @@ import type { Host, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { waiting } from "./state.ts";
+import { HOLD_MS, isWorking, place, type Placed, WORKING } from "./working.ts";
 import { isAway } from "./steady.ts";
 import {
   aboutThread,
@@ -78,6 +82,24 @@ export function createThreadList(app: App): ThreadList {
   let opened: string | null = null;
   /** A row to mark as soon as it is there. */
   let wanted: string | null = null;
+  let placed: Placed = { rest: [], working: [] };
+  /** Rows keep their places under somebody who moves or looks for something. */
+  let heldUntil = -Infinity;
+  let isTimed = false;
+  const hold = () => {
+    heldUntil = app.clock.now() + HOLD_MS;
+    if (isTimed) return;
+    isTimed = true;
+    const look = () => {
+      const left = heldUntil - app.clock.now();
+      isTimed = left > 0;
+      if (left > 0) app.clock.later(left, look);
+      else app.redraw("data");
+    };
+    app.clock.later(HOLD_MS, look);
+  };
+  /** Where "Working" is, when none of it is in sight. */
+  let working: "above" | "below" | null = null;
 
   const query = () => (filter ? lineText(filter) : "");
   const marked = (): ThreadRow | null =>
@@ -123,7 +145,7 @@ export function createThreadList(app: App): ThreadList {
       if (isEmpty && open.has(key) && olderNow().loading) return;
       if (isEmpty && !open.has(key) && olderNow().count > 0) loadOlder();
     }
-    if (key.startsWith("group:")) {
+    if (key.startsWith("group:") || key === WORKING) {
       const groups = new Set(closed);
       if (!groups.delete(key)) groups.add(key);
       closed = groups;
@@ -163,8 +185,15 @@ export function createThreadList(app: App): ThreadList {
           "woke",
         ),
       ];
-    // With one machine its name says nothing. With several it says that they are all there.
-    return hosts.length > 1 ? [quiet(count(hosts.length, "machine"))] : [];
+    return [];
+  };
+
+  /** Whose threads these are. */
+  const machines = (): string => {
+    const names = app.overview().hosts.map(({ label }) => shorten(label, NAME));
+    return names.length < 3
+      ? names.toSorted((a, b) => a.localeCompare(b)).join(", ")
+      : count(names.length, "machine");
   };
 
   const nothingHere = (): string => {
@@ -187,6 +216,31 @@ export function createThreadList(app: App): ThreadList {
     return group ? { ...group, rows } : null;
   };
   const ticked = () => app.overview().threads.filter(({ key }) => ticks.has(key));
+
+  /** The first thread of the next part, or of this one. A closed part is marked itself. */
+  const toPart = (by: 1 | -1, only?: string) => {
+    hold();
+    const starts: Array<{ readonly key: string; readonly part: string }> = [];
+    let part: string | null = "";
+    for (const item of [...list.body, ...list.pinned]) {
+      if (item === null) continue;
+      if (item.kind === "row") {
+        if (part !== null) starts.push({ key: item.key, part });
+        part = null;
+      } else {
+        part = item.kind === "fold" ? item.key : "";
+        if (item.kind === "fold" && !item.open) starts.push({ key: item.key, part });
+      }
+    }
+    const order = markable(list).map(({ key }) => key);
+    const at = order.indexOf(state.mark ?? "");
+    const next = only
+      ? starts.find((start) => start.part === only)
+      : by > 0
+        ? starts.find(({ key }) => order.indexOf(key) > at)
+        : starts.findLast(({ key }) => order.indexOf(key) < at);
+    if (next) set(markKey(state, list, height, next.key));
+  };
 
   const page: ThreadList = {
     ticked,
@@ -218,9 +272,11 @@ export function createThreadList(app: App): ThreadList {
     },
     mark: (key) => {
       wanted = key;
+      // The person moved it, so it goes there at once.
+      heldUntil = -Infinity;
     },
     key: "threads",
-    title: () => ({ text: "Threads" }),
+    title: () => ({ text: "Threads", where: machines(), always: true }),
     places: () => ["list"],
     hints: () =>
       app.overview().threads.length === 0
@@ -258,8 +314,10 @@ export function createThreadList(app: App): ThreadList {
       const overview = app.overview();
       const { width } = surface;
       height = surface.height;
+      placed = place(overview, app.clock.now() < heldUntil ? placed : null);
       list = arrange(
         threadItems(overview, {
+          placed,
           query: query(),
           open,
           older: olderNow(),
@@ -268,6 +326,7 @@ export function createThreadList(app: App): ThreadList {
           width,
           now: app.clock.now(),
         }),
+        view.small,
       );
       state = reconcile(state, list, height);
       if (!begun && list.body.length > 0) {
@@ -295,6 +354,17 @@ export function createThreadList(app: App): ThreadList {
           surface.text(0, row + 1, line.spans, undefined, width);
         return { above: 0, below: 0 };
       }
+      const visible = visibleRows(list, height);
+      const from = list.body.findIndex((item) => item?.kind === "fold" && item.key === WORKING);
+      const isPart = (item: Item | null | undefined) => item?.kind === "row" || item === null;
+      let to = from;
+      while (from >= 0 && to + 1 < list.body.length && isPart(list.body[to + 1])) to += 1;
+      working =
+        from < 0 || (from < state.top + visible && to >= state.top)
+          ? null
+          : from >= state.top + visible
+            ? "below"
+            : "above";
       const hidden = drawList(surface, {
         callingWords: needWords,
         list,
@@ -327,8 +397,21 @@ export function createThreadList(app: App): ThreadList {
           left: [{ text: `${count(together, "thread")} ticked`, style: { bold: true } }],
           right: [],
         };
-      if (filter === null || query().trim() === "")
-        return { left: typing ? [{ text: "Filter", style: { bold: true } }] : [], right: [] };
+      if (filter === null || query().trim() === "") {
+        const active = threads.filter(({ shelf }) => shelf === "active");
+        const running = active.filter((row) => isWorking(row, app.overview())).length;
+        const key = working === null || typing ? "" : working === "below" ? " n" : " p";
+        const by = working === "above" ? -1 : 1;
+        return {
+          left: typing
+            ? [{ text: "Filter", style: { bold: true } }]
+            : running > 0
+              ? [inked(`${running} working`, "working"), { text: key, style: { bold: true } }]
+              : [],
+          right: active.length > 0 ? [quiet(count(active.length, "thread"))] : [],
+          ...(key !== "" && { run: () => toPart(by, WORKING) }),
+        };
+      }
       const found = threads.filter((row) => matches(row, query(), app.overview())).length;
       return {
         left: typing
@@ -346,6 +429,7 @@ export function createThreadList(app: App): ThreadList {
             change: (next) => {
               const before = query();
               filter = next;
+              hold();
               // The best row is on top again, not the one that was marked before.
               if (before !== query()) state = LIST_START;
             },
@@ -364,9 +448,17 @@ export function createThreadList(app: App): ThreadList {
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
     moves: {
-      step: (by) => set(move(state, list, height, by)),
-      turn: (by) => set(turnList(state, list, height, by)),
+      step: (by) => {
+        hold();
+        set(move(state, list, height, by));
+      },
+      turn: (by) => {
+        hold();
+        set(turnList(state, list, height, by));
+      },
+      jump: (by) => toPart(by),
       edge: (to) => {
+        hold();
         // The end is the last thread. The folds below it are one more step away.
         const last = list.body.findLast((item) => item?.kind === "row");
         if (to === "end" && last?.kind === "row" && last.key !== state.mark)

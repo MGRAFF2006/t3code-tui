@@ -1,11 +1,11 @@
 80x24, cursor 7,22
 --------------------------------------------------------------------------------
- Threads                                         laptop offline   2 need you ^G
+ Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
 ▎? Which date format for the training c…  Awaiting Input    judo-club-site  19m
    Move member list to server rendering                     judo-club-site   2h
 
- ▾ 1 snoozed
+ ▾ Snoozed 1
    Trainer-Login mit Passkeys prüfen                        judo-club-site   1d
 
    ^K finds 60 older settled threads too
@@ -25,17 +25,15 @@
  ❯ judo
  Enter open   ↑↓ move   Tab keep the filter   Esc clear         ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkkkkkkkkkkkkhhkkkh
-   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
 
- ddddddddddd
-   ddddddddddddddddddddddddddddddddd                        dddddddddddddd   dd
+ bbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbbbbbb   bb
 
-   ddddddddddddddddddddddddddddddddddddd
-
-
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 
@@ -46,14 +44,16 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkkkkkkkkkkkkhhkkkh
 
 
 
- aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee ddddddd
+
+
+ aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
  l
- aaaaaddddd   aaddddd   aaadddddddddddddddd   aaadddddd         aaddddddddddddd
+ aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbb   aaabbbbbb         aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  accent on marked
 g  needs bold on marked

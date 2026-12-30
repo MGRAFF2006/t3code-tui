@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Browser   Golden score timer drifts after a pause             2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Browser   Golden score timer drifts after a pause             2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Tabs
  ! Add keyboard control for penalti…  11m │▎● Scoreboard                           http://localhost:5173/
@@ -12,7 +12,9 @@
    Move member list to server rende…   2h │   New tab
  ○ Refactor the alert rules            1d │
                                           │
- ▸ 1 snoozed   ▸ 61 settled               │
+   Working 0                              │
+                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │
                                           │
                                           │
@@ -35,57 +37,55 @@
                                           │
                                           │
                                           │
-                                          │
-                                          │
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────────── 2 tabs
+─────────────────────────────── 9 threads │───────────────────────────────────────────────────────────────────── 2 tabs
  scoreboard  fix/golden-score             │ The agent uses it   http://localhost:5173/
  ↑↓ move   Enter your browser   x close   c copy   m actions   Esc back                                      ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaa   ddddddddddddddddddddddddddddddddddddddd             eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddddd   dd c   dddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhh
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c j                                                              jjjjjjjjjjjj
- k ddddddddddddddddddddd               dd c
- k ddddddddddddddddddddddddddddddddd  ddd c   ddddddd
-d                                     ddd c
- k dddddddddddddddddddddddddddddd      dd c   ddddddddd                                dddddddddddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c   ddddddd
- k dddddddddddddddddddddddd            dd c
-                                          c
- ddddddddddd   dddddddddddd               c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd
-           dddddddddddddddddd             c                  ddddddddddddddddddddddddd
- aaddddd   aaaaaddddddddddddd   adddddd   addddd   adddddddd   aaaddddd                                      addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb             eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d j                                                              jjjjjjjjjjjj
+ k bbbbbbbbbbbbbbbbbbbbb               bb d
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbb
+b                                     bbb d
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbb                                bbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
+ k bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d
+   bbbbbbbbb                              d
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+           bbbbbbbbbbbbbbbbbb             d                  bbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbbb   abbbbb   abbbbbbbb   aaabbbbb                                      abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  accent on marked
 g  working on marked
