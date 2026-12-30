@@ -258,6 +258,9 @@ describe("a key of the list, typed alone into the box", () => {
       ["y", "accept"],
       ["a", "acceptForSession"],
       ["A", "acceptForSession"],
+      // Pressed again, because the first one did nothing.
+      ["yy", "accept"],
+      ["aa", "acceptForSession"],
       ["n", "decline"],
     ] as const) {
       const { scene, client, ask, answers } = stage("the thread", false);

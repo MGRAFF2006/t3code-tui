@@ -12,6 +12,8 @@ import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
+/** The same key once more is somebody who thinks that the first one did nothing. */
+const once = (text: string) => text.trim().replace(/^(\p{L})\1+$/iu, "$1");
 const QUEUED_AFTER_MS = 400;
 const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
@@ -62,12 +64,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
   const plainAnswer = (): "y" | "n" | null => {
     if (!isApproval()) return null;
-    const word = box.text().trim().toLowerCase();
+    const word = once(box.text()).toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
   /** The same habit with any other key of the list above the box. */
   const offered = () =>
-    desk.begunBefore() || box.files().length > 0 ? null : requests.offered(box.text());
+    desk.begunBefore() || box.files().length > 0 ? null : requests.offered(once(box.text()));
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");

@@ -282,11 +282,9 @@ function allHints(desk: Desk, acts: MarkedActs, suggests: string | null): Readon
         { id: "page.other", label: "write instead" },
         { id: "page.back", label: "read" },
       ];
+    const keys = requests.shortKeys();
     return [
-      {
-        keys: requests.shortKeys(),
-        label: requests.isMultiple() ? "choose" : "answer",
-      },
+      ...(keys === "" ? [] : [{ keys, label: requests.isMultiple() ? "choose" : "answer" }]),
       ...(enter === null ? [] : [{ keys: "Enter", label: enter }]),
       {
         id: "page.other",
