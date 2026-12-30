@@ -13,7 +13,7 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.offline | works | Stopped the owned host with Nightly backup open. Existing answer and draft remained readable and the box accepted new text. Reconnected and left with Esc. |
 | core.scan | works | Read mixed-project flat rows with age and states. Enter and Esc returned to the list. Checked 120x40 and ASCII fallback. |
 | core.switch | works | Opened a thread from the list, opened another via Ctrl+K, and used Ctrl+K Enter to return. Esc got back to the list. |
-| core.navigate | works | f85a063c4c3: “Go back” and “Go forward” in Ctrl+K lead through the visited threads and pages on a test server. There is no jump by number: `^K` and a few letters are that. |
+| core.navigate | partly | 755df0bc4c, 80x24, also ASCII without colours: Alt+← led from Settings back to the thread, and “Go back” in ^K works everywhere. While the box has the cursor, also an empty one, both keys do nothing, and every thread opens like that. There is no jump to a thread by its number. |
 | core.attention | works | Ctrl+G opened a waiting request from the list and the attention count decreased on opening it. Esc twice went back. |
 | core.read | works | Nightly backup showed New since you left on return after offline delivery. On a streaming thread, g held the visible prompt while the hidden-line count grew, and G returned to the live end. |
 | core.history | partly | PgUp, n/p and g/G reached older and latest prompts. No proof of pulling in an older server page of turns. Esc returned to the list. |
@@ -29,7 +29,7 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.stop | partly | First Ctrl+C said “Stop this turn?”. Second stopped it and held one queued message. Ctrl+R resumed it. The confirmation does not name the thread. |
 | core.approve | works | Replay's three approvals: Enter with no choice did nothing, y allowed one, n declined one, a then Enter allowed the session. The sheet closed and replay finished. |
 | core.answer | partly | Pressed 2 on an existing Replay question and saw UI flexibility recorded. Tab and typed words from its question sheet only queued a chat message. Multiple-choice and free-form answers still need proof. |
-| core.dismiss | no | Pending Replay question, Ctrl+K “dismiss” only returned the current thread. Question sheet offered answer, write instead, stop and read. Esc returned to reading with the question still pending. |
+| core.dismiss | works | 755df0bc4c, 80x24, also ASCII without colours: x dismissed a question that a restart had left. A question the agent waits for cannot be dismissed, ^K says so with what helps. One that could be dismissed while the agent works was not there. |
 | core.model | partly | Ctrl+O selected Long stream and a new thread ran that fixture. The committed model persisted on an existing thread after return. No reasoning-effort mutation verified with this provider. |
 | core.mode | partly | Ctrl+O set Plan and the status showed it after return. Selected Supervised, the already active permission. No separate permission change verified. |
 | core.settle | works | Settled a thread, Ctrl+Z restored it, snoozed an hour, found it via Ctrl+K, and z woke it. Opened the settled fold and s reopened another thread. |
@@ -91,7 +91,7 @@ Git writes targeted only the disposable scoreboard checkout and its local bare r
 | pr.link | works | Work on it in a new thread opened a linked thread. Returning to #1 showed that thread. Copied the exact fake PR URL and unlinked with Ctrl+K. |
 | pr.watch | works | On GitHub #12, linked and watched: a check went from running to failed, and the thread went on by itself with “#12: checks failed”. |
 | pr.review-files | works | Ctrl+D on #1 opened 40 files. v marked files viewed, navigated back with p and used v to mark one unviewed. Esc returned to the PR. |
-| pr.review-guide | partly | On GitHub #11: written after the question, shown by guide and by file with the same viewed files, and after a push marked as older with the new file under “Not in the guide”. A stand-in wrote it. No real model has. |
+| pr.review-guide | works | 755df0bc4c, 80x24, also ASCII without colours: on a stand-in for GitHub with a stand-in for `codex`: written after a question, followed stop by stop, by file and back, and still there after a restart. When writing fails nothing says so: the reason only stands dim and cut in m. Notes of a guide on lines were not seen. No real model. |
 | pr.review-submit | works | i drafted an inline comment on src/module2.ts line 2. Submit review → Comment cleared the draft and the submitted comment appeared at that line in the PR discussion. Esc returned. |
 | pr.discuss | works | On GitHub #1: comment, reply, edit, reaction and resolve. On #11: resolve, open again and ^Z. |
 | pr.ask | works | From a line of the changes: the message has the file, “removed line 2” and that line. A question of a review guide goes along word for word. |
@@ -176,7 +176,7 @@ Used `ca0535bd2ef` after the rebuild. Sampled the composer and attachment chip a
 | attach.add | partly | Attach file added a local text chip, and selecting and deleting the chip removed it. A 51 MB fixture was refused with a size error. Still need proof of retrying a failed eligible upload with visible progress. |
 | attach.paste | works | Populated an isolated X clipboard with PNG bytes. Ctrl+K Paste an image created clipboard.png in the real thread draft. A separate 20,820-character paste appeared as one compact Text chip. Exited with the draft retained and removed the test chips afterward. |
 | attach.folder | works | Attach file → folder → Mention without uploading put the exact folder path into the box. Sending showed it as text without an attachment. Esc returned. |
-| attach.resize | no | Ctrl+K Attachment image size returned no matches. Esc returned to the draft, with no dimensions setting found. |
+| attach.resize | works | 755df0bc4c, 80x24, also ASCII without colours: a picture of 4200x3000 arrived at T3 as 2000x1429, and whole after the setting was changed, also after a restart. |
 | attach.offline | works | Attached PNG while disconnected and sent later. Quit, moved the source file away, and reopened while still disconnected. The queued attachment survived and after restart delivered once. The downloaded copy matched the original bytes. |
 | attach.reference | partly | Inserted file, project, thread, model and PR suggestions, and opened the sent file reference from conversation to the reader. Project insertion exposed raw environment/project IDs. Reopening the other reference types still needs proof. |
 | attach.context | works | i on selected PTY output added a context row to the draft. Earlier live diff review attached a line comment and sent the exact path and line to the agent. |
@@ -229,29 +229,29 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | thread.details | partly | Opened details and inspected branch, model, workspace, link, ID and linked rows. Controls for selecting which details appear, including context and usage, still need proof. |
 | thread.popout | works | Copied the launch command and opened the exact thread from its ID in a separate terminal session. Its conversation was immediately available. |
 | settings.scope | works | Settings → o → terminal-action project. Changed inherited Start from remote and x restored host inheritance. Esc returned from the scoped page. |
-| settings.keys | works | cf8d5d9a882: the page “Keys” changed a key, said who had it, swapped two and gave the usual ones back, also at 60x15. `--usual-keys` starts without them. |
+| settings.keys | works | 755df0bc4c, 80x24, also ASCII without colours: F5 for the next thread that needs one worked, also after a restart, and x and ^Z went back. A key in use offers a swap, ^K and Alt are refused with the reason. |
 | settings.layout | works | e98620726fb: width with + and -, w hides the list. The columns are ticked in one sheet: the model was added and stood in every row, also after a restart. |
 | settings.order | works | e98620726fb: order by age, and `Shift+↓` then named the setting. Parts by project gave each project its heading. A tag was put on and hidden: its threads went into the fold “Hidden by tags 2”. |
 | settings.theme | partly | Light or dark offered follow terminal, dark and light. Selected dark and reset. Switched Nerd Font/plain symbols and checked ASCII/no-colour. Palette and contrast settings still need proof. |
-| settings.theme-share | no | Palette Theme only led to Light or dark and Edit theme had zero matches. No import, publication or theme-editor handoff found. |
-| settings.broadcast | works | e98620726fb: mail, addresses, keys and tokens became dots in a conversation, its title and a shell, with “hidden” in the title line, and came back when it was switched off. A request with hidden parts was seen in tests only. |
-| settings.text | partly | e98620726fb: width of the text, and the clock with 24 or 12 hours, which acts at once. Font and size belong to the terminal, rows are never wrapped or closer, and nothing moves. The language of the client is missing. |
+| settings.theme-share | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds light or dark and the colours of changes, nothing to make, import or share a theme. |
+| settings.broadcast | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds nothing for broadcast, mask, present or hide. |
+| settings.text | partly | 755df0bc4c, 80x24, also ASCII without colours: width of the text changes, stands after a restart and goes back. Font, language, room between rows, long lines and animations stand under “Decided elsewhere” with the reason. A time format was not found in this build. |
 | settings.reader | partly | Toggled Progress in the tab and read its terminal-title explanation. Screen-reader announcement controls still need proof. |
 | settings.chat | partly | e98620726fb: a thread opens at its end or at the last message of the person. Enter queues or steers. Which tool calls and background updates show is a setting too. Drafts have no formatting setting. |
-| settings.render | no | Chat rendering had no match and Math found conversation text only. No math or rich reply preference found. |
-| settings.panels | works | Two settings, seen at 200x34 on a test server: a side chat opened beside its thread, and the changes of a turn opened beside the conversation when it ended. The box kept the keys, `^D` went to the changes, Esc closed them. Below 160 columns both stay as before. |
-| settings.confirm | works | e98620726fb: “Ask before” ticks deleting, closing a terminal, archiving and unpinning. With archiving ticked it asked. `^Q` was set to two presses: the first said “^Q again quits”, another key took it back. |
+| settings.render | partly | 755df0bc4c, 80x24, also ASCII without colours: formulas in Unicode or as written, also after a restart; what has no exact form stays as written. In ASCII the Unicode form becomes wrong: ½ is shown as 1 and x² as x2. Files followed the setting only from 6f0f8b9ba3 on. |
+| settings.panels | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds nothing for panel, side chats or where links open. Only HTML pages of an agent have a line under “Decided elsewhere”. |
+| settings.confirm | works | 755df0bc4c, 80x24, also ASCII without colours: asking before archiving and quitting at the second ^Q took effect at once and after a restart. ^Z took the change back. |
 | settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
 | settings.rate-limit | works | Independently toggled Snooze until limits reset and Resume after usage limits, observed both values change and reset them. Esc returned. |
 | settings.worktree | works | Changed location, tracked checkout source, recursive submodules, semantic branch naming and local-change retention. Reset them. Declined the separate destructive cleanup change after its confirmation. |
 | settings.scripts | works | ccf2e368d42: a script was written here with “In new worktrees” and “When settled”, and T3 kept both in its settings for this project. Scripts of a t3.json were taken over one by one after reading them, and one was run from `^K`. |
 | settings.git | partly | Selected squash merge and edited writing instructions, then reset them. Saw writing styles and the agent-credit option. Dedicated code-review guide instructions still need proof. |
-| settings.tools | no | Ctrl+K MCP servers and Skills had no management matches. No project/provider enablement or sign-in UI found. |
-| settings.tool-approval | no | Tool approvals returned no results. No saved approval controls found in the accessible settings. |
-| settings.secrets | no | Secret source returned no results. No configuration or connection-test action found. |
+| settings.tools | works | 755df0bc4c, 80x24, also ASCII without colours: a server was added, changed, switched off and on, removed after a question, and switched off for one project only. A skill was switched off for one project. A server whose command does not exist is shown as “Ready”. Signing in was not tried. |
+| settings.tool-approval | works | 755df0bc4c, 80x24, also ASCII without colours: two approvals written into T3's settings by hand were listed and one was taken back. Codex itself, which makes them, was not there. T3 has no switch for single tools of a server. ^Z after it took back an older, unrelated setting. |
+| settings.secrets | works | 755df0bc4c, 80x24, also ASCII without colours: with a stand-in for `op`: a source was added, a wrong place failed and a right one worked in “Try it”, a variable read from it, and removing it named what would lose its secret. The real 1Password was not tried. Which account is meant is not checked when it is saved. |
 | settings.background | partly | Set Battery saver, changed idle compaction and keep-awake behavior, and selected waiting for the full response. Reset each. Independent polling cadence and retention tuning still need proof. |
 | settings.labs | works | Enabled fixture-host Thread groups and used the feature. Also toggled Review guides (beta) on. The PR Actions picker still had no guide action. |
-| settings.navigation | no | Navigation settings had zero matches. No destination selection action found. |
+| settings.navigation | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds nothing for navigation, menu or destinations. |
 
 ## 12. Providers and usage
 
@@ -260,19 +260,19 @@ Live fixture host for status and persisted preferences, built-in demo for provid
 | ID | Result | Action and limits |
 | --- | --- | --- |
 | provider.install | partly | Turned live fx on, observed Not installed, then turned it off. In the demo, confirmed Install Pi and got its version and success result. Adding/removing an ACP instance and real install/update still need proof. |
-| provider.configure | no | On the live provider rows Actions offered enable/disable, health, sign-in or install. Ctrl+K Provider settings returned zero matches. No instance executable/args/profile/project form found. |
+| provider.configure | works | 755df0bc4c, 80x24, also ASCII without colours: name, command, arguments, a secret variable, and off for one project were changed and stood after a restart. ^Z took the name back. The secret is not in T3's settings file. A wrong command is taken and the list then says “Needs attention”. Arguments with an open quote are taken without a word. “Not now” at an install leaves an empty page. |
 | provider.signin | not testable here | Opened the live Codex sign-in method sheet and backed out. Completing authorization and signing out need an authenticated fixture account. |
 | provider.accounts | not testable here | Providers showed account status, but the live box had no authenticated accounts or profiles to add, switch, reconnect or remove. |
 | provider.health | works | Read live Ready, Not signed in and Not installed states. Actions → Check it again showed progress and Codex was checked. Exited with Esc. |
 | provider.updates | works | Disabled and reset live Provider update checks. In the demo, enabled and reset Automatically update provider CLIs. Esc returned to the provider list. |
 | provider.catalog | partly | Browsed provider/model choices and selected one in Ctrl+O. No catalog editing controls found for hiding, ordering, favoriting or adding models. |
 | provider.defaults | works | Set a Replay default and fallback, edited thread title instructions, then reset all three. Returned from Settings. |
-| provider.sessions | no | Ctrl+K Import session returned zero matches. No session import/manage action found on the provider pages. |
+| provider.sessions | partly | 755df0bc4c, 80x24, also ASCII without colours: a made-up conversation of Claude in a folder new to T3 was taken over after a question and became a settled thread. For a folder T3 already has, the page says “All of them are here” although its conversation was not, and there is no way to take it. Sessions of an agent from the registry were not tried. |
 | provider.generators | partly | Changed and reset the Text generation model and inspected source-control writer selection. Adding and testing a generation endpoint and guide/voice model selection still need proof. |
 | usage.limits | partly | Demo displayed percentages, reset times and a Codex reset credit. Live Usage showed that Codex was not signed in, so account-backed limits still need proof. |
 | usage.report | works | 60 made-up answers of Claude in its own file format: after a yes, 18 of them in seven days gave 1.57M tokens, 4 sessions, and shares by agent, model and day, also for 30 days. T3 does not count by project or thread, so there is nothing to show for that. |
 | usage.sources | works | Asked for each agent before anything is read. Yes to Claude counted it, Codex stayed left out until its own yes. Further sources of limits are rows in Providers. |
-| usage.rates | no | Refresh usage rates and Usage history returned no commands. Usage Actions only offered period, source permission and refreshing counts/limits. |
+| usage.rates | works | 755df0bc4c, 80x24, also ASCII without colours: a price of one's own for a model without one changed the total by the right amount, stood after a restart, went with x and came back with ^Z. Letters, a negative number and a missing price were refused with the reason. New prices were fetched. Days to keep refuse 0 and ask before fewer. Before anything is counted “Prices of models” leads to a page without prices. |
 
 ## 13. Environments
 
@@ -351,7 +351,7 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 | --- | --- | --- |
 | share.guest | partly | Demo thread Actions → Share with guest copied a masked 24-hour link. Shared threads listed it, and End the link removed it. Live sharing reported that the fixture needs T3 Connect, so a real guest link lifecycle still needs proof. |
 | share.guest-input | not testable here | The private server has no T3 Connect account. Guest reading, sending and the owner's decision require a second authorized guest session. The demo link had no guest input. |
-| share.prompt | no | Ctrl+K Open prompt link found no match from a thread. Thread actions exposed guest and browser links but no prompt-link creation or open action. |
+| share.prompt | works | 755df0bc4c, 80x24, also ASCII without colours: a link with umlauts, quotes and a model was copied, opened from ^K and from the command line with its text and model. Nothing was sent. A link of another site is refused, an unknown agent is named. Without a remote the repository is left out without a word. |
 | share.visual | partly | The thread's browser-view action copied the exact conversation URL. Opening a visual reply or interacting with an embedded MCP app in context needs a working authenticated web frontend and such a reply. |
 | voice.dictate | works | 54cd5304472, ceb45903143: PipeWire with a made-up microphone and a small model of T3 itself. 11 s of a recorded speech came back as the right text in the box, and nothing was sent. `kill -9`, a closed terminal, `^Q` and a window too small to draw the line each ended the recording program. No service in the cloud, no macOS and no real microphone was tried. |
 | voice.configure | works | aff896e15cb: place, model, language, one's own and shared words, voice, speed, code and keys stand in one form per machine. A model was downloaded for each direction. Keys were tried with made-up data only. The microphone is the one the system has chosen, there is no choice of it here. |
