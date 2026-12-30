@@ -13,6 +13,7 @@ import { beginsAnew } from "./fresh.ts";
 import { goneFrom, moveWords, readsOnly } from "./moved.ts";
 import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
+import { secretsOf } from "../secrets/ask.ts";
 import { placeName } from "../place-name.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
@@ -61,7 +62,7 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     return meaning !== null && requests.current() !== null
       ? // What Enter does with a request comes first.
         { left: [inked(meaning, "needs")], right: [inked("Looks like a key", "woke")] }
-      : { left: [inked("This looks like a key. ^K keeps it as a secret", "woke")], right: [] };
+      : { left: [inked(keyWords(desk), "woke")], right: [] };
   if (meaning !== null)
     return {
       left: [box.mode() === null ? inked(meaning, "needs") : bold(meaning)],
@@ -186,6 +187,12 @@ export const suggested = (desk: Desk): string | null => {
   // It would speak of what the agent is about to forget.
   return isFree && !beginsAnew(desk) && !handle.get().running ? handle.get().suggestedPrompt : null;
 };
+
+/** Promises only what the machine can do. */
+const keyWords = ({ app, ref }: Desk) =>
+  secretsOf(app, ref.environmentId).get().storesTyped
+    ? "This looks like a key. ^K keeps it as a secret"
+    : "This looks like a key, and Enter sends it as text";
 
 /** What Enter needs in an empty box: a letter answers an approval from here too, without the way over Tab. */
 function answersFor({ box, requests, away }: Desk): ReadonlyArray<HintEntry> {

@@ -6,6 +6,7 @@ import { pasteImage } from "./attach.ts";
 import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
+import { secretsOf } from "../secrets/ask.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBody, LOADING_AFTER_MS } from "./body.ts";
 import { createBox } from "./box.ts";
@@ -156,7 +157,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (requests.current()?.kind !== "secret" || place.leftSecret) return;
     if (place.where === "write" && box.mode() === null && box.isEmpty()) go("request");
   };
-  const pastedKey = createKeyWatch(box, dataCame);
+  const pastedKey = createKeyWatch(box, () => {
+    // Ctrl+K knows only what the machine takes once it has been asked.
+    secretsOf(app, ref.environmentId);
+    dataCame();
+  });
   const desk: Desk = {
     pastedKey,
     app,
