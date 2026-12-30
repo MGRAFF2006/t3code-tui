@@ -23,3 +23,5 @@ host name `tuibox`.
   scratch folders of every session on this machine; one agent ran another session's script that way.
 - **Tonight (2026-12-30): the build box stops at 06:00** and comes back after 08:21. Commit often. Without the box, write code
   and tests, but say in the report what has not been run. Do not run builds, tests or servers on homelab-dev instead.
+- **homelab-dev is shared and overbooked: no builds, no test runs, no servers there.** Everything runs on the box. The one
+  exception, a try with a real Claude or Codex, needs the lead's word each time and is one small server for as short as possible.
