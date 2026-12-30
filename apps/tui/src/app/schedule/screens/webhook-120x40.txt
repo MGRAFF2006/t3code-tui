@@ -1,0 +1,96 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Scheduled tasks   homelab-dev                                 2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │ ◷ Look at the backups                    Every day at 06:30  Tomorrow 06:00
+ ! Add keyboard control for penalti…  11m │ ✗ Update the dependencies                 Mon, Thu at 18:00  Thursday 13:00
+ ? Which date format for the traini…  19m │ ◷ Backup alerts                                  On webhook     when called
+ ○ Watch the restore run               5m │   Watch the tournament page                Every 30 minutes          paused
+ ○ Nightly backup check fails on pr…  43m │   New task
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ Backup alerts ──────────────────────────────────────────────────────────────
+                                          │   Project         scoreboard                                          stays
+                                          │   Title           Backup alerts
+                                          │   Prompt          Look at this backup:
+                                          │   When            On webhook
+                                          │   Thread          a new one each time
+                                          │   Workspace       Current checkout  main
+                                          │   Model           Claude Opus 5.5
+                                          │   Permissions     Full access
+                                          │   Only if         always
+                                          │   Address         https://homelab.example.ts.net/api/hooks/••••  Enter cop…
+                                          │   Started by      everybody who knows the address
+                                          │   Only requests   with body.action in opened, reopened
+                                          │                   add a filter
+                                          │▎  Duplicate key   {{headers.x-github-delivery}}  the same one runs once in…
+                                          │
+──────────────────────────────────────────│ 1 failed ────────────────────────────────────────────────────────── 4 tasks
+ scoreboard  Pinned                       │ https://homelab.example.ts.net/api/hooks/••••   l shows it   ran 3h ago
+ Enter change   ↑↓ move   Esc back                                                                           ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaa   ddddddddddd                                 eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c b                                        dddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f aaaaaaaaaaaaaaaaaaaaaaa                 ddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c b                                                dddddddddd
+ g ddddddddddddddddddddd               dd c   ddddddddddddddddddddddddd                dddddddddddddddd          dddddd
+ g ddddddddddddddddddddddddddddddddd  ddd c   dddddddd
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ g dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ g dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          c   dddddddddddddddddddddddddd                                          ddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd                dddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd                                             dddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          cijjkkkkkkkkkkkkkkkklllllllllllllllllllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkj
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
+           dddddddd                       c                                              dddddddddddddddddddddddddd
+ aaaaaddddddd   aaddddd   aaaddddd                                                                           addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  failed
+g  quiet bold
+h  done bold
+i  accent on marked
+j  text on marked
+k  quiet on marked
+l  text bold on marked

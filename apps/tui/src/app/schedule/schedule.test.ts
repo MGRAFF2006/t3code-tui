@@ -129,7 +129,7 @@ it("shows the address of a webhook task and who may call it, and does not offer 
   await test.play("<escape>", "<enter>");
   expect(test.screen.text()).toContain("everybody who knows the address");
   expect(test.screen.text()).not.toContain("3f9c1e7a2b");
-  await test.play("<pagedown><pagedown><enter>");
+  await test.play("<pagedown><pagedown><up><up><enter>");
   expect(test.screen.text()).toContain("Everybody who knows the address  ✓");
 });
 
@@ -158,4 +158,29 @@ it("leaves the bar on its row when tasks come and go above it, and begins with t
   await test.client.scheduledTasks(machineOf(test)).remove(first!.id);
   await test.pass(500);
   expect(test.screen.text()).toMatch(/▎.*Backup alerts/u);
+});
+
+it("sets filters and the key of duplicates for a webhook, and takes them away again", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  const rules = () => {
+    const { schedule } = tasksIn(test)[2]!;
+    return schedule.type === "webhook" ? [schedule.filters, schedule.dedupe] : null;
+  };
+  await test.play(OPEN, "jj", "<enter>");
+  const go = async (...steps: ReadonlyArray<string>) => {
+    await test.play("<pagedown><pagedown>", ...steps);
+  };
+  await go("<up><enter>", "action = opened<enter>");
+  expect(test.screen.text()).toContain("The part begins with body");
+  await test.play("<ctrl+u>body.action in opened, reopened<enter>");
+  expect(rules()?.[0]).toEqual([{ path: "body.action", op: "in", value: ["opened", "reopened"] }]);
+  expect(test.screen.text()).toContain("with body.action in opened, reopened");
+  await go("<enter>", "delivery<enter>");
+  expect(test.screen.text()).toContain("It needs a part of the request");
+  await test.play("<ctrl+u>{{headers.x-github-delivery}}<enter>");
+  expect(rules()?.[1]).toEqual({ replayKey: "{{headers.x-github-delivery}}" });
+  await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/webhook-120x40.txt");
+  await go("<enter>", "<ctrl+u><enter>");
+  await go("<up><up><enter>", "<ctrl+u><enter>");
+  expect(rules()).toEqual([[], {}]);
 });

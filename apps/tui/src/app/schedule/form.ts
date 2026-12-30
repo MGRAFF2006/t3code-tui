@@ -18,6 +18,7 @@ import {
 } from "../options/groups.ts";
 import type { App, OptionGroup, PickRow } from "../types.ts";
 import { tasksOf } from "./known.ts";
+import { FILTER_HELP, filterWords, MOST_FILTERS, problemWithKey, readFilter } from "./filters.ts";
 import { callersOf, setSignature } from "./webhook.ts";
 import { readSchedule, WHEN_HELP } from "./when.ts";
 import { whenOf } from "./words.ts";
@@ -234,6 +235,91 @@ export function openTask(
       },
     });
   };
+  /** Which requests count. Every filter is a row of its own, and an empty one goes. */
+  const requestRows = ({ schedule }: Draft): ReadonlyArray<PickRow> => {
+    if (schedule.type !== "webhook") return [];
+    const filters = schedule.filters ?? [];
+    const { replayKey, ...others } = schedule.dedupe ?? {};
+    const askFilter = (index: number) => {
+      const before = filters[index];
+      const text = before ? filterWords(before) : "";
+      app.open({
+        kind: "ask",
+        title: before ? "Filter" : "New filter",
+        about: `${FILTER_HELP}${before ? " Empty: remove it." : ""}`,
+        text,
+        placeholder: "body.action = opened",
+        enter: "keep",
+        run: (typed) => {
+          if (typed.trim() === text.trim()) return null;
+          if (typed.trim() === "") {
+            change({ schedule: { ...schedule, filters: filters.toSpliced(index, 1) } });
+            return null;
+          }
+          const read = readFilter(typed);
+          if (!read.ok) return read.why;
+          change({ schedule: { ...schedule, filters: filters.toSpliced(index, 1, read.filter) } });
+          return null;
+        },
+      });
+    };
+    return [
+      ...filters.map((filter, index) => ({
+        ...formRow(
+          `filter:${index}`,
+          index === 0 ? "Only requests" : "and",
+          `${filter.op === "exists" ? "where " : "with "}${filterWords(filter)}`,
+        ),
+        run: () => askFilter(index),
+      })),
+      ...(filters.length < MOST_FILTERS
+        ? [
+            {
+              ...formRow(
+                "filter:new",
+                filters.length === 0 ? "Only requests" : "",
+                filters.length === 0 ? "all of them" : "add a filter",
+                filters.length === 0 ? "Enter adds a filter" : undefined,
+              ),
+              run: () => askFilter(filters.length),
+            },
+          ]
+        : []),
+      {
+        ...formRow(
+          "duplicates",
+          "Duplicate key",
+          replayKey ?? "none",
+          replayKey === undefined
+            ? "the same request can run twice"
+            : "the same one runs once in 7 days",
+        ),
+        run: () =>
+          app.open({
+            kind: "ask",
+            title: "Duplicate request key",
+            about:
+              "Requests with the same key run only once within 7 days. GitHub sends {{headers.x-github-delivery}}. Empty: none.",
+            text: replayKey ?? "",
+            placeholder: "{{headers.x-github-delivery}}",
+            enter: "keep",
+            run: (typed) => {
+              const key = typed.trim();
+              const problem = key === "" ? null : problemWithKey(key);
+              if (problem !== null) return problem;
+              // Left out it would stay as it is, so an empty one is sent.
+              change({
+                schedule: {
+                  ...schedule,
+                  dedupe: { ...others, ...(key !== "" && { replayKey: key }) },
+                },
+              });
+              return null;
+            },
+          }),
+      },
+    ];
+  };
   const askThread = (draft: Draft) =>
     app.open({
       kind: "choose",
@@ -433,6 +519,7 @@ export function openTask(
             },
           ]
         : []),
+      ...requestRows(draft),
       ...(id === null
         ? [{ ...formAction("create", "Create task"), run: () => create(draft) }]
         : []),
