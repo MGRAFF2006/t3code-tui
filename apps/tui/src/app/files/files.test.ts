@@ -9,6 +9,8 @@ import { readComments } from "../diff/comments.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { merge } from "./merge.ts";
 import { filesNamed } from "./references.ts";
+import { settingsInMemory } from "../settings.ts";
+import { unsavedTexts } from "./unsaved.ts";
 
 const GOLDEN = "<down><down><down><down><down><enter>";
 const timer = `${GOLDEN}<ctrl+p>timer.ts<enter>`;
@@ -24,9 +26,10 @@ const play = async (test: TestApp, ...steps: ReadonlyArray<string>) => {
     }
   }
 };
+const golden = (test: TestApp) =>
+  test.app.overview().threads.find((each) => each.title.startsWith("Golden"))!.ref;
 const draft = (test: TestApp) => {
-  const row = test.app.overview().threads.find((each) => each.title.startsWith("Golden"))!;
-  const handle = test.client.open(row.ref);
+  const handle = test.client.open(golden(test));
   const text = handle.draft.get();
   handle.close();
   return text;
@@ -143,6 +146,71 @@ describe("the editor", () => {
     await test.pass(0);
     expect(test.screen.text()).toContain("// theirs");
     expect(test.screen.text()).toContain("// mine");
+  });
+
+  describe("keeps the text that could not be saved", () => {
+    const path = "src/timer/timer.ts";
+    const textOf = async (client: ReturnType<typeof createFakeClient>, test: TestApp) => {
+      const file = await client.readFile(golden(test), path);
+      return file.ok ? file.file.text : null;
+    };
+    /** Edits while somebody else writes the file, and decides later. */
+    const putOff = async (test: TestApp, client: ReturnType<typeof createFakeClient>) => {
+      await play(test, timer);
+      client.fake.changeFileBehind(path, "// theirs\n");
+      await play(test, "e");
+      await expect.poll(() => test.screen.text()).toContain("was changed while you edited it");
+      await play(test, "n");
+      expect(test.screen.text()).toContain("Your text is kept. e goes on with it");
+    };
+
+    it("for the next start, until it is saved", async () => {
+      const client = createFakeClient();
+      const first = createTestApp({ client });
+      editor('echo "// mine" >> "$1"');
+      await putOff(first, client);
+
+      // Nothing is asked of the first one any more: it may have been killed.
+      const next = createTestApp({ client, file: first.file });
+      await play(next, timer, "e");
+      await expect.poll(() => next.screen.text()).toContain("was changed while you edited it");
+      await play(next, "1");
+      await next.pass(0);
+      expect(await textOf(client, next)).toContain("// mine");
+
+      const last = createTestApp({ client, file: first.file });
+      editor("exit 0");
+      await play(last, timer, "e");
+      await expect.poll(() => last.screen.text()).toContain("Nothing was changed.");
+    });
+
+    it("beside the one of another window", async () => {
+      const client = createFakeClient();
+      const one = createTestApp({ client });
+      const two = createTestApp({ client, file: one.file });
+      // The second window is in its editor already when the first one keeps its text.
+      const [slow, fast] = [unsavedTexts(two.app, golden(two)), unsavedTexts(one.app, golden(one))];
+      expect(slow.look(path)).toBeNull();
+      fast.keep(path, "one", "");
+      slow.keep(path, "two", "");
+      expect(fast.look(path)?.text).toBe("two");
+      fast.drop(path);
+      expect(slow.look(path)?.text).toBe("one");
+      slow.drop(path);
+      expect(fast.look(path)).toBeNull();
+    });
+
+    it("and says so when the disk does not take it", async () => {
+      const file = settingsInMemory();
+      const full = { ...file, kept: { ...file.kept, write: () => "The disk is full." } };
+      const test = createTestApp({ file: full });
+      const unsaved = unsavedTexts(test.app, golden(test));
+      expect(unsaved.keep(path, "mine", "")).toContain("gone when you quit");
+      expect(unsaved.look(path)?.text).toBe("mine");
+      expect(
+        unsavedTexts(createTestApp().app, golden(test)).keep(path, "x".repeat(2e7), ""),
+      ).toContain("too large");
+    });
   });
 });
 
