@@ -246,8 +246,8 @@ All of these belong to this terminal. The first value is the usual one.
 | Tool calls | all, only failed, none | A group that hides some says how many. What runs or waits for you is always shown. `a` still opens all. |
 | Background updates | shown, folded | |
 | Formulas | as written, in Unicode | Only if the whole formula can be drawn, otherwise as written. `c` copies the source. |
-| **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. |
-| Order | last change, creation | "By hand" is no value: `Shift+↑↓` moves a thread in either. Projects have the same row on their page, with "by hand". |
+| **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. The pull request is the one T3's own apps show for the thread, not always the newest link, so that both say the same. |
+| Order | last change, age | "By hand" is no value: by last change `Shift+↑↓` moves a thread. By age it does not, because a place by hand means nothing in an order by age; the key says so and names this setting. Pinned ones keep their own order in both. |
 | Parts | none, working apart, by project | One setting for both. Flat is the usual form. |
 | Hidden tags | ticks | They leave the list for a fold, `▸ 4 with hidden tags`. One that needs you is shown all the same. |
 | **Look:** Colours | from the terminal, ours, a T3 theme | See Themes. |
