@@ -5,6 +5,7 @@ import type { ModelChoice, NewThreadDefaults, Project } from "../../client/types
 import { bold, padded, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Surface } from "../../ui/types.ts";
 import { fullName, optionWords, PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
+import { noProject } from "./unplaced.ts";
 import { folderHint } from "../projects/names.ts";
 import type { App } from "../types.ts";
 
@@ -71,11 +72,12 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
     here?.phase === "connected"
       ? ["Loading", ""]
       : ["not known", `until ${here?.label ?? "its machine"} is connected`];
+  const none = noProject(app);
   const rows: ReadonlyArray<readonly [name: string, ...Words]> = [
     [
       "Project",
-      project?.title ?? "none yet",
-      [project && why !== project.path ? folderHint(app, project) : null, why]
+      project?.title ?? none[0],
+      project === null ? none[1] : [project && why !== project.path ? folderHint(app, project) : null, why]
         .filter(Boolean)
         .join(", "),
     ],

@@ -5,6 +5,8 @@ const LONGEST_MS = 10_000;
 
 /** What the page says it starts with. null: only the machine knows it yet. */
 export interface Shown {
+  /** null: none was known, or it is the one of the folder somebody stands in. */
+  readonly project: string | null;
   readonly model: string | null;
   readonly permissions: string | null;
   readonly workspace: string;
@@ -14,23 +16,27 @@ export interface Soon {
   readonly wait: (start: () => void) => void;
   /** False: nothing waited. */
   readonly takeBack: () => boolean;
+  /** Something came that it may have waited for. */
+  readonly look: () => void;
 }
 
 export function createSoon(
   app: App,
   page: {
     readonly environmentId: () => string | undefined;
+    /** No project is known, and one can still turn up. */
+    readonly isFinding: () => boolean;
     readonly isLoading: () => boolean;
     readonly shown: () => Shown;
     readonly isInFront: () => boolean;
-    /** Tells when something of the settings came. Returns how to stop. */
-    readonly follow: (run: () => void) => () => void;
   },
 ): Soon {
   let end: (() => void) | null = null;
+  let look = () => {};
   const takeBack = () => {
     const stop = end;
     end = null;
+    look = () => {};
     stop?.();
     return stop !== null;
   };
@@ -38,11 +44,13 @@ export function createSoon(
     app.overview().hosts.find(({ environmentId }) => environmentId === page.environmentId());
   return {
     takeBack,
+    look: () => look(),
     wait: (start) => {
       takeBack();
-      const name = host()?.label ?? "this machine";
+      const name = host()?.label ?? "this computer";
       const before = page.shown();
       const isGone = () => {
+        if (page.environmentId() === undefined) return false;
         const phase = host()?.phase;
         return phase === undefined || phase === "offline" || phase === "blocked";
       };
@@ -50,13 +58,18 @@ export function createSoon(
         takeBack();
         app.fail(`${why} Your text stays here.`, start);
       };
-      const look = () => {
+      look = () => {
         // Whoever went on to something else is not pulled into a thread.
         if (!page.isInFront() || !app.isFree()) takeBack();
-        else if (isGone()) giveUp(`${name} is not connected.`);
+        else if (page.isFinding()) return;
+        else if (isGone()) giveUp(`${host()?.label ?? name} is not connected.`);
         else if (!page.isLoading()) {
           takeBack();
           const now = page.shown();
+          if (before.project === null && now.project !== null) {
+            app.fail(`Not started yet. Enter starts it in ${now.project}.`);
+            return;
+          }
           const other = (
             [
               ["model", "The model is another one"],
@@ -65,10 +78,11 @@ export function createSoon(
             ] as const
           ).find(([key]) => before[key] !== null && before[key] !== now[key]);
           if (other === undefined) start();
-          else app.fail(`Not started. ${other[1]} now. Enter starts it so.`);
+          else
+            app.fail(`Not started. ${other[1]} now. Enter starts it so.`);
         }
       };
-      if (isGone()) {
+      if (!page.isFinding() && isGone()) {
         giveUp(`${name} is not connected.`);
         return;
       }
@@ -77,8 +91,7 @@ export function createSoon(
         done = resolve;
       });
       const stops = [
-        page.follow(look),
-        app.client.overview.subscribe(look),
+        app.client.overview.subscribe(() => look()),
         app.clock.later(LONGEST_MS, () => giveUp(`The settings of ${name} did not come.`)),
         done,
       ];

@@ -2,7 +2,7 @@ import * as NodeOS from "node:os";
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
-import { firstThread } from "../connect/start.ts";
+import { connectAtStart, firstThread } from "../connect/start.ts";
 import { loadPieces } from "../conversation/pieces.ts";
 import { createTestApp } from "../testing.ts";
 import { keepBegun } from "./kept.ts";
@@ -253,4 +253,79 @@ it("starts by itself when the settings come late, with nothing else than what st
   await test.pass(10_000);
   expect(last()).toContain("did not come. Your text stays here.");
   expect(test.screen.text()).toContain("❯ Fix it");
+});
+
+/** The very first start: no machine is known until the search ends, and its threads come after that. */
+const firstStart = () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const overview = createSignal({
+    ...all,
+    hosts: [] as typeof all.hosts,
+    projects: [] as typeof all.projects,
+    threads: [] as typeof all.threads,
+  });
+  let end = (_: { ok: true } | { ok: false; message: string }) => {};
+  const connectLocal = () => new Promise<any>((resolve) => (end = resolve));
+  const test = createTestApp({ client: { ...client, overview, connectLocal }, size: [100, 30] });
+  void connectAtStart(test.app, null);
+  return {
+    test,
+    ends: async (how: Parameters<typeof end>[0]) => {
+      end(how);
+      await test.pass(0);
+    },
+    comes: async (more: Partial<typeof all> = {}) => {
+      overview.set({ ...all, ...more });
+      await test.pass(0);
+    },
+  };
+};
+
+it("takes a text before any machine is known, and starts it only where the person can see", async () => {
+  const { test, ends, comes } = firstStart();
+  await test.play("<ctrl+n>Fix the s and z<enter>");
+  expect(test.screen.text()).toContain("looking for T3 Code on this computer");
+  expect(test.screen.text()).toContain("Starts as soon as");
+  await comes();
+  await ends({ ok: true });
+  expect(test.app.page().key).toBe("new-thread");
+  expect(test.screen.text()).toContain("❯ Fix the s and z");
+  expect(test.screen.row(29)).toContain("Not started yet. Enter starts it in");
+  await test.play("<enter>");
+  await test.pass(0);
+  expect(test.app.page().thread?.()).toBeDefined();
+});
+
+it("leads from there to connecting when nothing is found, and keeps the text for when something is", async () => {
+  const { test, ends, comes } = firstStart();
+  await test.play("<ctrl+n>Fix it");
+  await ends({ ok: false, message: "T3 Code does not run here." });
+  expect(test.app.page().key).toBe("new-thread");
+  expect(test.screen.text()).toContain("T3 Code is not connected, Enter leads there");
+  await test.play("<enter>");
+  expect(test.app.page().key).toBe("connect");
+  expect(test.screen.text()).toContain("T3 Code does not run here.");
+  await test.play("<escape><escape>");
+  await comes();
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toContain("❯ Fix it");
+  expect(test.screen.text()).toMatch(/Project +\S/u);
+});
+
+it("does nothing to a row with letters that were typed before there were rows", async () => {
+  const { test, ends, comes } = firstStart();
+  await test.pass(2_100);
+  await test.play("ru");
+  await comes();
+  await ends({ ok: true });
+  const before = test.app.overview().threads.map(({ key, shelf, pinned }) => [key, shelf, pinned]);
+  await test.play("xszr");
+  expect(test.app.isFree()).toBe(true);
+  expect(test.app.overview().threads.map(({ key, shelf, pinned }) => [key, shelf, pinned])).toEqual(
+    before,
+  );
+  await test.pass(600);
+  await test.play("r");
+  expect(test.app.isFree()).toBe(false);
 });

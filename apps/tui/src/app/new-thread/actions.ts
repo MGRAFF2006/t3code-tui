@@ -1,13 +1,24 @@
 import { newLine } from "../../ui/blocks/line.ts";
 import { projectPage } from "../projects/target.ts";
 import type { Action, App } from "../types.ts";
+import { isLooking, notFound } from "../connect/looking.ts";
+import { createConnectPage } from "../connect/page.ts";
 import { createFirstProject } from "./first-project.ts";
 import { createNewThread, type NewThreadPage } from "./page.ts";
 import { openPlacement } from "./placement.ts";
 import { projectOf } from "./project.ts";
+import { isFinding } from "./unplaced.ts";
 
 const newPage = (app: App): NewThreadPage | null =>
   app.page().key === "new-thread" ? (app.page() as NewThreadPage) : null;
+
+/** From a text that has no project: to a machine, or to a project on it. The text is kept for the page that follows. */
+const leadOn = (app: App, folder: string | null) => {
+  if (app.overview().hosts.some(({ phase }) => phase === "connected")) {
+    app.leave(app.page());
+    app.push(createFirstProject(app, folder));
+  } else app.push(createConnectPage(app, notFound(app)));
+};
 
 export const newThreadActions = (folder: () => string | null): ReadonlyArray<Action> => [
   {
@@ -18,15 +29,21 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     hint: "new thread",
     help: "new thread",
     when: (app) =>
-      app.overview().hosts.length > 0 || "Connect to a machine first. ^K “Connect” does it.",
+      app.overview().hosts.length > 0 ||
+      isLooking(app) ||
+      "Connect to a machine first. ^K “Connect” does it.",
     run: (app) => {
       if (["new-thread", "first-project"].includes(app.page().key)) return;
       const hasProject = app
         .overview()
         .projects.some(({ scratch, archived }) => !scratch && !archived);
       app.push(
-        hasProject
-          ? createNewThread(app, { folder: folder(), project: projectPage(app)?.project() ?? null })
+        hasProject || isFinding(app)
+          ? createNewThread(app, {
+              folder: folder(),
+              project: projectPage(app)?.project() ?? null,
+              leadOn: () => leadOn(app, folder()),
+            })
           : createFirstProject(app, folder()),
       );
     },

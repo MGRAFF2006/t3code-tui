@@ -5,11 +5,18 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
+import {
+  choiceFor,
+  fullName,
+  modeGroup,
+  modelGroups,
+  permissionGroup,
+} from "../options/groups.ts";
 import { mayNot } from "../rights.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
 import { loadPieces, withPieces } from "../conversation/pieces.ts";
+import { whenLooked } from "../connect/looking.ts";
 import { cloningOf } from "../projects/clones.ts";
 import {
   endFlight,
@@ -25,10 +32,11 @@ import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } fro
 import { launch } from "./launch.ts";
 import { createNamed } from "./named.ts";
 import { canMove } from "./placement.ts";
-import { startingProject } from "./project.ts";
+import { FROM_FOLDER, startingProject } from "./project.ts";
 import { projectGroup } from "./project-group.ts";
 import { pickModels } from "./several.ts";
 import { createSoon } from "./soon.ts";
+import { isFinding, keepUnplaced, noProject, unplaced } from "./unplaced.ts";
 import { drawValues } from "./values.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
@@ -56,6 +64,8 @@ export function createNewThread(
     readonly workspace?: Workspace | null;
     /** The new thread joins it once it is started. */
     readonly group?: { readonly id: string; readonly name: string } | null;
+    /** There is no project and none will come by itself: to where one gets one. */
+    readonly leadOn?: () => void;
   },
 ): NewThreadPage {
   recoverFlight(app);
@@ -106,7 +116,10 @@ export function createNewThread(
   const save = () => {
     stopSaving?.();
     stopSaving = null;
-    if (!project) return;
+    if (!project) {
+      keepUnplaced(app, lineText(line));
+      return;
+    }
     if (flight) {
       keepFlight(app, flight);
       return;
@@ -129,6 +142,7 @@ export function createNewThread(
   };
 
   const useProject = (next: Project, note: string) => {
+    const wasNone = project === null;
     const typed = lineText(line);
     const moved = project !== next && typed !== "" ? project : null;
     project = next;
@@ -143,7 +157,14 @@ export function createNewThread(
       touched = true;
     }
     const kept = begun?.text ?? (flightOf(app) ? "" : draft.get());
-    if (!moved) line = lineOf(kept);
+    if (wasNone) {
+      // Written before there was a project. The cursor stays where somebody types.
+      const early = typed === "" ? unplaced(app) : typed;
+      if (early === "" || kept !== "") line = lineOf(together(kept, early));
+      else if (typed === "") line = lineOf(early);
+      keepUnplaced(app, "");
+      if (early !== "") saveSoon();
+    } else if (!moved) line = lineOf(kept);
     toDraft(lineText(line));
     if (moved) {
       forgetBegun(app, moved);
@@ -154,7 +175,10 @@ export function createNewThread(
     stopModels();
     models = app.client.modelsFor(next.environmentId, next.id);
     defaults = app.client.newThreadDefaults(next.environmentId, next.id);
-    const stops = [models, defaults].map((each) => each.subscribe(() => app.redraw("data")));
+    const stops = [models, defaults].map((each) => each.subscribe(() => {
+        app.redraw("data");
+        soon.look();
+      }));
     stopModels = () => {
       for (const stop of stops) stop();
     };
@@ -206,6 +230,20 @@ export function createNewThread(
         };
   };
 
+  /** Until a project is known: the first one that is takes the text. */
+  let stopFinding = () => {};
+  const find = () => {
+    if (project || isClosed) return;
+    const found = isFinding(app) ? null : startingProject(app, options.folder, lastBegun(app));
+    if (found) {
+      stopFinding();
+      useProject(found.project, found.why);
+      chosen ??= found.workspace ?? null;
+    }
+    app.redraw("data");
+    soon.look();
+  };
+
   const isLoading = () => !defaults?.get() || choices().length === 0;
   /** Why it cannot start as it stands on the screen. */
   const obstacle = (): string | null => {
@@ -235,7 +273,8 @@ export function createNewThread(
 
   const soon = createSoon(app, {
     environmentId: () => project?.environmentId,
-    isLoading,
+    isFinding: () => project === null && isFinding(app),
+    isLoading: () => project !== null && isLoading(),
     shown: () => {
       const picked = choice();
       const wanted = picked?.selection ?? model;
@@ -243,19 +282,19 @@ export function createNewThread(
       // The branches come by themselves, so only what was chosen of them counts.
       const [kind, note] = workspaceWords(place, []);
       return {
+        project: why === FROM_FOLDER ? null : (project?.title ?? null),
         model: wanted && `${wanted.instanceId}:${wanted.model}`,
         permissions: permissionOf(picked),
         workspace: note === "" ? kind : `${kind} ${note}`,
       };
     },
     isInFront,
-    follow: (run) => {
-      const stops = [models, defaults].map((each) => each?.subscribe(run));
-      return () => {
-        for (const stop of stops) stop?.();
-      };
-    },
   });
+  if (!project) {
+    line = lineOf(unplaced(app));
+    stopFinding = app.client.overview.subscribe(find);
+    whenLooked(app, find);
+  }
 
   /** The start came to nothing: the text is back before what was typed since, wherever that is now. */
   const giveBack = (sent: Begun, typed: string, reason: string | null, again: () => void) => {
@@ -298,12 +337,17 @@ export function createNewThread(
       app.say("The last one is still starting. Your text stays here.");
       return;
     }
-    if (!project) {
-      app.fail("Choose a project first, with ^O.");
+    if (!project && !isFinding(app)) {
+      if (options.leadOn) options.leadOn();
+      else app.fail("Choose a project first, with ^O.");
       return;
     }
     if (text.trim() === "") {
       app.fail("Write what the agent should do first.");
+      return;
+    }
+    if (!project) {
+      soon.wait(() => start(stay));
       return;
     }
     const from = project;
@@ -560,6 +604,7 @@ export function createNewThread(
       soon.takeBack();
       save();
       stopModels();
+      stopFinding();
       suggestions.close();
     },
   };

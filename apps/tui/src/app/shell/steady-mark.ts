@@ -22,6 +22,8 @@ export interface SteadyMark {
       readonly typing: boolean;
       /** This key does something to the marked row. Others, such as `f` for the filter, always work. */
       readonly acts: () => boolean;
+      /** This key does nothing here. */
+      readonly idle: () => boolean;
     },
   ) => boolean;
 }
@@ -36,6 +38,9 @@ export function createSteadyMark(now: () => number): SteadyMark {
   let own: { readonly place: object; readonly key: string | null; readonly at: number } | null =
     null;
 
+  /** The last letter that did nothing, such as one of a word that somebody types too soon. */
+  let early: { readonly place: object; readonly at: number } | null = null;
+
   const isOwn = (place: object, before: string) =>
     own !== null &&
     own.place === place &&
@@ -48,17 +53,18 @@ export function createSteadyMark(now: () => number): SteadyMark {
       const how = touched;
       touched = "none";
       last.set(place, marked?.key ?? null);
-      if (before === null || marked === null || marked.key === before) return;
+      const isEarly = early?.place === place && now() - early.at < REST_MS;
+      if (marked === null || marked.key === before || (before === null && !isEarly)) return;
       if (how === "moved") {
         // Moving or typing is a choice of its own, made after the change.
         resting = null;
         return;
       }
-      if (isOwn(place, before)) return;
-      if (how === "acted" && marked.has(before)) return;
-      resting = { place, until: now() + REST_MS, word: false };
+      if (before !== null && isOwn(place, before)) return;
+      if (before !== null && how === "acted" && marked.has(before)) return;
+      resting = { place, until: now() + REST_MS, word: isEarly };
     },
-    takes: (place, event, { typing, acts }) => {
+    takes: (place, event, { typing, acts, idle }) => {
       if (event.type === "mouse") {
         if (event.action !== "move") touched = touched === "moved" ? "moved" : "acted";
         return true;
@@ -74,6 +80,10 @@ export function createSteadyMark(now: () => number): SteadyMark {
           resting = { place, until: now() + REST_MS, word: true };
           return false;
         }
+      }
+      if (isLetter && !typing && idle()) {
+        early = { place, at: now() };
+        return true;
       }
       if (isEnter) touched = touched === "moved" ? "moved" : "acted";
       else {
