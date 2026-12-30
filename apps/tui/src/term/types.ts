@@ -97,7 +97,7 @@ export interface CellStyle {
 /** The escape codes a renderer needs inside a frame. Everything takes effect at the cursor of the terminal. */
 export interface FrameEncoder {
   moveTo(x: number, y: number): string;
-  /** Clears the screen in the plain style. */
+  /** Clears the text of the whole screen in the plain style and moves to the top left. Images stay. */
   clear(): string;
   /** Clears from the cursor to the end of the row, in the style that is set. */
   clearLine(): string;
@@ -105,7 +105,7 @@ export interface FrameEncoder {
   style(next: CellStyle | null, previous: CellStyle | null): string;
   /** Kitty images. Use them only if `capabilities.images` is `kitty`. */
   readonly image: {
-    /** Gives the terminal a PNG under a number of our choice, without showing it. */
+    /** Gives the terminal a PNG under a number of our choice, without showing it. Again after `suspend`. */
     transmit(id: number, png: Uint8Array): string;
     /** Shows it in a rectangle of cells. A second place moves it. The cursor stays at the top left corner. */
     place(

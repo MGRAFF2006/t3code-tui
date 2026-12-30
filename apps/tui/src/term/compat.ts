@@ -42,6 +42,12 @@ const PLAIN: CellStyle = {
 const log: Array<string> = [];
 let typedText = "";
 let message = "";
+/** Eight by eight pixels of red and blue. */
+const PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAfklEQVR42g3JQQEAIQgAwWuCTSDHfqQJNpEm2ESbeM53vo/buMZ17uAmd3EP9/vYjW1sZw92shf7sF9Uo4xyalBJLepQL2ZjGtOZg5nMxTzMF9EII5wYRBKLOMSL3uhGd/qgJ33RD/2FNtRQRwea6EIP+kIaYogjA0lkIQf5AUgzVkEX9BEVAAAAAElFTkSuQmCC",
+  "base64",
+);
+let picture: "none" | "new" | "shown" = "none";
 
 const describe = (event: TerminalEvent): string => {
   if (event.type === "key") {
@@ -63,10 +69,13 @@ function draw(): void {
     if (y >= rows - 1) return;
     frame += `${encode.moveTo(0, y++)}${encode.style(style, null)}${text.slice(0, columns)}${encode.style(null, style)}`;
   };
-  row("compat: ^Q quit  F2 copy  F3 notify  F4 progress  F5 editor  F6 crash  F7 title", {
-    ...PLAIN,
-    bold: true,
-  });
+  row(
+    "compat: ^Q quit  F2 copy  F3 notify  F4 progress  F5 editor  F6 crash  F7 title  F8 crash later  F9 image",
+    {
+      ...PLAIN,
+      bold: true,
+    },
+  );
   const facts = Object.entries(capabilities).map(
     ([name, value]) => `${name} ${name === "palette" && value ? "read" : JSON.stringify(value)}`,
   );
@@ -91,6 +100,11 @@ function draw(): void {
   row(message);
   const space = Math.max(0, rows - y - 1);
   for (const entry of log.slice(-space)) row(entry);
+  if (picture !== "none" && capabilities.images === "kitty") {
+    if (picture === "new") frame += encode.image.transmit(7, PICTURE);
+    picture = "shown";
+    frame += encode.image.place(7, { x: columns - 22, y: rows - 12, width: 20, height: 10 });
+  }
   frame += `${encode.moveTo(0, rows - 1)}> ${typedText.slice(-(columns - 4))}`;
   const width = Math.min(columns - 1, 2 + [...typedText].length);
   terminal.writeFrame(frame, { x: width, y: rows - 1, shape: "bar" });
@@ -129,6 +143,13 @@ async function act(key: string): Promise<void> {
     process.nextTick(() => {
       throw new Error("This one as well.");
     });
+  if (key === "f9") {
+    const show = picture === "none";
+    picture = show ? "new" : "none";
+    say(show ? `image: ${terminal.capabilities.images ?? "not possible"}` : "image removed");
+    if (!show && terminal.capabilities.images === "kitty")
+      terminal.writeFrame(terminal.encode.image.remove(7), null);
+  }
   if (key === "f7") terminal.setTitle("(3) T3 Code ✓");
 }
 

@@ -90,7 +90,10 @@ const rows = NodeFS.readdirSync(folder)
     const report: Report = JSON.parse(NodeFS.readFileSync(NodePath.join(folder, file), "utf8"));
     return [name.replaceAll("+", " + "), ...COLUMNS.map(([, form]) => form(report, name))];
   })
-  .toSorted((one, other) => Number(one[0]!.includes("tmux")) - Number(other[0]!.includes("tmux")));
+  .toSorted(
+    ([one = ""], [other = ""]) =>
+      Number(one.includes("tmux")) - Number(other.includes("tmux")) || one.localeCompare(other),
+  );
 
 const line = (cells: ReadonlyArray<string>) => `| ${cells.join(" | ")} |`;
 process.stdout.write(

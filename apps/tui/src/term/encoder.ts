@@ -16,6 +16,7 @@ function safeLink(link: string): string {
 export function createEncoder(
   capabilities: () => Capabilities,
   wrap: (sequence: string) => string,
+  onImage: () => void,
 ) {
   let known = capabilities();
   let cache = new WeakMap<CellStyle, string>();
@@ -49,7 +50,8 @@ export function createEncoder(
 
   const encoder: FrameEncoder = {
     moveTo: (x, y) => `\x1b[${y + 1};${x + 1}H`,
-    clear: () => "\x1b[0m\x1b[2J",
+    // Clearing "all" would make Kitty and Ghostty throw away the images as well, even their data.
+    clear: () => "\x1b[0m\x1b[H\x1b[J",
     clearLine: () => "\x1b[K",
     style(next, previous) {
       const current = capabilities();
@@ -70,6 +72,7 @@ export function createEncoder(
     },
     image: {
       transmit(id, png) {
+        onImage();
         const data = Buffer.from(png.buffer, png.byteOffset, png.byteLength).toString("base64");
         let sequence = "";
         for (let at = 0; at < data.length; at += CHUNK) {

@@ -92,9 +92,10 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   let title: string | null = null;
   let shape = 0;
   let progressShown = false;
+  let imagesSent = false;
   let unfinishedTimer: ReturnType<typeof setTimeout> | null = null;
   let publishTimer: ReturnType<typeof setTimeout> | null = null;
-  let colorTimer: ReturnType<typeof setTimeout> | null = null;
+  let tmuxTimer: ReturnType<typeof setTimeout> | null = null;
 
   const send = (event: TerminalEvent) => {
     for (const listener of listeners) listener(event);
@@ -133,14 +134,23 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       ask(Sequences.colorQueries(true));
   };
 
+  /** tmux learns about the terminal outside a little after its start, and that terminal can change later. */
+  const refreshTmux = async () => {
+    answers.tmux = (await askTmux(env)) ?? answers.tmux;
+    publish();
+  };
+
   const askLater = async () => {
     if (simple) return;
     if (multiplexer(env, answers.version) === "tmux") {
-      answers.tmux = await askTmux(env);
-      publish();
+      await refreshTmux();
+      if (state !== "running") return;
+      tmuxTimer = setTimeout(() => {
+        void refreshTmux();
+        if (answers.background === null) askColors();
+      }, NEW_TMUX);
     } else if (multiplexer(env, answers.version) !== null) return;
-    // A tmux that has just started does not know the colours outside yet, over a slow link for longer.
-    if (answers.background === null) colorTimer = setTimeout(askColors, NEW_TMUX);
+    // A tmux that has just started does not know the colours outside yet.
     const colors = answers.background === null ? Sequences.colorQueries(true) : "";
     if (state === "running") ask(Sequences.laterQuestions(outside) + colors);
   };
@@ -189,8 +199,9 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       return;
     }
     send(token);
-    if (token.type === "focus" && token.focused && !((answers.modes.get(2031) ?? 0) > 0))
-      askColors();
+    if (token.type !== "focus" || !token.focused) return;
+    if (answers.tmux !== null) void refreshTmux();
+    if (!((answers.modes.get(2031) ?? 0) > 0)) askColors();
   };
 
   const parser = new InputParser(onToken, env.TERM === "linux");
@@ -232,7 +243,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   const leave = () => {
     if (unfinishedTimer !== null) clearTimeout(unfinishedTimer);
     if (publishTimer !== null) clearTimeout(publishTimer);
-    if (colorTimer !== null) clearTimeout(colorTimer);
+    if (tmuxTimer !== null) clearTimeout(tmuxTimer);
     unfinishedTimer = null;
     publishTimer = null;
     io.close();
@@ -246,9 +257,11 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
         title !== null && /^(?:WezTerm|ghostty)/.test(answers.version ?? "")
           ? `\x1b]2;${Sequences.ST}`
           : "";
-      const extra = `${undo}${untitled}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
+      const images = imagesSent ? outside(Sequences.REMOVE_IMAGES) : "";
+      const extra = `${undo}${untitled}${images}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
       shape = 0;
       progressShown = false;
+      imagesSent = false;
       const answering = answers.settled || rounds > 0;
       const text = `${Sequences.leave(simple, extra)}${answering ? Sequences.ATTRIBUTES_QUERY : ""}`;
       if (output.finish(text, LEAVE_LIMIT) && answering) {
@@ -327,7 +340,11 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       return output.roundTrip;
     },
     answers,
-    encode: createEncoder(() => current, outside),
+    encode: createEncoder(
+      () => current,
+      outside,
+      () => (imagesSent = true),
+    ),
     onEvent(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

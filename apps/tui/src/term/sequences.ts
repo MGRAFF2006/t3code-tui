@@ -9,6 +9,7 @@ const hex = (text: string) => Buffer.from(text, "latin1").toString("hex");
 
 export const setMode = mode;
 export const ATTRIBUTES_QUERY = `${ESC}[c`;
+export const REMOVE_IMAGES = `${ESC}_Ga=d,d=A,q=2${ESC}\\`;
 export const STATUS_QUERY = `${ESC}[5n`;
 export const FRAME_START = `${mode(2026, true)}${mode(25, false)}`;
 export const FRAME_END = mode(2026, false);

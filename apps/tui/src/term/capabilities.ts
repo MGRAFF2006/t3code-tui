@@ -218,7 +218,8 @@ export function notificationForm(answers: Answers): NotificationForm {
 }
 
 function images(env: Env, answers: Answers): Capabilities["images"] {
-  if (answers.graphics) return "kitty";
+  // Through tmux the terminal outside answers, but the image lands wherever tmux last left its cursor and stays there.
+  if (answers.graphics && answers.tmux === null) return "kitty";
   if (/^(?:iTerm2|WezTerm)/i.test(answers.version ?? "")) return "iterm2";
   // tmux says yes for itself, whatever is outside.
   if (answers.tmux !== null) return answers.tmux.features.includes("sixel") ? "sixel" : null;
