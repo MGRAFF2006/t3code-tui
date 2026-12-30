@@ -22,8 +22,8 @@ this repository. The checksums only find a damaged download.
 
 - **T3 Code runs on this computer:** it signs in by itself.
 - **Your work is on another machine:** choose “Another machine” on the first page, or press `a` in the list. The machines of
-  your SSH settings stand there, and `user@host` works too. It uses the T3 Code that runs there. If there is none, it asks
-  before it starts or installs one.
+  your SSH settings stand there, and `user@host` works too. It uses the T3 Code that runs there. If none runs, it asks before
+  it starts or installs one. That one then goes on running, and is started again when you connect later.
 - **There is no SSH to it:** run `t3 pair` on that machine and paste the link, or start with `t3-tui --pair LINK`.
 
 It remembers the machine. What you have opened can be read without a connection, and what you send then goes out later.
@@ -48,22 +48,25 @@ It remembers the machine. What you have opened can be read without a connection,
 An approval is `y` or `n`, a question is a number. While the agent works, `Enter` puts your message in line and `Ctrl+S` gives it
 to the agent at once. `Ctrl+Q` quits, and the agents go on. Everything else is in `Ctrl+K`.
 
-## Scripts, status bars and keys of your desktop
+## Scripts, links and your desktop
 
-These do one thing, print it and end. With them goes everything that a shell can start:
+These do one thing, print it and end:
 
 ```sh
-t3-tui list                            # your threads and what they need
-t3-tui list --json | jq 'map(select(.needsYou)) | length'   # a number for a status bar
-t3-tui new "Update the dependencies"   # in the project of this folder, or --in PROJECT
-git diff | t3-tui new --in scoreboard -
-t3-tui send "Timer drifts" "Go on"
-t3-tui run "Nightly check"             # a scheduled task, now
+t3-tui list                                                  # your threads and what they need
+t3-tui list --json | jq 'map(select(.needsYou)) | length'    # a number for a status bar
+id=$(t3-tui new "Update the dependencies")                   # in the project of this folder, or --in PROJECT
+git diff | t3-tui send "$id" -                               # - reads the text from the standard input
+t3-tui run "Nightly check"                                   # a scheduled task, now
 ```
 
-They print the thread's ID, say the rest on the error output and end with 1 when something did not work. For a key of your
-desktop, let it run `t3-tui --window`, which opens a terminal of its own; `TERMINAL` names yours. `Ctrl+K`, "This computer"
-puts T3 Code into the menu of programs and lets `t3code://` links open here.
+`new`, `send` and `run` start an agent, which can cost money. `new` prints the ID of its thread, `send` takes an ID or a whole
+title. Everything else is said on the error output, also which machine did not answer. The exit code is 1 when something did
+not work, and 2 when the command was written wrong. Scripts should read `--json`: names can have spaces.
+
+`t3-tui LINK` opens the link of a thread, a prompt or a pairing. A prompt is only put into the box, and a pairing asks first.
+On a Linux desktop `Ctrl+K` “This computer” puts T3 Code into the menu and lets `t3code://` links open here. For a key of your
+desktop use `t3-tui --window`, which opens a terminal of its own. `TERMINAL` says which one.
 
 ## What needs another program
 

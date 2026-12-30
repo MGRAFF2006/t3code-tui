@@ -35,8 +35,8 @@ export type Arguments =
 export const HELP = `T3 Code in the terminal
 
   t3-tui                 opens your threads
-  t3-tui THREAD          opens a thread, by its link or its ID
-  t3-tui LINK            opens a prompt link with its text in the box
+  t3-tui THREAD          opens a thread by its ID
+  t3-tui LINK            opens the link of a thread, a prompt or a pairing
   t3-tui FOLDER          a new thread in the project of a folder: \`t3-tui .\`
   t3-tui --pair LINK     connects by the link that \`t3 pair\` prints on a machine
   t3-tui --fake          shows made-up threads, to look around without a server
