@@ -27,6 +27,7 @@ const OPEN: {
 } = {
   overview: (client) => client.overview,
   older: (client) => client.older,
+  settings: (client, environmentId, projectId) => client.settings(environmentId, projectId),
   clone: (client, environmentId, source) => client.clone(environmentId, source),
   uploads: (client) => client.uploads,
   thread: (client, ref) => client.open(ref),

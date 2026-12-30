@@ -24,6 +24,7 @@ import type { CloneArea } from "./areas/clone/types.ts";
 import type { WorktreeArea } from "./areas/worktrees/types.ts";
 import type { RepositoryArea } from "./areas/repositories/types.ts";
 import type { StashArea } from "./areas/stash/types.ts";
+import type { SettingsArea } from "./areas/settings/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
 import type { GitArea } from "./areas/git/types.ts";
@@ -420,6 +421,7 @@ export interface T3Client
     AttachmentArea,
     StashArea,
     CloneArea,
+    SettingsArea,
     RepositoryArea,
     WorktreeArea,
     PullRequestArea,

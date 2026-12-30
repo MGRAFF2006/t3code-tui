@@ -24,6 +24,7 @@ import {
 } from "./probe-tools.ts";
 import { conversation } from "./probe-conversation.ts";
 import { places } from "./probe-places.ts";
+import { machine } from "./probe-machine.ts";
 import { asks } from "./probe-asks.ts";
 import { forge } from "./probe-forge.ts";
 import { work } from "./probe-work.ts";
@@ -486,6 +487,7 @@ const parts = {
   ...work,
   ...forge,
   ...asks,
+  ...machine,
   ...places,
   ...conversation,
 };

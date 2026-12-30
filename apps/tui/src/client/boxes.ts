@@ -8,6 +8,7 @@ import type { Git, GitState } from "./areas/git/types.ts";
 import type { StartedFromPlan } from "./areas/rewind/types.ts";
 import type { Clone, CloneState } from "./areas/clone/types.ts";
 import { forward } from "./worker/forward.ts";
+import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
@@ -272,6 +273,7 @@ export const watchedAreas = (
   T3Client,
   | "older"
   | "clone"
+  | "settings"
   | "search"
   | "suggest"
   | "diff"
@@ -312,6 +314,15 @@ export const watchedAreas = (
       }
       return known;
     },
+    settings: (environmentId, projectId) =>
+      forward<SettingsState, Settings>(
+        bridge.watch<"settings", SettingsState>("settings", [environmentId, projectId], {
+          loading: true,
+          problem: null,
+          settings: [],
+        }),
+        ["set", "reset"],
+      ),
     clone: (environmentId, source) =>
       forward<CloneState, Clone>(
         bridge.watch<"clone", CloneState>("clone", [environmentId, source], {

@@ -1,0 +1,239 @@
+/** The settings of a machine and of its projects, by the catalogue. */
+import { patchProjectOverrides } from "@t3tools/client-runtime/scoped-settings";
+import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  idleCompactionPatch,
+  type IdleCompactionMode,
+  type ProjectScopedServerSettingKey,
+  PROJECT_SCOPED_SERVER_SETTING_KEYS,
+  readsIdleCompactionModes,
+  type ServerSettings,
+  type ServerSettingsPatch,
+} from "@t3tools/contracts/settings";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import * as Equal from "effect/Equal";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import { act, type Asker } from "../../ask.ts";
+import { failure } from "../../errors.ts";
+import { modelLabel } from "../../models.ts";
+import { createSignal, keep, keepRows } from "../../signal.ts";
+import type { Result } from "../../types.ts";
+import { CATALOGUE, type Definition } from "./catalogue.ts";
+import type { Setting, Settings, SettingsArea, SettingsState, SettingValue } from "./types.ts";
+
+const PER_PROJECT: ReadonlySet<string> = new Set(PROJECT_SCOPED_SERVER_SETTING_KEYS);
+const idOf = ({ key, field }: Definition) => (field === undefined ? key : `${key}.${field}`);
+
+function valueOf(settings: ServerSettings, { key, field }: Definition): SettingValue {
+  if (key === "idleCompaction" && settings.idleCompaction === undefined)
+    // An older server has the same choice under its first name.
+    return readsIdleCompactionModes(settings)
+      ? (settings.compactIdleThreads as string)
+      : settings.compactIdleThreads
+        ? "beforeCacheExpires"
+        : "onReturn";
+  const value = settings[key] as unknown;
+  return (
+    field === undefined ? (value ?? null) : ((value as Record<string, unknown>)[field] ?? null)
+  ) as SettingValue;
+}
+
+const problemWith = ({ kind }: Definition, value: SettingValue): string | null => {
+  const no = "This value does not fit here.";
+  switch (kind.type) {
+    case "switch":
+      return typeof value === "boolean" ? null : no;
+    case "choice":
+      return kind.choices.some((choice) => choice.value === value) ? null : no;
+    case "text":
+      return typeof value === "string" ? null : no;
+    case "number":
+      if (value === null) return kind.off === null ? no : null;
+      return Number.isInteger(value) &&
+        (value as number) >= kind.least &&
+        (value as number) <= kind.most
+        ? null
+        : `Enter a number from ${kind.least} to ${kind.most}.`;
+    case "model":
+      if (value === null) return kind.off === null ? "Choose a model." : null;
+      return typeof value === "object" ? null : no;
+  }
+};
+
+/** Whole objects are stored, so a part of one is filled up with the rest of what is used now. */
+function patchOf(
+  settings: ServerSettings,
+  { key, field }: Definition,
+  value: SettingValue,
+): ServerSettingsPatch {
+  if (key === "idleCompaction") return idleCompactionPatch(settings, value as IdleCompactionMode);
+  // Choosing a profile drops the intervals someone set by hand before.
+  if (key === "backgroundActivity")
+    return { backgroundActivity: { schemaVersion: 1, profile: value, overrides: {} } } as never;
+  if (field === undefined) return { [key]: value };
+  return { [key]: { ...(settings[key] as object), [field]: value } };
+}
+
+export function createSettings(services: Asker): SettingsArea {
+  const { atoms, registry } = services;
+  return {
+    settings: (environmentId, projectId): Settings => {
+      const configAtom = atoms.server.configValueAtom(environmentId);
+      const projectAtom = projectId
+        ? atoms.projects.projectAtom({ environmentId, projectId })
+        : Atom.make(null);
+      const sessionAtom = atoms.session.sessionStateAtom(environmentId);
+
+      const row = (
+        config: ServerConfig,
+        mayWrite: boolean,
+        definition: Definition,
+        of: {
+          readonly settings: ServerSettings;
+          readonly sources: Readonly<Record<string, string>>;
+        },
+      ): Setting => {
+        const { key, kind } = definition;
+        const value = valueOf(of.settings, definition);
+        const standard = valueOf(DEFAULT_SERVER_SETTINGS, definition);
+        const source = projectId ? of.sources[key] : undefined;
+        const { managedPolicy } = config;
+        return {
+          id: idOf(definition),
+          label: definition.label,
+          group: definition.group,
+          scope: PER_PROJECT.has(key) ? "project" : "machine",
+          kind,
+          value,
+          shown: words(config, definition, value),
+          default: standard,
+          from:
+            source === "project" || source === "t3.json"
+              ? source
+              : Equal.equals(value, standard)
+                ? "default"
+                : "machine",
+          explanation: definition.explanation ?? null,
+          locked: !mayWrite
+            ? "This client may only look at the settings. Pair it again with more access."
+            : managedPolicy && isManagedSettingPath(managedPolicy, key)
+              ? `Managed by ${managedPolicy.organization}.`
+              : projectId && !PER_PROJECT.has(key)
+                ? "This one is the same for every project of the machine."
+                : null,
+        };
+      };
+      const state = createSignal<SettingsState>({ loading: true, problem: null, settings: [] });
+      const resolved = (settings: ServerSettings) =>
+        projectId
+          ? resolveProjectSettings(settings, projectId, registry.get(projectAtom), null)
+          : { settings, sources: {} };
+      const show = () => {
+        const config = registry.get(configAtom);
+        if (config === null) return;
+        const session = AsyncResult.getOrElse(registry.get(sessionAtom), () => null);
+        const mayWrite = session !== null && sessionGrantsScope(session, AuthSettingsWriteScope);
+        const of = resolved(config.settings) as Parameters<typeof row>[3];
+        const settings = CATALOGUE.map((definition) => row(config, mayWrite, definition, of));
+        const before = state.get();
+        state.set(
+          keep(before, {
+            loading: false,
+            problem: null,
+            settings: keepRows(before.settings, settings, ({ id }) => id),
+          }),
+        );
+      };
+      const stop = registry.subscribe(
+        Atom.make((get) => [get(configAtom), get(projectAtom), get(sessionAtom)] as const),
+        () => queueMicrotask(show),
+      );
+      show();
+
+      const write = async (
+        id: string,
+        patch: (settings: ServerSettings, definition: Definition) => ServerSettingsPatch | Result,
+      ): Promise<Result> => {
+        const config = registry.get(configAtom);
+        const definition = CATALOGUE.find((candidate) => idOf(candidate) === id);
+        const setting = state.get().settings.find((candidate) => candidate.id === id);
+        if (!config || !definition || !setting) return failure("This setting is not here.");
+        if (setting.locked !== null) return failure(setting.locked);
+        const made = patch(config.settings, definition);
+        if ("ok" in made) return made as Result;
+        return act(
+          services,
+          atoms.server.updateSettings,
+          environmentId,
+          { patch: made },
+          "The setting could not be saved.",
+        );
+      };
+      return {
+        get: state.get,
+        subscribe: state.subscribe,
+        set: (id, value) =>
+          write(id, (settings, definition) => {
+            const problem = problemWith(definition, value);
+            if (problem !== null) return failure(problem);
+            const patch = patchOf(resolved(settings).settings as ServerSettings, definition, value);
+            return projectId
+              ? {
+                  projectSettingsOverrides: {
+                    [projectId]: patchProjectOverrides(settings, projectId, patch),
+                  },
+                }
+              : patch;
+          }),
+        reset: (id) =>
+          write(id, (settings, definition) =>
+            projectId
+              ? withoutOverride(
+                  settings,
+                  projectId,
+                  definition.key as ProjectScopedServerSettingKey,
+                )
+              : patchOf(settings, definition, valueOf(DEFAULT_SERVER_SETTINGS, definition)),
+          ),
+        close: stop,
+      };
+    },
+  };
+}
+
+function withoutOverride(
+  settings: ServerSettings,
+  projectId: ProjectId,
+  key: ProjectScopedServerSettingKey,
+): ServerSettingsPatch {
+  const { [key]: _gone, ...rest } = settings.projectSettingsOverrides[projectId] ?? {};
+  return {
+    projectSettingsOverrides: { [projectId]: Object.keys(rest).length === 0 ? null : rest },
+  } as ServerSettingsPatch;
+}
+
+function words(config: ServerConfig, { kind, key }: Definition, value: SettingValue): string {
+  switch (kind.type) {
+    case "switch":
+      return value === true ? "On" : "Off";
+    case "choice":
+      return (
+        kind.choices.find((choice) => choice.value === value)?.label ??
+        (key === "backgroundActivity" ? "Advanced" : String(value))
+      );
+    case "text":
+      return typeof value === "string" && value !== "" ? value : "";
+    case "number":
+      return value === null ? (kind.off ?? "") : `${String(value)} ${kind.unit}`;
+    case "model":
+      return value === null
+        ? (kind.off ?? "")
+        : modelLabel(config.providers, value as ModelSelection);
+  }
+}
