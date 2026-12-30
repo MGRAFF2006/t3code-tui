@@ -34,6 +34,7 @@ const NO_REPOSITORY_YET: GitState = {
   branch: null,
   onDefaultBranch: false,
   tracked: false,
+  asking: true,
   remote: false,
   ahead: 0,
   behind: 0,
