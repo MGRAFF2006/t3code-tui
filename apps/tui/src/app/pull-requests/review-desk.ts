@@ -13,7 +13,7 @@ import { byGuide, excerptAt, markOf, type Spot, type Tour } from "./guide-rows.t
 import type { DiscussedThread } from "./pull-parts.ts";
 import { createGuideOrder, type GuideOrder } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
-import { type Note, noteKey, placeNotes, withNotes } from "./review-notes.ts";
+import { groupNotes, type Note, noteKey, placeNotes, withNotes } from "./review-notes.ts";
 import { isBehind } from "./submit.ts";
 
 const MINUTE = 60_000;
@@ -21,6 +21,7 @@ const CUT = "The forge cut this diff at its size limit. b shows everything in th
 const BEHIND =
   "New commits came in since you wrote your comments. Look at the changes again before you submit.";
 const NONE: ReadonlyArray<never> = [];
+const NOWHERE: ReturnType<typeof placeNotes> = new Map();
 
 export interface ReviewStart {
   /** Only the changes of one commit. */
@@ -114,7 +115,7 @@ export function createReviewDesk(
     },
   );
 
-  const notes = (): ReadonlyArray<Note> =>
+  const allNotes = (): ReadonlyArray<Note> =>
     commit
       ? NONE
       : [
@@ -129,11 +130,33 @@ export function createReviewDesk(
             })),
           ),
         ];
+  let grouped: {
+    readonly by: ReadonlyArray<unknown>;
+    readonly byPath: ReadonlyMap<string, ReadonlyArray<Note>>;
+  } | null = null;
+  /** By file, because a large change has hundreds of files and as many notes. */
+  const notesAt = (path: string): ReadonlyArray<Note> => {
+    const by = [pull.get().details?.discussion, drafts.get(), order?.shown()];
+    if (!grouped || by.some((value, index) => value !== grouped!.by[index]))
+      grouped = { by, byPath: groupNotes(allNotes()) };
+    return grouped.byPath.get(path) ?? NONE;
+  };
   const isOpen = (note: Note) =>
     opens.get(noteKey(note)) ?? (note.kind === "thread" && !note.thread.resolved);
-  const notesOf = (id: string): ReadonlyMap<number, ReadonlyArray<Note>> => {
+  const placed = new Map<
+    string,
+    { readonly by: ReadonlyArray<unknown>; readonly notes: ReturnType<typeof placeNotes> }
+  >();
+  const notesOf = (id: string): ReturnType<typeof placeNotes> => {
     const file = files.find(id);
-    return file === null ? new Map() : placeNotes(file, files.items(id), notes());
+    const own = file === null ? NONE : notesAt(file.path);
+    if (file === null || own.length === 0) return NOWHERE;
+    const by = [own, files.items(id)];
+    const known = placed.get(id);
+    if (known?.by.every((value, index) => value === by[index])) return known.notes;
+    const notes = placeNotes(file, files.items(id), own);
+    placed.set(id, { by, notes });
+    return notes;
   };
   /** What the row of a file says besides its name. */
   const tag = (id: string) => {

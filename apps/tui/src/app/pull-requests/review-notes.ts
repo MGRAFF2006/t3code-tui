@@ -5,7 +5,9 @@ import type { LineComment } from "../../client/areas/pulls/types.ts";
 import { type DiffItem, underDiff } from "../../ui/text/diff.ts";
 import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import type { DiffFile } from "../../client/areas/diffs/types.ts";
+import type { Line } from "../../ui/types.ts";
 import type { Row } from "../diff/rows.ts";
+import { age } from "../format.ts";
 import { markdownLines } from "./parts.ts";
 import { type DiscussedThread, threadKey, threadLines } from "./pull-parts.ts";
 
@@ -41,6 +43,25 @@ const holds = (item: DiffItem, { line, side }: Pick<DiscussedThread, "line" | "s
     ? item.before === line && item.kind !== "added"
     : item.after === line && item.kind !== "removed";
 
+const pathOf = (note: Note) =>
+  note.kind === "mine"
+    ? note.comment.path
+    : note.kind === "thread"
+      ? note.thread.path
+      : note.note.path;
+
+export function groupNotes(notes: ReadonlyArray<Note>): ReadonlyMap<string, ReadonlyArray<Note>> {
+  const byPath = new Map<string, Array<Note>>();
+  for (const note of notes) {
+    const path = pathOf(note);
+    if (path === null) continue;
+    const known = byPath.get(path);
+    if (known) known.push(note);
+    else byPath.set(path, [note]);
+  }
+  return byPath;
+}
+
 /** The notes of a file by the item they stand under. Those whose line is not shown are only on the page before. */
 export function placeNotes(
   file: Pick<DiffFile, "path">,
@@ -49,13 +70,7 @@ export function placeNotes(
 ): ReadonlyMap<number, ReadonlyArray<Note>> {
   const placed = new Map<number, Array<Note>>();
   for (const note of notes) {
-    const path =
-      note.kind === "mine"
-        ? note.comment.path
-        : note.kind === "thread"
-          ? note.thread.path
-          : note.note.path;
-    if (path !== file.path) continue;
+    if (pathOf(note) !== file.path) continue;
     const at = items.findIndex(
       (item) =>
         item.kind !== "hunk" &&
@@ -79,7 +94,21 @@ export interface NoteLook {
   readonly isOpen: (note: Note) => boolean;
 }
 
-export function noteLines(note: Note, { width, now, isOpen }: NoteLook) {
+/** What was drawn for a note. Its text is Markdown, and most frames change none of it. */
+const drawn = new WeakMap<Note, { readonly key: string; readonly lines: ReadonlyArray<Line> }>();
+
+export function noteLines(note: Note, look: NoteLook): ReadonlyArray<Line> {
+  const ages =
+    note.kind === "thread" ? note.thread.remarks.map(({ at }) => age(at, look.now)).join() : "";
+  const key = `${look.width} ${look.isOpen(note)} ${ages}`;
+  const known = drawn.get(note);
+  if (known?.key === key) return known.lines;
+  const lines = linesOf(note, look);
+  drawn.set(note, { key, lines });
+  return lines;
+}
+
+function linesOf(note: Note, { width, now, isOpen }: NoteLook): ReadonlyArray<Line> {
   const room = Math.max(12, width - NOTE_INDENT);
   if (note.kind === "guide")
     return underDiff([
@@ -110,6 +139,8 @@ export function withNotes(
   tag: (file: string) => string,
 ): ReadonlyArray<Row> {
   const all: Array<Row> = [];
+  let at: string | null = null;
+  let notes: ReadonlyMap<number, ReadonlyArray<Note>> = new Map();
   rows.forEach((row, index) => {
     const isHeading = row.item === null && !row.passed && row.file !== "";
     const words = isHeading ? tag(row.file) : "";
@@ -127,11 +158,14 @@ export function withNotes(
     const { file, item } = row;
     const next = rows[index + 1];
     if (item === null || (next?.file === file && next.item === item)) return;
-    notesOf(file)
-      .get(item)
-      ?.forEach((note, comment) => {
-        for (const line of noteLines(note, look)) all.push({ file, item, comment, line });
-      });
+    // Asked once for each file: a large one has thousands of rows.
+    if (at !== file) {
+      at = file;
+      notes = notesOf(file);
+    }
+    notes.get(item)?.forEach((note, comment) => {
+      for (const line of noteLines(note, look)) all.push({ file, item, comment, line });
+    });
   });
   return all;
 }
