@@ -40,6 +40,32 @@ export function markdownLines(text: string, width: number, gutter = INDENT): Rea
   return drawn.lines(width);
 }
 
+const LONG_ROWS = 16;
+const SHOWN_ROWS = 10;
+const ROW = 72;
+/** What would push everything below it out of sight. It begins closed, whatever the width of the page. */
+export const isLong = (text: string): boolean =>
+  readable(text)
+    .split("\n")
+    .reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / ROW)), 0) > LONG_ROWS;
+
+/** Its beginning, and a row that says how much more there is. */
+function shownLines(
+  text: string,
+  width: number,
+  gutter: number,
+  open: boolean,
+): ReadonlyArray<Line> {
+  const lines = markdownLines(text, width, gutter);
+  if (open || !isLong(text)) return lines;
+  const start = lines.slice(0, SHOWN_ROWS);
+  while (start.at(-1)?.spans.length === 0) start.pop();
+  const left = lines.length - start.length;
+  if (left <= 1) return lines;
+  const words = [folded(false), quiet(` ${left} more lines`)];
+  return [...start, { spans: [{ text: " ".repeat(gutter) }, ...words], gutter: gutter + 2 }];
+}
+
 const reactionSpans = (reactions: ReadonlyArray<Reaction>): ReadonlyArray<Span> =>
   reactions.flatMap(({ content, count, mine }, index) => {
     const sign = REACTIONS.find((each) => each.content === content)?.sign ?? content;
@@ -56,11 +82,16 @@ export function reactionLines(
 }
 
 /** The description. */
-export const textBlock = (key: string, text: string, reactions: ReadonlyArray<Reaction>): Block =>
+export const textBlock = (
+  key: string,
+  text: string,
+  reactions: ReadonlyArray<Reaction>,
+  open: boolean,
+): Block =>
   block(key, (width) => [
     ...(readable(text) === ""
       ? [row(null, [quiet("No description.")])]
-      : markdownLines(text, width)),
+      : shownLines(text, width, INDENT, open)),
     ...(reactions.length > 0 ? [{ spans: [] }, ...reactionLines(reactions)] : []),
   ]);
 
@@ -79,6 +110,7 @@ export function saidLines(
   now: number,
   /** Set for an answer, which stands in another column and has no symbol. */
   indent?: number,
+  open = true,
 ): ReadonlyArray<Line> {
   const gutter = indent ?? INDENT;
   const right = [quiet(age(at, now))];
@@ -96,7 +128,7 @@ export function saidLines(
   });
   return [
     ...heading.map((line, index) => (index === 0 ? { ...line, right } : line)),
-    ...(readable(text) === "" ? [] : markdownLines(text, width, gutter)),
+    ...(readable(text) === "" ? [] : shownLines(text, width, gutter, open)),
     ...reactionLines(reactions, gutter),
   ];
 }

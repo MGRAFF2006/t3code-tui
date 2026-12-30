@@ -41,9 +41,11 @@ const VERDICTS: Readonly<Record<string, readonly [words: string, ink: Ink | null
   approved: ["approved it", "done"],
   "request-changes": ["asks for changes", "needs"],
   "changes-requested": ["asks for changes", "needs"],
-  changes_requested: ["asks for changes", "needs"],
   dismissed: ["had a review that no longer counts", null],
 };
+/** Every forge writes them its own way: `CHANGES_REQUESTED`, `changes-requested`. */
+const verdictOf = (verdict: string | null) =>
+  VERDICTS[(verdict ?? "").trim().toLowerCase().replaceAll("_", "-")] ?? null;
 
 export function stateOf({ state, draft }: Pick<PullRequestDetails, "state" | "draft">): Span {
   if (state === "merged") return inked("Merged", "done", { bold: true });
@@ -206,6 +208,7 @@ export function threadLines(
       width,
       now,
       indent,
+      options.open,
     ),
     ...(words === ""
       ? []
@@ -235,7 +238,14 @@ export function threadLines(
 }
 
 function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Piece<PullAbout>> {
+  // Forges list a comment on a line twice: by itself and in its discussion.
+  const inThreads = new Set(
+    details.discussion.flatMap((each) =>
+      each.kind === "thread" ? each.remarks.map(({ id }) => id) : [],
+    ),
+  );
   const pieces = details.discussion.flatMap((each): ReadonlyArray<Piece<PullAbout>> => {
+    if (each.kind !== "thread" && inThreads.has(each.id)) return [];
     if (each.kind === "thread") {
       const key = threadKey(each);
       const open = isOpen(key, false);
@@ -251,7 +261,7 @@ function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Pi
     }
     const [words, ink] =
       each.kind === "review"
-        ? (VERDICTS[each.verdict ?? ""] ?? ["reviewed it", null])
+        ? (verdictOf(each.verdict) ?? ["reviewed it", null])
         : (["", null] as const);
     // The forge has an empty review for every comment on a line. Those comments are there themselves.
     if (each.kind === "review" && each.text.trim() === "" && words === "reviewed it") return [];
@@ -262,7 +272,13 @@ function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Pi
         part: {
           stop: true,
           block: block(`discussed:${each.id}`, (width) =>
-            saidLines({ ...each, ...(words !== "" && { what: [what] }) }, width, now),
+            saidLines(
+              { ...each, ...(words !== "" && { what: [what] }) },
+              width,
+              now,
+              undefined,
+              isOpen(each.id, false),
+            ),
           ),
         },
       },
@@ -286,7 +302,7 @@ function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Pi
 }
 
 export function pullPieces(input: PullParts): ReadonlyArray<Piece<PullAbout>> {
-  const { details, threads, now } = input;
+  const { details, threads, now, isOpen } = input;
   const { author, branch, base, files, additions, deletions } = details;
   const name = author ?? "Somebody";
   // Who merged it is not known here, only who wrote it.
@@ -309,7 +325,7 @@ export function pullPieces(input: PullParts): ReadonlyArray<Piece<PullAbout>> {
     },
     {
       about: { kind: "text" },
-      part: { block: textBlock("text", details.text, details.reactions) },
+      part: { block: textBlock("text", details.text, details.reactions, isOpen("text", false)) },
     },
     ...checkPieces(input),
     ...commitPieces(input),

@@ -46,6 +46,8 @@ type Reading = Required<
 >;
 export interface ReadingPage<About> extends Reading {
   readonly about: () => About | null;
+  /** Goes to the end as soon as something is added there: to what one just said. */
+  readonly awaitEnd: () => void;
 }
 
 export function createReadingPage<About>(
@@ -55,10 +57,13 @@ export function createReadingPage<About>(
   const { place, pieces, writing, enterWords } = options;
   let state: ReadingState = AT_START;
   let all: Measured = measureParts([], 80, 1);
+  let awaited: string | null = null;
 
+  /** The end is a place like any other here: what comes in later must not move what somebody reads. */
+  const still = (next: ReadingState): ReadingState =>
+    next.follow ? { ...scrollTo(next, all, topOf(next, all)), follow: false } : next;
   const set = (next: ReadingState) => {
-    // The end is a place like any other here: a new comment must not move what somebody reads.
-    state = next.follow ? { ...scrollTo(next, all, topOf(next, all)), follow: false } : next;
+    state = still(next);
     app.redraw();
   };
   const find = createFind();
@@ -98,6 +103,9 @@ export function createReadingPage<About>(
 
   return {
     about,
+    awaitEnd: () => {
+      awaited = all.parts.at(-1)?.block.key ?? null;
+    },
     places: () => (typing() ? [`${place}:write`, place, "write"] : [`${place}:read`, place]),
     marked: () => options.kinds(about()),
     hints: () => {
@@ -133,9 +141,13 @@ export function createReadingPage<About>(
         return { above: 0, below: 0 };
       }
       all = measureParts(find.shown(parts.map(({ part }) => part)), width, height);
-      if (state.mark === null) state = toStart(state, all);
+      if (state.mark === null) state = still(toStart(state, all));
       else if (!parts.some(({ part }) => part.block.key === state.mark))
         state = { ...state, mark: all.parts[markedIndex(state, all)]?.block.key ?? null };
+      if (awaited !== null && all.parts.at(-1)?.block.key !== awaited) {
+        awaited = null;
+        state = still(toEnd(state, all));
+      }
       return drawReading(surface, state, all, {
         focused: view.active && typing() === null,
         align: "top",

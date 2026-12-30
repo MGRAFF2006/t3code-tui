@@ -60,7 +60,8 @@ export function openMerge(
     app.fail("The forge does not say how this can be merged. b opens it in the browser.");
     return;
   }
-  const what = `${count(commits.length, "commit")} of ${branch}.`;
+  // They may still be on their way.
+  const what = `${commits.length > 0 ? `${count(commits.length, "commit")} of ` : ""}${branch}.`;
   app.open({
     kind: "choose",
     title:

@@ -20,8 +20,9 @@ export function issuePieces(input: {
   readonly details: IssueDetails;
   readonly threads: IssueState["threads"];
   readonly now: number;
+  readonly isOpen: (key: string) => boolean;
 }): ReadonlyArray<Piece<IssueAbout>> {
-  const { details, threads, now } = input;
+  const { details, threads, now, isOpen } = input;
   const { open, state, author, labels, assignees, can } = details;
   const facts = [
     assignees.length > 0 ? `Assigned to ${assignees.join(", ")}` : "Nobody is assigned",
@@ -47,7 +48,7 @@ export function issuePieces(input: {
     },
     {
       about: { kind: "text" },
-      part: { block: textBlock("text", details.text, details.reactions) },
+      part: { block: textBlock("text", details.text, details.reactions, isOpen("text")) },
     },
     ...details.pullRequests.map((pull, index) =>
       linkPiece<IssueAbout>(
@@ -85,6 +86,8 @@ export function issuePieces(input: {
                   { ...entry, ...(entry.internal && { what: [inked("  internal", "woke")] }) },
                   width,
                   now,
+                  undefined,
+                  isOpen(entry.id),
                 ),
               ),
             },

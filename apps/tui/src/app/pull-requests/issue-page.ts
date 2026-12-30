@@ -3,7 +3,7 @@ import type { Issue, IssueRef } from "../../client/areas/issues/types.ts";
 import { quiet } from "../../ui/blocks/text.ts";
 import type { App, Page } from "../types.ts";
 import { type IssueAbout, issuePieces } from "./issue-parts.ts";
-import type { Piece } from "./parts.ts";
+import { isLong, type Piece } from "./parts.ts";
 import { openPullAt } from "./pull-page.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { createWriting, type Target } from "./writing.ts";
@@ -21,6 +21,9 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
   const issue = app.client.issue(ref);
   const name = `${ref.host}/${ref.scope}#${ref.key}`;
   const writing = createWriting(app, name);
+  /** Long texts somebody opened. */
+  const opens = new Set<string>();
+  let changes = 0;
   let known: {
     readonly by: ReadonlyArray<unknown>;
     readonly pieces: ReadonlyArray<Piece<IssueAbout>>;
@@ -31,10 +34,17 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     const { details, threads } = issue.get();
     if (!details) return [];
     const now = app.clock.now();
-    const by = [details, threads, Math.floor(now / MINUTE)];
+    const by = [details, threads, changes, Math.floor(now / MINUTE)];
     if (!known || by.some((value, index) => value !== known!.by[index]))
-      known = { by, pieces: issuePieces({ details, threads, now }) };
+      known = {
+        by,
+        pieces: issuePieces({ details, threads, now, isOpen: (key) => opens.has(key) }),
+      };
     return known.pieces;
+  };
+  const longOf = (about: IssueAbout): string | null => {
+    if (about.kind === "text") return isLong(issue.get().details?.text ?? "") ? "text" : null;
+    return about.kind === "comment" && isLong(about.comment.text) ? about.comment.id : null;
   };
   const comment = (audience: "internal" | "public"): Target => {
     const isPublic = audience === "public";
@@ -51,6 +61,7 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
       needed: "Write the comment first, or leave with Esc.",
       send: (text) => issue.comment(text, ...(internal ? [audience] : [])),
       said: "Commented.",
+      after: () => page.awaitEnd(),
     };
   };
   const page = createReadingPage<IssueAbout>(app, {
@@ -67,9 +78,18 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
       "page.back",
       "page.jump",
     ],
-    enterWords: ({ kind }) =>
-      kind === "link" || kind === "pull" || kind === "earlier" ? "open" : null,
+    enterWords: (about) => {
+      const long = longOf(about);
+      if (long) return opens.has(long) ? "close" : "open";
+      return ["link", "pull", "earlier"].includes(about.kind) ? "open" : null;
+    },
     enter: (about) => {
+      const long = longOf(about);
+      if (long) {
+        if (!opens.delete(long)) opens.add(long);
+        changes += 1;
+        return;
+      }
       if (about.kind === "earlier")
         void app.act(() => issue.loadEarlier(), { busy: "Reading earlier comments" });
       else if (about.kind === "pull") openPullAt(app, ref, about.pull);

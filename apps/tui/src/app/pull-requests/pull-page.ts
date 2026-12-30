@@ -5,7 +5,7 @@ import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { sortChecks } from "./checks.ts";
-import type { Piece } from "./parts.ts";
+import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { replyTarget } from "./reply.ts";
@@ -50,6 +50,16 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     return known.pieces;
   };
 
+  /** What opens and closes because there is more of it than is shown at first. */
+  const longOf = (about: PullAbout): string | null => {
+    if (about.kind === "text") return isLong(pull.get().details?.text ?? "") ? "text" : null;
+    if (about.kind === "remark") return isLong(about.remark.text) ? about.remark.id : null;
+    if (about.kind !== "thread") return null;
+    const { remarks, hidden, resolved } = about.thread;
+    const hasMore = remarks.length + hidden > 1 || resolved || isLong(remarks[0]?.text ?? "");
+    return hasMore ? threadKey(about.thread) : null;
+  };
+
   const comment = (): Target => ({
     key: "comment",
     label: `Comment on #${ref.number}`,
@@ -58,6 +68,7 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     needed: "Write the comment first, or leave with Esc.",
     send: (text) => pull.comment(text),
     said: "Commented.",
+    after: () => page.awaitEnd(),
   });
   /** What Tab answers: the discussion under the bar, else the pull request. */
   const answer = (): Target | null => {
@@ -102,12 +113,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     enterWords: (about) => {
       if (about.kind === "fold")
         return isOpen(about.key, about.key === "checks" && opensAtStart()) ? "close" : "open";
-      if (about.kind === "thread")
-        return about.thread.remarks.length + about.thread.hidden > 1 || about.thread.resolved
-          ? isOpen(threadKey(about.thread), false)
-            ? "close"
-            : "open"
-          : null;
+      const long = longOf(about);
+      if (long) return isOpen(long, false) ? "close" : "open";
       if (about.kind === "changes" || about.kind === "commit" || about.kind === "link")
         return "open";
       return about.kind === "check" && about.check.url !== null ? "see its log" : null;
@@ -115,10 +122,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     enter: (about) => {
       if (about.kind === "fold")
         toggle(about.key, isOpen(about.key, about.key === "checks" && opensAtStart()));
-      else if (about.kind === "thread") {
-        const key = threadKey(about.thread);
-        toggle(key, isOpen(key, false));
-      } else if (about.kind === "changes") openReview(app, ref);
+      else if (longOf(about)) toggle(longOf(about)!, isOpen(longOf(about)!, false));
+      else if (about.kind === "changes") openReview(app, ref);
       else if (about.kind === "commit") openReview(app, ref, { commit: about });
       else if (about.kind === "link") {
         const thread = pull.get().threads[about.index];

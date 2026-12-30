@@ -17,6 +17,8 @@ export interface Target {
   readonly needed?: string;
   readonly send: (text: string) => Promise<Result>;
   readonly said: string;
+  /** After it has arrived. */
+  readonly after?: () => void;
 }
 
 export interface Writing {
@@ -90,6 +92,7 @@ export function createWriting(app: App, scope: string): Writing {
       const done = await app.act(() => now.send(text), { say: now.said, busy: "Sending" });
       sending = false;
       if (!done) return;
+      now.after?.();
       const isSame = target === now && lineText(line).trim() === text;
       if (isSame || target !== now) keep(now.key, null);
       if (isSame) {
