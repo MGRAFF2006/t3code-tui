@@ -237,8 +237,8 @@ export interface ChooseSheet extends SheetBase {
   readonly kind: "choose";
   /** What the keys do, `choose` if left out. */
   readonly verb?: string;
-  /** Said above the answers. */
-  readonly text?: string;
+  /** Said above the answers. A function is asked for each frame, for what only comes while the question is open. */
+  readonly text?: string | (() => string);
   /** Without the empty row below it, for a question that should hide as little as possible. */
   readonly low?: boolean;
   /** The answer with `n` changes nothing. It is shown first, wherever it stands here. */

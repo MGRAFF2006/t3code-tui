@@ -124,7 +124,7 @@ it("opens a pull request that a message names", async () => {
   const scene = createScene([
     entry("message", "20:50", { from: "you", text: "Go" }),
     entry("message", "20:51", {
-      text: "It is [#41](https://github.com/humunkulud/scoreboard/pull/41).",
+      text: "It is [#41](https://github.com/judo-club/scoreboard/pull/41).",
     }),
   ]);
   const test = createTestApp({ client: scene.client });

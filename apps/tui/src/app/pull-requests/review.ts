@@ -11,6 +11,7 @@ import { goTo, type Row, scroll, seek, step, turn } from "../diff/rows.ts";
 import { createSearch } from "../diff/search.ts";
 import { count, running } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
+import { asWhom } from "./as-whom.ts";
 import { readAgain } from "./fresh.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
 import { askAbout, workOn } from "./pull-ask.ts";
@@ -50,7 +51,11 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
   const files = review.files();
   // Search and file actions of the diff page only touch what a review has too.
   const desk = review as unknown as Desk;
-  const writing = createWriting(app, `${ref.host}/${ref.repository}#${ref.number}`);
+  const writing = createWriting(
+    app,
+    `${ref.host}/${ref.repository}#${ref.number}`,
+    asWhom(app, ref).short,
+  );
   const search = createSearch(desk);
   const acts = createReviewActs(review, writing);
   const { allFiles, hunk, copyPath, copyPatch, pickFile } = createActs(desk);
@@ -258,7 +263,7 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       const target = writing.target();
       if (target)
         return {
-          left: [bold(target.label)],
+          left: [bold(target.label), quiet(writing.as() === "" ? "" : `  ${writing.as()}`)],
           right: columns > 80 && target.enter === "keep" ? [quiet("waits until you submit")] : [],
         };
       if (search.line()) return { left: [bold("Find"), quiet(`  ${search.words()}`)], right: [] };

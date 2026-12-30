@@ -166,7 +166,10 @@ export function createReadingPage<About>(
     },
     status: (width) => {
       const target = writing.target();
-      if (target) return { left: [bold(target.label)], right: [] };
+      if (target) {
+        const as = writing.as();
+        return { left: [bold(target.label), quiet(as === "" ? "" : `  ${as}`)], right: [] };
+      }
       if (find.line()) return { left: [bold("Find"), quiet(`  ${find.words(all)}`)], right: [] };
       const right = options.loading() && pieces().length > 0 ? [quiet("Reading again")] : [];
       return { left: options.status(), right: width > 60 ? right : [] };

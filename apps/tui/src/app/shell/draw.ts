@@ -78,7 +78,9 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
     };
   }
   const rows = markedRows(open);
-  const text = sheet.kind === "choose" && sheet.text ? paragraph(sheet.text, width) : [];
+  const said = sheet.kind === "choose" ? sheet.text : undefined;
+  const words = (typeof said === "function" ? said() : said) ?? "";
+  const text = words === "" ? [] : paragraph(words, width);
   const above = text.length > 0 ? text.length + 1 : 0;
   const share = sheet.kind === "pick" && sheet.long ? Math.floor(screen / 3) : most - above;
   open.pick = sizedPick(open.pick, rows.length, Math.max(1, share));

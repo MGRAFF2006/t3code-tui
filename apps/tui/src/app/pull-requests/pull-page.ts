@@ -5,6 +5,7 @@ import { inked } from "../../ui/blocks/text.ts";
 import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
+import { asWhom } from "./as-whom.ts";
 import { sortChecks } from "./checks.ts";
 import { readAgain } from "./fresh.ts";
 import { isLong, type Piece } from "./parts.ts";
@@ -33,7 +34,11 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
   const pull = app.client.pullRequest(ref);
   const guide = app.client.reviewGuide(ref);
   const drafts = reviewDrafts(app, ref);
-  const writing = createWriting(app, `${ref.host}/${ref.repository}#${ref.number}`);
+  const writing = createWriting(
+    app,
+    `${ref.host}/${ref.repository}#${ref.number}`,
+    asWhom(app, ref).short,
+  );
   const opens = new Map<string, boolean>();
   let changes = 0;
   let known: {

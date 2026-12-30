@@ -130,7 +130,7 @@ export function fakeGit(simulation: Simulation): GitArea {
           if (branch === null || state.get().onDefaultBranch)
             return fail("Switch to a branch of its own first.");
           const page = filledPage(
-            { forge: "github", web: "https://github.com/humunkulud/scoreboard" },
+            { forge: "github", web: "https://github.com/judo-club/scoreboard" },
             branch,
             { title, text },
           )!;

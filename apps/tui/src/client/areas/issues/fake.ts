@@ -27,18 +27,18 @@ export function fakeIssues(
   thread: ThreadRef,
 ): FakeIssues {
   const row = (number: number, title: string, rest: Partial<IssueRow> = {}): IssueRow => ({
-    key: `github.com/humunkulud/scoreboard#${number}`,
+    key: `github.com/judo-club/scoreboard#${number}`,
     ref: {
       environmentId: project.environmentId,
       projectId: project.id,
       tracker: "github",
       host: "github.com",
-      scope: "humunkulud/scoreboard",
+      scope: "judo-club/scoreboard",
       key: String(number),
     },
     number: `#${number}`,
     title,
-    url: `https://github.com/humunkulud/scoreboard/issues/${number}`,
+    url: `https://github.com/judo-club/scoreboard/issues/${number}`,
     author: "trainer-jo",
     projectTitle: project.title,
     open: true,
@@ -94,10 +94,10 @@ export function fakeIssues(
       entry.ref.key === "12"
         ? [
             {
-              repository: "humunkulud/scoreboard",
+              repository: "judo-club/scoreboard",
               number: 41,
               title: "fix(timer): keep the exact rest",
-              url: "https://github.com/humunkulud/scoreboard/pull/41",
+              url: "https://github.com/judo-club/scoreboard/pull/41",
               state: "open",
               closesIssue: true,
             },
@@ -306,7 +306,7 @@ export function fakeIssues(
             projectTitle: project.title,
             tracker: "github",
             host: "github.com",
-            scope: "humunkulud/scoreboard",
+            scope: "judo-club/scoreboard",
           },
         ],
       })),

@@ -20,7 +20,7 @@ const guideOf = (test: TestApp, number: number) => {
   const { environmentId, id: projectId } = test.client.overview
     .get()
     .projects.find(({ title }) => title === "scoreboard")!;
-  const ref = { host: "github.com", repository: "humunkulud/scoreboard" };
+  const ref = { host: "github.com", repository: "judo-club/scoreboard" };
   return test.client.reviewGuide({ ...ref, environmentId, projectId, number });
 };
 

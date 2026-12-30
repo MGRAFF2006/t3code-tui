@@ -3,6 +3,7 @@ import type { PullRequestReviewVerdict } from "@t3tools/contracts/pullRequest";
 import type { PullRequest } from "../../client/areas/pulls/types.ts";
 import { count } from "../format.ts";
 import type { App } from "../types.ts";
+import { asWhom } from "./as-whom.ts";
 import type { ReviewDrafts } from "./review-drafts.ts";
 
 const NAMES: Readonly<Record<PullRequestReviewVerdict, readonly [label: string, said: string]>> = {
@@ -23,6 +24,7 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
   const { details } = pull.get();
   if (!details) return;
   const { comments, summary } = drafts.get();
+  const whom = asWhom(app, pull.get().ref);
   const again = () => openSubmit(app, pull, drafts);
 
   const send = async (verdict: PullRequestReviewVerdict) => {
@@ -81,7 +83,10 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
     kind: "choose",
     title: "Submit review",
     verb: "submit as",
-    ...(said.length > 0 && { text: said.join(" ") }),
+    text: () => {
+      const as = whom.short();
+      return [...said, ...(as === "" ? [] : [`It goes out ${as}.`])].join(" ");
+    },
     answers: verdicts.map((verdict, index) => ({
       key: String(index + 1),
       label: NAMES[verdict][0],

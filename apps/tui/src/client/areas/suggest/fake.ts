@@ -114,7 +114,7 @@ export const fakeSuggest = (simulation: Simulation): SuggestArea => ({
               kind: "pull request",
               label: `#${number}`,
               description: title,
-              insert: `[#${number}](https://github.com/humunkulud/scoreboard/pull/${number}) `,
+              insert: `[#${number}](https://github.com/judo-club/scoreboard/pull/${number}) `,
             })),
           });
         const skills = matching(SKILLS, ([name]) => name).map(named("skill", "$"));

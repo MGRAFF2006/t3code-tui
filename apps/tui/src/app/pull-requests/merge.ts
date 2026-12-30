@@ -3,6 +3,7 @@ import type { PullRequestAction, PullRequestMergeMethod } from "@t3tools/contrac
 import type { PullRequest, PullRequestDetails, Stack } from "../../client/areas/pulls/types.ts";
 import { count } from "../format.ts";
 import type { App, Possible } from "../types.ts";
+import { asWhom } from "./as-whom.ts";
 import { sortChecks } from "./checks.ts";
 
 const METHODS: Readonly<Record<PullRequestMergeMethod, string>> = {
@@ -47,6 +48,7 @@ export async function openMerge(
   const { details, ref } = pull.get();
   if (!details) return;
   const { branch, commits, can } = details;
+  const as = asWhom(app, ref);
   let stack: Stack | null = null;
   if (can.stacks) {
     const found = await app.busy("Looking what goes with it", pull.stack());
@@ -87,7 +89,8 @@ export async function openMerge(
       action === "merge"
         ? `Merge #${ref.number} into ${base}?`
         : `Merge #${ref.number} into ${base} once everything passed?`,
-    text: [what, warnings(details)].filter(Boolean).join(" "),
+    // The account can come in while the question is open.
+    text: () => [what, warnings(details), as.sentence()].filter(Boolean).join(" "),
     answers: [
       ...(others.length === 0
         ? [{ key: "y", label: METHODS[only], run: () => run(only) }]

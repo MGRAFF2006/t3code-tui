@@ -142,7 +142,11 @@ function context(app: App): string {
   }
   if (about?.kind === "remark")
     return `\n\n${about.remark.author ?? "Somebody"} wrote:\n\n${about.remark.text.replace(/^/gmu, "> ")}\n`;
-  if (about?.kind === "check") return `\n\nAbout the check “${about.check.name}”.`;
+  if (about?.kind === "check") {
+    const { name, url } = about.check;
+    // T3's agents have a tool that reads the log at this address. This client gets no logs.
+    return `\n\nAbout the check “${name}”${url === null ? "" : ` (${url})`}.`;
+  }
   return "";
 }
 

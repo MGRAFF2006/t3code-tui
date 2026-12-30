@@ -44,7 +44,7 @@ describe("screens", () => {
 /** The words of the hint line. */
 const said = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 const first = "<enter>";
-const REF = { host: "github.com", repository: "humunkulud/scoreboard" };
+const REF = { host: "github.com", repository: "judo-club/scoreboard" };
 const details = (test: TestApp, number: number) => {
   const { environmentId, id: projectId } = test.client.overview
     .get()
@@ -268,5 +268,15 @@ describe("what goes with a pull request", () => {
     expect(test.screen.row(0)).toContain("open, oldest first");
     const lines = test.screen.text();
     expect(lines.indexOf("chore: update")).toBeLessThan(lines.indexOf("fix(timer)"));
+  });
+});
+
+describe("as whom it goes out", () => {
+  it("stands in the question before a merge, and by a comment where there are several accounts", async () => {
+    const test = await open([80, 24], PULLS, "<enter>");
+    await test.play("<tab>");
+    expect(test.screen.text()).toContain("Comment on #41  as judo-club");
+    await test.play("<escape>", "mmerge<enter>");
+    expect(test.screen.text().replace(/\s+/gu, " ")).toContain("It goes out as judo-club.");
   });
 });

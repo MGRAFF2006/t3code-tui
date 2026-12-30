@@ -23,6 +23,8 @@ export interface Target {
 
 export interface Writing {
   readonly target: () => Target | null;
+  /** `as judo-club`, or nothing to say. */
+  readonly as: () => string;
   readonly line: () => LineState;
   readonly change: (line: LineState) => void;
   readonly begin: (target: Target) => void;
@@ -34,7 +36,7 @@ export interface Writing {
 
 const EMPTY = createLine();
 
-export function createWriting(app: App, scope: string): Writing {
+export function createWriting(app: App, scope: string, as: () => string): Writing {
   let target: Target | null = null;
   let line = EMPTY;
   let sending = false;
@@ -58,6 +60,8 @@ export function createWriting(app: App, scope: string): Writing {
 
   return {
     target: () => target,
+    // What waits for the review goes out with it, not now.
+    as: () => (target === null || target.enter === "keep" ? "" : as()),
     line: () => line,
     change: (next) => {
       line = next;

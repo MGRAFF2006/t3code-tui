@@ -14,7 +14,7 @@ it("puts the text behind what was begun in the project of the repository, and se
   const test = createTestApp();
   await test.play("<ctrl+k>golden<enter><ctrl+n>", "Mine");
   await test.pass(400);
-  await open(test, link("prompt=Fix%20it&repo=humunkulud/scoreboard"));
+  await open(test, link("prompt=Fix%20it&repo=judo-club/scoreboard"));
   expect(test.screen.text()).toContain("New thread");
   expect(test.screen.text()).toMatch(/❯ Mine\n\s*\n\s*Fix it/u);
   expect(test.client.overview.get().threads.some(({ title }) => title.includes("Fix it"))).toBe(
