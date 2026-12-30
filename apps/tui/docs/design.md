@@ -147,6 +147,11 @@ another letter, a sign or Space comes in that time neither of them does anything
   waits its hint is bold, so the key is seen to have arrived.
 - **A letter that means nothing here** begins a word too, also when it is typed slowly. This is the rule that requests
   already have.
+- **A line that a letter opened, and in which Enter sends or posts something** (`i` for a comment on a pull request or
+  an issue, for an answer to a workflow, or from the terminal into the message), wants one pause of a second since
+  that letter. Without it the first Enter does nothing and says `Enter again posts this`, or `sends`. So `i think so`
+  and Enter stands in the line, for nobody else to read. Whoever came there with `Tab` or Enter is not asked, and a
+  note on a line of a diff or a file posts nothing and is kept at once.
 - **From then on** letters, digits, signs, Space and Enter do nothing until one second passes without a key. The same
   holds after a waiting letter that led to another thread, as `s` does: what is typed on was meant for the one before,
   and never answers or sends there. Nothing is settled, sent, answered or opened.
