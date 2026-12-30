@@ -38,15 +38,14 @@ export const HELP = `T3 Code in the terminal
   t3-tui THREAD          opens a thread, by its link or its ID
   t3-tui LINK            opens a prompt link with its text in the box
   t3-tui FOLDER          a new thread in the project of a folder, such as \`t3-tui .\`
-  t3-tui --pair LINK     connects to another machine. \`t3 pair\` prints the link there
+  t3-tui --pair LINK     connects by the link that \`t3 pair\` prints on a machine
   t3-tui --fake          shows made-up threads, without a server (${DEMOS.map(
     (name) => `--fake=${name}`,
   )
     .slice(1, 4)
     .join(", ")})
   t3-tui --usual-keys    starts without the keys you gave to actions
-  t3-tui --plain         text for screen readers, until you change the setting. Tried with
-                         Orca's log, not yet by a person who uses a screen reader
+  t3-tui --plain         text for screen readers, until you change the setting
 
 For scripts, status bars and keys of your desktop. These do one thing, print it and end:
   t3-tui list [--json]             your threads and what they need
