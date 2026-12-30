@@ -86,6 +86,12 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
         })
       : paragraph("The agent did not say what exactly.", width, { style: QUIET })),
     ...(reason && !dim ? paragraph(reason, width, { style: QUIET }) : []),
+    // Nobody should believe they have read what they allow.
+    ...(symbol === "changed" && !dim && !/^(?:@@ |diff --git )/mu.test(detail ?? "")
+      ? paragraph("T3 does not show the change before it is made. ^D shows it afterwards.", width, {
+          style: QUIET,
+        })
+      : []),
   ];
 }
 
