@@ -126,6 +126,7 @@ export interface Watched {
   readonly providers: Parameters<T3Client["providers"]>;
   readonly signInAgent: Parameters<T3Client["signInAgent"]>;
   readonly usage: Parameters<T3Client["usage"]>;
+  readonly year: Parameters<T3Client["year"]>;
   readonly clone: Parameters<T3Client["clone"]>;
   readonly uploads: readonly [];
   readonly thread: readonly [ref: ThreadRef, foldUpdates?: boolean];

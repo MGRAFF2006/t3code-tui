@@ -1,0 +1,249 @@
+100x120, no cursor
+----------------------------------------------------------------------------------------------------
+ Year summary   2026                                                                  2 need you ^G
+────────────────────────────────────────────────────────────────────────────────────────────────────
+▎  Your job in 2026: Air Traffic Controller
+▎  4,812 messages since 2026-01-12, 391 threads settled.
+
+   Top 3 %: 11 agents at once, others usually 2
+
+   Messages a day
+   January    ────                                                                               12
+   February   ───────────                                                                        31
+   March      ─────────────────────                                                              58
+   April      ────────────────                                                                   44
+   May        ──────────────────────────                                                         73
+   June       ────────────────────────────────                                                   90
+   July       ──────────────────────                                                             61
+   August                                                                                too little
+   September  ──────────────────────────────                                                     84
+   October    ────────────────────────────────────────                                          112
+   November   ───────────────────────────────────                                                97
+   December   ──────────────                                                                     40
+
+   Time of day
+   Most of them between 15:00 and 16:00. Almost none from 02:00 to 07:00.
+   00:00  ───                                                                                     9
+   01:00  ─                                                                                       4
+   02:00  ─                                                                                       1
+   03:00                                                                                          0
+   04:00                                                                                          0
+   05:00                                                                                          0
+   06:00  ─                                                                                       2
+   07:00  ──────                                                                                 20
+   08:00  ───────────────────                                                                    61
+   09:00  ───────────────────────────                                                            90
+   10:00  ─────────────────────────────────────                                                 120
+   11:00  ──────────────────────────────                                                         98
+   12:00  ────────────                                                                           40
+   13:00  ────────────────────────                                                               77
+   14:00  ──────────────────────────────────                                                    110
+   15:00  ────────────────────────────────────────                                              131
+   16:00  ───────────────────────────────────────                                               128
+   17:00  ───────────────────────────                                                            90
+   18:00  ────────────────                                                                       52
+   19:00  ──────────────────                                                                     60
+   20:00  ───────────────────────────                                                            88
+   21:00  ─────────────────────────────                                                          96
+   22:00  ─────────────────────                                                                  70
+   23:00  ─────────                                                                              31
+
+   The model of the day
+   Claude Opus 5.5  ────────────────────────────────────────                               142 days
+   GPT-6.2 Sol      ─────────────────                                                       61 days
+
+   Handed from one to another
+   Claude Opus 5.5 to GPT-6.2 Sol                                                         214 tasks
+
+   Agents at work
+   At most 11 agents at the same moment, on 2026-10-14.
+   They worked 21 hours while you were away for 9 hours, on 2026-09-03.
+   On 2026-10-14 they did 38 hours of work in one day.
+   The longest thread has 163 messages from you: Golden score timer drifts after a pause
+
+   New models
+   Claude Opus 5.5                                                      tried 3 hours after it came
+
+   At API prices
+   $3,184.20 from 2026-02-01 to 2026-12-21, not what your subscriptions cost
+   The most on one day: $96.40, on 2026-10-14.
+   Claude Opus 5.5  ────────────────────────────────────────                              $2,410.00
+   GPT-6.2 Sol      ────────────                                                            $702.00
+   others           ─                                                                        $72.20
+
+   1 agent waits for your word whether T3 Code may count what it did outside. “Usage” asks.
+
+   Not in it
+ ○ Without laptop. It is not connected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ ↑↓ move   c copy   b browser, to share   m actions   Esc back                           ? all keys
+----------------------------------------------------------------------------------------------------
+ aaaaaaaaaaaa   bbbb                                                                  ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+e              aaaa  eeeeeeeeeeeeeeeeeeeeee
+e
+
+   aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
+
+   aaaaaaaaaaaaaa
+              eeee
+              eeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeee
+   bbbbbb                                                                                bbbbbbbbbb
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeee
+
+   aaaaaaaaaaa
+
+          eee
+          e
+          e
+   bbbbb                                                                                          b
+   bbbbb                                                                                          b
+   bbbbb                                                                                          b
+          e
+          eeeeee
+          eeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeeeeeeeeeee
+          eeeeeeeeeeeeeeeeeeeee
+          eeeeeeeee
+
+   aaaaaaaaaaaaaaaaaaaa
+                    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+                    eeeeeeeeeeeeeeeee
+
+   aaaaaaaaaaaaaaaaaaaaaaaaaa
+
+
+   aaaaaaaaaaaaaa
+
+
+
+                                                 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+   aaaaaaaaaa
+
+
+   aaaaaaaaaaaaa
+   aaaaaaaaa                              bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+                    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+                    eeeeeeeeeeee
+                    e
+
+
+
+   aaaaaaaaa
+ b
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ aabbbbb   abbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb                           abbbbbbbbb
+----------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent

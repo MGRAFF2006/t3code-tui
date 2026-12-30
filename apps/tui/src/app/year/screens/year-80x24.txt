@@ -1,0 +1,57 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Year summary   2026                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  Your job in 2026: Air Traffic Controller
+▎  4,812 messages since 2026-01-12, 391 threads settled.
+
+   Top 3 %: 11 agents at once, others usually 2
+
+   Messages a day
+   January    ────                                                           12
+   February   ───────────                                                    31
+   March      ─────────────────────                                          58
+   April      ────────────────                                               44
+   May        ──────────────────────────                                     73
+   June       ────────────────────────────────                               90
+   July       ──────────────────────                                         61
+   August                                                            too little
+   September  ──────────────────────────────                                 84
+   October    ────────────────────────────────────────                      112
+   November   ───────────────────────────────────                            97
+   December   ──────────────                                                 40
+
+ ↓ 56 more ─────────────────────────────────────────────────────────────────────
+
+ ↑↓ move   c copy   b browser, to share   m actions   Esc back       ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaa   bbbb                                              ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+e              aaaa  eeeeeeeeeeeeeeeeeeeeee
+e
+
+   aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
+
+   aaaaaaaaaaaaaa
+              eeee
+              eeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeee
+   bbbbbb                                                            bbbbbbbbbb
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+              eeeeeeeeeeeeee
+
+ bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ aabbbbb   abbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb       abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent

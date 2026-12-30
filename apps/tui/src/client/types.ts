@@ -30,6 +30,7 @@ import type { PromptArea } from "./areas/prompts/types.ts";
 import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
+import type { YearArea } from "./areas/year/types.ts";
 import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
 import type { AccessArea } from "./areas/access/types.ts";
 import type { DeviceArea } from "./areas/devices/types.ts";
@@ -567,6 +568,7 @@ export interface T3Client
     WorkflowDefinitionArea,
     ProvidersArea,
     UsageArea,
+    YearArea,
     RepositoryArea,
     WorktreeArea,
     PullRequestArea,

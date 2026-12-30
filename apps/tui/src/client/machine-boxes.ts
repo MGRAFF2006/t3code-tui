@@ -33,6 +33,7 @@ import type {
 import type { Prices, PricesState } from "./areas/prices/types.ts";
 import type { AgentSettings, AgentSettingsState } from "./areas/agent-settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
+import type { YearState } from "./areas/year/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
 import { emptyThread } from "./empty-thread.ts";
@@ -78,6 +79,7 @@ export const machineBoxes = (
   | "providers"
   | "signInAgent"
   | "usage"
+  | "year"
   | "machineLinks"
   | "scheduledTasks"
   | "access"
@@ -432,5 +434,12 @@ export const machineBoxes = (
         ["refresh", "useReset", "answer"],
         ["period"],
       ),
+    year: () =>
+      bridge.watch<"year", YearState>("year", [], {
+        loading: true,
+        report: null,
+        missing: [],
+        unasked: 0,
+      }),
   };
 };

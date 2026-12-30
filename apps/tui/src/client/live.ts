@@ -11,6 +11,7 @@ import { createClones } from "./areas/clone/live.ts";
 import { createWorktrees } from "./areas/worktrees/live.ts";
 import { createRepositories } from "./areas/repositories/live.ts";
 import { createProviders } from "./areas/providers/live.ts";
+import { createYear } from "./areas/year/live.ts";
 import { createUsage } from "./areas/usage/live.ts";
 import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
@@ -260,6 +261,7 @@ export function startLive(
     ...createLinks(services),
     ...createMachineList(services, sshQuestions),
     ...createProviders(services),
+    ...createYear(services),
     ...createUsage(services, () => overview.get().hosts.map(({ environmentId }) => environmentId)),
     ...createRepositories(services),
     ...createWorktrees(services),

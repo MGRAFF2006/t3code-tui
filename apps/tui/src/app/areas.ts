@@ -36,6 +36,7 @@ import { tagActions } from "./threads/tags.ts";
 import { toolActions } from "./tools/actions.ts";
 import { usageActions } from "./usage/actions.ts";
 import { workflowActions } from "./workflows/actions.ts";
+import { yearActions } from "./year/page.ts";
 
 export interface Surroundings {
   readonly columns: () => number;
@@ -74,6 +75,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: toolActions },
   { actions: earlierActions },
   { actions: usageActions },
+  { actions: yearActions },
   { actions: browserActions },
   { actions: deviceActions },
   { actions: machineActions },

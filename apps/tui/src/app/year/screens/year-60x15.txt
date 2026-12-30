@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Year summary                                 2 need you ^G
+▎  Your job in 2026: Air Traffic Controller
+▎  4,812 messages since 2026-01-12, 391 threads settled.
+
+   Top 3 %: 11 agents at once, others usually 2
+
+   Messages a day
+   January    ───                                        12
+   February   ─────────                                  31
+   March      ─────────────────                          58
+   April      ─────────────                              44
+   May        ─────────────────────                      73
+ ↓ 67 more ─────────────────────────────────────────────────
+
+ ↑↓ move   c copy   Esc back                     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaa                                 bbbbbbbbbbccc
+d              aaaa  dddddddddddddddddddddd
+d
+
+   aaaaaaaaa                 cccccccccccccccccc
+
+   aaaaaaaaaaaaaa
+              ddd
+              ddddddddd
+              ddddddddddddddddd
+              ddddddddddddd
+              ddddddddddddddddddddd
+ ccccccccc eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+ aaccccc   accccc   aaaccccc                     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  rule

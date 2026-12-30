@@ -55,6 +55,7 @@ const OPEN: {
   sshQuestions: (client) => client.sshQuestions,
   providers: (client, environmentId) => client.providers(environmentId),
   signInAgent: (client, environmentId, id) => client.signInAgent(environmentId, id),
+  year: (client) => client.year(),
   usage: (client, days, environmentIds) => client.usage(days, environmentIds),
   clone: (client, environmentId, source) => client.clone(environmentId, source),
   uploads: (client) => client.uploads,

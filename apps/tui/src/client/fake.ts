@@ -48,6 +48,7 @@ import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakePrompts } from "./areas/prompts/fake.ts";
 import { fakeUsage } from "./areas/usage/fake.ts";
+import { fakeYear } from "./areas/year/fake.ts";
 import { fakeSettings } from "./areas/settings/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
@@ -672,6 +673,10 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       },
     }),
     ...fakePrompts(simulation, () => overview.get().projects),
+    ...fakeYear(
+      () =>
+        overview.get().threads.find(({ title }) => title.startsWith("Golden"))?.ref.threadId ?? "",
+    ),
     ...fakeUsage(simulation, () => overview.get().hosts, FAKE_NOW),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
