@@ -161,6 +161,10 @@ it("says that a restart stopped a turn, not the person", async () => {
   expect(test.screen.text()).toContain("▸ Stopped by a restart of T3 Code after 15m 51s");
   expect(test.screen.text()).not.toContain("You stopped");
   expect(test.screen.text()).not.toContain("Cancelled because");
+  await test.play("Later<ctrl+r>");
+  await test.pass(100);
+  expect(scene.calls).toContain("send Go on. send");
+  expect(test.screen.text()).toContain("❯ Later");
   // It had done nothing yet, so there is nothing to fold.
   scene.change({}, [you, notice]);
   await test.pass(100);
