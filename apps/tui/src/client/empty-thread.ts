@@ -31,6 +31,8 @@ export const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThr
   mergeTarget: null,
   mergeWaiting: false,
   deliveries: ["send"],
+  canStartFresh: false,
+  freshStarts: [],
   settings: {
     model: { instanceId: "", model: "" } as unknown as OpenThread["settings"]["model"],
     modelLabel: "",

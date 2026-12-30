@@ -6,6 +6,7 @@
 import type { Entry } from "./entry-types.ts";
 import type {
   EnvironmentId,
+  MessageId,
   ProjectId,
   RuntimeRequestId,
   ThreadId,
@@ -38,6 +39,10 @@ import type { StorageArea } from "./areas/storage/types.ts";
 import type { ForwardArea } from "./areas/forwards/types.ts";
 import type { ScheduleArea } from "./areas/schedule/types.ts";
 import type { WorkflowArea } from "./areas/workflows/types.ts";
+import type { WorkflowAboutArea } from "./areas/workflows/about.ts";
+import type { GuideArea } from "./areas/guide/types.ts";
+import type { GroupArea } from "./areas/manage/groups.ts";
+import type { ScriptArea } from "./areas/scripts/types.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
@@ -306,6 +311,10 @@ export interface OpenThread {
   readonly mergeWaiting: boolean;
   /** What `send` accepts right now. Idle threads only take `send`. */
   readonly deliveries: ReadonlyArray<Delivery>;
+  /** Whether `send` takes `fresh`: the machine knows it and there is something to leave behind. */
+  readonly canStartFresh: boolean;
+  /** Messages with which the agent began anew. It knows nothing of what stands above the last one. */
+  readonly freshStarts: ReadonlyArray<MessageId>;
   readonly settings: ThreadSettings;
   readonly contextUsedPercent: number | null;
   /** This thread in the web app its machine serves. null while the machine's address is unknown. */
@@ -420,8 +429,16 @@ export interface ThreadHandle
   proposedChange(
     requestId: string,
   ): Promise<{ readonly ok: true; readonly patch: string | null } | Failure>;
-  /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */
-  send(text: string, delivery: Delivery): Promise<SendResult>;
+  /**
+   * Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. With `fresh` the
+   * agent begins anew and sees nothing of what was said before, which stays in the thread. While it works, T3 lets such a
+   * message wait for the end of the turn, whatever `delivery` says.
+   */
+  send(
+    text: string,
+    delivery: Delivery,
+    options?: { readonly fresh: boolean },
+  ): Promise<SendResult>;
   /**
    * For a message written while an approval waits: declines it, then tells the agent what to do instead. A queued message
    * waits behind the approval, and whether a steer gets past it depends on the provider. Fails while offline.
@@ -505,6 +522,10 @@ export interface T3Client
     GuestArea,
     DeviceArea,
     WorkflowArea,
+    WorkflowAboutArea,
+    GuideArea,
+    GroupArea,
+    ScriptArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

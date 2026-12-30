@@ -42,6 +42,7 @@ export interface Pending {
   readonly attachments: ReadonlyArray<Attachment>;
   readonly problem: string | null;
   readonly delivery: Delivery;
+  readonly fresh?: boolean;
   readonly state?: UnconfirmedState;
 }
 
@@ -167,13 +168,14 @@ const offline = ({ simulation }: FakeWorld, entry: Entry) =>
 
 function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   const { thread } = entry;
-  const { id, text, delivery, attachments } = message;
+  const { id, text, attachments, fresh = false } = message;
   thread.now = Math.max(thread.now, FAKE_NOW) + 1_000;
   entry.mergeWaiting = false;
   entry.suggestedPrompt = null;
   const busy = thread.run !== undefined;
+  const delivery = busy && fresh ? "queue" : message.delivery;
   if (busy && delivery === "queue") {
-    thread.ask(text, { queued: true, messageId: id, attachments });
+    thread.ask(text, { queued: true, messageId: id, attachments, fresh });
     world.update(entry);
     return "queue";
   }
@@ -186,7 +188,7 @@ function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   }
   if (busy) thread.finish("interrupted");
   entry.streamed = 0;
-  thread.ask(text, { messageId: id, attachments });
+  thread.ask(text, { messageId: id, attachments, fresh });
   if (/\b(?:picture|screenshot|Bild)\b/iu.test(text)) thread.read("docs/board.png");
   thread.say("", { streaming: true });
   world.update(entry, { status: "working", shelf: "active", snoozedUntil: null, unread: false });
@@ -322,6 +324,10 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       guests: waitingGuests(thread.projection.thread),
       share: shareOf(thread.projection.thread),
       // The fake has no provider session, so T3's rules cannot tell what it could steer.
+      canStartFresh: thread.projection.messages.length > 0,
+      freshStarts: thread.projection.runs.flatMap(({ freshContext, userMessageId }) =>
+        freshContext === true ? [userMessageId] : [],
+      ),
       deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
       settings: {
         model: selection,
@@ -369,10 +375,10 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   };
   const configure = (action: string, patch: Parameters<FakeThread["configure"]>[0]) =>
     act(action, () => void thread.configure(patch));
-  const message = (text: string, delivery: Delivery): Pending => {
+  const message = (text: string, delivery: Delivery, fresh = false): Pending => {
     const attachments = draft.get() === text ? draft.attachments.get() : [];
     if (draft.get() === text) draft.clear();
-    return { id: world.nextId(), text, attachments, delivery, problem: null };
+    return { id: world.nextId(), text, attachments, delivery, fresh, problem: null };
   };
 
   return {
@@ -423,10 +429,10 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
     },
     proposedChange: () =>
       simulation.act("proposedChange", environmentId, () => ({ ok: true as const, patch: null })),
-    send: async (text, delivery) =>
+    send: async (text, delivery, { fresh } = { fresh: false }) =>
       text.trim() === "" && draft.attachments.get().length === 0
         ? fail("Write a message first.")
-        : sendFake(world, entry, message(text, delivery)),
+        : sendFake(world, entry, message(text, delivery, fresh)),
     redirect: async (text, shown) => {
       if (text.trim() === "") return fail("Write a message first.");
       const declined = await simulation.act("redirect", environmentId, () => {

@@ -96,7 +96,8 @@ export function openThread(
     images: (key) => watch.call("images", [key]),
     detail: (key) => watch.call("detail", [key], { otherwise: null }),
     proposedChange: (id) => watch.call("proposedChange", [id]),
-    send: (text, delivery) => send("send", text, delivery, { delivery }),
+    send: (text, delivery, { fresh } = { fresh: false }) =>
+      send("send", text, delivery, { delivery, fresh }),
     redirect: (text, shown) => send("redirect", text, "send", { shown }),
     retryUnconfirmed: (id) => watch.call("retryUnconfirmed", [id]),
     discardUnconfirmed: (id) => act("discardUnconfirmed", id),
@@ -243,6 +244,9 @@ const PASSED_ON = [
   "autoSettle",
   "setGroup",
   "renameGroup",
+  "colorGroup",
+  "disbandGroup",
+  "workflowRunsAbout",
   "setTags",
   "setTagFilter",
 ] as const satisfies ReadonlyArray<keyof T3Client>;

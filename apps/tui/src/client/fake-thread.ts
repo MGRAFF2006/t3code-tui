@@ -137,6 +137,7 @@ export class FakeThread {
       readonly queued?: boolean;
       readonly messageId?: string;
       readonly attachments?: ReadonlyArray<Attachment>;
+      readonly fresh?: boolean;
     } = {},
   ): this {
     const attachments = chatAttachments(options.attachments);
@@ -153,6 +154,7 @@ export class FakeThread {
       rootNodeId: null,
       activeAttemptId: null,
       status: options.queued ? "queued" : "running",
+      ...(options.fresh ? { freshContext: true } : {}),
       ...(options.queued
         ? { queuePosition: this.projection.runs.filter((r) => r.status === "queued").length + 1 }
         : {}),

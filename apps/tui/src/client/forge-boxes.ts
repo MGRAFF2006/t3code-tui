@@ -1,5 +1,6 @@
 /** Pull requests and issues as the interface uses them. */
 import type { DiffState } from "./areas/diffs/types.ts";
+import type { ReviewGuide, ReviewGuideState } from "./areas/guide/types.ts";
 import type { Issue, IssueList, IssueListView, IssueState } from "./areas/issues/types.ts";
 import type {
   PullRequest,
@@ -17,7 +18,10 @@ const NOTHING_YET = { rows: [], more: false, failures: [], ...LOADING } as const
 
 export const forgeAreas = (
   bridge: Bridge,
-): Pick<T3Client, "pullRequests" | "pullRequest" | "pullRequestDiff" | "issues" | "issue"> => ({
+): Pick<
+  T3Client,
+  "pullRequests" | "pullRequest" | "pullRequestDiff" | "reviewGuide" | "issues" | "issue"
+> => ({
   pullRequests: (search) =>
     forward<PullRequestListView, PullRequestList>(
       bridge.watch<"pullRequests", PullRequestListView>("pullRequests", [search], {
@@ -67,6 +71,19 @@ export const forgeAreas = (
         truncated: false,
       }),
       ["patch"],
+      ["refresh"],
+    ),
+  reviewGuide: (ref) =>
+    forward<ReviewGuideState, ReviewGuide>(
+      bridge.watch<"reviewGuide", ReviewGuideState>("reviewGuide", [ref], {
+        ...LOADING,
+        unavailable: null,
+        guide: null,
+        writingSince: null,
+        failed: null,
+        canWrite: false,
+      }),
+      ["write", "excerpt"],
       ["refresh"],
     ),
   issues: (search) =>

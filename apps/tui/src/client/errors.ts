@@ -57,6 +57,12 @@ function aboutAccess(message: string | null, host: string): string | null {
 const isGitError = Schema.is(GitCommandError);
 const isGitManagerError = Schema.is(GitManagerError);
 
+/** What stands in front of the reason: the address that was asked, the kind of error, the name of the operation. */
+const plainReason = (message: string) =>
+  message
+    .replace(/^Failed to fetch remote environment endpoint \S+ \((?:\w+: )?(.*)\)\.?$/su, "$1")
+    .replace(/^(?:Pull request|Issue) operation \w+ failed: /u, "");
+
 const SAYS_NOTHING = /failed\.?$|non-zero status/u;
 const GIT_HINTS: Partial<Record<NonNullable<GitCommandError["reason"]>, string>> = {
   authentication_failed: "The remote refused the sign-in. Sign in to it on that machine.",
@@ -102,7 +108,7 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
   // Said of a project whatever went wrong with it.
   return message === null || message === "Failed to mutate project."
     ? fallback
-    : asSentence(message);
+    : asSentence(plainReason(message));
 }
 
 /** The exit code of a Git that failed for a reason T3 has no word for. It keeps Git's own words on the server. */

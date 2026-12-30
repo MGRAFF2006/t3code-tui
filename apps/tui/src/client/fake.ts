@@ -23,6 +23,8 @@ import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
 import { fakeDevices } from "./areas/devices/fake.ts";
+import { fakeGuides } from "./areas/guide/fake.ts";
+import { fakeScripts } from "./areas/scripts/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
 import { fakeGuests, type GuestControls } from "./areas/guests/fake.ts";
 import { fakeLinked } from "./areas/linked/fake.ts";
@@ -558,6 +560,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         null,
     ),
     ...fakeSettings(simulation),
+    ...fakeScripts(simulation),
+    ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
     ...machines.area,
     ...between.area,

@@ -129,6 +129,7 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
     { id, text, attachments }: MessageInput,
     delivery: Delivery,
     draftKey: string | null = threadDraft(environmentId, threadId),
+    fresh = false,
   ): Promise<SendResult> => {
     const { running, settings } = state.get();
     if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
@@ -145,6 +146,7 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       attachments,
       sourcePlan: null,
       start: null,
+      ...(fresh ? { fresh } : {}),
       draftKey,
     });
     if (!result.ok) return result;
@@ -155,12 +157,15 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
   };
 
   return {
-    send: async ({ delivery: asked, ...message }) => {
+    send: async ({ delivery: asked, fresh, ...message }) => {
       if (message.text.trim() === "" && message.attachments.length === 0)
         return failure("Write a message first.");
-      const { running, deliveries } = state.get();
-      const delivery = resolveDelivery(asked, running, deliveries);
-      return typeof delivery === "string" ? post(message, delivery) : delivery;
+      const { running, deliveries, canStartFresh } = state.get();
+      if (fresh && !canStartFresh)
+        return failure("The agent cannot start anew here. Open a new thread instead.");
+      // T3 never puts such a message into a running turn, so it says from the start that this one waits.
+      const delivery = fresh && running ? "queue" : resolveDelivery(asked, running, deliveries);
+      return typeof delivery === "string" ? post(message, delivery, undefined, fresh) : delivery;
     },
     redirect: async ({ shown, ...message }) => {
       const { text } = message;

@@ -42,6 +42,8 @@ const OPEN: {
   scheduledTasks: (client, environmentId) => client.scheduledTasks(environmentId),
   workflows: (client, environmentId) => client.workflows(environmentId),
   workflowRun: (client, environmentId, runId) => client.workflowRun(environmentId, runId),
+  reviewGuide: (client, ref) => client.reviewGuide(ref),
+  scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,

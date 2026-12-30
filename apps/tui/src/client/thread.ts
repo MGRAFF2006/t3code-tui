@@ -131,6 +131,11 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const stateAtom = atoms.threads.stateAtom(environmentId, threadId);
   const shellAtom = atoms.threadShells.threadShellAtom(ref);
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);
+  const knowsFreshAtom = Atom.make(
+    (get) =>
+      get(atoms.server.configValueAtom(environmentId))?.environment.capabilities.freshContext ===
+      true,
+  );
   const providersAtom = atoms.server.providersValueAtom(environmentId);
   const childInputsAtom = atoms.threadShells.childThreadInputsAtom(ref);
   const children = () =>
@@ -282,6 +287,11 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       childRequests: children(),
       guests: waitingGuests(data?.thread ?? null),
       share: shareOf(data?.thread ?? null),
+      canStartFresh: registry.get(knowsFreshAtom) && (data?.messages.length ?? 0) > 0,
+      freshStarts:
+        data?.runs.flatMap(({ freshContext, userMessageId }) =>
+          freshContext === true ? [userMessageId] : [],
+        ) ?? [],
       settings: {
         model: model ?? ({ instanceId: "", model: "" } as unknown as ModelSelection),
         modelLabel: model ? modelLabel(providers, model) : "",
@@ -363,6 +373,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     registry.subscribe(atoms.session.preparedConnectionValueAtom(environmentId), changed),
     registry.subscribe(shellAtom, changed),
     registry.subscribe(phaseAtom, changed),
+    registry.subscribe(knowsFreshAtom, changed),
     registry.subscribe(
       childInputsAtom,
       () => {

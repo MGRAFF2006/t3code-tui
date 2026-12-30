@@ -36,3 +36,14 @@ it("says of refused access what to do, without a credential or an id", () => {
     said(`This address now runs a different T3 Code install (${id}, not ${id}). Remove it.`),
   ).toBe("Another T3 Code answers at the address of nas. Remove the machine and add it again.");
 });
+
+it("says the reason alone, without the address and the operation in front of it", () => {
+  const said = (message: string) => errorSentence(new Error(message), "nas", "It failed.");
+  const reason = "Pull request operation diff failed: The diff has too many files (300).";
+  expect(said(reason)).toBe("The diff has too many files (300).");
+  expect(
+    said(
+      `Failed to fetch remote environment endpoint http://10.0.0.2:3773/api/diff (PullRequestOperationError: ${reason}).`,
+    ),
+  ).toBe("The diff has too many files (300).");
+});

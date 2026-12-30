@@ -8,12 +8,13 @@ import {
   reviewGuideState,
   rowsToPatch,
 } from "@t3tools/client-runtime/review-guide-tour";
+import type { PullRequestDiffResult } from "@t3tools/contracts/pullRequest";
 import type { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { act, askQuery, type Asker } from "../../ask.ts";
+import { act, type Answer, askQuery, type Asker } from "../../ask.ts";
 import { errorSentence, failure } from "../../errors.ts";
 import { modelLabel } from "../../models.ts";
 import { createSignal, keep } from "../../signal.ts";
@@ -21,6 +22,8 @@ import type { GuideArea, GuideStop, ReviewGuideState } from "./types.ts";
 
 /** T3 sends no word when a guide is ready. The web app asks as often. */
 const ASK_AGAIN_MS = 5_000;
+/** As many as a page of a pull request reads. */
+const DIFF_PAGES = 30;
 const OFF =
   "Review guides are off on this machine. Turn them on in the settings under source control.";
 const UNREADABLE = "The review guide could not be read.";
@@ -138,18 +141,25 @@ export function createGuides(services: Asker): GuideArea {
           const guide = saved;
           const wanted = guide?.stops[stopIndex]?.excerpts[excerptIndex];
           if (!guide || !wanted) return failure("The guide changed. Read this stop again.");
-          const read = await askQuery(
-            services,
-            pullRequests.diff({
+          let file: ReturnType<ReturnType<typeof guideDiffFiles>["get"]>;
+          let cursor: string | null = null;
+          // One file alone would do, but a forge refuses that for a large change. Pages are kept, so the next one is quick.
+          for (let page = 0; page < DIFF_PAGES && file === undefined; page += 1) {
+            const read: Answer<PullRequestDiffResult> = await askQuery(
+              services,
+              pullRequests.diff({
+                environmentId,
+                // Lines of another push would be other code.
+                input: { ...reference, cacheHeadSha: guide.headSha, ...(cursor ? { cursor } : {}) },
+              }),
               environmentId,
-              // Lines of another push would be other code.
-              input: { ...reference, path: wanted.path, cacheHeadSha: guide.headSha },
-            }),
-            environmentId,
-            "This code could not be read.",
-          );
-          if (!read.ok) return read;
-          const file = guideDiffFiles([{ result: read.value }]).get(wanted.path);
+              "This code could not be read.",
+            );
+            if (!read.ok) return read;
+            file = guideDiffFiles([{ result: read.value }]).get(wanted.path);
+            cursor = read.value.nextCursor;
+            if (cursor === null) break;
+          }
           const rows = file ? excerptRows(fileDiffRows(file), wanted) : [];
           return file && rows.length > 0
             ? { ok: true, text: rowsToPatch(file.name, file.prevName ?? file.name, rows) }

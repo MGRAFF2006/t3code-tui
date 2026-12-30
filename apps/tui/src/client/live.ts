@@ -18,6 +18,8 @@ import { createLinks } from "./areas/links/live.ts";
 import { createManage } from "./areas/manage/live.ts";
 import { createAccess } from "./areas/access/live.ts";
 import { createDevices } from "./areas/devices/live.ts";
+import { createGuides } from "./areas/guide/live.ts";
+import { createScripts } from "./areas/scripts/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
 import { createGuests } from "./areas/guests/live.ts";
 import { createLinked } from "./areas/linked/live.ts";
@@ -223,6 +225,7 @@ export function startLive(
     ...createProjects(services),
     ...createClones(services),
     ...createSettings(services),
+    ...createScripts(services),
     ...createSchedule(services),
     ...createAccess(services),
     forwards: forwards.forwards,
@@ -244,6 +247,7 @@ export function startLive(
     ...createGit(services),
     ...createAgents(services),
     ...createPullRequests(services),
+    ...createGuides(services),
     ...createIssues(services),
     terminals: terminals.terminals,
     terminal: terminals.terminal,

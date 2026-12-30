@@ -147,7 +147,8 @@ export function createSettings(services: Asker): SettingsArea {
           : { settings, sources: {} };
       const show = () => {
         const config = registry.get(configAtom);
-        if (config === null) return;
+        // What this client may do comes a moment later than the rest.
+        if (config === null || AsyncResult.isInitial(registry.get(sessionAtom))) return;
         const session = AsyncResult.getOrElse(registry.get(sessionAtom), () => null);
         const mayWrite = session !== null && sessionGrantsScope(session, AuthSettingsWriteScope);
         const of = resolved(config.settings) as Parameters<typeof row>[3];

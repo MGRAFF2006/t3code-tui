@@ -1,4 +1,5 @@
 /** Reads and changes the scripts in the settings of a machine, or in those of one of its projects. */
+// oxlint-disable effecttsgo/global-timers -- the edge between atoms and the interface
 import { patchProjectOverrides } from "@t3tools/client-runtime/scoped-settings";
 import {
   AuthOrchestrationOperateScope,
@@ -10,6 +11,7 @@ import type { ProjectScript } from "@t3tools/contracts/project";
 import type { ServerSettings, ServerSettingsPatch } from "@t3tools/contracts/settings";
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { clearProjectSettingsOverrides } from "@t3tools/shared/projectSettings";
+import * as Equal from "effect/Equal";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { ask, type Asker } from "../../ask.ts";
@@ -19,6 +21,7 @@ import type { Result } from "../../types.ts";
 import { freeId, moved, problemWith, saved, scriptOf } from "./list.ts";
 import type { ScriptArea, Scripts, ScriptsState } from "./types.ts";
 
+const CATCH_UP_MS = 3_000;
 const GONE = "This script is not there any more.";
 
 export function createScripts(services: Asker): ScriptArea {
@@ -39,7 +42,9 @@ export function createScripts(services: Asker): ScriptArea {
         const config = registry.get(configAtom);
         const project = registry.get(projectAtom);
         const none = { scripts: [], own: false, locked: null };
-        if (config === null) return { ...none, loading: true, problem: null };
+        // What this client may do comes a moment later than the rest.
+        if (config === null || AsyncResult.isInitial(registry.get(sessionAtom)))
+          return { ...none, loading: true, problem: null };
         if (projectId && project === null)
           return { ...none, loading: false, problem: "This project is not there any more." };
         const session = AsyncResult.getOrElse(registry.get(sessionAtom), () => null);
@@ -67,8 +72,24 @@ export function createScripts(services: Asker): ScriptArea {
         () => queueMicrotask(() => state.set(keep(state.get(), read()))),
       );
 
-      /** What T3 answered last, until the settings it sends to everybody have caught up. */
-      let answered: { readonly from: ServerSettings; readonly now: ServerSettings } | null = null;
+      /** The settings T3 sends to everybody come after its answer, and those of an earlier change may still be on the way. */
+      const caughtUp = (wanted: ReadonlyArray<ProjectScript>) =>
+        new Promise<void>((resolve) => {
+          const finish = () => {
+            clearTimeout(limit);
+            stopWaiting();
+            resolve();
+          };
+          const isThere = () => {
+            const settings = registry.get(configAtom)?.settings;
+            return settings !== undefined && Equal.equals(listOf(settings), wanted);
+          };
+          const limit = setTimeout(finish, CATCH_UP_MS);
+          const stopWaiting = registry.subscribe(configAtom, () => {
+            if (isThere()) queueMicrotask(finish);
+          });
+          if (isThere()) finish();
+        });
       let last: Promise<unknown> = Promise.resolve();
       /** One after the other, because each change sends the whole list. */
       const change = (make: (settings: ServerSettings) => ServerSettingsPatch | string) => {
@@ -76,8 +97,7 @@ export function createScripts(services: Asker): ScriptArea {
           const { locked, problem, loading } = read();
           if (loading) return failure(`${hostLabel(environmentId)} is still loading.`);
           if (locked ?? problem) return failure((locked ?? problem)!);
-          const from = registry.get(configAtom)!.settings;
-          const patch = make(answered?.from === from ? answered.now : from);
+          const patch = make(registry.get(configAtom)!.settings);
           if (typeof patch === "string") return failure(patch);
           const result = await ask(
             services,
@@ -87,7 +107,7 @@ export function createScripts(services: Asker): ScriptArea {
             "The scripts could not be saved.",
           );
           if (!result.ok) return result;
-          answered = { from, now: result.value };
+          await caughtUp(listOf(result.value));
           return done;
         });
         last = next.catch(() => {});
