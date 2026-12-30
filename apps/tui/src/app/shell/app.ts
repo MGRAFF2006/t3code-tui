@@ -599,7 +599,21 @@ export function createApp(options: AppOptions): RunningApp {
   alerts.look();
   const lost = new Set<string>();
   const told = new Set<string>();
+  let connectedTo = new Set<string>();
+  /** A thread of a machine that was removed here would stay open and say that it loads. */
+  const leaveGone = () => {
+    const { hosts, freshness } = client.overview.get();
+    if (freshness !== "live") return;
+    const now = new Set<string>(hosts.map(({ environmentId }) => environmentId));
+    for (const page of stack.pages()) {
+      const id = page.thread?.()?.environmentId;
+      if (id !== undefined && connectedTo.has(id) && !now.has(id)) stack.leave(page);
+    }
+    connectedTo = now;
+  };
+  leaveGone();
   const offOverview = client.overview.subscribe(() => {
+    leaveGone();
     for (const { environmentId, label, phase } of client.overview.get().hosts)
       if (phase === "reconnecting") lost.add(environmentId);
       else if (phase === "connected" && lost.delete(environmentId) && !feedback.notice())

@@ -415,7 +415,10 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
   };
   app.open({
     kind: "form",
-    title: find()?.label ?? "Machine",
+    // It can get another name while this is open.
+    get title() {
+      return find()?.label ?? "Machine";
+    },
     rows: () => {
       const machine = find();
       return machine ? rows(machine) : [];

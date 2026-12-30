@@ -111,12 +111,13 @@ it("a form closes when what it is about was removed in another window", async ()
   expect(closed).toBe(1);
 });
 
-it("an open thread outlives its machine, and so does every key pressed there", async () => {
+it("an open thread goes with its machine, and every key still works", async () => {
   const client = createFakeClient();
   const test = createTestApp({ client, size: [120, 40] });
   await test.play("<enter>");
   await client.forget(client.overview.get().threads[0]!.ref.environmentId);
   await test.pass(0);
+  expect(test.app.page().key).toBe("threads");
   for (const key of ["<ctrl+r>", "<ctrl+o>", "<escape>", "<escape>", "m"]) await test.play(key);
   expect(test.hasQuit()).toBe(false);
 });

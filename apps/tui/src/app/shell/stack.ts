@@ -15,6 +15,7 @@ export interface Stack {
   /** Closes everything and shows this page instead. */
   readonly replace: (page: Page) => void;
   readonly find: (key: string) => Page | null;
+  readonly pages: () => ReadonlyArray<Page>;
   /** Closes a page and those above it. */
   readonly leave: (page: Page) => void;
   readonly back: () => void;
@@ -50,6 +51,7 @@ export function createStack(): Stack {
       focus = "page";
       for (const entry of closed.toReversed()) entry.page.close?.();
     },
+    pages: () => entries.map(({ page }) => page),
     find: (key) => entries.find((entry) => entry.page.key === key)?.page ?? null,
     leave,
     back: () => {
