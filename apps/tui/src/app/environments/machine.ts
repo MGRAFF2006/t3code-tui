@@ -280,13 +280,17 @@ export function update(app: App, list: MachineList, machine: Machine): void {
   }
   const { latest } = now;
   if (latest === null) {
+    const isHere = app.here();
     void app
       .act(() => list.lookForUpdates(), { busy: "Asking GitHub for the newest version" })
       .then((done) => {
         if (!done) return;
         const found = list.get().machines.find((each) => each.environmentId === environmentId);
-        if (found?.update.latest) update(app, list, found);
-        else app.say(`${label} has the newest version.`);
+        const next = found?.update.latest;
+        // Its answer restarts T3 Code there, so it must not come in front of somebody who types elsewhere.
+        if (found && next) {
+          if (isHere(`T3 Code ${next} is there for ${label}.`)) update(app, list, found);
+        } else app.say(`${label} has the newest version.`);
       });
     return;
   }

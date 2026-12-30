@@ -2,6 +2,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 import { answerSshQuestions } from "./ssh.ts";
 import { createTestApp } from "../testing.ts";
+import { soon } from "../testing-soon.ts";
 
 it("adds a machine over SSH, asks for its password without showing it, and again after a wrong one", async () => {
   const test = createTestApp();
@@ -40,6 +41,18 @@ it("moves a machine to the other releases after a look, and not back while its d
   // The form is still there, with the bar on this row.
   await test.play("<enter>");
   expect(test.screen.text()).toContain("homelab-dev stays on nightly releases");
+});
+
+it("does not ask to update T3 Code in front of somebody who went on", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter><enter>", "<down><down><down><down><down>");
+  test.client.fake.latency(20);
+  await test.play("<enter>", "<escape><escape>");
+  await soon(async () => {
+    await test.pass(0);
+    expect(test.screen.text()).toContain("T3 Code 0.1.18 is there for homelab-dev.");
+  });
+  expect(test.screen.text()).not.toContain("Update T3 Code on");
 });
 
 it("links a machine with the access that was chosen, and moves a thread to a linked one", async () => {

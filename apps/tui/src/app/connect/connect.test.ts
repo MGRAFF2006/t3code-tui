@@ -80,6 +80,17 @@ it("starts or installs nothing on another machine without a yes", async () => {
   expect(text()).toContain("is connected.");
 });
 
+it("asks whether T3 may start there only while somebody waits for it", async () => {
+  const { test, client, text, settled } = away("answers");
+  client.fake.latency(20);
+  await test.play("ajudo<enter>", "?<escape>");
+  await soon(async () => {
+    await settled();
+    expect(text()).toContain("T3 Code does not run on judo-pi. Connect it again to start it.");
+  });
+  expect(text()).not.toContain("Start T3 on judo-pi?");
+});
+
 it("Esc ends the search for a machine, and its failure takes no keys from somebody who went on", async () => {
   const { test, client, text, settled } = away("silent");
   client.fake.latency(20);

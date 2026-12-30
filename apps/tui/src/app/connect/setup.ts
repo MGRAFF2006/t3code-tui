@@ -97,17 +97,22 @@ function welcome(app: App, name: string, id: EnvironmentId | null): void {
 
 function start(app: App, goal: Goal): void {
   const { name, begin } = goal;
+  const isHere = app.here();
   const setup = begin();
   const own: Running = { name, setup, since: app.clock.now() };
   runningIn(app).add(own);
   let asked = false;
+  /** The question came when the person was somewhere else. Its yes starts something there, so it is not asked then. */
+  let missed = false;
   let stop = () => {};
   const ended = new Promise<void>((resolve) => {
     const look = () => {
       const { state, question } = setup.get();
       if (state === "asks" && question && !asked) {
         asked = true;
-        ask(app, setup, question);
+        missed = !isHere();
+        if (missed) setup.answer(false);
+        else ask(app, setup, question);
       }
       if (state === "done" || state === "failed" || state === "cancelled") resolve();
       app.redraw("data");
@@ -125,7 +130,9 @@ function start(app: App, goal: Goal): void {
       noteWork(app);
       await arrived(app, environmentId);
       welcome(app, name, environmentId);
-    } else if (state === "cancelled") app.say(`Stopped connecting to ${name}.`);
+    } else if (missed)
+      app.whenQuiet(`T3 Code does not run on ${name}. Connect it again to start it.`);
+    else if (state === "cancelled") app.say(`Stopped connecting to ${name}.`);
     else explain(app, goal, failure, own.since);
   });
 }
