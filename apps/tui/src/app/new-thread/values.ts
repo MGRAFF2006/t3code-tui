@@ -70,7 +70,7 @@ function elsewhereWords(app: App, { text, project }: NonNullable<Values["elsewhe
   const machine = hosts.find(({ environmentId }) => environmentId === project.environmentId)?.label;
   return [
     `“${shorten(text.trim().split("\n")[0]!, VALUES - 3)}”`,
-    `in ${project.title}${hosts.length > 1 && machine ? ` on ${machine}` : ""}, ^O leads there`,
+    `in ${project.title}${hosts.length > 1 && machine ? ` on ${machine}` : ""}, ^O`,
   ];
 }
 

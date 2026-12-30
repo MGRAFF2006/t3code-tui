@@ -363,9 +363,7 @@ it("brings back what was written for a project on another machine, or says where
   // From another thread the page is about that one's project.
   await test.play("<escape><escape><escape>", "/penalty<enter>", "<ctrl+n>");
   expect(test.screen.text()).toMatch(/Project +scoreboard/u);
-  expect(test.screen.text()).toMatch(
-    /Not sent +“Look at the.*” +in homelab on laptop, \^O leads there/u,
-  );
+  expect(test.screen.text()).toMatch(/Not sent +“Look at the.*” +in homelab on laptop, \^O/u);
   // A text that goes along does not write over the one that waits there.
   await test.play("Second", "<ctrl+o>project laptop<enter>");
   expect(test.screen.text()).toMatch(/❯ Look at the backups\n.*│ +Second/u);
