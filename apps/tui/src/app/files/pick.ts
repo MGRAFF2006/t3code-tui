@@ -178,15 +178,18 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
           redraw();
         },
       });
-    const isKnown = [...rows.values()].some((row) => row.title === path);
-    if (answered === path && !path.endsWith("/") && path !== "" && !isKnown)
-      add({
-        key: "new",
-        title: `New file ${path}`,
-        right: "opens your editor",
-        run: () => void editing.create(path),
-      });
-    return [...rows.values()];
+    const all = [...rows.values()];
+    if (answered !== path || path === "" || path.endsWith("/")) return all;
+    if (all.some((row) => row.title === path)) return all;
+    const fresh: PickRow = {
+      key: "new",
+      title: `New file ${path}`,
+      right: "opens your editor",
+      run: () => void editing.create(path),
+    };
+    // A whole name that nothing has is meant as one, however much something else resembles it.
+    const isMeant = /\.\w+$/u.test(path) && !all.some((row) => fits(row.title));
+    return isMeant ? [fresh, ...all] : [...all, fresh];
   };
 
   const matchRows = (typed: string): ReadonlyArray<PickRow> => {

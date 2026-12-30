@@ -40,7 +40,7 @@ export function hintsOf(now: Situation): ReadonlyArray<HintEntry> {
       { id: "page.step", label: "line" },
       ...(now.onComment ? ["file.editComment", "file.removeComment"] : ["file.comment"]),
       "page.copy",
-      ...(now.onComment || now.truncated ? [] : ["file.edit"]),
+      ...(now.onComment || now.truncated || now.note === "read only" ? [] : ["file.edit"]),
       "page.back",
       "page.find",
       "file.formatted",
