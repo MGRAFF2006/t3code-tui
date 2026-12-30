@@ -63,7 +63,7 @@ export const settingCommands: NonNullable<Area["more"]> = (app) =>
   scopesOf(app).flatMap((scope, index) =>
     scope.settings().map((setting): Action => ({
       id: `setting.${scope.key}.${setting.id}`,
-      name: index === 0 ? setting.name : `${setting.name}, ${scope.name}`,
+      name: `${setting.name}${index === 0 ? "" : `, ${scope.name}`}: ${setting.value}`,
       terms: [setting.group, "setting", ...(setting.terms ?? [])],
       when: () => setting.locked ?? true,
       run: () => changeSetting(app, scope, setting),

@@ -6,7 +6,7 @@
  ! Add keyboard control for penalti…  11m │   While the agent works, Enter                                       queues
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │   Look
- ○ Nightly backup check fails on pr…  43m │   Symbols                                                              null
+ ○ Nightly backup check fails on pr…  43m │   Symbols                                                             plain
  ✓ Golden score timer drifts after…   30m │   Light or dark                                           like the terminal
  ○ Plan the switch to ZFS mirrors      2d │   Width of the thread list                                    by the window
    Move member list to server rende…   2h │   Thread list beside a page                                           shown

@@ -13,7 +13,9 @@ function one<K extends Key>(
   values: ReadonlyArray<Value<K>>,
   words: Words,
 ): Setting {
-  const now = app.settings()[key];
+  // null stands for "not asked yet", which is the first value.
+  const usual = DEFAULTS[key] ?? values[0]![0];
+  const now = app.settings()[key] ?? usual;
   const set = (value: Settings[K]) => app.change({ [key]: value } as Partial<Settings>);
   const labelOf = (value: Settings[K]) =>
     values.find(([each]) => each === value)?.[1] ?? String(value);
@@ -22,8 +24,8 @@ function one<K extends Key>(
     id: key,
     ...words,
     value: labelOf(now),
-    usual: labelOf(DEFAULTS[key]),
-    changed: now !== DEFAULTS[key],
+    usual: labelOf(usual),
+    changed: now !== usual,
     change:
       values.length === 2 && other
         ? { kind: "flip", set: () => set(other[0]) }
@@ -33,11 +35,11 @@ function one<K extends Key>(
               values.map(([value, label, note]) => ({
                 label,
                 ...(note !== undefined && { note }),
-                on: value === app.settings()[key],
+                on: value === now,
                 set: () => set(value),
               })),
           },
-    reset: () => set(DEFAULTS[key]),
+    reset: () => set(usual),
   };
 }
 

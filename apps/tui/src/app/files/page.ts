@@ -408,8 +408,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     bytes: () => target.bytes ?? null,
     comment,
     isText,
-    formatted: () =>
-      content?.kind === "formatted" ? true : loaded && loaded.canFormat ? false : null,
+    formatted: () => (loaded?.canFormat ? content?.kind === "formatted" : null),
     toggleFormatted: () => {
       wantsFormatted = content?.kind !== "formatted";
       leaveLine();

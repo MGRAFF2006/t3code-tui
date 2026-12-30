@@ -6,7 +6,7 @@
  ! Add keyboard control for penal…  scoreboard      11m │                    While the agent works, Enter                                                                      queues
  ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │                    Look
- ○ Nightly backup check fails on…   homelab         43m │                    Symbols                                                                                             null
+ ○ Nightly backup check fails on…   homelab         43m │                    Symbols                                                                                            plain
  ✓ Golden score timer drifts afte…  scoreboard      30m │                    Light or dark                                                                          like the terminal
  ○ Plan the switch to ZFS mirrors   homelab          2d │                    Width of the thread list                                                                   by the window
    Move member list to server ren…  judo-club-site   2h │                    Thread list beside a page                                                                          shown
