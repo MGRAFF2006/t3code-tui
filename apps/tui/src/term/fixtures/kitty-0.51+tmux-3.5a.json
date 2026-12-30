@@ -1,205 +1,55 @@
 {
- "answers": "\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.5a\u001b\\\u001b]10;rgb:dddd/dddd/dddd\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b[6;20;9t\u001b[4;680;990t\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b_Gi=4211;OK\u001b\\\u001b]99;i=t3:p=?;a=focus,report:o=always,unfocused,invisible:u=0,1,2:p=title,body,?,close,icon,alive,buttons:c=1:w=1:s=system,silent,error,info,question,warn,warning\u001b\\\u001b]22;1\u001b\\\u001b[0n",
- "pressed": [
-  [
-   "Up",
-   "\u001b[A"
-  ],
-  [
-   "shift+Up",
-   "\u001b[1;2A"
-  ],
-  [
-   "ctrl+Left",
-   "\u001b[1;5D"
-  ],
-  [
-   "alt+Right",
-   "\u001b[1;3C"
-  ],
-  [
-   "Home",
-   "\u001b[1~"
-  ],
-  [
-   "shift+End",
-   "\u001b[1;2F"
-  ],
-  [
-   "Delete",
-   "\u001b[3~"
-  ],
-  [
-   "Insert",
-   "\u001b[2~"
-  ],
-  [
-   "Prior",
-   "\u001b[5~"
-  ],
-  [
-   "Next",
-   "\u001b[6~"
-  ],
-  [
-   "Escape",
-   "\u001b"
-  ],
-  [
-   "Tab",
-   "\t"
-  ],
-  [
-   "shift+Tab",
-   "\u001b[27;2;9~"
-  ],
-  [
-   "Return",
-   "\r"
-  ],
-  [
-   "shift+Return",
-   "\r"
-  ],
-  [
-   "ctrl+Return",
-   "\r"
-  ],
-  [
-   "alt+Return",
-   "\u001b\r"
-  ],
-  [
-   "KP_Enter",
-   "\r"
-  ],
-  [
-   "KP_5",
-   "5"
-  ],
-  [
-   "BackSpace",
-   "\u007f"
-  ],
-  [
-   "ctrl+BackSpace",
-   "\b"
-  ],
-  [
-   "alt+BackSpace",
-   "\u001b\u007f"
-  ],
-  [
-   "space",
-   " "
-  ],
-  [
-   "shift+space",
-   " "
-  ],
-  [
-   "ctrl+space",
-   "\u0000"
-  ],
-  [
-   "a",
-   "a"
-  ],
-  [
-   "A",
-   "A"
-  ],
-  [
-   "alt+a",
-   "\u001ba"
-  ],
-  [
-   "ctrl+a",
-   "\u0001"
-  ],
-  [
-   "ctrl+c",
-   "\u0003"
-  ],
-  [
-   "ctrl+i",
-   "\t"
-  ],
-  [
-   "ctrl+j",
-   "\n"
-  ],
-  [
-   "ctrl+s",
-   "\u0013"
-  ],
-  [
-   "ctrl+z",
-   "\u001a"
-  ],
-  [
-   "slash",
-   "/"
-  ],
-  [
-   "ctrl+slash",
-   "\u001f"
-  ],
-  [
-   "at",
-   "@"
-  ],
-  [
-   "udiaeresis",
-   "\u00c3\u00bc"
-  ],
-  [
-   "EuroSign",
-   "\u00e2\u0082\u00ac"
-  ],
-  [
-   "F1",
-   "\u001bOP"
-  ],
-  [
-   "F3",
-   "\u001bOR"
-  ],
-  [
-   "F5",
-   "\u001b[15~"
-  ],
-  [
-   "F12",
-   "\u001b[24~"
-  ],
-  [
-   "shift+F5",
-   "\u001b[15;2~"
-  ],
-  [
-   "Escape+x",
-   "\u001bx"
-  ],
-  [
-   "click",
-   "\u001b[<0;34;16M\u001b[<0;34;16m"
-  ],
-  [
-   "second click",
-   "\u001b[<0;34;16M\u001b[<0;34;16m"
-  ],
-  [
-   "drag",
-   "\u001b[<0;12;16M\u001b[<32;23;18M\u001b[<0;23;18m"
-  ],
-  [
-   "wheel up",
-   "\u001b[<64;23;18M"
-  ],
-  [
-   "wheel down",
-   "\u001b[<65;23;18M"
+  "answers": "\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.5a\u001b\\\u001b]10;rgb:dddd/dddd/dddd\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b[6;20;9t\u001b[4;680;990t\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b_Gi=4211;OK\u001b\\\u001b]99;i=t3:p=?;a=focus,report:o=always,unfocused,invisible:u=0,1,2:p=title,body,?,close,icon,alive,buttons:c=1:w=1:s=system,silent,error,info,question,warn,warning\u001b\\\u001b]22;1\u001b\\\u001b[0n",
+  "pressed": [
+    ["Up", "\u001b[A"],
+    ["shift+Up", "\u001b[1;2A"],
+    ["ctrl+Left", "\u001b[1;5D"],
+    ["alt+Right", "\u001b[1;3C"],
+    ["Home", "\u001b[1~"],
+    ["shift+End", "\u001b[1;2F"],
+    ["Delete", "\u001b[3~"],
+    ["Insert", "\u001b[2~"],
+    ["Prior", "\u001b[5~"],
+    ["Next", "\u001b[6~"],
+    ["Escape", "\u001b"],
+    ["Tab", "\t"],
+    ["shift+Tab", "\u001b[27;2;9~"],
+    ["Return", "\r"],
+    ["shift+Return", "\r"],
+    ["ctrl+Return", "\r"],
+    ["alt+Return", "\u001b\r"],
+    ["KP_Enter", "\r"],
+    ["KP_5", "5"],
+    ["BackSpace", "\u007f"],
+    ["ctrl+BackSpace", "\b"],
+    ["alt+BackSpace", "\u001b\u007f"],
+    ["space", " "],
+    ["shift+space", " "],
+    ["ctrl+space", "\u0000"],
+    ["a", "a"],
+    ["A", "A"],
+    ["alt+a", "\u001ba"],
+    ["ctrl+a", "\u0001"],
+    ["ctrl+c", "\u0003"],
+    ["ctrl+i", "\t"],
+    ["ctrl+j", "\n"],
+    ["ctrl+s", "\u0013"],
+    ["ctrl+z", "\u001a"],
+    ["slash", "/"],
+    ["ctrl+slash", "\u001f"],
+    ["at", "@"],
+    ["udiaeresis", "\u00c3\u00bc"],
+    ["EuroSign", "\u00e2\u0082\u00ac"],
+    ["F1", "\u001bOP"],
+    ["F3", "\u001bOR"],
+    ["F5", "\u001b[15~"],
+    ["F12", "\u001b[24~"],
+    ["shift+F5", "\u001b[15;2~"],
+    ["Escape+x", "\u001bx"],
+    ["click", "\u001b[<0;34;16M\u001b[<0;34;16m"],
+    ["second click", "\u001b[<0;34;16M\u001b[<0;34;16m"],
+    ["drag", "\u001b[<0;12;16M\u001b[<32;23;18M\u001b[<0;23;18m"],
+    ["wheel up", "\u001b[<64;23;18M"],
+    ["wheel down", "\u001b[<65;23;18M"]
   ]
- ]
 }

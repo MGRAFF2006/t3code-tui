@@ -14,7 +14,9 @@ export const STATUS_QUERY = `${ESC}[5n`;
 export const FRAME_START = `${mode(2026, true)}${mode(25, false)}`;
 export const FRAME_END = mode(2026, false);
 export const SHOW_CURSOR = mode(25, true);
-export const CURSOR_SHAPES = { block: 2, underline: 4, bar: 6 } as const;
+export const CURSOR_SHAPES = { own: 0, block: 2, underline: 4, bar: 6 } as const;
+/** xterm takes 0 for a blinking block, whatever the person has set, so it is asked before we change anything. */
+export const SHAPE_QUERY = `${ESC}P$q q${ESC}\\`;
 export const cursorShape = (number: number) => `${ESC}[${number} q`;
 
 /** Mouse: buttons, drags and wheel in cells. No plain movement, which would flood a slow link. */
@@ -43,7 +45,7 @@ export function leave(simple: boolean, extra: string): string {
 export function probes(simple: boolean): string {
   const texts = simple ? WIDTH_PROBES.slice(0, 1) : WIDTH_PROBES;
   const measure = texts.map(({ row, text }) => `${ESC}[${row};1H${text}${ESC}[6n`).join("");
-  return `${simple ? "" : `${ask(2027)}${mode(2027, true)}`}${measure}`;
+  return `${simple ? "" : `${SHAPE_QUERY}${ask(2027)}${mode(2027, true)}`}${measure}`;
 }
 
 export const colorQueries = (palette: boolean) =>

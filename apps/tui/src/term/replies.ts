@@ -16,6 +16,7 @@ export type Reply =
       readonly rgb: Rgb;
     }
   | { readonly kind: "cursor"; readonly row: number; readonly column: number }
+  | { readonly kind: "cursor-shape"; readonly number: number }
   | { readonly kind: "status" }
   | { readonly kind: "scheme"; readonly dark: boolean }
   | {
@@ -102,6 +103,8 @@ export function stringReplies(introducer: string, body: string): ReadonlyArray<R
     if (body.startsWith(">|")) return [{ kind: "version", text: body.slice(2) }];
     const style = /^1\$r([\d:;]*)m$/.exec(body);
     if (style !== null) return [{ kind: "style", sgr: style[1]! }];
+    const shape = /^1\$r(\d) q$/.exec(body);
+    if (shape !== null) return [{ kind: "cursor-shape", number: Number(shape[1]) }];
     const termcap = /^([01])\+r(.*)$/s.exec(body);
     if (termcap === null) return unknown;
     return termcap[2]!.split(";").map((entry) => {

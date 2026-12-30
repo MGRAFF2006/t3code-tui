@@ -53,7 +53,7 @@ function fakeTerminal(options: { readonly env?: Env; readonly answers?: boolean 
 
 it("switches off all that it switched on, once, and swallows what is still coming", () => {
   const { terminal, screen, type } = fakeTerminal();
-  terminal.writeFrame("hello", { x: 0, y: 0, shape: "bar" });
+  terminal.writeFrame("hello", { x: 0, y: 0 });
   type("\x1b[?2027;2$y\x1b[?2031;2$y\x1b[?2048;1$y\x1b[?62;22c");
   terminal.restore();
   terminal.restore();
@@ -67,6 +67,7 @@ it("switches off all that it switched on, once, and swallows what is still comin
   // It was on before us.
   expect(screen.written).not.toMatch(/\x1b\[\?2048[hl]/);
   expect(left).toContain("\x1b[<u");
+  expect(screen.written).toContain("\x1b[6 q");
   expect(left).toContain("\x1b[0 q");
   expect(screen.written.split("\x1b[?1049l")).toHaveLength(2);
   expect(screen.cooked).toBe(1);

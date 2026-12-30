@@ -155,6 +155,8 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     if (state === "running") ask(Sequences.laterQuestions(outside) + colors);
   };
 
+  const ownShape = () => (answers.version?.startsWith("XTerm") ? (answers.cursorShape ?? 0) : 0);
+
   const switchOn = () =>
     OUR_MODES.filter((number) => answers.modes.get(number) === 2)
       .map((number) => Sequences.setMode(number, true))
@@ -258,7 +260,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
           ? `\x1b]2;${Sequences.ST}`
           : "";
       const images = imagesSent ? outside(Sequences.REMOVE_IMAGES) : "";
-      const extra = `${undo}${untitled}${images}${shape === 0 ? "" : Sequences.cursorShape(0)}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
+      const extra = `${undo}${untitled}${images}${shape === 0 ? "" : Sequences.cursorShape(ownShape())}${progressShown ? outside("\x1b]9;4;0\x1b\\") : ""}`;
       shape = 0;
       progressShown = false;
       imagesSent = false;
@@ -355,13 +357,13 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     },
     writeFrame(bytes: string, cursor: Cursor | null) {
       if (state !== "running") return false;
-      const wanted = cursor?.shape === undefined ? 0 : Sequences.CURSOR_SHAPES[cursor.shape];
+      const wanted = Sequences.CURSOR_SHAPES[cursor?.shape ?? "bar"];
       const start = entered ? Sequences.FRAME_START : begin();
       const changeShape = cursor !== null && wanted !== shape;
       const end =
         cursor === null
           ? ""
-          : `${changeShape ? Sequences.cursorShape(wanted) : ""}\x1b[${cursor.y + 1};${cursor.x + 1}H${Sequences.SHOW_CURSOR}`;
+          : `${changeShape ? Sequences.cursorShape(wanted === 0 ? ownShape() : wanted) : ""}\x1b[${cursor.y + 1};${cursor.x + 1}H${Sequences.SHOW_CURSOR}`;
       if (!output.frame(`${start}${bytes}${end}${Sequences.FRAME_END}`)) return false;
       if (changeShape) shape = wanted;
       if (!asked) {

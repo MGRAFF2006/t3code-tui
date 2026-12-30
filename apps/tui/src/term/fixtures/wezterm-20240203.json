@@ -1,197 +1,53 @@
 {
- "answers": "\u001b[?2027;3$y\u001b[2;2R\u001b[3;3R\u001b[4;2R\u001b[0n\u001bP>|WezTerm 20240203-110809-5046fc22\u001b\\\u001b[?2026;2$y\u001b[?2031;0$y\u001b[?2048;0$y\u001b[?1016;2$y\u001b[?1036;0$y\u001b[?1039;0$y\u001b]10;rgb:b2b2/b2b2/b2b2\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b]4;0;rgb:0000/0000/0000\u001b\\\u001b]4;1;rgb:cccc/5555/5555\u001b\\\u001b]4;2;rgb:5555/cccc/5555\u001b\\\u001b]4;3;rgb:cdcd/cdcd/5555\u001b\\\u001b]4;4;rgb:5454/5555/cbcb\u001b\\\u001b]4;5;rgb:cccc/5555/cccc\u001b\\\u001b]4;6;rgb:7a7a/caca/caca\u001b\\\u001b]4;7;rgb:cccc/cccc/cccc\u001b\\\u001b]4;8;rgb:5555/5555/5555\u001b\\\u001b]4;9;rgb:ffff/5555/5555\u001b\\\u001b]4;10;rgb:5555/ffff/5555\u001b\\\u001b]4;11;rgb:ffff/ffff/5555\u001b\\\u001b]4;12;rgb:5555/5555/ffff\u001b\\\u001b]4;13;rgb:ffff/5555/ffff\u001b\\\u001b]4;14;rgb:5555/ffff/ffff\u001b\\\u001b]4;15;rgb:ffff/ffff/ffff\u001b\\\u001b[6;16;8t\u001b[4;544;880t\u001bP1+r524742=382F382F38\u001b\\\u001bP1+r5463=31\u001b\\\u001bP1+r536D756C78=1B5B343A25703125646D\u001b\\\u001bP0+r5375\u001b\\\u001bP1+r4D73=1B5D35323B25703125733B257032257307\u001b\\\u001bP0$r\u001b\\\u001b[>1;277;0c\u001b[?65;4;6;18;22c\u001b_Gi=4211;OK\u001b\\\u001b[?65;4;6;18;22c\u001b[0n\u001b[0n\u001b[O\u001b[0n\u001b[I\u001b[0n\u001b]10;rgb:b2b2/b2b2/b2b2\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b]4;0;rgb:0000/0000/0000\u001b\\\u001b]4;1;rgb:cccc/5555/5555\u001b\\\u001b]4;2;rgb:5555/cccc/5555\u001b\\\u001b]4;3;rgb:cdcd/cdcd/5555\u001b\\\u001b]4;4;rgb:5454/5555/cbcb\u001b\\\u001b]4;5;rgb:cccc/5555/cccc\u001b\\\u001b]4;6;rgb:7a7a/caca/caca\u001b\\\u001b]4;7;rgb:cccc/cccc/cccc\u001b\\\u001b]4;8;rgb:5555/5555/5555\u001b\\\u001b]4;9;rgb:ffff/5555/5555\u001b\\\u001b]4;10;rgb:5555/ffff/5555\u001b\\\u001b]4;11;rgb:ffff/ffff/5555\u001b\\\u001b]4;12;rgb:5555/5555/ffff\u001b\\\u001b]4;13;rgb:ffff/5555/ffff\u001b\\\u001b]4;14;rgb:5555/ffff/ffff\u001b\\\u001b]4;15;rgb:ffff/ffff/ffff\u001b\\\u001b[?65;4;6;18;22c",
- "pressed": [
-  [
-   "Up",
-   "\u001b[A"
-  ],
-  [
-   "shift+Up",
-   "\u001b[1;2A"
-  ],
-  [
-   "ctrl+Left",
-   "\u001b[1;5D"
-  ],
-  [
-   "alt+Right",
-   "\u001b[1;3C"
-  ],
-  [
-   "Home",
-   "\u001b[H"
-  ],
-  [
-   "shift+End",
-   "\u001b[1;2F"
-  ],
-  [
-   "Delete",
-   "\u001b[3~"
-  ],
-  [
-   "Insert",
-   "\u001b[2~"
-  ],
-  [
-   "Prior",
-   "\u001b[5~"
-  ],
-  [
-   "Next",
-   "\u001b[6~"
-  ],
-  [
-   "Escape",
-   "\u001b"
-  ],
-  [
-   "Tab",
-   "\t"
-  ],
-  [
-   "shift+Tab",
-   "\u001b[27;2;9~"
-  ],
-  [
-   "Return",
-   "\r"
-  ],
-  [
-   "shift+Return",
-   "\u001b[27;2;13~"
-  ],
-  [
-   "ctrl+Return",
-   "\u001b[27;5;13~"
-  ],
-  [
-   "KP_Enter",
-   "\r"
-  ],
-  [
-   "KP_5",
-   "5"
-  ],
-  [
-   "BackSpace",
-   "\u007f"
-  ],
-  [
-   "ctrl+BackSpace",
-   "\b"
-  ],
-  [
-   "alt+BackSpace",
-   "\u001b\u007f"
-  ],
-  [
-   "space",
-   " "
-  ],
-  [
-   "shift+space",
-   "\u001b[27;2;32~"
-  ],
-  [
-   "ctrl+space",
-   "\u0000"
-  ],
-  [
-   "a",
-   "a"
-  ],
-  [
-   "A",
-   "A"
-  ],
-  [
-   "alt+a",
-   "\u001ba"
-  ],
-  [
-   "ctrl+a",
-   "\u0001"
-  ],
-  [
-   "ctrl+c",
-   "\u0003"
-  ],
-  [
-   "ctrl+i",
-   "\t"
-  ],
-  [
-   "ctrl+j",
-   "\n"
-  ],
-  [
-   "ctrl+s",
-   "\u0013"
-  ],
-  [
-   "ctrl+z",
-   "\u001a"
-  ],
-  [
-   "slash",
-   "/"
-  ],
-  [
-   "ctrl+slash",
-   "\u001f"
-  ],
-  [
-   "at",
-   "@"
-  ],
-  [
-   "udiaeresis",
-   "\u00c3\u00bc"
-  ],
-  [
-   "EuroSign",
-   "\u00e2\u0082\u00ac"
-  ],
-  [
-   "F1",
-   "\u001bOP"
-  ],
-  [
-   "F3",
-   "\u001bOR"
-  ],
-  [
-   "F5",
-   "\u001b[15~"
-  ],
-  [
-   "F12",
-   "\u001b[24~"
-  ],
-  [
-   "shift+F5",
-   "\u001b[15;2~"
-  ],
-  [
-   "Escape+x",
-   "\u001bx"
-  ],
-  [
-   "second click",
-   "\u001b[<0;30;12M\u001b[<0;30;12m\u001b[<0;30;12M\u001b[<0;30;12m"
-  ],
-  [
-   "drag",
-   "\u001b[<0;10;12M\u001b[<32;20;14M\u001b[<0;20;14m"
-  ],
-  [
-   "wheel up",
-   "\u001b[<64;20;14M"
-  ],
-  [
-   "wheel down",
-   "\u001b[<65;20;14M"
+  "answers": "\u001b[?2027;3$y\u001b[2;2R\u001b[3;3R\u001b[4;2R\u001b[0n\u001bP>|WezTerm 20240203-110809-5046fc22\u001b\\\u001b[?2026;2$y\u001b[?2031;0$y\u001b[?2048;0$y\u001b[?1016;2$y\u001b[?1036;0$y\u001b[?1039;0$y\u001b]10;rgb:b2b2/b2b2/b2b2\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b]4;0;rgb:0000/0000/0000\u001b\\\u001b]4;1;rgb:cccc/5555/5555\u001b\\\u001b]4;2;rgb:5555/cccc/5555\u001b\\\u001b]4;3;rgb:cdcd/cdcd/5555\u001b\\\u001b]4;4;rgb:5454/5555/cbcb\u001b\\\u001b]4;5;rgb:cccc/5555/cccc\u001b\\\u001b]4;6;rgb:7a7a/caca/caca\u001b\\\u001b]4;7;rgb:cccc/cccc/cccc\u001b\\\u001b]4;8;rgb:5555/5555/5555\u001b\\\u001b]4;9;rgb:ffff/5555/5555\u001b\\\u001b]4;10;rgb:5555/ffff/5555\u001b\\\u001b]4;11;rgb:ffff/ffff/5555\u001b\\\u001b]4;12;rgb:5555/5555/ffff\u001b\\\u001b]4;13;rgb:ffff/5555/ffff\u001b\\\u001b]4;14;rgb:5555/ffff/ffff\u001b\\\u001b]4;15;rgb:ffff/ffff/ffff\u001b\\\u001b[6;16;8t\u001b[4;544;880t\u001bP1+r524742=382F382F38\u001b\\\u001bP1+r5463=31\u001b\\\u001bP1+r536D756C78=1B5B343A25703125646D\u001b\\\u001bP0+r5375\u001b\\\u001bP1+r4D73=1B5D35323B25703125733B257032257307\u001b\\\u001bP0$r\u001b\\\u001b[>1;277;0c\u001b[?65;4;6;18;22c\u001b_Gi=4211;OK\u001b\\\u001b[?65;4;6;18;22c\u001b[0n\u001b[0n\u001b[O\u001b[0n\u001b[I\u001b[0n\u001b]10;rgb:b2b2/b2b2/b2b2\u001b\\\u001b]11;rgb:0000/0000/0000\u001b\\\u001b]4;0;rgb:0000/0000/0000\u001b\\\u001b]4;1;rgb:cccc/5555/5555\u001b\\\u001b]4;2;rgb:5555/cccc/5555\u001b\\\u001b]4;3;rgb:cdcd/cdcd/5555\u001b\\\u001b]4;4;rgb:5454/5555/cbcb\u001b\\\u001b]4;5;rgb:cccc/5555/cccc\u001b\\\u001b]4;6;rgb:7a7a/caca/caca\u001b\\\u001b]4;7;rgb:cccc/cccc/cccc\u001b\\\u001b]4;8;rgb:5555/5555/5555\u001b\\\u001b]4;9;rgb:ffff/5555/5555\u001b\\\u001b]4;10;rgb:5555/ffff/5555\u001b\\\u001b]4;11;rgb:ffff/ffff/5555\u001b\\\u001b]4;12;rgb:5555/5555/ffff\u001b\\\u001b]4;13;rgb:ffff/5555/ffff\u001b\\\u001b]4;14;rgb:5555/ffff/ffff\u001b\\\u001b]4;15;rgb:ffff/ffff/ffff\u001b\\\u001b[?65;4;6;18;22c",
+  "pressed": [
+    ["Up", "\u001b[A"],
+    ["shift+Up", "\u001b[1;2A"],
+    ["ctrl+Left", "\u001b[1;5D"],
+    ["alt+Right", "\u001b[1;3C"],
+    ["Home", "\u001b[H"],
+    ["shift+End", "\u001b[1;2F"],
+    ["Delete", "\u001b[3~"],
+    ["Insert", "\u001b[2~"],
+    ["Prior", "\u001b[5~"],
+    ["Next", "\u001b[6~"],
+    ["Escape", "\u001b"],
+    ["Tab", "\t"],
+    ["shift+Tab", "\u001b[27;2;9~"],
+    ["Return", "\r"],
+    ["shift+Return", "\u001b[27;2;13~"],
+    ["ctrl+Return", "\u001b[27;5;13~"],
+    ["KP_Enter", "\r"],
+    ["KP_5", "5"],
+    ["BackSpace", "\u007f"],
+    ["ctrl+BackSpace", "\b"],
+    ["alt+BackSpace", "\u001b\u007f"],
+    ["space", " "],
+    ["shift+space", "\u001b[27;2;32~"],
+    ["ctrl+space", "\u0000"],
+    ["a", "a"],
+    ["A", "A"],
+    ["alt+a", "\u001ba"],
+    ["ctrl+a", "\u0001"],
+    ["ctrl+c", "\u0003"],
+    ["ctrl+i", "\t"],
+    ["ctrl+j", "\n"],
+    ["ctrl+s", "\u0013"],
+    ["ctrl+z", "\u001a"],
+    ["slash", "/"],
+    ["ctrl+slash", "\u001f"],
+    ["at", "@"],
+    ["udiaeresis", "\u00c3\u00bc"],
+    ["EuroSign", "\u00e2\u0082\u00ac"],
+    ["F1", "\u001bOP"],
+    ["F3", "\u001bOR"],
+    ["F5", "\u001b[15~"],
+    ["F12", "\u001b[24~"],
+    ["shift+F5", "\u001b[15;2~"],
+    ["Escape+x", "\u001bx"],
+    ["second click", "\u001b[<0;30;12M\u001b[<0;30;12m\u001b[<0;30;12M\u001b[<0;30;12m"],
+    ["drag", "\u001b[<0;10;12M\u001b[<32;20;14M\u001b[<0;20;14m"],
+    ["wheel up", "\u001b[<64;20;14M"],
+    ["wheel down", "\u001b[<65;20;14M"]
   ]
- ]
 }

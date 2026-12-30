@@ -127,8 +127,12 @@ export interface FrameEncoder {
 export interface Cursor {
   readonly x: number;
   readonly y: number;
-  /** Without a shape the user's own cursor stays. */
-  readonly shape?: "block" | "bar" | "underline";
+  /**
+   * A steady bar if left out: a block would cover the first letter of a placeholder. A page that is the screen of
+   * another program passes on what that program asked for, and `own` while it asked for nothing: the terminal's own
+   * shape. That comes back by itself on leaving, for `suspend` and after a crash.
+   */
+  readonly shape?: "block" | "bar" | "underline" | "own";
 }
 
 export interface Terminal {

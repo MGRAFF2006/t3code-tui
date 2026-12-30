@@ -98,7 +98,7 @@ export interface Surface {
   paint(rect: Rect, style: Style): void;
   /** A part with its own origin. May reach over the edge, for blocks that are half scrolled away; that part is cut. */
   sub(rect: Rect): Surface;
-  /** The one visible cursor of the frame. Without a shape it is the person's own. */
+  /** The one visible cursor of the frame, a steady bar unless it says otherwise (`Cursor.shape`). */
   cursor(x: number, y: number, shape?: Cursor["shape"]): void;
   /**
    * Makes an area answer to the mouse. The last one drawn is asked first; if it returns false, the one below it is

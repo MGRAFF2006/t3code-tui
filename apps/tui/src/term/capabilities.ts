@@ -35,6 +35,8 @@ export interface Answers {
   cell: { readonly width: number; readonly height: number } | null;
   /** Measured widths of test text by screen row, see `WIDTH_PROBES`. */
   readonly widths: Map<number, number>;
+  /** Its own shape, before we changed it. */
+  cursorShape: number | null;
   graphics: boolean;
   /** Number of the notification command that answered or is known to work. */
   notifications: boolean;
@@ -57,6 +59,7 @@ export const emptyAnswers = (): Answers => ({
   palette: new Map(),
   cell: null,
   widths: new Map(),
+  cursorShape: null,
   graphics: false,
   notifications: false,
   pointerShapes: false,
@@ -128,6 +131,9 @@ export function record(answers: Answers, reply: Reply, columns: number, rows: nu
     case "command":
       if (reply.number === 99 && reply.body.includes("p=?")) answers.notifications = true;
       if (reply.number === 22) answers.pointerShapes = reply.body.startsWith("1");
+      return;
+    case "cursor-shape":
+      answers.cursorShape ??= reply.number;
       return;
     case "status":
     case "scheme":
