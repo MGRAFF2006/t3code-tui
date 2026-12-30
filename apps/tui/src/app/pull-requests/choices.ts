@@ -8,21 +8,23 @@ import { REACTIONS } from "./parts.ts";
 
 const SEARCH_MS = 300;
 
-export async function pickChoices(
-  app: App,
-  options: {
-    readonly title: string;
-    readonly placeholder: string;
-    readonly empty: string;
-    readonly load: (
-      query?: string,
-    ) => Promise<{ readonly ok: true; readonly choices: ReadonlyArray<Choice> } | Failure>;
-    /** The forge has more than it lists at first. */
-    readonly searches?: boolean;
-    /** All that are on after the change, for trackers that want the whole list. */
-    readonly set: (choice: Choice, on: boolean, all: ReadonlyArray<Choice>) => Promise<Result>;
-  },
-): Promise<void> {
+export interface ChoiceOptions {
+  readonly title: string;
+  readonly placeholder: string;
+  /** Nothing has what was typed. */
+  readonly empty: string;
+  /** There is nothing to choose from at all. */
+  readonly none: string;
+  readonly load: (
+    query?: string,
+  ) => Promise<{ readonly ok: true; readonly choices: ReadonlyArray<Choice> } | Failure>;
+  /** The forge has more than it lists at first. */
+  readonly searches?: boolean;
+  /** All that are on after the change, for trackers that want the whole list. */
+  readonly set: (choice: Choice, on: boolean, all: ReadonlyArray<Choice>) => Promise<Result>;
+}
+
+export async function pickChoices(app: App, options: ChoiceOptions): Promise<void> {
   const first = await app.busy("Reading the choices", options.load());
   if (!first.ok) {
     app.fail(first.message, () => void pickChoices(app, options));
@@ -74,7 +76,7 @@ export async function pickChoices(
     title: options.title,
     placeholder: options.placeholder,
     empty: options.empty,
-    emptyFor: () => problem,
+    emptyFor: (query) => problem ?? (query.trim() === "" ? options.none : null),
     enter: "on, off",
     closed: () => later?.(),
     rows: (query) => {

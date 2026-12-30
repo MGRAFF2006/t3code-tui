@@ -3,7 +3,7 @@ import type { Issue, IssueDetails, IssueRef, IssueRow } from "../../client/areas
 import type { Choice } from "../../client/areas/pulls/types.ts";
 import { browse } from "../browse.ts";
 import type { Action, App, Possible } from "../types.ts";
-import { pickChoices, pickReaction } from "./choices.ts";
+import { type ChoiceOptions, pickChoices, pickReaction } from "./choices.ts";
 import { openCreateIssue } from "./create-issue.ts";
 import { isIssuePage, type IssuePage } from "./issue-page.ts";
 import { issueList } from "./lists.ts";
@@ -170,7 +170,7 @@ const pickList = (
   app: App,
   issue: Issue,
   what: "labels" | "assignees",
-  words: { readonly title: string; readonly placeholder: string; readonly empty: string },
+  words: Pick<ChoiceOptions, "title" | "placeholder" | "empty" | "none">,
 ) => {
   let last: Promise<unknown> = Promise.resolve();
   void pickChoices(app, {
@@ -243,6 +243,7 @@ export const issueActions: ReadonlyArray<Action> = [
         title: `Labels of ${number}`,
         placeholder: "Type a label",
         empty: "There is no label with this name.",
+        none: "There are no labels here.",
       }),
   ),
   change(
@@ -255,6 +256,7 @@ export const issueActions: ReadonlyArray<Action> = [
         title: `Who works on ${number}`,
         placeholder: "Type a name",
         empty: "Nobody has this name.",
+        none: "There is nobody here who could be assigned.",
       }),
   ),
   {
