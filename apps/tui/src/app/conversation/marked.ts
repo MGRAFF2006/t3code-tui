@@ -109,6 +109,8 @@ export function actsOf(
 ): MarkedActs {
   if (item === null) return NOTHING;
   const { app, handle, box, opens } = desk;
+  const readsOnly = mayNot(app, desk.ref.environmentId, "orchestration:operate");
+  const refuse = () => app.fail(readsOnly ?? "");
 
   const enter = (): MarkedActs["enter"] => {
     if (item.kind === "changes")
@@ -122,6 +124,8 @@ export function actsOf(
     }
     if (item.kind === "entry") {
       const { entry } = item;
+      if (readsOnly !== null && (entry.kind === "queued" || entry.kind === "unconfirmed"))
+        return { words: "sends nothing", run: refuse };
       if (entry.kind === "queued")
         return {
           words: "send now",
@@ -168,7 +172,7 @@ export function actsOf(
       return {
         words: "edit",
         name: "Edit the queued message",
-        blocked: mayNot(app, desk.ref.environmentId, "orchestration:operate"),
+        blocked: readsOnly,
         run: () => {
           editQueued(desk, entry, "read");
         },
@@ -178,7 +182,7 @@ export function actsOf(
       words: "edit from here",
       name: "Edit from here",
       blocked:
-        mayNot(app, desk.ref.environmentId, "orchestration:operate") ??
+        readsOnly ??
         (handle.get().running
           ? "The agent is working. Stop it first with ^C ^C."
           : desk.away()
@@ -206,6 +210,7 @@ export function actsOf(
       return {
         words: "remove",
         name: "Remove the queued message",
+        blocked: readsOnly,
         run: () => removeQueued(desk, entry),
       };
     if (entry.kind === "subagent") {
@@ -214,6 +219,7 @@ export function actsOf(
       return {
         words: "stop",
         name: "Stop this agent",
+        blocked: readsOnly,
         run: () =>
           app.open({
             kind: "choose",
@@ -235,6 +241,7 @@ export function actsOf(
         ? {
             words: "cancel",
             name: "Cancel the setup",
+            blocked: readsOnly,
             run: () => void app.act(handle.cancelSetup, { say: "Cancelled." }),
           }
         : null;
@@ -242,6 +249,8 @@ export function actsOf(
     return {
       words: "discard",
       name: "Discard the message",
+      // It never left this computer.
+      blocked: null,
       run: () => void app.act(() => handle.discardUnconfirmed(entry.key), { say: "Discarded." }),
     };
   };

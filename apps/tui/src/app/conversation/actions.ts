@@ -1,5 +1,4 @@
 /** The keys of the box and of the marked thing. */
-import { mayNot } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 import { boxActions } from "./box-more.ts";
 import { moreActions } from "./more.ts";
@@ -73,9 +72,8 @@ export const conversationActions: ReadonlyArray<Action> = [
     hint: (app) => conversation(app)?.acts().remove?.words ?? "remove",
     help: "remove a queued message",
     when: (app) => {
-      const page = conversation(app);
-      if (page?.acts().remove == null) return false;
-      return mayNot(app, page.thread().environmentId, "orchestration:operate") ?? true;
+      const remove = conversation(app)?.acts().remove;
+      return remove ? (remove.blocked ?? true) : false;
     },
     run: (app) => conversation(app)?.acts().remove?.run(),
   },

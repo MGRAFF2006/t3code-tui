@@ -165,6 +165,18 @@ it("says before a key is pressed that this access may only read", async () => {
   await test.play("<ctrl+c>");
   expect(last()).toMatch(why);
   expect(scene.calls.filter((call) => !call.startsWith("seen"))).toEqual([]);
+  // What waits in line stays there, and what never left this computer can still be discarded.
+  scene.change({ requests: [] }, [
+    entry("queued", "20:51", { text: "Then this" }),
+    entry("unconfirmed", "20:51", { text: "And this", problem: "No." }),
+  ]);
+  await settled(test);
+  await test.play("<escape>x");
+  expect(last()).not.toMatch(why);
+  await test.play("<up><enter>");
+  expect(last()).toMatch(why);
+  await test.play("x");
+  expect(last()).toMatch(why);
   // Dim with the reason in Ctrl+K too.
   await test.play("<ctrl+k>Attach file");
   expect(test.screen.text()).toMatch(/Attach file.*You may only read/u);

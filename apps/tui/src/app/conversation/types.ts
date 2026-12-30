@@ -31,6 +31,8 @@ export interface MarkedActs {
   readonly remove: {
     readonly words: string;
     readonly name: string;
+    /** Why it cannot be done now. */
+    readonly blocked: string | null;
     readonly run: () => void;
   } | null;
   readonly copy: { readonly run: () => void } | null;
