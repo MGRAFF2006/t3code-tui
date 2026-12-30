@@ -107,6 +107,24 @@ const reachable = (app: App) => {
   return row === null ? false : canChange(row, app);
 };
 
+/** The server refuses these as well. Known beforehand, the reason can be said in words that help. */
+const canSettle = (app: App) => {
+  const can = reachable(app);
+  const status = app.target()?.status;
+  if (can !== true || app.target()?.shelf === "settled") return can;
+  if (status === "approval") return "This thread waits for your approval. Answer it, then settle.";
+  return status === "working" || status === "preparing"
+    ? "The agent still works here. Stop it or let it finish, then settle."
+    : true;
+};
+const canSnooze = (app: App) => {
+  const can = reachable(app);
+  const status = app.target()?.status;
+  return can === true && (status === "approval" || status === "request")
+    ? "This thread waits for your answer, so it would wake at once."
+    : can;
+};
+
 export const threadActions: ReadonlyArray<Action> = [
   {
     id: "thread.settle",
@@ -118,7 +136,7 @@ export const threadActions: ReadonlyArray<Action> = [
     hint: (app) => (app.target()?.shelf === "settled" ? "reopen" : "settle"),
     help: "settle, snooze",
     helpKeys: "s z",
-    when: reachable,
+    when: canSettle,
     run: withThread(settle),
   },
   {
@@ -129,7 +147,7 @@ export const threadActions: ReadonlyArray<Action> = [
     where: BOTH,
     on: "thread",
     hint: (app) => (app.target()?.shelf === "snoozed" ? "wake" : "snooze"),
-    when: reachable,
+    when: canSnooze,
     run: withThread(snooze),
   },
   {

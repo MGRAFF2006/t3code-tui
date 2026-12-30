@@ -23,7 +23,7 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  scoreboard  Pinned
- ↑↓ move   Enter open   f filter   ^Q quit   ^N new thread           ? all keys
+ ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa                                                 bbbbbbbbbbbbbbbbbbbbbb
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -48,7 +48,7 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffeeeeeeeffe
 
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            bbbbbbbb
- aabbbbb   aaaaabbbbb   abbbbbbb   aabbbbb   aabbbbbbbbbbb           abbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb     abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

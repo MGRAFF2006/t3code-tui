@@ -23,7 +23,7 @@
                                           │   src/input/keys.test.ts && git diff --stat
                                           │
                                           │ Threads and commands ───────────────────────────────────────────────────────
-                                          │▎  Settle thread                                                           s
+                                          │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
                                           │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
                                           │   Move member list to server rendering  judo-club-site                   2h
                                           │   Connect
@@ -64,7 +64,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c   ddddddddddddddddddddddddddddddddddddddddd
                                           c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-                                          cjkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
+                                          cjkklllllllllllllkkllllllllllllllllllllllllllllllllllllllllllllllllllllllllllk
                                           c h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
                                           c                                       dddddddddddddddd                   dd
                                           c
@@ -79,7 +79,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
                                           c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
-           nnnnnnnnnnnnnnnnnndddddddddddd c o
+           mmmmmmmmmmmmmmmmmmdddddddddddd c n
  aaaaadddd   aaddddd   aaaddddd                                                dddddddddddddddddddddddddddddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -93,7 +93,6 @@ h  done bold
 i  woke bold
 j  accent on marked
 k  text on marked
-l  text bold on marked
-m  quiet on marked
-n  needs
-o  accent bold
+l  quiet on marked
+m  needs
+n  accent bold

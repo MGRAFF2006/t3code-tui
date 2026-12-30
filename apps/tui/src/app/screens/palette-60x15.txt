@@ -7,7 +7,7 @@
    pnpm --filter @scoreboard/display exec vitest run
    --reporter=dot src/input/keys.test.ts && git diff --stat
  Threads and commands ──────────────────────────────────────
-▎  Settle thread                                          s
+▎  Settle thread  This thread waits for your approval. Ans…
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    Move member list to server rendering  judo-club-site  2h
    Connect
@@ -23,13 +23,13 @@
    ccccccccccccccccccccccccccccccccccccccccccccccccc
    cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddd
-effgggggggggggggffffffffffffffffffffffffffffffffffffffffffhf
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
+effgggggggggggggffgggggggggggggggggggggggggggggggggggggggggf
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
                                        cccccccccccccccc  cc
 
 
 ddddddddddddddddddddddddddddddddddddddddddddddddddd ccccccc
- j
+ i
  aaaaacccc   aaccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold
@@ -38,7 +38,6 @@ c  quiet
 d  rule
 e  accent on marked
 f  text on marked
-g  text bold on marked
-h  quiet on marked
-i  done bold
-j  accent bold
+g  quiet on marked
+h  done bold
+i  accent bold

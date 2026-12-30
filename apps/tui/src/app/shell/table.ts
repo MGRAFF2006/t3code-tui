@@ -56,7 +56,7 @@ export function createTable(app: () => App, actions: ReadonlyArray<Action>): Act
   };
 }
 
-/** Hints as the page orders them, without those that cannot run now. */
+/** Hints as the page orders them. A key that only cannot work now stays, so that the row does not jump, and says why. */
 export function hintsOf(app: App, entries: ReadonlyArray<HintEntry>): ReadonlyArray<Hint> {
   const hints: Array<Hint> = [];
   for (const entry of entries) {
@@ -67,7 +67,7 @@ export function hintsOf(app: App, entries: ReadonlyArray<HintEntry>): ReadonlyAr
     const { id, label: words } =
       typeof entry === "string" ? { id: entry, label: undefined } : entry;
     const action = app.table.find(id);
-    if (!action || possible(app, action) !== true) continue;
+    if (!action || possible(app, action) === false) continue;
     const label = words ?? (typeof action.hint === "function" ? action.hint(app) : action.hint);
     if (label === undefined) continue;
     hints.push({
