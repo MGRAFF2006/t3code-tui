@@ -116,7 +116,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       {
         group: "Conversation",
         name: "Large pictures are sent",
-        terms: ["resize", "shrink", "image", "attachment", "original"],
+        terms: ["resize", "shrink", "image", "attachment", "original", "size", "dimensions"],
         about:
           "Whether a picture is made smaller before it goes to the agent. Only PNG pictures can be.",
       },

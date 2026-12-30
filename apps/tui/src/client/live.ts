@@ -28,6 +28,7 @@ import { createServices } from "./areas/services/live.ts";
 import { createEarlier } from "./areas/earlier/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
 import { createGuests } from "./areas/guests/live.ts";
+import { createPrompts } from "./areas/prompts/live.ts";
 import { createLinked } from "./areas/linked/live.ts";
 import { createPlacement } from "./areas/placement/live.ts";
 import { createPreviews } from "./areas/previews/live.ts";
@@ -251,6 +252,7 @@ export function startLive(
     ...createPreviews(services),
     ...placement,
     ...createLinked(services),
+    ...createPrompts(services),
     ...createGuests(services),
     ...createDevices(services),
     ...createWorkflows(services),

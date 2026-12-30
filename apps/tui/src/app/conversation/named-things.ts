@@ -1,12 +1,15 @@
 /** Threads and pull requests that a message names, to open them from there. */
 import { matching } from "../matching.ts";
+import { openPromptLink } from "../prompt-links/open.ts";
 import type { App } from "../types.ts";
 import { pullsNamed, threadsNamed } from "./references.ts";
 import type { Desk } from "./types.ts";
 
+const PROMPT = /https:\/\/app\.t3\.codes\/new\?[^\s)\]>"]+/gu;
+
 interface Named {
   readonly key: string;
-  readonly kind: "thread" | "pull request";
+  readonly kind: "thread" | "pull request" | "prompt link";
   readonly title: string;
   readonly open: () => void;
 }
@@ -31,6 +34,12 @@ export function namedThings({ app, ref, row }: Desk, text: string): ReadonlyArra
               openPullAt(app, { environmentId: ref.environmentId, projectId }, pull),
             ),
         }))),
+    ...[...text.matchAll(PROMPT)].map(([link]) => ({
+      key: link,
+      kind: "prompt link" as const,
+      title: new URL(link).searchParams.get("prompt")?.split("\n", 1)[0] ?? link,
+      open: () => void openPromptLink(app, link),
+    })),
   ];
   return all.filter(({ key }, index) => all.findIndex((each) => each.key === key) === index);
 }

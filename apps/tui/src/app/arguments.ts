@@ -20,6 +20,7 @@ export const HELP = `T3 Code in the terminal
 
   t3-tui                 opens your threads
   t3-tui THREAD          opens a thread, by its link or its ID
+  t3-tui LINK            opens a prompt link with its text in the box
   t3-tui --pair LINK     connects to another machine. \`t3 pair\` prints the link there
   t3-tui --fake          shows made-up threads, without a server (${DEMOS.map(
     (name) => `--fake=${name}`,

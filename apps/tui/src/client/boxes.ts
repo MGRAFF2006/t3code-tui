@@ -186,6 +186,8 @@ export function openThread(
 /** Questions and actions the worker answers as they are. */
 const PASSED_ON = [
   "loadOlder",
+  "readPromptLink",
+  "promptLink",
   "commits",
   "branches",
   "addProject",

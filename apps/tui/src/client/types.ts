@@ -26,6 +26,7 @@ import type { AgentArea } from "./areas/agents/types.ts";
 import type { CloneArea } from "./areas/clone/types.ts";
 import type { WorktreeArea } from "./areas/worktrees/types.ts";
 import type { RepositoryArea } from "./areas/repositories/types.ts";
+import type { PromptArea } from "./areas/prompts/types.ts";
 import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
@@ -536,6 +537,7 @@ export interface T3Client
     AgentArea,
     AttachmentArea,
     StashArea,
+    PromptArea,
     CloneArea,
     SettingsArea,
     MachinesArea,

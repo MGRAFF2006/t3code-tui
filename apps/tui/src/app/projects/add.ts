@@ -47,7 +47,7 @@ type Goal =
   | { readonly kind: "folder"; readonly title: string; readonly use: (path: string) => void };
 
 /** A project that was just made can arrive a moment after the answer. */
-function whenListed(
+export function whenListed(
   app: App,
   environmentId: EnvironmentId,
   id: Project["id"],
