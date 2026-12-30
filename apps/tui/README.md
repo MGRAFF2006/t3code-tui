@@ -17,7 +17,8 @@ this repository. The checksums only find a damaged download.
 
 ## The first start
 
-`t3-tui` opens your threads. To look around without a server, `t3-tui --fake` shows made-up ones.
+`t3-tui` opens your threads, and `t3-tui .` begins one in the project of a folder. To look around without a server,
+`t3-tui --fake` shows made-up ones.
 
 - **T3 Code runs on this computer:** it signs in by itself.
 - **Your work is on another machine:** choose “Another machine” on the first page, or press `a` in the list. The machines of
@@ -46,6 +47,23 @@ It remembers the machine. What you have opened can be read without a connection,
 
 An approval is `y` or `n`, a question is a number. While the agent works, `Enter` puts your message in line and `Ctrl+S` gives it
 to the agent at once. `Ctrl+Q` quits, and the agents go on. Everything else is in `Ctrl+K`.
+
+## Scripts, status bars and keys of your desktop
+
+These do one thing, print it and end. With them goes everything that a shell can start:
+
+```sh
+t3-tui list                            # your threads and what they need
+t3-tui list --json | jq 'map(select(.needsYou)) | length'   # a number for a status bar
+t3-tui new "Update the dependencies"   # in the project of this folder, or --in PROJECT
+git diff | t3-tui new --in scoreboard -
+t3-tui send "Timer drifts" "Go on"
+t3-tui run "Nightly check"             # a scheduled task, now
+```
+
+They print the thread's ID, say the rest on the error output and end with 1 when something did not work. For a key of your
+desktop, let it run `t3-tui --window`, which opens a terminal of its own; `TERMINAL` names yours. `Ctrl+K`, "This computer"
+puts T3 Code into the menu of programs and lets `t3code://` links open here.
 
 ## What needs another program
 
