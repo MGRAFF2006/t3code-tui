@@ -38,7 +38,7 @@
                                           │   n  Decline
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you, 11m ───────────────────────────────── Opus 5.5, Supervised
- scoreboard  Pending Approval  feat/pena… │   Tab to decline and say what to do instead
+ scoreboard  Pending Approval  feat/pena… │   Tab to answer
  Tab answer   ↑↓ move   c copy   s settle   Esc threads   a open all   n p your messages   ^C^C stop         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeeebbb
@@ -79,7 +79,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
                                           d   bbbbbbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d iiiiiiiiiiiiiiiiiiii ddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb
-           iiiiiiiiiiiiiiiiiibbbbbbbbbbbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           iiiiiiiiiiiiiiiiiibbbbbbbbbbbb d   bbbbbbbbbbbbb
  aaabbbbbbb   aabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb         abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

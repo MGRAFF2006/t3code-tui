@@ -48,7 +48,7 @@
                                                         │                    n  Decline
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── Waiting for you, 11m ──────────────────────────────────────────────────────────────── Opus 5.5, Supervised ──────────────────
- scoreboard  Pending Approval  feat/penalty-keys        │                    Tab to decline and say what to do instead
+ scoreboard  Pending Approval  feat/penalty-keys        │                    Tab to answer
  Tab answer   ↑↓ move   c copy   s settle   Esc threads   a open all   n p your messages   ^C^C stop                                                                                         ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                              eeeeeeeeeeebbb
@@ -99,7 +99,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         d                    bbbbbbbbbb
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd iiiiiiiiiiiiiiiiiiii dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           iiiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbb        d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           iiiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbb        d                    bbbbbbbbbbbbb
  aaabbbbbbb   aabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb                                                                                         abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

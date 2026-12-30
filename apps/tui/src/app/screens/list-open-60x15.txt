@@ -13,7 +13,7 @@
    a  Allow for this session
    n  Decline
  Waiting for you, 11m ─────────────────────────── ↑ 5 lines
-   Tab to decline and say what to do instead
+   Tab to answer
  Tab answer   ↑↓ move   c copy   Esc threads     ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
@@ -29,7 +29,7 @@ d
    ccccccccccccccccccccccccc
    cccccccccc
  ffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeeee ccccccccc
-   ccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccc
  aaaccccccc   aaccccc   accccc   aaacccccccc     accccccccc
 ------------------------------------------------------------
 a  text bold
