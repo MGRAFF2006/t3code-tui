@@ -17,6 +17,10 @@ import {
   ThreadCommandQueue,
   ThreadHistoryController,
 } from "@t3tools/client-runtime/state/threads";
+import {
+  PullRequestDiffLoader,
+  PullRequestRefreshes,
+} from "@t3tools/client-runtime/state/pull-requests";
 import { VcsStatuses } from "@t3tools/client-runtime/state/vcs";
 import { RelayMobileClientId } from "@t3tools/contracts/relay";
 import * as Digest from "effect/crypto/Digest";
@@ -87,12 +91,14 @@ export const layer = (folders: ClientFolders) => {
   return ThreadCommandQueue.layer.pipe(
     Layer.provideMerge(EnvironmentShells.layer),
     Layer.provideMerge(VcsStatuses.layer),
+    Layer.provideMerge(PullRequestRefreshes.layer),
     Layer.provideMerge(Layer.mergeAll(EnvironmentThreads.layer, EnvironmentServers.layer())),
     Layer.provideMerge(
       Layer.mergeAll(
         ShellSnapshotLoader.layer,
         BoundedThreadSnapshotLoader.layer,
         ThreadHistoryController.layer,
+        PullRequestDiffLoader.layer,
       ),
     ),
     Layer.provideMerge(Connection.layerWithOptions(CONFIG_PARTS)),

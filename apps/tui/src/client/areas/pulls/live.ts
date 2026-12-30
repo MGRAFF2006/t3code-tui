@@ -1,0 +1,465 @@
+/** One pull request, through the forge account of the machine that has the project. */
+// oxlint-disable effecttsgo/global-timers -- the edge between atoms and the interface
+import {
+  pullRequestChecksRefreshIntervalMs,
+  resolvePullRequestDetailChecks,
+} from "@t3tools/client-runtime/pull-request-checks";
+import type {
+  PullRequestDiffResult,
+  PullRequestRef as Reference,
+} from "@t3tools/contracts/pullRequest";
+import * as Cause from "effect/Cause";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import { act, type Answer, type Asker, ask, askQuery } from "../../ask.ts";
+import { errorSentence, failure } from "../../errors.ts";
+import { createSignal, keep } from "../../signal.ts";
+import { createDiff, type Loaded } from "../diffs/handle.ts";
+import { splitPatch } from "../diffs/patch.ts";
+import type { DiffFile } from "../diffs/types.ts";
+import { openLists } from "../paged-list.ts";
+import { openPullRequestList } from "./list.ts";
+import { pullRequestDetails } from "./rows.ts";
+import type { PullRequest, PullRequestArea, PullRequestRef, PullRequestState } from "./types.ts";
+
+const UNREADABLE = "This pull request could not be read.";
+const NOT_DONE = "The forge did not do this.";
+/** The forge hands out a large change in pages. More than this nobody reads here. */
+const DIFF_PAGES = 30;
+
+const referenceOf = ({ projectId, host, repository, number }: PullRequestRef): Reference => ({
+  projectId,
+  host,
+  repository,
+  number,
+});
+
+export function createPullRequests(services: Asker): PullRequestArea {
+  const { atoms, registry, hostLabel } = services;
+  const { pullRequests } = atoms;
+  const lists = openLists();
+
+  const pullRequest = (ref: PullRequestRef): PullRequest => {
+    const { environmentId } = ref;
+    const reference = referenceOf(ref);
+    const target = { environmentId, input: reference };
+    const detailAtom = pullRequests.detail(target);
+    const activityAtom = pullRequests.activity(target);
+    const checksAtom = pullRequests.checks(target);
+    const threadsAtom = pullRequests.linkedThreads(target);
+
+    const detailNow = Atom.make((get) => {
+      const detail = get(detailAtom);
+      const checks = get(checksAtom);
+      const activity = get(activityAtom);
+      return {
+        detail: resolvePullRequestDetailChecks(
+          Option.getOrNull(AsyncResult.value(detail)),
+          Option.getOrNull(AsyncResult.value(checks)),
+          true,
+        ),
+        activity: Option.getOrNull(AsyncResult.value(activity)),
+        threads: Option.getOrNull(AsyncResult.value(get(threadsAtom)))?.threads ?? [],
+        failed: detail._tag === "Failure" ? detail.cause : null,
+        silent: activity._tag === "Failure" ? activity.cause : null,
+        waiting: detail.waiting || activity.waiting,
+      };
+    });
+    const state = createSignal<PullRequestState>({
+      ref,
+      loading: true,
+      problem: null,
+      details: null,
+      threads: [],
+    });
+    const show = () => {
+      const { detail, activity, threads, failed, silent, waiting } = registry.get(detailNow);
+      state.set(
+        keep(state.get(), {
+          ref,
+          loading: detail === null && failed === null ? true : waiting,
+          problem: failed
+            ? errorSentence(Cause.squash(failed), hostLabel(environmentId), UNREADABLE)
+            : silent
+              ? errorSentence(
+                  Cause.squash(silent),
+                  hostLabel(environmentId),
+                  "The commits and the discussion could not be read.",
+                )
+              : null,
+          details: detail && pullRequestDetails(detail, activity),
+          threads: threads
+            .filter(({ archivedAt }) => archivedAt === null)
+            .map(({ id, title, settled }) => ({
+              ref: { environmentId, threadId: id },
+              title,
+              settled: settled === true,
+            })),
+        }),
+      );
+    };
+    const stop = registry.subscribe(detailNow, () => queueMicrotask(show), { immediate: true });
+    show();
+    // Running checks end without a word from the forge.
+    let timer: ReturnType<typeof setTimeout>;
+    const watchChecks = () => {
+      const { detail } = registry.get(detailNow);
+      timer = setTimeout(
+        () => {
+          if (registry.get(detailNow).detail?.state === "open") registry.refresh(checksAtom);
+          watchChecks();
+        },
+        pullRequestChecksRefreshIntervalMs(detail?.checks ?? []),
+      );
+    };
+    watchChecks();
+
+    const refresh = () => {
+      registry.refresh(detailAtom);
+      registry.refresh(activityAtom);
+      registry.refresh(checksAtom);
+      registry.refresh(threadsAtom);
+    };
+    /** Runs a change and reads again what it touched. */
+    const change = async (work: ReturnType<typeof act>) => {
+      const result = await work;
+      if (result.ok) refresh();
+      return result;
+    };
+    /** The same for what a list shows as well. */
+    const changeRow = async (work: ReturnType<typeof act>) => {
+      const result = await change(work);
+      if (result.ok) lists.reread();
+      return result;
+    };
+    const headSha = () => registry.get(detailNow).detail?.headSha;
+
+    return {
+      get: state.get,
+      subscribe: state.subscribe,
+      act: (action, options = {}) => {
+        const sha = headSha();
+        return changeRow(
+          act(
+            services,
+            pullRequests.runAction,
+            environmentId,
+            {
+              ...reference,
+              action,
+              ...options,
+              // Nobody merges what they have not seen.
+              ...(action === "merge" && sha !== undefined ? { expectedHeadSha: sha } : {}),
+            },
+            NOT_DONE,
+          ),
+        );
+      },
+      edit: ({ title, text }) =>
+        changeRow(
+          act(
+            services,
+            pullRequests.update,
+            environmentId,
+            {
+              ...reference,
+              ...(title === undefined ? {} : { title: title.trim() }),
+              ...(text === undefined ? {} : { body: text }),
+            },
+            NOT_DONE,
+          ),
+        ),
+      comment: (text) =>
+        text.trim() === ""
+          ? Promise.resolve(failure("Write a comment first."))
+          : change(
+              act(
+                services,
+                pullRequests.comment,
+                environmentId,
+                { ...reference, body: text },
+                NOT_DONE,
+              ),
+            ),
+      editRemark: (commentId, kind, text) =>
+        text.trim() === ""
+          ? Promise.resolve(failure("A comment cannot be empty."))
+          : change(
+              act(
+                services,
+                pullRequests.updateComment,
+                environmentId,
+                { ...reference, commentId, kind, body: text },
+                NOT_DONE,
+              ),
+            ),
+      reply: (threadId, text) =>
+        text.trim() === ""
+          ? Promise.resolve(failure("Write an answer first."))
+          : change(
+              act(
+                services,
+                pullRequests.replyToThread,
+                environmentId,
+                { ...reference, threadId, body: text },
+                NOT_DONE,
+              ),
+            ),
+      resolve: (threadId, resolved) =>
+        change(
+          act(
+            services,
+            pullRequests.setThreadResolution,
+            environmentId,
+            { ...reference, threadId, resolved },
+            NOT_DONE,
+          ),
+        ),
+      react: (subject, content, reacted) =>
+        change(
+          act(
+            services,
+            pullRequests.setReaction,
+            environmentId,
+            {
+              ...reference,
+              content,
+              reacted,
+              ...(subject === null ? {} : { subjectId: subject }),
+            },
+            NOT_DONE,
+          ),
+        ),
+      review: ({ verdict, text, comments }) => {
+        if (verdict !== "approve" && text.trim() === "" && comments.length === 0)
+          return Promise.resolve(failure("Write something or comment on a line first."));
+        const sha = headSha();
+        return changeRow(
+          act(
+            services,
+            pullRequests.submitReview,
+            environmentId,
+            {
+              ...reference,
+              verdict,
+              body: text,
+              comments: comments.map(({ path, previousPath, position, text: body }) => ({
+                path,
+                position,
+                body,
+                ...(previousPath === undefined ? {} : { oldPath: previousPath }),
+              })),
+              ...(sha === undefined ? {} : { expectedHeadSha: sha }),
+            },
+            NOT_DONE,
+          ),
+        );
+      },
+      labels: async () => {
+        const found = await askQuery(
+          services,
+          pullRequests.labelCandidates(target),
+          environmentId,
+          "The labels could not be read.",
+        );
+        return found.ok
+          ? {
+              ok: true,
+              choices: found.value.candidates.map(({ name, description, isApplied }) => ({
+                id: name,
+                label: name,
+                detail: description,
+                on: isApplied,
+              })),
+            }
+          : found;
+      },
+      setLabel: (id, applied) =>
+        changeRow(
+          act(
+            services,
+            pullRequests.setLabels,
+            environmentId,
+            { ...reference, labels: [id], applied },
+            NOT_DONE,
+          ),
+        ),
+      reviewers: async (query = "") => {
+        const found = await askQuery(
+          services,
+          query.trim() === ""
+            ? pullRequests.reviewerCandidates(target)
+            : pullRequests.reviewerSearch({
+                environmentId,
+                input: { ...reference, query: query.trim() },
+              }),
+          environmentId,
+          "The reviewers could not be read.",
+        );
+        return found.ok
+          ? {
+              ok: true,
+              choices: found.value.candidates.map(({ id, kind, login, name, isRequested }) => ({
+                id: `${kind}:${id}`,
+                label: login,
+                detail: name,
+                on: isRequested,
+              })),
+            }
+          : found;
+      },
+      setReviewer: (id, requested) => {
+        const kind = id.startsWith("team:") ? "team" : "user";
+        return change(
+          act(
+            services,
+            pullRequests.requestReviewers,
+            environmentId,
+            {
+              ...reference,
+              reviewers: [{ id: id.slice(id.indexOf(":") + 1), kind }],
+              requested,
+            },
+            NOT_DONE,
+          ),
+        );
+      },
+      viewed: async () => {
+        const found = await askQuery(
+          services,
+          pullRequests.filesViewed(target),
+          environmentId,
+          "What you have viewed could not be read.",
+        );
+        return found.ok
+          ? {
+              ok: true,
+              paths: found.value.files.flatMap(({ path, state: mark }) =>
+                mark === "viewed" ? [path] : [],
+              ),
+            }
+          : found;
+      },
+      setViewed: async (path, viewed) => {
+        const set = await act(
+          services,
+          pullRequests.setFilesViewed,
+          environmentId,
+          { ...reference, files: [{ path, viewed }] },
+          NOT_DONE,
+        );
+        if (set.ok) registry.refresh(pullRequests.filesViewed(target));
+        return set;
+      },
+      checkOut: async (where = "worktree") => {
+        const project = registry.get(
+          atoms.projects.projectAtom({ environmentId, projectId: ref.projectId }),
+        );
+        if (!project) return failure("This project is not on that machine any more.");
+        const ready = await ask(
+          services,
+          atoms.requests.preparePullRequest,
+          environmentId,
+          {
+            cwd: project.workspaceRoot,
+            reference: registry.get(detailNow).detail?.url ?? String(ref.number),
+            mode: where === "worktree" ? "worktree" : "local",
+          },
+          "The branch could not be checked out.",
+        );
+        if (!ready.ok)
+          // T3 gives this case no reason of its own.
+          return /already checked out in the main repo/u.test(ready.message)
+            ? failure(
+                "The project's own folder is on this branch already. Start the thread there, or switch it to another branch first.",
+              )
+            : ready;
+        const { branch, worktreePath, isOnPullRequestHead } = ready.value;
+        return {
+          ok: true,
+          branch,
+          path: worktreePath ?? project.workspaceRoot,
+          current: isOnPullRequestHead,
+        };
+      },
+      refresh,
+      close: () => {
+        clearTimeout(timer);
+        stop();
+      },
+    };
+  };
+
+  /** Reads page after page; the forge answers no diff of more than 300 files in one. */
+  const readDiff = async (ref: PullRequestRef, commit?: string): Promise<Answer<Loaded>> => {
+    const { environmentId } = ref;
+    const input = { ...referenceOf(ref), ...(commit === undefined ? {} : { commit }) };
+    const files: Array<DiffFile> = [];
+    const texts = new Map<string, string>();
+    let truncated = false;
+    let cursor: PullRequestDiffResult["nextCursor"] = null;
+    for (let page = 0; page < DIFF_PAGES; page += 1) {
+      const read: Answer<PullRequestDiffResult> = await askQuery(
+        services,
+        pullRequests.diff({ environmentId, input: { ...input, ...(cursor ? { cursor } : {}) } }),
+        environmentId,
+        "The changes could not be read.",
+      );
+      if (!read.ok) return read;
+      const { patch, omittedFileStats = [] } = read.value;
+      for (const { text, ...file } of splitPatch(patch)) {
+        texts.set(file.path, text);
+        files.push({ ...file, id: file.path, repository: null });
+      }
+      // Too large for the page, but it can be asked for on its own.
+      for (const { path, additions, deletions } of omittedFileStats)
+        if (!texts.has(path))
+          files.push({
+            id: path,
+            repository: null,
+            path,
+            previousPath: null,
+            change: "changed",
+            additions,
+            deletions,
+          });
+      truncated ||= read.value.truncated && omittedFileStats.length === 0;
+      cursor = read.value.nextCursor;
+      if (cursor === null) break;
+    }
+    return {
+      ok: true,
+      value: {
+        files,
+        base: null,
+        truncated: truncated || cursor !== null,
+        patch: async ({ path }) => {
+          const known = texts.get(path);
+          if (known !== undefined) return { ok: true, text: known };
+          const read = await askQuery(
+            services,
+            pullRequests.diff({ environmentId, input: { ...input, path } }),
+            environmentId,
+            "This file could not be read.",
+          );
+          if (!read.ok) return read;
+          texts.set(path, read.value.patch);
+          return { ok: true, text: read.value.patch };
+        },
+      },
+    };
+  };
+
+  return {
+    pullRequests: (search) => lists.track(openPullRequestList(services, search)),
+    pullRequest,
+    pullRequestDiff: (ref, commit) =>
+      createDiff(
+        commit === undefined
+          ? { kind: "pull request", number: ref.number }
+          : { kind: "commit", sha: commit },
+        () => readDiff(ref, commit),
+      ),
+  };
+}

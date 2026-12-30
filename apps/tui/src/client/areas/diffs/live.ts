@@ -9,24 +9,17 @@ import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchest
 import type { ReviewDiffChangeType, ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { type Answer, type Asker, ask } from "../../ask.ts";
 import { failure } from "../../errors.ts";
-import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { ThreadRef } from "../../types.ts";
+import { createDiff, type Loaded } from "./handle.ts";
 import { splitPatch } from "./patch.ts";
-import type { Diff, DiffArea, DiffFile, DiffSource, DiffState } from "./types.ts";
+import type { Diff, DiffArea, DiffFile, DiffSource } from "./types.ts";
 
 const UNREADABLE = "The changes could not be read.";
 const NO_FOLDER = "This thread has no folder on that machine any more.";
 const MISSING = "T3 has no snapshot of this turn, so its changes are unknown.";
-
-type Patch = Awaited<ReturnType<Diff["patch"]>>;
-interface Loaded {
-  readonly files: ReadonlyArray<DiffFile>;
-  readonly base: string | null;
-  readonly truncated: boolean;
-  readonly patch: (file: DiffFile) => Promise<Patch>;
-}
 
 const CHANGES: Readonly<Record<ReviewDiffChangeType, DiffFile["change"]>> = {
   change: "changed",
@@ -200,84 +193,45 @@ export function createDiffs(services: Asker): DiffArea {
   return {
     diff: (ref, source, options): Diff => {
       const ignoreWhitespace = options?.ignoreWhitespace === true;
-      const state = createSignal<DiffState>({
-        source,
-        files: [],
-        base: null,
-        loading: true,
-        truncated: false,
-        problem: null,
-      });
-      const threadAtom = atoms.threads.stateAtom(ref.environmentId, ref.threadId);
-      const usesSnapshots = source.kind === "turn" || source.kind === "thread";
-      // Which turns there are comes from the thread itself, also when no one has it open.
-      const release = usesSnapshots ? registry.mount(threadAtom) : () => {};
-      const projection = () =>
-        Option.getOrNull(
-          AsyncResult.match(registry.get(threadAtom), {
-            onInitial: () => Option.none<OrchestrationV2ThreadProjection>(),
-            onFailure: () => Option.none<OrchestrationV2ThreadProjection>(),
-            onSuccess: ({ value }) => value.data,
-          }),
+      if (source.kind === "pull request")
+        return createDiff(source, async () =>
+          failure("A pull request's changes come from `pullRequestDiff`."),
         );
-      let loaded: Loaded | null = null;
-      let turn = 0;
+      if (source.kind !== "turn" && source.kind !== "thread")
+        return createDiff(source, () => git(ref, source, ignoreWhitespace));
+      const threadAtom = atoms.threads.stateAtom(ref.environmentId, ref.threadId);
+      // Which turns there are comes from the thread itself, also when no one has it open.
+      const projectionAtom = Atom.make((get) =>
+        Option.getOrNull(Option.flatMap(AsyncResult.value(get(threadAtom)), ({ data }) => data)),
+      );
+      const release = registry.mount(projectionAtom);
       let stopWaiting = () => {};
-      const load = async () => {
-        turn += 1;
-        const mine = turn;
-        stopWaiting();
-        state.set(keep(state.get(), { ...state.get(), loading: true }));
-        if (usesSnapshots && projection() === null) {
-          stopWaiting = registry.subscribe(threadAtom, () => {
-            if (projection() === null) return;
-            stopWaiting();
-            void load();
+      const thread = () =>
+        new Promise<OrchestrationV2ThreadProjection>((resolve) => {
+          stopWaiting();
+          const now = registry.get(projectionAtom);
+          if (now !== null) return resolve(now);
+          stopWaiting = registry.subscribe(projectionAtom, (next) => {
+            if (next !== null) resolve(next);
           });
-          return;
-        }
-        const result =
-          source.kind === "turn" || source.kind === "thread"
-            ? await snapshots(
-                ref,
-                projection(),
-                source.kind === "turn" ? source.runId : null,
-                ignoreWhitespace,
-              )
-            : await git(ref, source, ignoreWhitespace);
-        if (mine !== turn) return;
-        if (!result.ok) {
-          state.set({ ...state.get(), loading: false, problem: result.message });
-          return;
-        }
-        loaded = result.value;
-        const { files, base, truncated } = result.value;
-        state.set({
-          source,
-          files: keepRows(state.get().files, files, (file) => file.id),
-          base,
-          loading: false,
-          truncated,
-          problem: null,
         });
-      };
-      void load();
-      return {
-        get: state.get,
-        subscribe: state.subscribe,
-        patch: async (fileId) => {
-          const file = loaded?.files.find((candidate) => candidate.id === fileId);
-          return loaded && file
-            ? loaded.patch(file)
-            : failure("This file is not in the diff any more.");
+      return createDiff(
+        source,
+        async () => {
+          const projection = await thread();
+          stopWaiting();
+          return snapshots(
+            ref,
+            projection,
+            source.kind === "turn" ? source.runId : null,
+            ignoreWhitespace,
+          );
         },
-        refresh: () => void load(),
-        close: () => {
-          turn += 1;
+        () => {
           stopWaiting();
           release();
         },
-      };
+      );
     },
     commits: async (ref, base) => {
       const cwd = folder(ref);

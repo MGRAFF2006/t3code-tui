@@ -82,6 +82,11 @@ export interface Watched {
   readonly diff: Parameters<T3Client["diff"]>;
   readonly git: Parameters<T3Client["git"]>;
   readonly agents: Parameters<T3Client["agents"]>;
+  readonly pullRequests: Parameters<T3Client["pullRequests"]>;
+  readonly pullRequest: Parameters<T3Client["pullRequest"]>;
+  readonly pullRequestDiff: Parameters<T3Client["pullRequestDiff"]>;
+  readonly issues: Parameters<T3Client["issues"]>;
+  readonly issue: Parameters<T3Client["issue"]>;
   readonly terminals: readonly [];
   readonly terminal: Parameters<T3Client["terminal"]>;
 }

@@ -7,6 +7,7 @@ import * as NodePath from "node:path";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
+import { forgeAreas } from "./forge-boxes.ts";
 import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import { openStore } from "./store.ts";
@@ -163,6 +164,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
   let closed = false;
   return {
     ...watchedAreas(bridge),
+    ...forgeAreas(bridge),
     overview,
     open: (ref) => {
       const key = `${ref.environmentId}:${ref.threadId}`;

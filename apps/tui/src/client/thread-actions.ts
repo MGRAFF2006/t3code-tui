@@ -19,6 +19,7 @@ import {
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
+import type { LinkActions } from "./areas/pulls/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import { threadDraft } from "./drafts.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
@@ -49,6 +50,7 @@ export interface ThreadCore {
 type Actions = Omit<
   LiveThread,
   | keyof HistoryActions
+  | keyof LinkActions
   | "get"
   | "subscribe"
   | "seen"

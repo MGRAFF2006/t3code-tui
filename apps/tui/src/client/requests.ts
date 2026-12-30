@@ -27,6 +27,10 @@ export const createRequests = <R, E>(
     label: "tui:open-in-editor",
     tag: WS_METHODS.shellOpenInEditor,
   }),
+  preparePullRequest: createEnvironmentRpcCommand(runtime, {
+    label: "tui:prepare-pull-request",
+    tag: WS_METHODS.gitPreparePullRequestThread,
+  }),
   discoverSourceControl: createEnvironmentRpcCommand(runtime, {
     label: "tui:discover-source-control",
     tag: WS_METHODS.serverDiscoverSourceControl,

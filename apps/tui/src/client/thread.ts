@@ -1,5 +1,6 @@
 /** One open thread: a live subscription while it is open, turned into plain values at most 30 times a second. */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- the edge between atoms and the interface
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { executeAtomQuery, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
@@ -17,6 +18,9 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { linkedIssues } from "./areas/issues/rows.ts";
+import { linkActions } from "./areas/pulls/links.ts";
+import { linkedPullRequests } from "./areas/pulls/rows.ts";
 import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
@@ -60,6 +64,15 @@ export interface ThreadServices {
     readonly close: () => void;
   };
 }
+
+/** The row of the thread learns of a link before or after the thread itself. */
+const linksOf = (
+  shell: EnvironmentThreadShell | null,
+  data: OrchestrationV2ThreadProjection | null,
+) => ({
+  pullRequests: shell?.source.pullRequests ?? data?.thread.pullRequests ?? [],
+  issues: shell?.source.issues ?? data?.thread.issues ?? [],
+});
 
 /** The newest thing in a projection, so that a result is only seen when it was part of what was drawn. */
 const newestTime = (data: OrchestrationV2ThreadProjection): number =>
@@ -208,6 +221,12 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
         interactionMode: source?.interactionMode ?? "default",
       },
       webUrl: webUrl(services, ref),
+      pullRequests: linkedPullRequests(
+        linksOf(shell, data).pullRequests,
+        environmentId,
+        (data?.thread ?? shell)?.projectId ?? ("" as never),
+      ),
+      issues: linkedIssues(linksOf(shell, data).issues, environmentId),
       background: backgroundOf(data, shell, environmentId),
       parent: parentOf(services, ref, data?.thread ?? shell?.source ?? null),
     };
@@ -367,6 +386,9 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     },
     ...threadActions(services, core),
     ...historyActions(services, core),
+    ...linkActions(services, ref, () =>
+      linksOf(registry.get(atoms.threadShells.threadShellAtom(ref)), projection()),
+    ),
     close: () => {
       if (closed) return;
       closed = true;

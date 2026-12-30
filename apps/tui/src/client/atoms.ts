@@ -1,6 +1,9 @@
 /** The shared state of client-runtime, wired once for this client. */
 import { createProviderWorkspaceSnapshotRefreshAtomFamily } from "@t3tools/client-runtime/providerSkills";
 import { createEnvironmentCatalogAtoms } from "@t3tools/client-runtime/state/connections";
+import { createIssueTrackerEnvironmentAtoms } from "@t3tools/client-runtime/state/issue-trackers";
+import { createIssueEnvironmentAtoms } from "@t3tools/client-runtime/state/issues";
+import { createPullRequestEnvironmentAtoms } from "@t3tools/client-runtime/state/pull-requests";
 import { createOrchestrationEnvironmentAtoms } from "@t3tools/client-runtime/state/orchestration";
 import { createEnvironmentPresentationAtoms } from "@t3tools/client-runtime/state/presentation";
 import {
@@ -93,6 +96,9 @@ export function createAtoms(folders: ClientFolders) {
     vcs: createVcsEnvironmentAtoms(runtime),
     vcsActions: createVcsActionManager(runtime),
     sourceControl: createSourceControlEnvironmentAtoms(runtime),
+    pullRequests: createPullRequestEnvironmentAtoms(runtime),
+    issues: createIssueEnvironmentAtoms(runtime),
+    issueTrackers: createIssueTrackerEnvironmentAtoms(runtime),
     requests: createRequests(runtime),
     readRefs: createEnvironmentRpcCommand(runtime, {
       label: "tui:read-refs",

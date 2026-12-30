@@ -62,6 +62,8 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   queuePaused: false,
   resumable: null,
   background: [],
+  pullRequests: [],
+  issues: [],
   parent: null,
   deliveries: ["send"],
   settings: {
@@ -143,6 +145,11 @@ export function openThread(
     setModel: (selection) => act("setModel", selection),
     setRuntimeMode: (mode) => act("setRuntimeMode", mode),
     setInteractionMode: (mode) => act("setInteractionMode", mode),
+    linkPullRequest: (reference) => act("linkPullRequest", reference),
+    unlinkPullRequest: (key) => act("unlinkPullRequest", key),
+    watchPullRequest: (key, on) => act("watchPullRequest", key, on),
+    linkIssue: (url) => act("linkIssue", url),
+    unlinkIssue: (key) => act("unlinkIssue", key),
     reveal: (id) => act("reveal", id),
     canRewind: (id) => watch.call("canRewind", [id], { otherwise: null }),
     rewind: async (id, options) => {
@@ -201,6 +208,9 @@ const PASSED_ON = [
   "openInEditor",
   "projectActions",
   "sideChat",
+  "issuePlaces",
+  "issueTemplates",
+  "createIssue",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 
 export const passedOn = (bridge: Bridge) =>

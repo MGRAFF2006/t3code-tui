@@ -24,6 +24,8 @@ import type { AgentArea } from "./areas/agents/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
 import type { GitArea } from "./areas/git/types.ts";
+import type { IssueArea, LinkedIssue } from "./areas/issues/types.ts";
+import type { LinkActions, LinkedPullRequest, PullRequestArea } from "./areas/pulls/types.ts";
 import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
@@ -347,6 +349,9 @@ export interface OpenThread {
   readonly resumable: "turn" | "queue" | null;
   /** What goes on in the background after the turn ended, such as a dev server. `interrupt` stops it. */
   readonly background: ReadonlyArray<BackgroundWork>;
+  /** What was linked to it by T3, the agent or the person, with what T3 last heard of it. */
+  readonly pullRequests: ReadonlyArray<LinkedPullRequest>;
+  readonly issues: ReadonlyArray<LinkedIssue>;
   /** The thread this one belongs to. null for one of its own. */
   readonly parent: ParentThread | null;
   /** What `send` accepts right now. Idle threads only take `send`. */
@@ -425,7 +430,7 @@ export type SendResult =
     }
   | Failure;
 
-export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
+export interface ThreadHandle extends Signal<OpenThread>, HistoryActions, LinkActions {
   /**
    * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
    * up to there are no longer new. What arrived since then stays unread.
@@ -504,7 +509,9 @@ export interface T3Client
     FileArea,
     GitArea,
     TerminalArea,
-    AgentArea {
+    AgentArea,
+    PullRequestArea,
+    IssueArea {
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;

@@ -11,6 +11,8 @@ import { fakeAgents } from "./areas/agents/fake.ts";
 import { fakeDiffs } from "./areas/diffs/fake.ts";
 import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
+import { fakeIssues } from "./areas/issues/fake.ts";
+import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
 import { fakeSearch } from "./areas/search/fake.ts";
 import { fakeSettled } from "./areas/settled/fake.ts";
@@ -136,7 +138,9 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     publish();
   }
 
+  let links: ReturnType<FakeWorld["links"]> = { linkPull: () => null, linkIssue: () => null };
   const world: FakeWorld = {
+    links: () => links,
     simulation,
     freshness: () => freshness,
     update,
@@ -278,6 +282,21 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     [...entries.values()].find((entry) => entry.row.title.startsWith("Golden score"))!.row.ref,
     FAKE_NOW,
   );
+  const golden = [...entries.values()].find((entry) => entry.row.title.startsWith("Golden score"))!
+    .row.ref;
+  const { linked: linkPull, ...pullArea } = fakePulls(
+    simulation,
+    fakeProjects.scoreboard,
+    FAKE_NOW,
+    golden,
+  );
+  const { linked: linkIssue, ...issueArea } = fakeIssues(
+    simulation,
+    fakeProjects.scoreboard,
+    FAKE_NOW,
+    golden,
+  );
+  links = { linkPull, linkIssue };
   const { changeBehind, ...fileArea } = fakeFiles(simulation);
 
   return {
@@ -290,6 +309,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fileArea,
     ...fakeGit(simulation),
     ...terminalArea,
+    ...pullArea,
+    ...issueArea,
     ...fakeAgents(
       simulation,
       [...entries.values()].find((entry) => entry.row.status === "working")!.row.ref,

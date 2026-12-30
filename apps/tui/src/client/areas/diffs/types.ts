@@ -10,7 +10,9 @@ export type DiffSource =
   | { readonly kind: "working" }
   /** The branch against another one, or against the one it came from. */
   | { readonly kind: "branch"; readonly base: string | null }
-  | { readonly kind: "commit"; readonly sha: string };
+  | { readonly kind: "commit"; readonly sha: string }
+  /** Only from `pullRequestDiff`. */
+  | { readonly kind: "pull request"; readonly number: number };
 
 export interface DiffFile {
   /** Unique within the diff. */

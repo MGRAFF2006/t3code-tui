@@ -14,7 +14,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { GitCommandError } from "@t3tools/contracts/git";
+import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
 import * as Schema from "effect/Schema";
 import type { Failure, Result } from "./types.ts";
 
@@ -30,6 +30,7 @@ export const notConnected = (host: string) =>
   `${host} is not connected. Wait for it or press retry.`;
 
 const isGitError = Schema.is(GitCommandError);
+const isGitManagerError = Schema.is(GitManagerError);
 
 const SAYS_NOTHING = /failed\.?$|non-zero status/u;
 const GIT_HINTS: Partial<Record<NonNullable<GitCommandError["reason"]>, string>> = {
@@ -55,7 +56,8 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
     // Git's own words never reach a client, so without a known reason the caller knows best what failed.
     return hint ?? (SAYS_NOTHING.test(error.detail) ? fallback : asSentence(error.detail));
   }
-  const message = errorDisplayMessage(error);
+  // Its message begins with the name of the operation.
+  const message = isGitManagerError(error) ? error.detail : errorDisplayMessage(error);
   if (tag === "EnvironmentNotRegisteredError" || isTransportConnectionErrorMessage(message))
     return notConnected(host);
   return message === null ? fallback : asSentence(message);

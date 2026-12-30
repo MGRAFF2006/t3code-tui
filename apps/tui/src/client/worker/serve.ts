@@ -34,6 +34,11 @@ const OPEN: {
   diff: (client, ref, source, options) => client.diff(ref, source, options),
   git: (client, place) => client.git(place),
   agents: (client, ref) => client.agents(ref),
+  pullRequests: (client, search) => client.pullRequests(search),
+  pullRequest: (client, ref) => client.pullRequest(ref),
+  pullRequestDiff: (client, ref, commit) => client.pullRequestDiff(ref, commit),
+  issues: (client, search) => client.issues(search),
+  issue: (client, ref) => client.issue(ref),
   terminals: (client) => client.terminals,
   terminal: (client, ref, id, size, action) => client.terminal(ref, id, size, action),
 };

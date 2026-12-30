@@ -5,7 +5,7 @@ import type { ThreadRef } from "../../types.ts";
 import { type PatchFile, splitPatch } from "./patch.ts";
 import type { DiffArea, DiffSource, DiffState } from "./types.ts";
 
-const WORKING = `diff --git a/src/timer/timer.ts b/src/timer/timer.ts
+export const WORKING_PATCH = `diff --git a/src/timer/timer.ts b/src/timer/timer.ts
 index 3f1a2b4..9c0d1e2 100644
 --- a/src/timer/timer.ts
 +++ b/src/timer/timer.ts
@@ -86,7 +86,7 @@ export const fakeDiffs = (
         if (!entry) return fail("This thread was deleted.");
         return source.kind === "turn" || source.kind === "thread"
           ? edits(entry, source)
-          : splitPatch(WORKING);
+          : splitPatch(WORKING_PATCH);
       });
       if (closed) return;
       if ("ok" in loaded)

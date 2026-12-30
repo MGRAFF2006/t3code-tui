@@ -9,6 +9,8 @@ import { createAgents } from "./areas/agents/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
 import { createGit } from "./areas/git/live.ts";
+import { createIssues } from "./areas/issues/live.ts";
+import { createPullRequests } from "./areas/pulls/live.ts";
 import { createProjects } from "./areas/projects/live.ts";
 import { createSearch } from "./areas/search/live.ts";
 import { createSettled } from "./areas/settled/live.ts";
@@ -163,6 +165,8 @@ export function startLive(
     ...createFiles(services),
     ...createGit(services),
     ...createAgents(services),
+    ...createPullRequests(services),
+    ...createIssues(services),
     terminals: terminals.terminals,
     terminal: terminals.terminal,
     projectActions: terminals.projectActions,

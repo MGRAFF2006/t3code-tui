@@ -1,6 +1,8 @@
 /** One open thread of the fake. */
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { fakeHistory } from "./areas/rewind/fake.ts";
+import type { LinkedIssue } from "./areas/issues/types.ts";
+import type { LinkedPullRequest } from "./areas/pulls/types.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
 import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
@@ -36,6 +38,8 @@ export interface FakeDraft extends Draft {
 }
 
 export interface Entry extends FakeEntry {
+  pullRequests?: ReadonlyArray<LinkedPullRequest>;
+  issues?: ReadonlyArray<LinkedIssue>;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -48,6 +52,7 @@ export interface Entry extends FakeEntry {
 }
 
 const EARLIER_PAGE = 40;
+const NO_LINKS: ReadonlyArray<never> = [];
 const ok: Result = { ok: true };
 const CHUNKS = STREAM_TEXT.match(/(?:\S+\s*){1,4}/gu) ?? [];
 
@@ -107,6 +112,11 @@ export interface FakeWorld {
   readonly freshness: () => Freshness;
   readonly update: (entry: Entry, patch?: Partial<ThreadRow>) => void;
   readonly nextId: () => string;
+  /** Pull requests and issues that can be linked, by address. */
+  readonly links: () => {
+    readonly linkPull: (reference: string) => LinkedPullRequest | null;
+    readonly linkIssue: (url: string) => LinkedIssue | null;
+  };
   /** Sends a plan's text to the thread, or to a new one in the same project. */
   readonly implement: (
     entry: Entry,
@@ -255,6 +265,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       },
       contextUsedPercent: Math.min(94, 8 + visibleTurnItems.length),
       background: [],
+      pullRequests: entry.pullRequests ?? NO_LINKS,
+      issues: entry.issues ?? NO_LINKS,
       parent: entry.parent ?? null,
       webUrl: `http://127.0.0.1:3773/${environmentId}/${entry.row.ref.threadId}`,
     };
@@ -419,6 +431,35 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
     setRuntimeMode: (runtimeMode) => configure("setRuntimeMode", { runtimeMode }),
     setInteractionMode: (interactionMode) => configure("setInteractionMode", { interactionMode }),
     draft,
+    linkPullRequest: (reference) =>
+      act("linkPullRequest", () => {
+        const link = world.links().linkPull(reference);
+        if (!link) return fail("Enter the address of a pull request, or its number.");
+        entry.pullRequests = [
+          ...(entry.pullRequests ?? []).filter(({ key }) => key !== link.key),
+          link,
+        ];
+      }),
+    unlinkPullRequest: (key) =>
+      act("unlinkPullRequest", () => {
+        entry.pullRequests = (entry.pullRequests ?? []).filter((link) => link.key !== key);
+      }),
+    watchPullRequest: (key, watched) =>
+      act("watchPullRequest", () => {
+        entry.pullRequests = (entry.pullRequests ?? []).map((link) =>
+          link.key === key ? { ...link, watched } : link,
+        );
+      }),
+    linkIssue: (url) =>
+      act("linkIssue", () => {
+        const link = world.links().linkIssue(url);
+        if (!link) return fail("This address is no issue of a project on that machine.");
+        entry.issues = [...(entry.issues ?? []).filter(({ key }) => key !== link.key), link];
+      }),
+    unlinkIssue: (key) =>
+      act("unlinkIssue", () => {
+        entry.issues = (entry.issues ?? []).filter((link) => link.key !== key);
+      }),
     ...fakeHistory(world, entry, (messageId) => {
       const index = thread.projection.visibleTurnItems.findIndex(
         ({ item }) => "messageId" in item && item.messageId === messageId,

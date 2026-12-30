@@ -22,6 +22,7 @@ import {
   until,
   waitingForApproval,
 } from "./probe-tools.ts";
+import { forge } from "./probe-forge.ts";
 import { work } from "./probe-work.ts";
 import { startWorker } from "./worker/bridge.ts";
 import type { Overview, T3Client, ThreadRef } from "./types.ts";
@@ -480,6 +481,7 @@ const parts = {
   workerDeath,
   ...areas,
   ...work,
+  ...forge,
 };
 const only = process.env.PROBE_ONLY?.split(",");
 try {
