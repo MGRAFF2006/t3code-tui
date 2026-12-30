@@ -2,7 +2,7 @@
  * Drawing. Screens describe what is there; the renderer finds the difference. Nothing here knows T3 or escape codes.
  * Colours are named by meaning (docs/design.md, "The look"), so theme, 16 colours and no colours are solved once.
  */
-import type { MouseEvent, Rgb } from "../term/types.ts";
+import type { Cursor, MouseEvent, Rgb } from "../term/types.ts";
 
 export type Ink =
   | "text"
@@ -98,8 +98,8 @@ export interface Surface {
   paint(rect: Rect, style: Style): void;
   /** A part with its own origin. May reach over the edge, for blocks that are half scrolled away; that part is cut. */
   sub(rect: Rect): Surface;
-  /** The one visible cursor of the frame. */
-  cursor(x: number, y: number): void;
+  /** The one visible cursor of the frame. Without a shape it is the person's own. */
+  cursor(x: number, y: number, shape?: Cursor["shape"]): void;
   /**
    * Makes an area answer to the mouse. The last one drawn is asked first; if it returns false, the one below it is
    * asked. x and y of the event count from the top left of the area. Drag and release go where the press went.

@@ -129,7 +129,10 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     const changes =
       difference(known, spare, look) +
       images.update(frame.images, known, spare, capabilities, encode);
-    const moved = cursor?.x !== frame.cursor?.x || cursor?.y !== frame.cursor?.y;
+    const moved =
+      cursor?.x !== frame.cursor?.x ||
+      cursor?.y !== frame.cursor?.y ||
+      cursor?.shape !== frame.cursor?.shape;
     if (changes === "" && !moved) return;
     if (!terminal.writeFrame(changes, frame.cursor)) {
       images.undo();

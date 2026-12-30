@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { wasmUrls } from "./wasm-plugin.js";
 
 const app = path.resolve(import.meta.dirname, "..");
 const root = path.resolve(app, "../..");
@@ -27,6 +28,7 @@ const shared = {
   target: "bun",
   format: "esm",
   minify: true,
+  plugins: [wasmUrls],
 };
 const defines = (licenses) => ({
   "process.env.NODE_ENV": '"production"',
@@ -45,6 +47,8 @@ async function build(options) {
 function licenses(inputs) {
   const packages = new Map();
   for (const input of inputs) {
+    // Made up by the plugin; the file behind it is ours.
+    if (input.startsWith("wasm-url:")) continue;
     const file = fs.realpathSync(path.resolve(process.cwd(), input));
     if (!file.includes(`${path.sep}node_modules${path.sep}`)) continue;
     let folder = path.dirname(file);
@@ -76,6 +80,7 @@ function licenses(inputs) {
     text: [
       `T3 Code terminal client ${version}`,
       `T3 Code\n\n${fs.readFileSync(path.join(root, "LICENSE"), "utf8").trim()}`,
+      `libghostty-vt\n\n${fs.readFileSync(path.join(root, "native/libghostty-vt/LICENSE"), "utf8").trim()}`,
       ...[...texts].map(([text, names]) => `${names.join("\n")}\n\n${text}`),
       ...(missing.length > 0
         ? [`These packages name their licence but bring no text:\n\n${missing.join("\n")}`]

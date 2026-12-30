@@ -1,5 +1,5 @@
 /** A part of the grid that screens draw on. All text is cleaned and measured here. */
-import type { MouseEvent } from "../../term/types.ts";
+import type { Cursor, MouseEvent } from "../../term/types.ts";
 import { nerdIcon } from "../icons.ts";
 import { measure, take } from "../text/cells.ts";
 import { clean } from "../text/clean.ts";
@@ -22,7 +22,7 @@ export interface HitArea {
 export interface Frame {
   readonly grid: Grid;
   readonly nerd: boolean;
-  cursor: { readonly x: number; readonly y: number } | null;
+  cursor: Cursor | null;
   readonly hits: Array<HitArea>;
   readonly selectable: Array<Rect>;
   readonly rows: Array<RowInfo>;
@@ -170,9 +170,10 @@ export class GridSurface implements Surface {
     );
   }
 
-  cursor(x: number, y: number): void {
+  cursor(x: number, y: number, shape?: Cursor["shape"]): void {
     const { width, height } = this.visible({ x, y, width: 1, height: 1 });
-    this.frame.cursor = width > 0 && height > 0 ? { x: this.x + x, y: this.y + y } : null;
+    this.frame.cursor =
+      width > 0 && height > 0 ? { x: this.x + x, y: this.y + y, ...(shape && { shape }) } : null;
   }
 
   hit(rect: Rect, onMouse: (event: MouseEvent) => boolean | void): void {
