@@ -62,16 +62,33 @@ export function createAgents(services: Asker): AgentArea {
           asking: new Set<string>(
             get(atoms.threadShells.childThreadInputsAtom(ref)).map(({ id }) => id),
           ),
+          /** Of agents on machines this client is connected to. */
+          theirs: new Map(
+            projection?.subagents.flatMap(({ remoteChild }) => {
+              if (!remoteChild) return [];
+              const { environmentId: machine, threadId: there } = remoteChild;
+              const shell = get(
+                atoms.threadShells.threadShellAtom({ environmentId: machine, threadId: there }),
+              );
+              return shell ? [[there as string, shell.source] as const] : [];
+            }),
+          ),
         };
       });
       let stops = new Map<string, NonNullable<ThreadSubagentOverviewRow["stopTarget"]>>();
 
-      const rowOf = (row: ThreadSubagentOverviewRow, asking: ReadonlySet<string>): AgentRow => {
+      const rowOf = (
+        row: ThreadSubagentOverviewRow,
+        { asking, theirs }: Pick<ReturnType<typeof overviewAtom.read>, "asking" | "theirs">,
+      ): AgentRow => {
         const agent = row.subagent;
         const provider = registry
           .get(atoms.server.providersValueAtom(environmentId))
           ?.find((candidate) => candidate.instanceId === agent?.providerInstanceId);
         const remote = agent?.remoteChild;
+        const itsThread = row.childThreadId ?? remote?.threadId;
+        const waits = itsThread !== undefined && asking.has(itsThread);
+        const shell = row.childShell ?? (itsThread && theirs.get(itsThread));
         return {
           key: row.key,
           depth: row.depth,
@@ -83,10 +100,14 @@ export function createAgents(services: Asker): AgentArea {
             modelSelection: agent?.modelSelection ?? row.childShell?.modelSelection,
             provider,
           }).modelLabel,
-          state:
-            row.childThreadId !== null && asking.has(row.childThreadId)
-              ? "waiting"
-              : STATES[row.status],
+          state: waits ? "waiting" : STATES[row.status],
+          // Its own thread knows whether that was answered since. The task here never forgets it.
+          leftQuestion:
+            !waits &&
+            (row.status === "completed" || row.status === "failed") &&
+            (shell
+              ? shell.pendingRuntimeRequest?.kind === "user_input"
+              : (agent?.openQuestionRequestIds?.length ?? 0) > 0),
           progress: subagentCardPreview({
             status: row.status,
             result: agent?.result,
@@ -106,7 +127,7 @@ export function createAgents(services: Asker): AgentArea {
       };
       const state = createSignal<AgentState>({ loading: true, agents: [], working: 0 });
       const show = () => {
-        const { loading, overview, asking } = registry.get(overviewAtom);
+        const { loading, overview, ...about } = registry.get(overviewAtom);
         stops = new Map(
           overview.rows.flatMap((row) => (row.stopTarget ? [[row.key, row.stopTarget]] : [])),
         );
@@ -115,7 +136,7 @@ export function createAgents(services: Asker): AgentArea {
             loading,
             agents: keepRows(
               state.get().agents,
-              overview.rows.map((row) => rowOf(row, asking)),
+              overview.rows.map((row) => rowOf(row, about)),
               (row) => row.key,
             ),
             working: overview.liveCount,

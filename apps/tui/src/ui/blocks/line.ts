@@ -32,6 +32,12 @@ export const createLine = (
     fromText(options.text ?? ""),
   );
 
+/** The same line with the letters of its secret to be read, or stars again. */
+export const reveal = (line: LineState): LineState => ({
+  ...line,
+  options: { ...line.options, revealed: !line.options.revealed },
+});
+
 export const lineText = (line: LineState): string => plainText(line.document);
 export const lineIsEmpty = (line: LineState): boolean => isEmpty(line.document);
 export function updateLine(line: LineState, event: TerminalEvent): LineStep {

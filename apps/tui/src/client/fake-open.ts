@@ -12,6 +12,7 @@ import type { Setup } from "./areas/setup/types.ts";
 import type { LinkedIssue } from "./areas/issues/types.ts";
 import type { LinkedPullRequest } from "./areas/pulls/types.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
+import { wrongChoice } from "./areas/asks/choice.ts";
 import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
 import { detailText } from "./detail.ts";
@@ -262,7 +263,9 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const { simulation } = world;
   const { environmentId } = entry.row.ref;
   const feed = createFeed();
-  const entries = createEntries(environmentId, 0);
+  const entries = createEntries(environmentId, 0, () => {
+    for (const listener of entry.changed) listener();
+  });
   const boxes = new Map<string, FakeDraft>();
   let earlier = entry.earlier;
   let loadingEarlier = false;
@@ -478,6 +481,9 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       }),
     answer: (id, answers) =>
       act("answer", () => {
+        const request = requests().find((each) => each.id === id);
+        const wrong = request?.kind === "question" ? wrongChoice(request.questions, answers) : null;
+        if (wrong !== null) return fail(wrong);
         const given = Object.values(answers).map(
           (answer) => answer.text || answer.selected.join(", "),
         );

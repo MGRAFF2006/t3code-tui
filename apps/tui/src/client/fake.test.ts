@@ -1,4 +1,5 @@
-import { expect, it } from "@effect/vitest";
+import { expect, it, vi } from "@effect/vitest";
+import { choiceRule } from "./areas/asks/choice.ts";
 import type { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { createFakeClient, type FakeClient } from "./fake.ts";
 import { threadControls } from "./view.ts";
@@ -81,4 +82,37 @@ it("lets a guest's message through only when the person sends it, and ends the o
   expect((await thread.dismissGuest(asked.id)).ok).toBe(false);
   await client.stopSharing(ref, thread.get().share!.id);
   expect(thread.get().share).toBeNull();
+});
+
+it("sends only as many choices as the question takes", async () => {
+  const client = createFakeClient();
+  const handle = open(client, "Golden score");
+  client.fake.ask(handle.get().ref, "two or three");
+  const request = handle.get().requests.find(({ kind }) => kind === "question");
+  if (request?.kind !== "question") throw new Error("Nothing was asked.");
+  const [question] = request.questions;
+  expect(choiceRule(question!)).toBe("Choose 2 or 3");
+  const choose = (selected: ReadonlyArray<string>) =>
+    handle.answer(request.id, { days: { selected, text: "" } });
+  expect(await choose(["Monday"])).toEqual({ ok: false, message: "Choose 2 or 3." });
+  expect(await choose(["Monday", "Friday"])).toEqual({ ok: true });
+});
+
+it("tells of a template Codex saved, and names the file it cites", async () => {
+  const client = createFakeClient();
+  const handle = open(client, "Golden score");
+  client.fake.saveTemplate(handle.get().ref);
+  const last = () => handle.get().entries.findLast(({ kind }) => kind === "message");
+  // The rules for it load with the first message that needs them.
+  await vi.waitFor(() => expect(last()).toHaveProperty("templates"), 10_000);
+  expect(last()).toMatchObject({
+    text: expect.stringMatching(/\[head\.md\][^]*\*\*Club letter\*\*[^]*Document template/u),
+    templates: [
+      {
+        name: "Club letter",
+        what: "Document template",
+        prompt: "Create a document using this $artifact-template-club-letter about…",
+      },
+    ],
+  });
 });

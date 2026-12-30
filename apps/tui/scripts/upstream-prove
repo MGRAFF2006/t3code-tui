@@ -17,9 +17,14 @@ export PATH=$HOME/.local/share/vite-plus/bin:$HOME/.bun/bin:$PATH NO_COLOR=1
 export T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0 T3CODE_NO_BROWSER=1
 failed=0
 step() {
-  local name=$1 from=$SECONDS; shift
-  if "$@" > $out/"$name".txt 2>&1; then echo "ok    $name, $((SECONDS - from)) s"; else
-    failed=1; echo "FAIL  $name with $?, $((SECONDS - from)) s, all of it in ~/t/up-out/$name.txt on the box"
+  local name=$1 from=$SECONDS code=0 why=; shift
+  "$@" > $out/"$name".txt 2>&1 || code=$?
+  # A test run whose processes were killed can end in any way, but never with its summary.
+  if [ $code = 137 ]; then why="it was killed, most likely because memory ran out. Try again when the box has more of it"
+  elif [ "$name" = tests ] && ! sed 's/\x1b\[[0-9;]*m//g' $out/tests.txt | grep -qE '^ *Tests +[0-9]'; then
+    why="it ended without a summary, most likely because memory ran out. Try again when the box has more of it"; fi
+  if [ $code = 0 ] && [ -z "$why" ]; then echo "ok    $name, $((SECONDS - from)) s"; else
+    failed=1; echo "FAIL  $name with $code${why:+: $why}, $((SECONDS - from)) s, all of it in ~/t/up-out/$name.txt on the box"
     sed 's/\x1b\[[0-9;]*m//g' $out/"$name".txt | grep -aE '×|FAIL|^error|error TS|typescript\(|\[apps|failed' | cut -c1-160 | head -20
   fi
 }
@@ -37,8 +42,8 @@ echo "ok    merge, $(git rev-list --count refs/up/ours.."$tip") commits"
 step install vp i --no-frozen-lockfile
 git diff --quiet -- pnpm-lock.yaml || echo "note  the install changes pnpm-lock.yaml: run vp i after the real merge and commit it"
 step types-and-lint node_modules/.bin/effect-tsgo vp check --no-fmt apps/tui/src apps/tui/scripts
-# The box has little memory and others work on it.
-step tests vp test run apps/tui --maxWorkers=2
+# The box has little memory and others work on it: `one` waits for a turn.
+step tests ~/bin/one vp test run apps/tui --maxWorkers=2
 step program apps/tui/scripts/build
 step starts apps/tui/dist/t3-tui --version
 

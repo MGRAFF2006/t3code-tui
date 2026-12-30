@@ -52,4 +52,11 @@ it("says why there is none where T3 cannot read any, and still takes a typed one
   );
   expect(test.screen.text()).toContain("Type it");
   expect(test.screen.text()).toContain("was started without secret sources");
+  // What was typed can be looked at, and hidden again.
+  await test.play("<down><up><enter>", "sk-club-1");
+  expect(test.screen.text()).not.toContain("sk-club-1");
+  await test.play("<tab>");
+  expect(test.screen.text()).toContain("sk-club-1");
+  await test.play("<tab>");
+  expect(test.screen.text()).not.toContain("sk-club-1");
 });

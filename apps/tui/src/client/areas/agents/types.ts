@@ -8,6 +8,11 @@ export interface AgentRow {
   readonly model: string;
   /** `waiting`: it needs an answer. Open its conversation to give it. */
   readonly state: WorkState | "waiting";
+  /**
+   * It is done and left a question open. T3 tells the agent that started it, which may answer. So may the person, in its
+   * conversation, and that starts new work there. Of a machine this client is not connected to it can be answered already.
+   */
+  readonly leftQuestion?: boolean;
   /** What it does now or what came out, one line. */
   readonly progress: string | null;
   /** Its own conversation. null when T3 keeps none. */

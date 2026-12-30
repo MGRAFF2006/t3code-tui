@@ -130,7 +130,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const host = () => services.hostLabel(environmentId);
   const feed = createFeed();
   // Revisions start at the time, so that they never repeat after the worker started again.
-  const entries = createEntries(environmentId, Date.now() * 1_000);
+  const entries = createEntries(environmentId, Date.now() * 1_000, () => changed());
   const stateAtom = atoms.threads.stateAtom(environmentId, threadId);
   const shellAtom = atoms.threadShells.threadShellAtom(ref);
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);

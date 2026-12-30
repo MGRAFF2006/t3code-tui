@@ -30,6 +30,7 @@ Needs no earlier slice. Runtime: `connection/registry`, `connection/supervisor`,
 | core.focus | Move focus between the list, conversation, box and sheets without losing the draft. | W D M | hour | Esc, Enter and Tab | open |
 | core.draft | Write and edit a multiline prompt and recover the draft after leaving the thread or restarting the app. | W D M | hour | Box, Ctrl+J and editing keys | open |
 | core.format | Format a prompt as Markdown, paste plain text, or undo and redo a text edit. | W D M | day | Box, editing keys and formatting commands | open |
+| core.template-card | See a template Codex saved by its name and kind, and begin a message that uses it. | W D | week | Name in the reply, Use template in its Actions | open |
 | core.start | Start a thread in the current project with its inherited options. | W D M | hour | Ctrl+N, box and Enter | open |
 | core.send | Send a message and recover an uncertain or offline send without sending it twice. | W D M | hour | Enter, sending or not-sent line and retry | open |
 | core.steer | Steer a run in progress and see when the provider needs another delivery mode. | W D M | hour | Ctrl+S or Enter according to the default | open |
@@ -37,6 +38,7 @@ Needs no earlier slice. Runtime: `connection/registry`, `connection/supervisor`,
 | core.stop | Interrupt the active turn and see whether the queue is held. | W D M | hour | Ctrl+C twice with the named target | open |
 | core.approve | Approve or deny a pending request and choose an available persistent approval. | W D M | hour | Approval sheet and y/a/n/p | open |
 | core.answer | Answer pending questions with single or multiple choices or your own words. | W D M | hour | Number keys and Tab to custom answer | open |
+| core.answer-limits | See how many choices a question needs or allows, and send only a number that fits. | W D M | week | Question sheet, the number beside the question | open |
 | core.dismiss | Dismiss a question without sending an answer. | W D | day | Question sheet and Dismiss command | open |
 | core.model | Choose a provider, model and model-specific options such as reasoning effort. | W D M | hour | Ctrl+O filtered sheet | open |
 | core.mode | Choose the permission and interaction mode supported by the selected provider. | W D M | day | Ctrl+O sheet | open |
@@ -209,6 +211,7 @@ Needs **1**; **7** for editing earlier turns and **9** for editing queued attach
 | ID | Ability | Where | Use | Terminal form | State |
 | --- | --- | --- | --- | --- | --- |
 | queue.edit | Edit a queued message and its attachments without overwriting the unsent draft. | W D M | day | e on a queued line | open |
+| queue.edit-started | Learn at once that a queued message started or was removed while you edited it, and keep the edited text. | M | week | Sentence above the box, text back in the empty box | open |
 | queue.order | Reorder or remove queued messages. | W D M | day | Queued line Actions sheet and x | open |
 | queue.now | Send or steer a queued message now or move a slash command ahead of later work. | W D M | day | Enter on queued line, empty box Ctrl+S | open |
 | queue.resume | Resume a held queue and continue an interrupted turn where the provider allows it. | W D M | day | Queue status line and Resume sheet | open |
@@ -218,6 +221,8 @@ Needs **1**; **7** for editing earlier turns and **9** for editing queued attach
 | subagent.watch | Follow native or delegated subagent work and jump to its conversation or back to the parent. | W D M | day | Subagent line and Enter | open |
 | subagent.stop | Stop an individual subagent or cancel its pending background work. | W D M | day | Subagent Actions sheet | open |
 | subagent.side | Ask a side question in a separate chat and return to the original conversation. | W D M | day | Ctrl+K Side chat, conversation line and Esc | open |
+| subagent.open-question | Answer a question a finished subagent left open, which starts new work there. | W D M | week | Subagent line and Enter into its conversation | open |
+| subagent.linked-output | Open the steps of a thread on a linked machine and read their output. | W D M | week | Enter on a step of the linked thread | open |
 | composer.recall | Recall a previous prompt, stash or restore a draft, or quote the selected reply. | W D M | day | Up in the box, c and Ctrl+K stash/quote | open |
 | composer.suggest | Use or dismiss a suggested next prompt. | W D M | day | Suggested prompt sheet | open |
 | composer.commands | Run provider slash commands or invoke and expand skills in the prompt. | W D M | day | /, $ or Ctrl+K suggestions sheet | open |
@@ -253,6 +258,7 @@ Needs **1** and **5** for discoverability. Runtime: `scopedSettings`, `keybindin
 | --- | --- | --- | --- | --- | --- |
 | settings.scope | View, change and reset inherited environment or project settings at the intended scope. | W D M | week | Settings sheet with scope selector | open |
 | settings.keys | Change or reset bindings, set when they apply and see conflicts or available keys. | W D M | week | Ctrl+K Keybindings and ? sheet | open |
+| settings.keys-invalid | See which shortcut in T3's keybindings.json is wrong and remove it. The file is for T3's own apps, not for this program; it is changed in their Settings, Keybindings, or on the machine in ~/.t3/userdata/keybindings.json. | W D | rare | Names the shortcut and the wrong part, and where to change it | open |
 | settings.layout | Hide and resize the list and choose which metadata appears on thread rows. | W D M | week | w/+/- and Thread rows sheet | open |
 | settings.order | Change thread or project ordering, optional grouping, hidden tags and the Working section. | W D M | week | Thread list settings sheet | open |
 | settings.theme | Follow the terminal theme or set a palette, contrast, light or dark mode and plain or icon symbols. | W D M | week | Ctrl+K Appearance sheet with ANSI and NO_COLOR fallback | open |
@@ -279,6 +285,7 @@ Needs **1** and the workspace part of **6** to exercise project overrides. Runti
 | settings.tools | Enable MCP servers and skills for the appropriate provider, project or thread and sign in where needed. | W D M | week | Tools sheet and browser sign-in | open |
 | settings.tool-approval | Review or remove saved tool approvals and control which MCP tools are available. | W D M | week | Tools and Approvals settings sheets | open |
 | settings.secrets | Configure a secret source, test its connection and choose references without revealing secret values. | W D M | week | Secrets sheet with masked inputs | open |
+| settings.secret-show | Show what is typed into a secret field, and hide it again. | W D M | week | Tab in the line of a secret | open |
 | settings.background | Tune background polling, streaming cadence, compaction, retention and sleep behavior. | W D M | rare | Host behavior settings sheet | open |
 | settings.labs | Enable and disable available experimental features for their supported scopes. | W D M | rare | Labs settings sheet | open |
 | settings.navigation | Choose which destinations appear in the client's main navigation. | W D M | rare | Ctrl+K Navigation settings | open |

@@ -33,7 +33,7 @@ export function createLinked(services: Asker): LinkedArea {
       const namesAtom = peers.names({ environmentId: through, input: {} });
       const feed = createFeed();
       // oxlint-disable-next-line effecttsgo/global-date -- numbers that never repeat after the worker started again
-      const entries = createEntries(environmentId, Date.now() * 1_000);
+      const entries = createEntries(environmentId, Date.now() * 1_000, () => show());
 
       const labelOf = () =>
         AsyncResult.getOrElse(registry.get(namesAtom), () => null)?.links.find(

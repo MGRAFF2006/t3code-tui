@@ -123,7 +123,14 @@ export interface FakeControls
    */
   readonly setups: (mode: "skip" | "show" | "fail") => void;
   /** The agent of this thread asks for something in the turn that runs, or in a new one. */
-  readonly ask: (ref: ThreadRef, what: "secret" | "several secrets" | "feedback") => void;
+  readonly ask: (
+    ref: ThreadRef,
+    what: "secret" | "several secrets" | "feedback" | "two or three",
+  ) => void;
+  /** Says that Codex saved a template, and cites a file, in the forms Codex has for both. */
+  readonly saveTemplate: (ref: ThreadRef) => void;
+  /** An agent of the thread that works is done and left a question open, `agent-3` for one. */
+  readonly leaveQuestion: (key: string) => void;
   /** Ends the turn that runs, or a new one, with an error of the provider. */
   readonly failTurn: (ref: ThreadRef) => void;
   /** T3 is started again while the thread works, and its turn does not go on. */
@@ -596,6 +603,35 @@ export function createFakeClient(
   const { changeBehind, ...fileArea } = fakeFiles(simulation);
   const definitions = fakeWorkflowDefinitions(simulation);
 
+  const { leaveQuestion, ...agentArea } = fakeAgents(
+    simulation,
+    [...entries.values()].find((entry) => entry.row.status === "working")!.row.ref,
+    FAKE_NOW,
+    [...entries.values()].slice(-4).map((entry) => entry.row.ref),
+    (ref) => {
+      const source = entries.get(`${ref.environmentId}:${ref.threadId}`);
+      if (!source) return null;
+      const { projectId, modelSelection } = source.thread.projection.thread;
+      const threadId = ThreadId.make(world.nextId().replace("message", "side-chat"));
+      const side = { environmentId: ref.environmentId, threadId };
+      adopt({
+        thread: new FakeThread(threadId, projectId, "Side chat", modelSelection, FAKE_NOW),
+        earlier: 0,
+        row: {
+          ...source.row,
+          ref: side,
+          key: `${side.environmentId}:${threadId}`,
+          title: "Side chat",
+          status: "ready",
+          unread: false,
+          pinned: false,
+          hasDraft: false,
+          runningSince: null,
+        },
+      }).parent = { ref, title: source.row.title, kind: "side chat", readOnly: false };
+      return side;
+    },
+  );
   return {
     ...fakeSettled(simulation, held, (loaded) => {
       for (const entry of loaded) adopt(entry);
@@ -610,35 +646,7 @@ export function createFakeClient(
     ...fakeStash(simulation, FAKE_NOW),
     ...fakeAttachments(simulation),
     ...issueArea,
-    ...fakeAgents(
-      simulation,
-      [...entries.values()].find((entry) => entry.row.status === "working")!.row.ref,
-      FAKE_NOW,
-      [...entries.values()].slice(-4).map((entry) => entry.row.ref),
-      (ref) => {
-        const source = entries.get(`${ref.environmentId}:${ref.threadId}`);
-        if (!source) return null;
-        const { projectId, modelSelection } = source.thread.projection.thread;
-        const threadId = ThreadId.make(world.nextId().replace("message", "side-chat"));
-        const side = { environmentId: ref.environmentId, threadId };
-        adopt({
-          thread: new FakeThread(threadId, projectId, "Side chat", modelSelection, FAKE_NOW),
-          earlier: 0,
-          row: {
-            ...source.row,
-            ref: side,
-            key: `${side.environmentId}:${threadId}`,
-            title: "Side chat",
-            status: "ready",
-            unread: false,
-            pinned: false,
-            hasDraft: false,
-            runningSince: null,
-          },
-        }).parent = { ref, title: source.row.title, kind: "side chat", readOnly: false };
-        return side;
-      },
-    ),
+    ...agentArea,
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
     ...fakeWorktrees(simulation, {
       threads: () => overview.get().threads,
@@ -885,7 +893,32 @@ export function createFakeClient(
         during(ref, (entry) => {
           if (!entry.thread.run) entry.thread.ask("Go on.");
           if (what === "feedback") entry.thread.requestFeedback();
+          else if (what === "two or three")
+            entry.thread.requestAnswer([
+              {
+                id: "days",
+                header: "Days",
+                question: "On which days does the club train?",
+                multiSelect: true,
+                minSelections: 2,
+                maxSelections: 3,
+                required: true,
+                options: ["Monday", "Tuesday", "Thursday", "Friday"].map((label) => ({
+                  label,
+                  description: "",
+                })),
+              },
+            ]);
           else entry.thread.requestSecret(what === "several secrets");
+        }),
+      leaveQuestion,
+      saveTemplate: (ref) =>
+        during(ref, (entry) => {
+          if (!entry.thread.run) entry.thread.ask("Keep this letter as a template.");
+          entry.thread.say(
+            'It is kept, with the head from :codex-file-citation{path="src/head.md" line_range_start="3" line_range_end="8"}.\n\n::artifact-template{skill_name="artifact-template-club-letter" skill_directory="/home/mathis/.codex/skills/club-letter" display_name="Club letter" artifact_kind="document"}',
+          );
+          entry.thread.finish("completed");
         }),
       failTurn: (ref) =>
         during(ref, (entry) => {

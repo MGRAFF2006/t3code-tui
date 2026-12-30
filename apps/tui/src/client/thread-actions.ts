@@ -20,6 +20,7 @@ import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchest
 import type * as Atom from "effect/reactivity/Atom";
 import type { LinkActions } from "./areas/pulls/types.ts";
 import type { UserInputAttachments } from "@t3tools/contracts/providerPolicy";
+import { wrongChoice } from "./areas/asks/choice.ts";
 import type { AskActions } from "./areas/asks/types.ts";
 import type { SecretActions } from "./areas/secrets/types.ts";
 import type { GuestActions } from "./areas/guests/types.ts";
@@ -267,11 +268,21 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
         Object.fromEntries(
           Object.entries(given).map(([id, answer]) => [
             id,
-            { selectedOptionValues: answer.selected, customAnswer: answer.text },
+            {
+              selectedOptionValues: answer.selected,
+              customAnswer: answer.text,
+              attachmentCount: answer.attachments?.length ?? 0,
+            },
           ]),
         ),
       );
-      if (answers === null) return failure("Answer every question first.");
+      if (answers === null) {
+        const shown = state.get().requests.find(({ id }) => id === requestId);
+        return failure(
+          (shown?.kind === "question" ? wrongChoice(shown.questions, given) : null) ??
+            "Answer every question first.",
+        );
+      }
       const files: Record<string, UserInputAttachments[string]> = {};
       const sent: Array<Attachment> = [];
       for (const [id, { attachments = [] }] of Object.entries(given)) {

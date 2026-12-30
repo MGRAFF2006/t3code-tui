@@ -110,7 +110,15 @@ function question(request: ThreadPendingUserInput): Request {
         description: option.description,
       })),
       multiple: entry.multiSelect,
-      freeText: entry.allowCustomAnswer !== false,
+      ...(entry.multiSelect && {
+        ...(entry.minSelections !== undefined && { least: entry.minSelections }),
+        ...(entry.maxSelections !== undefined && { most: entry.maxSelections }),
+        mayBeNone: entry.required !== true,
+      }),
+      // T3 takes no words in place of a number of choices that must be made.
+      freeText:
+        entry.allowCustomAnswer !== false &&
+        !(entry.multiSelect && entry.required === true && entry.minSelections !== undefined),
       required: entry.required !== false,
     })),
   };

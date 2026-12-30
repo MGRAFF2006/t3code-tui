@@ -13,6 +13,7 @@ import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-hist
 import { feedbackRequestDisplay } from "@t3tools/client-runtime/feedback-request";
 import { secretRequestDisplay } from "@t3tools/client-runtime/secret-request";
 import type { Setup } from "./areas/setup/types.ts";
+import { toldBy } from "./directives.ts";
 import { callState, type GroupTime } from "./feed.ts";
 import { keep } from "./signal.ts";
 import type { Attachment, Entry, Task, ThreadRef, UnconfirmedState, WorkState } from "./types.ts";
@@ -151,7 +152,14 @@ export const attachmentsOf = (
 const planTitle = (markdown: string) =>
   firstLine(/^#+\s+(.+)$/mu.exec(markdown)?.[1] ?? markdown) || "Plan";
 
-export function createEntries(environmentId: EnvironmentId, firstRevision: number): Entries {
+export function createEntries(
+  environmentId: EnvironmentId,
+  firstRevision: number,
+  /** A text reads better now than when it was built. */
+  changed: () => void = () => {},
+): Entries {
+  /** Messages that still stand there as they were written. */
+  const raw = new WeakSet<ThreadFeedEntry>();
   let revision = firstRevision;
   let known = new Map<string, { readonly body: Body; readonly entry: Entry }>();
   let shown: ReadonlyArray<Entry> = [];
@@ -316,6 +324,8 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
             : message.createdBy === undefined || message.createdBy === "user"
               ? "you"
               : "other";
+        const told = from === "agent" ? toldBy(message.text, changed) : null;
+        if (from === "agent" && told === null) raw.add(row);
         return [
           {
             ...base,
@@ -323,12 +333,13 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
             id: message.id,
             runId: message.runId,
             from: from === "you" && message.scheduledTaskId ? "other" : from,
-            text: message.text,
+            text: told?.text ?? message.text,
             streaming: message.streaming,
             steered:
               message.inputIntent === "steer" || message.inputIntent === "promoted_queued_to_steer",
             attachments: attachmentsOf(message.attachments),
             thread: message.senderThreadId ? thread(message.senderThreadId) : null,
+            ...(told !== null && told.templates.length > 0 && { templates: told.templates }),
           },
         ];
       }
@@ -421,7 +432,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         row.activities.some(({ projectedItem }) =>
           ["approval_request", "proposed_plan"].includes(projectedItem.item.type),
         );
-      if (!asks) converted.set(row, bodies);
+      if (!asks && !raw.delete(row)) converted.set(row, bodies);
     }
     return bodies;
   };

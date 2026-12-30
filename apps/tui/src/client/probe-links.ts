@@ -4,8 +4,9 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { AuthAdministrativeClientScopes } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { pause, replay, report, until } from "./probe-tools.ts";
-import type { T3Client } from "./types.ts";
+import type { Project, T3Client } from "./types.ts";
 
 const SECOND = "http://127.0.0.1:7611";
 const home = NodeOS.homedir();
@@ -30,6 +31,43 @@ function code(serverSource: string): string {
   return String(
     (JSON.parse(answer.slice(answer.indexOf("{"))) as { credential: string }).credential,
   );
+}
+
+/** A command ran on the second machine; its output is read through the link of the first. */
+async function linkedOutput(
+  client: T3Client,
+  first: EnvironmentId,
+  second: EnvironmentId,
+  projectId: Project["id"],
+) {
+  const ran = await client.startThread({
+    environmentId: second,
+    projectId,
+    text: "Run something with output.",
+    model: replay("command-output"),
+    workspace: { kind: "project" },
+  });
+  if (!ran.ok) return report("a command on the other machine", false, ran);
+  const there = client.open(ran.ref);
+  await until(there, ({ running }) => running, 20_000);
+  await until(there, ({ running, loading }) => !loading && !running, 90_000);
+  there.close();
+  const linked = client.openLinked(first, ran.ref);
+  await until(linked, ({ entries, loading }) => !loading && entries.length > 1, 20_000);
+  for (const kind of ["fold", "work"]) {
+    for (const entry of linked.get().entries)
+      if (entry.kind === kind && "open" in entry && !entry.open) linked.toggle(entry.key);
+    await pause(500);
+  }
+  const steps = linked.get().entries.filter((entry) => entry.kind === "tool");
+  const outputs = await Promise.all(steps.map(({ key }) => linked.detail(key)));
+  report(
+    "steps of a linked thread show their output",
+    // The first line is only what was called.
+    outputs.length > 0 && outputs.every((output) => output?.includes("\n") === true),
+    { steps: steps.length, output: outputs.map((output) => output?.slice(-80)) },
+  );
+  linked.close();
 }
 
 async function links(client: T3Client) {
@@ -146,6 +184,7 @@ async function links(client: T3Client) {
       },
     );
     linkedThread.close();
+    if (to.ok) await linkedOutput(client, first, second, to.projectId);
     const lost = client.openLinked(first, { ...ref, threadId: "nothing" as never });
     report(
       "a thread that is not there says so",

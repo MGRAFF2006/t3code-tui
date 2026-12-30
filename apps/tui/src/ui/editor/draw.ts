@@ -15,7 +15,7 @@ const PLAIN_TEXT = /^[\x20-\x7e]+$/;
 export function draw(state: EditorState, surface: Surface, focused: boolean): void {
   const { document, options, caret, top } = state;
   const drawn = (cell: Cell) =>
-    options.secret
+    options.secret && !options.revealed
       ? "*".repeat(cell.cells)
       : cell.text === "\t"
         ? " ".repeat(cell.cells)

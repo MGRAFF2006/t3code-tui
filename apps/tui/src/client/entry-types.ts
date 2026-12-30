@@ -28,6 +28,15 @@ interface EntryBase {
   readonly runId: RunId | null;
 }
 
+/** Something Codex keeps to make more of, such as the form of a letter. */
+export interface SavedTemplate {
+  readonly name: string;
+  /** "Document template" */
+  readonly what: string;
+  /** Begins a message that uses it. The person goes on from there; it ends with "about…". */
+  readonly prompt: string;
+}
+
 /**
  * One thing in a conversation, in reading order. T3's shared rules decide what is there, what is folded and how it is
  * worded; only the shape is ours. `more` says that `detail(key)` has text to show.
@@ -39,13 +48,15 @@ export type Entry = EntryBase &
         readonly id: MessageId;
         /** `other` is another thread's agent, a schedule or a workflow. */
         readonly from: "you" | "agent" | "other";
-        /** Markdown, complete. It only grows while `streaming`. */
+        /** Markdown, complete. While `streaming` it grows, but for what Codex writes in a form of its own. */
         readonly text: string;
         readonly streaming: boolean;
         readonly steered: boolean;
         readonly attachments: ReadonlyArray<Attachment>;
         /** The thread the message came from. */
         readonly thread: ThreadRef | null;
+        /** Set when it tells of some. The text names them, too. */
+        readonly templates?: ReadonlyArray<SavedTemplate>;
       }
     /** A turn's work behind one line, "Worked for 2m 31s". What follows until the answer is there while it is open. */
     | {

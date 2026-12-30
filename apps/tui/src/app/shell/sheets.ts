@@ -6,6 +6,7 @@ import {
   type LineState,
   type LineStep,
   lineText,
+  reveal,
   updateLine,
 } from "../../ui/blocks/line.ts";
 import {
@@ -40,7 +41,11 @@ const safeFirst = ({ answers }: ChooseSheet) =>
   answers.toSorted((a, b) => Number(b.key === "n") - Number(a.key === "n"));
 
 export const openSheet = (sheet: Sheet): OpenSheet => ({
-  sheet: sheet.kind === "choose" ? { ...sheet, answers: safeFirst(sheet) } : sheet,
+  sheet:
+    sheet.kind === "choose"
+      ? // Not a copy: a title that counts goes on counting.
+        Object.assign(Object.create(sheet) as typeof sheet, { answers: safeFirst(sheet) })
+      : sheet,
   pick:
     sheet.kind === "choose"
       ? CHOOSE_START
@@ -197,6 +202,10 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       tab.run();
       return true;
     }
+    if (event.key === "tab" && plain && line?.options.secret) {
+      open.line = reveal(line);
+      return true;
+    }
     if (line === null && event.key === "/") return false;
     if (sheet.kind === "text" && plain) {
       sheet.keys?.find(({ key }) => key === event.key)?.run();
@@ -237,6 +246,17 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
     return [
       enter(sheet.enter),
       ...(sheet.multiline ? [{ keys: "^J", label: "new line" }] : []),
+      ...(open.line?.options.secret
+        ? [
+            {
+              keys: "Tab",
+              label: open.line.options.revealed ? "hide" : "show",
+              run: () => {
+                if (open.line) open.line = reveal(open.line);
+              },
+            },
+          ]
+        : []),
       ...(sheet.hints ?? []),
       out,
     ];

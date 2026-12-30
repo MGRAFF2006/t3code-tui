@@ -71,7 +71,7 @@ export function fakeAgents(
   /** Existing threads that stand for the conversations of agents. */
   conversations: ReadonlyArray<ThreadRef>,
   startSideChat: (ref: ThreadRef) => ThreadRef | null,
-): AgentArea {
+): AgentArea & { readonly leaveQuestion: (key: string) => void } {
   const list = (agents: ReadonlyArray<AgentRow>): AgentState => ({
     loading: false,
     agents,
@@ -80,6 +80,14 @@ export function fakeAgents(
   const shared = createSignal(list(rowsFor(now, (index) => conversations[index] ?? null)));
   const none = createSignal(list([]));
   return {
+    leaveQuestion: (key) =>
+      shared.set(
+        list(
+          shared
+            .get()
+            .agents.map((row) => (row.key === key ? { ...row, leftQuestion: true } : row)),
+        ),
+      ),
     agents: ({ environmentId, threadId }): Agents => {
       const state =
         threadId === busy.threadId && environmentId === busy.environmentId ? shared : none;

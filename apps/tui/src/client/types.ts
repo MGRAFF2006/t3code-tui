@@ -239,6 +239,11 @@ export type Request =
           readonly description: string;
         }>;
         readonly multiple: boolean;
+        /** How many must and may be chosen of `multiple`, for `choiceRule`. */
+        readonly least?: number;
+        readonly most?: number;
+        /** Of `multiple`: sending it with nothing chosen answers "none of these". */
+        readonly mayBeNone?: boolean;
         readonly freeText: boolean;
         readonly required: boolean;
       }>;

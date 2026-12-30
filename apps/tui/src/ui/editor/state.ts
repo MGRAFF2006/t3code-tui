@@ -19,6 +19,8 @@ export interface Options {
   readonly placeholder: string;
   /** Shows a star for each letter and never copies them. */
   readonly secret: boolean;
+  /** Shows the letters of a secret after all. They are still not copied. */
+  readonly revealed: boolean;
   /** Stands quietly before the text, such as `Filter`. */
   readonly label: string;
   /** A paste longer than this becomes one piece. */
@@ -74,6 +76,7 @@ const DEFAULTS: Options = {
   multiline: true,
   placeholder: "",
   secret: false,
+  revealed: false,
   label: "",
   foldFrom: { lines: 10, characters: 1000 },
   foldedLabel: (number, lines, characters) =>
