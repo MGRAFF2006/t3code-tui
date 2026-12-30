@@ -103,7 +103,11 @@ it("commits only what was left in, and asks before the default branch", async ()
   const git = test.client.git(row.ref);
   await test.play(GOLDEN, UNCOMMITTED, "v", "m", "commit<enter>");
   expect(test.screen.text()).toContain("3 of 4");
-  await test.play("<up><up><down><down><down><down><enter>");
+  // T3 writes the message when nobody does, so the bar begins there.
+  expect(hints(test)).toContain("Enter write");
+  await test.play("<down><down><down>");
+  expect(hints(test)).toContain("Enter commit");
+  await test.play("<enter>");
   expect(git.get().files.map(({ path }) => path)).toEqual(["src/timer/timer.ts"]);
 
   await git.switchTo("main");
@@ -121,11 +125,24 @@ it("a refused push says why in full and keeps the message of the commit", async 
   const client = createFakeClient();
   client.fake.failNext("git.commit", "The repository's pre-commit hook refused it.");
   const test = createTestApp({ client });
-  await test.play(GOLDEN, UNCOMMITTED, "m", "commit<enter>", "<down><enter>", "fix: Uhr<enter>");
-  await test.play("<down><down><down><enter>");
+  await test.play(GOLDEN, UNCOMMITTED, "m", "commit<enter>", "<enter>", "fix: Uhr<enter>");
+  await test.play("<enter>");
   expect(hints(test)).toContain("pre-commit hook refused it");
   await test.play("m", "commit<enter>");
   expect(test.screen.text()).toContain("fix: Uhr");
+});
+
+it("shows the last turn again when what was uncommitted is in a commit", async () => {
+  const test = createTestApp();
+  const row = test.app.overview().threads.find((each) => each.title.startsWith("Golden"))!;
+  await test.play(GOLDEN, UNCOMMITTED, "<down>", "<escape>", "<ctrl+d>");
+  expect(test.screen.row(0)).toContain("Uncommitted");
+  await test.play("<escape>");
+  await test.client.git(row.ref).run("commit");
+  await test.play("<ctrl+d>");
+  await test.pass(0);
+  expect(test.screen.text()).not.toContain("Nothing is uncommitted");
+  expect(test.screen.row(0)).toContain("Turn changes");
 });
 
 it("finds text in folded files too, and opens them", async () => {

@@ -215,8 +215,12 @@ export function createDiffPage(
     const last = turnsOf(thread).at(-1);
     const git = repository.state();
     if (!last && git.loading) return;
+    const wasUncommitted = back?.source.kind === "working";
+    if (wasUncommitted && git.loading) return;
     undecided = false;
-    if (back && back.lastRun === (last?.runId ?? null)) return;
+    // What was uncommitted then can be in a commit now.
+    const isGone = wasUncommitted && git.repository && git.files.length === 0;
+    if (back && !isGone && back.lastRun === (last?.runId ?? null)) return;
     if (last) desk.show({ kind: "turn", runId: last.runId });
     // A folder with several repositories in it is none itself. Only its threads know what changed in them.
     else if (!git.repository && thread.entries.length > 0) desk.show({ kind: "thread" });
