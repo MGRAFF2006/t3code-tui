@@ -72,8 +72,8 @@ export interface Requests {
   /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
   readonly decisionFor: (letter: "y" | "n") => Decision | null;
   readonly answerWith: (letter: "y" | "n") => void;
-  /** The one choice of a question or a plan that has this number, if a number answers it at once. */
-  readonly numbered: (
+  /** The choice whose key this is, typed alone into the box. Enter there does what the list says of it. */
+  readonly offered: (
     text: string,
   ) => { readonly label: string; readonly choose: () => void } | null;
   /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */

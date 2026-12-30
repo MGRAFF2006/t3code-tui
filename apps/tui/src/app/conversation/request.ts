@@ -289,13 +289,24 @@ export function createRequests(host: RequestHost): Requests {
       if (request?.kind !== "approval") return null;
       return request.decisions.find((each) => letterOf(each) === letter) ?? null;
     },
-    numbered: (text) => {
+    offered: (text) => {
       const request = current();
-      if (request === null || asked()?.multiple) return null;
-      if (request.kind !== "plan" && request.kind !== "question") return null;
-      const index = choices().findIndex(({ key }) => key !== "" && key === text.trim());
+      const key = text.trim().toLowerCase();
+      const index = choices().findIndex((choice) => choice.key !== "" && choice.key === key);
       const choice = choices()[index];
-      return choice ? { label: choice.label, choose: () => choose(index) } : null;
+      // A guest waits beside the agent, and the box goes on belonging to its owner.
+      if (request === null || !choice || request.kind === "guest") return null;
+      // Those two are also meant by words, see `decisionFor`.
+      if (request.kind === "approval" && (key === "y" || key === "n")) return null;
+      // What goes out with the conversation is shown before it does.
+      const isShown = choice.answer === "send with conversation";
+      return {
+        label: choice.label,
+        choose: () => {
+          if (isShown) mark = index;
+          else choose(index);
+        },
+      };
     },
     answerWith: (letter) => {
       const request = current();

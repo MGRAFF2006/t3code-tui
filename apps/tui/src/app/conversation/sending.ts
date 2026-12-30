@@ -47,8 +47,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     const word = box.text().trim().toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
-  /** The same habit with the number of an answer. */
-  const numbered = () => (desk.begunBefore() ? null : requests.numbered(box.text()));
+  /** The same habit with any other key of the list above the box. */
+  const offered = () =>
+    desk.begunBefore() || box.files().length > 0 ? null : requests.offered(box.text());
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
@@ -233,11 +234,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         own.run();
         return;
       }
-      const number = how === "enter" ? numbered() : null;
-      if (number !== null) {
-        box.clear();
-        number.choose();
-        if (requests.current() !== null) desk.go("request");
+      const choice = how === "enter" ? offered() : null;
+      if (choice !== null) {
+        const isOver = requests.current()?.kind === "approval";
+        if (!desk.away()) box.clear();
+        choice.choose();
+        if (!isOver && requests.current() !== null) desk.go("request");
         return;
       }
       if (how === "enter" && answers()) {
@@ -312,7 +314,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;
-      if (how === "enter" && numbered() !== null) return "answer";
+      if (how === "enter" && offered() !== null) return "answer";
       if (how === "enter" && answers()) {
         const { at, of } = requests.steps();
         return at + 1 < of ? "next" : "answer";
@@ -341,7 +343,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           ? "Tab enters the secret. ^S sends this"
           : "Tab enters the secret. ^S sends this text to the agent";
       if (ownCommand() !== null) return null;
-      const chosen = numbered();
+      const chosen = offered();
       if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
       if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
