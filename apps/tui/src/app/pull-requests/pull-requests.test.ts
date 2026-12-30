@@ -108,6 +108,17 @@ describe("a pull request", () => {
     expect(thread).toMatchObject({ remarks: [{}, { text: "deadline, then" }] });
   });
 
+  it("finds text and goes on to the next place", async () => {
+    const test = await open([80, 24], PULLS, first);
+    await test.play("<ctrl+f>", "kanako");
+    expect(test.screen.text()).toContain("Find  1 of 3");
+    await test.play("<enter>");
+    expect(test.screen.text()).toContain("Find  2 of 3");
+    expect(test.screen.text()).toContain("Does this also hold");
+    await test.play("<escape>");
+    expect(test.screen.cursor).toBeNull();
+  });
+
   it("closes with a way back", async () => {
     const test = await open([80, 24], PULLS, first);
     await test.play("mclose<enter>");

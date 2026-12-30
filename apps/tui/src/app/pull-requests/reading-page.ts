@@ -4,7 +4,6 @@ import {
   drawReading,
   jump,
   markedIndex,
-  markPart,
   type Measured,
   measureParts,
   type ReadingState,
@@ -19,6 +18,7 @@ import {
 import { bold, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import { createFind, type Place } from "./find.ts";
 import type { Piece } from "./parts.ts";
 import type { Target, Writing } from "./writing.ts";
 
@@ -46,7 +46,6 @@ type Reading = Required<
 >;
 export interface ReadingPage<About> extends Reading {
   readonly about: () => About | null;
-  readonly toKey: (key: string) => void;
 }
 
 export function createReadingPage<About>(
@@ -62,6 +61,18 @@ export function createReadingPage<About>(
     state = next.follow ? { ...scrollTo(next, all, topOf(next, all)), follow: false } : next;
     app.redraw();
   };
+  const find = createFind();
+  const typing = () => (writing.target() ? writing.line() : find.line());
+  /** A place out of sight comes with some rows before it, so it is clear where it stands. */
+  const show = (found: Place | null) => {
+    const part = found && all.parts[found.part];
+    if (!found || !part) return;
+    const marked = scrollTo({ ...state, mark: part.block.key }, all, topOf(state, all));
+    const top = topOf(marked, all);
+    const row = all.starts[found.part]! + found.row;
+    const isSeen = row >= top && row < top + all.height;
+    set(isSeen ? marked : scrollTo(marked, all, Math.max(0, row - Math.floor(all.height / 3))));
+  };
   const about = (): About | null => {
     const key = state.mark ?? all.parts[markedIndex(state, all)]?.block.key;
     return pieces().find(({ part }) => part.block.key === key)?.about ?? null;
@@ -69,6 +80,10 @@ export function createReadingPage<About>(
   const enter = () => {
     if (writing.target()) {
       void writing.send();
+      return;
+    }
+    if (find.line()) {
+      show(find.step(all, 1));
       return;
     }
     const now = about();
@@ -83,12 +98,7 @@ export function createReadingPage<About>(
 
   return {
     about,
-    toKey: (key) => {
-      const index = all.parts.findIndex((part) => part.block.key === key);
-      if (index >= 0) set(markPart(state, all, index));
-    },
-    places: () =>
-      writing.target() ? [`${place}:write`, place, "write"] : [`${place}:read`, place],
+    places: () => (typing() ? [`${place}:write`, place, "write"] : [`${place}:read`, place]),
     marked: () => options.kinds(about()),
     hints: () => {
       const target = writing.target();
@@ -97,6 +107,13 @@ export function createReadingPage<About>(
           { id: "page.enter", label: target.enter },
           { id: "page.back", label: "leave it" },
           ...(target.multiline === false ? [] : [{ keys: "^J", label: "new line" }]),
+        ];
+      if (find.line())
+        return [
+          { id: "page.enter", label: "next" },
+          { keys: "↑↓", label: "previous, next" },
+          { id: "page.back", label: "back" },
+          { id: "page.other", label: "read from here" },
         ];
       const now = about();
       const words = now === null ? null : enterWords(now);
@@ -115,21 +132,18 @@ export function createReadingPage<About>(
         lines.forEach((line, y) => surface.line(y + 1, line));
         return { above: 0, below: 0 };
       }
-      all = measureParts(
-        parts.map(({ part }) => part),
-        width,
-        height,
-      );
+      all = measureParts(find.shown(parts.map(({ part }) => part)), width, height);
       if (state.mark === null) state = toStart(state, all);
       else if (!parts.some(({ part }) => part.block.key === state.mark))
         state = { ...state, mark: all.parts[markedIndex(state, all)]?.block.key ?? null };
       return drawReading(surface, state, all, {
-        focused: view.active && writing.target() === null,
+        focused: view.active && typing() === null,
         align: "top",
         onWheel: (rows) => set(scrollBy(state, all, rows)),
         onMark: (key) => {
           app.focusPage();
           writing.leave();
+          find.leave();
           const isSame = state.mark === key;
           set({ ...state, mark: key });
           // The first click only marks what is long. A line that opens something opens at once.
@@ -141,6 +155,7 @@ export function createReadingPage<About>(
     status: (width) => {
       const target = writing.target();
       if (target) return { left: [bold(target.label)], right: [] };
+      if (find.line()) return { left: [bold("Find"), quiet(`  ${find.words(all)}`)], right: [] };
       const right = options.loading() && pieces().length > 0 ? [quiet("Reading again")] : [];
       return { left: options.status(), right: width > 60 ? right : [] };
     },
@@ -148,24 +163,30 @@ export function createReadingPage<About>(
       const target = writing.target();
       const next = target ? null : options.answer();
       return {
-        state: writing.line(),
+        state: typing() ?? writing.line(),
         placeholder:
           target?.placeholder ??
-          (next === null
-            ? ""
-            : writing.isBegun(next.key)
-              ? "Tab to go on with what you began"
-              : `Tab to ${next.enter}`),
-        focused: target !== null,
-        change: writing.change,
+          (find.line()
+            ? "Text on this page"
+            : next === null
+              ? ""
+              : writing.isBegun(next.key)
+                ? "Tab to go on with what you began"
+                : `Tab to ${next.enter}`),
+        focused: typing() !== null,
+        change: (line) => {
+          if (target) writing.change(line);
+          else if (find.change(line)) show(find.from(all, Math.max(0, markedIndex(state, all))));
+        },
         focus: () => {
-          if (!writing.target()) write();
+          if (typing() === null) write();
         },
       };
     },
     moves: {
       step: (by) => {
-        if (!writing.target()) set(step(state, all, by));
+        if (find.line()) show(find.step(all, by));
+        else if (!writing.target()) set(step(state, all, by));
       },
       turn: (by) => set(turnPage(state, all, by)),
       edge: (to) => set(to === "start" ? toStart(state, all) : toEnd(state, all)),
@@ -173,13 +194,21 @@ export function createReadingPage<About>(
       enter,
       other: () => {
         if (writing.target()) writing.leave();
+        else if (find.line()) find.leave();
         else write();
+        app.redraw();
       },
       copy: () => options.copy(about()),
+      find: () => {
+        writing.leave();
+        find.begin();
+        app.redraw();
+      },
     },
     back: () => {
-      if (!writing.target()) return false;
+      if (typing() === null) return false;
       writing.leave();
+      find.leave();
       return true;
     },
   };
