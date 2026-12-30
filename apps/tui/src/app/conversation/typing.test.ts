@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { createSignal } from "../../client/signal.ts";
 import type { FakeClient } from "../../client/fake.ts";
 import type { OpenThread, Request } from "../../client/types.ts";
+import type { Suggestions } from "../../client/areas/suggest/types.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { at, createScene, entry } from "./scene.ts";
 import * as asks from "./scenes-asks.ts";
@@ -206,3 +207,53 @@ it("says that another window was faster", async () => {
   await test.pass(250);
   expect(test.screen.text()).toContain("Already answered in another window.");
 });
+
+it.each(["@m3", "#41", "$re"])(
+  "waits with Enter for the rows of %s that are not even asked for yet",
+  async (word) => {
+    const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })]);
+    const state = createSignal<Suggestions>({
+      text: "",
+      cursor: 0,
+      at: null,
+      items: [],
+      pending: false,
+      problem: null,
+    });
+    const answer = (items: Suggestions["items"], pending = false) =>
+      state.set({
+        text: word,
+        cursor: word.length,
+        at: { start: 0, end: word.length, query: word.slice(1) },
+        items,
+        pending,
+        problem: null,
+      });
+    const suggester = { ...state, update: () => {}, close: () => {} };
+    const test = createTestApp({ client: { ...scene.client, suggest: () => suggester } });
+    const sent = () => scene.calls.filter((call) => call.startsWith("send"));
+    const row = { id: "file:src/m3.ts", kind: "file", label: "m3.ts", description: "src" } as const;
+    // All in one go, before the worker has said anything.
+    await test.play(scene.keys, `${word}<enter>`);
+    expect(sent()).toEqual([]);
+    answer([], true);
+    answer([{ ...row, insert: "[m3.ts](src/m3.ts) " }]);
+    await test.pass(0);
+    expect(sent()).toEqual([]);
+    expect(test.screen.text()).toMatch(/❯ \S*m3\.ts/u);
+    // Another key takes Enter back.
+    await test.play("<ctrl+u>");
+    state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
+    await test.play(`${word}<enter><escape>`);
+    answer([]);
+    await test.pass(0);
+    expect(sent()).toEqual([]);
+    // Without a row the text goes as it stands.
+    await test.play("<tab>");
+    state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
+    await test.play("<enter>");
+    answer([]);
+    await test.pass(0);
+    expect(sent()).toEqual([`send ${word} send`]);
+  },
+);
