@@ -9,11 +9,13 @@ interface Command {
   /** Text can follow it. */
   readonly takesText?: boolean;
   readonly also?: ReadonlyArray<string>;
+  /** It makes sense before a thread exists. */
+  readonly early?: true;
 }
 const COMMANDS: ReadonlyArray<Command> = [
-  { name: "plan", about: "Plans first, changes nothing", takesText: true },
-  { name: "build", about: "Leaves the plan mode", takesText: true, also: ["default"] },
-  { name: "model", about: "Another model or its options" },
+  { name: "plan", about: "Plans first, changes nothing", takesText: true, early: true },
+  { name: "build", about: "Leaves the plan mode", takesText: true, also: ["default"], early: true },
+  { name: "model", about: "Another model or its options", early: true },
   { name: "clear", about: "Starts a new thread, this one stays", also: ["new"] },
   { name: "fork", about: "Goes on in a copy of this thread" },
   { name: "side", about: "Opens a side chat", takesText: true, also: ["btw"] },
@@ -24,8 +26,22 @@ const WORD = /^\/([\w:-]+)(?=\s|$)[^\S\n]*/u;
 const find = (word: string) =>
   COMMANDS.find(({ name, also }) => name === word || also?.includes(word) === true);
 
-export const ownCommands = (query: string): ReadonlyArray<Suggestion> =>
-  COMMANDS.filter(({ name }) => name.startsWith(query.toLowerCase())).map(({ name, about }) => ({
+/** `/plan Look at the clock` as the command and the rest of the text. null when it is none for a new thread. */
+export function earlyCommand(
+  text: string,
+): { readonly name: "plan" | "build" | "model"; readonly rest: string } | null {
+  const [all, word] = WORD.exec(text.trim()) ?? [];
+  const command = word === undefined ? undefined : find(word.toLowerCase());
+  if (!command?.early || all === undefined) return null;
+  const rest = text.trim().slice(all.length).trim();
+  if (rest !== "" && !command.takesText) return null;
+  return { name: command.name as "plan" | "build" | "model", rest };
+}
+
+export const ownCommands = (query: string, isNew = false): ReadonlyArray<Suggestion> =>
+  COMMANDS.filter(
+    ({ name, early }) => name.startsWith(query.toLowerCase()) && (!isNew || early === true),
+  ).map(({ name, about }) => ({
     id: `own:${name}`,
     kind: "command",
     label: `/${name}`,

@@ -3,6 +3,7 @@ import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import { firstThread } from "../connect/start.ts";
+import { loadPieces } from "../conversation/pieces.ts";
 import { createTestApp } from "../testing.ts";
 import { keepBegun } from "./kept.ts";
 
@@ -150,4 +151,58 @@ it("starts on the machine with more room once that is switched on", async () => 
   expect(startedOn()).toBe(other.environmentId);
   expect(client.newDraft(own.environmentId, own.id).get()).toBe("");
   expect(client.newDraft(other.environmentId, other.id).get()).toBe("");
+});
+
+it("offers files, skills and commands of the chosen project and model, also for a new worktree", async () => {
+  const client = createFakeClient();
+  const asked: Array<string> = [];
+  const starts: Array<string> = [];
+  const test = createTestApp({
+    client: {
+      ...client,
+      suggest: (target) => {
+        if ("projectId" in target) asked.push(`${target.projectId} ${target.model.model}`);
+        return client.suggest(target);
+      },
+      startThread: (input) => {
+        starts.push(input.text);
+        return client.startThread(input);
+      },
+    },
+  });
+  await loadPieces();
+  await test.play("<ctrl+n>", "<ctrl+o>new worktree from fix<enter>", "/comp");
+  await test.pass(400);
+  // There is nothing to shorten yet.
+  expect(test.screen.text()).not.toContain("Shortens the conversation");
+  await test.play("<ctrl+u>", "look at @timer");
+  await test.pass(400);
+  expect(test.screen.row(23)).toContain("Enter take");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("❯ look at @src/timer/timer");
+  const before = asked.length;
+  await test.play("<ctrl+o>sonnet<enter>", "and @READ");
+  await test.pass(400);
+  expect(asked.length).toBeGreaterThan(before);
+  expect(asked.at(-1)).toContain("sonnet");
+  // Esc closes the list and keeps the page.
+  await test.play("<escape>");
+  expect(test.screen.row(0)).toContain("New thread");
+  await test.play("<enter>");
+  await test.pass(400);
+  // From the top of the project, so it is the same file in the worktree.
+  expect(starts.at(-1)).toMatch(/^look at \[timer\S*\]\(src\/timer\/timer\S*\) and @READ$/u);
+});
+
+it("plans with /plan from the first message on", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+n>", "/plan", "<enter>");
+  await test.pass(400);
+  expect(test.screen.text()).toMatch(/Mode +Plan/u);
+  await test.play("/build", "<enter>");
+  expect(test.screen.text()).not.toMatch(/Mode +Plan/u);
+  await test.play("/plan Look at the clock", "<enter>");
+  await test.pass(400);
+  expect(started(test).interactionMode).toBe("plan");
+  expect(test.screen.text()).toContain("❯ Look at the clock");
 });

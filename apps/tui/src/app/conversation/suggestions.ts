@@ -33,6 +33,12 @@ const NOTHING: Readonly<Record<string, string>> = {
   "/": "This agent has no commands or skills.",
   $: "This agent has no skills.",
 };
+/** Commands about what was said so far. Before the first message there is nothing. */
+const LATER: ReadonlySet<string> = new Set(
+  ["clear", "compact", "context", "cost", "export", "resume", "rewind", "status", "usage"].map(
+    (name) => `/${name}`,
+  ),
+);
 /** Among files these say what they are. */
 const OTHERS: ReadonlySet<Suggestion["kind"]> = new Set(["thread", "project", "model"]);
 type Sign = keyof typeof TITLES;
@@ -60,8 +66,8 @@ export interface Suggesting {
 export function createSuggesting(host: {
   /** Any line will do that keeps its text as a document. */
   readonly box: Pick<Box, "line" | "mode" | "rich" | "change">;
-  /** T3's own commands act on an open thread. False where there is none yet. */
-  readonly ownCommands?: boolean;
+  /** There is no thread yet, so what is about one is left out. */
+  readonly isNew?: boolean;
   readonly start: () => Suggester;
   /** Enter was pressed and there was nothing to suggest after all. */
   /** The place above the box belongs to a request. */
@@ -94,8 +100,11 @@ export function createSuggesting(host: {
     if (state.at !== null && state.text[state.at.start] === "@")
       return { ...state, items: filesFirst(state.items, state.at.query) };
     if (!isStart || state.at === null) return state;
-    const own = host.ownCommands === false ? [] : ownCommands(state.at.query);
-    const others = state.items.filter(({ label }) => !own.some((each) => each.label === label));
+    const isNew = host.isNew === true;
+    const own = ownCommands(state.at.query, isNew);
+    const others = state.items.filter(
+      ({ label }) => !own.some((each) => each.label === label) && !(isNew && LATER.has(label)),
+    );
     const typed = state.at.query.toLowerCase();
     // What is called like that comes before what only speaks of it.
     const rank = ({ label }: Suggestion) => {

@@ -4,6 +4,7 @@ import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/pr
 import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { insert } from "../../ui/editor/paste.ts";
 import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
 import {
   choiceFor,
@@ -16,6 +17,9 @@ import {
   PERMISSIONS,
 } from "../options/groups.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
+import { earlyCommand } from "../conversation/commands.ts";
+import { loadPieces, richNow, withPieces } from "../conversation/pieces.ts";
+import { createSuggesting, type Suggesting } from "../conversation/suggestions.ts";
 import { openAdd } from "../projects/add.ts";
 import { cloningOf } from "../projects/clones.ts";
 import { folderHint } from "../projects/names.ts";
@@ -47,6 +51,11 @@ export interface NewThreadPage extends Page {
   /** A start that was left alone failed, and its text comes back before what stands here. */
   readonly takeBack: (sent: Begun, text: string) => void;
 }
+
+const lineOf = (text: string): LineState => ({
+  ...insert(createLine({ multiline: true }), withPieces(text)),
+  undo: null,
+});
 
 export function createNewThread(
   app: App,
@@ -145,7 +154,7 @@ export function createNewThread(
       touched = true;
     }
     const kept = begun?.text ?? (flightOf(app) ? "" : draft.get());
-    if (!moved) line = createLine({ text: kept, multiline: true });
+    if (!moved) line = lineOf(kept);
     toDraft(lineText(line));
     if (moved) {
       forgetBegun(app, moved);
@@ -241,7 +250,7 @@ export function createNewThread(
     if (!isClosed) {
       // Somebody may type on without having seen it, and that must not run into the text that came back.
       const rest = reason !== null && typed === "" ? "\n" : "";
-      line = createLine({ text: `${text}${rest}`, multiline: true });
+      line = lineOf(`${text}${rest}`);
       toDraft(lineText(line));
       save();
     } else if (open.key === "new-thread") (open as NewThreadPage).takeBack(sent, text);
@@ -256,6 +265,18 @@ export function createNewThread(
   };
 
   const start = (stay: boolean) => {
+    const command = flightOf(app) ? null : earlyCommand(lineText(line));
+    if (command !== null) {
+      if (command.name === "model") {
+        changeLine(clearedLine(line));
+        app.table.run("app.options");
+        return;
+      }
+      mode = command.name === "plan" ? "plan" : "default";
+      changeLine({ ...insert(createLine({ multiline: true }), withPieces(command.rest)) });
+      chose();
+      if (command.rest === "") return;
+    }
     const text = lineText(line).trimEnd();
     if (flightOf(app)) {
       app.say("The last one is still starting. Your text stays here.");
@@ -406,6 +427,46 @@ export function createNewThread(
     else launch(here);
   };
 
+  const changeLine = (next: LineState) => {
+    const changed = next.document !== line.document;
+    line = next;
+    if (!changed) return;
+    toDraft(lineText(line));
+    saveSoon();
+  };
+  let suggesting: { readonly about: string; readonly now: Suggesting } | null = null;
+  /** They belong to the project and the model that stand on the page, and are made again when one of them changes. */
+  const suggestions = (): Suggesting | null => {
+    const selection = several[0] ?? (isWanted ? model : null) ?? choice()?.selection ?? null;
+    const about =
+      project && selection
+        ? `${project.environmentId}:${project.id}:${selection.instanceId}:${selection.model}`
+        : null;
+    if (suggesting?.about === about) return suggesting?.now ?? null;
+    suggesting?.now.close();
+    suggesting = null;
+    if (!project || !selection || about === null) return null;
+    const { environmentId, id: projectId } = project;
+    const now = createSuggesting({
+      box: { line: () => line, mode: () => null, rich: richNow, change: changeLine },
+      isNew: true,
+      // Files are named from the top of the project, so they are the same ones in a new worktree.
+      start: () => client.suggest({ environmentId, projectId, model: selection }),
+      isAsked: () => false,
+      submit: () => start(false),
+      redraw: () => app.redraw(),
+    });
+    suggesting = { about, now };
+    now.follow();
+    return now;
+  };
+  void loadPieces().then(() => {
+    // A text that came back before this was there has its links written out.
+    if (isClosed || line.undo !== null || line.document.pieces.length > 0) return;
+    line = lineOf(lineText(line));
+    app.redraw();
+  });
+
   const projectGroup = (): OptionGroup => {
     const { projects, hosts } = app.overview();
     const label = (each: Project) =>
@@ -492,7 +553,7 @@ export function createNewThread(
         putBack(app, sent, text);
         return;
       }
-      line = createLine({ text: together(text, lineText(line)), multiline: true });
+      line = lineOf(together(text, lineText(line)));
       toDraft(lineText(line));
       save();
     },
@@ -511,14 +572,16 @@ export function createNewThread(
     key: "new-thread",
     title: () => ({ text: "New thread" }),
     places: () => ["new-thread", "write"],
-    hints: () => [
-      "new.start",
-      "box.newLine",
-      "app.options",
-      "page.back",
-      "new.another",
-      "app.quit",
-    ],
+    before: (event) => event.type === "key" && suggestions()?.key(event) === true,
+    dock: () => suggestions()?.dock() ?? null,
+    hints: () =>
+      suggestions()?.open()
+        ? [
+            { keys: "Enter", label: suggestions()!.enterWords() },
+            { keys: "↑↓", label: "move" },
+            { id: "page.back", label: "close" },
+          ]
+        : ["new.start", "box.newLine", "app.options", "page.back", "new.another", "app.quit"],
     status: () => ({ left: [], right: [] }),
     takesProject: (added) => useProject(added, added.path),
     line: () => ({
@@ -526,11 +589,8 @@ export function createNewThread(
       placeholder: PLACEHOLDER,
       focused: true,
       change: (next) => {
-        const changed = next.document !== line.document;
-        line = next;
-        if (!changed) return;
-        toDraft(lineText(line));
-        saveSoon();
+        changeLine(next);
+        suggestions()?.follow();
       },
       focus: () => {},
     }),
@@ -632,6 +692,7 @@ export function createNewThread(
       isClosed = true;
       save();
       stopModels();
+      suggesting?.now.close();
     },
   };
   return page;
