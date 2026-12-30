@@ -1,6 +1,8 @@
 /** The line of a reading page: comments, replies, titles. What was begun and left is there again the next time. */
 import type { Result } from "../../client/types.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { bold, quiet } from "../../ui/blocks/text.ts";
+import type { Span } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 
 export interface Target {
@@ -23,8 +25,8 @@ export interface Target {
 
 export interface Writing {
   readonly target: () => Target | null;
-  /** `as judo-club`, or nothing to say. */
-  readonly as: () => string;
+  /** What the text will do, and as whom when that is worth saying: `Reply to Lena  as judo-club`. */
+  readonly heading: () => ReadonlyArray<Span>;
   readonly line: () => LineState;
   readonly change: (line: LineState) => void;
   readonly begin: (target: Target) => void;
@@ -60,8 +62,12 @@ export function createWriting(app: App, scope: string, as: () => string): Writin
 
   return {
     target: () => target,
-    // What waits for the review goes out with it, not now.
-    as: () => (target === null || target.enter === "keep" ? "" : as()),
+    heading: () => {
+      if (target === null) return [];
+      // What waits for the review goes out with it, not now.
+      const whom = target.enter === "keep" ? "" : as();
+      return [bold(target.label), quiet(whom === "" ? "" : `  ${whom}`)];
+    },
     line: () => line,
     change: (next) => {
       line = next;

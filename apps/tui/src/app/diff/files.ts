@@ -2,6 +2,7 @@
 import type { Diff, DiffFile, DiffSource, DiffState } from "../../client/areas/diffs/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { createDiff, type DiffBlock, type DiffItem } from "../../ui/text/diff.ts";
+import { remembered } from "../remembered.ts";
 import type { App } from "../types.ts";
 import { type Comment, placeComments } from "./comments.ts";
 import { type More, NO_MORE, WHOLE, withMore } from "./context.ts";
@@ -27,7 +28,6 @@ interface Kept {
   parts: ReadonlyArray<number> | null;
 }
 interface Drawn {
-  readonly by: ReadonlyArray<unknown>;
   readonly view: FileView;
   readonly rows: ReadonlyArray<Row>;
 }
@@ -105,14 +105,13 @@ export function createFiles(app: App, ref: ThreadRef, source: DiffSource, host: 
   });
   const kept = new Map<string, Kept>();
   const chosen = new Map<string, boolean>();
-  const drawn = new Map<string, Drawn>();
+  const drawn = new Map<string, ReturnType<typeof remembered<Drawn>>>();
   const waiting: Array<() => void> = [];
   let automatic: ReadonlySet<string> = new Set();
   let running = 0;
   let round = 0;
   let closed = false;
-  let joined: { readonly by: ReadonlyArray<unknown>; readonly rows: ReadonlyArray<Row> } | null =
-    null;
+  const join = remembered<ReadonlyArray<Row>>();
 
   const list = () => {
     const only = host.repository();
@@ -279,19 +278,15 @@ export function createFiles(app: App, ref: ThreadRef, source: DiffSource, host: 
           all,
           width,
         ];
-        const before = drawn.get(file.id);
-        if (before?.by.every((value, index) => value === by[index])) return before;
-        const view = viewOf(file);
-        const made = { by, view, rows: rowsOfFile(view, width) };
-        drawn.set(file.id, made);
-        return made;
+        const draw = drawn.get(file.id) ?? remembered();
+        drawn.set(file.id, draw);
+        return draw(by, () => {
+          const view = viewOf(file);
+          return { view, rows: rowsOfFile(view, width) };
+        });
       });
       const notes = host.notes();
-      const by = [...parts, ...notes, width];
-      if (joined?.by.length === by.length && joined.by.every((part, index) => part === by[index]))
-        return joined.rows;
-      joined = { by, rows: joinFiles(parts, notes, width) };
-      return joined.rows;
+      return join([...parts, ...notes, width], () => joinFiles(parts, notes, width));
     },
     items: (id) => kept.get(id)?.block?.items ?? [],
     item: (id, index) => kept.get(id)?.block?.items[index] ?? null,

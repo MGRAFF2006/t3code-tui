@@ -13,6 +13,8 @@ const NAMES: Readonly<Record<PullRequestReviewVerdict, readonly [label: string, 
 };
 const ORDER: ReadonlyArray<PullRequestReviewVerdict> = ["comment", "approve", "request-changes"];
 
+export const BEHIND =
+  "New commits came in since you wrote your comments. Look at the changes again before you submit.";
 /** New commits came in since the comments were written. */
 export const isBehind = (pull: PullRequest, drafts: ReviewDrafts): boolean => {
   const { comments, head } = drafts.get();
@@ -67,9 +69,7 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
 
   const verdicts = ORDER.filter((verdict) => details.can.verdicts.includes(verdict));
   const said = [
-    isBehind(pull, drafts)
-      ? "New commits came in since you wrote your comments. Look at the changes again first."
-      : "",
+    isBehind(pull, drafts) ? BEHIND : "",
     comments.length > 0
       ? `${count(comments.length, "comment")} ${comments.length === 1 ? "goes" : "go"} with it.`
       : "",

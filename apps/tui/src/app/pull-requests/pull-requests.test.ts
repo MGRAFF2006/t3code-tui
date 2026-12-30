@@ -1,5 +1,5 @@
 /** Pull requests and issues, as a person uses them. */
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 const PULLS = "<ctrl+k>pull requests<enter>";
@@ -227,7 +227,14 @@ it("a thread links, watches and lets go of a pull request", async () => {
 
 describe("workflow runs", () => {
   it("stand on the page they are about, and open", async () => {
-    const test = await open([80, 24], PULLS, "<enter>");
+    const test = await open([80, 24], PULLS);
+    const asked = vi.spyOn(test.client, "workflowRunsAbout");
+    await test.play("<enter>");
+    await test.pass(0);
+    await test.play("<escape>", "<enter>");
+    await test.pass(0);
+    // Once for each time the page opens, also when its details are there already.
+    expect(asked).toHaveBeenCalledTimes(2);
     await test.play("/Workflow", "<escape>");
     expect(test.screen.text()).toContain("Workflow  ");
     await test.play("<enter>");
@@ -241,6 +248,11 @@ describe("what goes with a pull request", () => {
     const test = await open([80, 24], PULLS, "<down><enter>");
     await test.play("/Stack", "<escape>");
     expect(test.screen.text()).toContain("Stack  #41  fix(timer)");
+    expect(said(test)).toContain("Enter open");
+    // The layer that is this pull request itself.
+    await test.play("<down>");
+    expect(said(test)).not.toContain("Enter");
+    await test.play("<up>");
     test.client.fake.failNext("pulls.stack", "The forge did not say.");
     await test.play("mmerge<enter>");
     await test.pass(0);

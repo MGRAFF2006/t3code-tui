@@ -8,18 +8,17 @@ import type { Desk } from "../diff/desk.ts";
 import { createFiles, type Files } from "../diff/files.ts";
 import { clampTop, findMark, goTo, type Place, type Row, TOP } from "../diff/rows.ts";
 import { count } from "../format.ts";
+import { remembered } from "../remembered.ts";
 import type { App } from "../types.ts";
 import { byGuide, excerptAt, markOf, type Spot, type Tour } from "./guide-rows.ts";
 import type { DiscussedThread } from "./pull-parts.ts";
 import { createGuideOrder, type GuideOrder } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { groupNotes, type Note, noteKey, placeNotes, withNotes } from "./review-notes.ts";
-import { isBehind } from "./submit.ts";
+import { BEHIND, isBehind } from "./submit.ts";
 
 const MINUTE = 60_000;
 const CUT = "The forge cut this diff at its size limit. b shows everything in the browser.";
-const BEHIND =
-  "New commits came in since you wrote your comments. Look at the changes again before you submit.";
 const NONE: ReadonlyArray<never> = [];
 const NOWHERE: ReturnType<typeof placeNotes> = new Map();
 
@@ -80,11 +79,8 @@ export function createReviewDesk(
   let wanted = at ?? null;
   /** Files that were viewed when the page opened. They start folded, once each. */
   let readBefore: Set<string> = new Set();
-  let drawn: {
-    readonly by: ReadonlyArray<unknown>;
-    readonly rows: ReadonlyArray<Row>;
-    readonly tour: Tour | null;
-  } | null = null;
+  const draw = remembered<{ readonly rows: ReadonlyArray<Row>; readonly tour: Tour | null }>();
+  let tour: Tour | null = null;
 
   // The diff page's own files, fed with the changes of the pull request instead of those of a thread.
   const files: Files = createFiles(
@@ -130,33 +126,23 @@ export function createReviewDesk(
             })),
           ),
         ];
-  let grouped: {
-    readonly by: ReadonlyArray<unknown>;
-    readonly byPath: ReadonlyMap<string, ReadonlyArray<Note>>;
-  } | null = null;
+  const group = remembered<ReadonlyMap<string, ReadonlyArray<Note>>>();
   /** By file, because a large change has hundreds of files and as many notes. */
   const notesAt = (path: string): ReadonlyArray<Note> => {
     const by = [pull.get().details?.discussion, drafts.get(), order?.shown()];
-    if (!grouped || by.some((value, index) => value !== grouped!.by[index]))
-      grouped = { by, byPath: groupNotes(allNotes()) };
-    return grouped.byPath.get(path) ?? NONE;
+    return group(by, () => groupNotes(allNotes())).get(path) ?? NONE;
   };
   const isOpen = (note: Note) =>
     opens.get(noteKey(note)) ?? (note.kind === "thread" && !note.thread.resolved);
-  const placed = new Map<
-    string,
-    { readonly by: ReadonlyArray<unknown>; readonly notes: ReturnType<typeof placeNotes> }
-  >();
+  const placing = new Map<string, ReturnType<typeof remembered<ReturnType<typeof placeNotes>>>>();
   const notesOf = (id: string): ReturnType<typeof placeNotes> => {
     const file = files.find(id);
     const own = file === null ? NONE : notesAt(file.path);
     if (file === null || own.length === 0) return NOWHERE;
-    const by = [own, files.items(id)];
-    const known = placed.get(id);
-    if (known?.by.every((value, index) => value === by[index])) return known.notes;
-    const notes = placeNotes(file, files.items(id), own);
-    placed.set(id, { by, notes });
-    return notes;
+    const items = files.items(id);
+    const place = placing.get(id) ?? remembered();
+    placing.set(id, place);
+    return place([own, items], () => placeNotes(file, items, own));
   };
   /** What the row of a file says besides its name. */
   const tag = (id: string) => {
@@ -184,9 +170,9 @@ export function createReviewDesk(
       guide,
       mayWrite,
     ];
-    if (!drawn || by.some((value, index) => value !== drawn!.by[index])) {
+    const drawn = draw(by, () => {
       const byFile = withNotes(plain, notesOf, { width, now, isOpen }, tag);
-      const tour = guide && {
+      const parts = guide && {
         guide,
         older: mayWrite ? " “Write a review guide” makes a new one." : "",
         rows: byFile,
@@ -194,9 +180,10 @@ export function createReviewDesk(
         itemsOf: files.items,
         width,
       };
-      const made = tour && byGuide(tour);
-      drawn = { by, rows: made?.rows ?? byFile, tour: made };
-    }
+      const made = parts && byGuide(parts);
+      return { rows: made?.rows ?? byFile, tour: made };
+    });
+    ({ tour } = drawn);
     return drawn.rows;
   };
   const changed = () => {
@@ -204,10 +191,10 @@ export function createReviewDesk(
     app.redraw();
   };
 
-  const spotOf = ({ file }: { readonly file: string }) => drawn?.tour?.spots.get(file) ?? null;
+  const spotOf = ({ file }: { readonly file: string }) => tour?.spots.get(file) ?? null;
   const spot = () => (place.mark ? spotOf(place.mark) : null);
   const inOrder = () => {
-    const tour = (rows(), drawn?.tour);
+    rows();
     return tour ? tour.order.flatMap((id) => files.find(id) ?? []) : files.list();
   };
   const setByGuide = (on: boolean) => {
@@ -321,7 +308,6 @@ export function createReviewDesk(
     spot,
     spotOf,
     stop: () => {
-      const tour = drawn?.tour;
       if (!tour || !place.mark) return null;
       const known = tour.stopOf.get(place.mark.file);
       if (known !== undefined) return known + 1;

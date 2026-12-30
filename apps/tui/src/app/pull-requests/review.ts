@@ -12,32 +12,15 @@ import { createSearch } from "../diff/search.ts";
 import { count, running } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
-import type { Spot } from "./guide-rows.ts";
-import { readAgain } from "./fresh.ts";
+import { readAgain } from "./reading-again.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
-import { askAbout, workOn } from "./pull-ask.ts";
 import { createReviewDesk, type ReviewStart } from "./review-desk.ts";
 import type { ReviewDrafts } from "./review-drafts.ts";
 import { type Note, positionOf } from "./review-notes.ts";
+import { spotActs } from "./spot-acts.ts";
 import { createWriting } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
-/** Below the changes while the bar is on a row of the guide. */
-const FEET: Readonly<Record<Spot["kind"], string>> = {
-  stop: "Comments go on lines of code. n goes on.",
-  rest: "No stop of the guide names these files.",
-  excerpt: "Enter goes to these lines.",
-  question: "Enter asks an agent exactly this.",
-  elsewhere: "Enter goes to the file at its stop.",
-  note: "Its line is not in the changes any more.",
-};
-/** What Enter does with a row of the guide. */
-const SPOT_WORDS: Readonly<Record<string, string>> = {
-  excerpt: "go there",
-  question: "ask an agent",
-  elsewhere: "go there",
-};
-
 export interface ReviewPage extends Page {
   readonly pull: PullRequest;
   readonly drafts: ReviewDrafts;
@@ -80,17 +63,9 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     if (all.length > 0) return null;
     return loading ? "Loading" : (problem ?? "There are no changes in it.");
   };
-  /** A question of the guide goes to an agent as it stands there. */
-  const ask = (title: string, question: string) => {
-    const { details } = pull.get();
-    if (!details) return;
-    const known = { ...details, ref };
-    askAbout(app, {
-      known,
-      context: ` stop “${title}” of its review guide.`,
-      question,
-      start: (text) => workOn(app, known, pull, text),
-    });
+  const spotAt = () => {
+    const spot = review.spot();
+    return spot && spotActs(review, spot);
   };
   const enter = () => {
     if (writing.target()) {
@@ -101,11 +76,9 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       search.next(1);
       return;
     }
-    const spot = review.spot();
+    const spot = spotAt();
     if (spot) {
-      if (spot.kind === "excerpt") void review.goToExcerpt(spot.excerpt);
-      else if (spot.kind === "question") ask(spot.title, spot.text);
-      else if (spot.kind === "elsewhere") goToFile(desk, spot.file);
+      spot.enter?.run();
       return;
     }
     const note = review.note();
@@ -130,8 +103,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     goToFile(desk, file.id);
   };
   const enterWords = (): string | null => {
-    const spot = review.spot();
-    if (spot) return SPOT_WORDS[spot.kind] ?? null;
+    const spot = spotAt();
+    if (spot) return spot.enter?.words ?? null;
     const note = review.note();
     if (note?.kind === "guide") return null;
     if (note) return note.kind === "mine" ? "edit" : review.isOpen(note) ? "close" : "open";
@@ -215,12 +188,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
         const { file, item, comment } = row;
         set({ ...place(), from: null, mark: { file, item, comment } });
         // A discussion is long, so the first click only marks it.
-        if (
-          (item === null && !review.spot()) ||
-          SPOT_WORDS[review.spot()?.kind ?? ""] ||
-          (comment !== null && isMarked)
-        )
-          enter();
+        const spot = spotAt();
+        if (spot ? spot.enter !== null : item === null || (comment !== null && isMarked)) enter();
         return true;
       });
     });
@@ -274,7 +243,7 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       const target = writing.target();
       if (target)
         return {
-          left: [bold(target.label), quiet(writing.as() === "" ? "" : `  ${writing.as()}`)],
+          left: writing.heading(),
           right: columns > 80 && target.enter === "keep" ? [quiet("waits until you submit")] : [],
         };
       if (search.line()) return { left: [bold("Find"), quiet(`  ${search.words()}`)], right: [] };
@@ -306,8 +275,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     body,
     // On a row of the guide there is nothing to write, so its place says what the row is for.
     foot: () => {
-      const spot = review.spot();
-      return spot === null ? [] : [quiet(FEET[spot.kind])];
+      const spot = spotAt();
+      return spot === null ? [] : [quiet(spot.foot)];
     },
     line: () => {
       if (review.spot() !== null && typing() === null) return null;
@@ -345,17 +314,15 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       },
       jump: (by) => {
         const all = rows();
-        // A stop has several rows. Its first one is where it begins.
-        const begins = new Set(
-          all.filter((row, at) => all[at - 1]?.passed === true || all[at - 1]?.file !== row.file),
-        );
-        const isFile = (row: Row) => {
+        const isJumpTarget = (row: Row, at: number) => {
+          if (row.item !== null) return false;
           const kind = review.spotOf(row)?.kind;
-          return (
-            row.item === null && begins.has(row) && (!kind || kind === "stop" || kind === "rest")
-          );
+          if (kind !== undefined && kind !== "stop" && kind !== "rest") return false;
+          // A stop has several rows. Its first one is where it begins.
+          const before = all[at - 1];
+          return before?.passed === true || before?.file !== row.file;
         };
-        const next = seek(all, indexAt(desk), by, isFile);
+        const next = seek(all, indexAt(desk), by, isJumpTarget);
         if (next >= 0) set(goTo(place(), all, height(), next, "top"));
       },
       enter,
@@ -364,13 +331,9 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
         else acts.comment();
       },
       copy: () => {
-        const spot = review.spot();
+        const spot = spotAt();
         if (spot) {
-          const stop = spot.kind === "stop" ? order?.shown()?.stops[spot.stop] : undefined;
-          if (stop) app.copy(`${stop.title}\n\n${stop.summary}`, "Stop");
-          else if (spot.kind === "question") app.copy(spot.text, "Question");
-          else if (spot.kind === "excerpt") app.copy(spot.excerpt.path, "Path");
-          else if (spot.kind === "note") app.copy(spot.note.text, "Note");
+          if (spot.copy) app.copy(spot.copy.text, spot.copy.name);
           return;
         }
         const note = review.note();

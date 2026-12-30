@@ -1,6 +1,7 @@
 /** What changes the state of a pull request. A merge names its method and its target and is confirmed. */
 import type { PullRequestAction, PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
 import type { PullRequest, PullRequestDetails, Stack } from "../../client/areas/pulls/types.ts";
+import { confirmed } from "../confirm.ts";
 import { count } from "../format.ts";
 import type { App, Possible } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
@@ -202,15 +203,7 @@ export function takeStep(app: App, pull: PullRequest, step: Step): void {
     run();
     return;
   }
-  app.open({
-    kind: "choose",
-    title: `${name}?`,
-    text: lost(details),
-    answers: [
-      { key: "y", label: `${name} (#${ref.number})`, run },
-      { key: "n", label: "Not now", run: () => {} },
-    ],
-  });
+  confirmed(app, `${name}?`, lost(details), `${name} (#${ref.number})`, run);
 }
 
 export function updateBranch(app: App, pull: PullRequest): void {

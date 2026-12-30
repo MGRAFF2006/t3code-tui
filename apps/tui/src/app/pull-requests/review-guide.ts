@@ -29,11 +29,25 @@ export function tellNews(
     app.whenQuiet(`The review guide is ready.${isNamed ? " o shows it." : ""}`);
 }
 
+/** Calls `news` with every change of a guide, and draws the page again. */
+export function followGuide(
+  app: App,
+  guide: ReviewGuide,
+  news: (before: ReviewGuideState, now: ReviewGuideState) => void,
+): () => void {
+  let before = guide.get();
+  return guide.subscribe(() => {
+    const now = guide.get();
+    news(before, now);
+    before = now;
+    app.redraw("data");
+  });
+}
+
 export function createGuideOrder(app: App, ref: PullRequestRef): GuideOrder {
   const guide = app.client.reviewGuide(ref);
   const name = `review-order:${ref.host}/${ref.repository}#${ref.number}`;
   let isChosen = app.kept.read(name) === "guide";
-  let before = guide.get();
   let stopCounting: (() => void) | null = null;
   const count = () => {
     stopCounting = app.clock.later(SECOND, () => {
@@ -41,19 +55,19 @@ export function createGuideOrder(app: App, ref: PullRequestRef): GuideOrder {
       count();
     });
   };
-  const follow = () => {
-    const now = guide.get();
+  /** The time an agent has been writing goes on by itself. */
+  const look = (now: ReviewGuideState) => {
     if (now.writingSince !== null && stopCounting === null) count();
     else if (now.writingSince === null) {
       stopCounting?.();
       stopCounting = null;
     }
-    tellNews(app, before, now, !isChosen);
-    before = now;
-    app.redraw("data");
   };
-  const stop = guide.subscribe(follow);
-  follow();
+  const stop = followGuide(app, guide, (before, now) => {
+    look(now);
+    tellNews(app, before, now, !isChosen);
+  });
+  look(guide.get());
   return {
     guide,
     shown: () => (isChosen ? guide.get().guide : null),

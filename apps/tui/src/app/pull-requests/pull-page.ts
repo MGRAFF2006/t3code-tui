@@ -4,15 +4,16 @@ import type { PullRequest, PullRequestRef, Remark } from "../../client/areas/pul
 import { inked } from "../../ui/blocks/text.ts";
 import { browse } from "../browse.ts";
 import { count } from "../format.ts";
+import { remembered } from "../remembered.ts";
 import type { App, Page } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
 import { sortChecks } from "./checks.ts";
-import { readAgain } from "./fresh.ts";
+import { readAgain } from "./reading-again.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { replyTarget } from "./reply.ts";
-import { askToWrite, mayWrite, tellNews } from "./review-guide.ts";
+import { askToWrite, followGuide, mayWrite, tellNews } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { openReview } from "./review.ts";
 import { createRuns, openRun } from "./runs.ts";
@@ -41,26 +42,18 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
   );
   const opens = new Map<string, boolean>();
   let changes = 0;
-  let known: {
-    readonly by: ReadonlyArray<unknown>;
-    readonly pieces: ReadonlyArray<Piece<PullAbout>>;
-  } | null = null;
+  const drawn = remembered<ReadonlyArray<Piece<PullAbout>>>();
   const runs = createRuns(app, () => {
     const { details } = pull.get();
     return details && { url: details.url, pullRequest: ref };
   });
-  runs.look();
   const stop = pull.subscribe(() => {
     runs.look();
     app.redraw("data");
   });
-  let toldOf = guide.get();
-  const stopGuide = guide.subscribe(() => {
-    const now = guide.get();
+  const stopGuide = followGuide(app, guide, (before, now) => {
     // The review says it itself while it is in front.
-    if (!app.page().places().includes("review")) tellNews(app, toldOf, now);
-    toldOf = now;
-    app.redraw("data");
+    if (!app.page().places().includes("review")) tellNews(app, before, now);
   });
 
   const isOpen = (key: string, otherwise: boolean) => opens.get(key) ?? otherwise;
@@ -80,21 +73,18 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
       changes,
       Math.floor(app.clock.now() / MINUTE),
     ];
-    if (!known || by.some((value, index) => value !== known!.by[index]))
-      known = {
-        by,
-        pieces: pullPieces({
-          details,
-          threads,
-          guide: guide.get(),
-          runs: runs.get(),
-          number: ref.number,
-          stack,
-          now: app.clock.now(),
-          isOpen,
-        }),
-      };
-    return known.pieces;
+    return drawn(by, () =>
+      pullPieces({
+        details,
+        threads,
+        guide: guide.get(),
+        runs: runs.get(),
+        number: ref.number,
+        stack,
+        now: app.clock.now(),
+        isOpen,
+      }),
+    );
   };
 
   /** What opens and closes because there is more of it than is shown at first. */
@@ -162,8 +152,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
         return isOpen(about.key, about.key === "checks" && opensAtStart()) ? "close" : "open";
       const long = longOf(about);
       if (long) return isOpen(long, false) ? "close" : "open";
-      if (about.kind === "changes" || ["commit", "link", "run", "layer"].includes(about.kind))
-        return "open";
+      if (about.kind === "layer") return about.number === ref.number ? null : "open";
+      if (["changes", "commit", "link", "run"].includes(about.kind)) return "open";
       if (about.kind === "guide")
         return guide.get().guide
           ? "open"
@@ -271,7 +261,7 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
         guide.refresh();
         runs.refresh();
       }),
-    // A run goes on while somebody looks at it, and this page only knows how it was.
+    // Also the first time. A run goes on while somebody looks at it, and this page only knows how it was.
     shown: runs.refresh,
     close: () => {
       // What is in the line stays for the next time.

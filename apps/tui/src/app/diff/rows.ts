@@ -211,9 +211,9 @@ export function seek(
   rows: ReadonlyArray<Row>,
   from: number,
   by: 1 | -1,
-  wanted: (row: Row) => boolean,
+  wanted: (row: Row, at: number) => boolean,
 ): number {
   for (let at = from + by; at >= 0 && at < rows.length; at += by)
-    if (!rows[at]!.passed && wanted(rows[at]!)) return at;
+    if (!rows[at]!.passed && wanted(rows[at]!, at)) return at;
   return -1;
 }

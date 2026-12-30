@@ -18,7 +18,7 @@ import { bold, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import type { Result, Signal } from "../../client/types.ts";
 import type { App, HintEntry, Page } from "../types.ts";
-import { keepFresh, readAgain } from "./fresh.ts";
+import { keepFresh, readAgain } from "./reading-again.ts";
 import { openViews, type Views } from "./views.ts";
 
 interface ListView<Row, Search> {

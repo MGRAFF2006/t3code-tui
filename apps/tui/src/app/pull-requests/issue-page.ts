@@ -1,9 +1,10 @@
 /** One issue to read, with what can be written on it. */
 import type { Issue, IssueRef } from "../../client/areas/issues/types.ts";
 import { quiet } from "../../ui/blocks/text.ts";
+import { remembered } from "../remembered.ts";
 import type { App, Page } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
-import { keepFresh, readAgain } from "./fresh.ts";
+import { keepFresh, readAgain } from "./reading-again.ts";
 import { type IssueAbout, issuePieces } from "./issue-parts.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { openPullAt } from "./pull-page.ts";
@@ -27,10 +28,7 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
   /** Long texts somebody opened. */
   const opens = new Set<string>();
   let changes = 0;
-  let known: {
-    readonly by: ReadonlyArray<unknown>;
-    readonly pieces: ReadonlyArray<Piece<IssueAbout>>;
-  } | null = null;
+  const drawn = remembered<ReadonlyArray<Piece<IssueAbout>>>();
   const runs = createRuns(app, () => {
     const { details } = issue.get();
     return details && { url: details.url, issue: ref };
@@ -40,7 +38,6 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     runs.refresh();
   };
   const fresh = keepFresh(app, refresh, issue.get().loading);
-  runs.look();
   const stop = issue.subscribe(() => {
     runs.look();
     app.redraw("data");
@@ -51,18 +48,15 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     if (!details) return [];
     const now = app.clock.now();
     const by = [details, threads, runs.get(), changes, Math.floor(now / MINUTE)];
-    if (!known || by.some((value, index) => value !== known!.by[index]))
-      known = {
-        by,
-        pieces: issuePieces({
-          details,
-          threads,
-          runs: runs.get(),
-          now,
-          isOpen: (key) => opens.has(key),
-        }),
-      };
-    return known.pieces;
+    return drawn(by, () =>
+      issuePieces({
+        details,
+        threads,
+        runs: runs.get(),
+        now,
+        isOpen: (key) => opens.has(key),
+      }),
+    );
   };
   const longOf = (about: IssueAbout): string | null => {
     if (about.kind === "text") return isLong(issue.get().details?.text ?? "") ? "text" : null;
