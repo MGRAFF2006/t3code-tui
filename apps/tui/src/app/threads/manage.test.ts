@@ -179,3 +179,14 @@ it("asks before archiving ends what runs in a terminal of the thread, and only t
   await test.play("<ctrl+k>archive thread<enter>");
   expect(test.app.rowOf(thread.ref)).toBe(null);
 });
+
+it("asks also when only this program knows yet that somebody typed into a terminal", async () => {
+  const client = createFakeClient();
+  const none = createSignal({ terminals: [] as const });
+  const test = createTestApp({ client: { ...client, terminals: none }, size: [100, 30] });
+  await test.play("<ctrl+k>member<enter>", "<ctrl+t>");
+  await test.pass(0);
+  await test.play("pnpm test<enter>");
+  await test.play("<ctrl+t><escape>", "<ctrl+k>archive thread<enter>");
+  expect(test.screen.text()).toContain("was used just now");
+});

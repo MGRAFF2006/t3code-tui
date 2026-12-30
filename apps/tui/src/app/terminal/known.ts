@@ -50,3 +50,15 @@ export function lastId(app: App, ref: ThreadRef): string {
 
 export const remember = (app: App, ref: ThreadRef, id: string) =>
   void lastOf(app).set(keyOf(ref), id);
+
+const typed = new WeakMap<App["client"], Map<string, number>>();
+/** Somebody typed into a shell of this thread. T3's list of shells can lag behind, so this is known here first. */
+export function noteTyping(app: App, ref: ThreadRef): void {
+  const known = typed.get(app.client) ?? new Map<string, number>();
+  typed.set(app.client, known.set(keyOf(ref), app.clock.now()));
+}
+/** The shell ended, and what was typed with it. */
+export const noteEnd = (app: App, ref: ThreadRef): void =>
+  void typed.get(app.client)?.delete(keyOf(ref));
+export const typedAt = (app: App, ref: ThreadRef): number =>
+  typed.get(app.client)?.get(keyOf(ref)) ?? -Infinity;

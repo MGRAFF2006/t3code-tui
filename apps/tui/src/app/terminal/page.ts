@@ -17,7 +17,7 @@ import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
 import { askToEnd } from "./end.ts";
-import { remember, terminalsOf } from "./known.ts";
+import { noteEnd, noteTyping, remember, terminalsOf } from "./known.ts";
 import { type Mark, moveTo, rangeOf, scrollBy, topRow } from "./reading.ts";
 import { openShell, type Shell } from "./shell.ts";
 
@@ -120,6 +120,7 @@ export function createTerminalPage(
   };
   /** The next shell of the thread, or back to where the page was opened from. */
   const goOn = (words: string) => {
+    noteEnd(app, ref);
     const others = mine().filter((each) => each.id !== id);
     const next = others.findLast((each) => each.id < id) ?? others[0];
     if (next) show(next.id);
@@ -189,6 +190,7 @@ export function createTerminalPage(
       if (isInput) sayEnding(ending);
       return isInput;
     }
+    if (isInput) noteTyping(app, ref);
     if (emulator() === null && away() === null) {
       if (isInput) early = [...early, event];
       return isInput;
