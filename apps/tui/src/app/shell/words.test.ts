@@ -125,3 +125,29 @@ describe("a word", () => {
     expect(settled()).toBe(1);
   });
 });
+
+it("^N in the list takes the words to a new agent, behind what was begun there", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+n>Mine<escape>");
+  await test.pass(1_000);
+  burst(test, "Scoreboard shows the wrong time");
+  await test.pass(100);
+  expect(test.screen.text().replace(/\s+/gu, " ")).toContain(
+    "nothing was done. ^N writes “Scoreboard shows the wr…” to a new agent",
+  );
+  await test.play("<ctrl+n>");
+  expect(test.app.page().key).toBe("new-thread");
+  expect(test.screen.text()).toMatch(/❯ Mine\n\s*\n\s*Scoreboard shows the wrong time/u);
+  await test.play("!");
+  expect(test.screen.text()).toContain("wrong time!");
+});
+
+it("a Ctrl key that does nothing here says what it is for", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>projects<enter>", "<ctrl+s>");
+  expect(test.screen.row(29)).toContain("^S does nothing here. Elsewhere: ");
+  // One that nobody has a use for says nothing.
+  await test.pass(5_000);
+  await test.play("<ctrl+y>");
+  expect(test.screen.row(29)).not.toContain("does nothing");
+});

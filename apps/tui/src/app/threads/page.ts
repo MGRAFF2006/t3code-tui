@@ -17,11 +17,14 @@ import {
 } from "../../ui/blocks/list.ts";
 import { createLine, lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { insert } from "../../ui/editor/paste.ts";
+import { place as placeCursor } from "../../ui/editor/state.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
+import { withPieces } from "../conversation/pieces.ts";
 import { TAB_WRITES } from "../conversation/status.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
@@ -78,6 +81,8 @@ function readClosed(app: App): ReadonlySet<string> {
 const MINUTE = 60_000;
 const same = (before: ReadonlyArray<unknown> | null, now: ReadonlyArray<unknown>) =>
   before !== null && now.every((value, index) => value === before[index]);
+
+const atEnd = (line: LineState) => placeCursor(line, line.document.text.length);
 
 export function createThreadList(app: App): ThreadList {
   let state: ListState = LIST_START;
@@ -429,6 +434,22 @@ export function createThreadList(app: App): ThreadList {
                   "app.next",
                 ],
     beside: machine,
+    words: () => {
+      const start = app.table.find("app.new");
+      if (!start || app.table.possible(start) !== true) return null;
+      return {
+        key: "ctrl+n",
+        says: (quoted) => `^N writes ${quoted} to a new agent`,
+        take: (text) => {
+          app.table.run("app.new");
+          const line = app.page().line?.();
+          if (!line?.focused) return;
+          // What was begun there stays in front of it.
+          const before = lineText(line.state).trim() === "" ? "" : "\n\n";
+          line.change(insert(atEnd(line.state), withPieces(`${before}${text}`)));
+        },
+      };
+    },
     stop: () => stopConnecting(app),
     ticking: () => connecting(app).length > 0,
     marked: () => (marked() || ticked().length > 0 ? ["thread"] : markedGroup() ? ["group"] : []),

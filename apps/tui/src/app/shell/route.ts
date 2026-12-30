@@ -1,7 +1,7 @@
 /** Where an event goes: sheet, line, action table, page. This is the only place that handles keys. */
 import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
 import { updateLine } from "../../ui/blocks/line.ts";
-import { nameOf, pressed, types } from "../keys.ts";
+import { nameOf, pressed, shownKey, types } from "../keys.ts";
 import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
@@ -55,6 +55,16 @@ const canTakeBack = ({ app, feedback }: RouteHost): boolean => {
   return notice?.kind === "said" && offersUndo(notice.text) && app.undo.possible();
 };
 
+/** A Ctrl key is pressed on purpose, so one that does nothing here says what it is for. */
+function tellWhereElse(app: App, name: string): void {
+  if (!name.startsWith("ctrl+")) return;
+  const use = app.table.all.find(
+    (action) => action.help !== undefined && app.table.keysOf(action).includes(name),
+  )?.help;
+  const words = typeof use === "function" ? use(app) : use;
+  if (words) app.say(`${shownKey(name)} does nothing here. Elsewhere: ${words}.`);
+}
+
 function key(host: RouteHost, event: KeyEvent): void {
   const { app } = host;
   const name = nameOf(event);
@@ -105,6 +115,7 @@ function key(host: RouteHost, event: KeyEvent): void {
     return;
   }
   const isDone = runKey(host, name, false) || page.event?.(event) === true;
+  if (!isDone) tellWhereElse(app, name);
   if (!isCommand) return;
   if (isDone) host.words.acted(event);
   else if (isLetter(event)) {
