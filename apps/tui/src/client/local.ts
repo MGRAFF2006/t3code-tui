@@ -10,6 +10,7 @@ import {
   type OwnerCommand,
   ownerCommands,
   processProblem,
+  wasReplaced,
 } from "./local-process.ts";
 import { LOCAL_SCOPES } from "./scopes.ts";
 import type { Failure } from "./types.ts";
@@ -30,6 +31,11 @@ export interface LocalServer extends RunningServer {
   readonly home: string;
   readonly environmentId: string;
 }
+
+/** The installed command would have to change the database that the older server still uses, so it refuses. */
+const UPDATED = "T3 Code was updated while it was running. Restart it, or pair with a link.";
+/** From `ServerOwnsDatabaseError` in apps/server/src/persistence/Sqlite.ts, which has no code of its own. */
+const REFUSES_OLDER_SERVER = /ServerOwnsDatabaseError|would change its database schema/u;
 
 const failure = (message: string): Failure => ({ ok: false, message });
 const NOT_RUNNING =
@@ -124,7 +130,7 @@ export async function findLocalServer(home: string): Promise<LocalServer | Failu
 }
 
 const run = (command: OwnerCommand, args: ReadonlyArray<string>) =>
-  new Promise<string | null>((resolve) => {
+  new Promise<{ readonly stdout: string | null; readonly outdated: boolean }>((resolve) => {
     // Settings meant for another server must not redirect the command.
     const inherited = Object.fromEntries(
       Object.entries(process.env).filter(
@@ -140,7 +146,11 @@ const run = (command: OwnerCommand, args: ReadonlyArray<string>) =>
         windowsHide: true,
         cwd: NodeOS.homedir(),
       },
-      (error, stdout) => resolve(error ? null : stdout),
+      (error, stdout, stderr) =>
+        resolve({
+          stdout: error ? null : stdout,
+          outdated: error !== null && REFUSES_OLDER_SERVER.test(`${stdout}${stderr}`),
+        }),
     );
   });
 
@@ -165,13 +175,16 @@ export async function issuePairingCode(
   for (const command of commands)
     // An older server may not know a newer scope. Its own default is never wider than the list.
     for (const args of [[...issue, ...scopes], issue]) {
-      const { credential } = parse(await run(command, args));
+      const { stdout, outdated } = await run(command, args);
+      if (outdated) return failure(UPDATED);
+      const { credential } = parse(stdout);
       if (typeof credential !== "string" || credential === "") continue;
       // The code goes to this address next, so the process behind it is checked once more.
       return processProblem(server) === null
         ? { ok: true, code: credential }
         : failure("T3 Code restarted meanwhile. Try again.");
     }
+  if (wasReplaced(server.pid)) return failure(UPDATED);
   return failure(
     commands.length === 0
       ? "The command of this machine's T3 Code was not found. Open T3 Code once, then try again."

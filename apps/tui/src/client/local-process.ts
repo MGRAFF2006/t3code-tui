@@ -75,10 +75,25 @@ function trusted(file: string): boolean {
   }
 }
 
+const DELETED = / \(deleted\)$/u;
+
+/** Whether an update replaced the program while the server went on running the old one. */
+export function wasReplaced(pid: number): boolean {
+  try {
+    return DELETED.test(NodeFS.readlinkSync(`/proc/${pid}/exe`));
+  } catch {
+    return false;
+  }
+}
+
+/** Before 0.1.10 a newer `t3` would migrate the database under the server that is still running. */
+const migratesUnderServer = (version: string | null) =>
+  version === null || /^0\.(?:0\.|1\.\d(?!\d))/u.test(version);
+
 /** What the running server was started with. An update may have replaced the file, which is then its installation. */
 function fromProcess(pid: number): OwnerCommand | null {
   try {
-    const file = NodeFS.readlinkSync(`/proc/${pid}/exe`).replace(/ \(deleted\)$/u, "");
+    const file = NodeFS.readlinkSync(`/proc/${pid}/exe`).replace(DELETED, "");
     // A standalone build is the command itself. Otherwise Node or Electron runs a script.
     if (/^t3(?:\.exe)?$/u.test(NodePath.basename(file)))
       return trusted(file) ? { file, args: [] } : null;
@@ -98,6 +113,7 @@ function fromProcess(pid: number): OwnerCommand | null {
 
 /** The server's own command first, then what its installation keeps in the T3 home. Never a `t3` found on PATH. */
 export function ownerCommands({ home, pid, version }: LocalServer): ReadonlyArray<OwnerCommand> {
+  if (wasReplaced(pid) && migratesUnderServer(version)) return [];
   const running = fromProcess(pid);
   return [
     ...(running === null ? [] : [running]),
