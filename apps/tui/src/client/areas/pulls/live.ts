@@ -27,6 +27,7 @@ const UNREADABLE = "This pull request could not be read.";
 const NOT_DONE = "The forge did not do this.";
 /** The forge hands out a large change in pages. More than this nobody reads here. */
 const DIFF_PAGES = 30;
+const LATE_MS = 5_000;
 
 const referenceOf = ({ projectId, host, repository, number }: PullRequestRef): Reference => ({
   projectId,
@@ -143,6 +144,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
     };
     watchChecks();
 
+    let late: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
       registry.refresh(detailAtom);
       registry.refresh(activityAtom);
@@ -168,7 +170,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
       subscribe: state.subscribe,
       act: (action, options = {}) => {
         const sha = headSha();
-        return changeRow(
+        const acted = changeRow(
           act(
             services,
             pullRequests.runAction,
@@ -183,6 +185,12 @@ export function createPullRequests(services: Asker): PullRequestArea {
             NOT_DONE,
           ),
         );
+        // The forge says yes first and pushes a moment later.
+        if (action === "update-branch")
+          void acted.then(({ ok }) => {
+            if (ok) late = setTimeout(() => void forget(ref).then(refresh), LATE_MS);
+          });
+        return acted;
       },
       edit: ({ title, text }) =>
         changeRow(
@@ -413,6 +421,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
       },
       refresh: () => void forget(ref).then(refresh),
       close: () => {
+        clearTimeout(late);
         clearTimeout(timer);
         stop();
       },
