@@ -349,6 +349,28 @@ it("names the machine it starts on, also when there is only one", async () => {
   expect(test.screen.text()).toMatch(new RegExp(`Project +\\S+ +on ${label}, `, "u"));
 });
 
+it("brings back what was written for a project on another machine, or says where it waits", async () => {
+  const client = createFakeClient();
+  const laptop = client.overview.get().projects.find(({ title }) => title === "homelab")!;
+  client.fake.reconnect(laptop.environmentId);
+  const test = createTestApp({ client, size: [120, 40] });
+  await test.play("/golden<enter>", "<ctrl+n>", "Look at the backups");
+  await test.play("<ctrl+o>project laptop<enter>");
+  expect(test.screen.text()).toMatch(/Project +homelab +on laptop/u);
+  await test.play("<escape>", "<ctrl+n>");
+  expect(test.screen.text()).toMatch(/Project +homelab +on laptop/u);
+  expect(test.screen.text()).toContain("❯ Look at the backups");
+  // From another thread the page is about that one's project.
+  await test.play("<escape><escape><escape>", "/penalty<enter>", "<ctrl+n>");
+  expect(test.screen.text()).toMatch(/Project +scoreboard/u);
+  expect(test.screen.text()).toMatch(
+    /Not sent +“Look at the.*” +in homelab on laptop, \^O leads there/u,
+  );
+  // A text that goes along does not write over the one that waits there.
+  await test.play("Second", "<ctrl+o>project laptop<enter>");
+  expect(test.screen.text()).toMatch(/❯ Look at the backups\n.*│ +Second/u);
+});
+
 it("finds projects by their machine, and begins with the machine one comes from", async () => {
   const client = createFakeClient();
   const { projects } = client.overview.get();

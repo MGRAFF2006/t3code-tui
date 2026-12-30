@@ -22,12 +22,15 @@ export function startingProject(
   folder: string | null,
   /** Where something is written and not sent yet. */
   begun: Project | null,
+  /** They come back to that from where they left it. */
+  isReturning = false,
 ): {
   readonly project: Project;
   readonly why: string;
   /** Set when somebody stands in a worktree. */
   readonly workspace?: Workspace | null;
 } | null {
+  if (begun && isReturning) return { project: begun, why: "where you began this" };
   const { projects, threads } = app.overview();
   const own = projects.filter((project) => !project.scratch && !project.archived);
   const ofThread = (row = app.target()) => projectOf(app, row);

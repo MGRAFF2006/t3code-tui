@@ -23,7 +23,17 @@ import {
   recoverFlight,
   together,
 } from "./flight.ts";
-import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
+import {
+  type Begun,
+  begunFor,
+  forgetBegun,
+  isReturning,
+  keepBegun,
+  lastBegun,
+  lastText,
+  noteLeft,
+  notWider,
+} from "./kept.ts";
 import { launch } from "./launch.ts";
 import { createNamed } from "./named.ts";
 import { canMove } from "./placement.ts";
@@ -32,7 +42,7 @@ import { projectGroup } from "./project-group.ts";
 import { pickModels } from "./several.ts";
 import { createSoon } from "./soon.ts";
 import { isFinding, keepUnplaced, unplaced } from "./unplaced.ts";
-import { drawValues } from "./values.ts";
+import { drawValues, type Values } from "./values.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
@@ -65,9 +75,10 @@ export function createNewThread(
 ): NewThreadPage {
   recoverFlight(app);
   const carried = app.page().carries?.() ?? null;
+  const cameFrom = app.openKey();
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
-    : startingProject(app, options.folder, lastBegun(app));
+    : startingProject(app, options.folder, lastBegun(app), isReturning(app));
   /** The machine they come from. Of projects with the same name, its own is the likely one. */
   const home = app.target()?.ref.environmentId ?? from?.project.environmentId;
   let project: Project | null = from?.project ?? null;
@@ -99,6 +110,14 @@ export function createNewThread(
   let isClosed = false;
   /** Why the last start came to nothing. It stays on the page, because the next letter takes the notice away. */
   let refused: string | null = null;
+  /** What else waits unsent, because this page shows only one project's. */
+  let elsewhere: Values["elsewhere"] = null;
+  const lookElsewhere = () => {
+    const at = lastBegun(app);
+    const text = lastText(app)?.text ?? "";
+    const isHere = at?.environmentId === project?.environmentId && at?.id === project?.id;
+    elsewhere = at === null || isHere ? null : { text, project: at };
+  };
 
   const begunHere = (from: Project, text: string): Begun => ({
     environmentId: from.environmentId,
@@ -162,11 +181,17 @@ export function createNewThread(
       keepUnplaced(app, "");
       if (early !== "") saveSoon();
     } else if (!moved) line = lineOf(kept);
+    else {
+      // The text goes along, and what waits there already must not be written over.
+      const waits = begunFor(app, next)?.text ?? "";
+      if (waits.trim() !== "") line = lineOf(together(waits, typed));
+    }
     toDraft(lineText(line));
     if (moved) {
       forgetBegun(app, moved);
       save();
     }
+    lookElsewhere();
     branches = [];
     isRepository = true;
     stopModels();
@@ -603,6 +628,7 @@ export function createNewThread(
           isChosen: permissions !== null,
           from: defaults?.get()?.runtimeModeFrom ?? null,
         },
+        elsewhere,
         isPlan: mode === "plan",
         isPlaced: project !== null && movesOn(project, workspace()),
         refused,
@@ -613,6 +639,7 @@ export function createNewThread(
       isClosed = true;
       soon.takeBack();
       save();
+      if (project && lineText(line).trim() !== "") noteLeft(app, cameFrom);
       stopModels();
       stopFinding();
       suggestions.close();

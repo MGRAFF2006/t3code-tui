@@ -3,6 +3,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ModelChoice, NewThreadDefaults, Project } from "../../client/types.ts";
 import { bold, padded, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import type { Surface } from "../../ui/types.ts";
 import { fullName, optionWords, PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
 import { noProject } from "./unplaced.ts";
@@ -33,6 +34,8 @@ export interface Values {
     readonly isChosen: boolean;
     readonly from: NewThreadDefaults["runtimeModeFrom"] | null;
   };
+  /** A text that was left unsent in another project. */
+  readonly elsewhere: { readonly text: string; readonly project: Project } | null;
   readonly isPlan: boolean;
   /** T3 looks for the machine once it starts. */
   readonly isPlaced: boolean;
@@ -60,6 +63,15 @@ function permissionWords(
 function modelWords({ lost, picked, model }: Values, unknown: Words): Words {
   if (lost !== null) return [lost, "is not there any more, ^O chooses another"];
   return picked ? [fullName(picked), optionWords(picked, model, true)] : unknown;
+}
+
+function elsewhereWords(app: App, { text, project }: NonNullable<Values["elsewhere"]>): Words {
+  const { hosts } = app.overview();
+  const machine = hosts.find(({ environmentId }) => environmentId === project.environmentId)?.label;
+  return [
+    `“${shorten(text.trim().split("\n")[0]!, VALUES - 3)}”`,
+    `in ${project.title}${hosts.length > 1 && machine ? ` on ${machine}` : ""}, ^O leads there`,
+  ];
 }
 
 export function drawValues(surface: Surface, app: App, values: Values): void {
@@ -95,6 +107,7 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
       ? ["Models", `${several.length} of them`, several.join(", ")]
       : ["Model", ...modelWords(values, unknown)],
     ["Permissions", ...permissionWords(permissions, unknown)],
+    ...(values.elsewhere ? [["Not sent", ...elsewhereWords(app, values.elsewhere)] as const] : []),
     ...(values.isPlan ? [["Mode", "Plan", "it only plans until you say go"] as const] : []),
   ];
   const where = () => {
