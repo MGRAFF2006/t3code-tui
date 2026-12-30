@@ -30,15 +30,20 @@ import * as Layer from "effect/Layer";
 import * as Logger from "effect/Logger";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
+import { layerSsh, type SshQuestions } from "./areas/machines/ssh.ts";
 import * as Cache from "./cache.ts";
 import type { ClientFolders } from "./files.ts";
 import * as Storage from "./storage.ts";
 
-const notHere = (what: string) =>
-  new ConnectionBlockedError({
-    reason: "unsupported",
-    detail: `The terminal client cannot open ${what} connections yet. Pair that machine with \`t3 pair\`.`,
-  });
+/**
+ * The relay changes a sign-in into access to a machine only for the browser sign-in of T3's apps
+ * (`exchangeDpopAccessToken` in infra/relay). It refuses the one that `t3 connect login` gets.
+ */
+const noConnect = new ConnectionBlockedError({
+  reason: "unsupported",
+  detail:
+    "T3 Connect only works in T3's own apps. Add the machine over SSH, or pair it with `t3 pair`.",
+});
 
 const layerCapabilities = Layer.mergeAll(
   Connectivity.layer({ status: Effect.succeed("unknown"), changes: Stream.empty }),
@@ -46,17 +51,12 @@ const layerCapabilities = Layer.mergeAll(
   Layer.succeed(PlatformConnectionSource.PlatformConnectionSource, { registrations: Stream.empty }),
   Layer.succeed(ClientCapabilities.CloudSession, {
     identity: Effect.succeedNone,
-    clerkToken: Effect.fail(notHere("T3 Connect")),
+    clerkToken: Effect.fail(noConnect),
   }),
   Layer.succeed(ClientCapabilities.PrimaryEnvironmentAuth, { bearerToken: Effect.succeedNone }),
   Layer.succeed(ClientCapabilities.RelayDeviceIdentity, { deviceId: Effect.succeedNone }),
   Layer.succeed(ClientCapabilities.ClientPresentation, {
     metadata: { label: "T3 Code terminal", surface: "cli", deviceType: "desktop" },
-  }),
-  Layer.succeed(ClientCapabilities.SshEnvironmentGateway, {
-    provision: Effect.fn("TuiSsh.provision")(() => Effect.fail(notHere("SSH"))),
-    prepare: Effect.fn("TuiSsh.prepare")(() => Effect.fail(notHere("SSH"))),
-    disconnect: Effect.fn("TuiSsh.disconnect")(() => Effect.void),
   }),
 );
 
@@ -70,8 +70,8 @@ const CONFIG_PARTS = {
   modelCapabilityProfiles: true,
 } as const;
 
-export const layer = (folders: ClientFolders) => {
-  const host = Layer.mergeAll(
+export const layer = (folders: ClientFolders, ssh: SshQuestions) => {
+  const base = Layer.mergeAll(
     Storage.layer(folders.config),
     Cache.layer(folders.cache),
     // A redirect could carry a pairing code or a token to another host. T3 servers never answer with one.
@@ -83,6 +83,7 @@ export const layer = (folders: ClientFolders) => {
     // Anything printed would land in the middle of the screen.
     Logger.layer([]),
   );
+  const host = layerSsh(folders.config, ssh).pipe(Layer.provideMerge(base));
   // Without a cloud sign-in nothing is ever asked of this address.
   const relay = ManagedRelay.layer({
     relayUrl: "https://relay.t3.codes",

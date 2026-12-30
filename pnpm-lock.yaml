@@ -1403,6 +1403,9 @@ importers:
       '@t3tools/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@t3tools/ssh':
+        specifier: workspace:*
+        version: link:../../packages/ssh
       '@t3tools/terminal-ghostty':
         specifier: workspace:*
         version: link:../../packages/terminal-ghostty

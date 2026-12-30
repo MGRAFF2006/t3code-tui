@@ -36,12 +36,13 @@ import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import type { SshQuestions } from "./areas/machines/ssh.ts";
 import type { ClientFolders } from "./files.ts";
 import * as Platform from "./platform.ts";
 import { createRequests } from "./requests.ts";
 
-export function createAtoms(folders: ClientFolders) {
-  const runtime = Atom.runtime(Platform.layer(folders));
+export function createAtoms(folders: ClientFolders, ssh: SshQuestions) {
+  const runtime = Atom.runtime(Platform.layer(folders, ssh));
   const catalog = createEnvironmentCatalogAtoms(runtime);
   const session = createEnvironmentSessionAtoms(runtime);
   const server = createServerEnvironmentAtoms(runtime, {

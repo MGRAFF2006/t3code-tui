@@ -1,4 +1,12 @@
 /** Settings, agents and usage of machines, as the interface uses them. */
+import type {
+  MachineList,
+  MachinesArea,
+  MachinesState,
+  SshQuestion,
+  SshSetup,
+  SshSetupState,
+} from "./areas/machines/types.ts";
 import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
@@ -31,7 +39,31 @@ const NOTHING_COUNTED: Omit<UsageState, "days"> = {
 
 export const machineBoxes = (
   bridge: Bridge,
-): Pick<T3Client, "settings" | "providers" | "signInAgent" | "usage"> => ({
+): Pick<T3Client, "settings" | "providers" | "signInAgent" | "usage" | keyof MachinesArea> => ({
+  machines: () =>
+    forward<MachinesState, MachineList>(
+      bridge.watch<"machines", MachinesState>("machines", [], {
+        loading: true,
+        machines: [],
+        lookingForUpdates: false,
+      }),
+      ["turn", "addRoute", "removeRoute", "moveRoute", "changeAddress", "lookForUpdates", "update"],
+    ),
+  sshHosts: () => bridge.call("sshHosts", []),
+  addSsh: (host) =>
+    forward<SshSetupState, SshSetup>(
+      bridge.watch<"addSsh", SshSetupState>("addSsh", [host], {
+        state: "running",
+        problem: null,
+        environmentId: null,
+      }),
+      [],
+      ["cancel"],
+    ),
+  sshQuestions: bridge.watch("sshQuestions", [], {
+    questions: [] as ReadonlyArray<SshQuestion>,
+  }),
+  answerSsh: (id, answer) => void bridge.call("answerSsh", [id, answer]),
   settings: (environmentId, projectId) =>
     forward<SettingsState, Settings>(
       bridge.watch<"settings", SettingsState>("settings", [environmentId, projectId], {

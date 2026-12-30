@@ -56,7 +56,7 @@ export const wokeAt = (thread: EnvironmentThreadShell, now: string): string | nu
     : null;
 };
 
-const PHASES = {
+export const PHASES = {
   // Only before the first attempt; turned-off machines are not listed.
   available: "connecting",
   offline: "offline",

@@ -1,0 +1,124 @@
+/** The machines this client knows: the ways to reach each one, setting one up over SSH, and updating T3 Code there. */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { Failure, Host, Result, Signal } from "../../types.ts";
+
+export interface MachineRoute {
+  readonly id: string;
+  /** "This device", "LAN", "Tailscale", "SSH user@host", or the name of a public address. */
+  readonly name: string;
+  readonly address: string | null;
+  /** In use right now. */
+  readonly active: boolean;
+  /** The machine did not accept this client's access on this way, while another one works. */
+  readonly refused: boolean;
+  /** Found over another way, whose access it borrows. It comes back by itself after a removal. */
+  readonly found: boolean;
+  /** The address can be changed in place. */
+  readonly editable: boolean;
+}
+
+export interface MachineUpdate {
+  /** The newest release for the machine's channel. null until `lookForUpdates` and when there is none. */
+  readonly latest: string | null;
+  /** Why it cannot be updated from here although there is one. */
+  readonly blocked: string | null;
+  /** "Downloading…", "Restarting…". */
+  readonly running: string | null;
+  readonly problem: string | null;
+}
+
+export interface Machine {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+  /** Off machines are kept, but this client neither connects to them nor lists their threads. */
+  readonly on: boolean;
+  readonly phase: Host["phase"] | "off";
+  readonly problem: string | null;
+  /** "Linux x64". null while nothing is known. */
+  readonly system: string | null;
+  readonly version: string | null;
+  /** In the order they are tried. */
+  readonly routes: ReadonlyArray<MachineRoute>;
+  readonly update: MachineUpdate;
+  /**
+   * T3 Connect on that machine, so that the apps reach it from everywhere. This client cannot use it itself: T3's relay
+   * only takes the sign-in of its apps. null when the machine does not say.
+   */
+  readonly connect: {
+    readonly linked: boolean;
+    /** Whether the way over T3 Connect works, as the machine checked it. null when it has not checked. */
+    readonly reachable: boolean | null;
+    readonly problem: string | null;
+    /** To type on that machine: links it, or ends the link. */
+    readonly command: string;
+  } | null;
+}
+
+export interface MachinesState {
+  readonly loading: boolean;
+  readonly machines: ReadonlyArray<Machine>;
+  readonly lookingForUpdates: boolean;
+}
+
+export interface MachineList extends Signal<MachinesState> {
+  readonly turn: (environmentId: EnvironmentId, on: boolean) => Promise<Result>;
+  /** Another way to the same machine, with a link from `t3 pair`. A link of another machine is refused unspent. */
+  readonly addRoute: (environmentId: EnvironmentId, link: string) => Promise<Result>;
+  readonly removeRoute: (environmentId: EnvironmentId, routeId: string) => Promise<Result>;
+  /** `to` is the new place in `routes`, from 0. */
+  readonly moveRoute: (
+    environmentId: EnvironmentId,
+    routeId: string,
+    to: number,
+  ) => Promise<Result>;
+  readonly changeAddress: (environmentId: EnvironmentId, address: string) => Promise<Result>;
+  /** Asks GitHub for the newest release, once for every channel in use. */
+  readonly lookForUpdates: () => Promise<Result>;
+  /** Restarts T3 Code there, which may interrupt running threads: ask before. Comes back when it is done. */
+  readonly update: (environmentId: EnvironmentId) => Promise<Result>;
+  readonly close: () => void;
+}
+
+export interface SshHost {
+  /** What `ssh` calls it. Goes to `addSsh` as it is. */
+  readonly name: string;
+  readonly address: string;
+  readonly from: "config" | "known hosts";
+}
+
+export interface SshSetupState {
+  readonly state: "running" | "done" | "failed" | "cancelled";
+  readonly problem: string | null;
+  readonly environmentId: EnvironmentId | null;
+}
+
+export interface SshSetup extends Signal<SshSetupState> {
+  readonly cancel: () => void;
+  readonly close: () => void;
+}
+
+/** `ssh` needs a password or the passphrase of a key. */
+export interface SshQuestion {
+  readonly id: string;
+  /** "user@host". */
+  readonly destination: string;
+  readonly prompt: string;
+  /** Above 1 the last answer was wrong. */
+  readonly attempt: number;
+}
+
+export interface MachinesArea {
+  readonly machines: () => MachineList;
+  readonly sshHosts: () => Promise<
+    { readonly ok: true; readonly hosts: ReadonlyArray<SshHost> } | Failure
+  >;
+  /**
+   * Finds or starts T3 Code on `host` (an alias, `user@host`, `host:port` or `ssh://…`), installs it when it is missing,
+   * and saves the machine. A first install takes minutes.
+   */
+  readonly addSsh: (host: string) => SshSetup;
+  /** Open for a new machine, and whenever a saved one connects again. Oldest first. */
+  readonly sshQuestions: Signal<{ readonly questions: ReadonlyArray<SshQuestion> }>;
+  /** The answer goes to `ssh` and is not kept. null stops the connection. */
+  readonly answerSsh: (id: string, answer: string | null) => void;
+}

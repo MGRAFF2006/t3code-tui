@@ -67,6 +67,11 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
   const message = isGitManagerError(error) ? error.detail : errorDisplayMessage(error);
   if (tag === "EnvironmentNotRegisteredError" || isTransportConnectionErrorMessage(message))
     return notConnected(host);
+  const silent = /^Failed to fetch remote environment endpoint (\S+) \(.*Transport error/u.exec(
+    message ?? "",
+  )?.[1];
+  if (silent !== undefined)
+    return `Nothing answered at ${new URL(silent).origin}. Check the address, and that T3 Code runs there.`;
   // Said of a project whatever went wrong with it.
   return message === null || message === "Failed to mutate project."
     ? fallback

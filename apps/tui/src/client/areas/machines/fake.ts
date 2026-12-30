@@ -1,0 +1,258 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { fail, type Simulation } from "../../fake-simulate.ts";
+import { createSignal, type Source } from "../../signal.ts";
+import type { Host } from "../../types.ts";
+import type { Machine, MachinesArea, MachinesState, SshQuestion, SshSetupState } from "./types.ts";
+
+const SSH_HOSTS = [
+  { name: "homelab", address: "192.168.178.20", from: "config" },
+  { name: "nas.lan", address: "nas.lan", from: "known hosts" },
+] as const;
+
+export interface MachineControls {
+  /** The next machine over SSH asks for a password. Any answer but "wrong" is right. */
+  readonly sshAsks: () => void;
+}
+
+/** The first machine can be updated, the others are up to date. A machine over SSH is only added here, not to the overview. */
+export function fakeMachines(
+  simulation: Simulation,
+  hosts: () => ReadonlyArray<Host>,
+): { readonly area: MachinesArea; readonly controls: MachineControls } {
+  let state: Source<MachinesState> | null = null;
+  let asks = false;
+  const questions = createSignal<{ readonly questions: ReadonlyArray<SshQuestion> }>({
+    questions: [],
+  });
+  const answers = new Map<string, (answer: string | null) => void>();
+  const start = (): MachinesState => ({
+    loading: false,
+    lookingForUpdates: false,
+    machines: hosts().map(({ environmentId, label, phase, problem }, index): Machine => ({
+      environmentId,
+      label,
+      on: true,
+      phase,
+      problem,
+      system: index === 0 ? "Linux x64" : "macOS arm64",
+      version: index === 0 ? "0.1.17" : "0.1.18",
+      routes: [
+        {
+          id: "lan",
+          name: index === 0 ? "This device" : "LAN",
+          address: index === 0 ? "http://127.0.0.1:3773" : "http://192.168.178.31:3773",
+          active: phase === "connected",
+          refused: false,
+          found: false,
+          editable: true,
+        },
+        {
+          id: "tailnet",
+          name: "Tailscale",
+          address: "http://100.80.12.4:3773",
+          active: false,
+          refused: false,
+          found: true,
+          editable: false,
+        },
+      ],
+      update: { latest: null, blocked: null, running: null, problem: null },
+      connect:
+        phase === "connected"
+          ? {
+              linked: index === 0,
+              reachable: index === 0 ? true : null,
+              problem: null,
+              command: index === 0 ? "t3 connect unlink" : "t3 connect link",
+            }
+          : null,
+    })),
+  });
+  const list = () => (state ??= createSignal(start()));
+  const change = (id: EnvironmentId, patch: (machine: Machine) => Partial<Machine>) => {
+    const now = list().get();
+    list().set({
+      ...now,
+      machines: now.machines.map((one) =>
+        one.environmentId === id ? { ...one, ...patch(one) } : one,
+      ),
+    });
+    return { ok: true as const };
+  };
+  const find = (id: EnvironmentId) =>
+    list()
+      .get()
+      .machines.find((one) => one.environmentId === id);
+
+  const ask = (destination: string, attempt: number) =>
+    new Promise<string | null>((resolve) => {
+      const id = `ssh-${attempt}`;
+      answers.set(id, (answer) => {
+        answers.delete(id);
+        questions.set({ questions: [] });
+        resolve(answer);
+      });
+      questions.set({
+        questions: [{ id, destination, attempt, prompt: `Password for ${destination}` }],
+      });
+    });
+
+  return {
+    controls: { sshAsks: () => void (asks = true) },
+    area: {
+      machines: () => ({
+        get: () => list().get(),
+        subscribe: (listener) => list().subscribe(listener),
+        turn: (id, on) =>
+          simulation.act("machines.turn", null, () =>
+            change(id, ({ routes }) => ({
+              on,
+              phase: on ? "connected" : "off",
+              routes: routes.map((route, index) => ({ ...route, active: on && index === 0 })),
+            })),
+          ),
+        addRoute: (id, link) =>
+          simulation.act("machines.addRoute", null, () => {
+            if (!URL.canParse(link)) return fail("Paste the whole link that `t3 pair` printed.");
+            const { origin, hostname } = new URL(link);
+            return change(id, ({ routes }) => ({
+              routes: [
+                ...routes,
+                {
+                  id: origin,
+                  name: hostname,
+                  address: origin,
+                  active: false,
+                  refused: false,
+                  found: false,
+                  editable: false,
+                },
+              ],
+            }));
+          }),
+        removeRoute: (id, routeId) =>
+          simulation.act("machines.removeRoute", null, () =>
+            (find(id)?.routes.length ?? 0) < 2
+              ? fail("This is the only way to the machine. Remove the machine instead.")
+              : change(id, ({ routes }) => ({
+                  routes: routes.filter((route) => route.id !== routeId),
+                })),
+          ),
+        moveRoute: (id, routeId, to) =>
+          simulation.act("machines.moveRoute", null, () =>
+            change(id, ({ routes }) => {
+              const moved = routes.find((route) => route.id === routeId);
+              const rest = routes.filter((route) => route !== moved);
+              return { routes: moved ? rest.toSpliced(to, 0, moved) : routes };
+            }),
+          ),
+        changeAddress: (id, address) =>
+          simulation.act("machines.changeAddress", null, () =>
+            change(id, ({ routes }) => ({
+              routes: routes.map((route) => (route.editable ? { ...route, address } : route)),
+            })),
+          ),
+        lookForUpdates: async () => {
+          list().set({ ...list().get(), lookingForUpdates: true });
+          const result = await simulation.act("machines.lookForUpdates", null, () => ({
+            ok: true as const,
+          }));
+          const now = list().get();
+          list().set({
+            ...now,
+            lookingForUpdates: false,
+            machines: now.machines.map((one) => ({
+              ...one,
+              update: {
+                ...one.update,
+                latest: result.ok && one.version === "0.1.17" ? "0.1.18" : one.update.latest,
+              },
+            })),
+          });
+          return result;
+        },
+        update: async (id) => {
+          const latest = find(id)?.update.latest;
+          if (!latest) return fail("There is no newer T3 Code for this machine.");
+          for (const running of ["Downloading…", "Restarting…"]) {
+            change(id, ({ update }) => ({ update: { ...update, running, problem: null } }));
+            const result = await simulation.act("machines.update", id, () => null);
+            if (result === null) continue;
+            change(id, ({ update }) => ({
+              update: { ...update, running: null, problem: result.message },
+            }));
+            return result;
+          }
+          return change(id, () => ({
+            version: latest,
+            update: { latest: null, blocked: null, running: null, problem: null },
+          }));
+        },
+        close: () => {},
+      }),
+      sshHosts: () =>
+        simulation.act("sshHosts", null, () => ({ ok: true as const, hosts: SSH_HOSTS })),
+      addSsh: (host) => {
+        const setup = createSignal<SshSetupState>({
+          state: "running",
+          problem: null,
+          environmentId: null,
+        });
+        const running = () => setup.get().state === "running";
+        const end = (state: SshSetupState["state"], problem: string | null) => {
+          if (running()) setup.set({ ...setup.get(), state, problem });
+        };
+        const run = async () => {
+          for (let attempt = 1; asks; attempt += 1) {
+            const answer = await ask(host, attempt);
+            if (answer === null) return end("failed", `Signing in to ${host} was cancelled.`);
+            asks = answer === "wrong";
+          }
+          const id = EnvironmentId.make(`fake-ssh-${host}`);
+          const result = await simulation.act("addSsh", null, () => null);
+          if (result !== null) return end("failed", result.message);
+          if (!running()) return;
+          const now = list().get();
+          list().set({
+            ...now,
+            machines: [
+              ...now.machines,
+              {
+                ...now.machines[0]!,
+                environmentId: id,
+                label: host,
+                phase: "connected",
+                version: "0.1.18",
+                connect: null,
+                routes: [
+                  {
+                    id: "ssh",
+                    name: `SSH ${host}`,
+                    address: host,
+                    active: true,
+                    refused: false,
+                    found: false,
+                    editable: false,
+                  },
+                ],
+              },
+            ],
+          });
+          setup.set({ state: "done", problem: null, environmentId: id });
+        };
+        void run();
+        return {
+          get: setup.get,
+          subscribe: setup.subscribe,
+          cancel: () => {
+            end("cancelled", null);
+            questions.set({ questions: [] });
+          },
+          close: () => {},
+        };
+      },
+      sshQuestions: questions,
+      answerSsh: (id, answer) => answers.get(id)?.(answer),
+    },
+  };
+}

@@ -26,6 +26,7 @@ import type { RepositoryArea } from "./areas/repositories/types.ts";
 import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
+import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
@@ -429,6 +430,7 @@ export interface T3Client
     StashArea,
     CloneArea,
     SettingsArea,
+    MachinesArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

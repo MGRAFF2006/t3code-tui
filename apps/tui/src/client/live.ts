@@ -12,6 +12,8 @@ import { createWorktrees } from "./areas/worktrees/live.ts";
 import { createRepositories } from "./areas/repositories/live.ts";
 import { createProviders } from "./areas/providers/live.ts";
 import { createUsage } from "./areas/usage/live.ts";
+import { createMachineList } from "./areas/machines/live.ts";
+import { createSshQuestions } from "./areas/machines/ssh.ts";
 import { createSettings } from "./areas/settings/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
@@ -54,7 +56,8 @@ export function startLive(
   const outbox = createOutbox(store);
   const files = createAttachmentFiles(folders.state);
   const overview = createSignal(shown);
-  const atoms = createAtoms(folders);
+  const sshQuestions = createSshQuestions();
+  const atoms = createAtoms(folders, sshQuestions);
   const registry = AtomRegistry.make();
   const stops: Array<() => void> = [];
 
@@ -188,6 +191,7 @@ export function startLive(
     ...createProjects(services),
     ...createClones(services),
     ...createSettings(services),
+    ...createMachineList(services, sshQuestions),
     ...createProviders(services),
     ...createUsage(services, () => overview.get().hosts.map(({ environmentId }) => environmentId)),
     ...createRepositories(services),
