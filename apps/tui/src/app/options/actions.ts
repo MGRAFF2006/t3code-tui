@@ -1,6 +1,9 @@
 /** Ctrl+O: one flat list of everything that can be chosen here, filtered by typing. */
 import { SYMBOLS } from "../../ui/icons.ts";
 import { padded, QUIET } from "../../ui/blocks/text.ts";
+import type { ThreadRow } from "../../client/types.ts";
+import { threadOptions } from "../conversation/facts.ts";
+import { named } from "../format.ts";
 import type { Action, App, OptionSource, PickRow } from "../types.ts";
 
 const NAMES = 18;
@@ -79,25 +82,78 @@ function missing(source: OptionSource, query: string): string | null {
 
 /** `first` is the name of the group that stands before the others. */
 function openOptions(app: App, first?: string) {
-  const own = app.page().options?.();
-  if (!own) return;
-  const source: OptionSource =
-    first === undefined
+  const page = app.page();
+  const opened = page.options?.();
+  if (opened) showOptions(app, opened.title, () => page.options?.() ?? opened, first);
+}
+
+/** `now` is asked for each frame, because another model has other settings. */
+function showOptions(
+  app: App,
+  title: string,
+  now: () => OptionSource | null,
+  first?: string,
+  closed?: () => void,
+): void {
+  const source = (): OptionSource | null => {
+    const own = now();
+    return own === null || first === undefined
       ? own
       : {
           ...own,
           groups: () =>
             own.groups().toSorted((a, b) => Number(b.name === first) - Number(a.name === first)),
         };
+  };
   app.open({
     kind: "pick",
-    title: source.title,
-    placeholder: source.placeholder,
+    title,
+    placeholder: now()?.placeholder ?? "Type to filter: sonnet, low, supervised, plan",
     enter: "choose",
-    rows: (query) => rowsOf(source, query),
-    emptyFor: (query) => missing(source, query),
+    several: true,
+    rows: (query) => {
+      const own = source();
+      return own === null ? [] : rowsOf(own, query);
+    },
+    emptyFor: (query) => {
+      const own = source();
+      return own === null ? "Loading" : missing(own, query);
+    },
+    ...(closed && { closed }),
   });
 }
+
+/** Those of a thread that is only marked. */
+function openOptionsOf(app: App, { ref, title }: ThreadRow): void {
+  const handle = app.client.open(ref);
+  const stops = [handle, handle.models].map((each) => each.subscribe(() => app.redraw("data")));
+  let working = 0;
+  let isOpen = true;
+  const finish = () => {
+    if (isOpen || working > 0) return;
+    for (const stop of stops) stop();
+    handle.close();
+  };
+  const act: App["act"] = (...given) => {
+    working += 1;
+    return app.act(...given).finally(() => {
+      working -= 1;
+      finish();
+    });
+  };
+  showOptions(
+    app,
+    `Options of “${named(title)}”`,
+    () => threadOptions(app, handle, ref, act),
+    undefined,
+    () => {
+      isOpen = false;
+      // What was chosen begins right after the sheet is gone.
+      queueMicrotask(finish);
+    },
+  );
+}
+const inList = (app: App) => app.page().places().includes("list");
 
 /** The mode of the page as a switch. null where there is none to choose. */
 const modeOf = (app: App) => {
@@ -135,8 +191,15 @@ export const optionActions: ReadonlyArray<Action> = [
     keys: ["ctrl+o"],
     hint: "options",
     help: "model and options",
-    when: (app) => app.page().options?.() != null || "Open a thread first, or start a new one.",
-    run: (app) => openOptions(app),
+    when: (app) =>
+      app.page().options?.() != null ||
+      (inList(app) && app.target() !== null) ||
+      "Open a thread first, or start a new one.",
+    run: (app) => {
+      const row = app.target();
+      if (inList(app) && row) openOptionsOf(app, row);
+      else openOptions(app);
+    },
   },
   {
     // What `/model` runs. Ctrl+K has the row above for it.

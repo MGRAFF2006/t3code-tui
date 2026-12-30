@@ -478,8 +478,16 @@ export function createNewThread(
         if (count > 1) {
           if (!stay && since === "" && !isClosed) app.leave(page);
           app.say(`${count} threads started, one for each model.`);
-        } else if (stay) app.say("Started. The box is free for the next one.");
-        else if (wasInFront) app.anyway(() => app.openThread(ref!));
+        } else if (stay) {
+          app.markInList(ref!);
+          const { group } = options;
+          const where = group
+            ? `It is in ${group.name}.`
+            : app.settings().listParts === "working"
+              ? "It is the first one under Working."
+              : "It is in the list.";
+          app.say(`Started. ${where}`);
+        } else if (wasInFront) app.anyway(() => app.openThread(ref!));
         else {
           // Whoever went on to something else is not pulled away from it.
           if (!isClosed) app.leave(page);

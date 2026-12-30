@@ -23,7 +23,7 @@
    ↓ 2 more
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16 of 16
  ❯ Type to filter: sonnet, low, supervised, plan
- Enter choose   ↑↓ move   Esc back                              ^K all commands
+ Enter choose   Tab and go on   ↑↓ move   Esc back              ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
@@ -48,7 +48,7 @@ effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffffffffffffffffffffffff
    bbbbbbbb
 iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbb
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                              aabbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbb   aabbbbb   aaabbbbb              aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

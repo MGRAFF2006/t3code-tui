@@ -233,6 +233,17 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       tab.run();
       return true;
     }
+    if (event.key === "tab" && plain && sheet.kind === "pick" && sheet.several) {
+      const row = markedRows(open)[open.pick.mark ?? -1];
+      if (!row || !canRun(row)) return true;
+      if (row.disabled != null) host.fail(row.disabled);
+      else {
+        row.run();
+        open.line = createLine();
+        open.pick = PICK_START;
+      }
+      return true;
+    }
     if (event.key === "tab" && plain && line?.options.secret) {
       open.line = reveal(line);
       return true;
@@ -272,7 +283,13 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
   const out: Hint = { keys: "Esc", label: "back", out: true, run: () => host.cancel(open) };
   const move: Hint = { keys: "↑↓", label: "move" };
   if (sheet.kind === "pick")
-    return [enter(own ?? sheet.enter ?? "choose"), move, ...(sheet.hints ?? []), out];
+    return [
+      enter(own ?? sheet.enter ?? "choose"),
+      ...(sheet.several ? [{ keys: "Tab", label: "and go on" }] : []),
+      move,
+      ...(sheet.hints ?? []),
+      out,
+    ];
   if (sheet.kind === "ask")
     return [
       enter(sheet.enter),

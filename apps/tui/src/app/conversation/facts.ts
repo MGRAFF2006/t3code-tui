@@ -49,7 +49,13 @@ export function createFacts(
 }
 
 const LATER = "This agent changes its permissions only between turns. ^C ^C stops this one.";
-export function threadOptions(app: App, handle: ThreadHandle, ref: ThreadRef): OptionSource | null {
+export function threadOptions(
+  app: App,
+  handle: ThreadHandle,
+  ref: ThreadRef,
+  /** For who has to know when a change is done. */
+  act: App["act"] = app.act,
+): OptionSource | null {
   const { model, runtimeMode, interactionMode } = handle.get().settings;
   if (model.model === "") return null;
   return {
@@ -63,13 +69,13 @@ export function threadOptions(app: App, handle: ThreadHandle, ref: ThreadRef): O
         ...modelGroups({
           models,
           selection: model,
-          setModel: (next) => void app.act(() => handle.setModel(next)),
+          setModel: (next) => void act(() => handle.setModel(next)),
         }),
         permissionGroup(
           choice,
           runtimeMode,
           (mode) =>
-            void app.act(async () => {
+            void act(async () => {
               const set = await handle.setRuntimeMode(mode);
               // Some agents take it in the middle of a turn, so only T3 knows.
               return set.ok || !set.message.includes("active turn")
@@ -80,7 +86,7 @@ export function threadOptions(app: App, handle: ThreadHandle, ref: ThreadRef): O
         ...modeGroup(
           choice,
           interactionMode,
-          (mode) => void app.act(() => handle.setInteractionMode(mode)),
+          (mode) => void act(() => handle.setInteractionMode(mode)),
         ),
       ];
       if (reason === null) return groups;

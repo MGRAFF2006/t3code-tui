@@ -312,6 +312,8 @@ export interface PickSheet extends SheetBase {
   readonly empty?: string;
   readonly right?: Hint | undefined;
   readonly enter?: string;
+  /** Tab takes the row as Enter does, and the sheet stays with an empty line, for several choices in one go. */
+  readonly several?: boolean;
 }
 
 /** Only the line, with a label that says what the text will do. */
@@ -385,6 +387,8 @@ export interface App {
   /** The thread that thread actions are about: marked in the list, or open. */
   readonly target: () => ThreadRow | null;
   readonly rowOf: (ref: ThreadRef) => ThreadRow | null;
+  /** The bar of the thread list stands there as soon as the thread is in it. */
+  readonly markInList: (ref: ThreadRef) => void;
   /** The key of the thread that is open, also while the keys are in the list. */
   readonly openKey: () => string | null;
   /** The threads as they stand in the list now, sorted and filtered. */

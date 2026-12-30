@@ -313,10 +313,11 @@ it("asks for the symbols once, in a calm moment of the list", async () => {
   expect(test.settings().symbols).toBe("plain");
 });
 
-it("begins at what waits, and says so when it is out of sight", async () => {
+it("begins at the top, and says who waits when that is out of sight", async () => {
   const test = createTestApp({ fromTop: false, size: [80, 12] });
   await test.pass(0);
-  expect(test.screen.row(test.screen.find("▎")!.y)).toContain("Pending Approval");
+  expect(test.screen.row(test.screen.find("▎")!.y)).toContain("Größere Anzeige");
+  expect(test.screen.row(1)).toContain("▾ Pinned");
   await test.play("<end>");
   expect(test.screen.text()).toMatch(/─ ↑ \d more, \d needs? you/u);
 });

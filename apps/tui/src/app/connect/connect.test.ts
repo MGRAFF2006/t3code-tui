@@ -32,7 +32,8 @@ it("with nothing open, Enter alone leads to the machine with the work, and its l
   expect(text()).toMatch(/homelab-dev is connected\. 2 need you\./u);
   expect(test.screen.row(0)).toContain("homelab-dev, laptop");
   expect(text()).not.toContain("is not connected");
-  expect(marked()).toContain("Pending Approval");
+  // The list begins at its top. Who waits says the title.
+  expect(marked()).toContain("Größere Anzeige");
   // Nothing covers the list before a thread was opened.
   await test.pass(20_000);
   expect(test.app.isFree()).toBe(true);

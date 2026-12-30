@@ -41,7 +41,7 @@ export function createTestApp(
     readonly folder?: string;
     /** Otherwise a mistake is thrown on, so that no test passes over one. */
     readonly note?: (cause: unknown) => string | null;
-    /** False: the bar stays where it begins for a person. */
+    /** False: nobody has touched the bar yet. */
     readonly fromTop?: boolean;
     readonly screen?: Partial<Parameters<typeof createTestScreen>[0]>;
   } = {},
@@ -88,7 +88,7 @@ export function createTestApp(
       timers.delete(timer);
       timer.run();
     }
-  // The bar begins at the first thread that waits. Counting rows from the top is easier to read in a test.
+  // Somebody moved it, so it stays where it is while threads come and go.
   if (options.fromTop !== false) screen.send(key("home"));
   const drawn = async () => {
     await answered();

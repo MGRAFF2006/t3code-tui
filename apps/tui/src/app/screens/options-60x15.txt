@@ -14,7 +14,7 @@
    ↓ 8 more
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16 of 16
  ❯ Type to filter: sonnet, low, supervised, plan
- Enter choose   ↑↓ move   Esc back
+ Enter choose   Tab and go on   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
@@ -30,7 +30,7 @@ effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffff
    cccccccc
 iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii cccccccc
  i ccccccccccccccccccccccccccccccccccccccccccccc
- aaaaaccccccc   aaccccc   aaaccccc
+ aaaaaccccccc   aaacccccccccc   aaccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

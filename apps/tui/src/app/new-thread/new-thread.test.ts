@@ -402,3 +402,15 @@ it("says where to look for an agent whose models are not there", async () => {
   await test.play("<ctrl+n>", "<ctrl+o>antigravity");
   expect(test.screen.text()).toContain("^K “Providers” shows which agents are off");
 });
+
+it("says where a thread went that was sent off, and the bar of the list stands on it", async () => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<ctrl+n>Count the mats<ctrl+s>");
+  await test.pass(100);
+  expect(test.screen.row(23)).toContain("Started. It is the first one under Working.");
+  await test.play("<escape>");
+  await test.pass(1);
+  expect(test.app.page().key).toBe("threads");
+  expect(test.app.target()?.title).toBe("Count the mats");
+  expect(test.screen.text()).toMatch(/Working 1\n▎.*Count the mats/u);
+});

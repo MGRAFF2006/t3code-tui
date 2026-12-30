@@ -177,6 +177,15 @@ it("every part has a heading that says how many are in it and how many work, and
   expect(test.screen.text()).toMatch(/▎▸ Active/u);
 });
 
+it("comes back to the thread one was in, however it was opened", async () => {
+  const test = createTestApp({ size: [80, 24], fromTop: false });
+  await test.pass(0);
+  expect(test.app.target()?.title).toContain("Größere Anzeige");
+  await test.play("<ctrl+k>golden<enter>", "<escape><escape>");
+  expect(test.app.page().key).toBe("threads");
+  expect(test.app.target()?.title).toContain("Golden");
+});
+
 it("a closed part says what is new when nobody waits", async () => {
   const { test } = listOf(["ready", "failed", "failed"], [80, 30], () => ({ pinned: false }));
   await test.play("<home><up><enter>");

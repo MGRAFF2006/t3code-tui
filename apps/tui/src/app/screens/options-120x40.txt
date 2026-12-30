@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16 of 16
  scoreboard  fix/golden-score             │ ❯ Type to filter: sonnet, low, supervised, plan
- Enter choose   ↑↓ move   Esc back                                                                      ^K all commands
+ Enter choose   Tab and go on   ↑↓ move   Esc back                                                      ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
@@ -80,7 +80,7 @@ b                                     bbb d   aaaa        aaaaaa   aaaaa
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb dooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo bbbbbbbb
            bbbbbbbbbbbbbbbbbb             d o bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                      aabbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbb   aabbbbb   aaabbbbb                                                      aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

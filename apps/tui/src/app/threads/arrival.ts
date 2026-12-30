@@ -1,4 +1,4 @@
-/** Where the bar of the thread list goes by itself: to the work at the start, along to a thread opened elsewhere, to a row that comes later. */
+/** Where the bar of the thread list goes by itself: to the first thread at the start, along to a thread opened elsewhere, to a row that comes later. */
 import {
   type Arranged,
   LIST_START,
@@ -7,9 +7,8 @@ import {
   reconcile,
 } from "../../ui/blocks/list.ts";
 import type { App } from "../types.ts";
-import { waiting } from "./state.ts";
 
-/** So long the bar still goes to a thread that waits, after a machine connected. */
+/** The threads of a machine come one after the other. So long the bar stays on whichever is the first. */
 const ARRIVE_MS = 3_000;
 
 export interface Arrival {
@@ -38,13 +37,12 @@ export interface Arrival {
 }
 
 export function createArrival(app: App): Arrival {
-  /** The bar begins at what needs the person, not at the top. */
-  let begun = false;
   let wanted: string | null = null;
   let followed: string | null = null;
   let led: string | null = null;
   let wasFirst = false;
-  let until = -Infinity;
+  /** Until then nobody moved it, and it begins at the top. null: no thread was there yet. */
+  let until: number | null = null;
   const follow = () => {
     followed = app.openKey();
   };
@@ -53,10 +51,12 @@ export function createArrival(app: App): Arrival {
     moved: () => {
       follow();
       led = null;
-      until = -Infinity;
+      // Before there was a thread nobody can have meant one.
+      if (until !== null) until = -Infinity;
     },
     want: (key) => {
       wanted = key;
+      until = -Infinity;
     },
     isLed: (mark) => led !== null && mark === led,
     isBehind: (mark) => {
@@ -76,28 +76,20 @@ export function createArrival(app: App): Arrival {
         state = markKey(state, list, height, at);
         return state.mark === at;
       };
-      const firstWaits = () => waiting(app.overview())[0]?.key ?? null;
-      if (!begun && list.body.length > 0) {
-        begun = true;
-        wanted ??= firstWaits();
-      }
       // The bar is where Enter leads to the work, also when that is known a moment later, until the person moves it.
       if (first && (!wasFirst || isLed)) wanted = led = first();
       // The work is there: it begins as the list always does.
-      if (!first && wasFirst) {
-        state = reconcile(LIST_START, list, height);
-        until = app.clock.now() + ARRIVE_MS;
-      }
+      if (!first && wasFirst) until = null;
       wasFirst = first !== null;
-      // The threads of a machine come one after the other, and the first that waits may not be the first.
-      const waits = app.clock.now() < until ? firstWaits() : null;
-      if (waits !== null) {
-        wanted = waits;
-        until = -Infinity;
+      const hasThreads = list.body.some((item) => item?.kind === "row");
+      if (!first && hasThreads && app.openKey() === null) {
+        until ??= app.clock.now() + ARRIVE_MS;
+        if (app.clock.now() < until) state = reconcile(LIST_START, list, height);
       }
       if (wanted !== null && reach(wanted)) wanted = null;
       // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
       const beside = app.openKey();
+      if (beside !== null) until = -Infinity;
       if (beside !== followed) {
         // A thread that was just started can be open before its row is here.
         if (beside === null || reach(beside)) followed = beside;

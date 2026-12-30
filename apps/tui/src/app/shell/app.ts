@@ -189,6 +189,10 @@ export function createApp(options: AppOptions): RunningApp {
       const key = keyOf(ref);
       return steady.get().threads.find((row) => row.key === key) ?? null;
     },
+    markInList: (ref) => {
+      list.mark(keyOf(ref));
+      redraw("data");
+    },
     listed: () => list.listed(),
     ...moving.ways,
     whenFree: (run) => frames.whenFree(run),
