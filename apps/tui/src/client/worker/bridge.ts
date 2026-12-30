@@ -180,7 +180,8 @@ export function createBridge(options: {
     }
     if (closed) return;
     // What is on the screen stays, but nobody keeps it up to date now.
-    for (const { state } of watches.values())
+    const shown = [...watches.values()];
+    for (const { state } of shown)
       if ("freshness" in state.get()) state.set({ ...state.get(), freshness: "cached" });
     if (restarted && performance.now() - startedAt < HEALTHY_MS) return problem.set(STOPPED);
     restarted = true;
