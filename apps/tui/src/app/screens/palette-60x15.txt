@@ -1,4 +1,4 @@
-60x15, cursor 5,13
+60x15, cursor 8,13
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
  ▸ Read 1 file and changed 1 file             20:48      3s
@@ -7,14 +7,14 @@
    next.
 
  Threads and commands ──────────────────────────────────────
-▎  Settle thread  This thread waits for your approval. Ans…
-   Search in files
-   Settings
+▎  Größere Anzeige für 日本語 names 🥋  scoreboard       1h
+ ! Add keyboard control for penalties  scoreboard       11m
  ✓ Golden score timer drifts after a pause  scoreboard  30m
-   ↓ 70 more
+   Finished task 1  scoreboard                          19d
+   ↓ 37 more
 ─ n of m
- ❯ se
- Enter run   ↑↓ move   Esc back
+ ❯ score
+ Enter open   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
  c cccccccccccccccccccccccccccccc             ccccccccccccc
@@ -23,14 +23,14 @@
 
 
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddd
-effgggggggggggggffgggggggggggggggggggggggggggggggggggggggggf
-
-
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
+effggggggggggggggggggggggggggggggggggghhhhhhhhhhhhfffffffhhf
+ b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc       ccc
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
+                  cccccccccccc                          ccc
    ccccccccc
 ddddddddddddddddddddddddddddddddddddddddddddddddd ccccccccc
- i
- aaaaacccc   aaccccc   aaaccccc
+ j
+ aaaaaccccc   aaccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
@@ -38,6 +38,7 @@ c  quiet
 d  rule
 e  accent on marked
 f  text on marked
-g  quiet on marked
-h  done bold
-i  accent bold
+g  text bold on marked
+h  quiet on marked
+i  done bold
+j  accent bold

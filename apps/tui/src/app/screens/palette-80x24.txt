@@ -1,4 +1,4 @@
-80x24, cursor 5,22
+80x24, cursor 8,22
 --------------------------------------------------------------------------------
  Add keyboard control for penalties   scoreboard                 1 needs you ^G
 ────────────────────────────────────────────────────────────────────────────────
@@ -12,18 +12,18 @@
    The keys are in place. I want to run the display tests next.
 
  Threads and commands ──────────────────────────────────────────────────────────
-▎  Settle thread   This thread waits for your approval. Answer it, then settle.
-   Search in files
-   Settings
+▎  Größere Anzeige für 日本語 names 🥋  scoreboard                           1h
+ ! Add keyboard control for penalties  scoreboard                           11m
  ✓ Golden score timer drifts after a pause  scoreboard                      30m
-   Move member list to server rendering  judo-club-site                      2h
-   Run Dev server
-   While the agent works, Enter: queues
-   ↓ 67 more
+   Finished task 1  scoreboard                                              19d
+   Finished task 3  scoreboard                                              21d
+   Finished task 5  scoreboard                                              23d
+   Finished task 7  scoreboard                                              25d
+   ↓ 34 more
 
 ─ n of m
- ❯ se
- Enter run   ↑↓ move   Esc back         the keys on the right are the short way
+ ❯ score
+ Enter open   ↑↓ move   Esc back                                ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -37,18 +37,18 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-effgggggggggggggfffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf
-
-
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb                      bbb
-                                       bbbbbbbbbbbbbbbb                      bb
-
-
+effggggggggggggggggggggggggggggggggggghhhhhhhhhhhhfffffffffffffffffffffffffffhhf
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb                           bbb
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb                      bbb
+                  bbbbbbbbbbbb                                              bbb
+                  bbbbbbbbbbbb                                              bbb
+                  bbbbbbbbbbbb                                              bbb
+                  bbbbbbbbbbbb                                              bbb
    bbbbbbbbb
 
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
- i
- aaaaabbbb   aabbbbb   aaabbbbb        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ j
+ aaaaabbbbb   aabbbbb   aaabbbbb                                aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
@@ -56,6 +56,7 @@ c  needs bold
 d  rule
 e  accent on marked
 f  text on marked
-g  quiet on marked
-h  done bold
-i  accent bold
+g  text bold on marked
+h  quiet on marked
+i  done bold
+j  accent bold

@@ -1,4 +1,4 @@
-120x40, cursor 48,38
+120x40, cursor 51,38
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Add keyboard control for penalties   scoreboard              1 needs you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
@@ -23,23 +23,23 @@
                                           │   The keys are in place. I want to run the display tests next.
                                           │
                                           │ Threads and commands ───────────────────────────────────────────────────────
-                                          │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
-                                          │   Search in files
-                                          │   Settings
+                                          │▎  Größere Anzeige für 日本語 names 🥋  scoreboard                        1h
+                                          │ ! Add keyboard control for penalties  scoreboard                        11m
                                           │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
-                                          │   Move member list to server rendering  judo-club-site                   2h
-                                          │   Run Dev server
-                                          │   While the agent works, Enter: queues
-                                          │   Symbols: plain
-                                          │   Light or dark: like the terminal
-                                          │   Width of the thread list: by the window
-                                          │   Thread list beside a page: shown
-                                          │   Old and new side by side: when there is room
-                                          │   ↓ 62 more
+                                          │   Finished task 1  scoreboard                                           19d
+                                          │   Finished task 3  scoreboard                                           21d
+                                          │   Finished task 5  scoreboard                                           23d
+                                          │   Finished task 7  scoreboard                                           25d
+                                          │   Finished task 9  scoreboard                                           27d
+                                          │   Finished task 11  scoreboard                                          29d
+                                          │   Finished task 13  scoreboard                                          31d
+                                          │   Finished task 15  scoreboard                                          33d
+                                          │   Finished task 17  scoreboard                                          35d
+                                          │   ↓ 29 more
                                           │
 ──────────────────────────────────────────│─ n of m
- scoreboard  Pending Approval  feat/pena… │ ❯ se
- Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
+ scoreboard  Pending Approval  feat/pena… │ ❯ score
+ Enter open   ↑↓ move   Esc back                                                                        ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              eeeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -64,23 +64,23 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
                                           c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-                                          chiijjjjjjjjjjjjjiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji
-                                          c
-                                          c
+                                          chiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkiiiiiiiiiiiiiiiiiiiiiiiikki
+                                          c e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                        ddd
                                           c g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
-                                          c                                       dddddddddddddddd                   dd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
+                                          c                  dddddddddddd                                           ddd
+                                          c                  dddddddddddd                                           ddd
+                                          c                  dddddddddddd                                           ddd
+                                          c                  dddddddddddd                                           ddd
+                                          c                  dddddddddddd                                           ddd
+                                          c                   dddddddddddd                                          ddd
+                                          c                   dddddddddddd                                          ddd
+                                          c                   dddddddddddd                                          ddd
+                                          c                   dddddddddddd                                          ddd
                                           c   ddddddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
-           kkkkkkkkkkkkkkkkkkdddddddddddd c l
- aaaaadddd   aaddddd   aaaddddd                                                dddddddddddddddddddddddddddddddddddddddd
+           lllllllllllllllllldddddddddddd c m
+ aaaaaddddd   aaddddd   aaaddddd                                                                        aaddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
@@ -91,6 +91,7 @@ f  quiet bold
 g  done bold
 h  accent on marked
 i  text on marked
-j  quiet on marked
-k  needs
-l  accent bold
+j  text bold on marked
+k  quiet on marked
+l  needs
+m  accent bold
