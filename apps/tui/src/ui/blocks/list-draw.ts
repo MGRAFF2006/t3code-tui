@@ -61,11 +61,28 @@ export interface DrawList {
   readonly open?: string | null;
   readonly onClick: (key: string) => void;
   readonly onWheel: (rows: number) => void;
+  /** `1 needs you` for the rows out of sight that call. */
+  readonly callingWords: (rows: number) => string;
 }
 
-/** Returns how many lines are hidden above. Below them the list says so itself. */
-export function drawList(surface: Surface, options: DrawList): number {
+export interface Hidden {
+  readonly above: number;
+  /** Of those above, the rows that call. */
+  readonly calling: number;
+}
+
+const count = (items: ReadonlyArray<Item | null>) => ({
+  lines: items.filter((item) => item !== null).length,
+  calling: items.filter((item) => item?.kind === "row" && item.calls).length,
+});
+
+/** Returns what is hidden above. What is hidden below the list says itself. */
+export function drawList(surface: Surface, options: DrawList): Hidden {
   const { list, state, focused, onClick, onWheel } = options;
+  const calls = (rows: number): ReadonlyArray<Span> =>
+    rows === 0
+      ? []
+      : [quiet(", "), { text: options.callingWords(rows), style: { ink: "needs", bold: true } }];
   const { width, height } = surface;
   const visible = visibleRows(list, height);
   const shown = list.body.slice(state.top, state.top + visible);
@@ -117,8 +134,9 @@ export function drawList(surface: Surface, options: DrawList): number {
     else if (item.kind === "fold") drawFold(item, 0, y, width);
     else surface.text(INDENT, y, item.text, QUIET);
   });
-  const below = list.body.slice(state.top + visible).filter((item) => item !== null).length;
-  if (below > 0) surface.text(INDENT, shown.length, [quiet(`↓ ${below} more`)]);
+  const below = count(list.body.slice(state.top + visible));
+  if (below.lines > 0)
+    surface.text(INDENT, shown.length, [quiet(`↓ ${below.lines} more`), ...calls(below.calling)]);
   if (pinnedHeight(list) > 0) {
     let x = 0;
     for (const fold of list.pinned) {
@@ -127,5 +145,6 @@ export function drawList(surface: Surface, options: DrawList): number {
       x += cells + 1;
     }
   }
-  return list.body.slice(0, state.top).filter((item) => item !== null).length;
+  const above = count(list.body.slice(0, state.top));
+  return { above: above.lines, calling: above.calling };
 }

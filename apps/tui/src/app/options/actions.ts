@@ -49,6 +49,18 @@ function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
   }));
 }
 
+/** Settings that only some models have, by the words people look for them with. */
+const SOME_HAVE: ReadonlyArray<readonly [words: RegExp, name: string]> = [
+  [/^(?:eff|reas|think)/iu, "effort"],
+  [/^fast/iu, "fast mode"],
+  [/^(?:plan|mode|build)/iu, "plan mode"],
+];
+
+function missing(source: OptionSource, query: string): string | null {
+  const name = SOME_HAVE.find(([words]) => words.test(query.trim()))?.[1];
+  return name ? `${source.subject ?? "This model"} has no ${name} setting.` : null;
+}
+
 function openOptions(app: App) {
   const source = app.page().options?.();
   if (!source) return;
@@ -58,6 +70,7 @@ function openOptions(app: App) {
     placeholder: source.placeholder,
     enter: "choose",
     rows: (query) => rowsOf(source, query),
+    emptyFor: (query) => missing(source, query),
   });
 }
 

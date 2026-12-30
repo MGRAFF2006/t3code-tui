@@ -120,7 +120,15 @@ export interface Page {
   /** Hints in order of use. */
   hints(): ReadonlyArray<HintEntry>;
   /** Draws between title and status rule. Returns the rows hidden above and below. */
-  body(surface: Surface, view: PageView): { readonly above: number; readonly below: number };
+  body(
+    surface: Surface,
+    view: PageView,
+  ): {
+    readonly above: number;
+    readonly below: number;
+    /** What to say behind the number of hidden rows above. */
+    readonly aboveMore?: ReadonlyArray<Span>;
+  };
   /** Words for the rule above the line, for a page of this width. */
   status(width: number): Status;
   readonly moves?: Moves;
@@ -196,6 +204,8 @@ export interface OptionGroup {
 export interface OptionSource {
   readonly title: string;
   readonly placeholder: string;
+  /** What the choices are for: `This model`. */
+  readonly subject?: string;
   readonly groups: () => ReadonlyArray<OptionGroup>;
 }
 
@@ -212,6 +222,8 @@ export interface ChooseSheet extends SheetBase {
   readonly verb?: string;
   /** Said above the answers. */
   readonly text?: string;
+  /** Without the empty row below it, for a question that should hide as little as possible. */
+  readonly low?: boolean;
   readonly answers: ReadonlyArray<{
     readonly key: string;
     readonly label: string;
@@ -235,6 +247,8 @@ export interface PickSheet extends SheetBase {
   readonly rows: (query: string) => ReadonlyArray<PickRow>;
   /** For lists without an end: a third of the screen, so that the page behind stays readable. */
   readonly long?: boolean;
+  /** Such as why nothing matches. */
+  readonly emptyFor?: (query: string) => string | null;
   /** How many there are without a filter. */
   readonly total?: () => number;
   readonly empty?: string;

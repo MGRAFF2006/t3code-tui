@@ -180,3 +180,9 @@ it("lines around a change come from the file, and never from another one", () =>
   expect(all.patch.trimEnd().split("\n")).toHaveLength(4 + 42);
   expect(withMore(patch, text.replace("line 31", "moved"), NO_MORE)).toBeNull();
 });
+
+it("stands beside the thread it was opened from, also after a filter", async () => {
+  const test = createTestApp({ size: [200, 50] });
+  await test.play("fgolden<enter><ctrl+d>");
+  expect(test.screen.row(0)).toMatch(/Golden score timer.*changes/u);
+});

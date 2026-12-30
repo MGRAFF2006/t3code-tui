@@ -4,7 +4,7 @@
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
-   ↓ 7 more
+   ↓ 7 more, 1 needs you
  ▸ 1 snoozed   ▸ 61 settled
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────
 ▎  Settle thread                                          s
@@ -20,7 +20,7 @@
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
-   dddddddd
+   ddddddddddccccccccccc
  ddddddddddd   dddddddddddd
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig

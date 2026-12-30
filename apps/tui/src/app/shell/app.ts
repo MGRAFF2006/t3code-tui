@@ -147,6 +147,8 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     open: (sheet: Sheet) => {
+      // Its keys have to be seen, and what was said is about the place before.
+      if (feedback.notice()?.kind === "said") feedback.clear();
       // A sheet can open one more, not a third.
       sheets = [...sheets.slice(0, 1), openSheet(sheet)];
       redraw();
@@ -336,6 +338,12 @@ export function createApp(options: AppOptions): RunningApp {
           (layout.beside !== null && page === before) || (page === list && layout.main !== null)
             ? []
             : corner(page),
+        onCorner: () => app.table.run("app.next"),
+        onMachine: () => {
+          const lost = app.overview().hosts.some((host) => host.phase !== "connected");
+          app.table.run(lost ? "app.goOn" : "connect.open");
+        },
+        onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
         busy: options.active ? busyWords() : null,
         ruled: page === list,
         copy: (text) => host.copy(text),

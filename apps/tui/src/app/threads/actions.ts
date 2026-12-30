@@ -33,7 +33,7 @@ function settle(app: App, row: ThreadRow) {
   const settled = shelf === "settled";
   void app
     .act(() => app.client.settle(ref, !settled), {
-      say: settled ? "Reopened. ^Z undoes" : "Settled. ^Z undoes",
+      say: settled ? "Reopened. ^Z undoes" : "Settled, now at the end of the list. ^Z undoes",
       about: row.key,
       undo: () =>
         shelf === "snoozed"
@@ -115,7 +115,7 @@ export const threadActions: ReadonlyArray<Action> = [
   {
     id: "thread.settle",
     name: (app) => (app.target()?.shelf === "settled" ? "Unsettle thread" : "Settle thread"),
-    terms: ["done", "archive", "finish", "reopen"],
+    terms: ["done", "archive", "finish", "reopen", "bring back", "restore"],
     keys: ["s"],
     where: BOTH,
     on: "thread",

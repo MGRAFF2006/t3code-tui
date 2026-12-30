@@ -5,22 +5,22 @@
    New since you left, 30m ago ────────────────────────────────────────────────
 
 
- Keys ──────────────────────────────────────────────────────────────────────────
+ Keys ──────────────────────────────────────────────────────────────── ↓ 1 more
    Reading                             Tab     write, and back to reading
    e       edit from here, on your me… c       copy
    x       remove a queued message     Esc     one place back
-   a       open or close all calls of… m       all actions for the marked one
+   a       open or close all calls of… m       all its actions
    b       open in the browser         Everywhere
-   ^S      steer instead of queue, or… ^G      next that needs you
-   ^V      paste an image              ^K      threads and commands
-   + -     width of the thread list    ^N      new thread
-   w       hide or show the thread li… ^D      diff, and back
-   s z     settle, snooze              ^O      model and options
-   ↑↓      move (also j k)             ^F      find
-   Enter   open or close               ^Q      quit, agents go on
-   n p     next, previous that matters ^T      terminal
-   Space   page (also PgUp PgDn)       ^Z      undo
-   g G     start, end                  ^R      retry, resume, reconnect
+   Shift+↑↓ move a queued message      ^G      next that needs you
+   ^S      steer instead of queue, or… ^K      threads and commands
+   ^V      paste an image              ^N      new thread
+   + -     width of the thread list    ^D      diff, and back
+   w       hide or show the thread li… ^O      model and options
+   s z     settle, snooze              ^F      find
+   ↑↓      move (also j k)             ^Q      quit, agents go on
+   Enter   open or close               ^T      terminal
+   n p     next, previous that matters ^Z      undo
+   Space   page (also PgUp PgDn)       ^R      retry, resume, reconnect
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
@@ -30,17 +30,17 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
- aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
    bbbbbbb                             aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb     aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb    aaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa

@@ -36,9 +36,9 @@
                                                         │
                                                         │
                                                         │
-                                                        │                  ❯ Build the training calendar page.                                                                  20:40
                                                         │
-                                                        │                  ▸ How should training dates look? · Which groups get their own colour?                       20:40
+                                                        │
+                                                        │                  ❯ Build the training calendar page.                                                                  20:40
                                                         │
                                                         │───────────────── ? Awaiting Input  1 of 2 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                         │                    How should training dates look?
@@ -87,9 +87,9 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                  ddddd
                                                         c
-                                                        c                  d dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd                       ddddddddddddd
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                  ddddd
                                                         c
                                                         cccccccccccccccccc eeeeeeeeeeeeeeeedddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

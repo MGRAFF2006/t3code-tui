@@ -10,6 +10,7 @@ import {
   page as turnList,
   reconcile,
   scroll,
+  showFrom,
 } from "../../ui/blocks/list.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
@@ -18,11 +19,15 @@ import { shorten } from "../../ui/text/cells.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
+import { waiting } from "./state.ts";
 import { isAway } from "./steady.ts";
 import { aboutThread, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
 
+/** So many rows of an opened part come into sight with it. */
+const OPENED_ROWS = 5;
 /** Cells for the name of a machine beside the title. */
 const NAME = 20;
+const needWords = (threads: number) => `${threads} ${threads === 1 ? "needs" : "need"} you`;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface ThreadList extends Page {
@@ -37,6 +42,10 @@ export function createThreadList(app: App): ThreadList {
   let typing = false;
   let open: ReadonlySet<string> = new Set();
   let followed: string | null = null;
+  /** The bar begins at what needs the person, not at the top. */
+  let begun = false;
+  /** A part that was just opened. Its first rows come into sight. */
+  let opened: string | null = null;
   /** A row to mark as soon as it is there. */
   let wanted: string | null = null;
 
@@ -58,7 +67,10 @@ export function createThreadList(app: App): ThreadList {
       return;
     }
     const next = new Set(open);
-    if (!next.delete(key)) next.add(key);
+    if (!next.delete(key)) {
+      next.add(key);
+      opened = key;
+    }
     open = next;
     app.redraw();
   };
@@ -145,6 +157,15 @@ export function createThreadList(app: App): ThreadList {
         }),
       );
       state = reconcile(state, list, height);
+      if (!begun && list.body.length > 0) {
+        begun = true;
+        wanted ??= waiting(overview)[0]?.key ?? null;
+      }
+      if (opened !== null) {
+        const at = list.body.findIndex((item) => item?.kind === "fold" && item.key === opened);
+        opened = null;
+        if (at >= 0) state = showFrom(state, list, height, at, OPENED_ROWS);
+      }
       if (wanted !== null) {
         state = markKey(state, list, height, wanted);
         if (state.mark === wanted) wanted = null;
@@ -159,7 +180,8 @@ export function createThreadList(app: App): ThreadList {
         surface.text(3, 1, nothingHere(), QUIET, width - 4);
         return { above: 0, below: 0 };
       }
-      const above = drawList(surface, {
+      const hidden = drawList(surface, {
+        callingWords: needWords,
         list,
         state,
         columns: threadColumns(overview, width),
@@ -173,7 +195,14 @@ export function createThreadList(app: App): ThreadList {
         },
         onWheel: (rows) => set(scroll(state, list, height, rows)),
       });
-      return { above, below: 0 };
+      return {
+        above: hidden.above,
+        below: 0,
+        aboveMore:
+          hidden.calling > 0
+            ? [quiet(", "), inked(needWords(hidden.calling), "needs", { bold: true })]
+            : [],
+      };
     },
     status: () => {
       const { threads } = app.overview();

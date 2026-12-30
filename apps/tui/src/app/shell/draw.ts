@@ -1,8 +1,9 @@
 /** One page from its title to the line, with a sheet above the line when one is open. */
 import { columnOf, type Column, drawRule, drawTitle } from "../../ui/blocks/bars.ts";
-import { createLine, drawLine, lineHeight, sizedLine } from "../../ui/blocks/line.ts";
+import { createLine, drawLine, lineHeight, lineText, sizedLine } from "../../ui/blocks/line.ts";
 import { drawRows, mostRows, sizedPick } from "../../ui/blocks/sheet.ts";
 import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { spansWidth } from "../../ui/text/wrap.ts";
 import type { Line, Span, Surface } from "../../ui/types.ts";
 import type { Page, PageLine } from "../types.ts";
 import {
@@ -24,6 +25,10 @@ export interface DrawPage {
   /** Rows of the whole screen, for the shares the design gives to sheets and the line. */
   readonly screen: number;
   readonly corner: ReadonlyArray<Span>;
+  /** What a click does on the count at the top right, the machine beside it, and the model in the lower rule. */
+  readonly onCorner: () => void;
+  readonly onMachine: () => void;
+  readonly onSettings: (() => void) | undefined;
   readonly busy: string | null;
   /** The list keeps the rule under its title at every size. */
   readonly ruled: boolean;
@@ -32,7 +37,7 @@ export interface DrawPage {
 }
 
 const EMPTY_LINE = createLine();
-const NO_ROWS = { above: 0, below: 0 };
+const NO_ROWS: ReturnType<Page["body"]> = { above: 0, below: 0 };
 
 interface Raised {
   readonly title: ReadonlyArray<Span>;
@@ -77,15 +82,21 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
   const share = sheet.kind === "pick" && sheet.long ? Math.floor(screen / 3) : most - above;
   open.pick = sizedPick(open.pick, rows.length, Math.max(1, share));
   const { height } = open.pick;
+  const low = sheet.kind === "choose" && sheet.low === true;
   return {
     title,
     right: [],
-    height: above + height + spare(above + height),
+    height: above + height + (low ? 0 : spare(above + height)),
     draw: (surface) => {
       text.forEach((line, y) => surface.line(y, line));
       drawRows(surface.sub({ x: 0, y: above, width, height }), open.pick, rows, {
         focused: true,
-        empty: sheet.kind === "pick" ? (sheet.empty ?? "Nothing matches.") : "",
+        empty:
+          sheet.kind === "pick"
+            ? (sheet.emptyFor?.(open.line ? lineText(open.line) : "") ??
+              sheet.empty ??
+              "Nothing matches.")
+            : "",
         onClick: (index) => clickRow(open, index, host),
         onWheel: (by) => wheelRows(open, by),
       });
@@ -144,7 +155,7 @@ const titleText = (title: string | ReadonlyArray<Span>) =>
   typeof title === "string" ? title : title.map(({ text }) => text).join("");
 
 function hiddenWords(
-  { above, below }: { readonly above: number; readonly below: number },
+  { above, below, aboveMore = [] }: ReturnType<Page["body"]>,
   ruled: boolean,
   bare: boolean,
 ): ReadonlyArray<Span> {
@@ -153,7 +164,7 @@ function hiddenWords(
     // Other pages say this above their line.
     ...(bare && below > 0 ? [`↓ ${below} more`] : []),
   ];
-  return words.length > 0 ? [quiet(words.join("  "))] : [];
+  return words.length > 0 ? [quiet(words.join("  ")), ...aboveMore] : [];
 }
 
 /** Draws a page into its part of the screen, down to the row above the hints. */
@@ -222,7 +233,28 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     top === 1 && seen.above > 0 && sheet === null
       ? { left: own.left, right: [quiet(`↑ ${seen.above} ${seen.above === 1 ? "line" : "lines"}`)] }
       : own;
-  drawRule(surface, foot, column, status.left, status.right);
+  // What is going on is worth more than what stands beside it.
+  const beside =
+    spansWidth(status.left) + spansWidth(status.right) + 8 > column.width && status.left.length > 0
+      ? []
+      : status.right;
+  drawRule(surface, foot, column, status.left, beside);
+  const press = (x: number, y: number, cells: number, run: (() => void) | undefined) => {
+    if (!run || cells <= 0) return;
+    surface.hit({ x, y, width: cells, height: 1 }, (event) => {
+      if (event.action !== "press" || event.button !== "left") return false;
+      run();
+      return true;
+    });
+  };
+  const edge = column.x + column.width - 1;
+  const corner = spansWidth(options.corner);
+  const machine = spansWidth(page.beside?.() ?? []);
+  press(edge - corner, 0, corner, options.onCorner);
+  press(edge - corner - (corner > 0 ? 3 : 0) - machine, 0, machine, options.onMachine);
+  // The model stands there, unless the lower rule says what is above.
+  if (status === own && sheet === null)
+    press(edge - spansWidth(beside), foot, spansWidth(beside), options.onSettings);
   if (line)
     drawLine(inColumn(0, height), foot + 1, boxed, {
       focused: line.focused,

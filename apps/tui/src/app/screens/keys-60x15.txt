@@ -2,16 +2,16 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    New since you left, 30m ago ────────────────────────────
- Keys ─────────────────────────────────────────── ↓ 21 more
+ Keys ─────────────────────────────────────────── ↓ 22 more
    Reading
    e       edit from here, on your message
    x       remove a queued message
    a       open or close all calls of the turn
    b       open in the browser
+   Shift+↑↓ move a queued message
    ^S      steer instead of queue, or the other way round
    ^V      paste an image
    + -     width of the thread list
-   w       hide or show the thread list
  ^ means Ctrl ──────────────────────────────────────────────
  ❯ Without a cursor, letters are commands.
  Esc back   ^K find any command by name
@@ -24,10 +24,10 @@
    ccccccccccccccccccccccccccccccc
    aaaaaaaa
    aaaaaaaa
+   cccccccccccccccccccccccccccccc
    cccccccccccccccccccccccccccccccccccccccccccccccccccccc
    aaaaaaaa
    cccccccccccccccccccccccccccccccc
-   cccccccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccc
  aaaccccc   aaccccccccccccccccccccccccc

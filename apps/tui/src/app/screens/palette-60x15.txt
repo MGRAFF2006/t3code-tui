@@ -1,32 +1,32 @@
 60x15, cursor 5,13
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
- ▸ Read 1 file and changed 1 file             20:48      3s
 
-   The keys are in place. I want to run the display tests
-   next.
+   Approval requested: pnpm --filter @scoreboard/display
+   exec vitest run --reporter=dot src/input/keys.test.ts &&
+   git diff --stat
 
  Threads and commands ──────────────────────────────────────
 ▎  Settle thread  This thread waits for your approval. Ans…
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    Move member list to server rendering  judo-club-site  2h
-   Open all tool calls                                    a
-   ↓ 2 more
-─────────────────────────────────────────────────── 6 of 49
+   Run Dev server
+   ↓ 3 more
+─────────────────────────────────────────────────── 7 of 54
  ❯ se
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
- c cccccccccccccccccccccccccccccc             ccccccccccccc
 
-
-
+   ccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccc
 
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddd
 effgggggggggggggffgggggggggggggggggggggggggggggggggggggggggf
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
                                        cccccccccccccccc  cc
-                                                          c
+
    cccccccc
 ddddddddddddddddddddddddddddddddddddddddddddddddddd ccccccc
  i

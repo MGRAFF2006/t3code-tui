@@ -47,6 +47,7 @@ function toRow(row: ThreadRow, overview: Overview, hosts: boolean, now: number):
     key: row.key,
     icon: stateIcon(state),
     title: row.title || "Untitled",
+    calls: state.calls,
     tone: state.loud ? "loud" : "quiet",
     columns: [
       inked(state.words, state.ink),

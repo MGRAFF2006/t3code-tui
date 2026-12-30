@@ -33,6 +33,8 @@ export function createTestApp(
     readonly settings?: Partial<Settings>;
     readonly client?: FakeClient;
     readonly folder?: string;
+    /** False: the bar stays where it begins for a person. */
+    readonly fromTop?: boolean;
     readonly screen?: Partial<Parameters<typeof createTestScreen>[0]>;
   } = {},
 ): TestApp {
@@ -69,6 +71,8 @@ export function createTestApp(
       timers.delete(timer);
       timer.run();
     }
+  // The bar begins at the first thread that waits. Counting rows from the top is easier to read in a test.
+  if (options.fromTop !== false) screen.send(key("home"));
   const drawn = async () => {
     await answered();
     screen.advance(100);

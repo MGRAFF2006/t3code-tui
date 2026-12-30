@@ -36,7 +36,7 @@ it("goes from one waiting thread to the next, answers, settles and undoes", asyn
   expect(test.screen.row(0)).toContain("Golden score");
   await test.play("<escape><escape>");
   await test.play("<ctrl+k>golden<enter><escape>s");
-  expect(hints(test)).toContain("Settled. ^Z undoes");
+  expect(hints(test)).toContain("Settled, now at the end of the list. ^Z undoes");
   const golden = () =>
     test.app.overview().threads.find((row) => row.title.startsWith("Golden"))?.shelf;
   expect(golden()).toBe("settled");
@@ -238,9 +238,14 @@ it("hiding the list puts the keys into the page beside it", async () => {
   expect(test.app.page().places()).toContain("conversation");
 });
 
-it("asks for the symbols once", async () => {
-  const test = createTestApp();
+it("asks for the symbols once, when nothing else waits", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client });
   askWhenListed(test.app);
+  await test.pass(300);
+  expect(test.screen.text()).not.toContain("Which row looks right?");
+  for (const row of client.overview.get().threads)
+    if (row.status === "approval" || row.status === "input") await client.settle(row.ref, true);
   await test.pass(300);
   expect(test.screen.text()).toContain("Which row looks right?");
   await test.play("<escape>");
@@ -249,6 +254,33 @@ it("asks for the symbols once", async () => {
   askWhenListed(test.app);
   await test.pass(300);
   expect(test.screen.text()).not.toContain("Which row looks right?");
+});
+
+it("begins at what waits, and says so when it is out of sight", async () => {
+  const test = createTestApp({ fromTop: false, size: [80, 12] });
+  await test.pass(0);
+  expect(test.screen.row(test.screen.find("▎")!.y)).toContain("Pending Approval");
+  await test.play("<end>");
+  expect(test.screen.row(1)).toMatch(/↑ \d more, \d needs? you/u);
+});
+
+it("an opened part of the list comes into sight", async () => {
+  const test = createTestApp({ size: [80, 13] });
+  await test.play("<end><down><down><enter>");
+  expect(test.screen.text()).toContain("Drop the old deploy script");
+});
+
+it("the words at the edges can be clicked", async () => {
+  const test = createTestApp();
+  const click = async (text: string) => {
+    const at = test.screen.find(text)!;
+    test.screen.click(at.x + 1, at.y);
+    await test.pass(0);
+  };
+  await click("2 need you");
+  expect(test.screen.row(0)).toContain("Add keyboard control");
+  await click("Opus 5.5, High");
+  expect(test.screen.text()).toContain("Options for this thread");
 });
 
 it("puts what begins with the typed letters first, and what cannot be chosen last", async () => {

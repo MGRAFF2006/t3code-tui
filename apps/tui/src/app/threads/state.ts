@@ -11,6 +11,8 @@ export interface ThreadState {
   readonly ink: Ink;
   /** Somebody should look here. */
   readonly loud: boolean;
+  /** The thread goes no further without the person. */
+  readonly calls: boolean;
 }
 
 const state = (symbol: SymbolName | null, words: string, ink: Ink, loud = false): ThreadState => ({
@@ -18,6 +20,7 @@ const state = (symbol: SymbolName | null, words: string, ink: Ink, loud = false)
   words,
   ink,
   loud,
+  calls: ink === "needs",
 });
 
 const READ = state(null, "", "quiet");

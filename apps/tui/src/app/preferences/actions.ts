@@ -1,4 +1,5 @@
 /** The settings of this terminal, as commands. The settings page of a later slice lists them too. */
+import { waiting } from "../threads/state.ts";
 import type { Settings } from "../settings.ts";
 import type { Action, App } from "../types.ts";
 
@@ -32,8 +33,8 @@ export function askForSymbols(app: App): void {
   const choose = (symbols: "plain" | "nerd") => () => app.change({ symbols });
   app.open({
     kind: "choose",
-    title: "Which row looks right?",
-    text: "Icons need a Nerd Font. Without one they are boxes or question marks. ^K “Symbols” changes it later.",
+    title: "Which row looks right? Icons need a Nerd Font",
+    low: true,
     answers: [
       { key: "1", label: `${PLAIN}   `, note: "plain symbols", run: choose("plain") },
       { key: "2", label: `${ICONS}   `, note: "icons", run: choose("nerd") },
@@ -51,7 +52,8 @@ export function askForSymbols(app: App): void {
 export function askWhenListed(app: App): void {
   let stop = () => {};
   const look = () => {
-    if (app.overview().threads.length === 0) return;
+    // It hides a part of the list, so it waits until nobody else does.
+    if (app.overview().threads.length === 0 || waiting(app.overview()).length > 0) return;
     stop();
     // Keys typed while the program started belong to the list, not to this question.
     app.clock.later(300, () => {

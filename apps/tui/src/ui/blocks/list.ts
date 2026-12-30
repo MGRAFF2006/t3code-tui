@@ -10,6 +10,8 @@ export interface Row {
   readonly tone: "loud" | "normal" | "quiet";
   /** From left to right, one for each column of the page. */
   readonly columns: ReadonlyArray<Span>;
+  /** Somebody has to come here. Counted when the row is out of sight. */
+  readonly calls?: boolean;
 }
 export interface Heading {
   readonly kind: "heading";
@@ -124,6 +126,19 @@ export function move(state: ListState, list: Arranged, height: number, by: numbe
 
 export const page = (state: ListState, list: Arranged, height: number, by: 1 | -1) =>
   move(state, list, height, by * Math.max(1, visibleRows(list, height) - 1));
+
+/** Scrolls until this line and some after it are in sight. */
+export function showFrom(
+  state: ListState,
+  list: Arranged,
+  height: number,
+  at: number,
+  rows: number,
+): ListState {
+  const visible = visibleRows(list, height);
+  const wanted = Math.min(at + rows, list.body.length - 1) - visible + 1;
+  return { ...state, top: clampTop(Math.min(at, Math.max(state.top, wanted)), list, height) };
+}
 
 /** The wheel moves the view and takes the mark along at the edge, so no letter acts on a row nobody sees. */
 export function scroll(state: ListState, list: Arranged, height: number, by: number): ListState {
