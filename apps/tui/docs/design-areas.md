@@ -901,10 +901,9 @@ list is the usual form.
 
 ### What works
 
-- **"Working" is a part of its own, as in T3's own apps, and that is the usual form.** Above it, without a heading,
-  stands what is yours: pinned, waiting for you, failed, done, read. Below come the snoozed and settled ones. No
-  heading "Needs you": the symbols, the bold titles and `2 need you ^G` say it, and a heading would move a row again
-  each time you read one.
+- **"Working" is a part of its own, as in T3's own apps, and that is the usual form.** Above it stand `Pinned` and `Active`, below it the
+  snoozed and settled ones: see "The parts of the thread list", which also has the newest pictures. No heading "Needs
+  you": the symbols, the bold titles and `2 need you ^G` say it, and such a part would move a row each time you read one.
 - It is a fold that is open, `▾ Working 3`, so Enter closes it where room is short, and it stays closed. The other
   folds get the same form and the words of the desktop: `▸ Snoozed 1 ▸ Settled 61`. The word Working and its count are
   cyan, but not bold.
@@ -1342,3 +1341,151 @@ there.
 - `x` disconnects and asks: `scoreboard reads no issues from Linear any more. Nothing is deleted there.`
 - With access that may only read, or when T3 says that nothing can be changed here, the page says it once under its
   title, and the rows are dim but readable.
+
+## The parts of the thread list
+
+Decided on 2026-12-30, after the first use with two machines and 13 working threads. The part at the top had no
+heading, and running and finished threads stood mixed in it, because pinned ones and those of a group keep their place
+while they work.
+
+```text
+ Threads   homelab-dev, laptop                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 3, 1 working
+▎✓ Golden score timer drifts        Done              scoreboard @laptop    30m
+ ● Restore the photo library        Working           homelab @homelab-dev   2h
+   Notes for the club evening                         judo-club @homelab-…   4d
+
+ ▾ Active 24, 1 working
+   ▾ Release 0.3  3 threads, 1 working
+ !   Add keyboard control           Pending Approval  scoreboard @laptop    11m
+ $   Run the last checks            Running command   scoreboard @laptop    12m
+     Write the changes down                           scoreboard @laptop     1h
+ ? Which date format for the trai…  Awaiting Input    judo-club @homelab-…  19m
+ ✗ Nightly backup check fails       Failed            homelab @homelab-dev  43m
+   Move member list to server                         judo-club @homelab-…   2h
+ ✓ Sort the photos of the camp      Done              homelab @homelab-dev   3h
+   Order of the finals                                judo-club @homelab-…   5h
+   Try the new display                                scoreboard @laptop     1d
+   Rules for juniors                                  judo-club @homelab-…   2d
+   ↓ 29 more
+
+ 15 working n ────────────────────────────────────────────────────── 40 threads
+ scoreboard @laptop  Done  Opus 5.5  fix/golden-score
+ ↑↓ move   Enter open   f filter   s settle   n p part   ^Q quit     ? all keys
+```
+
+- **Every part has a heading, in T3's own words and order:** `Pinned`, `Active`, `Working`, `Snoozed`, `Settled`. T3
+  calls the second one Active in its guide and while a thread is dragged. "Yours" or "Needs you" would be wrong: it
+  also holds what you have read long ago.
+- **All five are the same thing,** a fold with its name and the number of its threads. Enter or a click closes and
+  opens it, and it stays that way. `n` and `p` go from part to part, and are in the hints as soon as there are three.
+- `Pinned` and `Active` are not there when they would be empty. `Working 0` stays an answer, but only when really no
+  agent works.
+- **Without headings:** the setting "Parts" on `none`, and the first screen when nothing is open. `by project` has
+  `Pinned`, then the projects as parts of the same form.
+
+**Why the numbers fit.** The rule counts every thread that works, wherever it stands. A part counts what stands in it,
+and says behind it how many of those work: `Pinned 3, 1 working`, `Active 24, 1 working`. So 13, 1 and 1 are the 15 in
+the rule, and nobody needs an explanation. `Working` itself has only its number. The words `1 working` are cyan
+everywhere, the name and the number quiet; only the name `Working` is cyan too.
+
+**A group** stands in from the parts: its triangle is above the titles, not in the column of the symbols, and the
+titles of its threads two cells further in. So the end of a group can be seen, and the empty line below it goes. Its
+line says `Release 0.3 3 threads, 1 working`, open or closed. As in T3, groups come before the other threads of
+`Active`, and keep their threads while these work.
+
+**A closed part or group hides nothing that waits:** it says `2 need you` first. If nobody waits it says what is new
+instead, `1 failed` or `3 done`.
+
+```text
+ Threads   homelab-dev, laptop                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ▸ Pinned 3, 1 working
+ ▸ Active 24, 2 need you, 1 working
+
+ ▾ Working 13
+▎$ Watch the restore run            Running command   homelab @homelab-dev   5m
+ ● Refactor the alert rules         Working           homelab @homelab-dev  12m
+ ● Read the bracket from the PDF    Working           scoreboard @laptop    26m
+ ● Count the points again           Working           scoreboard @laptop    31m
+ ● Compress the old recordings      Working           homelab @homelab-dev  48m
+   … 8 more rows
+
+ ▸ Snoozed 4   ▸ Settled 431
+
+
+
+
+
+
+
+ 15 working ──────────────────────────────────────────────────────── 40 threads
+ homelab @homelab-dev  Running command  Opus 5.5  main
+ ↑↓ move   Enter open   f filter   s settle   n p part   ^Q quit     ? all keys
+```
+
+With 40 open threads that is the way to see what works at one look: Enter on `Active` once, and it stays closed. `^G`
+still goes to the two that wait. Back in the list the mark is then on the heading of their part.
+
+### Small, little and spoken
+
+At 60 columns the headings are the same and the empty lines between the parts go. The state stays in words, the
+project is in the foot. Several machines that do not fit are `2 machines`.
+
+```text
+ Threads   2 machines                         2 need you ^G
+ ▾ Pinned 3, 1 working
+▎✓ Golden score timer drifts          Done              30m
+ ● Restore the photo library          Working            2h
+   Notes for the club evening                            4d
+ ▾ Active 24, 1 working
+   ▾ Release 0.3  3 threads, 1 working
+ !   Add keyboard control             Pending Approval  11m
+ $   Run the last checks              Running command   12m
+     Write the changes down                              1h
+ ? Which date format for the traini…  Awaiting Input    19m
+   ↓ 35 more
+ 15 working n ────────────────────────────────── 40 threads
+ scoreboard @laptop  Done  Opus 5.5
+ ↑↓ move   Enter open   f filter   n p part      ? all keys
+```
+
+With one machine, nothing pinned and no groups it is one heading more than before. It stays also then, because a
+heading that only sometimes is there is what made somebody wonder:
+
+```text
+ Threads   laptop                             2 need you ^G
+ ▾ Active 3
+▎! Add keyboard control for penalti…  Pending Approval  11m
+ ✓ Golden score timer drifts          Done              30m
+   Move member list to server                            2h
+ ▾ Working 2
+ $ Watch the restore run              Running command    5m
+ ● Refactor the alert rules           Working           12m
+ ▸ Settled 61
+
+
+
+ 2 working ────────────────────────────────────── 5 threads
+ scoreboard  Pending Approval  Opus 5.5
+ ↑↓ move   Enter open   f filter   s settle      ? all keys
+```
+
+In plain mode a heading is one spoken line, the numbers with what they count, and whether it is open. A group says
+that it is one.
+
+```text
+Threads, homelab-dev and laptop. 2 need you.
+Pinned, 3 threads, 1 working, open
+Done: Golden score timer drifts, scoreboard on laptop, 30m
+Working: Restore the photo library, homelab on homelab-dev, 2h
+Notes for the club evening, judo-club on homelab-dev, 4d
+Active, 24 threads, 1 working, open
+Group Release 0.3, 3 threads, 1 working, open
+Pending Approval: Add keyboard control, scoreboard on laptop, 11m
+```
+
+The numbers in the headings and in the rule change all the time with 13 agents. In plain mode such a change alone is
+no news, as with times that count on: the row is spoken when the mark comes to it, or when its part opens or closes.
+Somebody who needs you is said as before.
