@@ -288,6 +288,10 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     get empty() {
       return empty();
     },
+    waits: (typed) =>
+      mode === "names"
+        ? named.problem === null && answered.trim() !== typed
+        : inside.problem === null && inside.answer === null && typed.length >= LEAST_LETTERS,
     // How many there are in all only the machine knows, and it is not asked for that.
     total: () => shown,
     rows: (typed) => {

@@ -23,7 +23,7 @@ import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { route, type RouteHost } from "./route.ts";
-import { openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
+import { enterIfDue, openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
 import { createStack } from "./stack.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable, hintsOf } from "./table.ts";
@@ -469,6 +469,7 @@ export function createApp(options: AppOptions): RunningApp {
     // What a form was about can be gone, such as a machine that another window removed.
     const form = sheets.at(-1);
     if (form?.sheet.kind === "form" && rowsOf(form).length === 0) host.cancel(form);
+    else if (form) enterIfDue(form, host);
     const inList = stack.focus() === "list";
     const top = stack.top();
     const wide = top?.place === "wide";

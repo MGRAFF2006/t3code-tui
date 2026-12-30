@@ -1,4 +1,4 @@
-import { expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import {
   dangerLast,
@@ -7,6 +7,7 @@ import {
   type SheetRow,
   stepPick,
 } from "../../ui/blocks/sheet.ts";
+import { key } from "../../ui/testing.ts";
 import { createTestApp } from "../testing.ts";
 
 const row = (key: string, more: Partial<SheetRow> = {}): SheetRow => ({ key, title: key, ...more });
@@ -137,4 +138,66 @@ it("the filter works at once, also when other rows just came", async () => {
   await test.pass(0);
   await test.play("fscore");
   expect(test.screen.text()).toContain("❯ score");
+});
+
+describe("the words of a pick decide what Enter takes", () => {
+  /** Searches answer when they are told to, as over a slow line. */
+  const slow = () => {
+    const client = createFakeClient();
+    const { search } = client;
+    const waiting: Array<() => void> = [];
+    client.search = (...given) => {
+      const found = search(...given);
+      return { ...found, set: (...words) => void waiting.push(() => found.set(...words)) };
+    };
+    const test = createTestApp({ client });
+    const answer = async () => {
+      for (const each of waiting.splice(0)) each();
+      await test.pass(0);
+    };
+    const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+    return { test, answer, marked };
+  };
+  const paste = (text: string) => ({ type: "paste", text }) as const;
+
+  it("marks the best thread when it comes after the commands", async () => {
+    const { test, answer, marked } = slow();
+    await test.play("<ctrl+k>");
+    await test.send(paste("watch"));
+    await answer();
+    expect(marked()).toContain("Watch the restore run");
+    await test.play("<enter>");
+    expect(test.app.page().title().text).toBe("Watch the restore run");
+  });
+
+  it("Enter waits for the rows of this text, also with all keys in one go", async () => {
+    const { test, answer } = slow();
+    const before = test.app.overview().threads.map(({ shelf }) => shelf);
+    await test.play("<ctrl+k>");
+    for (const letter of "watch") test.screen.type(letter);
+    test.screen.send(key("enter"));
+    await test.pass(0);
+    expect(test.app.isFree()).toBe(false);
+    await answer();
+    expect(test.app.page().title().text).toBe("Watch the restore run");
+    expect(test.app.overview().threads.map(({ shelf }) => shelf)).toEqual(before);
+  });
+
+  it("another key takes the waiting Enter back, and rows for older words are never taken", async () => {
+    const { test, answer } = slow();
+    await test.play("<ctrl+k>member");
+    await answer();
+    await test.play("<ctrl+u>watch<enter>", "x");
+    await answer();
+    expect(test.app.isFree()).toBe(false);
+    expect(test.app.page().key).toBe("threads");
+  });
+
+  it("stays on the row somebody moved to when more arrives", async () => {
+    const { test, answer, marked } = slow();
+    await test.play("<ctrl+k>thread<down>");
+    const row = marked();
+    await answer();
+    expect(marked()).toBe(row);
+  });
 });
