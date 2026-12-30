@@ -8,6 +8,8 @@ export const DEMOS = [
   "none",
   "refused",
   "first",
+  "away",
+  "silent",
 ] as const;
 export type Demo = (typeof DEMOS)[number];
 export const isDemo = (name: string): name is Demo =>

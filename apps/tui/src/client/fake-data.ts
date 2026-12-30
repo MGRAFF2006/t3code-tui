@@ -394,10 +394,33 @@ export function fakeEntries(): Array<FakeEntry> {
 }
 
 /** Settled long ago: the server holds these back until someone asks for them. */
-export const fakeOlderEntries = (): Array<FakeEntry> =>
+/** What the laptop has when it is alone: nothing open, and 61 threads that are settled. */
+export const fakeLaptop = {
+  host: {
+    ...fakeHosts[1]!,
+    local: true,
+    phase: "connected" as const,
+    problem: null,
+    retryAt: null,
+    lastContact: null,
+  },
+  project: project(LAPTOP, "notes", "/home/mathis/notes"),
+  entries: (): ReadonlyArray<FakeEntry> => [
+    entry(
+      fakeLaptop.project,
+      "travel",
+      "Collect the travel times to the tournaments",
+      9 * 24 * 60,
+      (t) => t.ask("How long do we drive to each tournament?").say("The table is done.").finish(),
+      { shelf: "settled" },
+    ),
+  ],
+};
+
+export const fakeOlderEntries = (only?: Project): Array<FakeEntry> =>
   Array.from({ length: 60 }, (_, index) =>
     entry(
-      index % 2 === 0 ? fakeProjects.scoreboard : fakeProjects.site,
+      only ?? (index % 2 === 0 ? fakeProjects.scoreboard : fakeProjects.site),
       `older-${index + 1}`,
       `Finished task ${index + 1}`,
       (20 + index) * 24 * 60,

@@ -43,6 +43,8 @@ const OPEN: {
   workflows: (client, environmentId) => client.workflows(environmentId),
   workflowRun: (client, environmentId, runId) => client.workflowRun(environmentId, runId),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
+  knownMachines: (client) => client.knownMachines(),
+  connectKnown: (client, id, way) => client.connectKnown(id, way),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,
   providers: (client, environmentId) => client.providers(environmentId),

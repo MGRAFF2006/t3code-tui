@@ -16,9 +16,15 @@ import type {
   MachinesArea,
   MachinesState,
   SshQuestion,
-  SshSetup,
-  SshSetupState,
 } from "./areas/machines/types.ts";
+import { SETUP_START } from "./areas/known/setup.ts";
+import type {
+  KnownArea,
+  KnownMachines,
+  KnownMachinesState,
+  Setup,
+  SetupState,
+} from "./areas/known/types.ts";
 import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
@@ -71,6 +77,7 @@ export const machineBoxes = (
   | "archivedThreads"
   | "tagFilter"
   | keyof MachinesArea
+  | keyof KnownArea
   | keyof PlacementArea
   | "openLinked"
 > => {
@@ -244,14 +251,25 @@ export const machineBoxes = (
     placeThread: (from, model) => bridge.call("placeThread", [from, model]),
     sshHosts: () => bridge.call("sshHosts", []),
     addSsh: (host) =>
-      forward<SshSetupState, SshSetup>(
-        bridge.watch<"addSsh", SshSetupState>("addSsh", [host], {
-          state: "running",
-          problem: null,
-          environmentId: null,
+      forward<SetupState, Setup>(
+        bridge.watch<"addSsh", SetupState>("addSsh", [host], SETUP_START),
+        [],
+        ["answer", "cancel"],
+      ),
+    knownMachines: () =>
+      forward<KnownMachinesState, KnownMachines>(
+        bridge.watch<"knownMachines", KnownMachinesState>("knownMachines", [], {
+          loading: true,
+          machines: [],
         }),
         [],
-        ["cancel"],
+        ["refresh"],
+      ),
+    connectKnown: (id, way) =>
+      forward<SetupState, Setup>(
+        bridge.watch<"connectKnown", SetupState>("connectKnown", [id, way], SETUP_START),
+        [],
+        ["answer", "cancel"],
       ),
     sshQuestions: bridge.watch("sshQuestions", [], {
       questions: [] as ReadonlyArray<SshQuestion>,

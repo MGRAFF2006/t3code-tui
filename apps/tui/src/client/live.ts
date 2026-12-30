@@ -12,6 +12,7 @@ import { createWorktrees } from "./areas/worktrees/live.ts";
 import { createRepositories } from "./areas/repositories/live.ts";
 import { createProviders } from "./areas/providers/live.ts";
 import { createUsage } from "./areas/usage/live.ts";
+import { createKnown } from "./areas/known/live.ts";
 import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
 import { createLinks } from "./areas/links/live.ts";
@@ -187,6 +188,7 @@ export function startLive(
 
   const search = createSearch({ atoms, registry, overview, searchable });
   const terminals = createTerminals(services);
+  const { connectSsh, ...known } = createKnown(services);
   const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
   // A crash between copying a file and saving its draft leaves the copy behind.
@@ -238,7 +240,8 @@ export function startLive(
     ...createDevices(services),
     ...createWorkflows(services),
     ...createLinks(services),
-    ...createMachineList(services, sshQuestions),
+    ...createMachineList(services, sshQuestions, connectSsh),
+    ...known,
     ...createProviders(services),
     ...createUsage(services, () => overview.get().hosts.map(({ environmentId }) => environmentId)),
     ...createRepositories(services),
