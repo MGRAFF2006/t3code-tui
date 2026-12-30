@@ -119,6 +119,7 @@ export function openCommit(
           files === null ? `all ${counts.all}` : `${counts.going} of ${counts.all}`,
           "v on a file takes it out",
         ),
+        enter: "back to the files",
         run: () => app.closeSheets(),
       },
       {
@@ -132,6 +133,7 @@ export function openCommit(
               ? "and more"
               : undefined,
         ),
+        enter: "write",
         run: () =>
           app.open({
             kind: "ask",
@@ -167,6 +169,7 @@ export function openCommit(
           "go",
           `${words()[2]}${files === null ? "" : ` ${count(counts.going, "file")}`}`,
         ),
+        enter: "commit",
         run: commit,
       },
     ];
@@ -175,6 +178,7 @@ export function openCommit(
   app.open({
     kind: "form",
     title: "Commit",
+    start: () => (values.message.trim() === "" ? "message" : "go"),
     rows: () =>
       rows().map((row) =>
         row.key === "go"

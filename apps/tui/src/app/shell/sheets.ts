@@ -88,6 +88,11 @@ export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
     open.pick.moved !== true
   )
     open.pick = { ...open.pick, key: undefined, top: 0 };
+  if (open.sheet.kind === "form" && open.sheet.start && open.pick.moved !== true) {
+    const key = open.sheet.start();
+    const mark = rows.findIndex((row) => row.key === key);
+    if (mark >= 0) open.pick = { ...open.pick, mark, key };
+  }
   if (open.sheet.kind === "pick" || open.sheet.kind === "form")
     open.pick = followPick(
       open.pick,
@@ -308,7 +313,10 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
       ...(sheet.hints ?? []),
       out,
     ];
-  if (sheet.kind === "form") return [enter("change"), move, ...(sheet.hints ?? []), out];
+  if (sheet.kind === "form") {
+    const usual = marked?.acts ? "do it" : "change";
+    return [enter(own ?? usual), move, ...(sheet.hints ?? []), out];
+  }
   if (sheet.kind === "text")
     return [
       ...(sheet.keys ?? []).map(({ key, label, run }) => ({ keys: key, label, run })),

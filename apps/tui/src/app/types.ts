@@ -340,6 +340,8 @@ export interface AskSheet extends SheetBase {
 /** Rows of name and value. The rows open other sheets or act. */
 export interface FormSheet extends SheetBase {
   readonly kind: "form";
+  /** The key of the row where most people go on. It holds until somebody moves the bar. Otherwise the first one is marked. */
+  readonly start?: () => string;
   readonly rows: () => ReadonlyArray<PickRow>;
 }
 

@@ -15,15 +15,15 @@
    18 +   return timer.pausedAt === null ? timer.deadline - now :
       ↪ timer.deadline - timer.pausedAt;
  Commit ────────────────────────────────────────────────────────────────────────
-▎  Files           3 of 4  v on a file takes it out
-   Message         written for you  from the changes
+   Files           3 of 4  v on a file takes it out
+▎  Message         written for you  from the changes
    Branch          fix/golden-score
    Then            stay here
    Commit 3 files
 
  File 1 of 4   1 file not in the commit ────────────────────────────────────────
 
- Enter change   ↑↓ move   Esc back                                   ? all keys
+ Enter write   ↑↓ move   Esc back                                    ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
@@ -40,15 +40,15 @@ bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
 bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 bbbbbbllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
  aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-mnnooooooooooooooooppppppoooooooooooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-   bbbbbbbbbbbbbbbb               bbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb      bbbbbbbbbbbbbbbbbbbbbbbbbb
+mnnoooooooooooooooopppppppppppppppoooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnn
    bbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbb
    aaaaaaaaaaaaaa
 
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffff
 
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+ aaaaabbbbbb   aabbbbb   aaabbbbb                                    abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
