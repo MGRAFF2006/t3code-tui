@@ -103,9 +103,9 @@ export function createView(input: {
           failed,
           news,
           loadingEarlier: slow,
+          freshStarts,
           asked,
           stopped,
-          freshStarts,
           agentsOpen: opens.agentsOpen,
         }),
       };

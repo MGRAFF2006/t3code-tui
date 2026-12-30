@@ -51,10 +51,10 @@ export type Item = ItemBase &
       }
     /** Everything below it came after the last visit. */
     | { readonly kind: "new"; readonly since: number }
-    /** The end of a turn that did not come to its own end. */
-    | {
     /** The agent began anew with the message below and knows nothing of what stands above. */
     | { readonly kind: "fresh" }
+    /** The end of a turn that did not come to its own end. */
+    | {
         readonly kind: "stopped";
         readonly from: number | null;
         readonly to: number;
@@ -70,6 +70,8 @@ export interface ArrangeOptions {
   /** Later entries are new, or null when nothing is. */
   readonly news: News | null;
   readonly loadingEarlier: boolean;
+  /** Messages with which the agent began anew. */
+  readonly freshStarts?: ReadonlyArray<string>;
   readonly agentsOpen: (key: string, active: number) => boolean;
   /** What a request that waits already says above the box. */
   readonly asked: ReadonlyArray<string>;
@@ -77,8 +79,6 @@ export interface ArrangeOptions {
   readonly failed: boolean;
   /** The turn that was stopped from here, before T3 says so itself. */
   readonly stopped: {
-  /** Messages with which the agent began anew. */
-  readonly freshStarts?: ReadonlyArray<string>;
     readonly runId: Entry["runId"];
     readonly from: number | null;
     readonly to: number;
@@ -206,6 +206,8 @@ export function arrange(
     const entry = entries[index]!;
     const { key } = entry;
     if (key === marker) items.push({ kind: "new", key: "new", since: news!.since });
+    if (entry.kind === "message" && options.freshStarts?.includes(entry.id))
+      items.push({ kind: "fresh", key: `fresh:${key}` });
     if (groupKey !== null && !isInside(entries, index)) groupKey = null;
     switch (entry.kind) {
       case "fold":
@@ -219,8 +221,6 @@ export function arrange(
           });
         else if (entry.agents && entry.agents.total > 0) {
           const own = entries.filter(
-    if (entry.kind === "message" && options.freshStarts?.includes(entry.id))
-      items.push({ kind: "fresh", key: `fresh:${key}` });
             (each): each is Subagent => each.kind === "subagent" && each.runId === entry.runId,
           );
           if (own.length === 0) agentsOf([], entry.agents);

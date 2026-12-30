@@ -102,8 +102,8 @@ export const conversationActions: ReadonlyArray<Action> = [
     run: (app) => conversation(app)?.openInBrowser(),
   },
   ...stashActions,
+  ...freshActions,
   ...shareActions,
   ...boxActions,
   ...moreActions,
 ];
-  ...freshActions,
