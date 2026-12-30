@@ -5,6 +5,7 @@ import json, os, random, re, signal, subprocess as sp, sys, time
 from pathlib import Path
 
 HOME, PROGRAM, OUT, SERVER = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), sys.argv[4]
+COMMAND = re.search(r'COMMAND = "(\w+)"', (Path(__file__).parents[2] / "src/name.ts").read_text())[1]
 HERE = Path(__file__).parent
 FONT, STRIP, SIZE = "MesloLGS Nerd Font Mono", 46, 13.5
 ENV = {k: v for k, v in os.environ.items() if not re.match(r"SSH_|TMUX|STY|XDG_|LC_|WAYLAND", k)}
@@ -108,7 +109,7 @@ BROKEN = ("talks to T3 stopped", "not connected", "Provider error")
 
 def prepare():
     """The first start signs in and fills the list that the next one shows at once. Some threads were read before."""
-    text("t3-tui", pace=20)
+    text(COMMAND, pace=20)
     keys("Return")
     see("Nightly backup", "2 need you", "Kontaktformular", without=("connecting",), within=40)
     for title, answer in (("golden score", "Pause of 5 s"), ("größere", "kanji keep"), ("member list", "0.8 s earlier"), ("alert", "file now"), ("kontakt", "Mindestzeit")):
@@ -124,8 +125,8 @@ def prepare():
 def story(window):
     picture = window.picture
     time.sleep(0.6)
-    scene("t3-tui", "your threads are there at once")
-    text("t3-tui")
+    scene(COMMAND, "your threads are there at once")
+    text(COMMAND)
     keys("Return")
     see("Nightly backup", "Golden score", "2 need you", "settled", without=BROKEN, hold=1.7)
     picture("120x40-threads")
@@ -234,13 +235,13 @@ def film():
     time.sleep(1)
     # The keyboard has the umlauts of the sentence.
     sp.run(["setxkbmap", "de"], env=ENV)
-    settings = (HOME / ".config/t3-tui/settings.json").read_text()
+    settings = (HOME / f".config/{COMMAND}/settings.json").read_text()
     screen = Screen(120, 40)
     window = Window(120, 40, SIZE)
     prepare()
     window.close()
     # Whatever a key changed by mistake is taken back.
-    (HOME / ".config/t3-tui/settings.json").write_text(settings)
+    (HOME / f".config/{COMMAND}/settings.json").write_text(settings)
     window = Window(120, 40, SIZE)
     width, height = window.width // 2 * 2, window.height // 2 * 2
     raw = OUT / "raw.mkv"
@@ -259,7 +260,7 @@ def film():
     (OUT / "marks.json").write_text(json.dumps([[round(when - begin, 2), key, words] for when, key, words in said], indent=0, ensure_ascii=False))
     window.close()
     sp.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-vf", f"pad=iw:ih+{STRIP}:0:0:0x242933,ass={OUT}/captions.ass", "-c:v", "libx264", "-preset", "slow",
-        "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT / "t3-tui.mp4")], check=True)
+        "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT / f"{COMMAND}.mp4")], check=True)
     raw.unlink()
 
 
@@ -270,7 +271,7 @@ def pictures():
     screen = Screen(80, 24)
     screen.name = "the small pictures"
     window = Window(80, 24, SIZE)
-    text("t3-tui", pace=20)
+    text(COMMAND, pace=20)
     keys("Return")
     see("Add keyboard control .*Pending Approval", without=("connecting",), hold=1)
     window.picture("80x24-1-threads")
@@ -304,7 +305,7 @@ def sheet():
     folder.mkdir()
     for index, (when, *_) in enumerate(marks):
         until = marks[index + 1][0] - 0.15 if index + 1 < len(marks) else when + 1
-        sp.run(["ffmpeg", "-loglevel", "error", "-ss", str(until), "-i", str(OUT / "t3-tui.mp4"), "-frames:v", "1", str(folder / f"{index:02}.png")], check=True)
+        sp.run(["ffmpeg", "-loglevel", "error", "-ss", str(until), "-i", str(OUT / f"{COMMAND}.mp4"), "-frames:v", "1", str(folder / f"{index:02}.png")], check=True)
     sp.run(["montage", *map(str, sorted(folder.glob("*.png"))), "-tile", "3x", "-geometry", "700x+5+5", "-background", "#888", str(OUT / "scenes.jpg")], check=True)
     for each in folder.iterdir():
         each.unlink()
