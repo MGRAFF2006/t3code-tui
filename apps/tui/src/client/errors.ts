@@ -36,6 +36,24 @@ const asSentence = (message: string) => {
 export const notConnected = (host: string) =>
   `${host} is not connected. Wait for it or press retry.`;
 
+const noAccess = (host: string) =>
+  `${host} no longer accepts this client. Sign in again or remove it.`;
+
+/** What client-runtime says of a machine in words for its makers, with ids of credentials and installations. */
+function aboutAccess(message: string | null, host: string): string | null {
+  if (
+    /^(?:Connection (?:credential|profile) .+ is unavailable|Could not authorize the environment request|The environment session was revoked)/u.test(
+      message ?? "",
+    )
+  )
+    return noAccess(host);
+  if (/^This address now runs a different T3 Code install/u.test(message ?? ""))
+    return `Another T3 Code answers at the address of ${host}. Remove the machine and add it again.`;
+  return /^The environment credential is invalid/u.test(message ?? "")
+    ? "This link or code was used already or has run out. Ask for a new one."
+    : null;
+}
+
 const isGitError = Schema.is(GitCommandError);
 const isGitManagerError = Schema.is(GitManagerError);
 
@@ -72,6 +90,8 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
   }
   // Its message begins with the name of the operation.
   const message = isGitManagerError(error) ? error.detail : errorDisplayMessage(error);
+  const access = aboutAccess(message, host);
+  if (access !== null) return access;
   if (tag === "EnvironmentNotRegisteredError" || isTransportConnectionErrorMessage(message))
     return notConnected(host);
   const silent = /^Failed to fetch remote environment endpoint (\S+) \(.*Transport error/u.exec(
@@ -119,18 +139,17 @@ export function hostProblem(
       const reason = connectionErrorText(connection);
       return reason === null
         ? `The connection to ${label} dropped. T3 is trying again.`
-        : asSentence(reason);
+        : (aboutAccess(reason, label) ?? asSentence(reason));
     }
     case "error":
     case "unsupported": {
-      if (cause === "session_revoked")
-        return `This client's access to ${label} was taken away. Sign in again to use it.`;
+      if (cause === "session_revoked") return noAccess(label);
       if (cause === "session_expired")
         return `This client's access to ${label} has run out. Sign in again.`;
       const reason = connectionErrorText(connection);
       return reason === null
         ? `${label} refused the connection. Run \`t3 pair\` there and pair it again.`
-        : asSentence(reason);
+        : (aboutAccess(reason, label) ?? asSentence(reason));
     }
   }
 }

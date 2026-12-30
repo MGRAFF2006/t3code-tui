@@ -3,7 +3,6 @@ import {
   canEditRouteAddress,
   type ConnectionCatalogEntry,
   connectionDiagnosisText,
-  connectionErrorText,
   ConnectionOnboarding,
   connectionRouteAddress,
   connectionRouteId,
@@ -34,7 +33,7 @@ import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { Asker } from "../../ask.ts";
-import { commandResult, done, failure } from "../../errors.ts";
+import { commandResult, done, failure, hostProblem } from "../../errors.ts";
 import { PHASES } from "../../rows.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
@@ -200,7 +199,14 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         label: entry.target.label,
         on: entry.enabled,
         phase: entry.enabled ? PHASES[connection.phase] : "off",
-        problem: entry.enabled ? connectionErrorText(connection) : null,
+        problem: entry.enabled
+          ? hostProblem(
+              entry.target.label,
+              connection,
+              AsyncResult.getOrElse(get(atoms.catalog.stateAtom(environmentId)), () => null)
+                ?.lastFailure?.failureCause,
+            )
+          : null,
         diagnosis: diagnosisOf(get, environmentId, entry.target.label, version),
         mcpUrl: environmentMcpUrl({
           entry,

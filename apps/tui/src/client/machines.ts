@@ -241,9 +241,7 @@ export function createMachines(input: {
       if (local?.environmentId === environmentId) local = null;
       return {
         ok: true,
-        note: ended
-          ? null
-          : `${label} could not be told. Remove this client there under Settings, Connections.`,
+        note: ended ? null : `${label} was not reached. Remove this client there too.`,
       };
     },
     close: () => clearInterval(localTimer),

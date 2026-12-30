@@ -357,10 +357,58 @@ function sessions() {
   };
   return {
     count: () => mine().length,
-    revoke: () => {
+    /** One session, or with none named every terminal client's. */
+    revoke: (sessionId?: string) => {
+      if (sessionId !== undefined) return void cli("revoke", sessionId);
       for (const session of mine()) cli("revoke", session.sessionId);
     },
   };
+}
+
+/** Access is withdrawn again and again while the person presses retry. */
+async function withdrawn(client: T3Client) {
+  if (!serverSource) return;
+  const server = sessions();
+  const host = () => client.overview.get().hosts[0]!;
+  const seen = new Set<string>();
+  const stop = client.overview.subscribe(() => {
+    const { phase, signIn, problem } = host();
+    seen.add(`${phase}${signIn ? ", sign in" : ""}: ${problem}`);
+  });
+  const list = client.machines();
+  const stopList = list.subscribe(() => {
+    const [machine] = list.get().machines;
+    if (machine) seen.add(`machine ${machine.phase}: ${machine.problem}`);
+  });
+  const { environmentId } = host();
+  for (let round = 0; round < 3; round += 1) {
+    const settings = client.settings(environmentId);
+    const thread = client.open(client.overview.get().threads[0]!.ref);
+    const who = client.access(environmentId);
+    await until(who, ({ sessions: all }) => all.some(({ current }) => current), 8_000);
+    const own = who.get().sessions.find(({ current }) => current)?.id;
+    who.close();
+    if (own === undefined) return report("its own session", false, who.get());
+    server.revoke(own);
+    for (let press = 0; press < 25; press += 1) {
+      client.retry(environmentId);
+      if (press % 5 === 0) {
+        const said = await client.rename(thread.get().ref, "Renamed");
+        seen.add(`rename: ${JSON.stringify(said)}`);
+        const set = await settings.set("keepAwakeWhileAgentsWork", true);
+        seen.add(`settings: ${JSON.stringify(set)}`);
+      }
+      await pause(60);
+    }
+    await until(client.overview, () => host().signIn, 8_000);
+    settings.close();
+    thread.close();
+    report(`round ${round + 1}`, (await client.signInLocal()).ok, host());
+  }
+  stop();
+  stopList();
+  list.close();
+  report("nothing died", client.overview.get().problem === null, [...seen]);
 }
 
 async function access(client: T3Client) {
@@ -494,6 +542,7 @@ const parts = {
   requests,
   organizing,
   messageDuringApproval,
+  withdrawn,
   access,
   restarts,
   lostSends,

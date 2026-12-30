@@ -21,3 +21,18 @@ it("names a thread in T3's refusal by its title and shows no id of any kind", ()
     nameThreads(() => null);
   }
 });
+
+it("says of refused access what to do, without a credential or an id", () => {
+  const id = "1c2ef0e3-1111-4222-8333-444455556666";
+  const said = (message: string) => errorSentence(new Error(message), "nas", "It failed.");
+  for (const message of [
+    `Connection credential bearer:${id} is unavailable.`,
+    `Connection profile bearer:${id}:http://10.0.0.2:3773 is unavailable.`,
+    "Could not authorize the environment request.",
+    "The environment session was revoked.",
+  ])
+    expect(said(message)).toBe("nas no longer accepts this client. Sign in again or remove it.");
+  expect(
+    said(`This address now runs a different T3 Code install (${id}, not ${id}). Remove it.`),
+  ).toBe("Another T3 Code answers at the address of nas. Remove the machine and add it again.");
+});

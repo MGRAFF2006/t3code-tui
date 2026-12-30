@@ -718,9 +718,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         });
         return {
           ok: true as const,
-          note: reached
-            ? null
-            : "That machine could not be told. Remove this client there under Settings, Connections.",
+          note: reached ? null : "That machine was not reached. Remove this client there too.",
         };
       }),
     close: () => Promise.resolve(),
@@ -781,7 +779,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         setHost(environmentId, {
           phase: "blocked",
           signIn: true,
-          problem: "This client's access was taken away. Sign in again to use it.",
+          problem: "This machine no longer accepts this client. Sign in again or remove it.",
         });
       },
       goLive: () => {
