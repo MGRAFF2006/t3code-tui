@@ -68,7 +68,9 @@ export function createList(
       const query = options.query?.() ?? "";
       if (query !== looked) {
         looked = query;
-        touched = false;
+        // Without words again, the bar stays on what was found.
+        if (query !== "") touched = false;
+        else if (state.mark !== null) touched = true;
       }
       const words =
         shown.length === 0

@@ -67,3 +67,13 @@ it("looks at the worktrees again when their machine comes back", async () => {
   await test.pass(0);
   expect(test.screen.text()).not.toContain("homelab-dev is not connected.");
 });
+
+it("stays on the project that was found once the filter is gone", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+k>projects<enter>", "f", "judo", "<escape>");
+  expect(test.screen.text()).toMatch(/▎ +judo-club-site/u);
+  expect(test.screen.text()).toContain("scoreboard ");
+  // Other words begin at the first row again.
+  await test.play("f", "homelab");
+  expect(test.screen.text()).not.toMatch(/▎ +judo-club-site +\d/u);
+});
