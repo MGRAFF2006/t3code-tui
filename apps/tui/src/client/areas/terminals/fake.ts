@@ -28,6 +28,8 @@ interface FakeShell {
 export interface FakeTerminals extends TerminalArea {
   /** Lets a terminal print something. */
   readonly print: (ref: ThreadRef, id: string, data: string) => void;
+  /** T3 ends the terminals of a thread that is archived or deleted. */
+  readonly endAll: (ref: ThreadRef) => void;
 }
 
 /** Shells that echo, know `ls`, `pnpm test` and `exit`, and forget everything when they end. */
@@ -97,6 +99,13 @@ export function fakeTerminals(
 
   return {
     terminals: { get: list.get, subscribe: list.subscribe },
+    endAll: ({ environmentId, threadId }) => {
+      for (const { ref, id } of list.get().terminals) {
+        const shell = shells.get(keyOf(ref, id));
+        if (shell && ref.environmentId === environmentId && ref.threadId === threadId)
+          end(ref, id, shell);
+      }
+    },
     print: (ref, id, data) => {
       const shell = shells.get(keyOf(ref, id));
       if (shell) print(shell, data);

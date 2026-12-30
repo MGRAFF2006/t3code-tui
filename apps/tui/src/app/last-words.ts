@@ -4,8 +4,9 @@
  */
 // oxlint-disable effecttsgo/global-console, effecttsgo/node-builtin-import, effecttsgo/global-date -- no Effect in this layer
 import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { privateFolder } from "../client/files.ts";
+import { privateFolder, writeText } from "../client/files.ts";
 import { plainly, withoutSecrets } from "../client/secrets.ts";
 
 const MOST = 40_000;
@@ -34,6 +35,17 @@ export function keepReason(folder: string, text: string): string | null {
     // The mode above only counts for a new file.
     NodeFS.chmodSync(file, 0o600);
     return file;
+  } catch {
+    return null;
+  }
+}
+
+/** A mistake that did not end the program. Returns where it stands, with `~` for the home folder, or null. */
+export function keepMistake(folder: string, version: string, cause: unknown): string | null {
+  const file = NodePath.join(folder, "last-crash.txt");
+  try {
+    writeText(file, reasonText(cause, version, Date.now()));
+    return file.replace(NodeOS.homedir(), "~");
   } catch {
     return null;
   }

@@ -20,6 +20,7 @@ import { createActing } from "./acting.ts";
 import { drawBottom, noticeRows } from "./bottom.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
+import { createGuard, guardedClock, type Note } from "./guard.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
 import { route, type RouteHost } from "./route.ts";
@@ -42,6 +43,8 @@ export interface AppOptions {
   /** The folder the program was started in. */
   readonly folder: string | null;
   readonly quit: () => void;
+  /** Writes down a mistake of this client that did not end the program, and says where. */
+  readonly note?: Note;
 }
 
 export interface RunningApp extends App {
@@ -51,12 +54,19 @@ export interface RunningApp extends App {
 const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
 
 export function createApp(options: AppOptions): RunningApp {
-  const { terminal, renderer, client, clock } = options;
+  const { terminal, renderer, client } = options;
+  const clock = guardedClock(options.clock, () => guard);
   let settings = options.settings.read();
   const stack = createStack();
   const undo = createUndo();
   const redraw = (reason: "input" | "data" = "input") => renderer.request(reason);
   const feedback = createFeedback(clock, redraw);
+  const guard = createGuard({
+    note: options.note,
+    fail: (text) => feedback.show({ text, kind: "failed", run: null }),
+    leave: (page) => stack.leave(page),
+  });
+  renderer.onMistake(guard.broke);
   let sheets: ReadonlyArray<OpenSheet> = [];
   let busy: string | (() => string) | null = null;
   const busyWords = () => (typeof busy === "function" ? busy() : busy);
@@ -405,15 +415,23 @@ export function createApp(options: AppOptions): RunningApp {
       });
       return page;
     };
+    const guarded = (...what: Parameters<typeof part>): Page | null => {
+      let drawn: Page | null = null;
+      const [, page] = what;
+      guard.draws(page, page === list || page === nothing, () => {
+        drawn = part(...what);
+      });
+      return drawn;
+    };
     // Sheets open over the page, also while the keys are in the list beside it.
     const main = layout.beside ? before! : (top ?? nothing);
     const drawn = [
-      part(layout.list, list, { active: inList && sheet === null, sheet: layout.main === null }),
-      part(layout.main, main, {
+      guarded(layout.list, list, { active: inList && sheet === null, sheet: layout.main === null }),
+      guarded(layout.main, main, {
         active: !inList && layout.beside === null,
         sheet: layout.beside === null,
       }),
-      layout.beside && top ? part(layout.beside, top, { active: !inList, sheet: true }) : null,
+      layout.beside && top ? guarded(layout.beside, top, { active: !inList, sheet: true }) : null,
     ].filter((page) => page !== null);
     for (const x of layout.dividers)
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
@@ -478,7 +496,7 @@ export function createApp(options: AppOptions): RunningApp {
     if (active() !== page && notice?.kind === "said" && feedback.notice() === notice)
       feedback.clear();
   }
-  const offEvents = terminal.onEvent((event) => {
+  const onEvent = (event: TerminalEvent) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
@@ -496,7 +514,8 @@ export function createApp(options: AppOptions): RunningApp {
       // The row under the bar went away a moment ago, and this key was meant for it.
     } else if (event.type !== "mouse") take(event);
     redraw();
-  });
+  };
+  const offEvents = terminal.onEvent((event) => guard.run(() => onEvent(event)));
   configure();
   renderer.setView(draw);
 

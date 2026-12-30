@@ -506,7 +506,11 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   };
   const beforeSettled = new Map<string, ThreadRow>();
   const held = fakeOlderEntries();
-  const { print: printInTerminal, ...terminalArea } = fakeTerminals(
+  const {
+    print: printInTerminal,
+    endAll: endTerminalsOf,
+    ...terminalArea
+  } = fakeTerminals(
     simulation,
     [...entries.values()].find((entry) => entry.row.title.startsWith("Golden score"))!.row.ref,
     FAKE_NOW,
@@ -662,6 +666,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         publish();
       },
       remove: ({ environmentId, threadId }) => {
+        endTerminalsOf({ environmentId, threadId });
         const key = `${environmentId}:${threadId}`;
         const entry = entries.get(key)!;
         entries.delete(key);

@@ -49,6 +49,8 @@ export interface OwnRenderer extends Renderer {
   readonly screen: Grid;
   /** What is drawn for: the terminal's capabilities after theme and `force`. */
   readonly capabilities: Capabilities;
+  /** Who hears of an error that a click caused. Without anybody it is thrown on. */
+  onMistake(listener: (cause: unknown) => void): void;
   configure(options: { readonly theme?: ThemeOptions; readonly nerdFont?: boolean }): void;
 }
 
@@ -168,6 +170,16 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     request("input");
   }
 
+  let mistake: ((cause: unknown) => void) | null = null;
+  const guarded = (work: () => void) => {
+    try {
+      work();
+    } catch (cause) {
+      if (mistake === null) throw cause;
+      mistake(cause);
+    }
+  };
+
   function dropSelection(): void {
     selection = null;
     cancelScroll?.();
@@ -180,7 +192,8 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     const by = selection?.scrolls(front.height) ?? 0;
     if (by === 0 || pressed === null) return;
     const action = by < 0 ? "wheel-up" : "wheel-down";
-    mouse.send({ ...pressed, action, button: null }, frame.hits);
+    const wheel: MouseEvent = { ...pressed, action, button: null };
+    guarded(() => mouse.send(wheel, frame.hits));
     request("input");
     cancelScroll = clock.later(SCROLL_INTERVAL, scrollOn);
   }
@@ -237,7 +250,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   }
 
   const offEvent = terminal.onEvent((event) => {
-    if (event.type === "mouse") onMouse(event);
+    if (event.type === "mouse") guarded(() => onMouse(event));
     else if (event.type === "resize") redraw();
     else if (event.type === "changed") {
       images.forget();
@@ -259,6 +272,9 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       return capabilities;
     },
     request,
+    onMistake(listener) {
+      mistake = listener;
+    },
     setView(next) {
       view = next;
       request("input");

@@ -40,7 +40,7 @@ async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { 
     { createRenderer },
     { createApp },
     settings,
-    { keepLastWords },
+    { keepLastWords, keepMistake },
     { clientFolders },
   ] = await Promise.all([
     import("./term/terminal.ts"),
@@ -81,6 +81,10 @@ async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { 
     clock,
     settings: file,
     folder: process.cwd(),
+    // The made-up data leaves nothing behind.
+    ...(demo === null && {
+      note: (cause: unknown) => keepMistake(clientFolders().state, version, cause),
+    }),
     quit: () => {
       if (leaving) return;
       leaving = true;
