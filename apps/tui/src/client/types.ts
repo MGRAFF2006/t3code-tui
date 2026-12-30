@@ -11,6 +11,7 @@ import type {
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
+import type { AuthEnvironmentScope } from "@t3tools/contracts/auth";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
   ProviderApprovalDecision,
@@ -92,6 +93,11 @@ export interface Host {
   readonly lastContact: number | null;
   /** Worth saying once per run of the client, but nothing is wrong: this machine's T3 is newer than this client. */
   readonly notice: string | null;
+  /**
+   * What this client may do there, in T3's words; the server decides again each time. null while it is not known yet, and
+   * then nothing should be greyed out. `docs/rights.md` says what needs which.
+   */
+  readonly rights: ReadonlyArray<AuthEnvironmentScope> | null;
   /** Where its T3 opens in a browser on this computer. `webPage` makes the address of a page of it. */
   readonly web?: string | null;
 }
@@ -126,6 +132,11 @@ export interface ThreadRow extends ManagedRow {
    * certain. A queue held after a failure or by a server before `handoffBlocked` is not known from the list.
    */
   readonly paused: boolean;
+  /**
+   * A restart of its T3 ended the last turn, and nothing went on by itself. A new message ends this, and so does removing one
+   * that waited, because the list only knows the last turn.
+   */
+  readonly cutOff: boolean;
   /** A finished plan waits for the person ("Plan Ready"). */
   readonly planReady: boolean;
   /** Finished or failed since the person last looked. */

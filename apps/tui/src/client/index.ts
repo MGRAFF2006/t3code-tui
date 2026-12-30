@@ -62,6 +62,7 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
         phase: "connecting",
         problem: null,
         notice: null,
+        rights: null,
         retryAt: null,
         lastContact: host.phase === "connected" ? savedAt : host.lastContact,
       })),
@@ -70,6 +71,8 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
         ...row,
         hasDraft: drafts.has(row.key),
         terminalRunning: false,
+        // Written by a version that did not know it yet.
+        cutOff: row.cutOff ?? false,
       })),
     };
   } catch {

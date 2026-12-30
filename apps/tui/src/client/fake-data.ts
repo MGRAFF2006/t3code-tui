@@ -1,4 +1,5 @@
 /** The same projects and situations as the seeded test server, with fixed ids and times. */
+import { AuthAdministrativeClientScopes } from "@t3tools/contracts/auth";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -22,6 +23,7 @@ export const fakeHosts: ReadonlyArray<Host> = [
     signIn: false,
     problem: null,
     notice: null,
+    rights: AuthAdministrativeClientScopes,
     retryAt: null,
     lastContact: null,
     web: "http://127.0.0.1:3773",
@@ -34,6 +36,7 @@ export const fakeHosts: ReadonlyArray<Host> = [
     signIn: false,
     problem: "laptop does not answer. Check that it is awake and T3 Code is running there.",
     notice: null,
+    rights: AuthAdministrativeClientScopes,
     retryAt: FAKE_NOW + 12_000,
     lastContact: FAKE_NOW - 2 * 60 * MINUTE,
   },
@@ -165,6 +168,7 @@ function entry(
       snoozedUntil: null,
       terminalRunning: false,
       paused: false,
+      cutOff: false,
       hasDraft: false,
       branch: null,
       worktree: null,

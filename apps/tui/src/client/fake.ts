@@ -100,6 +100,10 @@ export interface FakeControls
   readonly ask: (ref: ThreadRef, what: "secret" | "several secrets" | "feedback") => void;
   /** Ends the turn that runs, or a new one, with an error of the provider. */
   readonly failTurn: (ref: ThreadRef) => void;
+  /** T3 is started again while the thread works, and its turn does not go on. */
+  readonly cutOff: (ref: ThreadRef) => void;
+  /** What this client may do on a machine from now on. */
+  readonly allow: (environmentId: EnvironmentId, rights: Host["rights"]) => void;
   readonly suggestPrompt: (ref: ThreadRef, text: string | null) => void;
   /** Its subagents wait for the person. A side chat of the fake that asks shows up by itself. */
   readonly childrenAsk: (ref: ThreadRef, requests: ReadonlyArray<ChildRequest>) => void;
@@ -241,6 +245,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         entry.thread.projection.runs.some(
           ({ status, queueHeld }) => status === "queued" && queueHeld === true,
         ),
+      cutOff: !running && entry.thread.projection.runs.at(-1)?.status === "cancelled",
       planReady: !running && request === undefined ? entry.thread.planReady : false,
       hasDraft: entry.draft.get() !== "" || entry.draft.attachments.get().length > 0,
       ...patch,
@@ -442,6 +447,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         snoozedUntil: null,
         terminalRunning: false,
         paused: false,
+        cutOff: false,
         ...PLAIN,
         hasDraft: false,
         branch:
@@ -771,6 +777,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
           if (!entry.thread.run) entry.thread.ask("Look at the backup.");
           entry.thread.fail("The connection to the model was lost.");
         }),
+      cutOff: (ref) =>
+        during(ref, (entry) => {
+          if (!entry.thread.run) entry.thread.ask("Look at the backup.");
+          entry.thread.finish("cancelled");
+        }),
+      allow: (environmentId, rights) => setHost(environmentId, { rights }),
       suggestPrompt: (ref, text) =>
         during(ref, (entry) => {
           entry.suggestedPrompt = text;

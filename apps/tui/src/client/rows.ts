@@ -27,7 +27,7 @@ import {
   resolveThreadListRowStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import {
-  type AuthEnvironmentScope,
+  AuthEnvironmentScope,
   AuthTerminalReadScope,
   sessionGrantsScope,
 } from "@t3tools/contracts/auth";
@@ -49,6 +49,10 @@ const time = (iso: string | null | undefined): number | null => {
   const ms = Date.parse(iso ?? "");
   return Number.isNaN(ms) ? null : ms;
 };
+
+/** Older servers name fewer rights, and T3 knows which of them include the newer ones. */
+const rightsOf = (session: Parameters<typeof sessionGrantsScope>[0] | null): Host["rights"] =>
+  session && AuthEnvironmentScope.literals.filter((scope) => sessionGrantsScope(session, scope));
 
 export const wokeAt = (thread: EnvironmentThreadShell, now: string): string | null => {
   const at = threadWokeAt(thread, { now });
@@ -198,6 +202,9 @@ export function createOverviewAtom(input: {
           version !== undefined && compareSemverVersions(version, t3Package.version) > 0
             ? `T3 on ${label} is newer than this client. Some entries may be missing.`
             : null,
+        rights: rightsOf(
+          AsyncResult.getOrElse(get(atoms.session.sessionStateAtom(environmentId)), () => null),
+        ),
         web:
           Option.getOrNull(get(atoms.session.preparedConnectionValueAtom(environmentId)))
             ?.httpBaseUrl ?? null,
@@ -291,6 +298,13 @@ export function createOverviewAtom(input: {
         paused:
           thread.source.handoffBlocked === true &&
           thread.source.status === "interrupted" &&
+          thread.source.activeRunId === null &&
+          (thread.source.activityRunStatus ?? null) === null,
+        // Nothing but the recovery after a restart ends a turn that ran this way; Stop makes it "interrupted".
+        cutOff:
+          thread.source.status === "cancelled" &&
+          (thread.source.latestRunStartedAt ?? null) !== null &&
+          thread.source.latestRunStopRequested !== true &&
           thread.source.activeRunId === null &&
           (thread.source.activityRunStatus ?? null) === null,
         // The other clients keep this rule in their apps; client-runtime only has the shell field.
