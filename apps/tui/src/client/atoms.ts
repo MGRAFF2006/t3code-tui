@@ -34,6 +34,7 @@ import {
   createThreadFamilyAtoms,
 } from "@t3tools/client-runtime/state/threads";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
@@ -83,6 +84,10 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
     server,
     presentations,
     shells,
+    /** The state itself changes with every step of every agent. A list that read it would be made anew each time. */
+    shellStatusAtom: Atom.family((environmentId: EnvironmentId) =>
+      Atom.make((get) => get(shells.stateValueAtom(environmentId)).status),
+    ),
     families,
     commands,
     threads: createEnvironmentThreadStateAtoms(runtime),

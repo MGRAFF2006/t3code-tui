@@ -430,7 +430,7 @@ export function createOverviewAtom(input: {
     const isListed = get(input.listedAtom);
     const live = isWhole(
       hosts,
-      ({ environmentId }) => get(atoms.shells.stateValueAtom(environmentId)).status === "live",
+      ({ environmentId }) => get(atoms.shellStatusAtom(environmentId)) === "live",
     );
     // A machine that never loaded anything has no rows; until then the last run's rows stay.
     const waiting =

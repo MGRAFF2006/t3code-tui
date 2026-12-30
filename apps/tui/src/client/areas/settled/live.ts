@@ -131,7 +131,8 @@ export function createSettled(atoms: Atoms, registry: AtomRegistry.AtomRegistry)
   };
   const stops = [
     registry.subscribe(shelfAtom, () => queueMicrotask(refresh)),
-    registry.subscribe(atoms.threadShells.threadShellsAtom, () => queueMicrotask(refresh)),
+    // The quiet ones, which leave out the steps of agents at work: those settle nothing.
+    registry.subscribe(atoms.threadShells.quietThreadShellsAtom, () => queueMicrotask(refresh)),
   ];
   let closed = false;
   queueMicrotask(() => {
