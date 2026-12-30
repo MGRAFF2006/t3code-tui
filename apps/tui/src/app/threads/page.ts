@@ -107,6 +107,9 @@ export function createThreadList(app: App): ThreadList {
   /** Where "Working" is, when none of it is in sight. */
   let working: "above" | "below" | null = null;
   let wasFirst = false;
+  /** Something was looked for and the bar not moved since, so it stands on the best thread and never on a heading. */
+  let best = false;
+  let shape = { width: 80, small: false };
   let led: string | null = null;
   let arrivesUntil = -Infinity;
 
@@ -134,6 +137,7 @@ export function createThreadList(app: App): ThreadList {
     // Whoever moves the mark does not want it back at the open thread.
     followed = app.openKey();
     led = null;
+    best = false;
     arrivesUntil = -Infinity;
     state = next;
     app.redraw();
@@ -185,7 +189,35 @@ export function createThreadList(app: App): ThreadList {
     open = next;
     app.redraw();
   };
+  /** The rows as they are now, with the bar on one of them. */
+  const fit = () => {
+    const overview = app.overview();
+    const first = isFirst();
+    placed = place(overview, app.clock.now() < heldUntil ? placed : null);
+    list = arrange(
+      [
+        ...(first ? firstItems(app, known.get().machines, shape.width) : []),
+        ...threadItems(overview, {
+          placed,
+          query: query(),
+          open,
+          older: olderNow(),
+          ticked: ticks,
+          closed,
+          width: shape.width,
+          now: app.clock.now(),
+        }),
+      ],
+      shape.small,
+    );
+    state = reconcile(state, list, height);
+    if (!best || query().trim() === "" || marked()) return;
+    const row = list.body.find((item) => item?.kind === "row");
+    if (row?.kind === "row") state = markKey(state, list, height, row.key);
+  };
   const enter = () => {
+    // Enter can come before the rows for the last letter were drawn.
+    if (best) fit();
     const row = marked();
     typing = false;
     if (row) app.openThread(row.ref);
@@ -314,6 +346,7 @@ export function createThreadList(app: App): ThreadList {
       filter = createLine({ text: words });
       typing = false;
       state = LIST_START;
+      best = true;
       app.redraw();
     },
     mark: (key) => {
@@ -389,26 +422,10 @@ export function createThreadList(app: App): ThreadList {
       const surface = whole.sub({ x: 0, y: above, width, height: whole.height - above });
       height = surface.height;
       const first = isFirst();
-      placed = place(overview, app.clock.now() < heldUntil ? placed : null);
-      list = arrange(
-        [
-          ...(first ? firstItems(app, known.get().machines, width) : []),
-          ...threadItems(overview, {
-            placed,
-            query: query(),
-            open,
-            older: olderNow(),
-            ticked: ticks,
-            closed,
-            width,
-            now: app.clock.now(),
-          }),
-        ],
-        view.small,
-      );
       // The row it leads to can go while its machine connects.
       const isLed = led !== null && state.mark === led;
-      state = reconcile(state, list, height);
+      shape = { width, small: view.small };
+      fit();
       if (!begun && list.body.length > 0) {
         begun = true;
         wanted ??= waiting(overview)[0]?.key ?? null;
@@ -530,7 +547,9 @@ export function createThreadList(app: App): ThreadList {
               filter = next;
               hold();
               // The best row is on top again, not the one that was marked before.
-              if (before !== query()) state = LIST_START;
+              if (before === query()) return;
+              state = LIST_START;
+              best = true;
             },
             focus: () => {},
           }
@@ -544,6 +563,7 @@ export function createThreadList(app: App): ThreadList {
         : marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
       if (isBehind) return [];
+
       if (isFirstRow(state.mark)) return [quiet(aboutFirst(state.mark!).foot)];
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
