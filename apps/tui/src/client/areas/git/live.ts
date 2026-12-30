@@ -112,11 +112,14 @@ export function createGit(services: Asker): GitArea {
         const error = squashAtomCommandFailure(result);
         const said = errorSentence(error, host, fallback);
         const exit = unexplainedExit(error);
-        return exit === null || shell === undefined
+        // The first push of a branch has to say where it goes.
+        const whole =
+          shell === "git push" && !state.get().tracked ? "git push -u origin HEAD" : shell;
+        return exit === null || whole === undefined
           ? failure(said)
           : {
-              ...failure(`${said} It stopped with code ${exit}; ${shell} in a shell says why.`),
-              shell,
+              ...failure(`${said} It stopped with code ${exit}; ${whole} in a shell says why.`),
+              shell: whole,
             };
       };
       /** Runs one step, shown as `label` while it does. Only one at a time. */

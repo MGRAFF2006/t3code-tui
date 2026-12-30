@@ -10,6 +10,7 @@ import {
 import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { act, type Asker, ask } from "../../ask.ts";
 import { failure } from "../../errors.ts";
+import { folderOf, NO_FOLDER, type Place } from "../../place.ts";
 import type { ProjectArea, ProjectMade } from "./types.ts";
 
 const ARRIVAL_MS = 10_000;
@@ -194,15 +195,25 @@ export function createProjects(services: Asker): Omit<ProjectArea, "moveProject"
       }
       return { ok: true, projectId };
     },
-    branches: async (environmentId, projectId, query) => {
-      const project = registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
-      if (!project) return failure("This project is not on that machine any more.");
+    branches: async (
+      where: EnvironmentId | Place,
+      projectOrQuery?: ProjectId | string,
+      queryOfProject?: string,
+    ) => {
+      const place =
+        typeof where === "string"
+          ? { environmentId: where, projectId: projectOrQuery as ProjectId }
+          : where;
+      const query = typeof where === "string" ? queryOfProject : projectOrQuery;
+      const { environmentId } = place;
+      const cwd = folderOf(services, place)?.cwd;
+      if (cwd === undefined) return failure(NO_FOLDER);
       const listed = await ask(
         services,
         atoms.readRefs,
         environmentId,
         {
-          cwd: project.workspaceRoot,
+          cwd,
           limit: LIMIT,
           ...(query?.trim() ? { query: query.trim(), includeMatchingRemoteRefs: true } : {}),
         },

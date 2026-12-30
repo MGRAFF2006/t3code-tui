@@ -1,4 +1,5 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { Place } from "../../place.ts";
 import type { Failure, Result, ThreadRef } from "../../types.ts";
 
 export interface Branch {
@@ -34,6 +35,14 @@ export interface FolderChoice {
   readonly path: string;
   readonly repository: boolean;
 }
+
+export type Branches =
+  | {
+      readonly ok: true;
+      readonly isRepository: boolean;
+      readonly branches: ReadonlyArray<Branch>;
+    }
+  | Failure;
 
 export interface ProjectArea {
   /** An existing folder as a project. A folder that is one already answers with that one. */
@@ -75,19 +84,12 @@ export interface ProjectArea {
   ): Promise<Result>;
   /** Makes a project of the folder of a Scratch thread and takes along the other threads that work there. */
   projectFromThread(ref: ThreadRef, options: { readonly title: string }): Promise<ProjectMade>;
-  /** Branches of a project, the best matches first. A project without Git answers with none. */
-  branches(
-    environmentId: EnvironmentId,
-    projectId: ProjectId,
-    query?: string,
-  ): Promise<
-    | {
-        readonly ok: true;
-        readonly isRepository: boolean;
-        readonly branches: ReadonlyArray<Branch>;
-      }
-    | Failure
-  >;
+  /**
+   * Branches of a project, or of the folder of a thread or another repository, the best matches first. A folder without Git
+   * answers with none.
+   */
+  branches(environmentId: EnvironmentId, projectId: ProjectId, query?: string): Promise<Branches>;
+  branches(place: Place, query?: string): Promise<Branches>;
   /** The machine's Scratch project, for a thread that belongs to no project. Creates it the first time. */
   scratch(
     environmentId: EnvironmentId,

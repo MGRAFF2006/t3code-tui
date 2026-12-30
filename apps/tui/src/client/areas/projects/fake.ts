@@ -1,6 +1,7 @@
 import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import type { Failure, Project, Result, ThreadRef } from "../../types.ts";
+import type { Place } from "../../place.ts";
 import type { Branch, ProjectArea } from "./types.ts";
 
 const branch = (name: string, rest: Partial<Branch> = {}): Branch => ({
@@ -85,8 +86,20 @@ export function fakeProjectArea(simulation: Simulation, world: FakeProjectWorld)
     );
 
   return {
-    branches: (environmentId, projectId, query = "") =>
-      simulation.act("branches", environmentId, () =>
+    branches: (
+      where: EnvironmentId | Place,
+      projectOrQuery?: ProjectId | string,
+      queryOfProject?: string,
+    ) => {
+      const environmentId = typeof where === "string" ? where : where.environmentId;
+      const query = (typeof where === "string" ? queryOfProject : projectOrQuery) ?? "";
+      const projectId =
+        typeof where === "string"
+          ? projectOrQuery!
+          : "threadId" in where
+            ? (world.threadOf(where)?.projectId ?? "")
+            : where.projectId;
+      return simulation.act("branches", environmentId, () =>
         projects().some((project) => project.id === projectId)
           ? {
               ok: true as const,
@@ -96,7 +109,8 @@ export function fakeProjectArea(simulation: Simulation, world: FakeProjectWorld)
                 : BRANCHES.filter(({ name }) => name.includes(query.trim())),
             }
           : fail(GONE),
-      ),
+      );
+    },
     scratch: (environmentId) =>
       simulation.act("scratch", environmentId, () => {
         const known = projects().find(

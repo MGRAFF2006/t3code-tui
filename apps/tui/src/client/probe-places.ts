@@ -441,7 +441,17 @@ async function repositories(client: T3Client) {
     (await until(repo, (value) => value.branch === "anders")) && branch() === before,
     branch() ?? "none",
   );
+  git(folder, "remote", "add", "origin", "nowhere::x");
+  await repo.refresh();
+  const lost = await repo.run("push");
+  report(
+    "a first push in a shell says where",
+    !lost.ok && lost.shell === "git push -u origin HEAD",
+    lost,
+  );
   repo.close();
+  const branches = await client.branches({ ...ref, repository: folder }, "and");
+  report("its branches", branches.ok && branches.branches[0]?.name === "anders", branches);
   const history = await client.commits({ ...ref, repository: folder });
   report("its commits", history.ok && history.commits[0]?.subject === "docs: neu", history);
   thread.close();
