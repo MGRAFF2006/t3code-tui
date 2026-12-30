@@ -1,0 +1,47 @@
+# T3 Code in the terminal
+
+A keyboard-driven client for a T3 Code server: your threads with their live state, conversations while they stream, approvals
+and questions, diffs with Git, files, shells and pull requests. It is part of a personal fork and not made by the T3 Code team.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/tui/next/apps/tui/scripts/install.sh | sh
+```
+
+Linux with glibc, x64 or arm64. One file goes to `~/.local/bin/t3-tui`; nothing else is needed. `t3-tui update` brings the
+newest version, `t3-tui --uninstall` takes it away again.
+
+## Start
+
+```sh
+t3-tui
+```
+
+On a machine that runs a T3 server it signs in by itself. For another machine run `t3 pair` there and then
+`t3-tui --pair LINK` here. `t3-tui --fake` shows made-up threads, to look around without a server.
+
+## The few things to know
+
+- **If you see the cursor, letters are text. If you don't, letters are commands.**
+- `Esc` goes one step back and never stops or discards anything. `Enter` goes in. `Tab` switches between reading and writing.
+- `Ctrl+G` goes to the next thread that needs you. `Ctrl+K` finds every thread, message and command, with its key.
+- An approval is `y` or `n`. A question is a number.
+- While the agent works, `Enter` queues your message and `Ctrl+S` steers with it. `Ctrl+C` twice stops.
+- `Ctrl+D` changes, `Ctrl+P` files, `Ctrl+T` a shell (and out again), `Ctrl+O` model and permissions, `Ctrl+N` new thread.
+- `?` shows all keys of the place you are in. `Ctrl+Q` quits; agents keep running.
+
+Settings are in `Ctrl+K`, "Settings", and in `~/.config/t3-tui/settings.json`.
+
+## Good to know
+
+- Inside tmux with Alacritty or kitty, Shift+Enter arrives as Enter. Use `Ctrl+J` for a new line.
+- What works in which terminal: [docs/terminals.md](docs/terminals.md). What is finished and what is missing: [PROGRESS.md](PROGRESS.md).
+
+## For builders
+
+[docs/design.md](docs/design.md) and [docs/design-areas.md](docs/design-areas.md) decide how it behaves,
+[docs/architecture.md](docs/architecture.md) how it is built, [src/app/README.md](src/app/README.md) how to add a page.
+T3's own packages do the talking to the server, so [an upstream update](docs/upstream.md) stays small.
+
+MIT, like T3 Code. `t3-tui --licenses` prints the notices of everything inside.
