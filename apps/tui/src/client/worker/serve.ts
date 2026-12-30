@@ -48,6 +48,9 @@ const OPEN: {
   secrets: (client, environmentId) => client.secrets(environmentId),
   agentSessions: (client, environmentId, id, projectId) =>
     client.agentSessions(environmentId, id, projectId),
+  voice: (client, environmentId) => client.voice(environmentId),
+  transcribe: (client, environmentId, request) => client.transcribe(environmentId, request),
+  speak: (client, environmentId, request) => client.speak(environmentId, request),
   forges: (client, environmentId) => client.forges(environmentId),
   repositoryAccount: (client, environmentId, projectId) =>
     client.repositoryAccount(environmentId, projectId),

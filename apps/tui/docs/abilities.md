@@ -107,6 +107,8 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 - **Text generators and sources of usage limits.** Adding, testing, keys, switching and removing run against a stand-in on a
   test server. Nobody has tried them with a real key of OpenAI, OpenRouter or Anthropic, or with a real CLIProxyAPI hub.
 - **The usual price of a model beside one's own.** T3 does not say what it would count with, so the page only offers the way back.
+- **Speech by a service in the cloud.** On the machine itself all of it is proven: downloading a model with its progress, reading
+  aloud, turning that sound into text again, the shared words. No service was asked with a real key.
 - **As whom T3 acts for a repository, on the real GitHub.** T3 says it itself, and every case but a variable of the server is proven
   against a stand-in. For GitLab and the others T3 cannot say it, and the page says so.
 - **Signing in to forges and issue trackers.** Accounts, exceptions, tokens, T3's app for GitHub, and Linear with two accounts run
@@ -133,8 +135,8 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 The only list of it. Whoever finds something missing writes it here, and takes it out with the commit that brings it. `[data]` waits
 for a call of the client, `[page]` has the call and no page.
 
-- `[data]` Browser profiles, a size limit for attached images, dictating and reading aloud, and defaults for shells. T3 keeps the first,
-  and whether closing a shell asks, with each client and not on the machine.
+- `[page]` Dictating a message, reading an answer aloud, and what both use on which machine: `voice`, `transcribe`, `speak`. Without a
+  call yet: signing in to OpenRouter instead of a key, T3's cleaning of a dictated text, and text while somebody still speaks.
 
 ## Limits of pull requests
 

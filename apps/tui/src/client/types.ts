@@ -50,6 +50,7 @@ import type { ToolArea } from "./areas/tools/types.ts";
 import type { SecretActions, SecretArea } from "./areas/secrets/types.ts";
 import type { AgentSettingsArea } from "./areas/agent-settings/types.ts";
 import type { AcpArea } from "./areas/acp/types.ts";
+import type { VoiceArea } from "./areas/voice/types.ts";
 import type { ForgeArea } from "./areas/forges/types.ts";
 import type { TrackerArea } from "./areas/trackers/types.ts";
 import type { PriceArea } from "./areas/prices/types.ts";
@@ -570,6 +571,7 @@ export interface T3Client
     ServiceArea,
     PriceArea,
     ForgeArea,
+    VoiceArea,
     AcpArea,
     TrackerArea,
     EarlierArea,

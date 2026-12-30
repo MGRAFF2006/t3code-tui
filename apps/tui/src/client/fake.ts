@@ -29,6 +29,7 @@ import { fakeTools } from "./areas/tools/fake.ts";
 import { fakeSecrets } from "./areas/secrets/fake.ts";
 import { fakeAgentSettings } from "./areas/agent-settings/fake.ts";
 import { fakeAcp } from "./areas/acp/fake.ts";
+import { fakeVoice } from "./areas/voice/fake.ts";
 import { fakeForges } from "./areas/forges/fake.ts";
 import { fakeTrackers } from "./areas/trackers/fake.ts";
 import { fakePrices } from "./areas/prices/fake.ts";
@@ -663,6 +664,10 @@ export function createFakeClient(
     ...fakeServices(simulation),
     ...fakePrices(simulation),
     ...fakeForges(simulation),
+    ...fakeVoice(
+      simulation,
+      (id) => hosts.find((host) => host.environmentId === id)?.label ?? "this machine",
+    ),
     ...fakeAcp(simulation, providers.roster, FAKE_NOW, () => golden.threadId),
     ...fakeTrackers(simulation, fakeProjects.scoreboard.id),
     ...fakeEarlier(simulation, FAKE_NOW),

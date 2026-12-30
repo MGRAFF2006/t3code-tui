@@ -117,6 +117,9 @@ export interface Watched {
   readonly tools: Parameters<T3Client["tools"]>;
   readonly secrets: Parameters<T3Client["secrets"]>;
   readonly agentSessions: Parameters<T3Client["agentSessions"]>;
+  readonly voice: Parameters<T3Client["voice"]>;
+  readonly transcribe: Parameters<T3Client["transcribe"]>;
+  readonly speak: Parameters<T3Client["speak"]>;
   readonly forges: Parameters<T3Client["forges"]>;
   readonly repositoryAccount: Parameters<T3Client["repositoryAccount"]>;
   readonly signInForge: Parameters<T3Client["signInForge"]>;

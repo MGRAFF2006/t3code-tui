@@ -10,6 +10,7 @@ import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { webPageOf } from "./web-page.ts";
 import { machineBoxes } from "./machine-boxes.ts";
 import { forgeAreas } from "./forge-boxes.ts";
+import { voiceArea } from "./voice-boxes.ts";
 import { createProjectOrder } from "./project-order.ts";
 import { draftUploads } from "./draft-uploads.ts";
 import { clientFolders, dropFiles, readText, thisClient, writeText } from "./files.ts";
@@ -215,6 +216,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
     ...watchedAreas(bridge),
     webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
     ...forgeAreas(bridge),
+    ...voiceArea(bridge),
     ...machineBoxes(bridge),
     overview,
     open: (ref) => {
