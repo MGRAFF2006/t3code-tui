@@ -53,12 +53,15 @@ export const namedFiles = (
   ref: ThreadRef,
   files: ReadonlyArray<FileReference>,
 ): ReadonlyArray<Named> =>
-  files.map((file) => ({
-    key: `file:${file.path}:${file.line}`,
-    kind: "file",
-    title: file.line === null ? file.path : `${file.path}:${file.line}`,
-    open: () => void openFile(app, ref, { ...file, named: true }),
-  }));
+  files
+    // A project that is named reads like a file, but its folder is nothing to open here.
+    .filter(({ path }) => !app.overview().projects.some((project) => project.path === path))
+    .map((file) => ({
+      key: `file:${file.path}:${file.line}`,
+      kind: "file",
+      title: file.line === null ? file.path : `${file.path}:${file.line}`,
+      open: () => void openFile(app, ref, { ...file, named: true }),
+    }));
 
 export const chooseNamed = (app: App, named: ReadonlyArray<Named>): void =>
   app.open({
