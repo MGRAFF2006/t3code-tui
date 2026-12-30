@@ -68,6 +68,13 @@ export function createApp(options: AppOptions): RunningApp {
   let title = "";
   /** While somebody else has the screen nothing on it counts as read. */
   let watched = true;
+  /** What the machines were told. In `$EDITOR` somebody is still there, so that changes nothing. */
+  let attends = true;
+  const attend = (isHere: boolean) => {
+    if (isHere === attends) return;
+    attends = isHere;
+    void client.attend(isHere);
+  };
   const steadyMark = createSteadyMark(clock.now);
   /** The page or sheet the keys go to. */
   const place = () => sheets.at(-1) ?? active();
@@ -549,12 +556,15 @@ export function createApp(options: AppOptions): RunningApp {
   });
   const offEvents = terminal.onEvent((event) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
+    // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
+    if (event.type === "key" || event.type === "paste") attend(true);
     if (event.type === "notification") {
       const row = steady.get().threads.find(({ key }) => key === event.id);
       if (row) app.openThread(row.ref);
     } else if (event.type === "focus") {
       watched = event.focused;
       alerts.focus(watched);
+      attend(watched);
       if (!watched) show([]);
     } else if (
       !steadyMark.takes(place(), event, { typing: isTyping(), acts: () => actsOnRow(event) })

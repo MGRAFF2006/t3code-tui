@@ -590,3 +590,19 @@ it("says that settled threads are on their way, and does not close them again me
   await test.pass(0);
   expect(test.screen.text()).not.toContain("loading");
 });
+
+it("tells the machines when nobody looks at the terminal, and once when somebody is back", async () => {
+  const client = createFakeClient();
+  const attend = vi.spyOn(client, "attend");
+  const test = createTestApp({ client });
+  await test.play("<down>");
+  expect(attend).not.toHaveBeenCalled();
+  await test.send({ type: "focus", focused: false });
+  expect(attend).toHaveBeenLastCalledWith(false);
+  await test.send({ type: "focus", focused: true });
+  await test.play("<down>");
+  expect(attend.mock.calls).toEqual([[false], [true]]);
+  await test.send({ type: "focus", focused: false });
+  await test.play("<down>");
+  expect(attend).toHaveBeenLastCalledWith(true);
+});
