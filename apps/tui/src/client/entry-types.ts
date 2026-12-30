@@ -62,6 +62,9 @@ export type Entry = EntryBase &
         readonly state: "running" | "done" | "failed";
         /** What the agent thinks right now, one line. */
         readonly thought: string | null;
+        /** Calls the person did not allow, and calls that were stopped. Counted when the work is over, 0 until then. */
+        readonly declined: number;
+        readonly stopped: number;
         readonly startedAt: number;
         readonly endedAt: number | null;
       }

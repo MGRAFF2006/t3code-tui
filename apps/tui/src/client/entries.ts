@@ -13,6 +13,7 @@ import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-hist
 import { feedbackRequestDisplay } from "@t3tools/client-runtime/feedback-request";
 import { secretRequestDisplay } from "@t3tools/client-runtime/secret-request";
 import type { Setup } from "./areas/setup/types.ts";
+import { callState, type GroupTime } from "./feed.ts";
 import { keep } from "./signal.ts";
 import type { Attachment, Entry, Task, ThreadRef, UnconfirmedState, WorkState } from "./types.ts";
 
@@ -36,9 +37,7 @@ export type Answered = Pick<OrchestrationV2RuntimeRequest, "status" | "decision"
 
 export interface EntrySource {
   readonly rows: ReadonlyArray<ThreadFeedEntry>;
-  readonly groupTime: (
-    groupId: string,
-  ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
+  readonly groupTime: (groupId: string) => GroupTime | null;
   /** How approvals were answered, by request. */
   readonly answers: ReadonlyMap<string, Answered>;
   /** Turns that are not over. */
@@ -124,14 +123,16 @@ function approvalText(
 }
 
 const state = (activity: ThreadFeedActivity): WorkState => {
+  const ended = callState(activity);
+  if (ended === "declined") return ended;
   if (activity.status === "failure") return "failed";
-  switch (activity.lifecycleStatus) {
+  switch (ended) {
     case "inProgress":
       return "running";
     case "completed":
       return "done";
     default:
-      return activity.lifecycleStatus;
+      return ended;
   }
 };
 
@@ -367,6 +368,8 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
             open: row.expanded,
             state: row.live ? "running" : row.hasFailure ? "failed" : "done",
             thought: row.thought ?? null,
+            declined: time?.declined ?? 0,
+            stopped: time?.stopped ?? 0,
             startedAt: time?.startedAt ?? base.at,
             endedAt: time?.endedAt ?? null,
           },

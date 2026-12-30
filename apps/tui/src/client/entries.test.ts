@@ -57,3 +57,33 @@ it("puts the changes of a turn behind its last entry", () => {
   expect(entries[at - 1]!.runId).toBe(entries[at]!.runId);
   expect(entries[at + 1]).toMatchObject({ kind: "message", from: "you" });
 });
+
+it("says of a call that never ran whether it was declined or stopped, for every agent", () => {
+  const { thread } = fakeEntries().find((entry) => entry.row.status === "working")!;
+  thread.say("Now the commands.").think("In which order?");
+  for (const name of ["ran", "declined", "rejected", "stopped"]) thread.command(`npm ${name}`, "");
+  thread.finish("interrupted");
+  const ended = {
+    declined: { status: "interrupted", toolNonExecutionKind: "declined" },
+    rejected: { status: "failed", toolNonExecutionKind: "user-rejected" },
+    stopped: { status: "interrupted" },
+  } as const;
+  const projection = {
+    ...thread.projection,
+    visibleTurnItems: thread.projection.visibleTurnItems.map((row) => {
+      const { item } = row;
+      if (item.type === "reasoning") return { ...row, item: { ...item, ...ended.stopped } };
+      const name = item.type === "command_execution" ? item.input.replace("npm ", "") : "";
+      return name in ended
+        ? { ...row, item: { ...item, ...ended[name as keyof typeof ended] } as typeof item }
+        : row;
+    }),
+  };
+  const feed = createFeed();
+  const show = () => feed.build({ projection, hasEarlier: false });
+  for (const row of show()) if (row.type === "run-fold" && !row.expanded) feed.toggle(row.id);
+  const calls = createEntries(EnvironmentId.make("env"), 0)
+    .build({ ...source(show()), groupTime: feed.groupTime })
+    .flatMap((entry) => (entry.kind === "tool" ? [entry.state] : []));
+  expect(calls.slice(-3)).toEqual(["declined", "declined", "stopped"]);
+});

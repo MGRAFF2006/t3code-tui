@@ -16,6 +16,7 @@ import {
   buildThreadFeed,
   createThreadFeedCache,
   deriveThreadFeedPresentation,
+  type ThreadFeedActivity,
   type ThreadFeedEntry,
 } from "@t3tools/client-runtime/work-log/thread-feed";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
@@ -33,9 +34,35 @@ export interface Feed {
   readonly build: (source: FeedSource) => ReadonlyArray<ThreadFeedEntry>;
   /** Returns the work the server left out of a fold that was just opened. */
   readonly toggle: (id: string) => ReadonlyArray<string>;
-  readonly groupTime: (
-    groupId: string,
-  ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
+  readonly groupTime: (groupId: string) => GroupTime | null;
+}
+
+/** How a call ended. Claude reports one the person declined as failed, and marks that it never ran. */
+export const callState = ({
+  lifecycleStatus,
+  projectedItem: { item },
+}: Pick<ThreadFeedActivity, "lifecycleStatus" | "projectedItem">) =>
+  lifecycleStatus === "failed" &&
+  "toolNonExecutionKind" in item &&
+  item.toolNonExecutionKind !== undefined
+    ? "declined"
+    : lifecycleStatus;
+
+/** Thoughts, notices and requests are in a group too and can be stopped, but they are not calls. */
+const CALLS: ReadonlySet<string> = new Set([
+  "command_execution",
+  "file_change",
+  "file_search",
+  "web_search",
+  "dynamic_tool",
+]);
+
+/** What T3's line for a closed group does not say. */
+export interface GroupTime {
+  readonly startedAt: number;
+  readonly endedAt: number | null;
+  readonly declined: number;
+  readonly stopped: number;
 }
 
 export function createFeed(): Feed {
@@ -46,7 +73,7 @@ export function createFeed(): Feed {
   let shown: ReadonlyArray<ThreadFeedEntry> = [];
   let source: FeedSource | null = null;
   /** Times never change once a group is finished, and its start not even before. */
-  const times = new Map<string, { readonly startedAt: number; readonly endedAt: number | null }>();
+  const times = new Map<string, GroupTime>();
 
   const present = (
     { projection, hasEarlier }: FeedSource,
@@ -111,7 +138,14 @@ export function createFeed(): Feed {
         if (entry.type !== "activity-group" || !entry.id.startsWith("work-details:")) continue;
         const id = entry.id.slice("work-details:".length);
         const items = entry.activities.map((activity) => activity.projectedItem.item);
+        const endedAs = (state: "declined" | "stopped") =>
+          entry.activities.filter(
+            (activity) =>
+              callState(activity) === state && CALLS.has(activity.projectedItem.item.type),
+          ).length;
         times.set(id, {
+          declined: isLive(id) ? 0 : endedAs("declined"),
+          stopped: isLive(id) ? 0 : endedAs("stopped"),
           startedAt: Math.min(
             ...items.map((item) => (item.startedAt ?? item.updatedAt).epochMilliseconds),
           ),

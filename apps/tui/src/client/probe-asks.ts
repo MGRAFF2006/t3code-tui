@@ -316,6 +316,15 @@ async function children(client: T3Client) {
   yes();
   const asks = parent.get().childRequests[0];
   if (asks) {
+    const agents = client.agents(parent.get().ref);
+    const row = () =>
+      agents.get().agents.find(({ thread }) => thread?.threadId === asks.ref.threadId);
+    report(
+      "the list of agents says so too",
+      await until(agents, () => row()?.state === "waiting"),
+      row(),
+    );
+    agents.close();
     const begun = performance.now();
     const child = client.open(asks.ref);
     const there = await until(child, ({ requests }) => requests.length > 0, 10_000);

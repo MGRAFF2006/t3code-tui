@@ -58,11 +58,15 @@ export function createAgents(services: Asker): AgentArea {
             shells: get(atoms.threadShells.descendantSubagentsAtom(ref)),
             childShellsComplete: read === "settled",
           }),
+          // The parent only knows that such an agent runs. Its own thread knows that it asks.
+          asking: new Set<string>(
+            get(atoms.threadShells.childThreadInputsAtom(ref)).map(({ id }) => id),
+          ),
         };
       });
       let stops = new Map<string, NonNullable<ThreadSubagentOverviewRow["stopTarget"]>>();
 
-      const rowOf = (row: ThreadSubagentOverviewRow): AgentRow => {
+      const rowOf = (row: ThreadSubagentOverviewRow, asking: ReadonlySet<string>): AgentRow => {
         const agent = row.subagent;
         const provider = registry
           .get(atoms.server.providersValueAtom(environmentId))
@@ -79,7 +83,10 @@ export function createAgents(services: Asker): AgentArea {
             modelSelection: agent?.modelSelection ?? row.childShell?.modelSelection,
             provider,
           }).modelLabel,
-          state: STATES[row.status],
+          state:
+            row.childThreadId !== null && asking.has(row.childThreadId)
+              ? "waiting"
+              : STATES[row.status],
           progress: subagentCardPreview({
             status: row.status,
             result: agent?.result,
@@ -99,14 +106,18 @@ export function createAgents(services: Asker): AgentArea {
       };
       const state = createSignal<AgentState>({ loading: true, agents: [], working: 0 });
       const show = () => {
-        const { loading, overview } = registry.get(overviewAtom);
+        const { loading, overview, asking } = registry.get(overviewAtom);
         stops = new Map(
           overview.rows.flatMap((row) => (row.stopTarget ? [[row.key, row.stopTarget]] : [])),
         );
         state.set(
           keep(state.get(), {
             loading,
-            agents: keepRows(state.get().agents, overview.rows.map(rowOf), (row) => row.key),
+            agents: keepRows(
+              state.get().agents,
+              overview.rows.map((row) => rowOf(row, asking)),
+              (row) => row.key,
+            ),
             working: overview.liveCount,
           }),
         );
