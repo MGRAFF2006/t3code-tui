@@ -7,6 +7,8 @@ import { icon } from "../../ui/icons.ts";
 import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import { createList } from "../list.ts";
+import { profileName, usualProfile } from "./profiles.ts";
+import { addressOf, NO_ADDRESS, shownAs } from "./tab.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 
 const NEW = "new";
@@ -19,7 +21,7 @@ export interface BrowserPage extends Page {
   readonly thread: () => ThreadRef;
   readonly previews: Previews;
   readonly item: () => Marked | null;
-  readonly create: () => void;
+  readonly create: (profile?: string) => void;
 }
 
 /** A dev server listens on its own machine only. From another one it is reached through a port here. */
@@ -112,23 +114,18 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
   };
   const urlOf = (marked: Marked | null) =>
     marked === null ? null : marked.kind === "tab" ? marked.tab.url : marked.server.url;
-  const create = () =>
+  const create = (profile = usualProfile(app)) =>
     app.open({
       kind: "ask",
-      title: "New tab",
+      title:
+        profile === "default" ? "New tab" : `New tab with the profile ${profileName(app, profile)}`,
       about: "It opens on the machine of the thread, where its agent can use it.",
       placeholder: "http://localhost:5173",
       enter: "open",
       run: (text) => {
-        const typed = text.trim();
-        const url = /^[a-z][a-z0-9+.-]*:\/\//iu.test(typed)
-          ? typed
-          : /^\d+$/u.test(typed)
-            ? `http://localhost:${typed}`
-            : `${/^(?:localhost|127\.)/u.test(typed) ? "http" : "https"}://${typed}`;
-        if (typed === "" || /\s/u.test(typed) || !URL.canParse(url))
-          return "Write an address, or the number of a port.";
-        void app.act(() => previews.open(url), { say: "The tab is open there." });
+        const url = addressOf(text);
+        if (url === null) return NO_ADDRESS;
+        void app.act(() => previews.open(url, profile), { say: "The tab is open there." });
         return null;
       },
     });
@@ -155,7 +152,9 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
         : list.mark() === NEW
           ? [{ id: "page.enter", label: "open one" }]
           : []),
-      ...(item() ? ["browser.close", "browser.copy"] : []),
+      ...(item()
+        ? ["browser.close", ...(item()?.kind === "tab" ? ["browser.address"] : []), "browser.copy"]
+        : []),
       // Without room it says more than the letters it holds.
       { keys: "m", label: "actions", out: true, run: () => app.table.run("app.menu") },
       "page.back",
@@ -180,9 +179,14 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
           { text: now.server.url },
           quiet(now.server.mine ? "   started in this thread" : "   T3 Code did not start it here"),
         ];
-      const { agentUses, problem, url } = now.tab;
-      if (agentUses) return [{ text: "The agent uses it" }, quiet(`   ${url ?? ""}`)];
-      return problem === null ? [{ text: url ?? "" }] : [inked(problem, "failed")];
+      const { agentUses, held, problem, url } = now.tab;
+      if (problem !== null) return [inked(problem, "failed")];
+      const how = shownAs(app, now.tab);
+      return [
+        ...(agentUses && !held ? [{ text: "The agent uses it   " }] : []),
+        ...(how === "" ? [] : [held ? inked(`${how}   `, "accent") : { text: `${how}   ` }]),
+        agentUses || how !== "" ? quiet(url ?? "") : { text: url ?? "" },
+      ];
     },
     close: () => {
       stop();

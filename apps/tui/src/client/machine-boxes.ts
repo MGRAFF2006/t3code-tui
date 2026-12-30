@@ -176,8 +176,21 @@ export const machineBoxes = (
           problem: null,
           tabs: [],
           servers: [],
+          sizes: [],
         }),
-        ["open", "closeTab", "stopServer"],
+        [
+          "open",
+          "closeTab",
+          "stopServer",
+          "go",
+          "zoom",
+          "appearance",
+          "resize",
+          "clear",
+          "clearProfile",
+          "picture",
+          "hold",
+        ],
       ),
     devices: (environmentId) =>
       forward<DevicesState, Devices>(

@@ -49,7 +49,7 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2 tabs ──────────────────
  scoreboard  fix/golden-score                           │                  The agent uses it   http://localhost:5173/
- ↑↓ move   Enter open   x close   c copy   m actions   Esc back                                                                                                                              ? all keys
+ ↑↓ move   Enter open   x close   e address   c copy   m actions   Esc back                                                                                                                  ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaa   ddddddddddddddddddddddddddddddddddddddd                                            eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -99,8 +99,8 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
-           dddddddddddddddddd                           c                                   ddddddddddddddddddddddddd
- aaddddd   aaaaaddddd   adddddd   addddd   adddddddd   aaaddddd                                                                                                                              addddddddd
+           dddddddddddddddddd                           c                                      dddddddddddddddddddddd
+ aaddddd   aaaaaddddd   adddddd   adddddddd   addddd   adddddddd   aaaddddd                                                                                                                  addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

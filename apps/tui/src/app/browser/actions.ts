@@ -1,7 +1,20 @@
 import type { DevicesPage } from "../devices/page.ts";
+import type { Previews, PreviewTab } from "../../client/areas/previews/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import type { Action, App } from "../types.ts";
 import { type BrowserPage, createBrowserPage } from "./page.ts";
+import { openProfiles, pickProfile } from "./profiles.ts";
+import {
+  askAddress,
+  clear,
+  go,
+  hold,
+  percent,
+  pickAppearance,
+  pickSize,
+  pickZoom,
+  picture,
+} from "./tab.ts";
 import { openView } from "./view.ts";
 
 const pageOf = (app: App): BrowserPage | null => {
@@ -46,6 +59,97 @@ function close(app: App, page: BrowserPage): void {
   }
 }
 
+const tabOf = (app: App): PreviewTab | null => {
+  const now = pageOf(app)?.item();
+  return now?.kind === "tab" ? now.tab : null;
+};
+/** Something for the marked tab. */
+const forTab = (
+  id: string,
+  name: string | ((tab: PreviewTab) => string),
+  run: (app: App, previews: Previews, tab: PreviewTab) => void,
+  more: Partial<Omit<Action, "when">> & { readonly when?: (tab: PreviewTab) => boolean } = {},
+): Action => ({
+  id: `browser.${id}`,
+  on: "tab",
+  where: ["browser"],
+  ...more,
+  name: (app) => {
+    const tab = tabOf(app);
+    return typeof name === "string" ? name : tab ? name(tab) : "";
+  },
+  when: (app) => {
+    const tab = tabOf(app);
+    return tab !== null && (more.when?.(tab) ?? true);
+  },
+  run: (app) => {
+    const [page, tab] = [pageOf(app), tabOf(app)];
+    if (page && tab) run(app, page.previews, tab);
+  },
+});
+const machineOf = (app: App) => {
+  const id = pageOf(app)?.thread().environmentId;
+  return app.overview().hosts.find((host) => host.environmentId === id)?.label ?? "this machine";
+};
+
+const tabActions: ReadonlyArray<Action> = [
+  forTab("address", "Go to another address", askAddress, {
+    terms: ["navigate", "url", "page"],
+    keys: ["e"],
+    hint: "address",
+    help: "another address in this tab",
+  }),
+  forTab("back", "Back", (app, previews, tab) => go(app, previews, tab, "back"), {
+    terms: ["history"],
+    when: ({ canGoBack }) => canGoBack,
+  }),
+  forTab("forward", "Forward", (app, previews, tab) => go(app, previews, tab, "forward"), {
+    terms: ["history"],
+    when: ({ canGoForward }) => canGoForward,
+  }),
+  forTab("reload", "Reload", (app, previews, tab) => go(app, previews, tab, "reload"), {
+    terms: ["refresh"],
+  }),
+  forTab(
+    "reload-all",
+    "Reload without the cache",
+    (app, previews, tab) => go(app, previews, tab, "reload without cache"),
+    { terms: ["refresh", "hard"] },
+  ),
+  {
+    ...forTab("picture", "Picture of the page into the message", () => {}),
+    terms: ["screenshot", "capture", "image", "attach"],
+    keys: ["i"],
+    help: "a picture of the page into the message",
+    run: (app) => {
+      const [page, tab] = [pageOf(app), tabOf(app)];
+      if (page && tab) void picture(app, page.previews, page.thread(), tab);
+    },
+  },
+  forTab("size", ({ size }) => `Size of the page: ${size ?? "as the window"}`, pickSize, {
+    terms: ["viewport", "device", "phone", "iphone", "ipad", "responsive", "emulate"],
+  }),
+  forTab("zoom", ({ zoom }) => `Zoom: ${percent(zoom)}`, pickZoom, { terms: ["scale"] }),
+  forTab(
+    "appearance",
+    ({ appearance }) => `Light or dark: ${appearance === "system" ? "as the machine" : appearance}`,
+    pickAppearance,
+    { terms: ["theme", "color scheme"] },
+  ),
+  forTab("hold", ({ held }) => (held ? "Give control back" : "Take control"), hold, {
+    terms: ["agent", "release", "interrupt"],
+  }),
+  forTab("cache", "Empty the cache", (app, previews, tab) => clear(app, previews, tab, "cache"), {
+    terms: ["clear"],
+  }),
+  forTab(
+    "cookies",
+    "Delete the cookies of its profile",
+    (app, previews, tab) => clear(app, previews, tab, "cookies"),
+    { terms: ["clear", "sign out"], danger: true },
+  ),
+];
+
 export const browserActions: ReadonlyArray<Action> = [
   {
     id: "browser.open",
@@ -69,6 +173,28 @@ export const browserActions: ReadonlyArray<Action> = [
     },
     run: (app) => pageOf(app)?.create(),
   },
+  {
+    id: "browser.new-profile",
+    name: "New tab with another profile",
+    terms: ["incognito", "private", "cookies"],
+    on: "browser",
+    where: ["browser"],
+    when: (app) => pageOf(app) !== null,
+    run: (app) => pickProfile(app, ({ id }) => pageOf(app)?.create(id)),
+  },
+  {
+    id: "browser.profiles",
+    name: "Browser profiles",
+    terms: ["cookies", "default", "sign-in", "clear", "import"],
+    on: "browser",
+    where: ["browser"],
+    when: (app) => pageOf(app) !== null,
+    run: (app) => {
+      const page = pageOf(app);
+      if (page) openProfiles(app, page.previews, machineOf(app));
+    },
+  },
+  ...tabActions,
   {
     id: "browser.close",
     name: (app) => (pageOf(app)?.item()?.kind === "server" ? "Stop this server" : "Close this tab"),
@@ -105,17 +231,7 @@ export const browserActions: ReadonlyArray<Action> = [
   {
     id: "browser.view",
     name: "Open this in T3 Code's browser view",
-    terms: [
-      "screenshot",
-      "capture",
-      "record",
-      "video",
-      "viewport",
-      "annotate",
-      "element",
-      "take control",
-      "device",
-    ],
+    terms: ["record", "video", "annotate", "element", "take control", "device"],
     on: "browser",
     when: (app) => {
       const ref = threadOf(app);

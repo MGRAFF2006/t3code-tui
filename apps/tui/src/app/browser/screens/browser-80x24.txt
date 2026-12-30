@@ -23,7 +23,7 @@
 
 ──────────────────────────────────────────────────────────────────────── 2 tabs
  The agent uses it   http://localhost:5173/
- ↑↓ move   Enter open   x close   c copy   m actions   Esc back      ? all keys
+ ↑↓ move   Enter open   x close   e address   m actions   Esc back   ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -47,8 +47,8 @@ efggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhg
 
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
-                  bbbbbbbbbbbbbbbbbbbbbbbbb
- aabbbbb   aaaaabbbbb   abbbbbb   abbbbb   abbbbbbbb   aaabbbbb      abbbbbbbbb
+                     bbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbb   abbbbbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
