@@ -138,6 +138,16 @@ describe("files", () => {
   });
 });
 
+it("folds a long pasted message and opens it with Enter", async () => {
+  const text = Array.from({ length: 60 }, (_, index) => `row ${index + 1}`).join("\n");
+  const scene = createScene([entry("message", "14:00", { from: "you", text })]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<escape>");
+  expect(test.screen.text()).toContain("… 48 more lines, Enter opens them");
+  await test.play("<enter>G");
+  expect(test.screen.text()).toContain("row 60");
+});
+
 describe("the queue", () => {
   it("changes the files of a queued message and leaves the draft alone", async () => {
     const scene = createScene(

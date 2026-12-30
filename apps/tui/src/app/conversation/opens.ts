@@ -3,6 +3,7 @@
  * plans and lists open here. While a turn works its running group is open, and closes again when it is done.
  */
 import type { Entry, OpenThread, ThreadHandle } from "../../client/types.ts";
+import { isLong } from "./long.ts";
 import { callsOf, type EntryOf, type Item, liveFold } from "./arrange.ts";
 import { type Detail, readDetail } from "./words.ts";
 
@@ -215,6 +216,7 @@ export function openableOf(item: Item, opens: Opens): Openable | null {
     run: () => opens.setLevel(entry.key, level > 0 ? 0 : 2),
   });
   if (entry.kind === "tasks" || entry.kind === "plan") return flip();
+  if (entry.kind === "message" && entry.from !== "agent" && isLong(entry.text)) return flip();
   if (entry.kind === "tool" && entry.more) {
     const next = nextLevel(entry, level, opens.detail(entry.key));
     return { open: next === 0, run: () => opens.setLevel(entry.key, next) };

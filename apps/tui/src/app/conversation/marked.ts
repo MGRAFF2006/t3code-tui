@@ -1,5 +1,7 @@
 /** What can be done with the marked thing: open, answer, change, remove, copy. */
 import type { Entry } from "../../client/types.ts";
+import { filesIn } from "../files/named.ts";
+import { openNamed } from "../files/open.ts";
 import { clockTime } from "../format.ts";
 import type { Item } from "./arrange.ts";
 import { openableOf } from "./opens.ts";
@@ -51,6 +53,12 @@ export function actsOf(
       }
     }
     const openable = openableOf(item, opens);
+    const files = openable === null && item.kind === "entry" ? filesIn(item.entry) : [];
+    if (files.length > 0)
+      return {
+        words: files.length === 1 ? "open the file" : "open a file",
+        run: () => openNamed(app, desk.ref, files),
+      };
     return openable && { words: openable.open ? "close" : "open", run: openable.run };
   };
 

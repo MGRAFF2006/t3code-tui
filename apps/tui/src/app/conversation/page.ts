@@ -6,6 +6,7 @@ import { choiceFor, modeGroup, modelGroups, permissionGroup } from "../options/g
 import { firstNew, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
 import { browse } from "./browse.ts";
+import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
@@ -220,6 +221,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     clock.later(LOADING_AFTER_MS, dataCame),
   ];
   look();
+  void loadReferences().then(dataCame);
 
   let backTo: { readonly where: Where; readonly scroll: () => void } | null = null;
   const startFind = (text = "") => {

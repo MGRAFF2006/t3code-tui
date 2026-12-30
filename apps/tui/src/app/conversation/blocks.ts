@@ -10,6 +10,7 @@ import type { Block, Line, Span, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { readableComments } from "./comments.ts";
+import { isLong, LONG } from "./long.ts";
 import { FEW, type Opens } from "./opens.ts";
 import type { Pictures } from "./pictures.ts";
 import {
@@ -114,11 +115,26 @@ const withRows = (above: Block, more: (width: number) => ReadonlyArray<Line>): B
   };
 };
 
+/** Longer messages, mostly pasted, show their beginning. Everything else on the page stays within reach. */
+const BEGINNING = 12;
+const shortened = (whole: Block, opens: boolean): Block => ({
+  key: whole.key,
+  lines: (width) => {
+    const lines = whole.lines(width);
+    if (lines.length <= LONG) return lines;
+    const words = `… ${count(lines.length - BEGINNING, "more line")}${opens ? ", Enter opens them" : ""}`;
+    return [...lines.slice(0, BEGINNING), row(null, [quiet(words)])];
+  },
+});
 /** A message that is only files still says whose it is and how it stands. */
 const onlyFiles = (key: string, symbol: Span, state: Span) =>
   block(key, () => [row(symbol, [], [state])]);
 
-function message(entry: EntryOf<"message">, before: Block | undefined): Block {
+function message(
+  entry: EntryOf<"message">,
+  before: Block | undefined,
+  { opens }: BlockContext,
+): Block {
   if (entry.from === "agent") {
     const known = before && "update" in before ? (before as MarkdownBlock) : null;
     const markdown = known ?? createMarkdown(entry.key);
@@ -139,7 +155,7 @@ function message(entry: EntryOf<"message">, before: Block | undefined): Block {
     ...(yours && { style: { bold: true } }),
   });
   text.update(readableComments(entry.text));
-  return text;
+  return opens.level(entry) > 0 ? text : shortened(text, isLong(entry.text));
 }
 
 function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Block {
@@ -158,7 +174,7 @@ function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Blo
     breaks: true,
   });
   text.update(readableComments(entry.text));
-  return withRows(text, (width) => [
+  return withRows(shortened(text, false), (width) => [
     ...(entry.problem === null ? [] : paragraph(entry.problem, width, { style: QUIET })),
   ]);
 }
@@ -536,7 +552,7 @@ function entryBlock(
   const { key } = entry;
   switch (entry.kind) {
     case "message":
-      return message(entry, before);
+      return message(entry, before, context);
     case "tool":
       return tool(entry, context, column);
     case "thought":
@@ -554,13 +570,16 @@ function entryBlock(
     case "notice":
       return notice(entry, context);
     case "queued":
-      return block(key, (width) => [
-        ...paragraph(readableComments(entry.text).trimEnd(), width, {
-          symbol: icon("prompt", DIM),
-          style: QUIET,
-          right: [quiet("queued")],
-        }),
-      ]);
+      return shortened(
+        block(key, (width) =>
+          paragraph(readableComments(entry.text).trimEnd(), width, {
+            symbol: icon("prompt", DIM),
+            style: QUIET,
+            right: [quiet("queued")],
+          }),
+        ),
+        false,
+      );
     case "unconfirmed":
       return unconfirmed(entry, context);
     case "elsewhere":
