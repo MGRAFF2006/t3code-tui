@@ -51,14 +51,21 @@ it("a kept secret has to be typed again before its variable gets another name", 
   expect(test.screen.text()).toContain("CLUB is kept.");
 });
 
-it("stars, hides, adds and removes models, and the bar goes along", async () => {
+it("stars, hides, adds and removes models, and the bar stands where one goes on", async () => {
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "<enter>", "f", "offered", "<enter>");
-  await test.play("j", "v");
+  const marked = () => /▎ *(\S+ \S+)/u.exec(test.screen.text())![1];
+  await test.play("j");
+  const hidden = marked();
+  await test.play("j");
+  const next = marked();
+  await test.play("<up>", "v");
   expect(test.screen.text()).toContain("is hidden.");
+  expect(marked()).toBe(next);
   expect(test.screen.text()).toContain("2 hidden");
   await test.play("<ctrl+z>");
   expect(test.screen.text()).toContain("1 hidden");
+  expect(marked()).toBe(hidden);
   await test.play("f", "club", "<enter>");
   expect(test.screen.text()).toContain("Club tuned is a favourite.");
   await test.play("v");

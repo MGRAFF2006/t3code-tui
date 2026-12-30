@@ -11,6 +11,7 @@ import { wayOut } from "../keys/rules.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import type { Agent } from "./steps.ts";
 import { createSignInShell } from "./sign-in-shell.ts";
+import { hostPlace } from "../place-name.ts";
 
 const KEYS = 9;
 const PASTE = { address: "the address the page ends at", code: "the code the page shows" } as const;
@@ -238,7 +239,7 @@ export function createSignInPage(
     state: account.get,
     title: () => ({
       text: what === "install" ? `Install ${info.program}` : `Sign in to ${info.name}`,
-      where: host.label,
+      where: hostPlace(app, host),
       always: true,
     }),
     places: () => (shell.isTyping() ? ["sign-in:write", "sign-in"] : ["sign-in", "read"]),

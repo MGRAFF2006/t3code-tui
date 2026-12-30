@@ -12,6 +12,7 @@ import { type Desk, LATER, type Rule, ruleName } from "./desk.ts";
 import { accountAt, accountsIn, forgesOn, keptLogins, programOf, tokenFor } from "./known.ts";
 import { addRule, pickAccount, pickRuleAccount } from "./rules.ts";
 import { askOtherHost, askToken, openApp, takeAwayToken } from "./tokens.ts";
+import { hostPlace } from "../place-name.ts";
 
 const nothing = () => {};
 const PLAIN = { changed: false, usual: "", reset: nothing } as const;
@@ -336,7 +337,7 @@ function scopeOf(app: App, at: Host, { kind, name }: Forge): Scope {
     key: `${at.environmentId}:${kind}`,
     name: several ? `${name}, ${at.label}` : name,
     named: false,
-    title: () => ({ text: name, where: at.label, always: true }),
+    title: () => ({ text: name, where: hostPlace(app, at), always: true }),
     settings: () => {
       const forge = now();
       return forge

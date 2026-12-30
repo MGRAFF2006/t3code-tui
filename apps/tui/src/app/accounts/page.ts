@@ -27,6 +27,7 @@ import {
   trackersOn,
 } from "./known.ts";
 import { connectTracker, openTracker } from "./tracker.ts";
+import { hostPlace } from "../place-name.ts";
 
 const MORE = "fold:more";
 const NAMED = 4;
@@ -311,7 +312,7 @@ export function createAccountsPage(app: App, start: Place): AccountsPage {
 
   const page: AccountsPage = {
     key: "accounts",
-    title: () => ({ text: "Code and issues", where: place.host.label, always: true }),
+    title: () => ({ text: "Code and issues", where: hostPlace(app, place.host), always: true }),
     places: () =>
       filter.typing() ? ["accounts:write", "accounts", "write"] : ["accounts", "read"],
     marked: () => ["accounts"],

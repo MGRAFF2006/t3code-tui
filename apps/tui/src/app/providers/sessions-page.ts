@@ -10,6 +10,7 @@ import { createList } from "../list.ts";
 import type { Action, App, HintEntry, Page } from "../types.ts";
 import { projectsOn } from "./in-projects.ts";
 import type { Agent } from "./steps.ts";
+import { hostPlace } from "../place-name.ts";
 
 const MORE = "more";
 
@@ -92,7 +93,7 @@ function createSessionsPage(app: App, agent: Agent, start: Project): SessionsPag
       }),
     title: () => ({
       text: `Sessions of ${info.name}`,
-      where: `${project.title} on ${host.label}`,
+      where: hostPlace(app, host, `${project.title} on ${host.label}`),
       always: true,
     }),
     places: () => ["agent-sessions", "read"],

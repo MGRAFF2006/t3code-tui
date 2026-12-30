@@ -12,6 +12,7 @@ import type { Owner, Scope, Setting } from "../preferences/types.ts";
 import { DOTS } from "../secrets/ask.ts";
 import type { App } from "../types.ts";
 import { projectsOn, trackerName, trackersOn } from "./known.ts";
+import { hostPlace } from "../place-name.ts";
 
 const inFew = (parts: ReadonlyArray<string>) => parts.join(", ");
 
@@ -276,7 +277,7 @@ function scopeOf(app: App, at: Host, one: TrackerAccount): Scope {
     key: `${at.environmentId}:${one.id}`,
     name: several ? `${trackerName(one)}, ${at.label}` : trackerName(one),
     named: false,
-    title: () => ({ text: trackerName(now()), where: at.label, always: true }),
+    title: () => ({ text: trackerName(now()), where: hostPlace(app, at), always: true }),
     settings: () => settingsOfTracker(app, at, now()),
     counted: () => {
       const all = projectsOn(app, at);

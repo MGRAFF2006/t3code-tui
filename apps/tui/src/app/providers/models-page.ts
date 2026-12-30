@@ -9,6 +9,7 @@ import type { App, HintEntry, Page } from "../types.ts";
 import { confirmed } from "../confirm.ts";
 import { agentKey, agentSettingsOf } from "./known.ts";
 import type { Agent } from "./steps.ts";
+import { hostPlace } from "../place-name.ts";
 
 const ADD = "add";
 const HIDDEN = "fold:hidden";
@@ -86,9 +87,10 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
     work: Parameters<App["act"]>[0],
     undo: Parameters<App["act"]>[0],
     say: string,
+    /** The bar goes along when the row changes its part. */
+    then = id,
   ) => {
-    // The bar goes along when the row changes its part.
-    list.show(id);
+    list.show(then);
     void app.act(work, { undo, say: `${name} ${say}` });
   };
 
@@ -113,12 +115,19 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
       const now = model();
       if (!now) return;
       const { id, hidden } = now;
-      if (!hidden) isOpen = true;
+      // Whoever hides one often hides the next one too.
+      const shown = found().filter((each) => !each.hidden || each.id === id);
+      const at = shown.findIndex((each) => each.id === id);
+      const next = hidden ? undefined : (shown[at + 1] ?? shown[at - 1]);
       act(
         now,
         () => live.setHidden([id], !hidden),
-        () => live.setHidden([id], hidden),
+        () => {
+          list.show(id);
+          return live.setHidden([id], hidden);
+        },
         hidden ? "is offered again." : "is hidden.",
+        next?.id,
       );
     },
     hideAll: (hidden) => {
@@ -189,7 +198,11 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
           return null;
         },
       }),
-    title: () => ({ text: `Models of ${live.get().name}`, where: agent.host.label, always: true }),
+    title: () => ({
+      text: `Models of ${live.get().name}`,
+      where: hostPlace(app, agent.host),
+      always: true,
+    }),
     places: () => (filter.typing() ? ["models:write", "models", "write"] : ["models", "read"]),
     marked: () => (model() ? ["model"] : []),
     hints: (): ReadonlyArray<HintEntry> => {

@@ -6,6 +6,7 @@ import { quiet } from "../../ui/blocks/text.ts";
 import { connectedHosts } from "../machine-list.ts";
 import { createReader, type Piece } from "../reader.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import { hostPlace } from "../place-name.ts";
 
 interface Live<State> {
   readonly get: () => State;
@@ -127,11 +128,14 @@ export function createMachinePage<State, Handle extends Live<State>, About>(
               },
             })),
       }),
-    title: () => ({
-      text: options.title,
-      where: host()?.label ?? "",
-      always: app.overview().hosts.length > 1,
-    }),
+    title: () => {
+      const at = host();
+      return {
+        text: options.title,
+        where: at === null ? "" : hostPlace(app, at),
+        always: app.overview().hosts.length > 1,
+      };
+    },
     places: () => [options.place, "machine", "read"],
     marked: () => options.kinds(shown.reader.about()),
     hints: () => {

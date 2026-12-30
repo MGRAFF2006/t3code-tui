@@ -11,6 +11,7 @@ import { machineSource } from "../preferences/machines.ts";
 import type { Scope, Setting } from "../preferences/types.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { toolsOf } from "./known.ts";
+import { hostPlace } from "../place-name.ts";
 
 const SAME = "fold:same";
 /** What each of the four lets happen, for somebody who has never seen the word. */
@@ -132,7 +133,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
               },
             })),
       }),
-    title: () => ({ text: "Without asking", where: host.label, always: true }),
+    title: () => ({ text: "Without asking", where: hostPlace(app, host), always: true }),
     places: () => ["approvals", "read"],
     marked: () => [...(approval() ? ["approval"] : []), "approvals"],
     hints: (): ReadonlyArray<HintEntry> => [

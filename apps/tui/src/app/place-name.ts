@@ -1,5 +1,5 @@
 import type { Title } from "../ui/blocks/bars.ts";
-import type { ThreadRow } from "../client/types.ts";
+import type { Host, ThreadRow } from "../client/types.ts";
 import type { App } from "./types.ts";
 
 /** Where a thread belongs, for titles: its project, and its machine where more than one is known. */
@@ -14,4 +14,17 @@ export function placeOf(app: App, row: ThreadRow | null): Pick<Title, "where" | 
 export function placeName(app: App, row: ThreadRow | null): string {
   const { where, machine } = placeOf(app, row);
   return [where, machine].filter(Boolean).join(" on ");
+}
+
+/** For the title of a page about one machine: `homelab`, or `homelab, away`. `place` stands for more than its name. */
+export function hostPlace(
+  app: App,
+  host: Pick<Host, "environmentId" | "label">,
+  place = host.label,
+) {
+  const phase = app
+    .overview()
+    .hosts.find(({ environmentId }) => environmentId === host.environmentId)?.phase;
+  const isAway = phase === "reconnecting" || phase === "offline" || phase === "blocked";
+  return isAway ? `${place}, away` : place;
 }

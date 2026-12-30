@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   2 machines      laptop offline │ Settings   scoreboard                                         2 need you ^G
+ Threads   2 machines      laptop offline │ Settings   scoreboard on homelab-dev                          2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
  ▾ Pinned 1                               │   New threads
    Größere Anzeige für 日本語 names…   1h │▎  Default model                                                   Automatic
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ As homelab-dev has it.
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbb                               d   bbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

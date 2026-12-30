@@ -11,6 +11,7 @@ import type { App, HintEntry, Page } from "../types.ts";
 import { openServerForm } from "./form.ts";
 import { type Place, pickPlace, placeName, placesOf, toolsOf } from "./known.ts";
 import { signInServer } from "./sign-in.ts";
+import { hostPlace } from "../place-name.ts";
 
 const ADD = "add";
 const SKILLS = "fold:skills";
@@ -265,7 +266,11 @@ export function createToolsPage(app: App, start: Place, first: string | null = n
     },
     title: () => ({
       text: "Tools",
-      where: place.project ? `${place.project.title} on ${hostName()}` : hostName(),
+      where: hostPlace(
+        app,
+        place.host,
+        place.project ? `${place.project.title} on ${hostName()}` : hostName(),
+      ),
       always: true,
     }),
     places: () => ["tools", "read"],

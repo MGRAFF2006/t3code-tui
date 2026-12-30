@@ -15,6 +15,7 @@ import { agentKey, agentSettingsOf, agentsOf, forgetAgent, providersOf } from ".
 import { type Agent, setEnabled, signIn, signOut } from "./steps.ts";
 import { openSessions } from "./sessions-page.ts";
 import { openVariable, removeVariable } from "./variable.ts";
+import { hostPlace } from "../place-name.ts";
 
 const MAIN: ReadonlySet<string> = new Set(["displayName", "usageAccess"]);
 const FOLD = "Program, folders and variables";
@@ -396,7 +397,7 @@ function scopeOf(app: App, agent: Agent): Scope {
       const { name, program } = now().info;
       return {
         text: name,
-        where: name === program ? host.label : `${program}, ${host.label}`,
+        where: hostPlace(app, host, name === program ? host.label : `${program}, ${host.label}`),
         always: true,
       };
     },

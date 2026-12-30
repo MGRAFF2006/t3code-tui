@@ -11,6 +11,7 @@ import { createList } from "../list.ts";
 import { connectedHosts } from "../machine-list.ts";
 import { shortFolder } from "../terminal/list.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import { hostPlace } from "../place-name.ts";
 
 const KNOWN = "fold:known";
 
@@ -180,7 +181,7 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
               },
             })),
       }),
-    title: () => ({ text: "Earlier sessions", where: host.label, always: true }),
+    title: () => ({ text: "Earlier sessions", where: hostPlace(app, host), always: true }),
     places: () => ["earlier", "read"],
     marked: () => (folder() ? ["earlier"] : []),
     hints: (): ReadonlyArray<HintEntry> => {

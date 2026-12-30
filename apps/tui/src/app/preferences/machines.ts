@@ -15,6 +15,7 @@ import { addTextGenerator } from "../providers/services.ts";
 import type { App } from "../types.ts";
 import { confirmed, riskOf } from "./risks.ts";
 import type { Change, Refused, Scope, Setting, Source } from "./types.ts";
+import { hostPlace } from "../place-name.ts";
 
 /** One place stays open once it was looked at, so that Ctrl+K and the page show it at once. */
 const opened = new WeakMap<App, Map<string, Settings>>();
@@ -257,6 +258,11 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
     name: project ? project.title : host.label,
     note: project ? `project on ${host.label}` : "machine, for all who use it",
     named: project === null,
+    title: () => ({
+      text: "Settings",
+      where: hostPlace(app, host, project ? `${project.title} on ${host.label}` : host.label),
+      always: true,
+    }),
     settings: () => {
       const { loading, settings: all } = settings().get();
       return [

@@ -64,3 +64,16 @@ it("takes back at once what was allowed for good", async () => {
   expect(test.screen.text()).toContain("Codex asks again the next time.");
   expect(test.screen.text()).toContain("1 always allowed");
 });
+
+it("says in its title that the machine is away as soon as it is, and no longer once it is back", async () => {
+  const test = createTestApp({ size: [60, 15] });
+  await test.play("<ctrl+k>tools<enter>");
+  const { environmentId } = test.client.overview.get().hosts[0]!;
+  expect(test.screen.row(0)).toMatch(/Tools +homelab-dev +/u);
+  test.client.fake.disconnect(environmentId);
+  await test.pass(0);
+  expect(test.screen.row(0)).toMatch(/Tools +homelab-dev, away/u);
+  test.client.fake.reconnect(environmentId);
+  await test.pass(0);
+  expect(test.screen.row(0)).not.toContain("away");
+});
