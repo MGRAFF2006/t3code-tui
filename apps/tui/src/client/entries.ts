@@ -5,11 +5,13 @@ import {
   type ThreadFeedEntry,
   workEntryRowLabel,
 } from "@t3tools/client-runtime/work-log/thread-feed";
+import { workEntryViewedImagePath } from "@t3tools/client-runtime/work-log/presentation";
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { OrchestrationV2RuntimeRequest } from "@t3tools/contracts/orchestrationV2";
 import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-history-merge";
 import { keep } from "./signal.ts";
-import type { Attachment, Entry, Task, ThreadRef, WorkState } from "./types.ts";
+import type { Attachment, Entry, Task, ThreadRef, UnconfirmedState, WorkState } from "./types.ts";
 
 /** An entry without its place and its revision, one per kind. */
 type Body = Entry extends infer E ? (E extends Entry ? Omit<E, "revision"> : never) : never;
@@ -27,11 +29,15 @@ export interface TaskList {
   readonly tasks: ReadonlyArray<Task>;
 }
 
+export type Answered = Pick<OrchestrationV2RuntimeRequest, "status" | "decision">;
+
 export interface EntrySource {
   readonly rows: ReadonlyArray<ThreadFeedEntry>;
   readonly groupTime: (
     groupId: string,
   ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
+  /** How approvals were answered, by request. */
+  readonly answers: ReadonlyMap<string, Answered>;
   readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
   readonly queued: ReadonlyArray<{
@@ -44,6 +50,7 @@ export interface EntrySource {
     readonly id: string;
     readonly text: string;
     readonly attachments: ReadonlyArray<Attachment>;
+    readonly state: UnconfirmedState;
     readonly problem: string | null;
     readonly createdAt: number;
   }>;
@@ -86,6 +93,31 @@ const firstLine = (text: string | null | undefined): string => {
   const line = text?.trim().split("\n", 1)[0]?.trim() ?? "";
   return line.length > PREVIEW ? `${line.slice(0, PREVIEW - 1)}…` : line;
 };
+
+const DECISIONS: Readonly<Record<NonNullable<Answered["decision"]>, string>> = {
+  accept: "Approved",
+  acceptForSession: "Approved for this session",
+  acceptAlways: "Approved for good",
+  decline: "Declined",
+  cancel: "Declined and stopped",
+};
+
+/** "Approved: rm -rf dist". What was asked stands behind the answer. */
+function approvalText(
+  { prompt, title }: Extract<Item, { type: "approval_request" }>,
+  answered: Answered | undefined,
+): string {
+  const word =
+    answered?.decision !== undefined
+      ? DECISIONS[answered.decision]
+      : answered?.status === "expired" || answered?.status === "cancelled"
+        ? "Not answered"
+        : answered?.status === "resolved"
+          ? "Answered"
+          : "Approval requested";
+  const what = firstLine(prompt ?? title);
+  return what === "" || what === word ? word : `${word}: ${what}`;
+}
 
 const state = (activity: ThreadFeedActivity): WorkState => {
   if (activity.status === "failure") return "failed";
@@ -135,7 +167,11 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
       ? { environmentId: item.remoteChild.environmentId, threadId: item.remoteChild.threadId }
       : item.childThreadId && thread(item.childThreadId);
 
-  const activity = (entry: ThreadFeedActivity, grouped: boolean): Body => {
+  const activity = (
+    entry: ThreadFeedActivity,
+    grouped: boolean,
+    answers: EntrySource["answers"],
+  ): Body => {
     const { item } = entry.projectedItem;
     const base = { key: entry.id, at: Date.parse(entry.createdAt), runId: entry.runId };
     const more = entry.canExpand;
@@ -146,7 +182,11 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
           ? null
           : (item.completedAt ?? item.updatedAt).epochMilliseconds,
     };
-    const label = entry.groupStandIn?.label ?? workEntryRowLabel(entry.workEntry);
+    // A single command stands for its group as "Ran git", which says less than the command.
+    const label =
+      (item.type === "command_execution" ? undefined : entry.groupStandIn?.label) ??
+      workEntryRowLabel(entry.workEntry);
+    const image = workEntryViewedImagePath(entry.workEntry);
     switch (item.type) {
       case "reasoning":
         return {
@@ -202,6 +242,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
           grouped,
           ...time,
           more,
+          ...(image === null ? {} : { image }),
         };
       case "notification":
       case "system_notice":
@@ -216,7 +257,10 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         return {
           ...base,
           kind: "notice",
-          text: label || entry.summary,
+          text:
+            item.type === "approval_request"
+              ? approvalText(item, answers.get(item.requestId))
+              : label || entry.summary,
           level:
             item.type === "system_notice"
               ? (item.level ?? "warning")
@@ -317,7 +361,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         ];
       case "activity-group": {
         const grouped = row.id.startsWith("work-details:");
-        const entries = row.activities.map((entry) => activity(entry, grouped));
+        const entries = row.activities.map((entry) => activity(entry, grouped, source.answers));
         if (row.agentToggle)
           entries.push({
             key: `subagents:${row.agentToggle.groupId}`,
@@ -340,7 +384,11 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
     let bodies = converted.get(row);
     if (bodies === undefined) {
       bodies = convert(row, source);
-      converted.set(row, bodies);
+      // The answer to an approval can come without a change of the row.
+      const asks =
+        row.type === "activity-group" &&
+        row.activities.some(({ projectedItem }) => projectedItem.item.type === "approval_request");
+      if (!asks) converted.set(row, bodies);
     }
     return bodies;
   };
@@ -413,7 +461,14 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
       for (const bodies of ends.values()) for (const body of bodies) add(body);
       for (const { id, text, attachments, at } of source.queued)
         add({ kind: "queued", key: id, at, runId: id, text, attachments });
-      for (const { id, text, attachments, problem, createdAt } of source.unconfirmed)
+      for (const {
+        id,
+        text,
+        attachments,
+        state: sending,
+        problem,
+        createdAt,
+      } of source.unconfirmed)
         if (!next.has(id))
           add({
             kind: "unconfirmed",
@@ -422,6 +477,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
             runId: null,
             text,
             attachments,
+            state: sending,
             problem,
           });
 

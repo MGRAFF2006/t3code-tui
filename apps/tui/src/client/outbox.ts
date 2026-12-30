@@ -52,6 +52,8 @@ export interface OutboxEntry extends OutboxMessage {
   readonly commandId: string;
   /** It may have reached the server. */
   readonly attempted: boolean;
+  /** A running client sends it right now. */
+  readonly claimed: boolean;
   /** The server refused it. */
   readonly problem: string | null;
 }
@@ -79,6 +81,7 @@ const entryOf = (row: Row): OutboxEntry => ({
   ...(JSON.parse(String(row.message)) as OutboxMessage),
   commandId: String(row.command_id),
   attempted: row.attempted === 1,
+  claimed: row.claimed_by !== null,
   problem: row.problem === null ? null : String(row.problem),
 });
 

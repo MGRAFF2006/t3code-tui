@@ -5,6 +5,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { createAttachments } from "./areas/attachments/live.ts";
 import { createAgents } from "./areas/agents/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
@@ -77,7 +78,13 @@ export function startLive(
   const hostLabel = (environmentId: EnvironmentId) =>
     overview.get().hosts.find((host) => host.environmentId === environmentId)?.label ??
     "This machine";
-  const uploads = createUploads(atoms, registry, files);
+  const uploads = createUploads({
+    atoms,
+    registry,
+    files,
+    sending: () =>
+      new Set(outbox.get().flatMap(({ attachments }) => attachments.map(({ id }) => id))),
+  });
   const sender = createSender({
     atoms,
     registry,
@@ -157,6 +164,10 @@ export function startLive(
   return {
     overview,
     attach: files.add,
+    uploads: uploads.states,
+    wantUploads: uploads.want,
+    retryUpload: uploads.retry,
+    ...createAttachments(services, files),
     ...createTriage(services),
     ...search,
     ...createSuggest(services),
@@ -217,6 +228,7 @@ export function startLive(
       terminals.closeList();
       if (wake !== null) clearTimeout(wake.timer);
       sender.close();
+      uploads.close();
       for (const models of newThreadModels.values()) models.close();
       for (const stop of stops) stop();
       registry.dispose();

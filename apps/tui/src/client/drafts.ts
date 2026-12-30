@@ -3,8 +3,11 @@
  * closed or crashed client left is taken over by the next one that opens the thread.
  */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- runs before the Effect runtime exists
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createSignal, type Source } from "./signal.ts";
 import { ownedByOther, type Store, transaction } from "./store.ts";
+import type { UploadStates } from "./areas/attachments/types.ts";
+import type { WantedFile } from "./worker/protocol.ts";
 import type { Attachment, AttachmentSource, Draft, Failure, Signal } from "./types.ts";
 
 const WRITE_EVERY_MS = 200;
@@ -16,8 +19,15 @@ export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 const NONE: ReadonlyArray<Attachment> = [];
 
+const environmentOf = (key: string) => key.replace(/^(?:queued|new):/u, "").split(":", 1)[0]!;
+
 /** Copies of attached files. */
 export interface DraftFiles {
+  /** How they get to their machine. */
+  readonly uploads: Signal<UploadStates>;
+  /** Everything the open drafts hold. */
+  readonly want: (files: ReadonlyArray<WantedFile>) => void;
+  readonly retry: (id: string) => void;
   readonly add: (source: AttachmentSource) => Promise<Attachment | Failure>;
   readonly drop: (attachments: ReadonlyArray<Pick<Attachment, "id">>) => void;
 }
@@ -93,6 +103,14 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     if (next.size !== now.size || [...next].some((key) => !now.has(key))) keys.set(next);
   };
   store.revision.subscribe(publishKeys);
+  const want = () =>
+    files.want(
+      [...open].flatMap(([key, { attachments }]) =>
+        attachments
+          .get()
+          .map((file) => ({ environmentId: environmentOf(key) as EnvironmentId, file })),
+      ),
+    );
 
   const flush = () => {
     if (timer !== null) clearTimeout(timer);
@@ -138,6 +156,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       if (known === undefined) {
         known = adopt(key);
         open.set(key, known);
+        if (known.attachments.get().length > 0) want();
       }
       const { text, attachments } = known;
       const changed = () => {
@@ -154,6 +173,8 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           changed();
         },
         attachments: { get: attachments.get, subscribe: attachments.subscribe },
+        uploads: files.uploads,
+        retryUpload: files.retry,
         attach: async (source) => {
           const added = await files.add(source).catch(() => ({
             ok: false as const,
@@ -162,6 +183,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           if ("ok" in added) return added;
           attachments.set([...attachments.get(), added]);
           changed();
+          want();
           return { ok: true };
         },
         detach: (id) => {
@@ -170,6 +192,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           attachments.set(attachments.get().filter((file) => file.id !== id));
           files.drop(removed);
           changed();
+          want();
         },
       };
     },
@@ -180,6 +203,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       draft.text.set("");
       draft.attachments.set(NONE);
       publishKeys();
+      want();
     },
     end: (key) => {
       const draft = open.get(key);
@@ -189,6 +213,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       unsaved.add(key);
       flush();
       publishKeys();
+      want();
     },
     forget: (environmentId) => {
       const belongs = (key: string) =>
@@ -209,6 +234,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
         draft.attachments.set(NONE);
       }
       publishKeys();
+      want();
     },
   };
 }

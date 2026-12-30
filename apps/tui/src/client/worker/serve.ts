@@ -27,6 +27,7 @@ const OPEN: {
 } = {
   overview: (client) => client.overview,
   older: (client) => client.older,
+  uploads: (client) => client.uploads,
   thread: (client, ref) => client.open(ref),
   models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),
   search: (client) => client.search(),

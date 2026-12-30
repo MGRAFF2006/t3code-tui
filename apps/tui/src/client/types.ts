@@ -3,12 +3,10 @@
  * Text crosses as it is and can hold control characters, so the drawing layer cleans every string before measuring it.
  * What is below runs in a worker thread. Only plain data and promises cross.
  */
+import type { Entry } from "./entry-types.ts";
 import type {
   EnvironmentId,
-  MessageId,
-  PlanId,
   ProjectId,
-  RunId,
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
@@ -20,6 +18,7 @@ import type {
 } from "@t3tools/contracts/providerPolicy";
 import type { TerminalArea } from "./areas/terminals/types.ts";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import type { AttachmentArea, ToolImages, UploadStates } from "./areas/attachments/types.ts";
 import type { AgentArea } from "./areas/agents/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
@@ -31,6 +30,8 @@ import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
 import type { SettledArea } from "./areas/settled/types.ts";
 import type { SuggestArea } from "./areas/suggest/types.ts";
+
+export type { Task, WorkState, UnconfirmedState, Entry, EntryKind } from "./entry-types.ts";
 
 /** A value that can be read now and watched. `get` returns the same object until something changed. */
 export interface Signal<A> {
@@ -176,154 +177,12 @@ export type AttachmentSource =
 export interface Draft extends Signal<string> {
   set(text: string): void;
   readonly attachments: Signal<ReadonlyArray<Attachment>>;
+  /** How the files get to the thread's machine. They start when they are added. */
+  readonly uploads: Signal<UploadStates>;
+  retryUpload(id: string): void;
   attach(source: AttachmentSource): Promise<Result>;
   detach(id: string): void;
 }
-
-export interface Task {
-  readonly id: string;
-  readonly text: string;
-  readonly status: "pending" | "running" | "completed";
-}
-
-/** How a piece of work stands. `idle` is a subagent that waits for more to do. */
-export type WorkState = "running" | "done" | "failed" | "declined" | "stopped" | "idle";
-
-interface EntryBase {
-  /** Unique within the thread and the same for as long as it is open. A view can hold its place by it. */
-  readonly key: string;
-  /** Another number whenever anything in the entry changed. Lines can be kept by key, revision and width. */
-  readonly revision: number;
-  readonly at: number;
-  /** The turn it belongs to. */
-  readonly runId: RunId | null;
-}
-
-/**
- * One thing in a conversation, in reading order. T3's shared rules decide what is there, what is folded and how it is
- * worded; only the shape is ours. `more` says that `detail(key)` has text to show.
- */
-export type Entry = EntryBase &
-  (
-    | {
-        readonly kind: "message";
-        readonly id: MessageId;
-        /** `other` is another thread's agent, a schedule or a workflow. */
-        readonly from: "you" | "agent" | "other";
-        /** Markdown, complete. It only grows while `streaming`. */
-        readonly text: string;
-        readonly streaming: boolean;
-        readonly steered: boolean;
-        readonly attachments: ReadonlyArray<Attachment>;
-        /** The thread the message came from. */
-        readonly thread: ThreadRef | null;
-      }
-    /** A turn's work behind one line, "Worked for 2m 31s". What follows until the answer is there while it is open. */
-    | {
-        readonly kind: "fold";
-        readonly label: string;
-        readonly open: boolean;
-        readonly agents: { readonly active: number; readonly total: number } | null;
-      }
-    /** Neighbouring calls behind one line. Their entries follow while it is open. */
-    | {
-        readonly kind: "work";
-        readonly label: string;
-        readonly open: boolean;
-        readonly state: "running" | "done" | "failed";
-        /** What the agent thinks right now, one line. */
-        readonly thought: string | null;
-        readonly startedAt: number;
-        readonly endedAt: number | null;
-      }
-    | {
-        readonly kind: "tool";
-        readonly action: "command" | "edit" | "read" | "search" | "web" | "browser" | "other";
-        readonly label: string;
-        readonly state: WorkState;
-        /** Belongs to the open `work` line above it. */
-        readonly grouped: boolean;
-        readonly startedAt: number;
-        readonly endedAt: number | null;
-        readonly more: boolean;
-      }
-    | {
-        readonly kind: "thought";
-        /** The first line. */
-        readonly text: string;
-        readonly live: boolean;
-        readonly grouped: boolean;
-        readonly startedAt: number;
-        readonly endedAt: number | null;
-        readonly more: boolean;
-      }
-    /** The agent works and has nothing to show yet: "Thinking", "Starting Claude", "Waiting for 2 agents". */
-    | { readonly kind: "busy"; readonly label: string }
-    /** A proposed plan. `detail(key)` is its Markdown. */
-    | {
-        readonly kind: "plan";
-        readonly planId: PlanId;
-        readonly title: string;
-        readonly live: boolean;
-      }
-    | { readonly kind: "tasks"; readonly tasks: ReadonlyArray<Task> }
-    /** The files a finished turn changed: `diff(ref, { kind: "turn", runId })`. */
-    | {
-        readonly kind: "changes";
-        readonly runId: RunId;
-        readonly files: number;
-        readonly additions: number;
-        readonly deletions: number;
-      }
-    /** "2 more agents": opens and closes the finished ones above it. */
-    | { readonly kind: "subagents"; readonly label: string; readonly open: boolean }
-    | {
-        readonly kind: "subagent";
-        readonly label: string;
-        readonly state: WorkState;
-        /** What it does now or what came out, one line. */
-        readonly progress: string | null;
-        /** Its own conversation, when T3 has one. */
-        readonly thread: ThreadRef | null;
-        readonly startedAt: number;
-        readonly endedAt: number | null;
-        readonly more: boolean;
-      }
-    | {
-        readonly kind: "error";
-        readonly text: string;
-        /** What the provider says to do, or the rest of its message. */
-        readonly hint: string | null;
-        /** The agent tries again by itself. */
-        readonly retrying: boolean;
-        readonly more: boolean;
-      }
-    | {
-        readonly kind: "notice";
-        readonly text: string;
-        readonly level: "info" | "warning" | "error";
-        /** A thread it talks about. */
-        readonly thread: ThreadRef | null;
-        readonly more: boolean;
-      }
-    /** Waits for the running turn to end. `key` is what the queue actions take. */
-    | {
-        readonly kind: "queued";
-        readonly text: string;
-        readonly attachments: ReadonlyArray<Attachment>;
-      }
-    /** Sent from here and not confirmed yet. `key` is what `retryUnconfirmed` and `discardUnconfirmed` take. */
-    | {
-        readonly kind: "unconfirmed";
-        readonly text: string;
-        readonly attachments: ReadonlyArray<Attachment>;
-        /** null while it is on its way or waits for the connection. Set when the server refused it. */
-        readonly problem: string | null;
-      }
-    /** Something T3 shows in the browser and this client does not draw yet. */
-    | { readonly kind: "elsewhere"; readonly what: string; readonly label: string }
-  );
-export type EntryKind = Entry["kind"];
 
 export interface OpenThread {
   readonly ref: ThreadRef;
@@ -443,7 +302,9 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions, LinkAc
   /** Puts older entries in front. The entries already there keep their keys. Fails after some 5,000
    * entries. */
   loadEarlier(): Promise<Result>;
-  /** Full text of an entry. null when there is none or it cannot be read now. */
+  /** Images a tool call opened or brought back. Empty when there are none. */
+  images(key: string): Promise<ToolImages>;
+  /** Full text of an entry, an edit as a patch. null when there is none or it cannot be read now. */
   detail(key: string): Promise<string | null>;
   /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */
   send(text: string, delivery: Delivery): Promise<SendResult>;
@@ -510,6 +371,7 @@ export interface T3Client
     GitArea,
     TerminalArea,
     AgentArea,
+    AttachmentArea,
     PullRequestArea,
     IssueArea {
   /** Available at once from the cache on disk, before any connection. */

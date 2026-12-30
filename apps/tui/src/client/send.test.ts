@@ -14,6 +14,9 @@ import { thisClient } from "./files.ts";
 import { createOutbox } from "./outbox.ts";
 import { createSender, type NewMessage } from "./send.ts";
 import { openStore } from "./store.ts";
+import { createSignal } from "./signal.ts";
+
+const noUploads = { uploads: createSignal({}), want: () => {}, retry: () => {} };
 
 const environmentId = EnvironmentId.make("env");
 const message = (text: string): NewMessage => ({
@@ -69,7 +72,7 @@ const newFolder = () => {
 
 function client(folder: string, atoms: Atoms, name = thisClient) {
   const store = openStore(folder, name);
-  const drafts = createDrafts(store, createAttachmentFiles(folder));
+  const drafts = createDrafts(store, { ...createAttachmentFiles(folder), ...noUploads });
   const outbox = createOutbox(store);
   const registry = AtomRegistry.make();
   const sender = createSender({
@@ -102,6 +105,8 @@ it("sends a message again under the same command id after a lost answer and a re
   before.drafts.flush();
   expect(await before.sender.send(message("once"))).toMatchObject({ state: "waiting" });
   expect(draft.get()).toBe("");
+  // It may have arrived, which the page tells apart from a message that never left.
+  expect(before.outbox.get()).toMatchObject([{ attempted: true, claimed: false }]);
   before.close();
 
   const after = client(folder, atoms);

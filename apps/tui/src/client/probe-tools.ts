@@ -73,6 +73,9 @@ export async function waitingForApproval(client: T3Client): Promise<ThreadHandle
   await thread.setModel(replay("approval"));
   await until(thread, (value) => value.settings.runtimeMode === "approval-required");
   await thread.send("Write the file.", "send");
-  await until(thread, (value) => value.requests.length > 0);
+  await until(
+    thread,
+    ({ requests: [request] }) => request?.kind === "approval" && !request.loading,
+  );
   return thread;
 }

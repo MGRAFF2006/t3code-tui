@@ -84,7 +84,7 @@ export function createSender(input: {
     id: string,
     draft: { readonly key: string; readonly text: string } | null,
   ) => void;
-  readonly attachments: Uploads;
+  readonly attachments: Pick<Uploads, "upload" | "drop">;
   readonly hostLabel: (environmentId: EnvironmentId) => string;
 }): Sender {
   const { atoms, registry, outbox, drafts, attachments } = input;

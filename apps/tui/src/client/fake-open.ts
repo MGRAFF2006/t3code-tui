@@ -1,6 +1,7 @@
 /** One open thread of the fake. */
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { fakeHistory } from "./areas/rewind/fake.ts";
+import { fakePicture, fakeUploads, keepFakeBytes } from "./areas/attachments/fake.ts";
 import type { LinkedIssue } from "./areas/issues/types.ts";
 import type { LinkedPullRequest } from "./areas/pulls/types.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
@@ -22,6 +23,7 @@ import type {
   SendResult,
   ThreadHandle,
   ThreadRow,
+  UnconfirmedState,
 } from "./types.ts";
 import { threadControls } from "./view.ts";
 
@@ -31,6 +33,7 @@ export interface Pending {
   readonly attachments: ReadonlyArray<Attachment>;
   readonly problem: string | null;
   readonly delivery: Delivery;
+  readonly state?: UnconfirmedState;
 }
 
 export interface FakeDraft extends Draft {
@@ -67,21 +70,25 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
   const attachments: Source<ReadonlyArray<Attachment>> = createSignal<ReadonlyArray<Attachment>>(
     [],
   );
+  const { start, ...uploading } = fakeUploads(simulation);
   const attach = (source: AttachmentSource): Result => {
     const name = "path" in source ? (source.path.split("/").at(-1) ?? "file") : source.name;
     if (name.startsWith("missing")) return fail(`${name} was not found.`);
     const image = /\.(?:png|jpe?g|gif|webp)$/iu.exec(name);
     attachmentCount += 1;
+    const id = `fake-attachment-${attachmentCount}`;
+    if ("bytes" in source) keepFakeBytes(id, source.bytes);
     attachments.set([
       ...attachments.get(),
       {
-        id: `fake-attachment-${attachmentCount}`,
+        id,
         type: image ? "image" : "file",
         name,
         mimeType: image ? "image/png" : "application/octet-stream",
         sizeBytes: "bytes" in source ? source.bytes.length : 48_213,
       },
     ]);
+    start(id);
     changed();
     return ok;
   };
@@ -94,6 +101,7 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
       if (had !== (next !== "")) changed();
     },
     attachments: { get: attachments.get, subscribe: attachments.subscribe },
+    ...uploading,
     attach: (source) => simulation.act("attach", null, () => attach(source)),
     detach: (id) => {
       attachments.set(attachments.get().filter((file) => file.id !== id));
@@ -130,16 +138,16 @@ const offline = ({ simulation }: FakeWorld, entry: Entry) =>
 
 function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   const { thread } = entry;
-  const { id, text, delivery } = message;
+  const { id, text, delivery, attachments } = message;
   thread.now = Math.max(thread.now, FAKE_NOW) + 1_000;
   const busy = thread.run !== undefined;
   if (busy && delivery === "queue") {
-    thread.ask(text, { queued: true, messageId: id });
+    thread.ask(text, { queued: true, messageId: id, attachments });
     world.update(entry);
     return "queue";
   }
   if (busy && delivery !== "restart") {
-    thread.steer(text, id);
+    thread.steer(text, id, attachments);
     const waits = threadControls(thread.projection).requests.length > 0;
     if (!waits && !isStreaming(entry)) thread.say("", { streaming: true });
     world.update(entry);
@@ -147,7 +155,9 @@ function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   }
   if (busy) thread.finish("interrupted");
   entry.streamed = 0;
-  thread.ask(text, { messageId: id }).say("", { streaming: true });
+  thread.ask(text, { messageId: id, attachments });
+  if (/\b(?:picture|screenshot|Bild)\b/iu.test(text)) thread.read("docs/board.png");
+  thread.say("", { streaming: true });
   world.update(entry, { status: "working", shelf: "active", snoozedUntil: null, unread: false });
   return busy ? "restart" : "send";
 }
@@ -159,13 +169,19 @@ export async function sendFake(
   message: Pending,
 ): Promise<SendResult> {
   const without = () => entry.pending.filter((item) => item.id !== message.id);
-  const waiting = { ...message, problem: null };
-  entry.pending = [...without(), waiting];
-  world.update(entry);
+  const show = (state: UnconfirmedState) => {
+    entry.pending = [...without(), { ...message, problem: null, state }];
+    world.update(entry);
+  };
+  show(offline(world, entry) ? "waiting" : "sending");
   const { id, delivery } = message;
   if (offline(world, entry)) return { ok: true, id, state: "waiting", delivery };
   const sent = await world.simulation.act("send", null, () => null);
-  if (offline(world, entry)) return { ok: true, id, state: "waiting", delivery };
+  // The machine was lost while the message was on its way.
+  if (offline(world, entry)) {
+    show("uncertain");
+    return { ok: true, id, state: "waiting", delivery };
+  }
   if (sent !== null) {
     entry.pending = [...without(), { ...message, problem: sent.message }];
     world.update(entry);
@@ -187,6 +203,8 @@ export function stepFake(world: FakeWorld, entry: Entry): void {
     for (const listener of entry.changed) listener();
     return;
   }
+  if (entry.thread.projection.thread.interactionMode === "plan")
+    entry.thread.plan("# Plan\n\n1. Read what is there\n2. Change it\n3. Run the tests");
   entry.thread.finish();
   entry.streamed = 0;
   if (entry.thread.run) entry.thread.say("", { streaming: true });
@@ -242,10 +260,15 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
           hasEarlier: earlier > 0,
         }),
         groupTime: feed.groupTime,
+        answers: new Map(thread.projection.runtimeRequests.map((request) => [request.id, request])),
         tasks: thread.tasks,
         changes: thread.changes,
         queued,
-        unconfirmed: entry.pending.map((message) => ({ ...message, createdAt: thread.now })),
+        unconfirmed: entry.pending.map((message) => ({
+          ...message,
+          state: message.problem !== null ? "refused" : (message.state ?? "waiting"),
+          createdAt: thread.now,
+        })),
       }),
       hasEarlier: earlier > 0,
       loadingEarlier,
@@ -281,8 +304,12 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       if (result.ok) world.update(entry);
       return result;
     });
-  const respond = (id: RuntimeRequestId, reply: string) => {
-    thread.resolve(id);
+  const respond = (
+    id: RuntimeRequestId,
+    reply: string,
+    decision?: Parameters<FakeThread["resolve"]>[1],
+  ) => {
+    thread.resolve(id, decision);
     entry.streamed = 0;
     if (threadControls(thread.projection).requests.length === 0)
       thread.say(reply).say("", { streaming: true });
@@ -325,6 +352,15 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       refresh();
       return loaded;
     },
+    images: (key) =>
+      simulation.act("images", environmentId, () => {
+        const item = entries.activityOf(key)?.projectedItem.item;
+        const path = item?.type === "dynamic_tool" ? item.viewedImagePath : undefined;
+        return {
+          ok: true as const,
+          images: path ? [{ name: path.split("/").at(-1)!, bytes: fakePicture() }] : [],
+        };
+      }),
     detail: async (key) => {
       const found = await simulation.act("detail", environmentId, () => {
         const activity = entries.activityOf(key);
@@ -342,7 +378,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         const open = requests().filter((request) => request.kind === "approval");
         if (open.some((request) => !shown.includes(request.id)))
           return fail("Another approval is waiting. Read it first, then send again.");
-        for (const request of open) thread.resolve(request.id);
+        for (const request of open) thread.resolve(request.id, "decline");
         return ok;
       });
       return declined.ok ? sendFake(world, entry, message(text, "steer")) : declined;
@@ -367,7 +403,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         const refused = decision === "decline" || decision === "cancel";
         if (!refused && entry.withoutDetails.has(id))
           return fail("What the agent wants to do is still loading. You can only decline it now.");
-        respond(id, refused ? "Understood, I leave that out." : "The tests pass.");
+        respond(id, refused ? "Understood, I leave that out." : "The tests pass.", decision);
       }),
     answer: (id, answers) =>
       act("answer", () => {

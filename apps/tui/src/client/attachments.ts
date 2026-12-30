@@ -78,7 +78,11 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
         sizeBytes: bytes.length,
       };
     },
-    read: (attachment) => NodeFSP.readFile(at(attachment.id)),
+    read: async ({ id }) => {
+      // Ids of sent files come from a server and must not lead out of the folder.
+      if (!/^[\w-]+$/u.test(id)) throw new Error("not a file of this client");
+      return NodeFSP.readFile(at(id));
+    },
     drop: dropFiles(stateFolder),
   };
 }

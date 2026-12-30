@@ -11,6 +11,7 @@ import { fakeAgents } from "./areas/agents/fake.ts";
 import { fakeDiffs } from "./areas/diffs/fake.ts";
 import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
+import { fakeAttachments } from "./areas/attachments/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -46,7 +47,10 @@ import { threadControls } from "./view.ts";
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 
 export interface FakeControls extends SimulationControls {
-  /** Every working thread gets one more word group. After the last one the turn ends. */
+  /**
+   * Every working thread gets one more word group. After the last one the turn ends, in plan mode with a plan. A message
+   * that speaks of a "picture" lets the agent open one first.
+   */
   readonly step: () => void;
   /** Someone else writes a file while it is open here, or removes it with null. */
   readonly changeFileBehind: FakeFiles["changeBehind"];
@@ -131,6 +135,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       model: entry.thread.projection.thread.modelSelection,
       modelLabel: labelOf(entry.thread.projection.thread.modelSelection),
       runningSince: running ? (entry.row.runningSince ?? entry.thread.now) : null,
+      planReady: !running && request === undefined ? entry.thread.planReady : false,
       hasDraft: entry.draft.get() !== "" || entry.draft.attachments.get().length > 0,
       ...patch,
     };
@@ -310,6 +315,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeGit(simulation),
     ...terminalArea,
     ...pullArea,
+    ...fakeAttachments(simulation),
     ...issueArea,
     ...fakeAgents(
       simulation,

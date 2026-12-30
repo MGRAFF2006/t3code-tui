@@ -8,6 +8,7 @@ import { createFeed } from "./feed.ts";
 const source = (rows: ReadonlyArray<ThreadFeedEntry>): EntrySource => ({
   rows,
   groupTime: () => null,
+  answers: new Map(),
   tasks: null,
   changes: [],
   queued: [],

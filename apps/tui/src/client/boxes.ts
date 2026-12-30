@@ -121,6 +121,7 @@ export function openThread(
     hidden: () => void act("hidden"),
     toggle: (key) => void act("toggle", key),
     loadEarlier: () => act("loadEarlier"),
+    images: (key) => watch.call("images", [key]),
     detail: (key) => watch.call("detail", [key], { otherwise: null }),
     send: (text, delivery) => send("send", text, delivery, { delivery }),
     redirect: (text, shown) => send("redirect", text, "send", { shown }),
@@ -211,6 +212,7 @@ const PASSED_ON = [
   "issuePlaces",
   "issueTemplates",
   "createIssue",
+  "attachmentBytes",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 
 export const passedOn = (bridge: Bridge) =>

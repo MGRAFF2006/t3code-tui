@@ -1,4 +1,5 @@
 /** What the interface's thread and the worker say to each other. Only plain data; the shapes are those of `types.ts`. */
+import type { UploadStates } from "../areas/attachments/types.ts";
 import type {
   EnvironmentId,
   MessageId,
@@ -42,6 +43,12 @@ export type Rewound =
     }
   | Failure;
 
+/** A file of a draft and the machine it is for. */
+export interface WantedFile {
+  readonly environmentId: EnvironmentId;
+  readonly file: Attachment;
+}
+
 /** A thread as the worker knows it: without the box, which stays with the keyboard. */
 export type LiveThread = Omit<
   ThreadHandle,
@@ -69,12 +76,16 @@ export interface LiveClient extends Omit<
   terminal: LiveTerminals["terminal"];
   /** Copies a file for a draft. */
   attach(source: AttachmentSource): Promise<Attachment | Failure>;
+  readonly uploads: Signal<{ readonly files: UploadStates }>;
+  wantUploads(files: ReadonlyArray<WantedFile>): void;
+  retryUpload(id: string): void;
 }
 
 /** Things that change while they are open. Each is asked for by name, shows its state and has methods of its own. */
 export interface Watched {
   readonly overview: readonly [];
   readonly older: readonly [];
+  readonly uploads: readonly [];
   readonly thread: readonly [ref: ThreadRef];
   readonly models: readonly [environmentId: EnvironmentId, projectId: ProjectId];
   readonly search: readonly [];

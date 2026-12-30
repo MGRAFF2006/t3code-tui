@@ -1,4 +1,7 @@
 /** Builds a server projection step by step, so the fake goes through T3's real feed and folds. */
+import { type ChatAttachment, ChatAttachmentId } from "@t3tools/contracts/chatAttachment";
+import type { ProviderApprovalDecision } from "@t3tools/contracts/providerPolicy";
+import type { Attachment } from "./types.ts";
 import {
   MessageId,
   NodeId,
@@ -46,6 +49,11 @@ type Own<T extends OrchestrationV2TurnItem["type"]> = Omit<ItemOf<T>, Shared> &
   Partial<Pick<ItemOf<T>, "status" | "title">>;
 
 const at = (ms: number) => DateTime.makeUnsafe(ms);
+
+const chatAttachments = (
+  attachments: ReadonlyArray<Attachment> = [],
+): ReadonlyArray<ChatAttachment> =>
+  attachments.map((file) => ({ ...file, id: ChatAttachmentId.make(file.id) }));
 
 export class FakeThread {
   readonly id: ThreadId;
@@ -125,8 +133,13 @@ export class FakeThread {
   /** A message from the person that starts a run, or waits in the queue behind the current one. */
   ask(
     text: string,
-    options: { readonly queued?: boolean; readonly messageId?: string } = {},
+    options: {
+      readonly queued?: boolean;
+      readonly messageId?: string;
+      readonly attachments?: ReadonlyArray<Attachment>;
+    } = {},
   ): this {
+    const attachments = chatAttachments(options.attachments);
     const messageId = MessageId.make(options.messageId ?? this.next("message"));
     const runId = RunId.make(this.next("run"));
     const run: Run = {
@@ -161,7 +174,7 @@ export class FakeThread {
           nodeId: null,
           role: "user",
           text,
-          attachments: [],
+          attachments,
           streaming: false,
           createdBy: "user",
           creationSource: "web",
@@ -170,16 +183,17 @@ export class FakeThread {
         },
       ],
     };
-    if (!options.queued) this.userItem(messageId, text, runId, "turn_start");
+    if (!options.queued) this.userItem(messageId, text, runId, "turn_start", attachments);
     return this;
   }
 
-  steer(text: string, messageId?: string): this {
+  steer(text: string, messageId?: string, attachments?: ReadonlyArray<Attachment>): this {
     this.userItem(
       MessageId.make(messageId ?? this.next("message")),
       text,
       this.run?.id ?? null,
       "steer",
+      chatAttachments(attachments),
     );
     return this;
   }
@@ -214,6 +228,7 @@ export class FakeThread {
       toolName: "Read",
       title: "Read",
       input: { file_path: path },
+      ...(/\.(?:png|jpe?g|webp)$/u.test(path) ? { viewedImagePath: path } : {}),
     });
   }
 
@@ -268,12 +283,28 @@ export class FakeThread {
     });
   }
 
-  resolve(requestId: string): this {
+  /** T3's rule: a plan of the last turn in plan mode waits for a decision. */
+  get planReady(): boolean {
+    const last = this.projection.turnItems.findLast((item) => item.type === "user_message");
+    return (
+      this.projection.thread.interactionMode === "plan" &&
+      this.projection.turnItems.some(
+        (item) => item.type === "proposed_plan" && item.ordinal > (last?.ordinal ?? -1),
+      )
+    );
+  }
+
+  resolve(requestId: string, decision?: ProviderApprovalDecision): this {
     this.projection = {
       ...this.projection,
       runtimeRequests: this.projection.runtimeRequests.map((request) =>
         request.id === requestId
-          ? { ...request, status: "resolved", resolvedAt: at(this.now) }
+          ? {
+              ...request,
+              status: "resolved",
+              resolvedAt: at(this.now),
+              ...(decision ? { decision } : {}),
+            }
           : request,
       ),
     };
@@ -353,7 +384,13 @@ export class FakeThread {
       ),
     };
     const message = this.projection.messages.find((entry) => entry.id === next.userMessageId);
-    this.userItem(next.userMessageId, message?.text ?? "", next.id, "queued_turn");
+    this.userItem(
+      next.userMessageId,
+      message?.text ?? "",
+      next.id,
+      "queued_turn",
+      message?.attachments,
+    );
   }
 
   editQueue(change: (runs: ReadonlyArray<Run>) => ReadonlyArray<Run>): void {
@@ -431,6 +468,7 @@ export class FakeThread {
     text: string,
     runId: RunId | null,
     inputIntent: ItemOf<"user_message">["inputIntent"],
+    attachments: ReadonlyArray<ChatAttachment> = [],
   ) {
     this.item(
       "user_message",
@@ -441,7 +479,7 @@ export class FakeThread {
         messageId,
         inputIntent,
         text,
-        attachments: [],
+        attachments,
       },
       runId,
     );

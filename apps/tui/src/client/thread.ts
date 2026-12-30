@@ -8,6 +8,7 @@ import {
   EMPTY_ENVIRONMENT_THREAD_STATE,
   threadErrorText,
 } from "@t3tools/client-runtime/state/threads";
+import type { ThreadFeedActivity } from "@t3tools/client-runtime/work-log/thread-feed";
 import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -24,6 +25,7 @@ import { linkedPullRequests } from "./areas/pulls/rows.ts";
 import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
+import { toolImages } from "./areas/attachments/live.ts";
 import { detailText } from "./detail.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { createEntries } from "./entries.ts";
@@ -196,15 +198,24 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
           ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
           : [],
         groupTime: feed.groupTime,
+        answers: new Map(data?.runtimeRequests.map((request) => [request.id, request])),
         tasks,
         changes,
         queued,
         unconfirmed: mine()
           .filter((entry) => !known.has(entry.id))
-          .map(({ id, text, attachments, problem, createdAt }) => ({
+          .map(({ id, text, attachments, problem, attempted, claimed, createdAt }) => ({
             id,
             text,
             attachments,
+            state:
+              problem !== null
+                ? ("refused" as const)
+                : claimed
+                  ? ("sending" as const)
+                  : attempted
+                    ? ("uncertain" as const)
+                    : ("waiting" as const),
             problem,
             createdAt: Date.parse(createdAt),
           })),
@@ -327,6 +338,26 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     },
   };
 
+  /** T3 leaves long texts and outputs out until someone opens them. */
+  const wholeItem = async (activity: ThreadFeedActivity) => {
+    const { item, sourceThreadId, sourceItemId } = activity.projectedItem;
+    // The text of an edit never comes by itself, and T3 does not count it here.
+    if (!activity.fetchesDetail && item.type !== "file_change") return item;
+    const fetched = await executeAtomQuery(
+      registry,
+      atoms.orchestration.turnItem({
+        environmentId,
+        input: {
+          threadId: sourceThreadId,
+          itemId: sourceItemId,
+          revision: turnItemDetailRevision(item),
+        },
+      }),
+      { reportFailure: false },
+    );
+    return fetched._tag === "Success" ? fetched.value.item : null;
+  };
+
   return {
     get: state.get,
     subscribe: state.subscribe,
@@ -363,26 +394,29 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
         return failure(result.value.message);
       return commandResult(result, host(), "Earlier messages could not be loaded.");
     },
+    images: async (key) => {
+      const activity = entries.activityOf(key);
+      const item = activity && (await wholeItem(activity));
+      const data = projection();
+      return activity && item
+        ? toolImages(
+            services,
+            environmentId,
+            activity,
+            item,
+            data?.thread.worktreePath ??
+              (data &&
+                registry.get(
+                  atoms.projects.projectAtom({ environmentId, projectId: data.thread.projectId }),
+                )?.workspaceRoot) ??
+              null,
+          )
+        : failure("This image is not here any more.");
+    },
     detail: async (key) => {
       const activity = entries.activityOf(key);
-      if (!activity) return null;
-      const { item, sourceThreadId, sourceItemId } = activity.projectedItem;
-      if (!activity.fetchesDetail) return detailText(activity, item) || null;
-      const fetched = await executeAtomQuery(
-        registry,
-        atoms.orchestration.turnItem({
-          environmentId,
-          input: {
-            threadId: sourceThreadId,
-            itemId: sourceItemId,
-            revision: turnItemDetailRevision(item),
-          },
-        }),
-        { reportFailure: false },
-      );
-      return fetched._tag === "Success" && fetched.value.item
-        ? detailText(activity, fetched.value.item) || null
-        : null;
+      const item = activity && (await wholeItem(activity));
+      return (activity && item && detailText(activity, item)) || null;
     },
     ...threadActions(services, core),
     ...historyActions(services, core),

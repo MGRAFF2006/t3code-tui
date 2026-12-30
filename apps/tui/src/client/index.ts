@@ -8,6 +8,7 @@ import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { forgeAreas } from "./forge-boxes.ts";
+import { draftUploads } from "./draft-uploads.ts";
 import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import { openStore } from "./store.ts";
@@ -85,6 +86,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
   const drafts = createDrafts(store, {
     add: (source) => bridge.call("attach", [source]),
     drop: dropFiles(folders.state),
+    ...draftUploads(() => bridge),
   });
   const overviewFile = NodePath.join(folders.cache, "overview.json");
   const saved = savedOverview(overviewFile, drafts.keys.get());
