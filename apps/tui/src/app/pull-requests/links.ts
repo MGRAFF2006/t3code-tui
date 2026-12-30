@@ -98,18 +98,20 @@ export function watch(app: App, handle: ThreadHandle, pull: LinkedPullRequest): 
   });
 }
 
-export const linkActions: ReadonlyArray<Action> = [
-  {
-    id: "diff.pull",
-    name: (app) => `Open pull request #${branchPull(app)?.pull.number}`,
-    terms: ["pr", "review", "merge"],
-    on: "diff",
-    when: (app) => branchPull(app) !== null,
-    run: (app) => {
-      const found = branchPull(app);
-      if (found) openPullAt(app, found.from, found.pull);
-    },
+/** Stands with the other actions of Git, before the one for the browser. */
+export const openBranchPull: Action = {
+  id: "diff.pull",
+  name: (app) => `Open pull request #${branchPull(app)?.pull.number}`,
+  terms: ["pr", "review", "merge"],
+  on: "diff",
+  when: (app) => branchPull(app) !== null,
+  run: (app) => {
+    const found = branchPull(app);
+    if (found) openPullAt(app, found.from, found.pull);
   },
+};
+
+export const linkActions: ReadonlyArray<Action> = [
   {
     id: "thread.pull",
     name: (app) =>

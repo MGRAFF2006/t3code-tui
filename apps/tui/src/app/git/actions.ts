@@ -10,6 +10,7 @@ import { openSwitch } from "./branches.ts";
 import { type After, confirmed, openCommit } from "./commit.ts";
 import { openPullRequest } from "./pull-request.ts";
 import { type Repository, withRepository } from "./repository.ts";
+import { openBranchPull } from "../pull-requests/links.ts";
 
 const diffOf = (app: App): DiffPage | null => {
   const page = app.page();
@@ -225,6 +226,7 @@ export const gitActions: ReadonlyArray<Action> = [
     help: "pull request in the browser",
     when: (app) => diffOf(app)?.repository.state().pullRequest != null,
     run: (app) => {
+  openBranchPull,
       const pull = diffOf(app)?.repository.state().pullRequest;
       if (pull) browse(app, pull.url);
     },
