@@ -130,7 +130,7 @@ it("a failed action says why and tries again with Ctrl+R", async () => {
   const test = createTestApp();
   test.client.fake.failNext("settle", "homelab-dev did not answer.");
   await test.play("s");
-  expect(hints(test)).toContain("Größere Anzeige für 日本語 name…: homelab-dev did not answer.");
+  expect(hints(test)).toContain("Größere Anzeige für 日…: homelab-dev did not answer.");
   await test.pass(10_000);
   expect(hints(test)).toContain("did not answer");
   await test.play("<ctrl+r>");

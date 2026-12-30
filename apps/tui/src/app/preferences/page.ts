@@ -197,6 +197,11 @@ export function createSettingsPage(
     ];
   };
 
+  const look = () => {
+    filter = lineAgain(filter);
+    typing = true;
+    app.redraw();
+  };
   const moves: Moves = {
     step: (by) => set(move(state, list, height, by)),
     turn: (by) => set(turnList(state, list, height, by)),
@@ -216,16 +221,8 @@ export function createSettingsPage(
       const now = setting();
       if (now) app.copy(`${now.name}: ${now.value}`, "Setting");
     },
-    filter: () => {
-      filter = lineAgain(filter);
-      typing = true;
-      app.redraw();
-    },
-    find: () => {
-      filter = lineAgain(filter);
-      typing = true;
-      app.redraw();
-    },
+    filter: look,
+    find: look,
   };
 
   return {

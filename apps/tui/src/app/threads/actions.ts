@@ -1,17 +1,13 @@
 /** What can be done with a thread, marked in the list or open. */
 import type { ThreadRow } from "../../client/types.ts";
-import { shorten } from "../../ui/text/cells.ts";
 import { needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
-import { moment } from "../format.ts";
-import { anyCan, ticked, withAll } from "./many.ts";
-import type { ThreadList } from "./page.ts";
+import { moment, named } from "../format.ts";
+import { anyCan, canChange, listOf, ticked, withAll } from "./many.ts";
 import { nextForYou } from "./state.ts";
 import { readWhen } from "./when.ts";
 
 const BOTH = ["list", "read"];
-/** Letters of a title in what is said about it. */
-const NAMED = 24;
 
 const isNews = (app: App) => {
   const row = app.target();
@@ -31,7 +27,7 @@ function moveOn(app: App, row: ThreadRow, words: string, isHere: () => boolean) 
   if (!("none" in next) && next.key !== row.key) {
     app.openThread(next.ref);
     // What was said is gone with the page, and here it needs the name.
-    app.say(`${shorten(row.title, NAMED)} ${words}. ^Z undoes`);
+    app.say(`${named(row.title)} ${words}. ^Z undoes`);
   } else {
     app.leave(app.page());
     app.say(`${words[0]!.toUpperCase()}${words.slice(1)}. ^Z undoes`);
@@ -189,22 +185,14 @@ function snoozeAll(app: App, rows: ReadonlyArray<ThreadRow>) {
   });
 }
 
-const canChange = (row: ThreadRow, app: App) => {
-  const host = app.overview().hosts.find((each) => each.environmentId === row.ref.environmentId);
-  return (
-    host === undefined ||
-    host.phase === "connected" ||
-    `${host.label} is not connected. Reading still works.`
-  );
-};
 const reachable = (app: App) => {
   const row = app.target();
-  return row === null ? false : canChange(row, app);
+  return row === null ? false : canChange(app, row);
 };
 
 /** The server refuses these as well. Known beforehand, the reason can be said in words that help. */
 const canSettle = (app: App, row: ThreadRow) => {
-  const can = canChange(row, app);
+  const can = canChange(app, row);
   const { status, shelf } = row;
   if (can !== true || shelf === "settled") return can;
   if (status === "approval") return "This thread waits for your approval. Answer it, then settle.";
@@ -213,13 +201,13 @@ const canSettle = (app: App, row: ThreadRow) => {
     : true;
 };
 const canSnooze = (app: App, row: ThreadRow) => {
-  const can = canChange(row, app);
+  const can = canChange(app, row);
   return can === true && (row.status === "approval" || row.status === "request")
     ? "This thread waits for your answer, so it would wake at once."
     : can;
 };
 const canRead = (app: App, row: ThreadRow) => {
-  const can = canChange(row, app);
+  const can = canChange(app, row);
   if (can !== true) return can;
   return (
     row.unread || row.woke || row.status === "ready" || "Only a finished thread can be unread."
@@ -312,7 +300,7 @@ export const threadActions: ReadonlyArray<Action> = needing(
       hint: "tick",
       help: "tick several threads",
       when: (app) => app.target() !== null,
-      run: (app) => (app.page() as ThreadList).tick(),
+      run: (app) => listOf(app)?.tick(),
     },
     {
       id: "thread.rename",

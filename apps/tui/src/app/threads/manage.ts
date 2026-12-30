@@ -1,32 +1,17 @@
 /** Keeping order in the list: pins and places, archive, titles, and what can be copied. */
 import type { Result, ThreadRow } from "../../client/types.ts";
-import { shorten } from "../../ui/text/cells.ts";
-import { count } from "../format.ts";
+import { count, named } from "../format.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { confirmed } from "../confirm.ts";
-import { mayNot } from "../rights.ts";
 import type { Action, App, Possible } from "../types.ts";
-import { anyCan, ticked, withAll } from "./many.ts";
-import type { ThreadList } from "./page.ts";
+import { anyCan, canChange, listOf, meant, ticked, withAll } from "./many.ts";
 import { whatIsOpen } from "./shells.ts";
 
 const onlyInList = ["list"];
-/** Letters of a title inside of a sentence. */
-const NAMED = 32;
 
-const connected = (app: App, row: ThreadRow): true | string => {
-  const refused = mayNot(app, row.ref.environmentId, "orchestration:operate");
-  if (refused !== null) return refused;
-  const host = app.overview().hosts.find((each) => each.environmentId === row.ref.environmentId);
-  return (
-    host === undefined ||
-    host.phase === "connected" ||
-    `${host.label} is not connected. Reading still works.`
-  );
-};
 const idle = (app: App, row: ThreadRow): true | string =>
   row.runningSince === null
-    ? connected(app, row)
+    ? canChange(app, row)
     : "The agent still works here. Stop it or let it finish first.";
 
 interface Change {
@@ -63,7 +48,7 @@ const change = (
   void app
     .act(() => run(app, row), {
       say: loses === undefined ? `${say} ^Z undoes` : `${say} ^Z brings it back ${loses}`,
-      ...(loses !== undefined && { undone: `“${shorten(row.title, NAMED)}” is back, ${loses}.` }),
+      ...(loses !== undefined && { undone: `“${named(row.title)}” is back, ${loses}.` }),
       about: row.key,
       undoes,
       undo: () => undo(app, row),
@@ -99,7 +84,7 @@ const pin = (app: App) => {
 };
 const setPin = (app: App, on: boolean) =>
   change(app, {
-    can: connected,
+    can: canChange,
     run: (_app, { ref }) => app.client.pin(ref, on),
     undo: (_app, { ref }) => app.client.undoPin(ref),
     words: on ? "pinned" : "no longer pinned",
@@ -115,7 +100,7 @@ const leave = (app: App) => {
   };
 };
 const archive = (app: App) => {
-  const rows = meantOf(app);
+  const rows = meant(app);
   const loses = rows.length > 1 ? "without their terminals" : "without its terminals";
   change(
     app,
@@ -132,15 +117,9 @@ const archive = (app: App) => {
   );
 };
 
-/** The ticked threads, or the one it is about. */
-const meantOf = (app: App): ReadonlyArray<ThreadRow> => {
-  const rows = ticked(app);
-  const one = app.target();
-  return rows.length > 0 ? rows : one ? [one] : [];
-};
 /** Its terminals end with it, so that is asked whatever the settings say. */
 function askToArchive(app: App): void {
-  const rows = meantOf(app);
+  const rows = meant(app);
   const open = whatIsOpen(app, rows);
   if (open === null) {
     unlessUnasked(app, "archive", () => archive(app));
@@ -158,8 +137,8 @@ function askToArchive(app: App): void {
 
 function remove(app: App): void {
   const rows = ticked(app);
-  const meant = meantOf(app);
-  const first = meant[0];
+  const all = meant(app);
+  const first = all[0];
   if (!first) return;
   const deleteFirst = () => {
     const close = leave(app);
@@ -167,21 +146,21 @@ function remove(app: App): void {
       .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
       .then((done) => done && close());
   };
-  const open = whatIsOpen(app, meant);
+  const open = whatIsOpen(app, all);
   if (rows.length === 0 && open === null && !app.settings().askBefore.includes("delete")) {
     deleteFirst();
     return;
   }
-  const what = meant.length === 1 ? first.title : count(meant.length, "thread");
+  const what = all.length === 1 ? first.title : count(all.length, "thread");
   app.open({
     kind: "choose",
     title: `Delete ${what}?`,
-    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.${open === null ? "" : ` ${open} What runs there ends, and its text is gone too.`}`,
+    text: `${all.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.${open === null ? "" : ` ${open} What runs there ends, and its text is gone too.`}`,
     answers: [
       { key: "a", label: "Archive instead", run: () => askToArchive(app) },
       {
         key: "y",
-        label: meant.length === 1 ? "Delete it" : `Delete all ${meant.length}`,
+        label: all.length === 1 ? "Delete it" : `Delete all ${all.length}`,
         run: () => {
           if (rows.length > 0)
             void withAll(app, rows, {
@@ -204,7 +183,7 @@ const canMove =
     if (!row) return false;
     if (!row.pinned && app.settings().listOrder === "created")
       return "The list is in the order of age. Settings, “Order” changes that.";
-    const known = connected(app, row);
+    const known = canChange(app, row);
     if (known !== true) return known;
     if (row.moves[to]) return true;
     if (row.shelf !== "active") return "Only threads that are not settled or snoozed can be moved.";
@@ -213,7 +192,7 @@ const canMove =
 const moveTo = (to: "up" | "down" | "top" | "bottom") => (app: App) => {
   const row = app.target();
   if (!row) return;
-  (app.page() as ThreadList).mark(row.key);
+  listOf(app)?.mark(row.key);
   void app.act(() => app.client.moveInList(row.ref, to), { about: row.key });
 };
 
@@ -234,7 +213,7 @@ export const manageActions: ReadonlyArray<Action> = [
     terms: ["pin", "unpin", "top", "keep"],
     on: "thread",
     many: true,
-    when: (app) => anyCan(app, (row) => connected(app, row)),
+    when: (app) => anyCan(app, (row) => canChange(app, row)),
     run: pin,
   },
   {
@@ -274,7 +253,7 @@ export const manageActions: ReadonlyArray<Action> = [
     name: (app) => (app.target()?.titleRunning ? "Writing a new title" : "Regenerate title"),
     terms: ["name", "rename"],
     on: "thread",
-    when: one((app, row) => (row.titleRunning ? "It takes a few seconds." : connected(app, row))),
+    when: one((app, row) => (row.titleRunning ? "It takes a few seconds." : canChange(app, row))),
     run: withRow((app, { ref, title, key }) => {
       void app.busy("Writing a new title", app.client.regenerateTitle(ref)).then((done) => {
         if (!done.ok) app.fail(done.message);
@@ -293,7 +272,7 @@ export const manageActions: ReadonlyArray<Action> = [
         : "Never settle by itself",
     terms: ["auto-settle", "automatic", "keep"],
     on: "thread",
-    when: one(connected),
+    when: one(canChange),
     run: withRow((app, { ref, autoSettle, key }) => {
       void app.act(() => app.client.autoSettle(ref, !autoSettle), {
         about: key,

@@ -1,4 +1,5 @@
 /** Times as the screens write them. */
+import { shorten } from "../ui/text/cells.ts";
 import { HERE, type Zone } from "./zone.ts";
 
 const MINUTE = 60_000;
@@ -61,6 +62,9 @@ export function moment(at: number, now: number, zone: Zone = HERE): string {
 /** The same inside of a sentence: `until tomorrow 09:00`. */
 export const until = (at: number, now: number) =>
   `until ${moment(at, now).replace("Tomorrow", "tomorrow")}`;
+
+/** A title inside of a sentence, which has to fit into one row with it. */
+export const named = (title: string) => shorten(title, 24);
 
 export const count = (number: number, one: string, many = `${one}s`) =>
   `${number} ${number === 1 ? one : many}`;

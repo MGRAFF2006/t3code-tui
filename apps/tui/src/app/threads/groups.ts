@@ -7,8 +7,7 @@ import { createNewThread } from "../new-thread/page.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { needing } from "../rights.ts";
 import type { Action, App, PickRow, Possible } from "../types.ts";
-import { ticked } from "./many.ts";
-import type { ThreadList } from "./page.ts";
+import { listOf, meant } from "./many.ts";
 import { groupKey } from "./rows.ts";
 
 /** The palette of T3. Its own list would bring Effect into the start of the interface. */
@@ -33,15 +32,7 @@ const COLOURS = Object.keys({
   rose: true,
 } satisfies Record<ProjectIconColor, true>) as ReadonlyArray<ProjectIconColor>;
 
-const list = (app: App): ThreadList | null =>
-  app.page().places().includes("list") ? (app.page() as ThreadList) : null;
-const markedGroup = (app: App) => list(app)?.group() ?? null;
-/** What an action is about: the ticked threads, else the one. */
-const meant = (app: App): ReadonlyArray<ThreadRow> => {
-  const rows = ticked(app);
-  const row = app.target();
-  return rows.length > 0 ? rows : row ? [row] : [];
-};
+const markedGroup = (app: App) => listOf(app)?.group() ?? null;
 
 /** The groups that have a thread outside of the settled ones, as T3 offers them. */
 function openGroups(app: App): ReadonlyArray<ThreadGroupMark & { readonly threads: number }> {
@@ -90,7 +81,7 @@ function set(
         undo: () => putBack(app, rows),
       },
     )
-    .then((done) => done && list(app)?.untick(rows));
+    .then((done) => done && listOf(app)?.untick(rows));
 }
 
 /** Whether a step does something: T3 moves a group as one, and keeps all open groups above the threads without one. */
@@ -121,7 +112,7 @@ const canMove =
 const moveTo = (to: "up" | "down" | "top") => (app: App) => {
   const group = markedGroup(app);
   if (!group) return;
-  list(app)?.mark(groupKey(group.rows[0]!)!);
+  listOf(app)?.mark(groupKey(group.rows[0]!)!);
   void app.act(() => app.client.moveGroup(group.rows[0]!.ref, to));
 };
 
@@ -230,7 +221,7 @@ export const groupActions: ReadonlyArray<Action> = needing(
       name: "Open or close the group",
       on: "group",
       when: (app) => markedGroup(app) !== null,
-      run: (app) => list(app)?.moves?.enter?.(),
+      run: (app) => listOf(app)?.moves?.enter?.(),
     },
     {
       id: "group.rename",
@@ -308,7 +299,7 @@ export const groupActions: ReadonlyArray<Action> = needing(
       on: "group",
       hint: "tick its threads",
       when: (app) => markedGroup(app) !== null,
-      run: (app) => list(app)?.tick(),
+      run: (app) => listOf(app)?.tick(),
     },
     {
       id: "group.new",

@@ -159,7 +159,7 @@ function mixedTheme(
       ) ?? ours(name);
   }
   if (theme) {
-    // An accent is often the green or purple of a state here. It gets paler until nobody takes it for one. Grey would be none, so then it is ours.
+    // An accent is often the green or purple of a state here. It gets paler until nobody takes it for one. After half of the way it would be nearly grey, so then it is ours.
     const accent = readable(theme.accent);
     const states = STATES.map((state) => colors[state]);
     for (let share = 0; share < 0.5; share += 0.05) {

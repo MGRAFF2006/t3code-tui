@@ -1,14 +1,35 @@
 /** One action for all ticked threads, or for the one it is about. */
 import type { Result, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
+import { mayNot } from "../rights.ts";
 import type { App } from "../types.ts";
 import type { ThreadList } from "./page.ts";
 
-const listOf = (app: App): ThreadList | null =>
+/** The list of threads, while the keys are in it. */
+export const listOf = (app: App): ThreadList | null =>
   app.page().places().includes("list") ? (app.page() as ThreadList) : null;
 
 /** Ticked rows, or nothing while none is. */
 export const ticked = (app: App): ReadonlyArray<ThreadRow> => listOf(app)?.ticked() ?? [];
+
+/** What an action is about: the ticked threads, or the one that is marked or open. */
+export const meant = (app: App): ReadonlyArray<ThreadRow> => {
+  const rows = ticked(app);
+  const one = app.target();
+  return rows.length > 0 ? rows : one ? [one] : [];
+};
+
+/** Whether its machine is there and lets this client change the thread. */
+export function canChange(app: App, { ref }: ThreadRow): true | string {
+  const refused = mayNot(app, ref.environmentId, "orchestration:operate");
+  if (refused !== null) return refused;
+  const host = app.overview().hosts.find((each) => each.environmentId === ref.environmentId);
+  return (
+    host === undefined ||
+    host.phase === "connected" ||
+    `${host.label} is not connected. Reading still works.`
+  );
+}
 
 /** What can be said about all of them: `false` and reasons only when none of them can. */
 export function anyCan(app: App, can: (row: ThreadRow) => boolean | string): boolean | string {

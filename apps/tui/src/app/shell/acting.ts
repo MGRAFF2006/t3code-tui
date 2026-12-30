@@ -1,12 +1,10 @@
 /** Runs what an action asks of a machine: says what came of it, and keeps how to take it back. */
 import type { Result } from "../../client/types.ts";
-import { shorten } from "../../ui/text/cells.ts";
+import { named } from "../format.ts";
 import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 import { pageOf, type Undo, undoneWords } from "./undo.ts";
 
-/** Letters of a title in front of what failed. */
-const NAMED = 32;
 const SLOW_MS = 300;
 const MISTAKE =
   "This did not work because of a mistake in this client. Check whether it went through.";
@@ -62,7 +60,7 @@ export function createActing(host: {
       );
       // Meanwhile the row may have left and come back, and the bar with it to another one.
       if (thread && done.about !== undefined && isHere()) mark(thread.key);
-      const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
+      const name = thread ? `${named(thread.title)}: ` : "";
       app.fail(
         `${name}${result.message}`,
         done.inForm === true ? undefined : () => void act(work, done, takesBack),
@@ -111,12 +109,10 @@ export function createActing(host: {
       const takeBack = () => {
         undo.remove(step);
         const isHere = app.here();
-        void act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) }, true).then(
-          (done) => {
-            if (done && step.about !== undefined && isHere()) mark(step.about);
-            app.redraw();
-          },
-        );
+        void act(step.run, { say: undoneWords(step, title && named(title)) }, true).then((done) => {
+          if (done && step.about !== undefined && isHere()) mark(step.about);
+          app.redraw();
+        });
       };
       if (!step.page.isFile || step.visit === visitNow()) {
         takeBack();
