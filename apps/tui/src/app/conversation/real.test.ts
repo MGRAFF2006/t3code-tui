@@ -354,7 +354,7 @@ it("dismisses a question with x and from the commands, or says why not", async (
       await test.play(scene.keys);
       await test.pass(1_100);
       await test.play(...keys);
-      await test.pass(300);
+      await test.pass(750);
       expect(scene.calls.includes("dismiss")).toBe(dismissible);
       if (!dismissible) expect(test.screen.text()).toContain("This question needs an answer.");
     }

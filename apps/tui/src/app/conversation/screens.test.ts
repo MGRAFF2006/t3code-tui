@@ -58,7 +58,7 @@ const SCREENS: Readonly<Record<string, Shown>> = {
     once: true,
   },
   question: { scene: scenes.question },
-  "question-several": { scene: scenes.question, keys: ["2", "13"], once: true },
+  "question-several": { scene: scenes.question, keys: ["2<enter>", "13"], once: true },
   plan: { scene: scenes.plan },
   secret: { scene: scenes.secret, keys: ["ada<enter>", "not a real one"] },
   report: { scene: scenes.report, keys: ["2"], once: true },

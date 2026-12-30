@@ -4,7 +4,7 @@ import type { Answer } from "../../client/types.ts";
 import type { SecretRequest } from "../../client/areas/asks/types.ts";
 import { isUnknown } from "./guest.ts";
 import { choicesOf, letterOf } from "./request-choices.ts";
-import type { Asked, Question, RequestHost, Requests } from "./request-types.ts";
+import type { Asked, Choice, Question, RequestHost, Requests } from "./request-types.ts";
 import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
@@ -12,10 +12,8 @@ import { drawRequest, type Scroll } from "./request-sheet.ts";
 const GUARD_MS = 300;
 /** The next in line stands where the last one stood, under the same finger. */
 const NEXT_MS = 800;
-/** `y` and `n` begin words too, so they answer only when no further letter follows, also from somebody who types slowly. */
+/** `y`, `n` and numbers begin sentences too, so they answer only when nothing follows, also from somebody who types slowly. */
 const HOLD_MS = 700;
-/** The same for a number, which begins fewer. */
-const WORD_MS = 200;
 /** Enter in the box still belongs to what was there before. */
 const FRESH_MS = 1_000;
 
@@ -23,12 +21,21 @@ export const NOT_YET = "That cannot be answered yet. What it wants to do has not
 /** T3's own rule for agents that stand still until they have it. */
 const NEEDS_ANSWER = "This question needs an answer. Answer it or stop the turn.";
 
-/** What a letter that waits is about to do. */
+/** What a key that waits is about to do. */
 const ABOUT_TO: Readonly<Record<string, string>> = {
   "approval:y": "Allows it once",
   "approval:n": "Declines it",
   "guest:y": "Sends it",
   "guest:n": "Dismisses it",
+  "guest:o": "Shows the files",
+  "plan:1": "Implements it",
+  "plan:2": "Implements it in a new thread",
+};
+const aboutTo = (request: Asked, step: number, { key, label }: Choice) => {
+  if (request.kind !== "question") return ABOUT_TO[`${request.kind}:${key}`] ?? `Now: ${label}`;
+  // The last of several still waits for Enter, so that all answers can be looked over.
+  const isLast = request.questions.length > 1 && step + 1 === request.questions.length;
+  return `${isLast ? "Chooses" : "Answers"}: ${label}`;
 };
 
 const typedAs = (answer: Answer | undefined) =>
@@ -53,8 +60,8 @@ export function createRequests(host: RequestHost): Requests {
     return request?.kind === "question" ? request.questions[step] : undefined;
   };
   let appearedAt = -Infinity;
-  /** A letter that answers, or came before anybody could read what is asked, and when it was pressed. */
-  let letter = { text: "", at: -Infinity };
+  /** Keys that answer, or came before anybody could read what is asked, and when. `undo` takes ticks off again. */
+  let letter: { text: string; at: number; undo?: () => void } = { text: "", at: -Infinity };
   /** The answer that was pressed and waits for the end of the word. */
   let pending: {
     readonly run: () => void;
@@ -72,23 +79,25 @@ export function createRequests(host: RequestHost): Requests {
     pending = null;
     run?.();
   };
-  const pend = (key: string, index: number | null, wait: number, run: () => void) => {
+  const pend = (key: string, index: number | null, run: () => void) => {
     const mine = { key, index, run };
     pending = mine;
     if (index !== null) mark = index;
-    host.later(wait, () => {
+    host.later(HOLD_MS, () => {
       if (pending === mine) flush();
     });
     host.redraw();
   };
   const takeBack = () => {
     pending = null;
+    letter.undo?.();
     mark = null;
     letter = { text: "", at: -Infinity };
     host.redraw();
   };
   const restart = () => {
     mark = null;
+    letter = { text: "", at: -Infinity };
     scroll.top = 0;
     scroll.choices = 0;
   };
@@ -302,7 +311,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       const now = asked();
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
-      if (pending !== null) return "now";
+      if (pending !== null) return pending.key === "x" ? "dismiss it" : "now";
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
       if (!answered(now) && now.required) return mark === null ? null : "choose";
       return step + 1 < request.questions.length ? (answered(now) ? "next" : "skip") : "send";
@@ -367,8 +376,17 @@ export function createRequests(host: RequestHost): Requests {
         event.key === "space" || (event.text !== null && [...event.key].length === 1);
       const isDigit = /^\d$/u.test(event.key);
       const text = event.key === "space" ? " " : (event.text ?? "");
+      const isTick = (key: string) =>
+        asked()?.multiple === true && choices().some((choice) => choice.key === key);
+      const follows = isLetter && now - letter.at < HOLD_MS;
+      // Several ticks after each other. They come off again when a word follows them.
+      if (follows && letter.undo && isTick(event.key)) {
+        letter = { ...letter, text: letter.text + text, at: now };
+        choose(choices().findIndex(({ key }) => key === event.key));
+        return true;
+      }
       // The same letter once more is somebody who thinks that the first one did nothing.
-      if (isLetter && now - letter.at < HOLD_MS && text !== letter.text) {
+      if (follows && (text !== letter.text || isDigit)) {
         const word = letter.text + text;
         takeBack();
         host.write(word);
@@ -380,9 +398,7 @@ export function createRequests(host: RequestHost): Requests {
         return true;
       }
       if (pending !== null) {
-        // One number after the other answers several questions.
-        if (isDigit && /^\d$/u.test(pending.key)) flush();
-        else if (event.key === "enter") {
+        if (event.key === "enter") {
           flush();
           return true;
         } else if (event.key === "backspace") {
@@ -424,7 +440,8 @@ export function createRequests(host: RequestHost): Requests {
         }
         case "x":
           if (request.kind !== "question") break;
-          pend("x", null, WORD_MS, dismiss);
+          letter = { text, at: now };
+          pend("x", null, dismiss);
           return true;
       }
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
@@ -440,7 +457,7 @@ export function createRequests(host: RequestHost): Requests {
         host.write(text);
         return true;
       }
-      if (!isDigit) letter = { text, at: now };
+      letter = { text, at: now };
       // What lasts longer than this once is marked first, and Enter confirms it.
       const isMarked =
         (request.kind === "approval" && (event.key === "a" || event.key === "p")) ||
@@ -451,8 +468,16 @@ export function createRequests(host: RequestHost): Requests {
         host.redraw();
         return true;
       }
-      if (asked()?.multiple) choose(index);
-      else pend(event.key, index, isDigit ? WORD_MS : HOLD_MS, () => choose(index));
+      if (asked()?.multiple) {
+        const before = answers;
+        letter = {
+          ...letter,
+          undo: () => {
+            answers = before;
+          },
+        };
+        choose(index);
+      } else pend(event.key, index, () => choose(index));
       return true;
     },
     dock: (hasKeys, typing) => {
@@ -466,10 +491,9 @@ export function createRequests(host: RequestHost): Requests {
         change: host.change(request),
         others: all.length - 1,
         step,
-        choices: choices().map((choice, index) => {
-          const about = index === pending?.index && ABOUT_TO[`${request.kind}:${choice.key}`];
-          return about ? { ...choice, label: about } : choice;
-        }),
+        choices: choices().map((choice, index) =>
+          index === pending?.index ? { ...choice, label: aboutTo(request, step, choice) } : choice,
+        ),
         typed: asked() ? typedAs(answers[asked()!.id]) : "",
         mark: !focused ? null : request.kind === "secret" ? fields.at() : mark,
         focused,
