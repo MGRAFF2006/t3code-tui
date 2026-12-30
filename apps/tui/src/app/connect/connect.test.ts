@@ -31,7 +31,7 @@ it("with nothing open, Enter alone leads to the machine with the work, and its l
   expect(text()).not.toContain("is not connected");
   expect(marked()).toContain("Pending Approval");
   // Nothing covers the list before a thread was opened.
-  await test.pass(300);
+  await test.pass(20_000);
   expect(test.app.isFree()).toBe(true);
 });
 

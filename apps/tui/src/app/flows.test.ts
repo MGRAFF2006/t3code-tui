@@ -264,24 +264,33 @@ it("hiding the list puts the keys into the page beside it", async () => {
   expect(test.app.page().places()).toContain("conversation");
 });
 
-it("asks for the symbols once, when nothing else waits", async () => {
+it("asks for the symbols once, in a calm moment of the list", async () => {
   const client = createFakeClient();
-  const test = createTestApp({ client });
+  const all = client.overview.get();
+  const hosts = all.hosts.map((host) => ({ ...host, phase: "connected" as const, problem: null }));
+  const threads = all.threads.filter(({ status }) => status !== "approval" && status !== "input");
+  const overview = createSignal({ ...all, hosts: all.hosts, threads });
+  const test = createTestApp({ client: { ...client, overview } });
+  const asks = () => test.screen.text().includes("Which row looks right?");
   askWhenListed(test.app);
-  await test.pass(300);
-  expect(test.screen.text()).not.toContain("Which row looks right?");
+  await test.pass(20_000);
   // Before a thread was opened the list is there to find the work.
+  expect(asks()).toBe(false);
   await test.play("<enter><escape><escape>");
-  for (const row of client.overview.get().threads)
-    if (row.status === "approval" || row.status === "input") await client.settle(row.ref, true);
-  await test.pass(300);
-  expect(test.screen.text()).toContain("Which row looks right?");
+  await test.pass(20_000);
+  // One machine is away.
+  expect(asks()).toBe(false);
+  overview.set({ ...overview.get(), hosts });
+  await test.pass(3_000);
+  await test.play("<down>");
+  await test.pass(3_000);
+  expect(asks()).toBe(false);
+  await test.pass(6_000);
+  expect(asks()).toBe(true);
   await test.play("<escape>");
-  await test.pass(0);
+  await test.pass(20_000);
+  expect(asks()).toBe(false);
   expect(test.settings().symbols).toBe("plain");
-  askWhenListed(test.app);
-  await test.pass(300);
-  expect(test.screen.text()).not.toContain("Which row looks right?");
 });
 
 it("begins at what waits, and says so when it is out of sight", async () => {
