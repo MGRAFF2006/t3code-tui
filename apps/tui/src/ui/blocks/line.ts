@@ -10,7 +10,7 @@ import { draw } from "../editor/draw.ts";
 import { ignored, press, type Step } from "../editor/keys.ts";
 import { point } from "../editor/mouse.ts";
 import { paste } from "../editor/paste.ts";
-import { createEditor, type EditorState, height, sized } from "../editor/state.ts";
+import { createEditor, type EditorState, height, place, sized } from "../editor/state.ts";
 import { SYMBOLS } from "../icons.ts";
 import type { Surface } from "../types.ts";
 
@@ -40,6 +40,9 @@ export function updateLine(line: LineState, event: TerminalEvent): LineStep {
   if (event.type === "paste") return { state: paste(line, event.text), handled: true, copy: null };
   return ignored(line);
 }
+/** The line to look for something with: a word that is still there from before is marked, and typing replaces it. */
+export const lineAgain = (line: LineState | null): LineState =>
+  line === null ? createLine() : place(line, line.document.text.length, 0);
 export const clearedLine = (line: LineState): LineState => cleared(line);
 
 export const withLineText = (line: LineState, text: string): LineState =>

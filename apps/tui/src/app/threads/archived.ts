@@ -1,6 +1,6 @@
 /** Archived threads: out of the list and the search until somebody brings them back. */
 import type { ArchivedThread } from "../../client/areas/manage/types.ts";
-import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
@@ -157,7 +157,7 @@ function createArchived(app: App): ArchivedPage {
       edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
       enter,
       filter: () => {
-        filter ??= createLine();
+        filter = lineAgain(filter);
         typing = true;
         app.redraw();
       },
