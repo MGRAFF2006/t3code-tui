@@ -31,8 +31,7 @@ const possible =
     if (!state.repository) return diffOf(app)?.several() ? SEVERAL : NO_REPOSITORY;
     return reason(state) ?? true;
   };
-const unavailable = (does: GitState["steps"][number]["does"]) => (state: GitState) =>
-{
+const unavailable = (does: GitState["steps"][number]["does"]) => (state: GitState) => {
   const why = state.steps.find((step) => step.does === does)?.unavailable ?? null;
   // What T3 says about the remote is only true once that has answered.
   return why !== null && state.asking && does !== "commit"
