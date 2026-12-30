@@ -6,6 +6,7 @@ import type { App } from "../types.ts";
 import { editorCommand, editText } from "./editor.ts";
 import { setUnsaved, unsavedOf } from "./known.ts";
 import { changed, merge } from "./merge.ts";
+import type { FilePage } from "./page.ts";
 import { splitLines } from "./text.ts";
 import { undoOn } from "./undo.ts";
 
@@ -68,6 +69,9 @@ export function createEditing(
         undoOn(app, `Edit of ${nameOf(path)}`, async () => {
           const back = await client.writeFile(ref, path, base, written.revision);
           done(path);
+          // It may have been opened anew since, and then that page shows it.
+          const open = app.page();
+          if (open !== page && open.places().includes("file")) (open as FilePage).again();
           return back.ok ? back : { ok: false, message: back.message };
         });
         app.say(`${nameOf(path)} is saved. ^Z undoes`);
