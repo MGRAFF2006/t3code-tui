@@ -85,13 +85,13 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
     const send = () => post({ type: "state", watch: id, change: changeOf(target.get()) });
     const stops = [target.subscribe(send)];
     send();
-    if ("models" in target) {
+    if (name === "thread") {
       const { models } = target as unknown as ReturnType<LiveClient["open"]>;
       const sendModels = () => post({ type: "models", watch: id, models: models.get() });
       stops.push(models.subscribe(sendModels));
       sendModels();
     }
-    const output = "pull" in target ? pump(id, (target as unknown as LiveTerminal).pull) : null;
+    const output = name === "terminal" ? pump(id, (target as unknown as LiveTerminal).pull) : null;
     if (output) stops.push(output.stop);
     open.set(id, {
       target,
