@@ -44,6 +44,15 @@ it("starts a thread in the project of the folder, and nowhere when there is none
   expect(nowhere.told).toContain("/tmp belongs to no project.");
 });
 
+it("takes what stands after -- as it is", () => {
+  expect(readArguments(["send", "id", "--", "-dash"])).toMatchObject({ text: "-dash" });
+  expect(readArguments(["new", "--in", "a", "--", "--in"])).toMatchObject({
+    project: "a",
+    text: "--in",
+  });
+  expect(readArguments(["new", "a", "--", "b"])).toMatchObject({ text: "a -- b" });
+});
+
 it("never guesses which thread or task is meant", async () => {
   expect((await called(["send", "nothing like this", "Hello"])).told).toContain(
     "No connected machine has a thread called nothing like this.",

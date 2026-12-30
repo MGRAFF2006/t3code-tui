@@ -61,8 +61,10 @@ Settings of this program are in ~/.config/t3-tui/settings.json.`;
 
 const wrong = (message: string): Arguments => ({ kind: "wrong", message });
 
-const textOf = (words: ReadonlyArray<string>) =>
-  words.length === 1 && words[0] === "-" ? null : words.join(" ");
+const textOf = (words: ReadonlyArray<string>) => (words.join(" ") === "-" ? null : words.join(" "));
+/** A careful script writes `--` before a text that it does not know. */
+const withoutDashes = (words: ReadonlyArray<string>) =>
+  words[0] === "--" ? words.slice(1) : words;
 
 /** Everything after the name of the command, and after its own option, is text: it may begin with a dash. */
 function readCommand([name, ...rest]: ReadonlyArray<string>): Arguments | null {
@@ -75,13 +77,14 @@ function readCommand([name, ...rest]: ReadonlyArray<string>): Arguments | null {
   if (name === "new") {
     const isNamed = rest[0] === "--in";
     const project = isNamed ? rest[1] : null;
-    const words = isNamed ? rest.slice(2) : rest;
+    const words = withoutDashes(isNamed ? rest.slice(2) : rest);
     if (project === undefined || words.join("").trim() === "")
       return wrong("Write what the agent should do: t3-tui new [--in PROJECT] TEXT");
     return { kind: "command", name, project, text: textOf(words) };
   }
   if (name === "send") {
-    const [thread, ...words] = rest;
+    const [thread, ...said] = rest;
+    const words = withoutDashes(said);
     if (thread === undefined || words.join("").trim() === "")
       return wrong("It needs a thread and a text: t3-tui send THREAD TEXT");
     return { kind: "command", name, thread, text: textOf(words) };

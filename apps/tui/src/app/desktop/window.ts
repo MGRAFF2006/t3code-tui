@@ -42,7 +42,9 @@ export function programPath(name: string): string | null {
 /** The terminal a new window opens in, with what stands before the command. `TERMINAL` is how one is chosen. */
 export function newTerminal(): ReadonlyArray<string> | null {
   const own = process.env.TERMINAL?.trim();
-  if (own && programPath(own) !== null) {
+  if (own && programPath(own) === null)
+    console.error(`${own}, which TERMINAL names, is not on the PATH. Another terminal opens.`);
+  else if (own) {
     const known = TERMINALS.find(([name]) => name === NodePath.basename(own));
     return known ? [own, ...known.slice(1)] : [own, "-e"];
   }
@@ -61,6 +63,12 @@ export function openWindow(rest: ReadonlyArray<string>): number {
   const program = installedCommand();
   if (program === null) {
     console.error("This runs from source, which no window can start.");
+    return 1;
+  }
+  if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
+    console.error(
+      "There is no desktop here that could show a window. Start `t3-tui` without --window.",
+    );
     return 1;
   }
   const terminal = newTerminal();
