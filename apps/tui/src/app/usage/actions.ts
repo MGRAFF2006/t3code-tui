@@ -1,12 +1,15 @@
 import { OPEN_ALREADY } from "../open-already.ts";
+import { openLate } from "../open-late.ts";
 import type { Action, App } from "../types.ts";
-import { createUsagePage, type UsagePage } from "./page.ts";
-import { PRICES } from "./parts.ts";
+import type { UsagePage } from "./page.ts";
 
 const usageOf = (app: App): UsagePage | null => {
   const page = app.page();
   return page.places().includes("usage") ? (page as UsagePage) : null;
 };
+
+const open = (app: App, start?: "prices") =>
+  openLate(app, async () => (await import("./page.ts")).createUsagePage(app, start));
 
 export const usageActions: ReadonlyArray<Action> = [
   {
@@ -14,7 +17,7 @@ export const usageActions: ReadonlyArray<Action> = [
     name: "Usage",
     terms: ["limits", "tokens", "costs", "rate limit", "subscription", "credits"],
     when: (app) => usageOf(app) === null || OPEN_ALREADY,
-    run: (app) => app.push(createUsagePage(app)),
+    run: (app) => open(app),
   },
   {
     id: "usage.toPrices",
@@ -22,8 +25,8 @@ export const usageActions: ReadonlyArray<Action> = [
     terms: ["price", "cost", "price list"],
     run: (app) => {
       const page = usageOf(app);
-      if (page) page.goTo(PRICES);
-      else app.push(createUsagePage(app, PRICES));
+      if (page) page.goToPrices();
+      else open(app, "prices");
     },
   },
   {

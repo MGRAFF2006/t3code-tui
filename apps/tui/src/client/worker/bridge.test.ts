@@ -1,6 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import { createBridge, type StartWorker } from "./bridge.ts";
 import type { FromWorker, ToWorker } from "./protocol.ts";
+import { serve } from "./serve.ts";
 
 /** Workers a test speaks for. */
 function workers() {
@@ -46,4 +47,26 @@ it("opens everything again in a new worker, once, and leaves no call without an 
   expect(started).toHaveLength(2);
   expect(bridge.problem.get()).toContain("twice");
   expect(await bridge.call("settle", [])).toMatchObject({ ok: false });
+});
+
+it("loads the rest of the client once, and answers in order what came meanwhile", async () => {
+  const signal = (state: object) => ({ get: () => state, subscribe: () => () => {} });
+  const settle = () => "settled";
+  const early = { settle, search: () => signal({ from: "early" }) };
+  const loads: Array<(all: object) => void> = [];
+  const whole = () => new Promise<object>((resolve) => loads.push(resolve));
+  const said: Array<string> = [];
+  const take = serve({ client: early, whole } as never, (message) =>
+    said.push("watch" in message ? `watch ${message.watch}` : `call ${"call" in message}`),
+  );
+  take({ type: "watch", watch: 1, name: "search", args: [] });
+  expect(said).toEqual(["watch 1"]);
+  take({ type: "watch", watch: 2, name: "git", args: [] });
+  take({ type: "call", call: 1, watch: null, method: "settle", args: [] });
+  take({ type: "watch", watch: 3, name: "search", args: [] });
+  expect(said).toEqual(["watch 1"]);
+  loads[0]!({ ...early, git: () => signal({ from: "late" }) });
+  for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
+  expect(said).toEqual(["watch 1", "watch 2", "watch 3", "call true"]);
+  expect(loads).toHaveLength(1);
 });

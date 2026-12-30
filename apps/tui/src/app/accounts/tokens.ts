@@ -1,5 +1,5 @@
 /** What counts before an account: a token, and T3's own app. */
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { formAction } from "../../ui/blocks/sheet.ts";
 import { browse } from "../browse.ts";
 import { confirmed } from "../confirm.ts";
@@ -87,7 +87,7 @@ export function openApp(desk: Desk): void {
         {
           host: at,
           info: {
-            id: ProviderInstanceId.make("forge"),
+            id: "forge" as ProviderInstanceId,
             name: forge.name,
             program: t3.name,
           },

@@ -1,12 +1,15 @@
 /** The year with T3 Code, as text. The moving version with a card to share is a page for the browser. */
 import type { YearState } from "../../client/areas/year/types.ts";
 import { quiet } from "../../ui/blocks/text.ts";
-import { browse } from "../browse.ts";
 import { createReader } from "../reader.ts";
-import type { Action, App, HintEntry, Page } from "../types.ts";
+import type { App, HintEntry, Page } from "../types.ts";
 import { type Piece, yearPieces } from "./parts.ts";
 
-function createYearPage(app: App): Page & { readonly address: () => string | null } {
+export interface YearPage extends Page {
+  readonly address: () => string | null;
+}
+
+export function createYearPage(app: App): YearPage {
   const year = app.client.year();
   const stop = year.subscribe(() => app.redraw("data"));
   const rowOf = (id: string) => app.overview().threads.find(({ ref }) => ref.threadId === id);
@@ -53,35 +56,3 @@ function createYearPage(app: App): Page & { readonly address: () => string | nul
     },
   };
 }
-type Open = ReturnType<typeof createYearPage>;
-const pageOf = (app: App): Open | null => {
-  const page = app.page();
-  return page.places().includes("year") ? (page as Open) : null;
-};
-
-export const yearActions: ReadonlyArray<Action> = [
-  {
-    id: "year.open",
-    name: "Year summary",
-    terms: ["wrapped", "review", "statistics", "yearly", "2026"],
-    when: (app) => pageOf(app) === null,
-    run: (app) => app.push(createYearPage(app)),
-  },
-  {
-    id: "year.browser",
-    name: "Open it in the browser, with a card to share",
-    terms: ["share", "picture", "card", "wrapped"],
-    keys: ["b"],
-    where: ["year"],
-    on: "year",
-    hint: "browser, to share",
-    help: "the page with a card to share",
-    when: (app) =>
-      pageOf(app) !== null &&
-      (pageOf(app)?.address() != null || "The address of a machine is not known yet."),
-    run: (app) => {
-      const address = pageOf(app)?.address();
-      if (address) browse(app, address);
-    },
-  },
-];

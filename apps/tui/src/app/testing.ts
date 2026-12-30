@@ -4,6 +4,7 @@ import type { TerminalEvent } from "../term/types.ts";
 import { createTestScreen, key, type TestScreen } from "../ui/testing.ts";
 import type { Settings, SettingsFile } from "./settings.ts";
 import { settingsInMemory } from "./settings.ts";
+import { lateOnesOpened } from "./open-late.ts";
 import { STEADY_MS } from "./threads/steady.ts";
 import { createApp, type RunningApp } from "./shell/app.ts";
 
@@ -26,6 +27,7 @@ export interface TestApp {
 /** Everything that answers at once has answered. The fake needs no timers for that. */
 async function answered(): Promise<void> {
   for (let turn = 0; turn < 30; turn += 1) await Promise.resolve();
+  await lateOnesOpened();
 }
 
 export function createTestApp(

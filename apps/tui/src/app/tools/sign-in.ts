@@ -1,5 +1,5 @@
 /** Signs in to a server with tools, on the same page as an agent. T3 on the machine holds what comes of it. */
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { SignIn, SignInState } from "../../client/areas/providers/types.ts";
 import type { Tools, ToolServer } from "../../client/areas/tools/types.ts";
 import type { Result } from "../../client/types.ts";
@@ -75,7 +75,7 @@ export const signInServer = (app: App, { host }: Place, tools: Tools, server: To
       {
         host,
         info: {
-          id: ProviderInstanceId.make("tool-server"),
+          id: "tool-server" as ProviderInstanceId,
           name: server.name,
           program: server.name,
         },

@@ -33,7 +33,8 @@ for (const [name, target] of Object.entries(TARGETS)) {
     { stdio: "inherit" },
   );
   fs.renameSync(`${program}-licenses.txt`, path.join(out, "LICENSES.txt"));
-  execFileSync("gzip", ["-9", "-n", program]);
+  // The same format as gzip, 3 % smaller for some minutes of work.
+  execFileSync("pigz", ["-11", "-n", program]);
   add(`t3-tui-${name}.gz`);
 }
 // In front of the program, see parent/parent.c. The big files stay whole programs, because 0.2.0 updates itself with them only.

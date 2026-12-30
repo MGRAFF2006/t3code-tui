@@ -14,7 +14,7 @@ import {
 } from "./prices.ts";
 import { createProvidersPage } from "../providers/page.ts";
 import { brokenSources } from "../providers/services.ts";
-import { type About, PERIODS, type Piece, usagePieces } from "./parts.ts";
+import { type About, PERIODS, type Piece, PRICES, usagePieces } from "./parts.ts";
 
 /** The day changes and limits run out while nothing else happens. */
 const MINUTE = 60_000;
@@ -28,10 +28,10 @@ export interface UsagePage extends Page {
   readonly hasOwnPrice: () => boolean;
   readonly clearPrice: () => void;
   readonly fetchPrices: () => void;
-  readonly goTo: (part: string) => void;
+  readonly goToPrices: () => void;
 }
 
-export function createUsagePage(app: App, start?: string): UsagePage {
+export function createUsagePage(app: App, start?: "prices"): UsagePage {
   const usage = app.client.usage(7);
   let fetched: Fetched | null = null;
   let drawn: {
@@ -147,14 +147,14 @@ export function createUsagePage(app: App, start?: string): UsagePage {
     pieces,
     enter: () => open(),
     copied: "Usage",
-    start,
+    start: start && PRICES,
   });
 
   const page: UsagePage = {
     key: "usage",
     about,
     open,
-    goTo,
+    goToPrices: () => goTo(PRICES),
     hasOwnPrice: () => {
       const now = about();
       return now?.kind === "model" && ownPrices(app).has(now.model);

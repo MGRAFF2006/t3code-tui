@@ -58,6 +58,21 @@ async function build(options) {
   return result;
 }
 
+/** What the first picture loads. Effect belongs into the worker: here it would cost a fifth of the start. */
+function staysLight({ outputs }) {
+  const start = ["main.ts", "app/shell/app.ts", "client/index.ts", "ui/renderer.ts", "term/terminal.ts"];
+  const waiting = Object.keys(outputs).filter((name) => start.some((file) => outputs[name].entryPoint && path.resolve(outputs[name].entryPoint) === inApp("src", file)));
+  if (waiting.length !== start.length) throw new Error("The start loads other files now. Name them in scripts/build.");
+  const seen = new Set();
+  for (const name of waiting) {
+    if (seen.has(name) || !outputs[name]) continue;
+    seen.add(name);
+    if (Object.keys(outputs[name].inputs).some((file) => file.includes("/node_modules/effect/")))
+      throw new Error("The interface loads Effect. Something in src/app or src/ui imports a value of @t3tools/contracts; a type is enough.");
+    for (const { path: other, kind } of outputs[name].imports) if (kind !== "dynamic-import") waiting.push(other);
+  }
+}
+
 /** The licence of a package that names one but brings no text. */
 const written = (name) => inApp("scripts/licenses", `${name.replaceAll("/", "-")}.txt`);
 
@@ -121,6 +136,7 @@ function bunLicense() {
 }
 
 const bundled = await build({ metafile: true, define: defines("") });
+if (!values.entry) staysLight(bundled.metafile);
 const found = licenses(Object.keys(bundled.metafile.inputs));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(`${out}-licenses.txt`, `${found.text}\n`);

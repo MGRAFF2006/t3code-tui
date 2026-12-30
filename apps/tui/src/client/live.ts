@@ -7,48 +7,14 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createAttachments } from "./areas/attachments/live.ts";
 import { createAgents } from "./areas/agents/live.ts";
-import { createClones } from "./areas/clone/live.ts";
-import { createWorktrees } from "./areas/worktrees/live.ts";
-import { createRepositories } from "./areas/repositories/live.ts";
-import { createProviders } from "./areas/providers/live.ts";
-import { createYear } from "./areas/year/live.ts";
-import { createUsage } from "./areas/usage/live.ts";
 import { createKnown } from "./areas/known/live.ts";
 import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
-import { createLinks } from "./areas/links/live.ts";
 import { createManage } from "./areas/manage/live.ts";
-import { createAccess } from "./areas/access/live.ts";
-import { createDevices } from "./areas/devices/live.ts";
-import { createGuides } from "./areas/guide/live.ts";
-import { createScripts } from "./areas/scripts/live.ts";
-import { createTools } from "./areas/tools/live.ts";
 import { createSecrets } from "./areas/secrets/live.ts";
-import { createAgentSettings } from "./areas/agent-settings/live.ts";
-import { createAcp } from "./areas/acp/live.ts";
-import { createVoice } from "./areas/voice/live.ts";
-import { createForges } from "./areas/forges/live.ts";
-import { createTrackers } from "./areas/trackers/live.ts";
-import { createPrices } from "./areas/prices/live.ts";
-import { createServices } from "./areas/services/live.ts";
-import { createEarlier } from "./areas/earlier/live.ts";
-import { createDiagnostics } from "./areas/diagnostics/live.ts";
-import { createGuests } from "./areas/guests/live.ts";
-import { createPrompts } from "./areas/prompts/live.ts";
-import { createLinked } from "./areas/linked/live.ts";
 import { createPlacement } from "./areas/placement/live.ts";
-import { createPreviews } from "./areas/previews/live.ts";
-import { createStorage } from "./areas/storage/live.ts";
 import { createForwards } from "./areas/forwards/live.ts";
-import { createSchedule } from "./areas/schedule/live.ts";
-import { createWorkflowDefinitions } from "./areas/workflows/definitions.ts";
-import { createWorkflows } from "./areas/workflows/live.ts";
 import { createSettings } from "./areas/settings/live.ts";
-import { createDiffs } from "./areas/diffs/live.ts";
-import { createFiles } from "./areas/files/live.ts";
-import { createGit } from "./areas/git/live.ts";
-import { createIssues } from "./areas/issues/live.ts";
-import { createPullRequests } from "./areas/pulls/live.ts";
 import { createProjects } from "./areas/projects/live.ts";
 import { createSearch } from "./areas/search/live.ts";
 import { createSettled } from "./areas/settled/live.ts";
@@ -77,12 +43,21 @@ import { createTriage } from "./triage.ts";
 import { createUploads } from "./uploads.ts";
 import { eventually, openStore, PATIENCE_MS } from "./store.ts";
 import type { ModelChoice } from "./types.ts";
+import type { LateParts } from "./late.ts";
 import type { FromWorker, LiveClient, LiveThread, WorkerInput } from "./worker/protocol.ts";
+
+/** What the list, an open thread, a new one and Ctrl+K need. */
+export type EarlyClient = Omit<LiveClient, keyof LateParts>;
+export interface Started {
+  readonly client: EarlyClient;
+  /** The pages that somebody has to open first. Their code is not even read before. */
+  readonly whole: () => Promise<LiveClient>;
+}
 
 export function startLive(
   { folders, t3Home: home, overview: shown }: WorkerInput,
   post: (message: FromWorker) => void,
-): LiveClient {
+): Started {
   const store = openStore(folders.state, thisClient, PATIENCE_MS);
   const drafts = storedDrafts(store);
   const outbox = createOutbox(store);
@@ -231,7 +206,7 @@ export function startLive(
       overview.get().hosts.find((host) => host.environmentId === environmentId)?.local === true,
   );
 
-  return {
+  const client: EarlyClient = {
     overview,
     attend: async (active) => attention.set(active),
     attach: files.add,
@@ -243,48 +218,14 @@ export function startLive(
     ...createManage(services, undoStep),
     ...search,
     ...createSuggest(services),
-    ...createDiffs(services),
     ...projects,
-    ...createClones(services),
     ...createSettings(services),
-    ...createScripts(services),
-    ...createTools(services),
     ...createSecrets(services),
-    ...createAgentSettings(services),
-    ...createServices(services),
-    ...createPrices(services),
-    ...createForges(services),
-    ...createVoice(services),
-    ...createAcp(services),
-    ...createTrackers(services),
-    ...createEarlier(services, projects.addProject),
-    ...createSchedule(services),
-    ...createAccess(services),
     forwards: forwards.forwards,
-    ...createDiagnostics(services),
-    ...createStorage(services),
-    ...createPreviews(services),
     ...placement,
-    ...createLinked(services),
-    ...createPrompts(services),
-    ...createGuests(services),
-    ...createDevices(services),
-    ...createWorkflows(services),
-    ...createWorkflowDefinitions(services),
-    ...createLinks(services),
     ...createMachineList(services, sshQuestions, connectSsh),
     ...known,
-    ...createProviders(services),
-    ...createYear(services),
-    ...createUsage(services, () => overview.get().hosts.map(({ environmentId }) => environmentId)),
-    ...createRepositories(services),
-    ...createWorktrees(services),
-    ...createFiles(services),
-    ...createGit(services),
     ...createAgents(services),
-    ...createPullRequests(services),
-    ...createGuides(services),
-    ...createIssues(services),
     terminals: terminals.terminals,
     terminal: terminals.terminal,
     projectActions: terminals.projectActions,
@@ -354,6 +295,16 @@ export function startLive(
       for (const stop of stops) stop();
       registry.dispose();
       store.close();
+    },
+  };
+  return {
+    client,
+    whole: async () => {
+      const { createLate } = await import("./late.ts");
+      return {
+        ...client,
+        ...createLate(services, { overview, addProject: projects.addProject }),
+      };
     },
   };
 }

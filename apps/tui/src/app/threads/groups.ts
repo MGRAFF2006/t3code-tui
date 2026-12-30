@@ -1,5 +1,5 @@
 /** Threads that belong together, across projects and machines. */
-import { ProjectIconColor } from "@t3tools/contracts/project";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { ThreadRef, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
@@ -11,8 +11,27 @@ import { ticked } from "./many.ts";
 import type { ThreadList } from "./page.ts";
 import { groupKey } from "./rows.ts";
 
-/** The palette of T3. */
-const COLOURS = ProjectIconColor.literals;
+/** The palette of T3. Its own list would bring Effect into the start of the interface. */
+const COLOURS = Object.keys({
+  gray: true,
+  red: true,
+  orange: true,
+  amber: true,
+  yellow: true,
+  lime: true,
+  green: true,
+  emerald: true,
+  teal: true,
+  cyan: true,
+  sky: true,
+  blue: true,
+  indigo: true,
+  violet: true,
+  purple: true,
+  fuchsia: true,
+  pink: true,
+  rose: true,
+} satisfies Record<ProjectIconColor, true>) as ReadonlyArray<ProjectIconColor>;
 
 const list = (app: App): ThreadList | null =>
   app.page().places().includes("list") ? (app.page() as ThreadList) : null;

@@ -3,6 +3,7 @@
 import type { LiveTerminal } from "../areas/terminals/live.ts";
 import type { Signal } from "../types.ts";
 import { createSending } from "./changes.ts";
+import type { EarlyClient, Started } from "../live.ts";
 import type { FromWorker, LiveClient, ToWorker, Watched, WatchedName } from "./protocol.ts";
 
 /** Echo of a key should not wait, a flood should not come in thousands of pieces. */
@@ -22,19 +23,44 @@ const boxed = <A>(source: Signal<A>): Closable => ({
   subscribe: source.subscribe,
 });
 
-const OPEN: {
-  readonly [Name in WatchedName]: (client: LiveClient, ...args: Watched[Name]) => Closable;
-} = {
+type Opens<Client, Name extends WatchedName> = {
+  readonly [Each in Name]: (client: Client, ...args: Watched[Each]) => Closable;
+};
+
+const EARLY = {
   overview: (client) => client.overview,
   older: (client) => client.older,
   placement: (client) => client.placement,
-  linkedThread: (client, through, target) => client.openLinked(through, target),
   settings: (client, environmentId, projectId) => client.settings(environmentId, projectId),
-  machines: (client) => client.machines(),
   archivedThreads: (client) => client.archivedThreads(),
   tagFilter: (client, environmentId) => client.tagFilter(environmentId),
-  access: (client, environmentId) => client.access(environmentId),
   forwards: (client, environmentId) => client.forwards(environmentId),
+  secrets: (client, environmentId) => client.secrets(environmentId),
+  knownMachines: (client) => client.knownMachines(),
+  connectKnown: (client, id, way) => client.connectKnown(id, way),
+  addSsh: (client, host) => client.addSsh(host),
+  machines: (client) => client.machines(),
+  sshQuestions: (client) => client.sshQuestions,
+  uploads: (client) => client.uploads,
+  thread: (client, ref, foldUpdates = false) => {
+    const thread = client.open(ref);
+    if (foldUpdates) thread.foldUpdates(true);
+    return thread;
+  },
+  newThreadDefaults: (client, environmentId, projectId) =>
+    boxed(client.newThreadDefaults(environmentId, projectId)),
+  models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),
+  search: (client, open) => client.search(open),
+  suggest: (client, target) => client.suggest(target),
+  agents: (client, ref) => client.agents(ref),
+  terminals: (client) => client.terminals,
+  terminal: (client, ...where) => client.terminal(...where),
+} satisfies Partial<Opens<EarlyClient, WatchedName>>;
+
+/** The first of these loads the rest of the client. */
+const LATE: Opens<LiveClient, Exclude<WatchedName, keyof typeof EARLY>> = {
+  linkedThread: (client, through, target) => client.openLinked(through, target),
+  access: (client, environmentId) => client.access(environmentId),
   diagnostics: (client, environmentId) => client.diagnostics(environmentId),
   storage: (client, environmentId) => client.storage(environmentId),
   previews: (client, ref) => client.previews(ref),
@@ -45,7 +71,6 @@ const OPEN: {
   reviewGuide: (client, ref) => client.reviewGuide(ref),
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
-  secrets: (client, environmentId) => client.secrets(environmentId),
   agentSessions: (client, environmentId, id, projectId) =>
     client.agentSessions(environmentId, id, projectId),
   voice: (client, environmentId) => client.voice(environmentId),
@@ -61,39 +86,23 @@ const OPEN: {
   limitSources: (client, environmentId) => client.limitSources(environmentId),
   agentSettings: (client, environmentId, id) => client.agentSettings(environmentId, id),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
-  knownMachines: (client) => client.knownMachines(),
-  connectKnown: (client, id, way) => client.connectKnown(id, way),
-  addSsh: (client, host) => client.addSsh(host),
-  sshQuestions: (client) => client.sshQuestions,
   providers: (client, environmentId) => client.providers(environmentId),
   signInAgent: (client, environmentId, id) => client.signInAgent(environmentId, id),
   year: (client) => client.year(),
   usage: (client, days, environmentIds) => client.usage(days, environmentIds),
   clone: (client, environmentId, source) => client.clone(environmentId, source),
-  uploads: (client) => client.uploads,
-  thread: (client, ref, foldUpdates = false) => {
-    const thread = client.open(ref);
-    if (foldUpdates) thread.foldUpdates(true);
-    return thread;
-  },
-  newThreadDefaults: (client, environmentId, projectId) =>
-    boxed(client.newThreadDefaults(environmentId, projectId)),
-  models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),
-  search: (client, open) => client.search(open),
-  suggest: (client, target) => client.suggest(target),
   diff: (client, ref, source, options) => client.diff(ref, source, options),
   git: (client, place) => client.git(place),
-  agents: (client, ref) => client.agents(ref),
   pullRequests: (client, search) => client.pullRequests(search),
   pullRequest: (client, ref) => client.pullRequest(ref),
   pullRequestDiff: (client, ref, commit) => client.pullRequestDiff(ref, commit),
   issues: (client, search) => client.issues(search),
   issue: (client, ref) => client.issue(ref),
-  terminals: (client) => client.terminals,
-  terminal: (client, ...where) => client.terminal(...where),
 };
+const isEarly = (name: WatchedName): name is keyof typeof EARLY => name in EARLY;
 
-export function serve(client: LiveClient, post: (message: FromWorker) => void) {
+export function serve({ client: early, whole }: Started, post: (message: FromWorker) => void) {
+  let client: EarlyClient | LiveClient = early;
   const open = new Map<
     number,
     { readonly target: Closable; readonly output: Pump | null; readonly stop: () => void }
@@ -134,7 +143,10 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
   };
 
   const watch = (id: number, name: WatchedName, args: ReadonlyArray<unknown>) => {
-    const start = OPEN[name] as (client: LiveClient, ...args: ReadonlyArray<unknown>) => Closable;
+    const start = (isEarly(name) ? EARLY[name] : LATE[name]) as (
+      client: EarlyClient | LiveClient,
+      ...args: ReadonlyArray<unknown>
+    ) => Closable;
     const target = start(client, ...args);
     const changeOf = createSending();
     const send = () => post({ type: "state", watch: id, change: changeOf(target.get()) });
@@ -158,7 +170,7 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
     });
   };
 
-  return (message: ToWorker) => {
+  const answer = (message: ToWorker) => {
     switch (message.type) {
       case "watch":
         return watch(message.watch, message.name, message.args);
@@ -179,6 +191,26 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
           () => post({ type: "failed", call: message.call }),
         );
       }
+    }
+  };
+
+  const needsWhole = (message: ToWorker) =>
+    client === early &&
+    ((message.type === "watch" && !isEarly(message.name)) ||
+      (message.type === "call" && message.watch === null && !(message.method in early)));
+  /** What came while the rest of the client was loading. Everything is answered in its order. */
+  let held: Array<ToWorker> | null = null;
+  return (message: ToWorker) => {
+    if (held !== null) held.push(message);
+    else if (!needsWhole(message)) answer(message);
+    else {
+      held = [message];
+      void whole().then((all) => {
+        client = all;
+        const messages = held ?? [];
+        held = null;
+        messages.forEach(answer);
+      });
     }
   };
 }

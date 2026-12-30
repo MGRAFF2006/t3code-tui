@@ -38,7 +38,7 @@ import { toolActions } from "./tools/actions.ts";
 import { usageActions } from "./usage/actions.ts";
 import { voiceActions } from "./voice/actions.ts";
 import { workflowActions } from "./workflows/actions.ts";
-import { yearActions } from "./year/page.ts";
+import { yearActions } from "./year/actions.ts";
 
 export interface Surroundings {
   readonly columns: () => number;
