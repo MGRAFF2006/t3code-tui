@@ -75,14 +75,21 @@ export interface ArrangeOptions {
 }
 
 export const waits = (entry: Entry) => entry.kind === "queued" || entry.kind === "unconfirmed";
+const isGrouped = (entry: Entry | undefined) =>
+  entry !== undefined && "grouped" in entry && entry.grouped;
+
+/** T3 writes what became of an approval between the calls of a group, without saying that it belongs there. */
+function isInside(entries: ReadonlyArray<Entry>, at: number): boolean {
+  let next = at;
+  while (entries[next]?.kind === "notice") next += 1;
+  return isGrouped(entries[next]);
+}
+
 /** The calls that follow the open group at this place. */
 export function callsOf(entries: ReadonlyArray<Entry>, group: number): Array<Entry> {
   const calls: Array<Entry> = [];
-  for (let at = group + 1; at < entries.length; at += 1) {
-    const next = entries[at]!;
-    if (!("grouped" in next && next.grouped)) break;
-    calls.push(next);
-  }
+  for (let at = group + 1; at < entries.length && isInside(entries, at); at += 1)
+    calls.push(entries[at]!);
   return calls;
 }
 
@@ -183,7 +190,7 @@ export function arrange(
     const entry = entries[index]!;
     const { key } = entry;
     if (key === marker) items.push({ kind: "new", key: "new", since: news!.since });
-    if (!("grouped" in entry && entry.grouped)) groupKey = null;
+    if (groupKey !== null && !isInside(entries, index)) groupKey = null;
     switch (entry.kind) {
       case "fold":
         if (entry !== live)

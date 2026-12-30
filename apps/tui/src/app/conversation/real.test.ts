@@ -345,3 +345,36 @@ it("runs our own command although a skill speaks of the same word", async () => 
   await test.play(scene.keys, "/model", "<enter>");
   expect(test.screen.text()).toContain("Options for this thread");
 });
+
+it("keeps a group together around what became of an approval", async () => {
+  const call = (label: string, own: Partial<Parameters<typeof tool>[1]> = {}) =>
+    tool(label, { grouped: true, ...own });
+  const scene = createScene(
+    [
+      you,
+      {
+        head: entry("work", "20:51", {
+          label: "Running sleep 20",
+          open: true,
+          state: "running",
+          startedAt: at("20:51"),
+          endedAt: null,
+        }),
+        rows: [
+          call("date"),
+          entry("notice", "20:51", { text: "Approved: date" }),
+          call("uname"),
+          call("sleep 20", { state: "running", endedAt: null }),
+        ],
+      },
+    ],
+    { thread: { running: true } },
+  );
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(100);
+  const { y } = test.screen.find("Ran 2 commands, running 1 command")!;
+  expect(test.screen.row(y + 1)).toContain("date");
+  expect(test.screen.row(y + 2)).toContain("uname");
+  expect(test.screen.row(y + 3)).toContain("sleep 20");
+});

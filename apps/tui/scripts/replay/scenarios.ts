@@ -126,6 +126,18 @@ export const SCENARIOS: ReadonlyArray<Scenario> = [
     ],
   },
   {
+    id: "asks-once",
+    name: "Asks once, then goes on",
+    turns: [
+      [
+        { run: "date", output: "Wed Dec 30 09:34:38 CET 2026", ask: true },
+        { run: "uname", output: "Linux" },
+        { run: "sleep 20", ms: 20_000 },
+        { say: "Done." },
+      ],
+    ],
+  },
+  {
     id: "slow",
     name: "Works for ten minutes",
     turns: [
