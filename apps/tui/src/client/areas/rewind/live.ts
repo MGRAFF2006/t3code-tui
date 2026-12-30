@@ -353,6 +353,17 @@ export function historyActions(
       const { thread } = data;
       const title = /^#+\s+(.+)$/mu.exec(markdown)?.[1] ?? thread.title;
       const goal = where === "here" ? ref : { environmentId, threadId: ids.threadId };
+      // The mode of one message is not that of the thread: the next turn would only plan again.
+      if (where === "here" && thread.interactionMode !== "default") {
+        const left = await act(
+          services,
+          atoms.commands.setInteractionMode,
+          environmentId,
+          { threadId, interactionMode: "default" },
+          "The thread could not leave Plan mode.",
+        );
+        if (!left.ok) return left;
+      }
       const sent = await sender.send({
         id: ids.id,
         ref: goal,

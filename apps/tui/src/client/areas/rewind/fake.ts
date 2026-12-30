@@ -95,6 +95,13 @@ export function fakeHistory(
       );
       if (plan?.type !== "proposed_plan") return fail("This plan is not loaded yet.");
       if (thread.run) return fail("The agent is working. Stop it first.");
+      if (where === "here") {
+        const { projection } = thread;
+        thread.projection = {
+          ...projection,
+          thread: { ...projection.thread, interactionMode: "default" },
+        };
+      }
       return world.implement(
         entry,
         `PLEASE IMPLEMENT THIS PLAN:\n${plan.markdown}`,
