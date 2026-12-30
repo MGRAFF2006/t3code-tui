@@ -86,7 +86,7 @@ it("finds what a window left that ended after the thread was opened here", () =>
   ended.open("env:thread").set("begun in the old version");
   ended.leave();
   expect(box.get()).toBe("");
-  here.open("env:thread");
+  box.takeOver();
   expect(box.get()).toBe("begun in the old version");
 });
 

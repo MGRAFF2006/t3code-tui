@@ -133,6 +133,7 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
       attachments.set(attachments.get().filter((file) => file.id !== id));
       changed();
     },
+    takeOver: () => {},
     put: (next, files) => {
       text.set(next);
       attachments.set(files);

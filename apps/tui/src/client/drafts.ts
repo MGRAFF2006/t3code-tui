@@ -21,6 +21,7 @@ const UNSAVED =
 const failure = (message: string): Failure => ({ ok: false, message });
 const WRITE_EVERY_MS = 200;
 const AGAIN_MS = 250;
+const ENDED_MS = 30_000;
 /** Another window may hold the file for a moment. Only when it takes longer the person has to know. */
 const TELL_AFTER_MS = 10_000;
 /** How long quitting waits for the file, before the drafts go into one of their own. */
@@ -271,6 +272,8 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
   save(store.patience);
   publishKeys();
   store.revision.subscribe(publishKeys);
+  // That a window has ended tells nobody, and then its drafts show in the list here.
+  setInterval(publishKeys, ENDED_MS).unref?.();
 
   /** Writes a box to the disk together with what `also` does, or changes nothing. */
   const replace = (
@@ -348,12 +351,6 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
         known = adopt(key);
         open.set(key, known);
         if (known.attachments.get().length > 0) want();
-      } else if (!isTouched(key)) {
-        // A window that was still open at the last look may have ended since.
-        const found = adopt(key);
-        known.text.set(found.text.get());
-        known.attachments.set(found.attachments.get());
-        if (!isEmpty(found)) want();
       }
       const { text, attachments } = known;
       const changed = () => {
@@ -382,6 +379,15 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           changed();
           want();
           return { ok: true };
+        },
+        takeOver: () => {
+          if (isTouched(key)) return;
+          const found = adopt(key);
+          if (isEmpty(found)) return;
+          text.set(found.text.get());
+          attachments.set(found.attachments.get());
+          publishKeys();
+          want();
         },
         detach: (id) => {
           const removed = attachments.get().filter((file) => file.id === id);

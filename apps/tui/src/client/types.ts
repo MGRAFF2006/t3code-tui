@@ -286,6 +286,8 @@ export interface Draft extends Signal<string> {
   retryUpload(id: string): void;
   attach(source: AttachmentSource): Promise<Result>;
   detach(id: string): void;
+  /** While nothing stands here: brings what another window had written that has ended since. */
+  takeOver(): void;
 }
 
 export interface ChildRequest {

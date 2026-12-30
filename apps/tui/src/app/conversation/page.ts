@@ -441,6 +441,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     shown: () => {
       arrive();
+      handle.draft.takeOver();
       edit.tell();
       // Another window in front for a while is leaving too. A glance aside is not.
       if (visits.shown()) look();
