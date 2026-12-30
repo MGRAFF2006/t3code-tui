@@ -1,11 +1,28 @@
-/** The conversation page as the shell sees it. What it owes the shell is in ../README.md. */
+/** The conversation page as the shell sees it, and what its parts share. What it owes the shell is in ../README.md. */
 import type { MessageId } from "@t3tools/contracts/baseSchemas";
-import type { ThreadRef } from "../../client/types.ts";
+import type { Host, ThreadHandle, ThreadRef, ThreadRow } from "../../client/types.ts";
 import type { App, Page } from "../types.ts";
+import type { Box } from "./box.ts";
+import type { Find } from "./find.ts";
+import type { Opens } from "./opens.ts";
+import type { Reader } from "./reader.ts";
+import type { Requests } from "./request.ts";
 
 export interface ConversationOptions {
   /** Opened from a search: show this message, with find already filled in. */
   readonly find?: { readonly text: string; readonly messageId: MessageId | null };
+}
+
+/** What can be done with the marked thing. Each is null when it has no such action. */
+export interface MarkedActs {
+  readonly enter: { readonly words: string; readonly run: () => void } | null;
+  readonly edit: { readonly words: string; readonly name: string; readonly run: () => void } | null;
+  readonly remove: {
+    readonly words: string;
+    readonly name: string;
+    readonly run: () => void;
+  } | null;
+  readonly copy: { readonly run: () => void } | null;
 }
 
 export interface Conversation extends Page {
@@ -14,10 +31,20 @@ export interface Conversation extends Page {
   readonly stays: true;
   /** What runs `Enter` and `Ctrl+S` in the box. */
   readonly submit: (how: "enter" | "other") => void;
+  /** What they do now, for the hints. */
+  readonly submitWords: (how: "enter" | "other") => string;
+  readonly canSubmitOther: () => boolean;
   /** The machine is not there, so messages wait. */
   readonly away: () => boolean;
   /** The box is empty and a message waits, so `Ctrl+S` sends that one. */
   readonly canSendQueued: () => boolean;
+  readonly acts: () => MarkedActs;
+  /** Opens all calls of the marked turn, or closes them. */
+  readonly openAll: { readonly isOpen: () => boolean; readonly run: () => void };
+  readonly openInBrowser: () => void;
+  readonly pasteImage: () => void;
+  /** Hands the text of the box to `$EDITOR`. null while nothing can give the screen away. */
+  readonly editOutside: (() => void) | null;
 }
 
 export type CreateConversation = (
@@ -32,3 +59,32 @@ export const CONVERSATION_PLACES = {
   write: ["conversation:write", "conversation", "write"],
 } as const;
 export type Where = keyof typeof CONVERSATION_PLACES;
+
+/** The files a turn changed, or a word about why they are not there. */
+export type DiffFiles =
+  | string
+  | ReadonlyArray<{
+      readonly verb: string;
+      readonly path: string;
+      readonly additions: number;
+      readonly deletions: number;
+    }>;
+
+/** The parts of an open conversation, for the modules that act on several of them. */
+export interface Desk {
+  readonly app: App;
+  readonly ref: ThreadRef;
+  readonly handle: ThreadHandle;
+  readonly box: Box;
+  readonly reader: Reader;
+  readonly requests: Requests;
+  readonly opens: Opens;
+  readonly find: Find;
+  readonly where: () => Where;
+  readonly go: (where: Where) => void;
+  readonly row: () => ThreadRow | null;
+  readonly host: () => Host | null;
+  readonly away: () => boolean;
+  /** The text was there before the request, so Enter keeps what it meant. */
+  readonly begunBefore: () => boolean;
+}

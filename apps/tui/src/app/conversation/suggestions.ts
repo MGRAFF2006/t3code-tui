@@ -1,0 +1,191 @@
+/**
+ * `@` files, `$` skills and `/` commands above the box. They come a moment after the letters, so one is only taken
+ * while the box still says what they were looked up for.
+ */
+import type { KeyEvent } from "../../term/types.ts";
+import type { Suggestion, Suggester } from "../../client/areas/suggest/types.ts";
+import type { LineState } from "../../ui/blocks/line.ts";
+import { fromText, join, ofPiece } from "../../ui/editor/document.ts";
+import { edit, hasSelection } from "../../ui/editor/state.ts";
+import {
+  clickedRow,
+  drawRows,
+  movePick,
+  PICK_START,
+  type PickState,
+  restartPick,
+  sizedPick,
+} from "../../ui/blocks/sheet.ts";
+import { bold, quiet } from "../../ui/blocks/text.ts";
+import type { Dock } from "../types.ts";
+import type { Box } from "./box.ts";
+
+const MOST_ROWS = 8;
+const TITLES = { "@": "Files", $: "Skills", "/": "Commands and skills" } as const;
+type Sign = keyof typeof TITLES;
+const STARTS = /(?:^|\s)[@$/]/u;
+
+export interface Suggesting {
+  /** After every change of the text or the cursor. */
+  readonly follow: () => void;
+  readonly open: () => boolean;
+  readonly key: (event: KeyEvent) => boolean;
+  readonly dock: () => Dock | null;
+  readonly close: () => void;
+}
+
+export function createSuggesting(host: {
+  readonly box: Box;
+  readonly start: () => Suggester;
+  /** Enter was pressed and there was nothing to suggest after all. */
+  readonly submit: () => void;
+  readonly redraw: () => void;
+}): Suggesting {
+  const { box } = host;
+  let suggester: Suggester | null = null;
+  let stop = () => {};
+  let pick: PickState = PICK_START;
+  /** Esc closed the sheet for the word that starts here. */
+  let refused: number | null = null;
+  /** Enter came before the suggestions for this text. */
+  let waiting: { readonly text: string; readonly cursor: number } | null = null;
+
+  const where = () => ({ text: box.line().document.text, cursor: box.line().caret.at });
+  const matches = (state: { readonly text: string; readonly cursor: number }) => {
+    const now = where();
+    return state.text === now.text && state.cursor === now.cursor;
+  };
+  /** The state of the suggestions while the cursor is at a word that asks for some. */
+  const asking = () => {
+    if (suggester === null || box.mode() !== null || hasSelection(box.line())) return null;
+    const state = suggester.get();
+    if (state.at === null || state.at.start === refused) return null;
+    const { text, cursor } = where();
+    // Older ones may stay on the screen while the next are looked up, but only for the same word.
+    return state.at.start < cursor && text[state.at.start] === state.text[state.at.start]
+      ? { ...state, at: state.at }
+      : null;
+  };
+
+  const insertion = (line: LineState, { kind, insert, id, label }: Suggestion) => {
+    const rich = box.rich();
+    if (rich === null || kind === "command") return fromText(insert);
+    const piece =
+      kind === "skill"
+        ? rich.skillPiece(label.replace(/^\$/u, ""), insert.trimEnd())
+        : rich.filePiece(id.replace(/^[^:]*:/u, ""), insert.trimEnd());
+    return join(ofPiece(piece), fromText(" "));
+  };
+  const take = (index: number) => {
+    const state = asking();
+    const item = state?.items[index];
+    if (!state || !item || !matches(state)) return;
+    const line = box.line();
+    const { start, end } = state.at;
+    const spaced = line.document.text[end] === " " && item.insert.endsWith(" ");
+    box.change(edit(line, { start, end: spaced ? end + 1 : end }, insertion(line, item)));
+    follow();
+  };
+
+  const arrived = () => {
+    const state = suggester!.get();
+    if (waiting !== null && matches(state) && !state.pending) {
+      waiting = null;
+      if (state.at !== null && state.items.length > 0) take(0);
+      else host.submit();
+    }
+    host.redraw();
+  };
+  function follow() {
+    const { text, cursor } = where();
+    if (box.mode() !== null) return;
+    if (waiting !== null && !matches(waiting)) waiting = null;
+    if (suggester === null) {
+      if (!STARTS.test(text)) return;
+      suggester = host.start();
+      stop = suggester.subscribe(arrived);
+    }
+    const before = suggester.get();
+    if (matches(before)) return;
+    if (before.text !== text) pick = restartPick(pick);
+    suggester.update(text, cursor);
+    const now = suggester.get();
+    if (now.at === null || (refused !== null && now.at.start !== refused)) refused = null;
+    if (now.at === null) pick = PICK_START;
+  }
+
+  return {
+    follow,
+    open: () => {
+      const state = asking();
+      return state !== null && state.items.length > 0;
+    },
+    key: (event) => {
+      if (event.ctrl || event.alt || event.shift) return false;
+      const state = asking();
+      if (state === null) return false;
+      const count = state.items.length;
+      switch (event.key) {
+        case "escape":
+          if (count === 0) return false;
+          refused = state.at.start;
+          waiting = null;
+          host.redraw();
+          return true;
+        case "up":
+        case "down":
+          if (count === 0) return false;
+          pick = movePick(pick, count, event.key === "up" ? -1 : 1);
+          host.redraw();
+          return true;
+        case "tab":
+        case "enter":
+          if (matches(state) && !state.pending) {
+            if (count === 0) return false;
+            take(pick.mark ?? 0);
+            return true;
+          }
+          // Neither the wrong one goes in nor half a word goes out.
+          waiting = where();
+          return true;
+      }
+      return false;
+    },
+    dock: () => {
+      const state = asking();
+      if (state === null || state.items.length === 0) return null;
+      const { items } = state;
+      const sign = state.text[state.at.start] as Sign;
+      return {
+        title: [bold(TITLES[sign] ?? "Suggestions")],
+        ...(state.problem !== null && { right: [quiet(state.problem)] }),
+        height: (_width, most) => {
+          pick = sizedPick(pick, items.length, Math.min(most, MOST_ROWS));
+          return pick.height;
+        },
+        draw: (surface) =>
+          drawRows(
+            surface,
+            pick,
+            items.map((item) => ({ key: item.id, title: item.label, note: item.description })),
+            {
+              focused: true,
+              empty: "",
+              onWheel: (rows) => {
+                pick = movePick(pick, items.length, rows);
+                host.redraw();
+              },
+              onClick: (index) => {
+                pick = clickedRow(pick, index);
+                take(index);
+              },
+            },
+          ),
+      };
+    },
+    close: () => {
+      stop();
+      suggester?.close();
+    },
+  };
+}

@@ -1,0 +1,228 @@
+/** Draws what the agent waits for above the box. What would run can always be read in full: it scrolls. */
+import { INDENT, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { icon, type SymbolName } from "../../ui/icons.ts";
+import { measure } from "../../ui/text/cells.ts";
+import { clean } from "../../ui/text/clean.ts";
+import type { Line, Span, Style, Surface } from "../../ui/types.ts";
+import type { Dock } from "../types.ts";
+import type { Asked, Choice } from "./request.ts";
+
+/** How far the upper part is scrolled. Drawing says how far it can go. */
+export interface Scroll {
+  top: number;
+  most: number;
+  page: number;
+  /** First visible row of the answers, when there are more than fit. */
+  choices: number;
+}
+
+export interface RequestView {
+  readonly request: Asked;
+  /** How many more wait behind it. */
+  readonly others: number;
+  readonly step: number;
+  readonly choices: ReadonlyArray<Choice>;
+  /** The answer in the person's own words, when they came back to it. */
+  readonly typed: string;
+  readonly mark: number | null;
+  readonly focused: boolean;
+  /** Somebody types, so the answers step aside. */
+  readonly writing: boolean;
+  readonly sending: boolean;
+  readonly closed: string | null;
+  readonly scroll: Scroll;
+  readonly onChoose: (index: number) => void;
+  readonly onScroll: (rows: number) => void;
+}
+
+const WHEEL_ROWS = 2;
+const LEAST_ABOVE = 2;
+
+const symbolOf = (title: string): SymbolName | null =>
+  /command/iu.test(title) ? "running" : /change/iu.test(title) ? "changed" : null;
+
+/** Characters somebody could hide something with. They are drawn as visible signs. */
+const hides = (text: string) => {
+  const plain = text.replace(/[\n\t]/gu, "");
+  return clean(plain) !== plain;
+};
+
+function above(view: RequestView, width: number): ReadonlyArray<Line> {
+  const { request, writing, typed } = view;
+  if (request.kind === "plan") return [];
+  if (request.kind === "question") {
+    const now = request.questions[view.step];
+    if (!now) return [];
+    return [
+      ...paragraph(now.text, width, { style: { bold: true } }),
+      ...(typed === "" ? [] : paragraph(typed, width, { symbol: icon("done") })),
+    ];
+  }
+  const { detail, reason, loading, title } = request;
+  if (loading)
+    return paragraph("What it wants to do has not arrived yet.", width, { style: QUIET });
+  const symbol = symbolOf(title);
+  return [
+    ...(detail
+      ? paragraph(detail, width, {
+          style: writing ? QUIET : { bold: true },
+          symbol: symbol ? icon(symbol, QUIET) : undefined,
+        })
+      : paragraph("The agent did not say what exactly.", width, { style: QUIET })),
+    ...(reason && !writing ? paragraph(reason, width, { style: QUIET }) : []),
+  ];
+}
+
+/** Always in sight, between what is asked and the answers. */
+function warnings({ request, closed }: RequestView, width: number): ReadonlyArray<Line> {
+  const texts = [
+    ...("blocked" in request && request.blocked ? [request.blocked] : []),
+    ...(closed ? [closed] : []),
+    ...(request.kind === "approval" && request.detail && hides(request.detail)
+      ? ["It contains characters that cannot be seen. They are shown as · and �."]
+      : []),
+  ];
+  return texts.flatMap((text) =>
+    paragraph(text, width, { style: { ink: "woke" }, symbol: icon("limited") }),
+  );
+}
+
+interface ChoiceRow {
+  readonly index: number;
+  readonly line: Line;
+}
+
+/** A note stands behind its answer, all notes in one column, or below it when there is no room. */
+function choiceRows({ choices, mark, sending }: RequestView, width: number): Array<ChoiceRow> {
+  const labels = Math.max(0, ...choices.map(({ label }) => measure(label)));
+  const switches = choices.some(({ chosen }) => chosen !== undefined);
+  const before = INDENT + 3 + (switches ? 2 : 0);
+  const beside = choices.every(
+    ({ note }) => note === undefined || before + labels + 1 + measure(note) < width,
+  );
+  return choices.flatMap(({ key, label, note, warning, chosen }, index) => {
+    const marked = index === mark;
+    const style: Style = sending ? QUIET : marked || chosen ? { bold: true } : {};
+    const start: ReadonlyArray<Span> = [
+      { text: "   " },
+      { text: `${key || " "}  `, style: sending ? QUIET : { bold: true } },
+      ...(switches ? [chosen ? icon("done", { bold: true }) : { text: " " }, { text: " " }] : []),
+    ];
+    const noteStyle: Style = warning ? { ink: "woke" } : QUIET;
+    const rest = " ".repeat(before);
+    const words = paragraph([{ text: label, style }], width - before + INDENT);
+    const rows: Array<Line> = words.map((line, at) => ({
+      gutter: before,
+      spans: [...(at === 0 ? start : [{ text: rest }]), ...line.spans.slice(1)],
+    }));
+    if (note !== undefined && beside) {
+      const [first] = rows;
+      rows[0] = {
+        ...first!,
+        spans: [
+          ...first!.spans,
+          { text: " ".repeat(labels - measure(label) + 1) },
+          { text: note, style: noteStyle },
+        ],
+      };
+    } else if (note !== undefined)
+      for (const line of paragraph([{ text: note, style: noteStyle }], width - before + INDENT))
+        rows.push({ gutter: before, spans: [{ text: rest }, ...line.spans.slice(1)] });
+    return rows.map((line) => ({ index, line }));
+  });
+}
+
+function titleOf({ request, step, others }: RequestView): ReadonlyArray<Span> {
+  const name = (symbol: SymbolName, words: string) => [
+    icon(symbol, { bold: true }),
+    inked(` ${words}`, "needs", { bold: true }),
+  ];
+  const more = others > 0 ? [quiet(`  ${others} more after this`)] : [];
+  if (request.kind === "plan") return name("plan", "Plan Ready");
+  if (request.kind === "approval")
+    return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }, ...more];
+  const { length } = request.questions;
+  return [
+    ...name("input", "Awaiting Input"),
+    ...(length > 1 ? [quiet(`  ${step + 1} of ${length}`)] : []),
+    ...more,
+  ];
+}
+
+export function drawRequest(view: RequestView): Dock {
+  const { request, writing, focused, scroll, onChoose, onScroll } = view;
+  // Words for an approval need what they answer, but not the keys.
+  const answers = !(writing && request.kind === "approval");
+  let hidden = 0;
+
+  const parts = (width: number, most: number) => {
+    const top = above(view, width);
+    const middle = warnings(view, width);
+    const rows = answers ? choiceRows(view, width) : [];
+    const gap = rows.length > 0 && top.length + middle.length > 0 ? 1 : 0;
+    const fixed = middle.length + gap;
+    const forRows = Math.min(
+      rows.length,
+      Math.max(1, most - fixed - Math.min(top.length, LEAST_ABOVE)),
+    );
+    const forTop = Math.max(0, Math.min(top.length, most - fixed - forRows));
+    return { top, middle, rows, gap, forTop, forRows };
+  };
+
+  return {
+    title: titleOf(view),
+    get right(): ReadonlyArray<Span> {
+      if (hidden > 0)
+        return [
+          inked(`↓ ${hidden} more ${hidden === 1 ? "line" : "lines"}`, "needs"),
+          ...(focused ? [{ text: "  Space", style: { bold: true } }] : []),
+        ];
+      return scroll.most > 0 ? [quiet(`↑ ${scroll.top} above`)] : [];
+    },
+    height: (width, most) => {
+      const { top, middle, gap, forTop, forRows } = parts(width, most);
+      scroll.most = top.length - forTop;
+      scroll.page = Math.max(1, forTop - 1);
+      scroll.top = Math.min(scroll.top, scroll.most);
+      hidden = scroll.most - scroll.top;
+      return forTop + middle.length + gap + forRows;
+    },
+    draw: (surface: Surface) => {
+      const { width, height } = surface;
+      const { top, middle, rows, gap, forTop, forRows } = parts(width, height);
+      surface.selectable({ x: 0, y: 0, width, height });
+      surface.hit({ x: 0, y: 0, width, height }, (event) => {
+        if (event.action === "wheel-up") onScroll(-WHEEL_ROWS);
+        else if (event.action === "wheel-down") onScroll(WHEEL_ROWS);
+        else return false;
+        return true;
+      });
+      [...top.slice(scroll.top, scroll.top + forTop), ...middle].forEach((line, y) =>
+        surface.line(y, line),
+      );
+      const from = forTop + middle.length + gap;
+      const markedRow = rows.findIndex(({ index }) => index === view.mark);
+      const last = rows.findLastIndex(({ index }) => index === view.mark);
+      if (markedRow >= 0)
+        scroll.choices = Math.max(
+          Math.min(scroll.choices, markedRow),
+          Math.min(markedRow, last - forRows + 1),
+        );
+      scroll.choices = Math.max(0, Math.min(scroll.choices, rows.length - forRows));
+      rows.slice(scroll.choices, scroll.choices + forRows).forEach(({ index, line }, at) => {
+        const y = from + at;
+        const marked = index === view.mark;
+        surface.line(y, marked ? { ...line, paper: "marked" } : line);
+        if (marked) surface.text(0, y, [icon("bar")]);
+        surface.hit({ x: 0, y, width, height: 1 }, (event) => {
+          if (event.action !== "press" || event.button !== "left") return false;
+          onChoose(index);
+          return true;
+        });
+      });
+      const below = rows.length - scroll.choices - forRows;
+      if (below > 0)
+        surface.text(width - 1 - measure(`↓ ${below}`), from + forRows - 1, [quiet(`↓ ${below}`)]);
+    },
+  };
+}

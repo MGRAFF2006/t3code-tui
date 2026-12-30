@@ -1,67 +1,55 @@
-/**
- * The simple conversation page: messages as text, and the box that sends. It keeps to the contract in `types.ts`, so
- * that the full page can take its place.
- */
-import type { Delivery, SendResult } from "../../client/types.ts";
-import {
-  clearedLine,
-  createLine,
-  type LineState,
-  lineText,
-  updateLine,
-} from "../../ui/blocks/line.ts";
-import {
-  AT_END,
-  drawReading,
-  jump,
-  markedIndex,
-  type Measured,
-  measureParts,
-  type ReadingState,
-  scrollBy,
-  step,
-  toEnd,
-  topOf,
-  toStart,
-  turnPage,
-} from "../../ui/blocks/reading.ts";
-import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
-import type { Span } from "../../ui/types.ts";
-import { icon } from "../../ui/icons.ts";
-import { age, count, running } from "../format.ts";
-import {
-  choiceFor,
-  modeGroup,
-  modelGroups,
-  optionWords,
-  PERMISSIONS,
-  permissionGroup,
-} from "../options/groups.ts";
-import type { HintEntry, Status } from "../types.ts";
-import { createParts } from "./parts.ts";
-import { createRequestDock } from "./request.ts";
+/** The conversation: what was said and done above, and the box that sends below it. */
+import type { TerminalEvent } from "../../term/types.ts";
+import { createLine } from "../../ui/blocks/line.ts";
+import { inked, QUIET } from "../../ui/blocks/text.ts";
+import { choiceFor, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
+import { firstNew, waits } from "./arrange.ts";
+import { clipboardImage } from "./attach.ts";
+import { browse } from "./browse.ts";
+import { createBox } from "./box.ts";
+import { createChanges } from "./changes.ts";
+import { createFind } from "./find.ts";
+import { actsOf } from "./marked.ts";
+import { createOpens } from "./opens.ts";
+import { editOutside } from "./outside.ts";
+import { createReader } from "./reader.ts";
+import { type Asked, createRequests, type Decision } from "./request.ts";
+import { createSending } from "./sending.ts";
+import { hintsOf, placeholderOf, statusOf } from "./status.ts";
+import { createSuggesting } from "./suggestions.ts";
 import {
   type Conversation,
   CONVERSATION_PLACES,
   type CreateConversation,
+  type Desk,
   type Where,
 } from "./types.ts";
+import { createView } from "./view.ts";
 
 const LOADING_AFTER_MS = 300;
-const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
+const ANSWERING = "Sending your answer";
+
+const SAID: Partial<Record<Decision["id"], string>> = {
+  accept: "Allowed once.",
+  acceptForSession: "Allowed for this session.",
+  decline: "Declined.",
+};
+const saidAs = ({ id, label, project }: Decision) =>
+  project ? "Always allowed in this project." : (SAID[id] ?? `${label}.`);
 
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
-  const draft = handle.draft;
-  const partsOf = createParts();
-  let where: Where = "write";
-  let reading: ReadingState = AT_END;
-  let all: Measured = measureParts([], 80, 1);
-  let line: LineState = createLine({ text: draft.get(), multiline: true });
-  /** Approvals that were on the screen while the text was written. Only they may be declined with it. */
-  let begunBefore = draft.get() !== "";
+  const redraw = () => app.redraw();
+  const dataCame = () => app.redraw("data");
   const opened = clock.now();
+  let where: Where = "write";
+  let begunBefore = false;
+  let lostAt: number | null = null;
+  let backAt: number | null = null;
+  /** Everything newer was not here when the person left. Taken once, so the line stays where it is. */
+  let newSince: number | null = null;
+  let known = false;
 
   const row = () => app.rowOf(ref);
   const host = () =>
@@ -71,255 +59,229 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     return now !== null && now.phase !== "connected";
   };
 
-  const requests = createRequestDock({
+  const reader = createReader(() => {
+    loadEarlier();
+    redraw();
+  });
+  const opens = createOpens(handle, dataCame);
+  const changes = createChanges(client, ref, dataCame);
+  const find = createFind(handle, {
+    show: (key) => reader.show(key),
+    redraw: dataCame,
+  });
+  const box = createBox(handle.draft, {
+    changed: redraw,
+    fail: app.fail,
+    typed: (text) => {
+      if (text === "") begunBefore = false;
+    },
+  });
+  const requests = createRequests({
     now: clock.now,
-    redraw: () => app.redraw(),
-    blocked: (reason) => app.fail(reason),
+    redraw,
+    fail: app.fail,
+    closed: () =>
+      away()
+        ? `${host()?.label ?? "The machine"} is not connected. This can be answered when it is back.`
+        : null,
     decide: (request, decision) =>
       app.act(() => handle.decide(request.id, decision.id), {
-        say: `${decision.label}.`,
-        busy: "Sending your answer",
+        say: saidAs(decision),
+        busy: ANSWERING,
       }),
     answer: (request, answers) =>
-      app.act(() => handle.answer(request.id, answers), {
-        say: "Answered.",
-        busy: "Sending your answer",
-      }),
+      app.act(() => handle.answer(request.id, answers), { say: "Answered.", busy: ANSWERING }),
+    dismiss: (request) =>
+      app.act(() => handle.dismiss(request.id), { say: "Dismissed.", busy: ANSWERING }),
+    implement: async (plan, at) => {
+      const started = await app.busy("Starting", handle.implementPlan(plan.planId, at));
+      if (!started.ok) app.fail(started.message);
+      else if (at === "new thread") app.openThread(started.ref);
+      else reader.toEnd();
+      return started.ok;
+    },
   });
+  const view = createView({ app, handle, opens, changes, ref });
+
   const go = (next: Where) => {
     if (next === "request") {
       requests.focus();
       begunBefore = false;
     }
     where = next;
-    app.redraw();
+    redraw();
   };
+  const desk: Desk = {
+    app,
+    ref,
+    handle,
+    box,
+    reader,
+    requests,
+    opens,
+    find,
+    where: () => where,
+    go,
+    row,
+    host,
+    away,
+    begunBefore: () => begunBefore,
+  };
+  const sending = createSending(desk);
+  const suggesting = createSuggesting({
+    box,
+    start: () => client.suggest(ref),
+    submit: () => sending.submit("enter"),
+    redraw,
+  });
+  const contact = { lostAt: () => lostAt, backAt: () => backAt };
 
-  let known = false;
-  const look = () => {
-    const thread = handle.get();
-    const had = requests.current() !== null;
-    requests.update(thread.requests);
-    const has = requests.current() !== null;
-    // Opened while something waits: that is what the keys are for. Later it never takes them.
-    if (!known && !thread.loading) {
-      known = true;
-      if (has && lineText(line) === "") where = "request";
-    }
-    if (had && !has && where === "request") where = "write";
-    if (!had && has) begunBefore = lineText(line) !== "";
-    app.redraw("data");
-  };
-  const stops = [
-    handle.subscribe(look),
-    handle.models.subscribe(() => app.redraw("data")),
-    draft.subscribe(() => {
-      if (draft.get() !== lineText(line)) line = createLine({ text: draft.get(), multiline: true });
-      app.redraw("data");
-    }),
-    clock.later(LOADING_AFTER_MS, () => app.redraw("data")),
-  ];
-  look();
-  if (options.find?.messageId) {
-    const { messageId } = options.find;
-    where = "read";
-    void handle.reveal(messageId).then((found) => {
-      if (!found.ok) {
-        app.fail(found.message);
-        return;
-      }
-      const entry = handle
-        .get()
-        .entries.find((each) => each.kind === "message" && each.id === messageId);
-      if (entry)
-        reading = { mark: entry.key, follow: false, anchor: { key: entry.key, offset: 0 } };
-      app.redraw();
-    });
+  function loadEarlier() {
+    const { hasEarlier, loadingEarlier } = handle.get();
+    if (hasEarlier && !loadingEarlier && reader.nearStart())
+      void app.act(() => handle.loadEarlier());
   }
 
-  const sent = (text: string, work: Promise<SendResult>) => {
-    begunBefore = false;
-    line = clearedLine(line);
-    reading = AT_END;
-    app.redraw();
-    void work.then((result) => {
-      if (result.ok) return;
-      // The text goes back into the box, unless something new is there already.
-      if (lineText(line) === "") {
-        line = createLine({ text, multiline: true });
-        draft.set(text);
+  const asked = (): ReadonlyArray<Asked> => {
+    const thread = handle.get();
+    if (thread.requests.length > 0 || thread.running || row()?.planReady !== true)
+      return thread.requests;
+    const plan = thread.entries.findLast((entry) => entry.kind === "plan" && !entry.live);
+    return plan?.kind === "plan"
+      ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }]
+      : [];
+  };
+
+  const look = () => {
+    const thread = handle.get();
+    const before = requests.current();
+    requests.update(asked());
+    const now = requests.current();
+    if (!known && !thread.loading && thread.entries.length > 0) {
+      known = true;
+      // Opened while something waits: that is what the keys are for. Later it never takes them.
+      if (now !== null && box.isEmpty() && where === "write") go("request");
+      const first = firstNew(thread.entries, thread.seenAt);
+      if (first !== null && !options.find) {
+        newSince = thread.seenAt;
+        const answer = thread.entries.findLast(
+          (entry) => entry.kind === "message" && entry.from === "agent" && entry.at > newSince!,
+        );
+        reader.show("new", answer?.key ?? first);
       }
-      app.fail(result.message);
-    });
-  };
-  const deliver = (how: "enter" | "other"): Delivery => {
-    const { running: busy, deliveries } = handle.get();
-    if (!busy) return "send";
-    const enter = app.settings().enterWhileWorking;
-    const wanted = how === "enter" ? enter : enter === "queue" ? "steer" : "queue";
-    return deliveries.includes(wanted) ? wanted : (deliveries[0] ?? "send");
-  };
-  const declines = () => {
-    const request = requests.current();
-    return request?.kind === "approval" && !begunBefore;
-  };
-  const submit = (how: "enter" | "other") => {
-    const text = lineText(line);
-    const thread = handle.get();
-    if (text.trim() === "") {
-      const first = thread.entries.find((entry) => entry.kind === "queued");
-      if (how === "other" && first)
-        void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
-      return;
     }
-    draft.set(text);
-    if (
-      how === "enter" &&
-      requests.current()?.kind === "question" &&
-      requests.answerInWords(text)
-    ) {
-      line = clearedLine(line);
-      draft.set("");
-      return;
-    }
-    if (how === "enter" && declines()) {
-      sent(
-        text,
-        handle.redirect(
-          text,
-          thread.requests.map((request) => request.id),
-        ),
+    if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
+    if (now?.id !== before?.id && now !== null && where !== "request")
+      begunBefore = !box.isEmpty() && box.mode() === null;
+    if (now === null && where === "request") where = "write";
+    const phase = host()?.phase;
+    if (phase === "connected" && lostAt !== null) {
+      lostAt = null;
+      backAt = clock.now();
+      clock.later(4_000, dataCame);
+    } else if (phase !== undefined && phase !== "connected" && phase !== "connecting")
+      lostAt ??= thread.freshness === "live" || known ? clock.now() : null;
+    const marked = where === "read" ? reader.marked() : null;
+    opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
+    find.update(view.items(newSince, requestTexts()));
+    dataCame();
+  };
+  const requestTexts = () =>
+    handle
+      .get()
+      .requests.flatMap((request) =>
+        request.kind === "question"
+          ? request.questions.map(({ text }) => text)
+          : [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean),
       );
-      return;
-    }
-    sent(text, handle.send(text, declines() ? "queue" : deliver(how)));
-  };
 
-  const status = (width: number): Status => {
-    const thread = handle.get();
-    const now = clock.now();
-    const machine = host();
-    const request = requests.current();
-    const queued = thread.entries.filter((entry) => entry.kind === "queued").length;
-    const left = (): ReadonlyArray<Span> => {
-      if (where === "write" && lineText(line) !== "" && request?.kind === "approval" && declines())
-        return [
-          inked(
-            width < 70 ? "Enter declines and sends" : "Enter declines this and sends your message",
-            "needs",
-          ),
-        ];
-      if (machine && machine.phase !== "connected")
-        return [
-          icon("offline", { ink: "woke" }),
-          inked(
-            machine.phase === "blocked"
-              ? ` ${machine.problem ?? `${machine.label} refuses this client`}`
-              : machine.phase === "connecting"
-                ? ` Connecting to ${machine.label}`
-                : ` Reconnecting to ${machine.label}`,
-            "woke",
-          ),
-        ];
-      if (thread.problem) return [inked(thread.problem, "woke")];
-      if (request) return [inked(`Waiting for you, ${age(row()?.updatedAt ?? now, now)}`, "needs")];
-      if (thread.queuePaused && queued > 0)
-        return [
-          inked(
-            `Stopped. ${count(queued, "queued message")} ${queued === 1 ? "waits" : "wait"}`,
-            "woke",
-          ),
-        ];
-      if (thread.running)
-        return [
-          icon("working"),
-          inked(
-            ` Working${thread.runningSince ? ` ${running(thread.runningSince, now)}` : ""}`,
-            "working",
-          ),
-        ];
-      return [];
-    };
-    const { model, modelLabel, runtimeMode, interactionMode } = thread.settings;
-    const choice = choiceFor(handle.models.get(), model);
-    const words = [
-      modelLabel,
-      ...(width > 70
-        ? [
-            choice ? optionWords(choice, model) : "",
-            PERMISSIONS[runtimeMode],
-            interactionMode === "plan" ? "Plan" : "",
-          ]
-        : []),
-    ].filter(Boolean);
-    return {
-      left: left(),
-      right: width > 50 && modelLabel !== "" ? [quiet(words.join(", "))] : [],
-    };
-  };
+  const stops = [
+    handle.subscribe(look),
+    client.overview.subscribe(look),
+    handle.models.subscribe(dataCame),
+    clock.later(LOADING_AFTER_MS, dataCame),
+  ];
+  look();
 
-  const hints = (): ReadonlyArray<HintEntry> => {
-    if (where === "request")
-      return [
-        { keys: requests.shortKeys(), label: "answer" },
-        { id: "page.other", label: "write instead" },
-        "app.stop",
-        { id: "page.back", label: "read" },
-      ];
-    if (where === "read")
-      return [
-        "page.step",
-        "page.enter",
-        "page.copy",
-        "thread.settle",
-        { id: "page.other", label: requests.current() ? "answer" : "write" },
-        { id: "page.back", label: "threads" },
-        { id: "page.jump", label: "your messages" },
-      ];
-    return [
-      "box.send",
-      "box.other",
-      ...(requests.current() ? [{ id: "page.other", label: "back to the request" }] : []),
-      ...(away() ? ["app.goOn"] : []),
-      "app.stop",
-      { id: "page.back", label: "read" },
-      "app.options",
-      "box.newLine",
-      ...(handle.get().running ? [] : ["app.new"]),
-    ];
+  const startFind = (text = "") => {
+    const from = reader.marked()?.key ?? null;
+    box.enter({ kind: "find", key: "find" }, createLine({ text }));
+    find.start(from);
+    where = "write";
+    find.set(text);
   };
-
-  const enter = () => {
-    const key = all.parts[markedIndex(reading, all)]?.block.key;
-    const entry = handle.get().entries.find((each) => each.key === key);
-    if (!entry) return;
-    if (entry.kind === "fold" || entry.kind === "work" || entry.kind === "subagents")
-      handle.toggle(entry.key);
-    else if (entry.kind === "subagent" && entry.thread)
-      app.openThread(entry.thread, { over: true });
-    else if (entry.kind === "queued")
-      void app.act(() => handle.sendQueuedNow(entry.key), { say: "Sent now." });
-    else if (entry.kind === "unconfirmed")
-      void handle.retryUnconfirmed(entry.key).then((result) => {
-        if (!result.ok) app.fail(result.message);
+  const leaveMode = (to: Where) => {
+    find.stop();
+    box.leave();
+    go(to);
+  };
+  if (options.find) {
+    const { text, messageId } = options.find;
+    startFind(text);
+    if (messageId !== null)
+      void handle.reveal(messageId).then((found) => {
+        if (!found.ok) {
+          app.fail(found.message);
+          return;
+        }
+        const entry = handle
+          .get()
+          .entries.find((each) => each.kind === "message" && each.id === messageId);
+        if (entry) reader.show(entry.key);
       });
-  };
-  const set = (next: ReadingState) => {
-    reading = next;
-    const { hasEarlier, loadingEarlier } = handle.get();
-    if (hasEarlier && !loadingEarlier && !next.follow && topOf(next, all) < all.height)
-      void app.act(() => handle.loadEarlier());
-    app.redraw();
+  }
+
+  const openInBrowser = () => browse(app, handle.get().webUrl);
+  const acts = () =>
+    actsOf(desk, where === "read" ? reader.marked() : null, {
+      browse: openInBrowser,
+      openChanges: (item) => {
+        // The page for changes takes over as soon as there is one.
+        if (app.table.find("page.diff")) app.table.run("page.diff");
+        else changes.toggle(item.entry);
+      },
+      changesOpen: (item) => item.kind === "changes" && changes.filesOf(item.entry) !== null,
+    });
+  const markedTurn = () => {
+    const marked = reader.marked();
+    if (marked === null) return null;
+    if (marked.kind === "agents") return marked.agents[0]?.runId ?? null;
+    return "entry" in marked ? marked.entry.runId : null;
   };
 
   const page: Conversation = {
     key: `thread:${ref.environmentId}:${ref.threadId}`,
     stays: true,
     thread: () => ref,
-    submit,
     away,
-    canSendQueued: () =>
-      lineText(line) === "" && handle.get().entries.some((entry) => entry.kind === "queued"),
+    submit: (how) => {
+      sending.submit(how);
+      suggesting.follow();
+    },
+    submitWords: sending.words,
+    canSubmitOther: sending.canOther,
+    canSendQueued: sending.canSendQueued,
+    acts,
+    openAll: {
+      isOpen: () => opens.isTurnOpen(handle.get().entries, markedTurn()),
+      run: () => opens.toggleTurn(markedTurn()),
+    },
+    openInBrowser,
+    pasteImage: () =>
+      void clipboardImage().then((bytes) => {
+        if (bytes === null) {
+          app.fail(
+            process.env.SSH_CONNECTION
+              ? "Images in the clipboard do not arrive over SSH. Paste the path of a file instead."
+              : "There is no image in the clipboard.",
+          );
+          return;
+        }
+        if (box.mode() !== null) return;
+        go("write");
+        void box.attach({ name: "clipboard.png", bytes });
+      }),
+    editOutside: editOutside(app, box),
     title: () => {
       const now = row();
       return {
@@ -328,111 +290,117 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       };
     },
     places: () => CONVERSATION_PLACES[where],
-    hints,
-    status,
+    hints: () => hintsOf(desk, acts(), suggesting.open()),
+    status: (width) => statusOf(desk, sending, contact, width),
     corner: () => {
       const phase = host()?.phase;
       return away() && phase !== "connecting" ? [inked("offline", "woke", { bold: true })] : null;
     },
-    marked: () => ["thread"],
-    ticking: () => handle.get().running,
+    marked: () => {
+      const { edit, remove } = acts();
+      return edit || remove ? ["message", "thread"] : ["thread"];
+    },
+    ticking: () => {
+      const { running, entries } = handle.get();
+      return (
+        running || entries.some((entry) => entry.kind === "fold" && (entry.agents?.active ?? 0) > 0)
+      );
+    },
     drawn: () => {
-      const { upTo } = handle.get();
-      if (upTo > 0) handle.seen(upTo);
+      const { upTo, loading } = handle.get();
+      if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
+      handle.seen(upTo);
     },
     hidden: () => handle.hidden(),
-    body: (surface, view) => {
+    body: (surface, { focused, small }) => {
       const thread = handle.get();
       const { width, height } = surface;
       if (thread.entries.length === 0) {
+        view.nothingDrawn();
         if (!thread.loading) surface.text(3, 1, "Nothing was said here yet.", QUIET);
         else if (clock.now() - opened >= LOADING_AFTER_MS) surface.text(3, 1, "Loading", QUIET);
         return { above: 0, below: 0 };
       }
       // One empty row keeps the newest line off the rule below it.
-      const room = Math.max(1, height - (view.small ? 0 : 1));
-      all = measureParts(partsOf(thread.entries, clock.now()), width, room);
-      return drawReading(surface.sub({ x: 0, y: 0, width, height: room }), reading, all, {
-        focused: view.focused && where === "read",
-        align: "bottom",
-        onWheel: (rows) => set(scrollBy(reading, all, rows)),
+      const room = Math.max(1, height - (small ? 0 : 1));
+      return view.draw(surface.sub({ x: 0, y: 0, width, height: room }), reader, {
+        focused: focused && where === "read",
+        newSince,
+        asked: requestTexts(),
+        away: away(),
+        find: box.mode()?.kind === "find" ? find.query() : "",
         onMark: (key) => {
-          reading = { ...reading, mark: key };
-          go("read");
-          enter();
+          const again = where === "read" && reader.marked()?.key === key;
+          if (where !== "read" && box.mode()?.kind !== "queued" && box.mode()?.kind !== "from") {
+            if (box.mode() !== null) leaveMode("read");
+            go("read");
+          }
+          reader.mark(key);
+          // The first click only shows where it is, except on what is there to be opened.
+          const act = acts().enter;
+          if (act && (again || act.words === "open" || act.words === "close")) act.run();
         },
       });
     },
-    line: () => {
-      const request = requests.current();
-      const machine = host();
-      return {
-        state: line,
-        placeholder:
-          request?.kind === "approval"
-            ? "Tab to decline and say what to do instead"
-            : request
-              ? "Tab to type your answer"
-              : machine && away()
-                ? `Keep writing. Messages are sent when ${machine.label} is back.`
-                : PLACEHOLDER,
-        focused: where === "write",
-        focus: () => go("write"),
-        change: (next) => {
-          const changed = next.document !== line.document;
-          line = next;
-          if (!changed) return;
-          const text = lineText(line);
-          if (text === "") begunBefore = false;
-          draft.set(text);
-        },
-      };
-    },
-    dock: () => requests.dock(where === "request", where === "write"),
-    before: (event) => (where === "request" && event.type === "key" ? requests.key(event) : false),
+    line: () => ({
+      state: box.line(),
+      placeholder: placeholderOf(desk),
+      focused: where === "write",
+      focus: () => go("write"),
+      change: (next) => {
+        const moved = next !== box.line();
+        const before = box.text();
+        box.change(next);
+        if (box.mode()?.kind === "find") {
+          if (box.text() !== before) find.set(box.text());
+        } else if (moved) suggesting.follow();
+      },
+    }),
+    dock: () => suggesting.dock() ?? requests.dock(where === "request", where === "write"),
+    before: (event) => before(event),
     event: (event) => {
       if (event.type !== "paste") return false;
       go("write");
-      const { state } = pasteInto(line, event.text);
-      page.line?.()?.change(state);
+      box.paste(event.text);
       return true;
     },
     back: () => {
       if (where === "read") return false;
-      go("read");
+      if (box.mode() !== null) leaveMode("read");
+      else go("read");
       return true;
     },
     moves: {
       step: (by) => {
-        if (where === "read") set(step(reading, all, by));
+        if (where === "read") reader.step(by);
+        else if (box.mode()?.kind === "find") find.go(by < 0 ? "older" : "newer");
       },
-      turn: (by) => set(turnPage(reading, all, by)),
-      edge: (to) => set(to === "start" ? toStart(reading, all) : toEnd(reading, all)),
-      jump: (by) => set(jump(reading, all, by)),
-      enter: () => (where === "read" ? enter() : submit("enter")),
+      turn: (by) => reader.turn(by),
+      edge: (to) => reader.edge(to),
+      jump: (by) => reader.jump(by),
+      enter: () => acts().enter?.run(),
+      find: () => {
+        if (box.mode()?.kind === "find") find.go("older");
+        else startFind();
+      },
       other: () => {
-        const waits = requests.current() !== null;
-        go(
-          where === "write"
-            ? waits
-              ? "request"
-              : "read"
-            : where === "read" && waits
-              ? "request"
-              : "write",
-        );
+        if (box.mode() !== null) {
+          leaveMode("read");
+          return;
+        }
+        const waiting = requests.current() !== null;
+        if (where === "write") go(waiting ? "request" : "read");
+        else go(where === "read" && waiting ? "request" : "write");
       },
       copy: () => {
-        const key = all.parts[markedIndex(reading, all)]?.block.key;
-        const entry = handle.get().entries.find((each) => each.key === key);
-        if (entry && "text" in entry) app.copy(entry.text, "Text");
-        else if (entry && "label" in entry) app.copy(entry.label, "Text");
+        const { copy } = acts();
+        if (copy) copy.run();
         else app.say("There is no text to copy here.");
       },
     },
     stop: () => {
-      const { running: busy, runningSince } = handle.get();
-      if (!busy) return null;
+      const { running, runningSince } = handle.get();
+      if (!running) return null;
       return {
         name: "Stop this turn",
         // Another turn may have begun meanwhile, and nobody asked to stop that one.
@@ -444,7 +412,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const machine = host();
       if (machine && away() && !machine.signIn)
         return { words: "try now", run: () => client.retry(machine.environmentId) };
-      if (handle.get().queuePaused)
+      const { queuePaused, entries } = handle.get();
+      if (queuePaused && entries.some((entry) => entry.kind === "queued"))
         return {
           words: "resume",
           run: () => void app.act(() => handle.resumeQueue(), { say: "The queue goes on." }),
@@ -486,10 +455,38 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     close: () => {
       for (const stop of stops) stop();
+      suggesting.close();
+      changes.close();
+      box.close();
       handle.close();
     },
   };
+
+  const before = (event: TerminalEvent): boolean => {
+    if (where === "request") return event.type === "key" && requests.key(event);
+    if (where !== "write") return false;
+    if (event.type === "paste") {
+      if (box.mode()?.kind === "find") return false;
+      box.paste(event.text);
+      suggesting.follow();
+      return true;
+    }
+    if (event.type !== "key") return false;
+    if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
+      find.go(event.key === "up" ? "older" : "newer");
+      return true;
+    }
+    if (event.key === "up" && box.mode() === null)
+      box.offerSent(
+        handle
+          .get()
+          .entries.flatMap((entry) =>
+            (entry.kind === "message" && entry.from === "you") || waits(entry)
+              ? [(entry as { readonly text: string }).text]
+              : [],
+          ),
+      );
+    return suggesting.key(event);
+  };
   return page;
 };
-
-const pasteInto = (line: LineState, text: string) => updateLine(line, { type: "paste", text });

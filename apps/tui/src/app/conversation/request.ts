@@ -1,114 +1,189 @@
-/** Approvals and questions above the box. The simple form, which the full conversation page may replace. */
-import type { Answer, Request } from "../../client/types.ts";
-import {
-  answerRow,
-  CHOOSE_START,
-  clickedRow,
-  drawRows,
-  movePick,
-  type PickState,
-  sizedPick,
-  type SheetRow,
-} from "../../ui/blocks/sheet.ts";
-import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
-import { icon } from "../../ui/icons.ts";
+/** What the agent waits for: an approval, questions, or a finished plan. State and keys; `request-sheet.ts` draws it. */
+import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
-import type { Line } from "../../ui/types.ts";
+import type { Answer, Request } from "../../client/types.ts";
 import type { Dock } from "../types.ts";
+import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Keys that arrive this soon were meant for something else. */
 const GUARD_MS = 300;
 
-type Approval = Extract<Request, { kind: "approval" }>;
-type Decision = Approval["decisions"][number];
+export type Approval = Extract<Request, { kind: "approval" }>;
+export type Question = Extract<Request, { kind: "question" }>;
+export type Decision = Approval["decisions"][number];
+export interface PlanReady {
+  readonly kind: "plan";
+  readonly id: string;
+  readonly planId: PlanId;
+  readonly title: string;
+}
+export type Asked = Request | PlanReady;
 
 /** `y` once, `a` this session, `p` this project, `n` decline, whatever order the provider sends. */
-function letterOf({ id, project }: Decision): string {
+export function letterOf({ id, project }: Decision): string {
   if (project) return "p";
   if (id === "accept") return "y";
   if (id === "acceptForSession") return "a";
-  return id === "decline" ? "n" : " ";
+  return id === "decline" ? "n" : "";
+}
+
+export interface Choice {
+  /** Empty: only the arrows and Enter reach it. */
+  readonly key: string;
+  readonly label: string;
+  readonly note?: string | undefined;
+  readonly warning?: boolean;
+  /** Set where more than one can be chosen. */
+  readonly chosen?: boolean | undefined;
 }
 
 export interface RequestHost {
   readonly now: () => number;
-  /** Both resolve once the server took the answer or refused it. */
-  readonly decide: (request: Approval, decision: Decision) => Promise<unknown>;
+  /** Resolves to false when it did not work, so that it can be answered again. */
+  readonly decide: (request: Approval, decision: Decision) => Promise<boolean>;
   readonly answer: (
-    request: Extract<Request, { kind: "question" }>,
+    request: Question,
     answers: Readonly<Record<string, Answer>>,
-  ) => Promise<unknown>;
-  readonly blocked: (reason: string) => void;
+  ) => Promise<boolean>;
+  readonly dismiss: (request: Question) => Promise<boolean>;
+  readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
+  /** Why nothing can be answered now, such as a machine that is away. */
+  readonly closed: () => string | null;
+  readonly fail: (reason: string) => void;
   readonly redraw: () => void;
 }
 
-export interface RequestDock {
-  readonly current: () => Request | null;
-  /** The newest requests of the thread. */
-  readonly update: (requests: ReadonlyArray<Request>) => void;
+export interface Requests {
+  readonly current: () => Asked | null;
+  readonly update: (asked: ReadonlyArray<Asked>) => void;
+  readonly focus: () => void;
   readonly dock: (focused: boolean, writing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;
-  readonly focus: () => void;
+  /** `y a n`, for the hints. */
   readonly shortKeys: () => string;
-  /** The text of the box as the answer to the question that is shown. False when it takes none. */
-  readonly answerInWords: (text: string) => boolean;
+  /** What Enter does while the keys are here, or null when it does nothing. */
+  readonly enterWords: () => string | null;
+  /** The question on the screen takes an answer in the person's own words. */
+  readonly takesWords: () => boolean;
+  readonly answerInWords: (text: string) => void;
+  /** Between several questions, as `1 2` for the hints. */
+  readonly steps: () => { readonly at: number; readonly of: number };
+  readonly canDismiss: () => boolean;
 }
 
-export function createRequestDock(host: RequestHost): RequestDock {
-  let request: Request | null = null;
-  let pick: PickState = CHOOSE_START;
-  let question = 0;
+export function createRequests(host: RequestHost): Requests {
+  let all: ReadonlyArray<Asked> = [];
+  let mark: number | null = null;
+  let step = 0;
   let answers: Record<string, Answer> = {};
   let readyAt = 0;
-  /** An answer is on its way. Until it arrived there is no second one. */
-  let answering = false;
-  const once = (work: Promise<unknown>) => {
-    answering = true;
-    void work.finally(() => {
-      answering = false;
-    });
-  };
+  /** The one whose answer is on its way. */
+  let sending: string | null = null;
+  const scroll: Scroll = { top: 0, most: 0, page: 1, choices: 0 };
 
-  const asked = () => (request?.kind === "question" ? request.questions[question] : undefined);
+  const current = () => all[0] ?? null;
+  const asked = () => {
+    const request = current();
+    return request?.kind === "question" ? request.questions[step] : undefined;
+  };
   const guard = () => {
     readyAt = host.now() + GUARD_MS;
   };
-  const rows = (): ReadonlyArray<SheetRow> => {
+  const restart = () => {
+    mark = null;
+    scroll.top = 0;
+    scroll.choices = 0;
+  };
+
+  const choices = (): ReadonlyArray<Choice> => {
+    const request = current();
     if (request?.kind === "approval")
-      return request.decisions.map((decision) =>
-        answerRow(letterOf(decision), decision.label, decision.warning ?? undefined),
-      );
+      return request.decisions.map((decision) => ({
+        key: letterOf(decision),
+        label: decision.label,
+        note: decision.warning ?? undefined,
+        warning: decision.warning !== null,
+      }));
+    if (request?.kind === "plan")
+      return [
+        { key: "1", label: "Implement" },
+        { key: "2", label: "Implement in a new thread" },
+      ];
     const now = asked();
-    if (!now) return [];
+    if (!now || request?.kind !== "question") return [];
     const chosen = answers[now.id]?.selected ?? [];
-    return now.options.map((option, index) => ({
-      ...answerRow(
-        String(index + 1),
-        option.label,
-        option.description === option.label ? undefined : option.description,
-      ),
-      bold: chosen.includes(option.value),
-      ...(now.multiple && chosen.includes(option.value) && { icon: icon("done") }),
+    return now.options.map(({ value, label, description }, index) => ({
+      key: index < 9 ? String(index + 1) : "",
+      label,
+      note: description === "" || description === label ? undefined : description,
+      ...(now.multiple && { chosen: chosen.includes(value) }),
     }));
   };
 
-  const advance = () => {
-    if (request?.kind !== "question") return;
-    if (question + 1 < request.questions.length) {
-      question += 1;
-      pick = CHOOSE_START;
-    } else once(host.answer(request, answers));
+  const answered = (question: Question["questions"][number]) => {
+    const answer = answers[question.id];
+    return answer !== undefined && (answer.selected.length > 0 || answer.text !== "");
+  };
+  const send = async (id: string, work: () => Promise<boolean>) => {
+    if (sending === id) return;
+    sending = id;
+    host.redraw();
+    if (!(await work()) && sending === id) sending = null;
     host.redraw();
   };
-  const choose = (index: number) => {
-    if (request === null || answering) return;
-    if (request.blocked !== null) {
-      host.blocked(request.blocked);
+
+  const goTo = (next: number) => {
+    step = next;
+    restart();
+    // Coming back to an answer finds the bar on it.
+    const now = asked();
+    const given = now && !now.multiple ? answers[now.id]?.selected[0] : undefined;
+    if (given !== undefined) mark = now!.options.findIndex(({ value }) => value === given);
+    host.redraw();
+  };
+  /** The next question, or all answers go out after the last one. */
+  const advance = () => {
+    const request = current();
+    const now = asked();
+    if (request?.kind !== "question" || !now) return;
+    if (now.required && !answered(now)) {
+      host.fail(now.options.length > 0 ? "Choose an answer first." : "Type an answer first.");
       return;
     }
+    if (step + 1 < request.questions.length) {
+      goTo(step + 1);
+      return;
+    }
+    const open = request.questions.findIndex((each) => each.required && !answered(each));
+    if (open >= 0) {
+      goTo(open);
+      return;
+    }
+    const given = Object.fromEntries(
+      request.questions.filter(answered).map(({ id }) => [id, answers[id]!]),
+    );
+    void send(request.id, () => host.answer(request, given));
+  };
+
+  /** Says why it cannot be answered, and whether it can. */
+  const open = (): boolean => {
+    const request = current();
+    if (request === null || sending === request.id) return false;
+    const reason = host.closed() ?? ("blocked" in request ? request.blocked : null);
+    if (reason !== null) host.fail(reason);
+    return reason === null;
+  };
+
+  const choose = (index: number) => {
+    const request = current();
+    if (request === null || !open()) return;
     if (request.kind === "approval") {
       const decision = request.decisions[index];
-      if (decision) once(host.decide(request, decision));
+      if (decision) void send(request.id, () => host.decide(request, decision));
+      return;
+    }
+    if (request.kind === "plan") {
+      void send(request.id, () => host.implement(request, index === 0 ? "here" : "new thread"));
       return;
     }
     const now = asked();
@@ -121,128 +196,141 @@ export function createRequestDock(host: RequestHost): RequestDock {
         ? before.filter((value) => value !== option.value)
         : [...before, option.value];
     answers = { ...answers, [now.id]: { selected, text: "" } };
-    if (now.multiple) host.redraw();
-    else advance();
+    // The last of several waits for Enter, so that all answers can be looked over.
+    if (now.multiple || (request.questions.length > 1 && step + 1 === request.questions.length)) {
+      mark = index;
+      host.redraw();
+    } else advance();
   };
 
-  const linesAbove = (width: number, writing: boolean): ReadonlyArray<Line> => {
-    if (request?.kind === "approval") {
-      const { detail, reason, loading, blocked } = request;
-      return [
-        ...(loading ? paragraph("The details have not arrived yet.", width, { style: QUIET }) : []),
-        ...(detail
-          ? paragraph(detail, width, {
-              style: writing ? QUIET : { bold: true },
-              symbol: icon("running", QUIET),
-            })
-          : []),
-        ...(reason && !writing ? paragraph(reason, width, { style: QUIET }) : []),
-        ...(blocked ? paragraph(blocked, width, { style: { ink: "woke" } }) : []),
-      ];
-    }
+  const enter = () => {
+    const request = current();
     const now = asked();
-    return now ? paragraph(now.text, width, { style: { bold: true } }) : [];
+    if (request?.kind !== "question" || !now) {
+      if (mark !== null) choose(mark);
+      return;
+    }
+    if (!open()) return;
+    if (
+      !now.multiple &&
+      mark !== null &&
+      !answers[now.id]?.selected.includes(now.options[mark]!.value)
+    )
+      choose(mark);
+    else if (now.multiple && mark !== null && !answered(now)) choose(mark);
+    else if (answered(now) || !now.required) advance();
   };
 
   return {
-    current: () => request,
-    update: (requests) => {
-      const next = requests[0] ?? null;
-      if (next?.id !== request?.id) {
-        pick = CHOOSE_START;
-        question = 0;
-        answers = {};
-        guard();
-      }
-      request = next;
+    current,
+    update: (next) => {
+      const before = current()?.id;
+      all = next;
+      const now = current();
+      if (now?.id === before) return;
+      sending = null;
+      step = 0;
+      answers = {};
+      restart();
+      guard();
     },
     focus: guard,
     shortKeys: () =>
-      rows()
-        .map(({ before }) => before?.[0]?.text.trim() ?? "")
+      choices()
+        .map(({ key }) => key)
         .filter(Boolean)
         .join(" "),
+    enterWords: () => {
+      const request = current();
+      const now = asked();
+      if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
+      if (!answered(now) && now.required) return mark === null ? null : "choose";
+      return step + 1 < request.questions.length ? (answered(now) ? "next" : "skip") : "send";
+    },
+    takesWords: () => {
+      const request = current();
+      return request?.kind === "plan" || asked()?.freeText === true;
+    },
     answerInWords: (text) => {
       const now = asked();
-      if (!now?.freeText || request?.kind !== "question") return false;
-      if (request.blocked !== null) {
-        host.blocked(request.blocked);
-        return true;
-      }
+      if (!now || !open()) return;
       answers = { ...answers, [now.id]: { selected: [], text } };
       advance();
-      return true;
+    },
+    steps: () => {
+      const request = current();
+      return { at: step, of: request?.kind === "question" ? request.questions.length : 1 };
+    },
+    canDismiss: () => {
+      const request = current();
+      return request?.kind === "question" && request.dismissible;
     },
     key: (event) => {
       if (event.ctrl || event.alt || event.key === "escape" || event.key === "tab") return false;
+      const request = current();
+      if (request === null) return false;
       if (host.now() < readyAt) return true;
-      const count = rows().length;
-      if (event.key === "up" || event.key === "down") {
-        pick = movePick(pick, count, event.key === "up" ? -1 : 1);
-        host.redraw();
-        return true;
+      const rows = choices();
+      switch (event.key) {
+        case "up":
+        case "down": {
+          const from = mark ?? (event.key === "up" ? rows.length : -1);
+          mark = Math.max(0, Math.min(rows.length - 1, from + (event.key === "up" ? -1 : 1)));
+          host.redraw();
+          return true;
+        }
+        case "pageup":
+        case "pagedown":
+        case "space": {
+          const by = event.key === "pageup" ? -scroll.page : scroll.page;
+          scroll.top = Math.max(0, Math.min(scroll.most, scroll.top + by));
+          host.redraw();
+          return true;
+        }
+        case "enter":
+          enter();
+          return true;
+        case "left":
+        case "right": {
+          const { of } = { of: request.kind === "question" ? request.questions.length : 1 };
+          if (event.key === "left" && step > 0) goTo(step - 1);
+          else if (event.key === "right" && step + 1 < of) advance();
+          return true;
+        }
+        case "x":
+          if (request.kind !== "question" || !request.dismissible) return false;
+          if (open()) void send(request.id, () => host.dismiss(request));
+          return true;
       }
-      if (event.key === "enter") {
-        const now = asked();
-        if (pick.mark !== null) choose(pick.mark);
-        else if (now?.multiple && (answers[now.id]?.selected.length ?? 0) > 0) advance();
-        return true;
-      }
-      if (request?.kind === "approval") {
-        const index = request.decisions.findIndex((each) => letterOf(each) === event.key);
-        if (index < 0) return false;
-        choose(index);
-        return true;
-      }
-      const number = Number(event.key);
-      if (!Number.isInteger(number) || number < 1 || number > count) return false;
-      choose(number - 1);
+      const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
+      if (index < 0) return false;
+      choose(index);
       return true;
     },
     dock: (focused, writing) => {
+      const request = current();
       if (request === null) return null;
-      const approval = request.kind === "approval";
-      const total = request.kind === "question" ? request.questions.length : 1;
-      const answersShown = !(writing && approval);
-      return {
-        title: [
-          icon(approval ? "approval" : "input", { bold: true }),
-          inked(approval ? " Pending Approval" : " Awaiting Input", "needs", { bold: true }),
-          { text: request.kind === "approval" ? `  ${request.title}` : "" },
-          quiet(total > 1 ? `  ${question + 1} of ${total}` : ""),
-        ],
-        height: (width) => {
-          const above = linesAbove(width, writing).length;
-          return answersShown ? above + 1 + rows().length : above;
+      return drawRequest({
+        request,
+        others: all.length - 1,
+        step,
+        choices: choices(),
+        typed: asked() ? (answers[asked()!.id]?.text ?? "") : "",
+        mark: focused ? mark : null,
+        focused,
+        writing,
+        sending: sending === request.id,
+        closed: host.closed(),
+        scroll,
+        onChoose: (index) => {
+          mark = index;
+          choose(index);
         },
-        draw: (surface) => {
-          const all = linesAbove(surface.width, writing);
-          const list = answersShown ? rows() : [];
-          // The answers always have their place. A long command gives way and says so.
-          const room = Math.max(1, surface.height - (answersShown ? list.length + 1 : 0));
-          const shown = all.length > room ? all.slice(0, Math.max(1, room - 1)) : all;
-          shown.forEach((line, y) => surface.line(y, line));
-          if (all.length > room && room > 1)
-            surface.text(3, room - 1, [quiet(`… ${all.length - shown.length} more lines`)]);
-          if (!answersShown) return;
-          const y = Math.min(all.length, room) + 1;
-          pick = sizedPick(pick, list.length, Math.max(1, surface.height - y));
-          drawRows(
-            surface.sub({ x: 0, y, width: surface.width, height: surface.height - y }),
-            pick,
-            list,
-            {
-              focused,
-              empty: "",
-              onWheel: () => {},
-              onClick: (index) => {
-                pick = clickedRow(pick, index);
-                choose(index);
-              },
-            },
-          );
+        onScroll: (by) => {
+          scroll.top = Math.max(0, Math.min(scroll.most, scroll.top + by));
+          host.redraw();
         },
-      };
+      });
     },
   };
 }

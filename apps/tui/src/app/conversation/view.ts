@@ -1,0 +1,122 @@
+/** Turns the thread into what is drawn, and only again when something in it changed. */
+import type { OpenThread, ThreadHandle, ThreadRef } from "../../client/types.ts";
+import type { Seen } from "../../ui/blocks/reading.ts";
+import type { Surface } from "../../ui/types.ts";
+import type { App } from "../types.ts";
+import { arrange, type Item } from "./arrange.ts";
+import type { Changes } from "./changes.ts";
+import type { Opens } from "./opens.ts";
+import { createParts, type ItemPart } from "./parts.ts";
+import type { Reader } from "./reader.ts";
+
+export interface View {
+  readonly items: (newSince: number | null, asked: ReadonlyArray<string>) => ReadonlyArray<Item>;
+  readonly draw: (
+    surface: Surface,
+    reader: Reader,
+    options: {
+      readonly focused: boolean;
+      readonly newSince: number | null;
+      readonly asked: ReadonlyArray<string>;
+      readonly away: boolean;
+      readonly find: string;
+      readonly onMark: (key: string) => void;
+    },
+  ) => Seen;
+  /** The last frame showed the newest line, so everything up to it was there to be read. */
+  readonly endWasDrawn: () => boolean;
+  readonly nothingDrawn: () => void;
+}
+
+export function createView(input: {
+  readonly app: App;
+  readonly handle: ThreadHandle;
+  readonly ref: ThreadRef;
+  readonly opens: Opens;
+  readonly changes: Changes;
+}): View {
+  const { app, handle, ref, opens, changes } = input;
+  const partsOf = createParts();
+  let arranged: {
+    readonly by: string;
+    readonly of: OpenThread["entries"];
+    readonly items: ReadonlyArray<Item>;
+  } | null = null;
+  let kept: {
+    readonly items: ReadonlyArray<Item>;
+    readonly by: string;
+    readonly parts: ReadonlyArray<ItemPart>;
+  } | null = null;
+  let endSeen = false;
+
+  const folder = () => {
+    const title = app.rowOf(ref)?.projectTitle;
+    return (
+      app
+        .overview()
+        .projects.find(
+          (project) => project.environmentId === ref.environmentId && project.title === title,
+        )?.path ?? null
+    );
+  };
+
+  const items: View["items"] = (newSince, asked) => {
+    const { entries, running, loadingEarlier } = handle.get();
+    const by = `${running}:${loadingEarlier}:${newSince}:${opens.changes()}:${asked.join("\n")}`;
+    if (arranged?.of !== entries || arranged.by !== by)
+      arranged = {
+        by,
+        of: entries,
+        items: arrange(entries, {
+          running,
+          newSince,
+          loadingEarlier,
+          asked,
+          agentsOpen: opens.agentsOpen,
+        }),
+      };
+    return arranged.items;
+  };
+
+  return {
+    items,
+    draw: (surface, reader, { focused, newSince, asked, away, find, onMark }) => {
+      const now = app.clock.now();
+      const shown = items(newSince, asked);
+      const moves = handle.get().running || handle.get().entries.some(isRunning);
+      const by = `${opens.changes()}:${changes.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
+      if (kept?.items !== shown || kept.by !== by) {
+        for (const item of shown) {
+          if (item.kind !== "entry") continue;
+          const { entry } = item;
+          const more = entry.kind === "plan" || ("more" in entry && entry.more);
+          if (more && opens.level(entry) > 0) opens.want(entry);
+        }
+        const diffPage = app.table.find("page.diff");
+        kept = {
+          items: shown,
+          by,
+          parts: partsOf(shown, {
+            now,
+            opens,
+            away,
+            waiting: handle.get().requests.length > 0,
+            folder: folder(),
+            diffKey: diffPage ? app.table.keyOf(diffPage) : null,
+            filesOf: changes.filesOf,
+          }),
+        };
+      }
+      const seen = reader.draw(surface, kept.parts, { focused, find, onMark });
+      endSeen = seen.below === 0;
+      return seen;
+    },
+    endWasDrawn: () => endSeen,
+    nothingDrawn: () => {
+      endSeen = false;
+    },
+  };
+}
+
+const isRunning = (entry: OpenThread["entries"][number]) =>
+  "endedAt" in entry && entry.endedAt === null;

@@ -1,0 +1,141 @@
+/** What can be done with the marked thing: open, answer, change, remove, copy. */
+import type { Entry } from "../../client/types.ts";
+import { clockTime } from "../format.ts";
+import type { Item } from "./arrange.ts";
+import { wordsOf } from "./find.ts";
+import { openableOf } from "./opens.ts";
+import type { Desk, MarkedActs } from "./types.ts";
+import { readDetail } from "./words.ts";
+
+const NOTHING: MarkedActs = { enter: null, edit: null, remove: null, copy: null };
+
+export function actsOf(
+  desk: Desk,
+  item: Item | null,
+  host: {
+    readonly browse: () => void;
+    readonly openChanges: (item: Extract<Item, { kind: "changes" }>) => void;
+    readonly changesOpen: (item: Item) => boolean;
+  },
+): MarkedActs {
+  if (item === null) return NOTHING;
+  const { app, handle, box, opens } = desk;
+
+  const enter = (): MarkedActs["enter"] => {
+    if (item.kind === "changes")
+      return {
+        words: host.changesOpen(item) ? "close" : "open",
+        run: () => host.openChanges(item),
+      };
+    if (item.kind === "entry") {
+      const { entry } = item;
+      if (entry.kind === "queued")
+        return {
+          words: "send now",
+          run: () => void app.act(() => handle.sendQueuedNow(entry.key), { say: "Sent now." }),
+        };
+      if (entry.kind === "unconfirmed")
+        return {
+          words: "send again",
+          run: () =>
+            void handle.retryUnconfirmed(entry.key).then((result) => {
+              if (!result.ok) app.fail(result.message);
+            }),
+        };
+      if (entry.kind === "elsewhere") return { words: "open in the browser", run: host.browse };
+      if ("thread" in entry && entry.thread !== null) {
+        const { thread } = entry;
+        return { words: "open", run: () => app.openThread(thread, { over: true }) };
+      }
+    }
+    const openable = openableOf(item, opens);
+    return openable && { words: openable.open ? "close" : "open", run: openable.run };
+  };
+
+  const edit = (): MarkedActs["edit"] => {
+    if (item.kind !== "entry") return null;
+    const { entry } = item;
+    if (entry.kind === "queued")
+      return {
+        words: "edit",
+        name: "Edit the queued message",
+        run: () => {
+          box.enter({ kind: "queued", key: entry.key, text: entry.text });
+          desk.go("write");
+        },
+      };
+    if (entry.kind !== "message" || entry.from !== "you") return null;
+    return {
+      words: "edit from here",
+      name: "Edit from here",
+      run: () => {
+        if (handle.get().running) {
+          app.fail("The agent is working. Stop it first with ^C ^C.");
+          return;
+        }
+        void handle.canRewind(entry.id).then((can) => {
+          if (can === null) {
+            app.fail(`This thread cannot go back to ${clockTime(entry.at)}.`);
+            return;
+          }
+          box.enter({ kind: "from", key: entry.key, text: entry.text });
+          desk.go("write");
+        });
+      },
+    };
+  };
+
+  const remove = (): MarkedActs["remove"] => {
+    if (item.kind !== "entry") return null;
+    const { entry } = item;
+    if (entry.kind === "queued")
+      return {
+        words: "remove",
+        name: "Remove the queued message",
+        run: () =>
+          void app.act(() => handle.cancelQueued(entry.key), {
+            say: "Removed. ^Z undoes",
+            undo: async () => {
+              const back = await handle.send(entry.text, "queue");
+              return back.ok ? { ok: true } : back;
+            },
+          }),
+      };
+    if (entry.kind !== "unconfirmed") return null;
+    return {
+      words: "discard",
+      name: "Discard the message",
+      run: () => void app.act(() => handle.discardUnconfirmed(entry.key), { say: "Discarded." }),
+    };
+  };
+
+  const copy = (): MarkedActs["copy"] => {
+    const text = (): { readonly entry: Entry | null; readonly words: string } | null => {
+      if (item.kind === "group")
+        return { entry: null, words: [item.entry, ...item.calls].map(wordsOf).join("\n") };
+      if (item.kind === "agents")
+        return { entry: null, words: item.agents.map(wordsOf).join("\n") };
+      if (item.kind !== "entry") return null;
+      return { entry: item.entry, words: wordsOf(item.entry) };
+    };
+    const found = text();
+    if (found === null || found.words === "") return null;
+    const { entry, words } = found;
+    const more = entry !== null && (entry.kind === "plan" || ("more" in entry && entry.more));
+    return {
+      run: () => {
+        if (!more) {
+          app.copy(words, entry?.kind === "message" ? "Message" : "Text");
+          return;
+        }
+        void handle.detail(entry.key).then((raw) => {
+          app.copy(
+            readDetail(entry, raw)?.full || words,
+            entry.kind === "tool" ? "Call and output" : "Text",
+          );
+        });
+      },
+    };
+  };
+  return { enter: enter(), edit: edit(), remove: remove(), copy: copy() };
+}

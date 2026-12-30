@@ -1,0 +1,216 @@
+/** What Enter and Ctrl+S do with the text of the box. */
+import type { Delivery, Result, SendResult } from "../../client/types.ts";
+import { clockTime, count } from "../format.ts";
+import type { Sent } from "./box.ts";
+import type { Desk } from "./types.ts";
+
+export interface Sending {
+  readonly submit: (how: "enter" | "other") => void;
+  readonly words: (how: "enter" | "other") => string;
+  readonly canOther: () => boolean;
+  readonly canSendQueued: () => boolean;
+  /** The rule above the box says so while the text means something else than a message. */
+  readonly meaning: (width: number) => string | null;
+  /** Approvals that Enter declines with this text. */
+  readonly declines: () => number;
+}
+
+export function createSending(desk: Desk): Sending {
+  const { app, handle, box, requests, reader } = desk;
+
+  const approvals = () => handle.get().requests.filter(({ kind }) => kind === "approval");
+  const declines = () =>
+    requests.current()?.kind === "approval" && !desk.begunBefore() ? approvals().length : 0;
+  const answers = () =>
+    requests.current()?.kind === "question" && requests.takesWords() && !desk.begunBefore();
+  const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
+  const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
+
+  const deliver = (how: "enter" | "other"): Delivery => {
+    const { running, deliveries } = handle.get();
+    if (!running) return "send";
+    if (declines() > 0) return "queue";
+    const enter = app.settings().enterWhileWorking;
+    const wanted = how === "enter" ? enter : enter === "queue" ? "steer" : "queue";
+    return deliveries.includes(wanted)
+      ? wanted
+      : (deliveries.find((each) => each === "queue") ?? deliveries[0] ?? "send");
+  };
+
+  const failed = (sent: Sent, message: string) => {
+    // A refused message stands in the conversation with its reason. Everything else goes back into the box.
+    const kept = handle
+      .get()
+      .entries.find((entry) => entry.kind === "unconfirmed" && entry.text === sent.text);
+    if (!kept) box.putBack(sent);
+    app.fail(
+      message,
+      kept &&
+        (() =>
+          void handle.retryUnconfirmed(kept.key).then((again) => {
+            if (!again.ok) app.fail(again.message);
+          })),
+    );
+  };
+  const go = (work: (text: string) => Promise<SendResult>) => {
+    const sent = box.take();
+    reader.toEnd();
+    void work(sent.text).then((result) => {
+      if (!result.ok) failed(sent, result.message);
+    });
+  };
+
+  const saveQueued = (key: string) => {
+    const text = box.text().trimEnd();
+    if (text === "") {
+      app.fail("A queued message cannot be empty. x removes it.");
+      return;
+    }
+    box.leave();
+    desk.go("read");
+    void app.act(() => handle.editQueued(key, text), { say: "Changed." });
+  };
+
+  /** Back to before this message, then the changed text goes out. The draft that waited aside comes back. */
+  const sendFrom = (key: string, files: boolean) => {
+    const entry = handle.get().entries.find((each) => each.key === key);
+    if (entry?.kind !== "message") return;
+    const text = box.text().trimEnd();
+    box.leave();
+    const draft = box.take();
+    handle.draft.set("");
+    const work = async (): Promise<Result> => {
+      const back = await handle.rewind(entry.id, { files });
+      if (!back.ok) return back;
+      // The old attachments stand in the draft now and go along with the new text.
+      box.replace(text);
+      const sent = box.take();
+      const result = await handle.send(sent.text, "send");
+      if (!result.ok) failed(sent, result.message);
+      return { ok: true };
+    };
+    reader.toEnd();
+    void app.busy(`Going back to ${clockTime(entry.at)}`, work()).then((result) => {
+      box.putBack(draft);
+      if (result.ok) return;
+      box.enter({ kind: "from", key, text });
+      desk.go("write");
+      app.fail(result.message);
+    });
+  };
+  const askFrom = (key: string) => {
+    const { entries } = handle.get();
+    const index = entries.findIndex((entry) => entry.key === key);
+    const entry = entries[index];
+    if (entry?.kind !== "message") return;
+    if (box.text().trim() === "") {
+      app.fail("There is nothing to send. Esc goes back.");
+      return;
+    }
+    void handle.canRewind(entry.id).then((can) => {
+      if (can === null) {
+        app.fail("The thread cannot go back to this message any more.");
+        return;
+      }
+      const later = entries
+        .slice(index + 1)
+        .filter((each) => each.kind === "message" && each.from !== "agent").length;
+      app.open({
+        kind: "choose",
+        title: `Edit from ${clockTime(entry.at)}`,
+        text:
+          later === 0
+            ? "The answer to it leaves the thread."
+            : `The answer to it and ${count(later, "later message")} of yours leave the thread.`,
+        answers: [
+          {
+            key: "1",
+            label: "Keep the files as they are",
+            run: () => sendFrom(key, false),
+          },
+          ...(can.files
+            ? [{ key: "2", label: "Also restore the files", run: () => sendFrom(key, true) }]
+            : []),
+        ],
+      });
+    });
+  };
+
+  return {
+    declines,
+    canSendQueued,
+    canOther: () => {
+      if (box.mode() !== null) return false;
+      return canSendQueued() || (handle.get().running && !answers());
+    },
+    submit: (how) => {
+      const mode = box.mode();
+      if (mode !== null) {
+        if (how === "other") return;
+        if (mode.kind === "queued") saveQueued(mode.key);
+        else if (mode.kind === "from") askFrom(mode.key);
+        else desk.find.go("older");
+        return;
+      }
+      if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
+        const first = firstQueued();
+        if (how === "other" && first)
+          void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
+        return;
+      }
+      if (how === "enter" && answers()) {
+        const text = box.text().trim();
+        box.clear();
+        requests.answerInWords(text);
+        if (requests.current() !== null) desk.go("request");
+        return;
+      }
+      if (how === "enter" && declines() > 0) {
+        const host = desk.host();
+        if (desk.away()) {
+          app.fail(
+            `${host?.label ?? "The machine"} is not connected. Nothing was declined, and your text is still here.`,
+          );
+          return;
+        }
+        const shown = approvals().map(({ id }) => id);
+        go((text) => handle.redirect(text, shown));
+        return;
+      }
+      const delivery = deliver(how);
+      go((text) => handle.send(text, delivery));
+    },
+    words: (how) => {
+      const mode = box.mode();
+      if (mode !== null)
+        return mode.kind === "queued" ? "save" : mode.kind === "from" ? "send from here" : "older";
+      if (how === "other" && canSendQueued()) return "send queued";
+      if (how === "enter" && answers()) {
+        const { at, of } = requests.steps();
+        return at + 1 < of ? "next" : "answer";
+      }
+      if (how === "enter" && declines() > 0) return "decline and send";
+      if (desk.away()) return "send later";
+      const delivery = deliver(how);
+      return delivery === "restart" ? "stop and send" : delivery;
+    },
+    meaning: (width) => {
+      const mode = box.mode();
+      if (mode?.kind === "queued") return "Edit the queued message";
+      if (mode?.kind === "from") {
+        const entry = handle.get().entries.find((each) => each.key === mode.key);
+        return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
+      }
+      if (box.isEmpty()) return null;
+      const number = declines();
+      if (number > 0) {
+        if (width < 70)
+          return number > 1 ? `Enter declines all ${number} and sends` : "Enter declines and sends";
+        return number > 1
+          ? `Enter declines all ${number} and sends your message`
+          : "Enter declines this and sends your message";
+      }
+      return answers() ? "Enter sends this as your answer" : null;
+    },
+  };
+}

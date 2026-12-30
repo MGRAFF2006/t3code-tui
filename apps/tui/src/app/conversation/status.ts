@@ -1,0 +1,192 @@
+/** The words around the conversation: the rule above the box, its hint, and the keys. */
+import { bold, inked, quiet } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
+import type { Span } from "../../ui/types.ts";
+import { age, clockTime, count, running } from "../format.ts";
+import { choiceFor, optionWords, PERMISSIONS } from "../options/groups.ts";
+import type { HintEntry, Status } from "../types.ts";
+import type { Sending } from "./sending.ts";
+import type { Desk, MarkedActs } from "./types.ts";
+
+const BACK_MS = 4_000;
+const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
+
+export interface Contact {
+  /** When the machine was last there, once it is gone. */
+  readonly lostAt: () => number | null;
+  readonly backAt: () => number | null;
+}
+
+export function statusOf(desk: Desk, sending: Sending, contact: Contact, width: number): Status {
+  const { app, handle, box, requests, find } = desk;
+  const thread = handle.get();
+  const now = app.clock.now();
+  if (box.mode()?.kind === "find") {
+    const words = find.words();
+    return { left: [bold("Find"), quiet(words === "" ? "" : `  ${words}`)], right: [] };
+  }
+  const { model, modelLabel, runtimeMode, interactionMode } = thread.settings;
+  const settings = (): ReadonlyArray<Span> => {
+    if (width <= 50 || modelLabel === "") return [];
+    const choice = width > 70 ? choiceFor(handle.models.get(), model) : null;
+    const words =
+      width > 70
+        ? [
+            modelLabel,
+            choice ? optionWords(choice, model) : "",
+            PERMISSIONS[runtimeMode],
+            interactionMode === "plan" ? "Plan" : "",
+          ]
+        : [modelLabel];
+    return [quiet(words.filter(Boolean).join(", "))];
+  };
+
+  const meaning = desk.where() === "write" ? sending.meaning(width) : null;
+  if (meaning !== null)
+    return {
+      left: [box.mode() === null ? inked(meaning, "needs") : bold(meaning)],
+      right: [],
+    };
+
+  const machine = desk.host();
+  if (machine && machine.phase !== "connected") {
+    const words =
+      machine.phase === "blocked"
+        ? (machine.problem ?? `${machine.label} refuses this client`)
+        : machine.phase === "connecting"
+          ? `Connecting to ${machine.label}`
+          : machine.phase === "offline"
+            ? `${machine.label} is offline`
+            : `Reconnecting to ${machine.label}`;
+    const lost = contact.lostAt();
+    return {
+      left: [icon("offline", { ink: "woke" }), inked(` ${words}`, "woke")],
+      right: lost !== null && width > 70 ? [quiet(`last contact ${clockTime(lost)}`)] : settings(),
+    };
+  }
+  const left = (): ReadonlyArray<Span> => {
+    const back = contact.backAt();
+    if (thread.problem) return [inked(thread.problem, "woke")];
+    if (back !== null && now - back < BACK_MS) return [inked("Back", "done")];
+    if (requests.current()?.kind === "plan") return [inked("Waiting for you", "needs")];
+    if (requests.current())
+      return [inked(`Waiting for you, ${age(desk.row()?.updatedAt ?? now, now)}`, "needs")];
+    const queued = thread.entries.filter((entry) => entry.kind === "queued").length;
+    if (thread.queuePaused && queued > 0 && !thread.running)
+      return [
+        inked(
+          `Stopped. ${count(queued, "queued message")} ${queued === 1 ? "waits" : "wait"}`,
+          "woke",
+        ),
+      ];
+    if (thread.running) {
+      const since = thread.runningSince;
+      return [
+        icon("working"),
+        inked(` Working${since === null ? "" : ` ${running(since, now)}`}`, "working"),
+      ];
+    }
+    const agents = thread.entries.findLast((entry) => entry.kind === "fold")?.agents?.active ?? 0;
+    return agents > 0 ? [icon("waiting"), quiet(` Waiting for ${count(agents, "subagent")}`)] : [];
+  };
+  return { left: left(), right: settings() };
+}
+
+export function placeholderOf(desk: Desk): string {
+  const { handle, box, requests } = desk;
+  const mode = box.mode();
+  if (mode?.kind === "find") return "Words in this thread";
+  if (mode !== null) return "";
+  const request = requests.current();
+  const machine = desk.host();
+  if (machine && desk.away())
+    return `Keep writing. Messages are sent when ${machine.label} is back.`;
+  if (request?.kind === "approval")
+    return desk.where() === "write"
+      ? "Say what to do instead. Enter declines and sends it"
+      : "Tab to decline and say what to do instead";
+  if (request?.kind === "plan")
+    return desk.where() === "write"
+      ? "Say what to change in the plan"
+      : "Tab to say what to change";
+  if (request && requests.takesWords())
+    return desk.where() === "write" ? "Type your answer" : "Tab to type your answer";
+  const { queuePaused, entries } = handle.get();
+  if (queuePaused && entries.some((entry) => entry.kind === "queued"))
+    return "A new message starts the queue again too";
+  return PLACEHOLDER;
+}
+
+export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): ReadonlyArray<HintEntry> {
+  const { handle, box, requests } = desk;
+  const request = requests.current();
+  const where = desk.where();
+  const mode = box.mode();
+  if (mode?.kind === "find")
+    return [
+      "box.send",
+      { keys: "↑↓", label: "older, newer" },
+      { id: "page.other", label: "read from here" },
+      { id: "page.back", label: "back" },
+    ];
+  if (mode !== null) return ["box.send", { id: "page.back", label: "back" }, "box.newLine"];
+  if (suggests && where === "write")
+    return [
+      { keys: "Enter", label: "take" },
+      { keys: "↑↓", label: "move" },
+      { id: "page.back", label: "close" },
+    ];
+  if (where === "request" && request) {
+    const enter = requests.enterWords();
+    const { of } = requests.steps();
+    return [
+      {
+        keys: requests.shortKeys(),
+        label: request.kind === "plan" || enter === null ? "answer" : "choose",
+      },
+      ...(enter === null ? [] : [{ keys: "Enter", label: enter }]),
+      {
+        id: "page.other",
+        label:
+          request.kind === "plan"
+            ? "say what to change"
+            : requests.takesWords()
+              ? "type an answer"
+              : "write instead",
+      },
+      ...(of > 1 ? [{ keys: "←→", label: "questions" }] : []),
+      ...(requests.canDismiss() ? [{ keys: "x", label: "dismiss" }] : []),
+      "app.stop",
+      { id: "page.back", label: "read" },
+    ];
+  }
+  if (where === "read") {
+    const { queuePaused } = handle.get();
+    return [
+      ...(queuePaused || desk.away() ? ["app.goOn"] : []),
+      ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
+      ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
+      "message.edit",
+      "message.remove",
+      ...(acts.copy ? ["page.copy"] : []),
+      ...(acts.edit === null && acts.remove === null ? ["thread.settle"] : []),
+      { id: "page.other", label: request ? "answer" : "write" },
+      { id: "page.back", label: "threads" },
+      "turn.openAll",
+      { id: "page.jump", label: "your messages" },
+      "app.stop",
+    ];
+  }
+  return [
+    "box.send",
+    "box.other",
+    ...(desk.away() ? ["app.goOn"] : []),
+    // Then Tab is the way out, and Esc needs no place of its own.
+    ...(request
+      ? [{ id: "page.other", label: "back to the request" }, "app.stop"]
+      : ["app.stop", { id: "page.back", label: "read" }]),
+    "app.options",
+    "box.newLine",
+    ...(handle.get().running ? [] : ["app.new"]),
+  ];
+}

@@ -1,4 +1,4 @@
-/** The keys of the box. The conversation page brings its own actions here. */
+/** The keys of the box and of the marked thing. */
 import type { Action, App } from "../types.ts";
 import type { Conversation } from "./types.ts";
 
@@ -6,21 +6,14 @@ const conversation = (app: App) => {
   const page = app.page();
   return page.places().includes("conversation") ? (page as Conversation) : null;
 };
-const working = (app: App) => app.page().ticking?.() === true;
-const words = (app: App, enter: boolean) => {
-  if (!enter && conversation(app)?.canSendQueued()) return "send queued";
-  if (conversation(app)?.away()) return "send later";
-  if (!working(app)) return "send";
-  const queues = (app.settings().enterWhileWorking === "queue") === enter;
-  return queues ? "queue" : "steer";
-};
+const READ = ["conversation:read"];
 
 export const conversationActions: ReadonlyArray<Action> = [
   {
     id: "box.send",
     keys: ["enter"],
     where: ["conversation:write"],
-    hint: (app) => words(app, true),
+    hint: (app) => conversation(app)?.submitWords("enter") ?? "send",
     help: "send",
     run: (app) => conversation(app)?.submit("enter"),
   },
@@ -29,9 +22,72 @@ export const conversationActions: ReadonlyArray<Action> = [
     name: (app) => (conversation(app)?.canSendQueued() ? "Send the first queued message now" : ""),
     keys: ["ctrl+s"],
     where: ["conversation"],
-    hint: (app) => words(app, false),
+    hint: (app) => conversation(app)?.submitWords("other") ?? "steer",
     help: "steer instead of queue, or the other way round",
-    when: (app) => working(app) || conversation(app)?.canSendQueued() === true,
+    when: (app) => conversation(app)?.canSubmitOther() === true,
     run: (app) => conversation(app)?.submit("other"),
+  },
+  {
+    id: "box.image",
+    name: "Paste an image",
+    terms: ["attach", "picture", "clipboard", "screenshot"],
+    keys: ["ctrl+v"],
+    where: ["conversation"],
+    help: "paste an image",
+    when: (app) => conversation(app) !== null,
+    run: (app) => conversation(app)?.pasteImage(),
+  },
+  {
+    id: "box.editor",
+    name: "Write in your editor",
+    terms: ["$EDITOR", "vim", "nano", "helix"],
+    where: ["conversation"],
+    when: (app) => conversation(app)?.editOutside != null,
+    run: (app) => conversation(app)?.editOutside?.(),
+  },
+  {
+    id: "message.edit",
+    name: (app) => conversation(app)?.acts().edit?.name ?? "",
+    keys: ["e"],
+    where: READ,
+    on: "message",
+    hint: (app) => conversation(app)?.acts().edit?.words ?? "edit",
+    help: "edit from here, on your message",
+    when: (app) => conversation(app)?.acts().edit != null,
+    run: (app) => conversation(app)?.acts().edit?.run(),
+  },
+  {
+    id: "message.remove",
+    name: (app) => conversation(app)?.acts().remove?.name ?? "",
+    keys: ["x"],
+    where: READ,
+    on: "message",
+    hint: (app) => conversation(app)?.acts().remove?.words ?? "remove",
+    help: "remove a queued message",
+    when: (app) => conversation(app)?.acts().remove != null,
+    run: (app) => conversation(app)?.acts().remove?.run(),
+  },
+  {
+    id: "turn.openAll",
+    name: (app) =>
+      conversation(app)?.openAll.isOpen() ? "Close all tool calls" : "Open all tool calls",
+    terms: ["expand", "collapse", "work"],
+    keys: ["a"],
+    where: READ,
+    hint: (app) => (conversation(app)?.openAll.isOpen() ? "close all" : "open all"),
+    help: "open or close all calls of the turn",
+    when: (app) => conversation(app) !== null,
+    run: (app) => conversation(app)?.openAll.run(),
+  },
+  {
+    id: "thread.browser",
+    name: "Open thread in the browser",
+    terms: ["web", "link", "url"],
+    keys: ["b"],
+    where: READ,
+    hint: "browser",
+    help: "open in the browser",
+    when: (app) => conversation(app) !== null,
+    run: (app) => conversation(app)?.openInBrowser(),
   },
 ];
