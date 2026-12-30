@@ -15,11 +15,11 @@ type Rows = ReadonlyArray<ReadonlyArray<Span>>;
 export function noticeRows(notice: Notice, width: number): Rows {
   if (!notice) return [[]];
   const again =
-    notice.kind === "failed" && notice.run !== null
+    notice.kind !== "armed" && notice.run !== null
       ? [{ text: "   " }, bold("^R"), quiet(` ${notice.does}`)]
       : [];
   const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
-  if (notice.kind !== "failed") return [[text]];
+  if (notice.kind !== "failed") return [[text, ...again]];
   return wrap([text, ...again], width - 2)
     .slice(0, 3)
     .map(({ spans }) => spans);

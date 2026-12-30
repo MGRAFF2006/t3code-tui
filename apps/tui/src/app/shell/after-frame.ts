@@ -2,9 +2,17 @@
 import type { TerminalEvent } from "../../term/types.ts";
 import type { Page } from "../types.ts";
 
+/** What can be had by `^R`. */
+export interface Offer {
+  readonly does: string;
+  readonly run: () => void;
+  /** Nobody took it. */
+  readonly dropped: () => void;
+}
+
 export interface AfterFrame {
   readonly whenFree: (run: () => void) => () => void;
-  readonly whenQuiet: (text: string) => void;
+  readonly whenQuiet: (text: string, offer?: Offer | undefined) => void;
   /** A key or a paste. It may run only after the next frame. */
   readonly take: (event: TerminalEvent) => void;
   readonly drawn: () => void;
@@ -15,13 +23,13 @@ export function createAfterFrame(host: {
   readonly isFree: () => boolean;
   /** Something is said in the bottom row. */
   readonly isSaying: () => boolean;
-  readonly say: (text: string) => void;
+  readonly say: (text: string, offer?: Offer | undefined) => void;
   readonly page: () => Page;
   readonly run: (event: TerminalEvent) => void;
 }): AfterFrame {
   const waiting = new Set<() => void>();
   let wasFree = true;
-  const news: Array<string> = [];
+  const news: Array<readonly [text: string, offer: Offer | undefined]> = [];
   /** Somebody typed into the filter of a page, and the rows for it were not drawn yet. */
   let isTyped = false;
   let held: ReadonlyArray<TerminalEvent> = [];
@@ -45,13 +53,13 @@ export function createAfterFrame(host: {
       waiting.add(run);
       return () => waiting.delete(run);
     },
-    whenQuiet: (text) => void news.push(text),
+    whenQuiet: (text, offer) => void news.push([text, offer]),
     take,
     drawn: () => {
       const isFree = host.isFree();
       if (isFree && !wasFree) for (const run of waiting) queueMicrotask(run);
       wasFree = isFree;
-      if (isFree && news.length > 0 && !host.isSaying()) host.say(news.shift()!);
+      if (isFree && news.length > 0 && !host.isSaying()) host.say(...news.shift()!);
       isTyped = false;
       if (held.length === 0) return;
       const due = held;

@@ -114,9 +114,7 @@ function chooseSnooze(
   title: string,
   use: (until: number | null, words: string) => void,
 ) {
-  const isHere = app.here();
   void app.client.snoozeChoices(row.ref.environmentId).then((choices) => {
-    if (!isHere("You went on before the times came, so nothing is snoozed.")) return;
     const names = Math.max(...choices.map(({ label }) => label.length));
     app.open({
       kind: "choose",
@@ -149,7 +147,7 @@ function snooze(app: App, row: ThreadRow) {
     });
     return;
   }
-  chooseSnooze(app, row, "Snooze", (until, words) => {
+  chooseSnooze(app, row, `Snooze ${named(row.title)}`, (until, words) => {
     const isHere = app.here();
     void app
       .act(() => app.client.snooze(ref, until), {

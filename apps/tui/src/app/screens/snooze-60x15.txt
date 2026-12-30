@@ -6,7 +6,7 @@
  ? Which date format for the traini…  Awaiting Input    19m
    ↓ 7 more
  ▸ Snoozed 1   ▸ Settled 61
- Snooze ────────────────────────────────────────────────────
+ Snooze Größere Anzeige für 日… ────────────────────────────
    1  In 1 hour     22:00
    2  In 3 hours    00:00
    3  Tomorrow      09:00
@@ -22,7 +22,7 @@
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee    bbb
    bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
- aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffff
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ffffffffffffffffffffffffffff
    aaa            bbbbbbb
    aaa            bbbbbbb
    aaa            bbbbbbb

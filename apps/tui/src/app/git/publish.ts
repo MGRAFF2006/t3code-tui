@@ -13,14 +13,9 @@ export async function openPublish(
   repository: Repository,
   close: () => void,
 ): Promise<void> {
-  const isHere = app.here();
   const found = await app.busy("Looking for your accounts", repository.git.hosts());
   if (!found.ok || found.hosts.length === 0) {
     app.fail(found.ok ? "No forge is set up on that machine." : found.message);
-    close();
-    return;
-  }
-  if (!isHere("You went on before your accounts were known, so nothing was published.")) {
     close();
     return;
   }

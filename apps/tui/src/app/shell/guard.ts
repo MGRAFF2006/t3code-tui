@@ -51,7 +51,8 @@ export function createGuard(host: {
   };
 }
 
-export const guardedClock = (clock: Clock, guard: () => Guard): Clock => ({
+/** `around` is asked when a timer is set, and what it returns runs when it is due. */
+export const guardedClock = (clock: Clock, around: (run: () => void) => () => void): Clock => ({
   now: clock.now,
-  later: (milliseconds, run) => clock.later(milliseconds, () => guard().run(run)),
+  later: (milliseconds, run) => clock.later(milliseconds, around(run)),
 });

@@ -51,8 +51,8 @@ export interface OwnRenderer extends Renderer {
   readonly screen: Grid;
   /** What is drawn for: the terminal's capabilities after theme and `force`. */
   readonly capabilities: Capabilities;
-  /** Who hears of an error that a click caused. Without anybody it is thrown on. */
-  onMistake(listener: (cause: unknown) => void): void;
+  /** Runs what the mouse does. Without anybody it just runs, and an error is thrown on. */
+  aroundMouse(around: (work: () => void, event: MouseEvent) => void): void;
   configure(options: {
     readonly theme?: ThemeOptions;
     readonly nerdFont?: boolean;
@@ -201,15 +201,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     request("input");
   }
 
-  let mistake: ((cause: unknown) => void) | null = null;
-  const guarded = (work: () => void) => {
-    try {
-      work();
-    } catch (cause) {
-      if (mistake === null) throw cause;
-      mistake(cause);
-    }
-  };
+  let around: (work: () => void, event: MouseEvent) => void = (work) => work();
 
   function dropSelection(): void {
     selection = null;
@@ -224,7 +216,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     if (by === 0 || pressed === null) return;
     const action = by < 0 ? "wheel-up" : "wheel-down";
     const wheel: MouseEvent = { ...pressed, action, button: null };
-    guarded(() => mouse.send(wheel, frame.hits));
+    around(() => mouse.send(wheel, frame.hits), wheel);
     request("input");
     cancelScroll = clock.later(SCROLL_INTERVAL, scrollOn);
   }
@@ -281,7 +273,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   }
 
   const offEvent = terminal.onEvent((event) => {
-    if (event.type === "mouse") guarded(() => onMouse(event));
+    if (event.type === "mouse") around(() => onMouse(event), event);
     else if (event.type === "resize") redraw();
     else if (event.type === "changed") {
       images.forget();
@@ -303,8 +295,8 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       return capabilities;
     },
     request,
-    onMistake(listener) {
-      mistake = listener;
+    aroundMouse(next) {
+      around = next;
     },
     setView(next) {
       view = next;

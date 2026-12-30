@@ -175,21 +175,16 @@ async function createArchivePage(
   };
 }
 
-const LEFT = "You went on before the archive was read, so it was not opened.";
 export async function openArchive(app: App, ref: ThreadRef, path: string): Promise<void> {
-  const isHere = app.here();
   const loaded = await app.busy("Opening the archive", loadBytes(app, ref, path, LARGEST));
   if (!loaded.ok) {
     app.fail(`${loaded.message} m has “Save a copy”.`);
     return;
   }
-  if (!isHere(LEFT)) return;
   const open = async (password?: string) => {
-    const stays = app.here();
     const opened = await app.busy("Opening the archive", unzip(loaded.bytes, password));
     if (opened.ok) {
       const page = await createArchivePage(app, ref, path, opened.entries);
-      if (!stays(LEFT)) return opened;
       // After the line for the password is gone.
       app.clock.later(0, () => app.push(page));
     }
@@ -201,7 +196,6 @@ export async function openArchive(app: App, ref: ThreadRef, path: string): Promi
     app.fail(first.message);
     return;
   }
-  if (!isHere(LEFT)) return;
   app.open({
     kind: "ask",
     title: "Password of the archive",

@@ -478,7 +478,7 @@ export function createNewThread(
           if (!stay && since === "" && !isClosed) app.leave(page);
           app.say(`${count} threads started, one for each model.`);
         } else if (stay) app.say("Started. The box is free for the next one.");
-        else if (wasInFront) app.openThread(ref!);
+        else if (wasInFront) app.anyway(() => app.openThread(ref!));
         else {
           // Whoever went on to something else is not pulled away from it.
           if (!isClosed) app.leave(page);

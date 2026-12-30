@@ -36,11 +36,12 @@ function runKey(host: RouteHost, name: string, global: boolean): boolean {
 /** Settles what the last notice left open. True when the key belonged to it. */
 function answersNotice({ feedback }: RouteHost, name: string): boolean {
   const notice = feedback.notice();
-  if (!notice || notice.kind === "said") return false;
-  feedback.clear();
-  if (notice.run === null) return false;
-  if (notice.kind === "failed" && name !== "ctrl+r") return false;
-  if (notice.kind === "armed" && name !== notice.key) return false;
+  if (!notice) return false;
+  const isTaken = notice.run !== null && name === (notice.kind === "armed" ? notice.key : "ctrl+r");
+  // What was said stays until its time is over.
+  if (notice.kind === "said" && !isTaken) return false;
+  feedback.clear(isTaken);
+  if (notice.run === null || !isTaken) return false;
   // The second press only does what the first one announced, or nothing.
   if (notice.still()) notice.run();
   return true;

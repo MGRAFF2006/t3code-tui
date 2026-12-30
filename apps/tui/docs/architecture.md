@@ -24,6 +24,9 @@ Rules:
 - The start only reads what the list, an open thread, a new one and Ctrl+K need. In the worker everything else goes into
   `client/late.ts`, which loads with the first page that asks for it. In the interface nothing imports a value of
   `@t3tools/contracts`: that brings Effect along, and `scripts/build` refuses it. A page that needs one opens with `openLate`.
+- What a key began opens nothing in front of somebody who went on: `app.open`, `push`, `openThread`, `toList` and
+  `closeSheets` look by themselves (`src/app/shell/works.ts`), and what came late waits behind `^R`. `app.anyway` is for what
+  has looked itself. It does not help with what is read anew after waiting: take the marked row and the machine before it.
 - Files stay below about 500 lines, one screen or concern each.
 - Pages are built from the four blocks in [design-areas.md](design-areas.md), which exist once in `src/ui/blocks`.
 - Tests run screens against `client/fake.ts` and a screen in memory, and compare what a person would see.

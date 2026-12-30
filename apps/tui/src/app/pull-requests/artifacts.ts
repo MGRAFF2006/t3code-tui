@@ -10,7 +10,6 @@ export async function openArtifacts(app: App, pull: PullRequest): Promise<void> 
   let pages = 0;
   let hasMore = false;
   const read = async (): Promise<boolean> => {
-    const isHere = app.here();
     const found = await app.busy("Reading the artifacts", pull.artifacts(pages + 1));
     if (!found.ok) {
       app.fail(found.message);
@@ -19,7 +18,7 @@ export async function openArtifacts(app: App, pull: PullRequest): Promise<void> 
     pages += 1;
     all = [...all, ...found.artifacts];
     hasMore = found.more;
-    return isHere("You went on before the artifacts came.");
+    return true;
   };
   const show = ({ name, text, url }: Artifact) => {
     if (text === null) {

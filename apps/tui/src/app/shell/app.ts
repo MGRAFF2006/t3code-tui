@@ -3,6 +3,7 @@ import type { Terminal, TerminalEvent } from "../../term/types.ts";
 import { takeMark } from "../../ui/blocks/marks.ts";
 import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
 import type { T3Client, ThreadRef } from "../../client/types.ts";
 import { createAlerts } from "../alerts/alerts.ts";
@@ -19,7 +20,7 @@ import { sourceOf } from "../colours.ts";
 import { hiddenIn, hide } from "../hiding.ts";
 import { createPlain, PLAIN_ROOM, PLAIN_WIDEST, type PlainParts } from "../plain.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
-import type { App, Clock, Page, Sheet } from "../types.ts";
+import type { App, Clock, OpenOptions, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
 import { createAfterFrame } from "./after-frame.ts";
 import { drawBottom, noticeRows } from "./bottom.ts";
@@ -37,11 +38,14 @@ import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable } from "./table.ts";
 import { createBeen } from "./been.ts";
 import { createUndo, offersUndo } from "./undo.ts";
+import { createWorks } from "./works.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
 /** In plain mode what is found is said this long after the last letter. */
 const WORD_MS = 600;
+/** Cells for the name of what came late. */
+const LATE = 40;
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -66,7 +70,10 @@ const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
 
 export function createApp(options: AppOptions): RunningApp {
   const { terminal, renderer, client } = options;
-  const clock = guardedClock(options.clock, () => guard);
+  const clock = guardedClock(options.clock, (run) => {
+    const kept = works.keep(run);
+    return () => guard.run(kept);
+  });
   let settings = options.settings.read();
   const stack = createStack();
   const undo = createUndo();
@@ -77,11 +84,17 @@ export function createApp(options: AppOptions): RunningApp {
     fail: (text) => feedback.show({ text, kind: "failed", run: null }),
     leave: (page) => stack.leave(page),
   });
-  renderer.onMistake(guard.broke);
+  renderer.aroundMouse((work, event) => {
+    // Letting the button go belongs to the press.
+    if (/^(?:press|wheel)/u.test(event.action) && sheets.length === 0) uses += 1;
+    guard.run(() => works.begin(work));
+  });
   let sheets: ReadonlyArray<OpenSheet> = [];
   /** What is on its way, the newest last. Its words stand there until it is done. */
   let running: ReadonlyArray<{ readonly words: string | (() => string) }> = [];
   let usedAt = clock.now();
+  /** Another number after each key and click that went to a page. An answer to a sheet belongs to who asked. */
+  let uses = 0;
   /** When something was last said or on its way. */
   let stirredAt = clock.now();
   const busyWords = () => {
@@ -126,7 +139,6 @@ export function createApp(options: AppOptions): RunningApp {
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
   const been = createBeen(client);
-  let uses = 0;
   const here = createHere({
     page: () => active(),
     sheets: () => sheets,
@@ -135,6 +147,18 @@ export function createApp(options: AppOptions): RunningApp {
     keyOf,
     quietly: (text) => app.whenQuiet(text),
   });
+  const works = createWorks(here);
+  /** What comes late waits behind a key, in place of standing in front of somebody who went on. */
+  const late = (name: string, run: () => void, dropped = () => {}) => {
+    frames.whenQuiet(`“${shorten(name, LATE)}” came late.`, { does: "opens it", run, dropped });
+    redraw("data");
+  };
+  const close = () => {
+    const closed = sheets;
+    sheets = [];
+    for (const { sheet } of closed) sheet.closed?.();
+    redraw();
+  };
   const active = (): Page => (stack.focus() === "list" ? list : stack.front()!);
   const isIdle = (event: TerminalEvent) =>
     sheets.length === 0 &&
@@ -190,6 +214,33 @@ export function createApp(options: AppOptions): RunningApp {
     later: (milliseconds) => void clock.later(milliseconds, () => redraw("data")),
   });
 
+  const goTo = (ref: ThreadRef, { over = false, aside = false, find }: OpenOptions): void => {
+    close();
+    noteWork(app, true);
+    const { hosts } = app.overview();
+    const from = active().through?.() ?? active().thread?.()?.environmentId;
+    const isKnown = hosts.some(({ environmentId }) => environmentId === ref.environmentId);
+    if (!isKnown && from !== undefined && from !== ref.environmentId) {
+      app.push(createLinkedThread(app, from, ref));
+      return;
+    }
+    const key = keyOf(ref);
+    const known = stack.find(`thread:${key}`);
+    if (known && known === stack.front() && find === undefined) {
+      stack.toPage();
+      known.opened?.();
+    } else {
+      const page = createConversation(app, ref, {
+        ...(find && { find }),
+        ...(aside && settings.children === "beside" && { place: "beside" as const }),
+      });
+      if (over || aside) stack.push(page);
+      else stack.replace(page);
+    }
+    visited = [key, ...visited.filter((each) => each !== key)].slice(0, 50);
+    redraw();
+  };
+
   const app: App = {
     client,
     clock,
@@ -233,36 +284,24 @@ export function createApp(options: AppOptions): RunningApp {
       return ref ? keyOf(ref) : null;
     },
     listed: () => list.listed(),
-    openThread: (ref, { over = false, aside = false, find } = {}) => {
-      app.closeSheets();
-      noteWork(app, true);
-      const { hosts } = app.overview();
-      const from = active().through?.() ?? active().thread?.()?.environmentId;
-      const isKnown = hosts.some(({ environmentId }) => environmentId === ref.environmentId);
-      if (!isKnown && from !== undefined && from !== ref.environmentId) {
-        app.push(createLinkedThread(app, from, ref));
+    openThread: (ref, options = {}) => {
+      if (!works.may()) {
+        const title = app.rowOf(ref)?.title ?? "The thread";
+        late(title, () => app.openThread(ref, options));
         return;
       }
-      const key = keyOf(ref);
-      const known = stack.find(`thread:${key}`);
-      if (known && known === stack.front() && find === undefined) {
-        stack.toPage();
-        known.opened?.();
-      } else {
-        const page = createConversation(app, ref, {
-          ...(find && { find }),
-          ...(aside && settings.children === "beside" && { place: "beside" as const }),
-        });
-        if (over || aside) stack.push(page);
-        else stack.replace(page);
-      }
-      visited = [key, ...visited.filter((each) => each !== key)].slice(0, 50);
-      redraw();
+      works.step(() => goTo(ref, options));
     },
     push: (page) => {
-      app.closeSheets();
-      been.opened(page);
-      stack.push(page);
+      if (!works.may()) {
+        late(page.title().text, () => app.push(page), page.close);
+        return;
+      }
+      works.step(() => {
+        close();
+        been.opened(page);
+        stack.push(page);
+      });
       redraw();
     },
     pushBeside: (key, make) => {
@@ -280,41 +319,51 @@ export function createApp(options: AppOptions): RunningApp {
       return true;
     },
     back: () => {
-      if (!active().back?.()) stack.back();
+      works.step(() => {
+        if (!active().back?.()) stack.back();
+      });
       redraw();
     },
     toList: () => {
-      stack.toList();
+      if (works.may()) works.step(stack.toList);
       redraw();
     },
     focusPage: () => {
-      stack.toPage();
+      works.step(() => void stack.toPage());
       redraw();
     },
     leave: (page) => {
-      stack.leave(page);
+      works.step(() => stack.leave(page));
       redraw();
     },
     open: (sheet: Sheet) => {
+      if (!works.may()) {
+        const { title } = sheet;
+        const name = typeof title === "string" ? title : title.map(({ text }) => text).join("");
+        late(name.trim(), () => app.open(sheet), sheet.closed);
+        return;
+      }
       // Its keys have to be seen, and what was said is about the place before.
       if (feedback.notice()?.kind === "said") feedback.clear();
       // A sheet can open one more, not a third.
-      sheets = [...sheets.slice(0, 1), openSheet(sheet)];
+      works.step(() => {
+        sheets = [...sheets.slice(0, 1), openSheet(sheet)];
+      });
       redraw();
     },
     closeSheet: (sheet: Sheet) => {
       const others = sheets.filter((each) => each.sheet !== sheet);
       if (others.length === sheets.length) return;
-      sheets = others;
+      works.step(() => {
+        sheets = others;
+      });
       sheet.closed?.();
       redraw();
     },
     closeSheets: () => {
-      const closed = sheets;
-      sheets = [];
-      for (const { sheet } of closed) sheet.closed?.();
-      redraw();
+      if (works.may()) works.step(close);
     },
+    anyway: works.anyway,
     here,
     isFree: () => sheets.length === 0,
     whenFree: (run) => frames.whenFree(run),
@@ -417,7 +466,7 @@ export function createApp(options: AppOptions): RunningApp {
   const frames = createAfterFrame({
     isFree: app.isFree,
     isSaying: () => feedback.notice() !== null,
-    say: app.say,
+    say: (text, offer) => (offer ? feedback.show({ text, kind: "said", ...offer }) : app.say(text)),
     page: active,
     run: (event) => {
       const page = active();
@@ -621,7 +670,7 @@ export function createApp(options: AppOptions): RunningApp {
     say: (text) => {
       if (!feedback.notice()) app.say(text);
     },
-    whenQuiet: frames.whenQuiet,
+    whenQuiet: (text) => frames.whenQuiet(text),
     changed: () => {
       alerts.look();
       redraw("data");
@@ -648,7 +697,7 @@ export function createApp(options: AppOptions): RunningApp {
       (event.type === "mouse" && event.action !== "move")
     ) {
       usedAt = clock.now();
-      uses += 1;
+      if (event.type !== "mouse" && sheets.length === 0) uses += 1;
     }
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
@@ -673,7 +722,7 @@ export function createApp(options: AppOptions): RunningApp {
     noteMarked();
     redraw();
   };
-  const offEvents = terminal.onEvent((event) => guard.run(() => onEvent(event)));
+  const offEvents = terminal.onEvent((event) => guard.run(() => works.begin(() => onEvent(event))));
   configure();
   renderer.setView(draw);
 

@@ -74,7 +74,9 @@ it("times to snooze that come late do not open over another thread", async () =>
   await test.play(MEMBER, "<ctrl+k>snooze thread<enter>", GOLDEN);
   await test.answer();
   expect(test.app.isFree()).toBe(true);
-  expect(test.screen.text()).toContain("so nothing is snoozed");
+  expect(test.screen.text()).toContain(
+    "“Snooze Move member list to ser…” came late.   ^R opens it",
+  );
   await test.play("1");
   expect(
     test.app

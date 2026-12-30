@@ -408,6 +408,11 @@ export interface App {
    * `missed` is said when they are not.
    */
   readonly here: () => (missed?: string) => boolean;
+  /**
+   * After waiting, `open`, `push`, `openThread`, `toList` and `closeSheets` do nothing by themselves for somebody who went
+   * on: what came late is offered behind `^R`. This is for what has looked itself, or has to be asked in any case.
+   */
+  readonly anyway: (run: () => void) => void;
   /** No sheet is open. */
   readonly isFree: () => boolean;
   /** Each time the last sheet is gone. Returns how to stop. */

@@ -27,12 +27,13 @@ export function answerSshQuestions(app: App): () => void {
       },
       closed: () => {
         if (!answered) queueMicrotask(() => !answered && answerSsh(question.id, null));
-        queueMicrotask(look);
+        queueMicrotask(() => app.anyway(look));
       },
     });
   };
-  const stops = [sshQuestions.subscribe(look), app.whenFree(look)];
-  look();
+  const ask = () => app.anyway(look);
+  const stops = [sshQuestions.subscribe(ask), app.whenFree(ask)];
+  ask();
   return () => {
     for (const stop of stops) stop();
   };

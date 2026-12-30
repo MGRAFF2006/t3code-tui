@@ -101,13 +101,11 @@ async function openDelivery(
   { id }: WebhookDelivery,
 ): Promise<void> {
   const tasks = tasksOf(app, host.environmentId);
-  const isHere = app.here();
   const found = await app.busy("Reading the request", tasks.delivery(task.id, id));
   if (!found.ok) {
     app.fail(found.message);
     return;
   }
-  if (!isHere("You went on before the requests came.")) return;
   const { delivery } = found;
   const part = (name: string, text: string, width: number): ReadonlyArray<Line> =>
     text === ""
@@ -147,7 +145,6 @@ async function openDelivery(
 export async function openDeliveries(app: App, about: Task): Promise<void> {
   const { host, task } = about;
   const tasks = tasksOf(app, host.environmentId);
-  const isHere = app.here();
   const found = await app.busy("Reading the requests", tasks.deliveries(task.id));
   if (!found.ok) {
     app.fail(found.message);
@@ -158,7 +155,6 @@ export async function openDeliveries(app: App, about: Task): Promise<void> {
     app.say("Nobody has called the address yet.");
     return;
   }
-  if (!isHere("You went on before the requests came.")) return;
   app.open({
     kind: "pick",
     title: `Requests to “${task.title}”`,

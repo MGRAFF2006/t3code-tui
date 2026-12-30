@@ -31,7 +31,7 @@ export function whenCalm(app: App, is: () => boolean | null, run: () => void): v
       waiting(app.overview()).length === 0
     ) {
       end();
-      run();
+      app.anyway(run);
       return;
     }
     isTimed = true;

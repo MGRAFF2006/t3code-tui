@@ -13,6 +13,8 @@ export interface Notice {
   readonly key: string;
   /** What `^R` does after a failure. */
   readonly does: string;
+  /** It went away and nobody pressed the key for it. */
+  readonly dropped: () => void;
   /** Whether what was announced is still there to be done. */
   readonly still: () => boolean;
 }
@@ -22,16 +24,19 @@ export interface Feedback {
   readonly show: (notice: Partial<Notice> & Pick<Notice, "text" | "kind">) => void;
   /** This sentence stands there now. */
   readonly says: (text: string) => boolean;
-  readonly clear: () => void;
+  /** `taken`: its key was pressed. */
+  readonly clear: (taken?: boolean) => void;
 }
 
 export function createFeedback(clock: Clock, redraw: () => void): Feedback {
   let current: Notice | null = null;
   let stop: (() => void) | null = null;
-  const clear = () => {
+  const clear = (taken = false) => {
     stop?.();
     stop = null;
+    const gone = current;
     current = null;
+    if (!taken) gone?.dropped();
   };
   return {
     notice: () => current,
@@ -44,6 +49,7 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
         key: "ctrl+c",
         does: "tries again",
         still: () => true,
+        dropped: () => {},
         ...notice,
         text: withoutNumbers(notice.text),
       };

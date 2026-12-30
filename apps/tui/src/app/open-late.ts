@@ -5,7 +5,8 @@ const onTheWay = new Set<Promise<void>>();
 
 export function openLate(app: App, page: () => Promise<Page>): void {
   const opening = page()
-    .then(app.push)
+    // Only its code was read, which takes no time that anybody goes on in.
+    .then((made) => app.anyway(() => app.push(made)))
     .finally(() => onTheWay.delete(opening));
   onTheWay.add(opening);
 }
