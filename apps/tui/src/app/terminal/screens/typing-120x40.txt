@@ -1,6 +1,6 @@
 120x40, cursor 0,4
 ------------------------------------------------------------------------------------------------------------------------
- pnpm dev   scoreboard, fix/golden-score                                                                     2 need you
+ pnpm dev   scoreboard on homelab-dev, fix/golden-score                                                      2 need you
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
 Local: http://localhost:5173/
@@ -41,7 +41,7 @@ Local: http://localhost:5173/
 
  ^T leave the shell                                                                      all other keys go to the shell
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                                     cccccccccc
+ aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                      cccccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

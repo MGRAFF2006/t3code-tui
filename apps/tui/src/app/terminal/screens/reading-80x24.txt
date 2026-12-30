@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- pnpm dev   scoreboard, fix/golden-score                          2 need you ^G
+ pnpm dev   scoreboard on homelab-dev, fix/golden-score           2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
 mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
 Local: http://localhost:5173/
@@ -25,7 +25,7 @@ Local: http://localhost:5173/
 
  Esc back   Enter type in it   PgUp scroll   c copy   b open link    ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbb                          ccccccccccbbb
+ aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
