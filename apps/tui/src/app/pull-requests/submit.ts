@@ -63,6 +63,7 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
     });
   };
 
+  const verdicts = ORDER.filter((verdict) => details.can.verdicts.includes(verdict));
   const said = [
     isBehind(pull, drafts)
       ? "New commits came in since you wrote your comments. Look at the changes again first."
@@ -71,8 +72,11 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
       ? `${count(comments.length, "comment")} ${comments.length === 1 ? "goes" : "go"} with it.`
       : "",
     summary === "" ? "" : `Summary: ${summary.replace(/\s+/gu, " ")}`,
+    // Without this it looks as if something were missing.
+    details.state === "open" && !verdicts.includes("approve")
+      ? "The forge only takes a comment from you here, as on every pull request of your own."
+      : "",
   ].filter(Boolean);
-  const verdicts = ORDER.filter((verdict) => details.can.verdicts.includes(verdict));
   app.open({
     kind: "choose",
     title: "Submit review",
