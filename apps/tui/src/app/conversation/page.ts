@@ -480,7 +480,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return {
         state: box.line(),
         placeholder: placeholderOf(desk),
-        idle: placeholderOf(desk, "read"),
+        // From the list Tab leads to where the page was left.
+        idle: placeholderOf(
+          desk,
+          app.page() === page && place.where === "request" ? "request" : "read",
+        ),
         focused: place.where === "write",
         focus: () => go("write"),
         change: (next) => {

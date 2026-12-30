@@ -158,13 +158,16 @@ export function placeholderOf(desk: Desk, where = desk.where()): string {
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
   if (request?.kind === "secret" && where !== "request") return "Tab enters the secret";
   const child = desk.askedBy();
+  // While reading, Tab leads to what waits, and from there to the box.
+  if (request && where === "read" && readsOnly(desk) === null)
+    return child === null ? "Tab to answer" : `Tab to answer “${child.label}”`;
   if (request && child !== null && !requests.takesWords())
     return where === "write"
-      ? `Write to this thread. Tab answers ${child.label}`
+      ? `Write to this thread. Tab answers “${child.label}”`
       : "Tab to write to this thread";
   if (request?.kind === "guest")
     return where === "write"
-      ? `Write to the agent. Tab answers ${request.name}`
+      ? `Write to the agent. Tab answers “${request.name}”`
       : "Tab to write to the agent";
   if (request?.kind === "approval")
     return where === "write"

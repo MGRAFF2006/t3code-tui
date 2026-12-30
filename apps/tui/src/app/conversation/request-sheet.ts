@@ -205,30 +205,28 @@ function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
   });
 }
 
-function titleOf({ request, step, others, from, offerTitle }: RequestView): ReadonlyArray<Span> {
+function titleOf({ request, step, from, offerTitle }: RequestView): ReadonlyArray<Span> {
   const name = (symbol: SymbolName, words: string) => [
     icon(symbol, { bold: true }),
     inked(` ${words}`, "needs", { bold: true }),
     ...(from === null ? [] : [{ text: `  ${from}`, style: { bold: true } }]),
   ];
-  const more = others > 0 ? [quiet(`  ${others} more after this`)] : [];
-  if (isUnknown(request)) return [...name("input", "Request"), ...more];
+  if (isUnknown(request)) return name("input", "Request");
   if (request.kind === "guest")
-    return [...name("input", "Guest Request"), { text: `  ${request.name}` }, ...more];
+    return [...name("input", "Guest Request"), { text: `  ${request.name}` }];
   if (request.kind === "offer")
-    return [...name("input", "The agent asks"), { text: `  ${offerTitle}` }, ...more];
+    return [...name("input", "The agent asks"), { text: `  ${offerTitle}` }];
   if (request.kind === "plan") return name("plan", "Plan Ready");
   if (request.kind === "approval")
-    return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }, ...more];
+    return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }];
   if (request.kind === "secret")
-    return [...name("input", "Secret Needed"), { text: `  ${request.label}` }, ...more];
+    return [...name("input", "Secret Needed"), { text: `  ${request.label}` }];
   if (request.kind === "feedback")
-    return [...name("input", "Report to the T3 team"), { text: `  ${request.title}` }, ...more];
+    return [...name("input", "Report to the T3 team"), { text: `  ${request.title}` }];
   const { length } = request.questions;
   return [
     ...name("input", "Awaiting Input"),
     ...(length > 1 ? [quiet(`  ${step + 1} of ${length}`)] : []),
-    ...more,
   ];
 }
 
@@ -254,13 +252,18 @@ export function drawRequest(view: RequestView): Dock {
 
   return {
     title: titleOf(view),
+    // The title gives way in a narrow window, and how many wait has to be seen.
     get right(): ReadonlyArray<Span> {
+      const more = view.others > 0 ? [quiet(`${view.others} more after this`)] : [];
+      const gap = more.length > 0 ? [{ text: "   " }] : [];
       if (hidden > 0)
         return [
+          ...more,
+          ...gap,
           inked(`↓ ${hidden} more ${hidden === 1 ? "line" : "lines"}`, "needs"),
           ...(focused ? [{ text: "  Space", style: { bold: true } }] : []),
         ];
-      return scroll.most > 0 ? [quiet(`↑ ${scroll.top} above`)] : [];
+      return scroll.most > 0 ? [...more, ...gap, quiet(`↑ ${scroll.top} above`)] : more;
     },
     height: (width, most) => {
       const { top, middle, gap, forTop, forRows } = parts(width, most);
