@@ -258,7 +258,7 @@ export function createBox(
     change,
     take: () => {
       dropRemoved();
-      const sent = { line, text: plainText(line.document).trimEnd() };
+      const sent = { line, text: plainText(line.document).trimEnd().replace(/^ +/u, "") };
       line = cleared(line);
       store(sent.text);
       return sent;
