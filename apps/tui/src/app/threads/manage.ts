@@ -76,8 +76,11 @@ const pin = (app: App) => {
 };
 
 /** Whoever put the open thread away is done with it. */
-const leave = (app: App) => () => {
-  if (app.page().places().includes("conversation")) app.leave(app.page());
+const leave = (app: App) => {
+  const isHere = app.here();
+  return () => {
+    if (isHere() && app.page().places().includes("conversation")) app.leave(app.page());
+  };
 };
 const archive = (app: App) =>
   change(
@@ -116,10 +119,12 @@ function remove(app: App): void {
               run: ({ ref }) => app.client.deleteThread(ref),
               words: "deleted",
             });
-          else
+          else {
+            const done = leave(app);
             void app
               .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
-              .then((done) => done && leave(app)());
+              .then((ok) => ok && done());
+          }
         },
       },
       { key: "n", label: "Keep", run: () => {} },

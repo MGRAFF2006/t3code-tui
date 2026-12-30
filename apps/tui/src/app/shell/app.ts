@@ -22,6 +22,7 @@ import type { Action, App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
+import { createHere } from "./here.ts";
 import { noteWork } from "../connect/known.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { route, type RouteHost } from "./route.ts";
@@ -149,6 +150,15 @@ export function createApp(options: AppOptions): RunningApp {
         .get()
         .hosts.some(({ environmentId }) => environmentId === thread.environmentId),
   );
+  let uses = 0;
+  const here = createHere({
+    page: () => active(),
+    sheets: () => sheets,
+    visit: visitNow,
+    uses: () => uses,
+    keyOf,
+    quietly: (text) => app.whenQuiet(text),
+  });
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
   const isIdle = (event: TerminalEvent) =>
     sheets.length === 0 &&
@@ -186,6 +196,7 @@ export function createApp(options: AppOptions): RunningApp {
     if (feedback.notice()?.kind === "said") feedback.clear();
     const from = active();
     const visit = visitNow();
+    const isHere = here();
     const working = (async () => work())();
     // Most answers come at once. Only what takes longer says so.
     const stopWaiting = clock.later(SLOW_MS, () => {
@@ -204,7 +215,7 @@ export function createApp(options: AppOptions): RunningApp {
       const thread =
         about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
       // Meanwhile the row may have left and come back, and the bar with it to another one.
-      if (thread && done.about !== undefined) list.mark(thread.key);
+      if (thread && done.about !== undefined && isHere()) list.mark(thread.key);
       const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
       app.fail(`${name}${result.message}`, () => void act(work, done));
       return false;
@@ -313,6 +324,7 @@ export function createApp(options: AppOptions): RunningApp {
       for (const { sheet } of closed) sheet.closed?.();
       redraw();
     },
+    here,
     isFree: () => sheets.length === 0,
     whenFree: (run) => {
       waitingForFree.add(run);
@@ -411,11 +423,12 @@ export function createApp(options: AppOptions): RunningApp {
         if (!step) return;
         const title = steady.get().threads.find(({ key }) => key === step.about)?.title ?? null;
         const takeBack = () => {
+          const isHere = here();
           undo.remove(step);
           void app
             .act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) })
             .then((done) => {
-              if (done && step.about !== undefined) list.mark(step.about);
+              if (done && step.about !== undefined && isHere()) list.mark(step.about);
               redraw();
             });
         };
@@ -681,8 +694,10 @@ export function createApp(options: AppOptions): RunningApp {
       event.type === "key" ||
       event.type === "paste" ||
       (event.type === "mouse" && event.action !== "move")
-    )
+    ) {
       usedAt = clock.now();
+      uses += 1;
+    }
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
     if (event.type === "notification") {
