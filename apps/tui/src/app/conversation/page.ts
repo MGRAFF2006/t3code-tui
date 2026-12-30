@@ -34,6 +34,7 @@ import {
 import { createView } from "./view.ts";
 
 const LOADING_AFTER_MS = 300;
+const CATCH_UP_MS = 2_000;
 const AWAY_MS = 60_000;
 const JUST_NOW_MS = 60_000;
 const ANSWERING = "Sending your answer";
@@ -64,12 +65,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   /** News since then, until the server's own state was looked at. */
   let looksFor: News | null | undefined;
+  let liveSince: number | null = null;
   /** The thread as the person last saw all of it. */
   let seen: SeenThread | null = null;
   const places = placesLeft(client);
   const placeKey = `${ref.environmentId}:${ref.threadId}`;
   let left: News | null = null;
-  let cameFromList = false;
+  let wentAway = false;
   let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
 
@@ -236,6 +238,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const lookFor = () => {
     if (left === null) return;
     looksFor = left;
+    liveSince = null;
     left = null;
     look();
   };
@@ -243,9 +246,18 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (seen !== null) left ??= leaving(seen, clock.now(), reader.rowsOf);
     if (left !== null) places.set(placeKey, left);
   };
+  /** In the list or another thread. A diff, a terminal or an agent of this one is only a look aside. */
+  const isElsewhere = () => {
+    const now = app.page();
+    if (now === page) return false;
+    if (now.places().includes("list")) return true;
+    const other = now.thread?.()?.threadId;
+    const parent = (now as Partial<Conversation>).desk?.handle.get().parent?.ref.threadId;
+    return other !== ref.threadId && parent !== ref.threadId;
+  };
   const arrive = () => {
-    if (!cameFromList || app.page() !== page) return;
-    cameFromList = false;
+    if (!wentAway || app.page() !== page) return;
+    wentAway = false;
     if (box.mode() !== null) return;
     go(requests.current() !== null && box.isEmpty() ? "request" : "write");
     lookFor();
@@ -277,7 +289,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (looksFor !== null && !options.find) {
         const isLive = thread.freshness === "live" && thread.upTo > 0;
         if (news !== looksFor) showNews(looksFor);
-        if (isLive) looksFor = null;
+        // The first live state can still be the saved one, and what is missing follows in a moment.
+        if (isLive) liveSince ??= clock.now();
+        if (liveSince !== null && clock.now() - liveSince >= CATCH_UP_MS) looksFor = null;
       }
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
@@ -302,7 +316,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           ? request.questions.map(({ text }) => text)
           : request.kind === "approval"
             ? [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean)
-            : [],
+            : [request.kind === "secret" ? request.label : request.title],
       );
 
   const shown = () => ({ news, asked: requestTexts(), awaySince: awaySince(), stopped });
@@ -443,17 +457,18 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       handle.seen(upTo);
     },
     shown: () => {
+      arrive();
       // Another window in front for a while is leaving too. A glance aside is not.
       if (left !== null && clock.now() - left.since >= AWAY_MS) lookFor();
       left = null;
     },
     hidden: () => {
       leave();
-      if (app.page().places().includes("list")) cameFromList = true;
+      if (isElsewhere()) wentAway = true;
       handle.hidden();
     },
     body: (surface, { focused, small }) => {
-      if (app.page().places().includes("list")) cameFromList = true;
+      if (app.page().places().includes("list")) wentAway = true;
       else arrive();
       const thread = handle.get();
       const { width, height } = surface;
@@ -522,7 +537,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     back: () => {
       if (where === "read") {
-        if (handle.get().parent === null) cameFromList = true;
+        if (handle.get().parent === null) wentAway = true;
         return false;
       }
       if (box.mode()?.kind === "find" && backTo !== null) {
@@ -635,6 +650,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
 
   const before = (event: TerminalEvent): boolean => {
     arrive();
+    // From now on somebody is here, and nothing moves under their hands.
+    if (liveSince !== null) looksFor = null;
     if (where === "request")
       return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;
