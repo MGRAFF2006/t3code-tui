@@ -1,7 +1,7 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Settings   This terminal                                         2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 26 lines
+──────────────────────────────────────────────────────────────────── ↑ 27 lines
    Alerts while the terminal is not in front
 ▎  Bell                                                                      on
    Notifications                                                            off
@@ -21,7 +21,7 @@
 
    ↓ 12 more
  ▸ Decided elsewhere
- 1 changed ──────────────────────────────────────────────────────── 54 settings
+ 1 changed ──────────────────────────────────────────────────────── 55 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------

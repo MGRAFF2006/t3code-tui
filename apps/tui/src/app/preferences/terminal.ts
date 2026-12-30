@@ -173,6 +173,20 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
     ),
     one(
       app,
+      "quietText",
+      [
+        ["normal", "normal"],
+        ["stronger", "stronger"],
+      ],
+      {
+        group: "Look",
+        name: "Quiet text",
+        terms: ["contrast", "grey", "dim", "faint", "readable"],
+        about: "Times, projects and hints. It cannot get stronger than the text of your terminal.",
+      },
+    ),
+    one(
+      app,
       "clock",
       [
         ["24", "24 hours"],

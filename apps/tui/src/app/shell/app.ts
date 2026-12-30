@@ -159,6 +159,7 @@ export function createApp(options: AppOptions): RunningApp {
       plain: settings.plain ? plain : null,
       theme: {
         changes: settings.diffColours,
+        quiet: settings.quietText,
         ...(settings.colours !== "terminal" && { assume: settings.colours }),
       },
     });
@@ -184,6 +185,7 @@ export function createApp(options: AppOptions): RunningApp {
       const looks =
         next.symbols !== settings.symbols ||
         next.clock !== settings.clock ||
+        next.quietText !== settings.quietText ||
         next.broadcast !== settings.broadcast ||
         next.plain !== settings.plain ||
         next.colours !== settings.colours ||

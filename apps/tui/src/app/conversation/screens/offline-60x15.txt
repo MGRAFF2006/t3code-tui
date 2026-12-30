@@ -1,6 +1,6 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
- Golden score timer drifts after a pause   on ho…   offline
+ Golden score timer drifts after a pause            offline
    Pause of 5 s             +0.4 s   0.0 s
    Tab in background        +1.1 s   0.0 s
    Golden score, 3 pauses   +0.9 s   0.0 s
@@ -16,7 +16,7 @@
  ❯ Keep writing. Messages are sent when homelab-dev is bac…
  Enter send later   ^R try now   Esc read   ^D diff
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbb   ccccccc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa            bbbbbbb
 
 
 
@@ -24,17 +24,17 @@
 
 
 
- b                                   ddddeee        bbbbbbb
+ c                                   ddddeee        ccccccc
 
- b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ffffffffffff
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ffffffffffff
    aaaaaaaa
- fffffffffffffffffffffffffffff ggggggggggggggggg bbbbbbbbbb
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb
+ fffffffffffffffffffffffffffff ggggggggggggggggg cccccccccc
+ h cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaccccccccccc   aacccccccc   aaaccccc   aaccccc
 ------------------------------------------------------------
 a  text bold
-b  quiet
-c  woke bold
+b  woke bold
+c  quiet
 d  added
 e  removed
 f  woke

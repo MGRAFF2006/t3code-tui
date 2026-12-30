@@ -22,6 +22,8 @@ export interface Settings {
   readonly quits: "once" | "twice";
   /** Reading stops at a width that is good to read, or takes all there is. */
   readonly textWidth: "good" | "all";
+  /** What stands back: times, projects, hints. */
+  readonly quietText: "normal" | "stronger";
   readonly clock: "24" | "12";
   /** Whether a usage limit says what is used of it or what is left. */
   readonly limits: "used" | "left";
@@ -91,6 +93,7 @@ export const DEFAULTS: Settings = {
   askBefore: ["delete", "closeTerminal"],
   quits: "once",
   textWidth: "good",
+  quietText: "normal",
   clock: "24",
   limits: "used",
   pullLinks: "here",
@@ -158,6 +161,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
       : DEFAULTS.askBefore,
     quits: oneOf(raw.quits, ["once", "twice"], "once"),
     textWidth: oneOf(raw.textWidth, ["good", "all"], "good"),
+    quietText: oneOf(raw.quietText, ["normal", "stronger"], "normal"),
     clock: oneOf(raw.clock, ["24", "12"], "24"),
     limits: oneOf(raw.limits, ["used", "left"], "used"),
     pullLinks: oneOf(raw.pullLinks, ["here", "browser"], "here"),

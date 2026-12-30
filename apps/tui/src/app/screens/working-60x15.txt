@@ -1,6 +1,6 @@
 60x15, cursor 48,13
 ------------------------------------------------------------
- Watch the restore run                              offline
+ Watch the restore run   homelab on laptop          offline
 
 
  ❯ Restore the snapshot and watch it.                 20:54
@@ -16,25 +16,25 @@
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaa                              bbbbbbb
+ aaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb          ccccccc
 
 
- a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ccccc
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 bbbbb
 
- c cccccccccccccc                             ccccccccccccc
-     cccccccc                                          cccc
-     cccccccc                                          cccc
+ b bbbbbbbbbbbbbb                             bbbbbbbbbbbbb
+     bbbbbbbb                                          bbbb
+     bbbbbbbb                                          bbbb
 
- c             ccccccccccccccccccc                    ccccc
+ b             bbbbbbbbbbbbbbbbbbb                    bbbbb
 
- c ccccccccccccccccccccccccccccccccccccccc           cccccc
- ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccc
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           bbbbbb
+ ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
  f
- aaaaaccccccccccc   aacccccccc   aaaaccccc   aaaccccc
+ aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke bold
-c  quiet
+b  quiet
+c  woke bold
 d  woke
 e  rule
 f  accent bold
