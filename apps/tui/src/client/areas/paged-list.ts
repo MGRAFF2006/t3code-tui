@@ -88,6 +88,8 @@ export function openPagedList<
     search: Search,
   ) => ReadonlyArray<Row>;
   readonly unreadable: string;
+  /** Has the server drop what it remembers of the lists. Without it a list that was just read is answered from memory. */
+  readonly forget?: (environmentId: EnvironmentId) => Promise<unknown>;
 }): PagedList<Search, Row> & Rereadable {
   const { services, query, unreadable } = options;
   const { atoms, registry, hostLabel } = services;
@@ -206,7 +208,9 @@ export function openPagedList<
     },
     refresh: () => {
       registry.set(pagesAtom, []);
-      reread();
+      const machines = registry.get(targetsAtom).map(({ environmentId }) => environmentId);
+      if (options.forget) void Promise.all(machines.map(options.forget)).then(reread);
+      else reread();
     },
     reread,
     close: () => {
