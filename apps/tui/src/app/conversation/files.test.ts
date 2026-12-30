@@ -174,6 +174,64 @@ it("sets up a worktree again after its script failed, and cancels one that runs"
   expect(runs.calls).toContain("cancel setup");
 });
 
+it("puts threads, models and pull requests in as pieces, and opens a thread it names", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "as in @golden");
+  await test.pass(400);
+  expect(test.screen.text()).toContain("Files, threads, projects and models");
+  await test.play("<enter>", "with @opus");
+  await test.pass(400);
+  await test.play("<enter>", "for #41");
+  await test.pass(400);
+  await test.play("<enter>");
+  const ref = test.app.page().thread!()!;
+  const text = test.client.open(ref).draft.get();
+  expect(text).toMatch(
+    /^as in \[Golden.*\]\(t3-thread:.*\) with model:claudeAgent\/\S+ for \[#41\]\(https:/u,
+  );
+  expect(test.screen.text()).toContain(
+    "❯ as in @Golden score timer drifts after a pause with @claude-opus-5-5 for #41",
+  );
+  await test.play("<enter>");
+  await test.pass(400);
+  expect(test.screen.text()).toMatch(/❯ as in @Golden score timer drifts after a pause/u);
+});
+
+it("puts a draft aside with its files, and back into an empty box", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>");
+  await test.send({ type: "paste", text: "/tmp/foto.png" });
+  await test.play("later", "<ctrl+s>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("❯ Ask anything");
+  await test.play("another", "<ctrl+s>");
+  await test.pass(100);
+  await test.play("<ctrl+s>");
+  expect(test.screen.text()).toContain("another");
+  await test.play("later<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("❯ [Image 1: foto.png] later");
+  expect(test.app.client.stash.get()).toHaveLength(1);
+});
+
+it("sends files along with the answer to a question, not with the next message", async () => {
+  const scene = scenes.question();
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  await test.play("<tab>", "like this ");
+  await test.send({ type: "paste", text: "/tmp/foto.png" });
+  await test.pass(100);
+  expect(test.screen.text()).toContain("❯ like this [Image 1: foto.png]");
+  await test.play("<enter>");
+  await test.pass(400);
+  await test.play("<right>", "1", "<enter>", "<right>", "<enter>");
+  await test.pass(100);
+  const answer = scene.calls.find((call) => call.startsWith("answer"));
+  expect(answer).toContain("foto.png");
+  expect(answer).toContain("like this");
+});
+
 describe("the queue", () => {
   it("changes the files of a queued message and leaves the draft alone", async () => {
     const scene = createScene(

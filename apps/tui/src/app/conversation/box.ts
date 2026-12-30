@@ -15,17 +15,18 @@ import {
   type Piece,
 } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import { changePiece } from "../../ui/editor/state.ts";
+import { changePiece, edit } from "../../ui/editor/state.ts";
 import type { Upload } from "../../client/areas/attachments/types.ts";
 import { pastedImage } from "./attach.ts";
 import { withComments } from "./comments.ts";
 import { textOf, withContexts } from "./contexts.ts";
+import { withReferences } from "./references.ts";
 
 /** Reads links to files and skills back into pieces. It loads T3's packages, so it comes after the first screen. */
 type Rich = typeof import("../../ui/editor/convert.ts");
 
 export interface Mode {
-  readonly kind: "queued" | "from" | "find";
+  readonly kind: "queued" | "from" | "find" | "answer";
   /** What the line is about: the queued or the earlier message. */
   readonly key: string;
   readonly text?: string;
@@ -34,6 +35,9 @@ export interface Mode {
   /** Files it already has, and the box that takes new ones without touching the draft. */
   readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
+
+/** As in T3's other clients, so that every agent takes it. */
+const LARGEST = 2_000;
 
 /** What was in the box when it was sent, to put it back if that fails. */
 export interface Sent {
@@ -89,6 +93,8 @@ export function createBox(
   host: {
     readonly changed: () => void;
     readonly fail: (reason: string) => void;
+    /** Files belong to the answer that is being written, not to the next message. */
+    readonly beforeFiles: () => void;
     /** The text of the draft changed by a key, not by sending. */
     readonly typed: (text: string) => void;
   },
@@ -104,11 +110,13 @@ export function createBox(
   let stopMode = () => {};
   let began: Document | null = null;
   let quiet = false;
+  /** The text was just read and nobody has touched it. Then this is where its next file goes. */
+  let freshFiles: number | null = null;
   let sentTexts: ReadonlyArray<string> = [];
 
   const plainOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
   const documentOf = (text: string): Document =>
-    withContexts(text, (part) => withComments(part, plainOf));
+    withContexts(text, (part) => withComments(part, (words) => withReferences(words, plainOf)));
   const inText = (state: LineState) =>
     new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
 
@@ -128,6 +136,16 @@ export function createBox(
       data: { attachment: file.id, name },
     };
   };
+  /** A text that came back does not say where its files stood. They go before it, and the cursor stays at its end. */
+  const atStart = (piece: Piece) => {
+    const { text } = line.document;
+    const start = freshFiles ?? 0;
+    const gap = text.slice(start).startsWith(" ") ? "" : " ";
+    line = edit(line, { start, end: start }, join(ofPiece(piece), fromText(gap)));
+    freshFiles = start + 1 + gap.length;
+    const at = line.document.text.length;
+    line = { ...line, caret: { at, anchor: at, rowEnd: false }, undo: null };
+  };
   /** Files of the draft that the text does not show yet get their piece where the cursor is. */
   const showFiles = () => {
     if (mode !== null) {
@@ -137,13 +155,16 @@ export function createBox(
       ]) {
         if (offered.has(file.id)) continue;
         offered.add(file.id);
-        line = insert(line, join(fromText(" "), ofPiece(pieceFor(file))));
+        const before = line.document.text.slice(0, line.caret.at);
+        const gap = before === "" || /\s$/u.test(before) ? "" : " ";
+        line = insert(line, join(fromText(gap), ofPiece(pieceFor(file))));
       }
       return;
     }
     for (const file of draft.attachments.get()) {
       if (removed.has(file.id) || inText(line).has(file.id)) continue;
-      line = insert(line, join(ofPiece(pieceFor(file)), fromText(" ")));
+      if (freshFiles !== null) atStart(pieceFor(file));
+      else line = insert(line, join(ofPiece(pieceFor(file)), fromText(" ")));
     }
   };
   const takesFiles = (): Draft | null => (mode === null ? draft : (mode.files?.draft ?? null));
@@ -175,6 +196,7 @@ export function createBox(
     const before = line.document;
     line = next;
     if (next.document === before) return;
+    freshFiles = null;
     if (mode === null) {
       const now = inText(next);
       for (const file of draft.attachments.get())
@@ -194,8 +216,10 @@ export function createBox(
       if (draft.get() !== textOf(own.document)) {
         const next = createLine({ multiline: true });
         const filled = insert(next, documentOf(draft.get()));
-        if (aside === null) line = filled;
-        else aside = filled;
+        if (aside === null) {
+          line = filled;
+          freshFiles = 0;
+        } else aside = filled;
       }
       host.changed();
     }),
@@ -205,7 +229,10 @@ export function createBox(
       host.changed();
     }),
   ];
-  if (draft.get() !== "") line = { ...insert(line, documentOf(draft.get())), undo: null };
+  if (draft.get() !== "") {
+    freshFiles = 0;
+    line = { ...insert(line, documentOf(draft.get())), undo: null };
+  }
   showFiles();
   void import("../../ui/editor/convert.ts").then((loaded) => {
     rich = loaded;
@@ -291,24 +318,26 @@ export function createBox(
     },
     put: (document) => change(insert(line, document)),
     paste: (text) => {
+      if (pastedImage(text) !== null) host.beforeFiles();
       const path = takesFiles() ? pastedImage(text) : null;
       const plain = () => change(updateLine(line, { type: "paste", text } as TerminalEvent).state);
       if (path === null) plain();
       else
         void takesFiles()!
-          .attach({ path })
+          .attach({ path, largest: LARGEST })
           .then((result) => {
             // Not a file after all, so it was meant as text.
             if (!result.ok) plain();
           });
     },
     attach: async (source) => {
+      host.beforeFiles();
       const to = takesFiles();
       if (to === null) {
         host.fail("Files can be added once this is sent or left with Esc.");
         return false;
       }
-      const result = await to.attach(source);
+      const result = await to.attach({ ...source, largest: LARGEST });
       if (!result.ok) host.fail(result.message);
       return result.ok;
     },

@@ -180,7 +180,15 @@ export function createSending(desk: Desk): Sending {
       const mode = box.mode();
       if (mode !== null) {
         if (how === "other") return;
-        if (mode.kind === "queued") saveQueued(mode.key);
+        if (mode.kind === "answer") {
+          const files = box.files();
+          const text = box.text().trim();
+          if (text === "" && files.length === 0) return;
+          box.leave("keep");
+          box.clear();
+          requests.answerInWords(text, files);
+          if (requests.current() !== null) desk.go("request");
+        } else if (mode.kind === "queued") saveQueued(mode.key);
         else if (mode.kind === "from") askFrom(mode.key);
         else desk.find.go("older");
         return;
@@ -244,9 +252,11 @@ export function createSending(desk: Desk): Sending {
           ? box.text().trim() === "" && box.files().length === 0
             ? "remove it"
             : "save"
-          : mode.kind === "from"
-            ? "send from here"
-            : "older";
+          : mode.kind === "answer"
+            ? "answer"
+            : mode.kind === "from"
+              ? "send from here"
+              : "older";
       if (how === "other" && canSendQueued()) return "send queued";
       if (how === "enter" && numbered() !== null) return "answer";
       if (how === "enter" && answers()) {
@@ -263,6 +273,7 @@ export function createSending(desk: Desk): Sending {
     meaning: (width) => {
       const mode = box.mode();
       if (mode?.kind === "queued") return "Edit the queued message";
+      if (mode?.kind === "answer") return "Enter sends this as your answer";
       if (mode?.kind === "from") {
         const entry = handle.get().entries.find((each) => each.key === mode.key);
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;

@@ -19,15 +19,23 @@ import {
 import { bold, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Dock } from "../types.ts";
 import type { Box } from "./box.ts";
+import { withReferences } from "./references.ts";
 
 const MOST_ROWS = 8;
-const TITLES = { "@": "Files", $: "Skills", "/": "Commands and skills" } as const;
+const TITLES = {
+  "@": "Files, threads, projects and models",
+  "#": "Pull requests",
+  $: "Skills",
+  "/": "Commands and skills",
+} as const;
 const NOTHING: Readonly<Record<string, string>> = {
   "/": "This agent has no commands or skills.",
   $: "This agent has no skills.",
 };
+/** Among files these say what they are. */
+const OTHERS: ReadonlySet<Suggestion["kind"]> = new Set(["thread", "project", "model"]);
 type Sign = keyof typeof TITLES;
-const STARTS = /(?:^|\s)[@$/]/u;
+const STARTS = /(?:^|\s)[@$/#]/u;
 
 export interface Suggesting {
   /** After every change of the text or the cursor. */
@@ -76,6 +84,8 @@ export function createSuggesting(host: {
   const insertion = (line: LineState, { kind, insert, id, label }: Suggestion) => {
     const rich = box.rich();
     if (rich === null || kind === "command") return fromText(insert);
+    if (kind === "thread" || kind === "model" || kind === "pull request")
+      return withReferences(insert, fromText);
     const piece =
       kind === "skill"
         ? rich.skillPiece(label.replace(/^\$/u, ""), insert.trimEnd())
@@ -192,7 +202,12 @@ export function createSuggesting(host: {
           drawRows(
             surface,
             pick,
-            items.map((item) => ({ key: item.id, title: item.label, note: item.description })),
+            items.map((item) => ({
+              key: item.id,
+              title: item.label,
+              note: item.description,
+              ...(OTHERS.has(item.kind) && { right: item.kind }),
+            })),
             {
               focused: true,
               empty: "",

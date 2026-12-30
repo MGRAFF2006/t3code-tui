@@ -1,7 +1,7 @@
 /** What the agent waits for: an approval, questions, a secret, a report or a finished plan. State and keys; `request-sheet.ts` draws it. */
 import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
-import type { Answer, Request } from "../../client/types.ts";
+import type { Answer, Attachment, Request } from "../../client/types.ts";
 import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import type { Dock, PageLine } from "../types.ts";
@@ -90,7 +90,9 @@ export interface Requests {
   readonly enterWords: () => string | null;
   /** The question on the screen takes an answer in the person's own words. */
   readonly takesWords: () => boolean;
-  readonly answerInWords: (text: string) => void;
+  readonly answerInWords: (text: string, files?: ReadonlyArray<Attachment>) => void;
+  /** The question on the screen, for the files of its answer. */
+  readonly question: () => { readonly request: Question["id"]; readonly id: string } | null;
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
@@ -99,6 +101,11 @@ export interface Requests {
   /** Numbers switch answers on and off. */
   readonly isMultiple: () => boolean;
 }
+
+const typedAs = (answer: Answer | undefined) =>
+  [answer?.text, ...(answer?.attachments ?? []).map(({ name }) => `[${name}]`)]
+    .filter(Boolean)
+    .join(" ");
 
 export function createRequests(host: RequestHost): Requests {
   let all: ReadonlyArray<Asked> = [];
@@ -181,7 +188,10 @@ export function createRequests(host: RequestHost): Requests {
 
   const answered = (question: Question["questions"][number]) => {
     const answer = answers[question.id];
-    return answer !== undefined && (answer.selected.length > 0 || answer.text !== "");
+    return (
+      answer !== undefined &&
+      (answer.selected.length > 0 || answer.text !== "" || (answer.attachments?.length ?? 0) > 0)
+    );
   };
   const send = async (id: string, work: () => Promise<boolean>) => {
     if (sending === id) return;
@@ -357,10 +367,18 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       return request?.kind === "plan" || asked()?.freeText === true;
     },
-    answerInWords: (text) => {
+    question: () => {
+      const request = current();
+      const now = asked();
+      return request?.kind === "question" && now ? { request: request.id, id: now.id } : null;
+    },
+    answerInWords: (text, files = []) => {
       const now = asked();
       if (!now || !open()) return;
-      answers = { ...answers, [now.id]: { selected: [], text } };
+      answers = {
+        ...answers,
+        [now.id]: { selected: [], text, ...(files.length > 0 && { attachments: files }) },
+      };
       advance();
     },
     steps: () => {
@@ -453,7 +471,7 @@ export function createRequests(host: RequestHost): Requests {
         others: all.length - 1,
         step,
         choices: choices(),
-        typed: asked() ? (answers[asked()!.id]?.text ?? "") : "",
+        typed: asked() ? typedAs(answers[asked()!.id]) : "",
         mark: !focused ? null : request.kind === "secret" ? fields.at() : mark,
         focused,
         typing,

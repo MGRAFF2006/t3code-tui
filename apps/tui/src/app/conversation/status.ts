@@ -241,6 +241,8 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
         ]),
     ...(needsNewLine && !request ? ["box.newLine"] : []),
     "box.other",
+    // Only where it helps: most drafts are sent at once.
+    ...(box.isEmpty() ? ["box.stash"] : []),
     ...(goesOn(desk) || box.failedUploads() !== null ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request

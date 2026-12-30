@@ -1,6 +1,7 @@
 /** The keys of the box and of the marked thing. */
 import type { Action, App } from "../types.ts";
 import { moreActions } from "./more.ts";
+import { stashActions } from "./stash.ts";
 import type { Conversation } from "./types.ts";
 
 const conversation = (app: App) => {
@@ -94,5 +95,6 @@ export const conversationActions: ReadonlyArray<Action> = [
     when: (app) => conversation(app) !== null,
     run: (app) => conversation(app)?.openInBrowser(),
   },
+  ...stashActions,
   ...moreActions,
 ];

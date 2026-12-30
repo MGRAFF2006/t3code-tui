@@ -121,6 +121,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const box = createBox(handle.draft, {
     changed: redraw,
     fail: app.fail,
+    beforeFiles: () => {
+      const question = requests.question();
+      if (box.mode() !== null || question === null || !requests.takesWords() || begunBefore) return;
+      box.enter({
+        kind: "answer",
+        key: `${question.request}:${question.id}`,
+        text: box.text(),
+        files: { own: [], draft: handle.answerBox(question.request, question.id) },
+      });
+      go("write");
+    },
     typed: (text) => {
       if (text === "") begunBefore = false;
     },
@@ -269,6 +280,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     const before = requests.current();
     requests.update(asked());
     const now = requests.current();
+    if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
       if (!known) {
         known = true;
