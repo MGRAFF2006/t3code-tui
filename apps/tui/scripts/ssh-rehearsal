@@ -1,0 +1,342 @@
+#!/usr/bin/env bun
+// ssh-rehearsal PROGRAM [--server FOLDER]: connects a machine as people have them, over a real sshd, before every release.
+// It makes that machine on this computer: a person of its own whose login shell greets with JSON, Tailscale that serves T3
+// over https (a stand-in with answers of the same shape), and a T3 Code that listens in the network too, once installed as
+// people install it and once from source (FOLDER is apps/server of a checkout with its packages). On it are tried: connecting,
+// a second start, a tunnel that breaks, a restart of T3 there, the way over https, and what the last published version left.
+// Only for a test box: it needs sudo, sshd, tmux, Node, OpenSSL and the network, and takes everything away again.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import https from "node:https";
+import http from "node:http";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const app = path.resolve(import.meta.dirname, "..");
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { server: { type: "string", default: path.join(app, "../server") } },
+});
+const program = path.resolve(positionals[0] ?? "");
+const checkout = path.resolve(values.server, "../..");
+if (positionals.length !== 1 || !fs.existsSync(program) || !fs.existsSync(path.join(checkout, "apps/server/src/bin.ts"))) {
+  console.error("ssh-rehearsal PROGRAM [--server FOLDER]");
+  process.exit(2);
+}
+if (spawnSync("sudo", ["-n", "true"]).status !== 0) {
+  console.error("It makes a person of its own on this computer, which needs sudo without a password.");
+  process.exit(2);
+}
+
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "t3-tui-ssh-"));
+const inHome = (...parts) => path.join(home, ...parts);
+const person = `t3r${process.pid}`;
+const socket = path.basename(home);
+const name = `${person}.tail1234.ts.net`;
+const there = `/home/${person}`;
+/** Read-only and not below the home, which is deleted at the end. */
+const source = `/mnt/${person}`;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
+const root = (...args) => run("sudo", ["-n", ...args]);
+/** As that person, with nothing of the one who runs this. */
+const PATH = `${there}/.local/bin:${there}/bin:/usr/local/bin:/usr/bin:/bin`;
+const asPerson = (line) => ["-n", "-u", person, "env", "-i", `HOME=${there}`, `USER=${person}`, "SHELL=/bin/bash", "LANG=C.UTF-8", `PATH=${PATH}`, "T3CODE_NO_BROWSER=1", "T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0", "bash", "-c", `cd; ${line}`];
+const personRuns = (line) => run("sudo", asPerson(line));
+const write = (file, text, mode = "644") => {
+  const mine = inHome("file");
+  fs.writeFileSync(mine, text);
+  root("install", "-D", "-o", person, "-g", person, "-m", mode, mine, `${there}/${file}`);
+};
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = net.createServer().listen(0, "0.0.0.0", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
+let proxy = null;
+function clean() {
+  spawnSync("tmux", ["-L", socket, "kill-server"]);
+  proxy?.close();
+  const quietly = (...args) => spawnSync("sudo", ["-n", ...args], { stdio: "ignore" });
+  if (fs.existsSync(inHome("sshd.pid"))) quietly("kill", fs.readFileSync(inHome("sshd.pid"), "utf8").trim());
+  quietly("pkill", "-KILL", "-u", person);
+  quietly("umount", source);
+  quietly("rmdir", source);
+  quietly("sed", "-i", `/ ${name}$/d`, "/etc/hosts");
+  // Its last program may still be ending.
+  for (let tries = 0; tries < 20 && quietly("userdel", "-r", person).status === 8; tries += 1) Bun.sleepSync(250);
+  fs.rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+}
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+  process.on(signal, () => {
+    clean();
+    process.exit(130);
+  });
+
+// The client.
+const tmux = (...args) => spawnSync("tmux", ["-L", socket, ...args], { encoding: "utf8" }).stdout ?? "";
+const screen = () => tmux("capture-pane", "-p", "-t", "t3");
+const press = (...keys) => tmux("send-keys", "-t", "t3", ...keys);
+const type = (text) => tmux("send-keys", "-t", "t3", "-l", text);
+const wrong = (what) => new Error(`${what}\n\nThe screen:\n${screen().trimEnd()}`);
+async function see(what, check, wait = 30_000) {
+  for (const begun = performance.now(); performance.now() - begun < wait; await pause(100))
+    if (typeof check === "string" ? screen().includes(check) : check(screen())) return performance.now() - begun;
+  throw wrong(`Not seen in ${wait / 1_000} s: ${what}`);
+}
+function start(client, binary, more = {}) {
+  tmux("kill-session", "-t", "t3");
+  const folder = inHome(client);
+  fs.mkdirSync(path.join(folder, "bin"), { recursive: true });
+  // `ssh` takes the settings of the person who is signed in, whatever HOME says.
+  fs.writeFileSync(path.join(folder, "bin/ssh"), `#!/bin/sh\nexec /usr/bin/ssh -F ${inHome("ssh_config")} "$@"\n`, { mode: 0o755 });
+  const environment = { HOME: folder, PATH: `${folder}/bin:/usr/bin:/bin`, LANG: "C.UTF-8", TERM: "xterm-256color", SHELL: "/bin/sh", T3_TUI_NO_UPDATE_CHECK: "1", ...more };
+  const words = Object.entries(environment).map(([key, value]) => `'${key}=${value}'`);
+  run("tmux", ["-L", socket, "new-session", "-d", "-s", "t3", "-x", "100", "-y", "30", `env -i ${words.join(" ")} ${binary}; exec sleep 600`]);
+}
+const NAME = "tatami";
+/** The machine stands in the title, and nothing of it is still on its way. */
+const isConnected = (shown) => {
+  const [title] = shown.split("\n", 1);
+  return title.includes("Threads") && title.includes(NAME) && !/connecting|offline|sign-in/iu.test(title);
+};
+async function connect() {
+  await see("the first screen", (shown) => shown.trim().split("\n").length > 3);
+  await pause(1_500);
+  press("C-k");
+  await see("the palette", "Threads and commands");
+  type("connect a machine");
+  await pause(500);
+  press("Enter");
+  await see("the machines", "A name, or user@host");
+  type("rehearsal");
+  await pause(500);
+  press("Enter");
+  let refused = false;
+  await see("connected, or why not", (shown) => {
+    refused = shown.includes("could not be connected");
+    // The page of a first start can stay in front, and a thread to begin with comes there by itself.
+    const isBusy = /Looking for|Trying|Signing in|Connecting|Starting/u.test(shown);
+    if (/^ (?:New thread|Connect)\s*\n/u.test(shown) && !isBusy) press("Escape");
+    return refused || isConnected(shown);
+  }, 60_000);
+  if (refused) throw wrong("It could not be connected.");
+}
+/** Without a thread the program begins with a new one, in front of the list that names the machine. */
+const connected = (what, wait = 45_000) =>
+  see(what, (shown) => {
+    if (shown.startsWith(" New thread")) press("Escape");
+    return isConnected(shown);
+  }, wait);
+/** The way that is in use, as the page of the machine names it. */
+async function way(wanted) {
+  press("Escape");
+  press("C-k");
+  await see("the palette", "Threads and commands");
+  type("environments");
+  await pause(500);
+  press("Enter");
+  await see("the machines", "Connect a machine");
+  press("g");
+  if (!screen().split("\n").some((line) => line.startsWith("▎") && line.includes(NAME))) press("Down");
+  press("Enter");
+  await see("the page of the machine", "Ways to it");
+  const line = /Ways to it.*/u.exec(screen())[0];
+  if (!line.includes(wanted) || !line.includes("in use")) throw wrong(`It should be used through ${wanted}.`);
+  for (let left = 0; left < 3; left += 1) press("Escape");
+}
+async function quit() {
+  press("C-q");
+  await pause(1_500);
+}
+/** The tunnel of this client, and no other `ssh`. */
+function breakTunnel() {
+  const found = run("ps", ["-eo", "pid,args"]).split("\n").filter((line) => line.includes(inHome("ssh_config")) && / -L /u.test(line));
+  if (found.length === 0) throw wrong("There is no tunnel to break.");
+  for (const line of found) process.kill(Number.parseInt(line, 10), "SIGKILL");
+}
+
+// The machine.
+let port = 0;
+let serve = null;
+async function stopT3() {
+  if (serve !== null) {
+    const pid = /"pid":\s*(\d+)/u.exec(root("cat", `${there}/.t3/userdata/server-runtime.json`))?.[1];
+    if (pid) root("kill", pid);
+    await new Promise((resolve) => (serve.exitCode === null ? serve.once("exit", resolve) : resolve()));
+  }
+  serve = null;
+}
+async function startT3(command, host) {
+  await stopT3();
+  const log = fs.openSync(inHome("server.log"), "w");
+  serve = spawn("sudo", asPerson(`exec ${command} serve --port ${port} --host ${host}`), { stdio: ["ignore", log, log] });
+  const answers = () => fetch(`http://127.0.0.1:${port}/.well-known/t3/environment`).then((answer) => answer.json(), () => null);
+  for (let waited = 0; !(await answers())?.environmentId; waited += 250) {
+    if (serve.exitCode !== null || waited > 120_000)
+      throw new Error(`T3 did not start there:\n${fs.readFileSync(inHome("server.log"), "utf8").slice(-1_500)}`);
+    await pause(250);
+  }
+}
+
+/** Shapes as `tailscale` 1.98 prints them, with nothing of a real one. */
+const STATUS = {
+  Version: "1.98.0", TUN: true, BackendState: "Running", HaveNodeKey: true, AuthURL: "", TailscaleIPs: ["100.80.1.2", "fd7a:115c:a1e0::1"],
+  Self: { ID: "n1", PublicKey: "nodekey:0", HostName: person, DNSName: `${name}.`, OS: "linux", UserID: 1, TailscaleIPs: ["100.80.1.2", "fd7a:115c:a1e0::1"], CapMap: { https: null, funnel: null } },
+  Health: [], MagicDNSSuffix: "tail1234.ts.net", CurrentTailnet: { Name: "a@b.c", MagicDNSSuffix: "tail1234.ts.net", MagicDNSEnabled: true }, CertDomains: [name], Peer: null, User: { 1: { ID: 1, LoginName: "a@b.c" } }, ClientVersion: null,
+};
+async function makeMachine() {
+  root("useradd", "-m", "-s", "/bin/bash", person);
+  // No password, and still not locked, which sshd would refuse.
+  root("usermod", "-p", "*", person);
+  port = await freePort();
+  const [ssh, secure] = [await freePort(), await freePort()];
+  write(".profile", `echo '{"remotePort":1,"credential":"no"}'\necho 'Welcome {to} the {box'\nPATH=${PATH}\n`);
+  write(".bashrc", "");
+  const web = { TCP: { [secure]: { HTTPS: true } }, Web: { [`${name}:${secure}`]: { Handlers: { "/": { Proxy: `http://127.0.0.1:${port}` } } } } };
+  write("bin/tailscale", `#!/bin/sh\nif [ "$1" = serve ]; then cat <<'J'\n${JSON.stringify(web, null, 2)}\nJ\nelse cat <<'J'\n${JSON.stringify(STATUS, null, 2)}\nJ\nfi\n`, "755");
+
+  for (const key of ["host", "me"]) run("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", inHome(key)]);
+  write(".ssh/authorized_keys", fs.readFileSync(inHome("me.pub"), "utf8"), "600");
+  fs.writeFileSync(inHome("sshd_config"), `Port ${ssh}\nListenAddress 0.0.0.0\nHostKey ${inHome("host")}\nPidFile ${inHome("sshd.pid")}\nAllowUsers ${person}\nPasswordAuthentication no\nStrictModes no\nUsePAM no\n`);
+  root("mkdir", "-p", "/run/sshd");
+  root("/usr/sbin/sshd", "-f", inHome("sshd_config"));
+  // By the address in the network, as from another computer.
+  const address = Object.values(os.networkInterfaces()).flat().find((each) => each?.family === "IPv4" && !each.internal)?.address ?? "127.0.0.1";
+  fs.writeFileSync(inHome("ssh_config"), `Host rehearsal\n  HostName ${address}\n  Port ${ssh}\n  User ${person}\n  IdentityFile ${inHome("me")}\n  IdentitiesOnly yes\n  StrictHostKeyChecking no\n  LogLevel ERROR\n  UserKnownHostsFile ${inHome("known_hosts")}\n`);
+
+  const tls = (...args) => run("openssl", args, { cwd: home });
+  tls("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-keyout", "ca.key", "-out", "ca.pem", "-subj", "/CN=Rehearsal");
+  tls("req", "-newkey", "rsa:2048", "-nodes", "-keyout", "tls.key", "-out", "tls.req", "-subj", `/CN=${name}`);
+  fs.writeFileSync(inHome("tls.ext"), `subjectAltName=DNS:${name}`);
+  tls("x509", "-req", "-in", "tls.req", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-days", "2", "-extfile", "tls.ext", "-out", "tls.pem");
+  root("sh", "-c", `echo '127.0.0.1 ${name}' >>/etc/hosts`);
+  proxy = serveSecurely(secure);
+}
+/** What Tailscale Serve does: https in front of T3, which learns from the headers how it was asked. */
+function serveSecurely(at) {
+  const forwarded = { "x-forwarded-proto": "https", "x-forwarded-host": `${name}:${at}`, "x-forwarded-for": "100.80.9.9" };
+  const files = { key: fs.readFileSync(inHome("tls.key")), cert: fs.readFileSync(inHome("tls.pem")) };
+  const front = https.createServer(files, (request, response) => {
+    const behind = http.request({ host: "127.0.0.1", port, path: request.url, method: request.method, headers: { ...request.headers, ...forwarded } }, (answer) => {
+      response.writeHead(answer.statusCode, answer.headers);
+      answer.pipe(response);
+    });
+    behind.on("error", () => response.destroy());
+    request.pipe(behind);
+  });
+  front.on("upgrade", (request, client, head) => {
+    const behind = net.connect(port, "127.0.0.1", () => {
+      const lines = [];
+      for (let index = 0; index < request.rawHeaders.length; index += 2) lines.push(`${request.rawHeaders[index]}: ${request.rawHeaders[index + 1]}`);
+      for (const [key, value] of Object.entries(forwarded)) lines.push(`${key}: ${value}`);
+      behind.write(`${request.method} ${request.url} HTTP/1.1\r\n${lines.join("\r\n")}\r\n\r\n`);
+      behind.write(head);
+      behind.pipe(client).pipe(behind);
+    });
+    behind.on("error", () => client.destroy());
+    client.on("error", () => behind.destroy());
+  });
+  return front.listen(at, "127.0.0.1");
+}
+
+const failures = [];
+async function step(what, work) {
+  const begun = performance.now();
+  try {
+    await work();
+    console.log(`  ok     ${String(((performance.now() - begun) / 1_000).toFixed(1)).padStart(5)} s  ${what}`);
+  } catch (error) {
+    failures.push(what);
+    console.log(`  FAILS           ${what}\n${String(error?.message ?? error).replaceAll(/^/gmu, "    ")}`);
+  }
+}
+
+try {
+  await makeMachine();
+  const node = run("node", ["-p", "process.execPath"]).trim();
+  root("mkdir", "-p", source);
+  root("mount", "--bind", "-o", "ro", checkout, source);
+  root("install", "-D", "-o", person, "-m", "755", node, `${there}/node/bin/node`);
+  const installed = personRuns("{ curl -fsSL https://t3.codes/install.sh -o install.sh && sh install.sh; } >install.log 2>&1; { command -v t3 && t3 --version; } || tail -n 20 install.log").trim().replace("\n", ", ");
+  if (!/t3 v\d/u.test(installed)) throw new Error(`T3 could not be installed there:\n${installed}`);
+  const published = inHome("published");
+  run("sh", [path.join(app, "scripts/install.sh")], { env: { HOME: home, PATH: process.env.PATH, SHELL: "/bin/sh", T3_TUI_BIN: published } });
+  const last = run(path.join(published, "t3-tui"), ["--version"]).trim();
+  run("tmux", ["-L", socket, "new-session", "-d", "-s", "stays", "exec sleep 3600"]);
+
+  console.log(`After an update from ${last}`);
+  // Before T3 from source, which may change the database so that the installed one cannot read it.
+  await startT3("t3", "0.0.0.0");
+  personRuns(`t3 environment name ${NAME}`);
+  let could = true;
+  try {
+    start("updated", path.join(published, "t3-tui"));
+    await connect();
+    await quit();
+  } catch (error) {
+    // That is what the update should repair, and no fault of the new one.
+    could = false;
+    console.log(`  note            ${last} itself could not connect it: ${error.message}`);
+  }
+  await step(could ? "a machine that it connected is there" : "the new one connects it with what the old one left", async () => {
+    start("updated", program);
+    if (could) await connected("the machine after the update");
+    else await connect();
+    await quit();
+  });
+  for (const [kind, command] of [
+    [`T3 installed there (${installed})`, "t3"],
+    ["T3 from source there", `${there}/node/bin/node ${source}/apps/server/src/bin.ts`],
+  ]) {
+    console.log(kind);
+    const client = command === "t3" ? "installed" : "source";
+    await startT3(command, "0.0.0.0");
+    await step("connects, through the tunnel", async () => {
+      start(client, program);
+      await connect();
+      await way("SSH");
+    });
+    await step("is there again after a restart of this program", async () => {
+      await quit();
+      start(client, program);
+      await connected("the machine after a restart");
+      await way("SSH");
+    });
+    await step("comes back when the tunnel breaks", async () => {
+      breakTunnel();
+      await see("that the connection is gone", (shown) => !isConnected(shown), 60_000);
+      await connected("the machine after the tunnel broke");
+    });
+    await step("comes back when T3 there was restarted", async () => {
+      await startT3(command, "0.0.0.0");
+      await connected("the machine after T3 was restarted");
+      await quit();
+    });
+    await step("uses https where T3 there listens only for itself", async () => {
+      await startT3(command, "127.0.0.1");
+      const trust = { NODE_EXTRA_CA_CERTS: inHome("ca.pem") };
+      start(`${client}-https`, program, trust);
+      await connect();
+      await way("https://");
+      await quit();
+      start(`${client}-https`, program, trust);
+      await connected("the machine over https after a restart");
+      await quit();
+    });
+  }
+
+  console.log(failures.length === 0 ? "Machines can be connected over SSH." : `${failures.length} of the tries FAILED.`);
+  process.exitCode = failures.length === 0 ? 0 : 1;
+} catch (error) {
+  console.error(`The rehearsal could not be made. ${error?.stderr || error?.message || error}`);
+  process.exitCode = 2;
+} finally {
+  clean();
+}
+process.exit();

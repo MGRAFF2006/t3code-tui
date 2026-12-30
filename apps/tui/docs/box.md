@@ -19,6 +19,11 @@ host name `tuibox`.
   the servers and tmux sessions of everybody ended.
 - `apps/tui/scripts/box-sync NAME` copies this checkout's `apps/tui` into an installed worktree `~/t/NAME` on the box.
   Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check apps/tui` (format, lint, types) and `vp test run apps/tui/src/...`.
+- **Before every release, after the smoke test:** connecting a machine over SSH, on a machine as people have them (another
+  person behind a real sshd whose shell greets with JSON, Tailscale serving https, T3 installed and from source). It needs about
+  two minutes, starts on the box, and ends with 1 when a try failed:
+  `~/bin/one ~/t/NAME/apps/tui/scripts/ssh-rehearsal PROGRAM --server ~/w/next/apps/server`
+  On 2026-12-30 two releases could not connect a machine with Tailscale, because every try had been without one.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
