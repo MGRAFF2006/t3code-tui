@@ -15,6 +15,7 @@ import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import { setClock } from "../format.ts";
+import { hiddenIn } from "../hiding.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
@@ -126,6 +127,7 @@ export function createApp(options: AppOptions): RunningApp {
     setClock(settings.clock);
     renderer.configure({
       nerdFont: settings.symbols === "nerd",
+      hide: settings.broadcast ? hiddenIn : null,
       theme: {
         changes: settings.diffColours,
         ...(settings.colours !== "terminal" && { assume: settings.colours }),
@@ -153,6 +155,7 @@ export function createApp(options: AppOptions): RunningApp {
       const looks =
         next.symbols !== settings.symbols ||
         next.clock !== settings.clock ||
+        next.broadcast !== settings.broadcast ||
         next.colours !== settings.colours ||
         next.diffColours !== settings.diffColours;
       settings = next;
@@ -382,6 +385,11 @@ export function createApp(options: AppOptions): RunningApp {
 
   const needing = () => waiting(steady.get());
   const corner = (page: Page): ReadonlyArray<Span> => {
+    const calls = calling(page);
+    if (!settings.broadcast) return calls;
+    return [quiet("hidden"), ...(calls.length > 0 ? [quiet("   ")] : []), ...calls];
+  };
+  const calling = (page: Page): ReadonlyArray<Span> => {
     const own = page.corner?.();
     if (own) return own;
     const ref = page === list ? null : page.thread?.();

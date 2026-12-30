@@ -3,6 +3,7 @@
  * progress in the tab. On the page nothing pops up; there the count and Ctrl+G do this. What counts are T3's own kinds:
  * approvals, questions and failures always, finished turns unless somebody only wants to be called.
  */
+import { hide } from "../hiding.ts";
 import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
 import type { Overview, ThreadRow } from "../../client/types.ts";
 import type { Terminal } from "../../term/types.ts";
@@ -97,19 +98,20 @@ export function createAlerts(options: {
     if (news.length === 0) return;
     if (settings().bell) terminal.bell();
     if (!settings().notifications) return;
+    const told = (text: string) => (settings().broadcast ? hide(text) : text);
     if (news.length > MANY) {
       const calls = news.filter(({ alert }) => alert.kind === "needs").length;
       terminal.notify(
         calls > 0 ? `${calls} threads need you` : `${news.length} threads have news`,
-        news.map(({ row }) => row.title).join(", "),
+        told(news.map(({ row }) => row.title).join(", ")),
         "",
       );
       return;
     }
     for (const { row, alert } of news)
       terminal.notify(
-        alert.title,
-        row.projectTitle === "" ? row.title : `${row.title}, ${row.projectTitle}`,
+        told(alert.title),
+        told(row.projectTitle === "" ? row.title : `${row.title}, ${row.projectTitle}`),
         row.key,
       );
   };

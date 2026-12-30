@@ -167,6 +167,13 @@ it("says why something of the desktop app is not a setting here, and lets the te
   expect(test.settings().textWidth).toBe("all");
 });
 
+it("says that broadcast mode knows patterns only when it is switched on", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+k>broadcast<enter>", "<enter>");
+  expect(test.settings().broadcast).toBe(true);
+  expect(test.screen.text()).toContain("It knows patterns, not every secret");
+});
+
 it("shows every time on the clock of the person, also in what is on the screen already", async () => {
   const test = createTestApp({ size: [200, 40] });
   await test.play("<ctrl+k>member<enter>");

@@ -6,6 +6,7 @@ import { measure } from "../../ui/text/cells.ts";
 import { clean } from "../../ui/text/clean.ts";
 import type { Block, Line, Span, Style, Surface } from "../../ui/types.ts";
 import type { Dock } from "../types.ts";
+import { hiddenIn } from "../hiding.ts";
 import { guestLines, isUnknown, unknownLines } from "./guest.ts";
 import { offerLines } from "./offer.ts";
 import type { Asked, Choice } from "./request-types.ts";
@@ -38,6 +39,8 @@ export interface RequestView {
   readonly typing: boolean;
   readonly sending: boolean;
   readonly closed: string | null;
+  /** The screen shows dots for keys, addresses and the like. */
+  readonly isHiding: boolean;
   readonly scroll: Scroll;
   readonly onChoose: (index: number) => void;
   readonly onScroll: (rows: number) => void;
@@ -114,9 +117,34 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
   ];
 }
 
+const textOf = ({ spans }: Line) => spans.map(({ text }) => text).join("");
+
+/** Nobody should allow what they cannot see without knowing it. */
+function hiddenWords(view: RequestView, asked: ReadonlyArray<Line>): string | null {
+  if (!view.isHiding) return null;
+  const rows = [
+    titleOf(view)
+      .map(({ text }) => text)
+      .join(""),
+    ...asked.map(textOf),
+    ...view.choices.map(({ label, note = "" }) => `${label} ${note}`),
+  ];
+  const parts = hiddenIn(rows).filter(({ goesOn }) => !goesOn).length;
+  if (parts === 0) return null;
+  const those = parts === 1 ? "1 part of it is" : `${parts} parts of it are`;
+  return `${those} hidden by broadcast mode. ^K “Broadcast mode” leads to the setting.`;
+}
+
 /** Always in sight, between what is asked and the answers. */
-function warnings({ request, closed }: RequestView, width: number): ReadonlyArray<Line> {
+function warnings(
+  view: RequestView,
+  asked: ReadonlyArray<Line>,
+  width: number,
+): ReadonlyArray<Line> {
+  const { request, closed } = view;
+  const hidden = hiddenWords(view, asked);
   const texts = [
+    ...(hidden === null ? [] : [hidden]),
     ...("blocked" in request && request.blocked ? [request.blocked] : []),
     ...(closed ? [closed] : []),
     ...((request.kind === "approval" && request.detail && hides(request.detail)) ||
@@ -212,7 +240,7 @@ export function drawRequest(view: RequestView): Dock {
 
   const parts = (width: number, most: number) => {
     const top = above(view, width);
-    const middle = warnings(view, width);
+    const middle = warnings(view, top, width);
     const rows = answers ? choiceRows(view, width) : [];
     const gap = rows.length > 0 && top.length + middle.length > 0 ? 1 : 0;
     const fixed = middle.length + gap;

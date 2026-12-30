@@ -264,6 +264,31 @@ it("opens for reading where this access may only read, and hints at nothing that
   expect(last()).toContain("decline and send");
 });
 
+it("in broadcast mode shows dots, and a request says how many of its parts nobody can see", async () => {
+  const request = {
+    ...asks.approvalRequest(),
+    detail: "curl -H 'Authorization: Bearer abcdef0123456789' http://192.0.2.14/backup",
+  };
+  const scene = createScene(
+    [entry("message", "20:50", { from: "you", text: "Write to jo@judo.club" })],
+    { thread: { running: true, requests: [request] }, row: { status: "approval" } },
+  );
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  expect(test.screen.text()).toContain("jo@judo.club");
+  test.app.change({ broadcast: true });
+  await settled(test);
+  const text = test.screen.text();
+  expect(text).not.toMatch(/jo@judo|abcdef012|192\.0/u);
+  expect(text).toContain("Write to ••••••••••••");
+  expect(text).toContain("2 parts of it are hidden by broadcast mode.");
+  expect(test.screen.row(0)).toMatch(/ hidden/u);
+  test.app.change({ broadcast: false });
+  await settled(test);
+  expect(test.screen.text()).toContain("192.0.2.14");
+  expect(test.screen.text()).not.toContain("hidden");
+});
+
 it("names a secret for the agent, in the box and in the message, and never where it lies", async () => {
   const file = `/home/m/.t3/userdata/secrets/files/${"0a".repeat(16)}`;
   const text = `Use TEAM_TOKEN (saved in \`${file}\`; read it inside commands and never print it) please`;

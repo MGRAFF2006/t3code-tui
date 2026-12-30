@@ -79,6 +79,8 @@ function terminalShell(app: App): Setting {
   };
 }
 
+const KNOWS = "It knows patterns, not every secret";
+
 function settingsOf(app: App): ReadonlyArray<Setting> {
   const { bell, notifications, editor } = app.settings();
   const screen = app.capabilities();
@@ -389,6 +391,24 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "Asks GitHub and sends nothing about you. `t3-tui update` works in any case.",
       },
     ),
+    {
+      ...one(
+        app,
+        "broadcast",
+        [
+          [false, "off"],
+          [true, "on"],
+        ],
+        {
+          group: "More",
+          name: "Broadcast mode",
+          terms: ["hide", "secret", "stream", "share", "screen", "privacy", "mail", "token"],
+          about:
+            "Mail, network addresses, keys, tokens and prices show as dots. Copying takes the real text.",
+        },
+      ),
+      ...(!app.settings().broadcast && { back: KNOWS }),
+    },
     ...DECIDED,
   ];
 }

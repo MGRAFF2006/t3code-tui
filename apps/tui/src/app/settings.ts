@@ -54,6 +54,8 @@ export interface Settings {
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
   /** Both only ring while the terminal is not in front. */
+  /** Mail addresses, keys and the like stand as dots on the screen. */
+  readonly broadcast: boolean;
   readonly bell: boolean;
   readonly notifications: boolean;
   /** What they are about. */
@@ -102,6 +104,7 @@ export const DEFAULTS: Settings = {
   shrinkImages: true,
   symbols: null,
   colours: "terminal",
+  broadcast: false,
   bell: false,
   notifications: false,
   alertNeeds: true,
@@ -172,6 +175,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     shrinkImages: raw.shrinkImages !== false,
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
+    broadcast: raw.broadcast === true,
     bell: raw.bell === true,
     notifications: raw.notifications === true,
     alertNeeds: raw.alertNeeds !== false,

@@ -478,6 +478,7 @@ export function createRequests(host: RequestHost): Requests {
         typing,
         sending: sending === request.id,
         closed: host.closed(),
+        isHiding: host.isHiding(),
         scroll,
         onChoose: (index) => {
           mark = index;

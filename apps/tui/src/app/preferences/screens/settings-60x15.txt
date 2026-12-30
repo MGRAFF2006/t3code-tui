@@ -10,7 +10,7 @@
    Progress in the tab                                   on
 
    Pages
-   ↓ 13 more
+   ↓ 15 more
  ▸ Decided elsewhere
  1 changed ───────────────────────────────────── ↑ 26 lines
  Usually off.  A sound or a mark at the tab, as your termi…

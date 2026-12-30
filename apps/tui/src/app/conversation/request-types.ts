@@ -78,6 +78,8 @@ export interface RequestHost {
   /** Why nothing can be answered now, such as a machine that is away. */
   readonly closed: () => string | null;
   readonly fail: (reason: string) => void;
+  /** Broadcast mode: the screen shows dots for parts of what is asked. */
+  readonly isHiding: () => boolean;
   readonly redraw: () => void;
 }
 

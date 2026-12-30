@@ -1,23 +1,20 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev,…   laptop offline │ Settings   This terminal                                      2 need you ^G
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 21 lines
-   Größere Anzeige für 日本語 names…   1h │   Changes
- ! Add keyboard control for penalti…  11m │   Old and new side by side                               when there is room
- ? Which date format for the traini…  19m │   Files open at the start                                    the first ones
- ○ Watch the restore run               5m │   Changes of blanks only                                              shown
- ○ Nightly backup check fails on pr…  43m │   Colours of changes                                          red and green
- ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │   Alerts while the terminal is not in front
-   Move member list to server rende…   2h │▎  Bell                                                                   on
- ○ Refactor the alert rules            1d │   Notifications                                                         off
-                                          │   When a thread needs you                                                on
-   Working, nothing known of laptop       │   When a thread fails                                                    on
-                                          │   When a turn is done                                                    on
- ▸ Snoozed 1   ▸ Settled 61               │   Progress in the tab                                                    on
-                                          │
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 24 lines
+   Größere Anzeige für 日本語 names…   1h │   Changes of blanks only                                              shown
+ ! Add keyboard control for penalti…  11m │   Colours of changes                                          red and green
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │   Alerts while the terminal is not in front
+ ○ Nightly backup check fails on pr…  43m │▎  Bell                                                                   on
+ ✓ Golden score timer drifts after…   30m │   Notifications                                                         off
+ ○ Plan the switch to ZFS mirrors      2d │   When a thread needs you                                                on
+   Move member list to server rende…   2h │   When a thread fails                                                    on
+ ○ Refactor the alert rules            1d │   When a turn is done                                                    on
+                                          │   Progress in the tab                                                    on
+   Working, nothing known of laptop       │
                                           │   Pages
-                                          │   Links to pull requests open                                          here
+ ▸ Snoozed 1   ▸ Settled 61               │   Links to pull requests open                                          here
                                           │
                                           │   Asking
                                           │   Ask before                                                         2 of 4
@@ -36,29 +33,29 @@
                                           │   Program
                                           │   Look for new versions                                          once a day
                                           │
+                                          │   More
+                                          │   Broadcast mode                                                        off
+                                          │
                                           │ ▸ Decided elsewhere
-─────────────────────────────── 9 threads │ 1 changed ───────────────────────────────────────────────────── 48 settings
+─────────────────────────────── 9 threads │ 1 changed ───────────────────────────────────────────────────── 49 settings
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
+ f bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb dghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiih
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d
- bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
                                           d   bbbbb
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d   bbbbbb
                                           d
@@ -77,6 +74,9 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d   bbbbbbb
                                           d
                                           d
+                                          d   bbbb
+                                          d
+                                          d
                                           d bbbbbbbbbbbbbbbbbbb
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
            bbbbbbbb                       d bbbbbbbbbbbbbb
@@ -88,7 +88,7 @@ c  woke
 d  rule
 e  needs bold
 f  quiet bold
-g  done bold
-h  accent on marked
-i  text on marked
-j  text bold on marked
+g  accent on marked
+h  text on marked
+i  text bold on marked
+j  done bold

@@ -98,6 +98,7 @@ export function createAnswering(input: {
     redraw: () => app.redraw(),
     fail: app.fail,
     closed: input.closed,
+    isHiding: () => app.settings().broadcast,
     decide: async (request, decision) => {
       const isChild = children.of(request.id) !== null;
       const done = await app.act(
