@@ -5,7 +5,7 @@ import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { isFresh, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
-import { removeQueued } from "./marked.ts";
+import { NEXT_IN_LINE, removeQueued, takesNothing } from "./marked.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
@@ -69,8 +69,18 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const holds = () => box.mode() === null && !box.isEmpty() && desk.holdsBack();
   const toAgent = (): Delivery =>
     handle.get().running && handle.get().deliveries.includes("steer") ? "steer" : deliver("enter");
-  const canSendQueued = () =>
+  const isAtQueue = () =>
     !desk.away() && box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
+  const canSendQueued = () => isAtQueue() && takesNothing(desk, "") === null;
+  /** Ctrl+S is the habit for "now". Where that cannot be it says so, instead of doing something else with the text. */
+  const notNow = (): string | null => {
+    if (desk.away() || box.mode() !== null || holds() || answers() || declines() > 0) return null;
+    if (isAtQueue())
+      return app.client.stash.get().length > 0 ? null : takesNothing(desk, NEXT_IN_LINE);
+    return box.isEmpty() || app.settings().enterWhileWorking === "steer"
+      ? null
+      : takesNothing(desk, "Enter puts it in line.");
+  };
 
   const deliver = (how: "enter" | "other"): Delivery =>
     // T3 never puts such a message into a turn that runs.
@@ -211,10 +221,13 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (canSendQueued() || holds()) return true;
       // Whatever it would do later, now it only waits, and Enter says that.
       if (desk.away()) return false;
+      if (notNow() !== null) return true;
       return (
         handle.get().running &&
         !answers() &&
-        (declines() > 0 || deliver("other") !== deliver("enter"))
+        (declines() > 0 ||
+          deliver("other") !== deliver("enter") ||
+          (!box.isEmpty() && takesNothing(desk, "") !== null))
       );
     },
     submit: (how) => {
@@ -241,6 +254,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         else desk.find.go("older");
         return;
       }
+      const refusal = how === "other" ? notNow() : null;
+      if (refusal !== null) return app.fail(refusal);
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
         const first = firstQueued();
         if (how === "other" && first)
@@ -348,6 +363,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
               ? "send from here"
               : "older";
       if (how === "other" && canSendQueued()) return "send queued";
+      if (how === "other" && notNow() !== null) return "";
       if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;

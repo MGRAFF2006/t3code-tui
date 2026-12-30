@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# add BASE_DIR [THREADS_FOLDER]: puts the replay agent into the settings of a test server that is not running yet.
-# With the folder of a project it also starts one thread for each scenario, once the server runs.
+# add BASE_DIR: puts the replay agents into the settings of a test server that is not running yet.
 set -euo pipefail
 base=$1; here=$(cd "$(dirname "$0")" && pwd)
 node - "$base/userdata/settings.json" "$here/agent.ts" "$(command -v node)" <<'JS'
 const fs = require("node:fs"), path = require("node:path");
 const [, , file, agent, node] = process.argv;
+const base = path.dirname(path.dirname(file));
+/** T3 knows some agents by the name of their program. */
+const named = (name, script) => {
+  const program = path.join(base, "replay-bin", name);
+  fs.mkdirSync(path.dirname(program), { recursive: true });
+  fs.writeFileSync(program, `#!/bin/sh\nexec "${node}" "${script}" "$@"\n`, { mode: 0o755 });
+  return program;
+};
 const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
 // In the other modes T3 answers approvals by itself.
 settings.defaultRuntimeMode = "approval-required";
@@ -16,7 +23,22 @@ settings.providerInstances = {
     displayName: "Replay for the terminal",
     config: { source: "local", commandPath: node, commandArgs: [agent, "tuiReplay"] },
   },
+  // T3 neither steers nor restarts a turn of Copilot.
+  tuiReplayWaits: {
+    driver: "acpRegistry",
+    displayName: "Replay that cannot be steered",
+    config: { source: "local", commandPath: named("copilot", agent), commandArgs: ["tuiReplayWaits"] },
+  },
+  tuiReplayGoals: {
+    driver: "codex",
+    displayName: "Replay with goals",
+    config: {
+      binaryPath: named("codex", path.join(path.dirname(agent), "codex.ts")),
+      homePath: path.join(base, "replay-codex"),
+    },
+  },
 };
+fs.mkdirSync(path.join(base, "replay-codex"), { recursive: true });
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, JSON.stringify(settings, null, 2));
 JS

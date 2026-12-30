@@ -301,3 +301,24 @@ it("lets /plan with words wait while the agent works, as Enter is set", async ()
   await test.pass(100);
   expect(scene.calls).toContain("send Move it queue");
 });
+
+it("says of an agent that takes nothing while it works what becomes of the message", async () => {
+  const waiting = entry("queued", "20:51", { text: "Then the tests" });
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" }), waiting], {
+    thread: { running: true, deliveries: ["send", "queue", "restart"] },
+  });
+  const test = createTestApp({ client: scene.client, settings: { enterWhileWorking: "queue" } });
+  const last = () => test.screen.row(23);
+  await test.play(scene.keys);
+  expect(last()).not.toContain("send queued");
+  await test.play("<ctrl+s>");
+  expect(last()).toContain("Your message goes next.");
+  await test.play("Now<ctrl+s>");
+  expect(last()).toContain("Enter puts it in line");
+  expect(test.screen.text()).toContain("❯ Now");
+  await test.play("<ctrl+u><tab>");
+  expect(last()).toContain("Enter waits for the agent");
+  expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
+  await test.play("<tab>Now<enter>");
+  expect(scene.calls).toContain("send Now queue");
+});

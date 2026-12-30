@@ -99,6 +99,15 @@ const copied = (app: App, text: string, what: string) => {
   app.copy(text, what, lines > 1 ? count(lines, "line") : undefined);
 };
 
+/** Why nothing gets to the agent before it is done, or null. The end is what the person can do about it. */
+export function takesNothing({ handle }: Pick<Desk, "handle">, instead: string): string | null {
+  const { running, deliveries } = handle.get();
+  return running && !deliveries.includes("steer")
+    ? `The agent takes nothing while it works. ${instead}`
+    : null;
+}
+export const NEXT_IN_LINE = "Your message goes next.";
+
 export function actsOf(
   desk: Desk,
   item: Item | null,
@@ -126,6 +135,11 @@ export function actsOf(
       const { entry } = item;
       if (readsOnly !== null && (entry.kind === "queued" || entry.kind === "unconfirmed"))
         return { words: "sends nothing", run: refuse, sends: true };
+      if (entry.kind === "queued" && takesNothing(desk, "") !== null)
+        return {
+          words: "waits for the agent",
+          run: () => app.fail(takesNothing(desk, NEXT_IN_LINE) ?? ""),
+        };
       if (entry.kind === "queued")
         return {
           words: "send now",

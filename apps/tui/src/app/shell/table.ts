@@ -80,7 +80,7 @@ export function hintsOf(app: App, entries: ReadonlyArray<HintEntry>): ReadonlyAr
     const label = words ?? (typeof action.hint === "function" ? action.hint(app) : action.hint);
     const keys = keyOf(app, action);
     // Without a key it is left to Ctrl+K.
-    if (label === undefined || (keys === "" && action.keys !== undefined)) continue;
+    if (!label || (keys === "" && action.keys !== undefined)) continue;
     hints.push({
       keys,
       label,
