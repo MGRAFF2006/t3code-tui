@@ -1,24 +1,19 @@
 /** Every kind of thing in a conversation as a block. A block is made again only when what it shows changed. */
-import type { AgentRow } from "../../client/areas/agents/types.ts";
 import type { Entry, WorkState } from "../../client/types.ts";
-import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import { measure, shorten } from "../../ui/text/cells.ts";
-import { createDiff } from "../../ui/text/diff.ts";
-import { createMarkdown, type MarkdownBlock } from "../../ui/text/markdown.ts";
-import type { Block, Line, Span, Style } from "../../ui/types.ts";
+import { createMarkdown } from "../../ui/text/markdown.ts";
+import type { Block, Line, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
-import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
+import type { EntryOf, Item, Subagent } from "./arrange.ts";
 import { readable } from "./contexts.ts";
-import { isLong, LONG } from "./long.ts";
 import { setupBlock } from "./setup.ts";
-import { FEW, type Opens } from "./opens.ts";
-import type { Refused } from "./refused.ts";
-import type { Pictures } from "./pictures.ts";
+import type { BlockContext } from "./block-context.ts";
+import { thought, tool } from "./call-blocks.ts";
+import { attachment, message, shortened, unconfirmed } from "./message-blocks.ts";
 import {
   block,
-  callRow,
-  diffStyle,
   divider,
   folded,
   header,
@@ -26,34 +21,10 @@ import {
   plusMinus,
   row,
   timed,
-  underCall,
   verbColumn,
 } from "./rows.ts";
-import { answersIn, callOf, groupWords, took, troubleIn, withoutUpdates } from "./words.ts";
+import { answersIn, callOf, groupWords, withoutUpdates } from "./words.ts";
 
-export interface BlockContext {
-  readonly now: number;
-  readonly opens: Opens;
-  /** The folder of the project, which paths leave out. */
-  readonly folder: string | null;
-  /** Nothing goes on until the person answers. */
-  readonly waiting: boolean;
-  /** What the machine of the thread is called. */
-  readonly machine: string;
-  /** The key that opens the changes, once there is a page for them. */
-  readonly diffKey: string | null;
-  readonly agentOf: (entry: Subagent) => AgentRow | null;
-  readonly refused: Refused;
-  readonly pictures: Pictures;
-  /** Rows the conversation has on the screen. */
-  readonly room: number;
-}
-
-const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
-  running: "running",
-  failed: "failed",
-  declined: "failed",
-};
 export const AGENT_SYMBOL: Readonly<Record<WorkState | "waiting", SymbolName>> = {
   running: "working",
   done: "done",
@@ -64,272 +35,6 @@ export const AGENT_SYMBOL: Readonly<Record<WorkState | "waiting", SymbolName>> =
   waiting: "input",
 };
 const DIM: Style = { ink: "quiet", bold: false };
-
-const sizeOf = (bytes: number) =>
-  bytes < 1_000_000
-    ? `${Math.max(1, Math.round(bytes / 1_000))} kB`
-    : `${(bytes / 1_000_000).toFixed(1)} MB`;
-
-/** The most of the screen a picture takes: it is only drawn while all of it is in sight. */
-const pictureRoom = (width: number, room: number) => ({
-  width: Math.max(1, width - 5),
-  height: Math.max(1, room - 2),
-});
-
-function attachment(
-  { file, number, key }: Extract<Item, { kind: "attachment" }>,
-  { pictures, room }: BlockContext,
-): Block {
-  const picture = pictures.of(file);
-  return block(key, (width) => {
-    const name =
-      number === 0
-        ? `[${file.name}]`
-        : `[${file.type === "image" ? "Image" : "File"} ${number}: ${file.name}]`;
-    const lines: Array<Line> = [
-      row(
-        null,
-        [quiet(shorten(name, width - 14))],
-        file.sizeBytes > 0 ? [quiet(sizeOf(file.sizeBytes))] : undefined,
-      ),
-    ];
-    if (picture === null) return lines;
-    if (picture === "loading") return [...lines, row(null, [quiet("Loading")])];
-    if ("failed" in picture)
-      return [...lines, ...paragraph(picture.failed, width, { style: QUIET })];
-    const cells = pictures.cells(picture.png, pictureRoom(width, room));
-    return [...lines, ...Array.from({ length: cells?.height ?? 0 }, (): Line => ({ spans: [] }))];
-  });
-}
-
-/** Where the picture of an open file goes, below its name. */
-export function pictureIn(item: Item, context: BlockContext, width: number) {
-  if (item.kind !== "attachment") return null;
-  const picture = context.pictures.of(item.file);
-  if (picture === null || picture === "loading" || "failed" in picture) return null;
-  const cells = context.pictures.cells(picture.png, pictureRoom(width, context.room));
-  return cells && { ...cells, id: item.file.id, png: picture.png };
-}
-
-/** Adds rows under a block without laying the block out again. */
-const withRows = (above: Block, more: (width: number) => ReadonlyArray<Line>): Block => {
-  let known: { of: ReadonlyArray<Line>; length: number; lines: ReadonlyArray<Line> } | null = null;
-  return {
-    key: above.key,
-    lines: (width) => {
-      const of = above.lines(width);
-      if (known?.of !== of || known.length !== of.length)
-        known = { of, length: of.length, lines: [...of, ...more(width)] };
-      return known.lines;
-    },
-  };
-};
-
-/** Longer messages, mostly pasted, show their beginning. Everything else on the page stays within reach. */
-const BEGINNING = 12;
-const shortened = (whole: Block, opens: boolean): Block => ({
-  key: whole.key,
-  lines: (width) => {
-    const lines = whole.lines(width);
-    if (lines.length <= LONG) return lines;
-    const words = `… ${count(lines.length - BEGINNING, "more line")}${opens ? ", Enter opens them" : ""}`;
-    return [...lines.slice(0, BEGINNING), row(null, [quiet(words)])];
-  },
-});
-/** A message that is only files still says whose it is and how it stands. */
-const onlyFiles = (key: string, symbol: Span, state: Span) =>
-  block(key, () => [row(symbol, [], [state])]);
-
-function message(
-  entry: EntryOf<"message">,
-  before: Block | undefined,
-  { opens }: BlockContext,
-): Block {
-  if (entry.from === "agent") {
-    const known = before && "update" in before ? (before as MarkdownBlock) : null;
-    const markdown = known ?? createMarkdown(entry.key);
-    markdown.update(entry.text, entry.streaming);
-    return markdown;
-  }
-  const yours = entry.from === "you";
-  if (entry.text.trim() === "" && entry.attachments.length > 0)
-    return onlyFiles(
-      entry.key,
-      icon("prompt", yours ? { bold: true } : QUIET),
-      quiet(clockTime(entry.at)),
-    );
-  const text = createMarkdown(entry.key, {
-    symbol: icon("prompt", yours ? { bold: true } : QUIET),
-    right: [quiet(clockTime(entry.at))],
-    breaks: true,
-    ...(yours && { style: { bold: true } }),
-  });
-  text.update(readable(entry.text));
-  return opens.level(entry) > 0 ? text : shortened(text, isLong(entry.text));
-}
-
-function unconfirmed(entry: EntryOf<"unconfirmed">, { machine }: BlockContext): Block {
-  const { key, state, problem } = entry;
-  const says = {
-    sending: quiet("sending"),
-    waiting: inked("not sent yet", "woke"),
-    uncertain: inked("not confirmed", "woke"),
-    refused: inked("not sent", "failed"),
-  }[state];
-  const symbol = icon("prompt", state === "waiting" ? QUIET : { bold: true });
-  const why =
-    problem ??
-    (state === "uncertain"
-      ? `${machine} did not answer. Sending again cannot send it twice.`
-      : null);
-  const text =
-    entry.text.trim() === ""
-      ? onlyFiles(key, symbol, says)
-      : createMarkdown(key, {
-          symbol,
-          right: [says],
-          style: { bold: true },
-          breaks: true,
-        });
-  if ("update" in text) (text as MarkdownBlock).update(readable(entry.text));
-  return withRows(shortened(text, false), (width) =>
-    why === null ? [] : paragraph(why, width, { style: QUIET }),
-  );
-}
-
-/** What a call printed, as much of it as is open. */
-function output(entry: Tool, context: BlockContext, column: number, width: number): Array<Line> {
-  const { opens } = context;
-  const level = opens.level(entry);
-  if (level === 0) return [];
-  const detail = opens.detail(entry.key);
-  const said = (words: string) =>
-    underCall([words], width, { column, style: QUIET, wrapped: false });
-  if (detail === undefined) return entry.state === "failed" && level === 1 ? [] : said("Loading");
-  if (detail === null) return level === 1 ? [] : said("T3 has kept no more about this.");
-  const { output: lines } = detail;
-  if (entry.state === "failed" && level === 1) {
-    const { lines: trouble, others } = troubleIn(lines);
-    return [
-      ...trouble.flatMap((line, index) =>
-        underCall([line], width, {
-          column,
-          style: index === 0 ? { ink: "failed" } : QUIET,
-          wrapped: false,
-        }),
-      ),
-      ...(others > 0 ? said(`… ${count(others, "more line")}, Enter opens them`) : []),
-    ];
-  }
-  const command =
-    detail.command !== null && detail.command !== callWith(entry, context).what
-      ? underCall(detail.command.split("\n"), width, { column, style: {}, wrapped: true })
-      : [];
-  if (lines.length === 0) return [...command, ...said("No output")];
-  if (/^(?:diff --git |--- |@@ )/u.test(lines[0]!)) {
-    const shown = createDiff(entry.key, lines.join("\n"), { split: false }).lines(width);
-    if (shown.length > 0)
-      return level === 1 && shown.length > 2 * FEW
-        ? [
-            ...shown.slice(0, FEW),
-            ...said(`… ${count(shown.length - FEW, "more line")}, Enter opens them`),
-          ]
-        : [...shown];
-  }
-  const few = level === 1 && lines.length > FEW;
-  // While it runs the news is at the end.
-  const live = entry.state === "running";
-  const part = !few ? lines : live ? lines.slice(-FEW) : lines.slice(0, FEW);
-  const more = few
-    ? said(`… ${count(lines.length - FEW, live ? "earlier line" : "more line")}, Enter opens them`)
-    : [];
-  const styled = part.flatMap((line) =>
-    underCall([line], width, {
-      column,
-      style: entry.action === "edit" ? diffStyle(line) : QUIET,
-      wrapped: !few,
-    }),
-  );
-  return [...command, ...(live ? [...more, ...styled] : [...styled, ...more])];
-}
-
-/** T3 sometimes only names the program of a lone command. Its details have the whole line. */
-export const isShortened = (entry: Tool) =>
-  entry.action === "command" &&
-  !entry.grouped &&
-  (entry.state === "running" || /^Ran \S+$/u.test(entry.label));
-function callWith(entry: Tool, { folder, opens }: BlockContext) {
-  const call = callOf(entry, folder);
-  const command = isShortened(entry) ? opens.detail(entry.key)?.command : null;
-  return command ? { ...call, what: command } : call;
-}
-
-function tool(entry: Tool, context: BlockContext, column: number, isRefused: boolean): Block {
-  const { now, opens } = context;
-  const said =
-    entry.state === "failed" || isRefused
-      ? context.refused.wordsFor(entry.runId, entry.label)
-      : null;
-  const refused = isRefused || said !== null || entry.state === "declined";
-  const words = said ?? "";
-  const call = refused
-    ? { ...callWith(entry, context), verb: "Declined" }
-    : callWith(entry, context);
-  // `$` means a command, everything else that runs has the sign of work.
-  const symbol =
-    entry.state === "running" && entry.action !== "command"
-      ? "working"
-      : (TOOL_SYMBOL[entry.state] ?? null);
-  const duration = took(entry.startedAt, entry.endedAt ?? now);
-  return block(entry.key, (width) => [
-    callRow(call, width, {
-      column: refused ? Math.max(column, 9) : column,
-      symbol: refused ? null : symbol,
-      right: entry.grouped ? [quiet(duration)] : timed(entry.startedAt, duration),
-      alone:
-        refused && !entry.grouped
-          ? icon("failed", QUIET)
-          : entry.grouped
-            ? undefined
-            : symbol
-              ? icon(symbol)
-              : folded(opens.level(entry) > 0),
-    }),
-    ...(refused
-      ? words === ""
-        ? []
-        : underCall([`❯ ${words}`], width, { column, style: {}, wrapped: true })
-      : output(entry, context, entry.grouped ? column : column - 2, width)),
-  ]);
-}
-
-function thought(entry: EntryOf<"thought">, context: BlockContext, column: number): Block {
-  const { now, opens } = context;
-  const { key, live, text, grouped, startedAt, endedAt } = entry;
-  const open = opens.level(entry) > 0;
-  const verb = live ? "Thinking" : "Thought";
-  const all = opens.detail(key)?.full ?? text;
-  const italic: Style = { ink: "quiet", italic: true };
-  if (grouped)
-    return block(key, (width) => [
-      callRow({ verb, what: open ? "" : text, isPath: false }, width, {
-        column,
-        symbol: null,
-        right: [quiet(took(startedAt, endedAt ?? now))],
-      }),
-      ...(open ? underCall(all.split("\n"), width, { column, style: italic, wrapped: true }) : []),
-    ]);
-  const isOpen = open || live;
-  return block(key, (width) => [
-    header(
-      folded(isOpen),
-      isOpen ? verb : `${verb}  ${text}`,
-      lasted(startedAt, endedAt, now),
-      width,
-    ),
-    ...(isOpen ? paragraph(all, width, { style: italic }) : []),
-  ]);
-}
 
 function tasks(entry: EntryOf<"tasks">, { opens }: BlockContext): Block {
   const open = opens.level(entry) > 0;

@@ -14,7 +14,6 @@ import { createFacts, threadOptions } from "./facts.ts";
 import { openHit } from "./hit.ts";
 import { createFind } from "./find.ts";
 import { actsOf, editQueued } from "./marked.ts";
-import { firstNew, leaving, type News, newAnswer, placesLeft, type SeenThread } from "./news.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
@@ -32,11 +31,9 @@ import {
   type Where,
 } from "./types.ts";
 import { createView } from "./view.ts";
+import { createVisits } from "./visits.ts";
 
 const LOADING_AFTER_MS = 300;
-const CATCH_UP_MS = 2_000;
-const AWAY_MS = 60_000;
-const JUST_NOW_MS = 60_000;
 const ANSWERING = "Sending your answer";
 
 const SAID: Partial<Record<Decision["id"], string>> = {
@@ -58,19 +55,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let backAt: number | null = null;
   let wasAway = false;
   let isSmall = false;
-  /** What came while the person was away. It stays in sight until the next visit. */
   /** When this page first saw the machine gone, if the client does not know better. */
   let goneAt: number | null = null;
-  let news: News | null = null;
   let known = false;
-  /** News since then, until the server's own state was looked at. */
-  let looksFor: News | null | undefined;
-  let liveSince: number | null = null;
-  /** The thread as the person last saw all of it. */
-  let seen: SeenThread | null = null;
-  const places = placesLeft(client);
-  const placeKey = `${ref.environmentId}:${ref.threadId}`;
-  let left: News | null = null;
   let wentAway = false;
   let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
@@ -96,6 +83,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     loadEarlier();
     redraw();
   });
+  const visits = createVisits({ client, ref, now: clock.now, reader });
   const opens = createOpens(handle, dataCame);
   const agents = createAgents(client, ref, dataCame);
   const pictures = createPictures(app, ref.environmentId, {
@@ -237,26 +225,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       : [];
   };
 
-  const showNews = (since: News) => {
-    const { entries, running } = handle.get();
-    const first = firstNew(entries, since, running);
-    if (first === null) return;
-    news = since;
-    const half = since.half?.key === first ? since.half.rows : 0;
-    reader.showNew(newAnswer(entries, since) ?? first, half);
-  };
-  /** Opened again from the list: like the first time, but the page still knows where it was. */
-  const lookFor = () => {
-    if (left === null) return;
-    looksFor = left;
-    liveSince = null;
-    left = null;
-    look();
-  };
-  const leave = () => {
-    if (seen !== null) left ??= leaving(seen, clock.now(), reader.rowsOf);
-    if (left !== null) places.set(placeKey, left);
-  };
   /** In the list or another thread. A diff, a terminal or an agent of this one is only a look aside. */
   const isElsewhere = () => {
     const now = app.page();
@@ -272,7 +240,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     wentAway = false;
     if (box.mode() !== null) return;
     go(requests.current() !== null && box.isEmpty() ? "request" : "write");
-    lookFor();
+    if (visits.back()) look();
   };
 
   const look = () => {
@@ -287,25 +255,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         // Opened while something waits: that is what the keys are for. Later it never takes them.
         if (now !== null && box.isEmpty() && where === "write") go("request");
       }
-      // What was saved here comes first and may lack the news, so the server's state is looked at once too.
-      if (looksFor === undefined) {
-        const here = places.get(placeKey);
-        const elsewhere = thread.seenAt ?? 0;
-        looksFor =
-          here !== undefined && elsewhere < here.since + JUST_NOW_MS
-            ? here
-            : // A thread that began just now was started here, and nobody has left it.
-              thread.seenAt === null || thread.entries[0]!.at > opened - JUST_NOW_MS
-              ? null
-              : { since: thread.seenAt, known: null };
-      }
-      if (looksFor !== null && !options.find) {
-        const isLive = thread.freshness === "live" && thread.upTo > 0;
-        if (news !== looksFor) showNews(looksFor);
-        // The first live state can still be the saved one, and what is missing follows in a moment.
-        if (isLive) liveSince ??= clock.now();
-        if (liveSince !== null && clock.now() - liveSince >= CATCH_UP_MS) looksFor = null;
-      }
+      if (!options.find) visits.look(thread);
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
     if (now?.id !== before?.id && now !== null && where !== "request")
@@ -332,7 +282,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
             : [request.kind === "secret" ? request.label : request.title],
       );
 
-  const shown = () => ({ news, asked: requestTexts(), awaySince: awaySince(), stopped });
+  const shown = () => ({
+    news: visits.news(),
+    asked: requestTexts(),
+    awaySince: awaySince(),
+    stopped,
+  });
 
   const stops = [
     handle.subscribe(look),
@@ -466,17 +421,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     drawn: () => {
       const { upTo, loading } = handle.get();
       if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
-      seen = handle.get();
+      visits.drawn(handle.get());
       handle.seen(upTo);
     },
     shown: () => {
       arrive();
       // Another window in front for a while is leaving too. A glance aside is not.
-      if (left !== null && clock.now() - left.since >= AWAY_MS) lookFor();
-      left = null;
+      if (visits.shown()) look();
     },
     hidden: () => {
-      leave();
+      visits.leave();
       if (isElsewhere()) wentAway = true;
       handle.hidden();
     },
@@ -651,7 +605,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     options: () => threadOptions(app, handle),
     close: () => {
-      leave();
+      visits.leave();
       for (const stop of stops) stop();
       stopHit();
       suggesting.close();
@@ -664,7 +618,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const before = (event: TerminalEvent): boolean => {
     arrive();
     // From now on somebody is here, and nothing moves under their hands.
-    if (liveSince !== null) looksFor = null;
+    visits.isHere();
     if (where === "request")
       return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;

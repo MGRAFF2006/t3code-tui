@@ -3,7 +3,8 @@ import type { Entry } from "../../client/types.ts";
 import type { Part } from "../../ui/blocks/reading.ts";
 import type { Block } from "../../ui/types.ts";
 import type { Item } from "./arrange.ts";
-import { type BlockContext, columnsOf, makeBlock, type Neighbours, variantOf } from "./blocks.ts";
+import type { BlockContext } from "./block-context.ts";
+import { columnsOf, makeBlock, type Neighbours, variantOf } from "./blocks.ts";
 
 export interface ItemPart extends Part {
   readonly item: Item;
