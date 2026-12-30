@@ -1,5 +1,9 @@
 /** Settings, agents and usage of machines, as the interface uses them. */
 import type { ArchivedThread, TagFilter } from "./areas/manage/types.ts";
+import type { Access, AccessState } from "./areas/access/types.ts";
+import type { Forwards, ForwardsState } from "./areas/forwards/types.ts";
+import type { ScheduledTasks, ScheduledTasksState } from "./areas/schedule/types.ts";
+import type { OpenWorkflowRun, Workflows, WorkflowsState } from "./areas/workflows/types.ts";
 import type { LinksState, MachineLinks } from "./areas/links/types.ts";
 import type {
   MachineList,
@@ -48,6 +52,11 @@ export const machineBoxes = (
   | "signInAgent"
   | "usage"
   | "machineLinks"
+  | "scheduledTasks"
+  | "access"
+  | "forwards"
+  | "workflows"
+  | "workflowRun"
   | "archivedThreads"
   | "tagFilter"
   | keyof MachinesArea
@@ -72,6 +81,56 @@ export const machineBoxes = (
       }
       return filter;
     },
+    access: (environmentId) =>
+      forward<AccessState, Access>(
+        bridge.watch<"access", AccessState>("access", [environmentId], {
+          loading: true,
+          unavailable: null,
+          noLinks: null,
+          sessions: [],
+          links: [],
+          requests: [],
+        }),
+        ["createLink", "revokeLink", "revokeSession", "revokeOthers", "answerRequest"],
+      ),
+    forwards: (environmentId) =>
+      forward<ForwardsState, Forwards>(
+        bridge.watch<"forwards", ForwardsState>("forwards", [environmentId], {
+          unavailable: null,
+          forwards: [],
+          listening: [],
+        }),
+        ["start", "stop"],
+      ),
+    scheduledTasks: (environmentId) =>
+      forward<ScheduledTasksState, ScheduledTasks>(
+        bridge.watch<"scheduledTasks", ScheduledTasksState>("scheduledTasks", [environmentId], {
+          loading: true,
+          problem: null,
+          tasks: [],
+          timeZone: null,
+        }),
+        ["create", "change", "pause", "runNow", "remove", "newToken", "deliveries", "delivery"],
+      ),
+    workflows: (environmentId) =>
+      forward<WorkflowsState, Workflows>(
+        bridge.watch<"workflows", WorkflowsState>("workflows", [environmentId], {
+          loading: true,
+          problem: null,
+          unavailable: null,
+          workflows: [],
+          runs: [],
+          unlisted: 0,
+          definitionProblem: null,
+        }),
+        ["answer", "resume", "cancel"],
+      ),
+    workflowRun: (environmentId, runId): OpenWorkflowRun =>
+      bridge.watch<"workflowRun", ReturnType<OpenWorkflowRun["get"]>>(
+        "workflowRun",
+        [environmentId, runId],
+        { loading: true, problem: null, details: null },
+      ),
     machineLinks: (environmentId) =>
       forward<LinksState, MachineLinks>(
         bridge.watch<"machineLinks", LinksState>("machineLinks", [environmentId], {

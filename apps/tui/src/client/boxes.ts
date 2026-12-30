@@ -264,6 +264,7 @@ const PASSED_ON = [
   "stopHandOff",
   "takeOver",
   "answerOffer",
+  "renameMachine",
   "archiveThread",
   "unarchiveThread",
   "deleteThread",

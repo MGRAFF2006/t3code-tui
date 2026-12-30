@@ -27,6 +27,10 @@ import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
 import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
+import type { AccessArea } from "./areas/access/types.ts";
+import type { ForwardArea } from "./areas/forwards/types.ts";
+import type { ScheduleArea } from "./areas/schedule/types.ts";
+import type { WorkflowArea } from "./areas/workflows/types.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
@@ -453,6 +457,10 @@ export interface T3Client
     MachinesArea,
     LinkArea,
     ManageArea,
+    ScheduleArea,
+    AccessArea,
+    ForwardArea,
+    WorkflowArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

@@ -21,6 +21,10 @@ import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeStash } from "./areas/stash/fake.ts";
 import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
+import { fakeAccess } from "./areas/access/fake.ts";
+import { fakeForwards } from "./areas/forwards/fake.ts";
+import { fakeSchedule } from "./areas/schedule/fake.ts";
+import { fakeWorkflows } from "./areas/workflows/fake.ts";
 import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakeUsage } from "./areas/usage/fake.ts";
@@ -535,6 +539,23 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...providers.area,
     ...machines.area,
     ...between.area,
+    ...fakeAccess(simulation, FAKE_NOW, (environmentId, label) => {
+      if (label !== "") setHost(environmentId, { label });
+    }),
+    ...fakeForwards(simulation, () => overview.get().hosts),
+    ...fakeSchedule(simulation, {
+      now: FAKE_NOW,
+      projects: () => overview.get().projects,
+      model: fakeModels[0]!.selection,
+      labelOf,
+      start: (environmentId, projectId, text) =>
+        start({ environmentId, projectId, text, model: null, workspace: { kind: "project" } }),
+    }),
+    ...fakeWorkflows(
+      simulation,
+      FAKE_NOW,
+      (environmentId) => on(environmentId)[0]?.row.ref ?? null,
+    ),
     ...fakeManage(simulation, {
       now: FAKE_NOW,
       row: ({ environmentId, threadId }) => entries.get(`${environmentId}:${threadId}`)?.row,

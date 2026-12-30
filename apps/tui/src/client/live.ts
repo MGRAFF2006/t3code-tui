@@ -16,6 +16,10 @@ import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
 import { createLinks } from "./areas/links/live.ts";
 import { createManage } from "./areas/manage/live.ts";
+import { createAccess } from "./areas/access/live.ts";
+import { createForwards } from "./areas/forwards/live.ts";
+import { createSchedule } from "./areas/schedule/live.ts";
+import { createWorkflows } from "./areas/workflows/live.ts";
 import { createSettings } from "./areas/settings/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
@@ -181,6 +185,11 @@ export function startLive(
   );
 
   const { undoStep, ...triage } = createTriage(services);
+  const forwards = createForwards(
+    services,
+    (environmentId) =>
+      overview.get().hosts.find((host) => host.environmentId === environmentId)?.local === true,
+  );
 
   return {
     overview,
@@ -197,6 +206,10 @@ export function startLive(
     ...createProjects(services),
     ...createClones(services),
     ...createSettings(services),
+    ...createSchedule(services),
+    ...createAccess(services),
+    forwards: forwards.forwards,
+    ...createWorkflows(services),
     ...createLinks(services),
     ...createMachineList(services, sshQuestions),
     ...createProviders(services),
@@ -263,6 +276,7 @@ export function startLive(
     close: async () => {
       for (const handle of opened) handle.close();
       machines.close();
+      forwards.closeForwards();
       settled.close();
       terminals.closeList();
       if (wake !== null) clearTimeout(wake.timer);

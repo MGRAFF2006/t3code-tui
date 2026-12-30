@@ -91,6 +91,11 @@ export interface Watched {
   readonly machines: readonly [];
   readonly archivedThreads: readonly [];
   readonly tagFilter: Parameters<T3Client["tagFilter"]>;
+  readonly access: Parameters<T3Client["access"]>;
+  readonly forwards: Parameters<T3Client["forwards"]>;
+  readonly scheduledTasks: Parameters<T3Client["scheduledTasks"]>;
+  readonly workflows: Parameters<T3Client["workflows"]>;
+  readonly workflowRun: Parameters<T3Client["workflowRun"]>;
   readonly machineLinks: Parameters<T3Client["machineLinks"]>;
   readonly addSsh: Parameters<T3Client["addSsh"]>;
   readonly sshQuestions: readonly [];
