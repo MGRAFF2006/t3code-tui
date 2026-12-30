@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Delete inactive worktrees                                             off
  ○ Refactor the alert rules            1d │   Delete settled worktrees                                              off
                                           │   Delete unchanged worktrees                                            off
-   Working 0                              │   Keep worktrees with local changes                     Uncommitted changes
+   Working, nothing known of laptop       │   Keep worktrees with local changes                     Uncommitted changes
                                           │   Delete old browser artifacts                                          off
  ▸ Snoozed 1   ▸ Settled 61               │   Delete old rotated logs                                               off
                                           │
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d

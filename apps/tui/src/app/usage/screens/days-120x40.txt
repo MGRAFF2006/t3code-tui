@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │   Last 7 days
                                           │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
-   Working 0                              │   subscriptions cost
+   Working, nothing known of laptop       │   subscriptions cost
                                           │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
  ▸ Snoozed 1   ▸ Settled 61               │   1.86M of that thinking
                                           │
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaaaaaaaaa
                                           d   aaaaaaaaaaa                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                              d   bbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   bbbbbbbbbbbbbbbbbb
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbbbb
                                           d

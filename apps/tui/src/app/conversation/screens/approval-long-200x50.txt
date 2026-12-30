@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │                    - `tank/media@auto-2026-12-28_0300_CET`
  ○ Refactor the alert rules         homelab          1d │
                                                         │                    I have changed the pattern in `check-backup.sh`. To prove it I need one real run against the backup
-   Working 0                                            │                    host.
+   Working, nothing known of laptop                     │                    host.
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────── ↑ 13 above ──────────────────
                                                         │                    step 14 --quiet && \
@@ -63,7 +63,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbggggggggggggggggggggggggggggggggggggg
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d                                                  ggggggggggggggggg
-   bbbbbbbbb                                            d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             dddddddddddddddddd eeeeeeeeeeeeeeeeee                    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb dddddddddddddddddd
                                                         d                    aaaaaaaaaaaaaaaaaaaa

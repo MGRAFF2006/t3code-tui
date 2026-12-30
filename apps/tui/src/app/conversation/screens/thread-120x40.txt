@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
                                           │   second off. Find out why and fix it. Leave the operator shortcuts
-   Working 0                              │   as they are.
+   Working, nothing known of laptop       │   as they are.
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │ ▸ Read 6 files, ran 2 commands                                14:02     38s
                                           │
@@ -53,7 +53,7 @@ b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  g bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
                                           d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-   bbbbbbbbb                              d   aaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaaaaaa
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
                                           d

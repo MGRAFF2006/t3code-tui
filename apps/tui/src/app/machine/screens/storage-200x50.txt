@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │                    Last cleanup
                                                         │                    3 removed, 1 kept, 1 failed, 2.6 GB came free                                                     1d ago
-   Working 0                                            │
+   Working, nothing known of laptop                     │
                                                         │                  ✓ ~/.t3/worktrees/scoreboard/golden-score
  ▸ Snoozed 1   ▸ Settled 61                             │                    Its pull request is merged.
                                                         │                    ~/.t3/worktrees/scoreboard/half-done
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                    aaaaaaaaaaaa
                                                         d                                                                                                                      bbbbbb
-   bbbbbbbbb                                            d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d                  i
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d

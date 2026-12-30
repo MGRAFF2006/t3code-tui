@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │                      Read    src/clock/useMatchClock.ts                                                                0.1s
  ○ Refactor the alert rules         homelab          1d │                      Read    src/clock/useMatchClock.test.ts and 4 more                                                0.4s
                                                         │                 ▎  ✗ Ran     vp test run src/clock                                                                      21s
-   Working 0                                            │                 ▎            FAIL  useMatchClock > keeps time over a pause
+   Working, nothing known of laptop                     │                 ▎            FAIL  useMatchClock > keeps time over a pause
                                                         │                 ▎            expected 175000 to be 175412
  ▸ Snoozed 1   ▸ Settled 61                             │                 ▎                at clock.ts:1:7
                                                         │                 ▎                at clock.ts:2:7
@@ -63,7 +63,7 @@ b                                   bbbbbbbbbb      bbb d                  a aaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                      bbbbbbbb                                                                                          bbbb
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
                                                         d                 g  h bbbbbbbb                                                                                           bbb
-   bbbbbbbbb                                            d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                 g            bbbbbbbbbbbbbbbbbbb
                                                         d                 g            bbbbbbbbbbbbbbbbbbb

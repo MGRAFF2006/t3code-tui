@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │                    1 reset credit banked · next expires in 12d 0h
  ○ Refactor the alert rules         homelab          1d │
                                                         │                    Cursor: Could not read limits.
-   Working 0                                            │
+   Working, nothing known of laptop                     │
                                                         │                  ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage history, and uses its Go key to
  ▸ Snoozed 1   ▸ Settled 61                             │                    check limits.
                                                         │
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                                            d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d                  i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bbbbbbbbbbbbb
                                                         d

@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │ ▸ ProviderSession.start                                            2×   50m
  ○ Refactor the alert rules            1d │
                                           │   Warnings
-   Working 0                              │ ▸ The checkpoint of a turn could not be written.                error    5m
+   Working, nothing known of laptop       │ ▸ The checkpoint of a turn could not be written.                error    5m
                                           │ ▸ The event loop was blocked for 380 ms.                      warning   20m
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │   What took long
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d b                                                                  bbbbbbbb
  g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d   aaaaaaaa
-   bbbbbbbbb                              d b                                                               bbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d b                                                               bbbbbbbbbbb
                                           d b                                                             bbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d   aaaaaaaaaaaaaa

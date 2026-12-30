@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │   - `Timer` now stores the deadline and derives the rest from it.
                                           │   - Pausing keeps the exact remainder in milliseconds.
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │     export function remaining(timer: Timer, now: number) {
  ▸ Snoozed 1   ▸ Settled 61               │       return timer.pausedAt === null ? timer.deadline - now :
                                           │   ↪ timer.deadline - timer.pausedAt;
@@ -53,7 +53,7 @@ b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbggggggg                aaaaaaaa
                                           d   bb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d     hhhhhh hhhhhhhh
  bbbbbbbbbbb   bbbbbbbbbbbb               d       hhhhhh
                                           d   bb

@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
  ▸ Snoozed 1   ▸ Settled 61               │   second off. Find out why and fix it.
                                           │
@@ -53,7 +53,7 @@ b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                                           d

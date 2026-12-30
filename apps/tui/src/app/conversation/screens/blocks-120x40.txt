@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │ ❯ Move the member list to server rendering. Split the work if that    10:20
-   Working 0                              │   is faster.
+   Working, nothing known of laptop       │   is faster.
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │ ▸ Tasks 2 of 4  Update the two pages that use the list                10:21
                                           │
@@ -53,7 +53,7 @@ b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d a aaaaaaaaaggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
-   bbbbbbbbb                              d   aaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaaaa
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d b             bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                bbbbb
                                           d

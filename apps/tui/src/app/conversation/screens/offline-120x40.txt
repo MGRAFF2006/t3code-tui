@@ -12,7 +12,7 @@
  ○ Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │ ± 1 file changed during this turn  +58 −0
                                           │
-   Working 0                              │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+   Working, nothing known of 2 machines   │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
                                           │   second off. Find out why and fix it. Leave the operator shortcuts
  ▸ Snoozed 1   ▸ Settled 61               │   as they are.
                                           │
@@ -53,7 +53,7 @@ bf                                    bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d b                                  hhhhii
                                           d
-   bbbbbbbbb                              d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
                                           d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
  bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaa
                                           d

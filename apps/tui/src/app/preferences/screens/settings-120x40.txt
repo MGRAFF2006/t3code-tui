@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Thread list beside a page                                           shown
  ○ Refactor the alert rules            1d │
                                           │   Changes
-   Working 0                              │   Old and new side by side                               when there is room
+   Working, nothing known of laptop       │   Old and new side by side                               when there is room
                                           │   Files open at the start                                    the first ones
  ▸ Snoozed 1   ▸ Settled 61               │   Changes of blanks only                                              shown
                                           │   Colours of changes                                          red and green
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d   bbbbbbb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d

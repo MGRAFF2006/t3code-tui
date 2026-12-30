@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
-   Working 0                                            │                    it.
+   Working, nothing known of laptop                     │                    it.
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
                                                         │
@@ -63,7 +63,7 @@ b                                   bbbbbbbbbb      bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
-   bbbbbbbbb                                            d                    aaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    aaa
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d

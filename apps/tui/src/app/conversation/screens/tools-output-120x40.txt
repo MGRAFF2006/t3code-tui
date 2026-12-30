@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │     Read    src/clock/useMatchClock.ts                                 0.1s
  ○ Refactor the alert rules            1d │     Read    src/clock/useMatchClock.test.ts and 4 more                 0.4s
                                           │▎  ✗ Ran     vp test run src/clock                                       21s
-   Working 0                              │▎    FAIL  useMatchClock > keeps time over a pause
+   Working, nothing known of laptop       │▎    FAIL  useMatchClock > keeps time over a pause
                                           │▎    expected 175000 to be 175412
  ▸ Snoozed 1   ▸ Settled 61               │▎        at clock.ts:1:7
                                           │▎        at clock.ts:2:7
@@ -53,7 +53,7 @@ b                                     bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d     bbbbbbbb                                                           bbbb
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d     bbbbbbbb                                                           bbbb
                                           dg  h bbbbbbbb                                                            bbb
-   bbbbbbbbb                              dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               dg    bbbbbbbbbbbbbbbbbbb
                                           dg    bbbbbbbbbbbbbbbbbbb

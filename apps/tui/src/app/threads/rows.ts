@@ -109,6 +109,18 @@ export function matches(row: ThreadRow, query: string, overview: Overview): bool
   return words.every((word) => text.includes(word));
 }
 
+/** ` 0`, or whose threads nobody can know about now. */
+function unknownOf({ hosts, threads }: Overview): string {
+  const away = hosts.filter(
+    ({ environmentId, phase }) =>
+      phase !== "connected" &&
+      threads.some(({ ref, shelf }) => shelf === "active" && ref.environmentId === environmentId),
+  );
+  const [first, ...others] = away;
+  if (!first) return " 0";
+  return `, nothing known of ${others.length === 0 ? first.label : count(away.length, "machine")}`;
+}
+
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
   const { query, open, closed, older, width, now, ticked, placed } = shown;
   const filtered = query.trim() !== "";
@@ -162,7 +174,7 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     !rest.some((row) => (row.pinned || row.group !== null) && isWorking(row, overview))
   )
     // That no agent works is an answer. A part that is missing would be a question.
-    items.push({ kind: "heading", text: "Working 0" });
+    items.push({ kind: "heading", text: `Working${unknownOf(overview)}` });
   add(SNOOZED, (number) => `Snoozed ${number}`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;
   const hasSettled = shelf("settled").length > 0;

@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
-   Working 0                              │▎  Settle thread                                                           s
+   Working, nothing known of laptop       │▎  Settle thread                                                           s
                                           │   Snooze thread                                                           z
  ▸ Snoozed 1   ▸ Settled 61               │   Mark unread                                                             u
                                           │   Rename thread                                                           r
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddd
-   bbbbbbbbb                              dhiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       dhiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
                                           d                                                                           b
  bbbbbbbbbbb   bbbbbbbbbbbb               d                                                                           b
                                           d                                                                           b

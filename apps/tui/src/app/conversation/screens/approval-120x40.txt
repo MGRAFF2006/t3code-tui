@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │ ❯ The nightly backup check on proxmox fails since the ZFS upgrade.    03:12
  ▸ Snoozed 1   ▸ Settled 61               │   Please find the reason and repair it.
                                           │
@@ -53,7 +53,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                                           d

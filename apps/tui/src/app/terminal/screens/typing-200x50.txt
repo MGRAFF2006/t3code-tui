@@ -12,7 +12,7 @@
    Move member list to server r…   2h │                                                                          │
  ○ Refactor the alert rules        1d │                                                                          │
                                       │                                                                          │
-   Working 0                          │                                                                          │
+   Working, nothing known of laptop   │                                                                          │
                                       │                                                                          │
  ▸ Snoozed 1   ▸ Settled 61           │                                                                          │
                                       │                                                                          │
@@ -63,7 +63,7 @@ b                                 bbb d                                         
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          d
  g bbbbbbbbbbbbbbbbbbbbbbbb        bb d                                                                          d
                                       d                                                                          d
-   bbbbbbbbb                          d                                                                          d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   d                                                                          d
                                       d                                                                          d
  bbbbbbbbbbb   bbbbbbbbbbbb           d                                                                          d
                                       d                                                                          d

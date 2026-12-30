@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
-   Working 0                                            │
+   Working, nothing known of laptop                     │
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
@@ -63,7 +63,7 @@ b                                   bbbbbbbbbb      bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
-   bbbbbbbbb                                            d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d
