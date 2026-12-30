@@ -31,10 +31,12 @@ interface Ran {
 /** `shared`: the person's `ssh` keeps one connection open for all. */
 const use = Effect.fn("use")(function* (start: string | null, shared: boolean) {
   const ran: Array<Ran> = [];
-  const answer = (args: string) =>
+  const result = '{"remotePort":3773,"credential":"made-up"}\n';
+  const answer = (args: string, isOurs: boolean) =>
     args.includes("-G")
       ? `hostname pi\nuser club\nport 2222\n${shared ? "controlpath /tmp/shared\n" : ""}`
-      : '{"remotePort":3773,"credential":"made-up"}\n';
+      : // A login shell can greet with anything, and Tailscale answers in the form T3 waits for.
+        `{"remotePort":"no"}\n{ hello }\nT3TUI serve {"Web":{}}\n${isOurs ? "T3TUI answer " : ""}${result}`;
   const recorder = ChildProcessSpawner.make((command) =>
     Effect.gen(function* () {
       if (!ChildProcess.isStandardCommand(command)) throw new Error("not one command");
@@ -47,7 +49,9 @@ const use = Effect.fn("use")(function* (start: string | null, shared: boolean) {
       ran.push({ task, script });
       const args = command.args.join(" ");
       const stays = args.includes("-L") && !args.includes("-O");
-      const stdout = stays ? Stream.empty : Stream.make(encoder.encode(answer(args)));
+      const stdout = stays
+        ? Stream.empty
+        : Stream.make(encoder.encode(answer(args, start === null || task !== "launch")));
       return ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
         stdout,
