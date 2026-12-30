@@ -1,0 +1,380 @@
+# Terminal client acceptance evidence
+
+Client source `9c22715539e`. Runtime build label `0.2.1+05662460eb.changed` refers to the test box's upstream checkout plus the archived client source. Server 0.1.18, private test fixtures, tmux. Each recorded action used 80x24 unless noted. “Works” records the exercised path. Final checklist state belongs to the lead.
+
+## 1. Core loop
+
+Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_TUI_COLORS=none`. At 120 columns the title truncated the project and kept the thread and attention count readable. ASCII retained state words, while the Japanese title became question marks.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| core.connect | works | Launched from /tmp with the sandbox T3 home, attached locally, stopped and restarted the owned server, watched the open client reconnect, then quit. |
+| core.pair | works | Fresh settings and an empty local home, Connect → Pair → one-use link for port 7670. Quit and reopened without a link. |
+| core.offline | works | Stopped the owned host with Nightly backup open. Existing answer and draft remained readable and the box accepted new text. Reconnected and left with Esc. |
+| core.scan | works | Read mixed-project flat rows with age and states. Enter and Esc returned to the list. Checked 120x40 and ASCII fallback. |
+| core.switch | works | Opened a thread from the list, opened another via Ctrl+K, and used Ctrl+K Enter to return. Esc got back to the list. |
+| core.navigate | no | After visiting threads, Ctrl+K searches for Go back, Go forward and Previous view had zero matches. Number search returned conversation text, with no numbered thread jump. Esc returned to the list. |
+| core.attention | works | Ctrl+G opened a waiting request from the list and the attention count decreased on opening it. Esc twice went back. |
+| core.read | works | Nightly backup showed New since you left on return after offline delivery. On a streaming thread, g held the visible prompt while the hidden-line count grew, and G returned to the live end. |
+| core.history | partly | PgUp, n/p and g/G reached older and latest prompts. No proof of pulling in an older server page of turns. Esc returned to the list. |
+| core.worklog | partly | Expanded a completed turn and saw a folded command with time and duration. Enter collapsed and Esc returned. Failing command output and thinking expansion still need proof. |
+| core.copy | works | c copied “The command printed one JSON line.” from the answer. Verified exact text with the isolated tmux paste buffer and left with Esc. |
+| core.focus | works | Esc moved box → reading, Ctrl+O opened a sheet, Esc closed it and Tab returned to the same multiline text. Esc twice returned to the list. |
+| core.draft | works | Typed two lines with Ctrl+J, left and reentered, then quit and relaunched. Both lines restored. |
+| core.format | partly | Typed a Markdown heading and list. Ctrl+Z changed “first item” to “first” and Ctrl+Y restored it. Plain-text clipboard paste and explicit formatting commands still need proof. |
+| core.start | works | Ctrl+N from Nightly backup inherited homelab, current checkout, Command output model and Supervised permission. Enter opened the new thread and its reply. Esc returned. |
+| core.send | works | Enter offline produced “not sent yet”. Restarted the host and saw the unique marker exactly once with its timestamp and response. Esc left. |
+| core.steer | partly | Ctrl+S put a new prompt into the active Long stream conversation immediately, with the older queued one still waiting. Provider fallback to another mode still needs proof. |
+| core.queue | works | Enter during Long stream left a visibly queued prompt. Ctrl+R later resumed the held prompt. Esc left the conversation. |
+| core.stop | partly | First Ctrl+C said “Stop this turn?”. Second stopped it and held one queued message. Ctrl+R resumed it. The confirmation does not name the thread. |
+| core.approve | works | Replay's three approvals: Enter with no choice did nothing, y allowed one, n declined one, a then Enter allowed the session. The sheet closed and replay finished. |
+| core.answer | partly | Pressed 2 on an existing Replay question and saw UI flexibility recorded. Tab and typed words from its question sheet only queued a chat message. Multiple-choice and free-form answers still need proof. |
+| core.dismiss | no | Pending Replay question, Ctrl+K “dismiss” only returned the current thread. Question sheet offered answer, write instead, stop and read. Esc returned to reading with the question still pending. |
+| core.model | partly | Ctrl+O selected Long stream and a new thread ran that fixture. The committed model persisted on an existing thread after return. No reasoning-effort mutation verified with this provider. |
+| core.mode | partly | Ctrl+O set Plan and the status showed it after return. Selected Supervised, the already active permission. No separate permission change verified. |
+| core.settle | works | Settled a thread, Ctrl+Z restored it, snoozed an hour, found it via Ctrl+K, and z woke it. Opened the settled fold and s reopened another thread. |
+| core.quit | works | Ctrl+Q exited and a multiline draft returned on launch. Later quit and relaunched in 80x24 ASCII while Long stream still ran on the server. |
+
+## 2. Diffs
+
+Real fixture repository for Git changes and review context. Built-in `--fake` for preseeded checkpoint and commit views. Captured diff at 200x50, 60x15 with split requested, and 80x24 ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| diff.turn | works | On simulated Golden score, selected its Changed-files row and entered Turn changes. Returned, used Ctrl+D → o → Everything it changed and saw Thread changes. Esc returned to the thread in both cases. |
+| diff.compare | works | Opened three local changes and chose o → Against another branch → compare-fixture. The comparison showed 54 added lines against the selected branch. Esc returned. |
+| diff.repository | works | Added a second repository to the scoreboard project. In Ctrl+D → o selected added-folder Uncommitted and saw its distinct extra.txt change. Esc returned to the thread. |
+| diff.commits | works | Selected a sample commit in the demo. Retested live after configuring a tracked remote branch, then selected Fixture local ahead in the source picker and inspected the patch. Esc returned to the thread. |
+| diff.navigate | works | n/p moved the marked file between README.md and more.txt. Enter on the leading ellipsis in more.txt expanded context starting at line 1. Esc exited. |
+| diff.find | works | Ctrl+F “fixture” found two changes, Enter advanced to the second. Esc closed find, then Esc closed the diff. |
+| diff.comment | works | i on src/m2.ts line 5, wrote a comment and returned. The box showed the comment context and Enter delivered the path, line and comment in the user message. |
+| diff.copy | works | c copied the changed line. Actions → Copy path and Copy the patch of this file copied the exact path and Git patch to the isolated tmux buffer. Esc returned. |
+| diff.presentation | works | Actions → How changes are shown cycled split, expansion, whitespace and blue/orange. Saw split and stacked renderings, and readable +/- marks without colour. Esc closed settings and the diff. |
+
+## 3. Files
+
+Real scoreboard fixture. File reader sampled at 120x40 and 80x24 ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| file.tree | works | Ctrl+P filtered into src/ and opened m2.ts. Returned, selected Show 1 that Git ignores, and saw the ignored entry. Esc returned to the thread. |
+| file.read | works | Sent a test prompt with a Markdown file citation. Selected it and used Actions → Open the file named here. Reader marked src/m2.ts line 5 and Esc returned to the citation. |
+| file.edit | works | e forwarded README.md to Nano. Saved and exited, then verified the edit was written to the real host fixture. Esc returned to the conversation. |
+| file.conflict | works | Edited the first line in Nano while a separate shell appended to the host file. Saw the conflict, opened the host diff, returned, selected Both and verified both edits in the host file. |
+| file.comment | works | i on README.md line 2 added an inline comment. Esc returned to the conversation box with the comment chip. |
+| file.copy | works | Copied relative path, full path, path and line, and full file from the reader. Verified them in the isolated tmux buffer. Esc returned. |
+| file.editor | not testable here | Actions → Open in editor reported no editor on the server. No supported host GUI editor was available to choose and remember. The local Nano edit path was exercised separately. |
+| file.keep | works | Save a copy → isolated destination, verified byte-for-byte match with cmp. Esc returned. |
+| file.docs | partly | Opened formatted Markdown and CSV and closed both readers. Office, PDF and EPUB viewing still need proof. |
+| file.media | partly | Opened an SVG as XML, pressed b and got “No browser here, link copied.” Rendering the media through the viewer handoff still needs proof. |
+| file.archive | works | Enter opened a disposable encrypted ZIP password sheet, opened its text entry with the fixture password, then Esc returned from entry to archive list, archive summary and thread. |
+| file.views | works | Reopened m2.ts at line 5. Opened README.md while m2.ts was still in reach and Esc returned to m2.ts at line 5. Esc returned to the thread. |
+
+## 4. Git, pull requests and issues
+
+Git writes targeted only the disposable scoreboard checkout and its local bare remote. Forge mutations targeted only the local fake host at bench.test. PR and issue pages sampled at 120x40 and 80x24 ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| git.status | works | Ctrl+D showed main, nine changed files, ahead one and behind one. Cross-checked the disposable checkout and returned with Esc. |
+| git.branch | works | Listed local and remote refs, created progress-check-branch and switched to origin/peer-branch, then back to main. Verified each ref on disk. A working thread initially blocked switching with its name and a reason. |
+| git.sync | works | Pushed an ahead commit to the local bare remote and verified its SHA there. Made a peer commit, selected Pull and verified the pulled file. Esc exited. |
+| git.commit | partly | v excluded .gitignore and the form committed the other eight files under a typed message. Verified the excluded file stayed untracked. Generated messages and hook approval still need proof. |
+| git.init | works | On an empty fixture, Ctrl+D → Actions → Make it a repository. Git confirmed it was initialized. Esc returned. |
+| forge.account | not testable here | Fake GitHub had a preconfigured account and token. No real forge account or browser sign-in was available for switching or token lifecycle. |
+| forge.tracker | not testable here | Fake GitHub preconnected its tracker. No separate issue-tracker account or browser sign-in was available for connecting and binding one. |
+| pr.list | partly | Browsed five PRs and saved and reloaded a named view. Typing a specific title left 5 of 5 rows visible, and sort changes still need proof. |
+| pr.detail | partly | Opened #1 and read description, base/head and author, reviewer, eight-commit summary, files and discussion. Expanded commit details and a populated stack still need proof. |
+| pr.checks | partly | Read running and passed states. b on the test check copied the correct fake run URL. Opening full logs or artifacts still needs proof. |
+| pr.create | partly | Opened Create pull request on a local branch with commits and selected T3-generated title/text. It failed at push against the read-only forge Git endpoint. Base, draft, editable content and successful creation still need proof. |
+| pr.metadata | works | Renamed #1, changed its description, added timer label and reviewer jo, marked draft then ready. Verified rendered changes and returned with Esc. |
+| pr.link | works | Work on it in a new thread opened a linked thread. Returning to #1 showed that thread. Copied the exact fake PR URL and unlinked with Ctrl+K. |
+| pr.watch | partly | On a linked #1, enabled and disabled watching with visible feedback. A check transition causing an actual thread continuation still needs proof. |
+| pr.review-files | works | Ctrl+D on #1 opened 40 files. v marked files viewed, navigated back with p and used v to mark one unviewed. Esc returned to the PR. |
+| pr.review-guide | no | On #1, Actions search for review guide had no matches. Esc returned to the details. |
+| pr.review-submit | works | i drafted an inline comment on src/module2.ts line 2. Submit review → Comment cleared the draft and the submitted comment appeared at that line in the PR discussion. Esc returned. |
+| pr.discuss | partly | Posted, edited and reacted to a top-level comment, then resolved an inline discussion. Replying to and reopening the inline discussion still need proof. |
+| pr.ask | partly | Ask an agent → existing thread opened its draft with the exact PR URL. Preserving an exact selected diff line in the prompt still needs proof. |
+| pr.merge | works | Closed and reopened #1 on the fake forge. Merge named main and the selected squash method, then reported merged. Reopened details in the Merged view. |
+| issue.list | works | Issues → Open listed #12 and #19. Opened #12 and read its discussion. Changed to Closed view after closing it and saw it there. Esc returned. |
+| issue.manage | partly | Created a fixture issue with title and body, then assigned, relabeled, renamed, changed body and closed #12. Creating with a selected template still needs proof. |
+| issue.discuss | partly | Posted a comment on #12 and saw it in discussion. Thumbs up failed with “GitHub could not find the requested issue” against the fake host. |
+| issue.thread | works | Linked #12 to a fixture thread and saw the thread line, started work from the project folder, and unlinked the created work thread. On #102, Ask an agent → triage opened a new “Look into issue” thread. |
+| issue.workflows | partly | Read a linked thread on #12, but the fixture supplied no associated workflow run to open. |
+
+## 5. Search
+
+Sampled search at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| search.commands | works | Ctrl+K “files” showed Files and its Ctrl+P key. Enter opened the picker, Esc returned. |
+| search.threads | partly | Found a title and opened a reply match from a different thread with conversation find prefilled. The result order against desktop still needs proof. |
+| search.recent | works | Opened Recent searches, replayed “open fixture”, then selected Clear recent searches and saw Cleared. Esc returned to the conversation. |
+| search.thread | works | Ctrl+F found two conversation matches. Enter and Up moved between them, Tab read the match and Esc returned to threads. |
+| search.filter | partly | f narrowed the flat list to two scoreboard threads, then to one Awaiting Input thread. Esc cleared the filter. Host and tag filters still need proof. |
+| search.files | works | Ctrl+P found m2.ts by name. Tab searched “return a” across five files. Enter marked m2.ts line 2. Esc left find and the reader. |
+| search.settings | works | Palette searches opened Colours of changes in This terminal and Source control writer model in the host scope, with the exact settings marked. Esc returned. |
+| search.models | partly | Ctrl+O “Replay” returned models across both Replay providers. Numeric jumps or a provider jump still need proof. |
+
+## 6. New threads, projects and worktrees
+
+Used live local projects and a clone from the local bench.test fixture. New thread, Projects and Worktrees sampled at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| new.workspace | works | Started in the current checkout, a new worktree from peer-branch, that existing worktree and a No project scratch folder. Checked the inherited branch contents on disk and returned with Esc. |
+| new.on-branch | works | Ctrl+K New thread on t3/4650be09 picked the same existing worktree. Started the thread and verified it appeared against that worktree. |
+| new.background | works | Ctrl+S from the new thread box started Fixture background work and left the box empty for the next prompt. Esc returned to the source. |
+| new.multimodel | works | In the new-thread box selected Replay Command output and Multi turn, then sent once. Saw two threads and separate worktrees. Reopened the original conversation. |
+| project.add | works | Added an existing Git folder and created a distinct project in a new directory. Both appeared in Projects. Esc returned. |
+| project.clone | works | Cloned the fake forge repository and saw Connecting and then Cloned. Retried a nonexistent fixture clone with Ctrl+R and exited back to a thread with its unsent draft intact. |
+| project.organize | works | Renamed and pinned a fixture, archived and restored it with undo, and reordered judo-club-site upward with Shift+Up. Esc returned. |
+| project.remove | works | Declined, then removed an empty fixture. On a project with one thread the form named the deletion and offered archive instead. Selected archive and kept the thread. |
+| project.folders | works | Repositories of scoreboard → Add a folder → selected an external Git repo. The repo appeared as added and its distinct change opened from the diff source picker. Esc returned. |
+| project.fromthread | works | Started a scratch thread, converted its workspace into Fixture converted scratch and saw the current conversation associated with the new project. Esc returned. |
+| project.open | works | Projects → Project settings from the marked row opened that project's settings. Esc returned to the same project. |
+| worktree.move | works | Moved the finished fixture thread from its worktree to current checkout main and back to the existing worktree. The Worktrees page displayed the path and its associated threads. |
+| worktree.setup | partly | Saw setup progress. Declined a fixture layout command and kept the draft, then approved it on retry and verified the worktree existed. Still need proof of cancelling an active setup and confirmation that the configured setup script ran, as its marker was absent. |
+| worktree.clean | works | x on a worktree used by a thread explained why it stayed. x on a clean unused fixture removed its directory and kept the branch. Esc returned. |
+
+## 7. Checkpoints
+
+Used live local and dedicated-worktree threads. Rewind picker and confirmation sampled at 60x15 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| checkpoint.edit | works | e on a prior prompt replaced it and resent. Chose keep files on a shared checkout and restore files in a dedicated worktree. Observed the revised prompt start a turn and left with Esc. |
+| checkpoint.rewind | works | Rewind conversation → second message. Shared checkout kept a fixture marker. Dedicated worktree offered restore and removed a marker appended after the checkpoint, with the old prompt returned to the box. |
+| checkpoint.fork | works | Fork from here on the marked prompt opened a separate fork showing copied history and a parent link. Opened the original and confirmed its conversation was still present. |
+| checkpoint.merge-back | works | Merge back was disabled until the fork completed a new turn. Then it returned to the parent with the unsent draft intact, and sending the draft showed Merge-back context. Esc returned to the list. |
+
+## 8. Terminals
+
+Live PTYs in empty-init. Terminal page and list sampled at 120x40 with ASCII/no-colour. After relaunch and reattachment, one historical wrapped prompt line rendered as `izester]:~/check-fixtures/empty-init...`. The remaining history and detach hint were readable. One app session exited after showing Terminal cleared. Relaunch attached to the same PTY and clear succeeded on retry, so the cause of the exit is unknown.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| terminal.attach | partly | Ctrl+T opened a shell in the fixture workspace. Detached, reattached through Terminals, started a second shell and switched both ways. Naming a terminal explicitly still needs proof. |
+| terminal.layout | works | Viewed two shells via n/p, resized a full-width shell, then Ctrl+T and Esc hid it and restored the conversation. |
+| terminal.keys | works | Ran stty and saw 21x80 then 37x120, used Ctrl+C to stop the fixture sleep, and pasted a shell command via tmux paste and got the expected output. Ctrl+T detached. |
+| terminal.output | works | PgUp scrolled printed rows, c copied exactly row 19 and b on a found URL produced the exact SSH clipboard fallback link. Esc returned to the thread. |
+| terminal.close | works | Clear emptied the PTY view. Ctrl+T and Esc left shells alive. x on a running sleep asked first. n kept it, and y on retry closed it and returned to the remaining shell. |
+| terminal.script | partly | Run Test opened a scripted shell in the built-in demo. The real fixture's named t3.json action was absent from the palette, leaving actual execution and the running-command thread indicator unverified. |
+| terminal.defaults | no | Ctrl+K scrollback returned zero results and terminal settings returned only the project settings search match. No shell, work directory, scrollback or confirmation setter found. Esc returned. |
+
+### Clear Terminal follow-up
+
+Rebuilt committed client `ca0535bd2ef` after syncing the upstream base. On 2026-12-30 from 10:02:27 through 10:03:33 Europe/Berlin, ten separate launches each attached to a live fixture PTY, printed a unique marker, detached keys, ran Clear Terminal, reattached and printed a second marker, returned to the conversation and explicitly quit. All ten exited with status 0 after Ctrl+Q. No `ended.txt` or `last-crash.txt` appeared in the test state folder. The older uninstrumented disappearance was between terminal use after 09:57 and the 09:59 fixture script test, with no kernel OOM kill near that window. The cause remains unconfirmed. Subsequent slices use `ca0535bd2ef`.
+
+## 9. Attachments and images
+
+Used `ca0535bd2ef` after the rebuild. Sampled the composer and attachment chip at 120x40 with ASCII/no-colour. Clipboard PNG tested in an isolated 80x24 xterm under Xvfb.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| attach.add | partly | Attach file added a local text chip, and selecting and deleting the chip removed it. A 51 MB fixture was refused with a size error. Still need proof of retrying a failed eligible upload with visible progress. |
+| attach.paste | works | Populated an isolated X clipboard with PNG bytes. Ctrl+K Paste an image created clipboard.png in the real thread draft. A separate 20,820-character paste appeared as one compact Text chip. Exited with the draft retained and removed the test chips afterward. |
+| attach.folder | works | Attach file → folder → Mention without uploading put the exact folder path into the box. Sending showed it as text without an attachment. Esc returned. |
+| attach.resize | no | Ctrl+K Attachment image size returned no matches. Esc returned to the draft, with no dimensions setting found. |
+| attach.offline | works | Attached PNG while disconnected and sent later. Quit, moved the source file away, and reopened while still disconnected. The queued attachment survived and after restart delivered once. The downloaded copy matched the original bytes. |
+| attach.reference | partly | Inserted file, project, thread, model and PR suggestions, and opened the sent file reference from conversation to the reader. Project insertion exposed raw environment/project IDs. Reopening the other reference types still needs proof. |
+| attach.context | works | i on selected PTY output added a context row to the draft. Earlier live diff review attached a line comment and sent the exact path and line to the agent. |
+| attach.question | partly | In the interactive demo, Tab on a free-text question attached a file to its custom answer and advanced after submission. Live question attachment transfer still needs proof. |
+| attach.view | partly | Opened a sent image via the SSH link-copy fallback and saved it byte-for-byte from conversation. Inline image rendering, unlocking an attachment and a video save still need proof. |
+| attach.share | partly | Pasting a path from tmux inserted a local image, and a PNG provided by another X client entered the draft through the clipboard. Mobile share-sheet launch needs a phone. |
+
+The newer build also exposes x to dismiss on the live fixed-choice question. It dismissed without sending the queued chat or an attached draft. On the built-in free-text/multiple-selection question, a typed custom answer and a choice were accepted. These observations supplement the initial core-loop run.
+
+## 10. Queue and subagents
+
+Used live Replay and harmless synthetic request content. Subagents and the running conversation sampled at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| queue.edit | works | e edited the queued text and added attachment.txt. Enter saved it and returned to the original unsent draft. Later resumed the queue and saw the edited prompt with its file. |
+| queue.order | works | Shift+Up moved the second queued line before the first. x removed it and Ctrl+Z stashed it because an unsent draft was still present. No turn started from undo. |
+| queue.now | works | Enter on a marked queued prompt immediately changed it from queued to a timestamped turn. Ctrl+S from an empty box also reported Sent now on a separate queued prompt. |
+| queue.resume | works | Stopped the active turn with its attached follow-up queued. Paused appeared with one queued message. Ctrl+R resumed and the follow-up with the file became a timestamped turn. |
+| queue.recover | partly | Ctrl+R on a fresh Replay failure sent the prompt again. The fixture failed again with the same provider error. Successful recovery and switching to an eligible model after rate limiting still need proof. |
+| queue.plan | works | Plan Ready showed the full fixture plan. Tab let me send a revision, 1 implemented in the same thread, and 2 opened a new implementation thread with the plan. Esc returned. |
+| queue.goal | not testable here | Replay reports that it does not know /goal. No authenticated goal-capable provider was available for set/pause/resume/clear. |
+| subagent.watch | works | Opened Subagents in a Replay parent, entered Watch the restore and saw its conversation. Esc twice returned to the parent and its other child's pending approval. |
+| subagent.stop | works | Opened the parent's turn, marked each replay child and used x → y on the named confirmation. Watch the restore changed to stopped while the other was still working. Stopping the second also appeared in the list. |
+| subagent.side | works | Ctrl+K Side chat, sent a separate fixture question and saw its response. Esc twice returned to the original chat and history. |
+| composer.recall | works | Up restored the previous prompt. Ctrl+S stashed a new draft and Ctrl+S → Enter restored it. Quote in your message added the selected source answer as a quote chip. |
+| composer.suggest | works | Replay suggested Commit it. Right took it as editable text. Backspace on a later suggestion dismissed it without sending. |
+| composer.commands | partly | /compact ran the Replay command and showed Context compacted. Skill invocation and expansion still need proof. |
+| composer.context | partly | /compact produced Context compacted and /clear opened a new thread with the previous one retained. Restarting a provider session in the existing thread still needs proof. |
+| composer.secret | works | Responded to one-field and username/token requests with disposable strings. Secret fields showed bullets and the finished conversation showed only that they were saved privately. Esc left. |
+| composer.feedback | not testable here | Replay has no feedback request fixture and sending actual provider feedback would contact an external service. No authorized test feedback endpoint was available. |
+
+## 11. Settings and thread management
+
+Used live disposable threads and the private host settings. Sampled Settings, scope selector, Archived threads and a directly opened thread at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| thread.rename | partly | r renamed a fixture. Regenerate title reached Codex and reported Not logged in. Successful generated renaming needs an authenticated text generator. |
+| thread.pin | works | Pinned two threads, Shift+Down moved the first under the second, and Unpin confirmed the selected one was no longer pinned. Esc returned to the list. |
+| thread.group | works | Enabled Thread groups on the fixture host, grouped two selected threads, then ungrouped them. Added and removed a tag via Tags. Esc returned. |
+| thread.group-edit | partly | Collapsed, expanded, renamed and disbanded a group. Its Actions menu offered no colour or group ordering controls. |
+| thread.unread | works | u removed the Done indicator from an unread fixture. A second u restored it. Opened and returned with Esc. |
+| thread.auto-settle | works | Never settle by itself showed the new per-thread rule and the inverse action to restore normal rules. The inverse action restored the host rule. |
+| thread.archive | works | Archived two selected threads, brought one back from Archived threads, then on a separate pair archived and restored both with Ctrl+Z. |
+| thread.select | works | v ticked two rows. Applied group and archive to the selection, and Esc cleared the selection. |
+| thread.delete | works | x on a disposable archived thread named its title and warned the conversation was gone for good. y removed it and the archive became empty. Esc exited. |
+| thread.reference | works | Copied a fixture link, ID, branch and workspace path, and verified each on the private tmux buffer. Esc returned. |
+| thread.linked | partly | Thread details showed the linked issue and fork. Enter opened the issue, and earlier linked PR and child routes opened successfully in their respective views. Opening a linked live server from Thread details still needs proof. |
+| thread.details | partly | Opened details and inspected branch, model, workspace, link, ID and linked rows. Controls for selecting which details appear, including context and usage, still need proof. |
+| thread.popout | works | Copied the launch command and opened the exact thread from its ID in a separate terminal session. Its conversation was immediately available. |
+| settings.scope | works | Settings → o → terminal-action project. Changed inherited Start from remote and x restored host inheritance. Esc returned from the scoped page. |
+| settings.keys | no | Ctrl+K Keybindings and Edit keybindings had zero matches. The ? help sheet provides existing bindings. No change or reset interface found. |
+| settings.layout | partly | + and - changed the list width and w hid it. Verified settings reflected the changes and reset them. Thread-row metadata selection still needs proof. |
+| settings.order | partly | Reordered project and thread rows and enabled groups. No controls found for hidden tags or the Working section. |
+| settings.theme | partly | Light or dark offered follow terminal, dark and light. Selected dark and reset. Switched Nerd Font/plain symbols and checked ASCII/no-colour. Palette and contrast settings still need proof. |
+| settings.theme-share | no | Palette Theme only led to Light or dark and Edit theme had zero matches. No import, publication or theme-editor handoff found. |
+| settings.broadcast | no | Ctrl+K Broadcast mode had zero matches. Esc returned to the list. |
+| settings.text | no | Language, Wrap and Density yielded no client preference. No TUI control found for style, width, time format or motion in Settings. |
+| settings.reader | partly | Toggled Progress in the tab and read its terminal-title explanation. Screen-reader announcement controls still need proof. |
+| settings.chat | partly | Changed Enter from queues to steers and undid it, and opened host response streaming choices. Draft formatting, initial reading position and fold preferences still need proof. |
+| settings.render | no | Chat rendering had no match and Math found conversation text only. No math or rich reply preference found. |
+| settings.panels | no | View behavior and Side chat opens had no matches. No panel destination or auto-opening preference found. |
+| settings.confirm | no | Confirmations had no matches. Existing confirmations appeared on tested actions, but no configurable preference was present. |
+| settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
+| settings.rate-limit | works | Independently toggled Snooze until limits reset and Resume after usage limits, observed both values change and reset them. Esc returned. |
+| settings.worktree | works | Changed location, tracked checkout source, recursive submodules, semantic branch naming and local-change retention. Reset them. Declined the separate destructive cleanup change after its confirmation. |
+| settings.scripts | partly | Changed Automatically pull and reset it. Project action creation and setup/settlement hook editing still need proof. |
+| settings.git | partly | Selected squash merge and edited writing instructions, then reset them. Saw writing styles and the agent-credit option. Dedicated code-review guide instructions still need proof. |
+| settings.tools | no | Ctrl+K MCP servers and Skills had no management matches. No project/provider enablement or sign-in UI found. |
+| settings.tool-approval | no | Tool approvals returned no results. No saved approval controls found in the accessible settings. |
+| settings.secrets | no | Secret source returned no results. No configuration or connection-test action found. |
+| settings.background | partly | Set Battery saver, changed idle compaction and keep-awake behavior, and selected waiting for the full response. Reset each. Independent polling cadence and retention tuning still need proof. |
+| settings.labs | works | Enabled fixture-host Thread groups and used the feature. Also toggled Review guides (beta) on. The PR Actions picker still had no guide action. |
+| settings.navigation | no | Navigation settings had zero matches. No destination selection action found. |
+
+## 12. Providers and usage
+
+Live fixture host for status and persisted preferences, built-in demo for provider installation and metered usage. Sampled Providers and Usage at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| provider.install | partly | Turned live fx on, observed Not installed, then turned it off. In the demo, confirmed Install Pi and got its version and success result. Adding/removing an ACP instance and real install/update still need proof. |
+| provider.configure | no | On the live provider rows Actions offered enable/disable, health, sign-in or install. Ctrl+K Provider settings returned zero matches. No instance executable/args/profile/project form found. |
+| provider.signin | not testable here | Opened the live Codex sign-in method sheet and backed out. Completing authorization and signing out need an authenticated fixture account. |
+| provider.accounts | not testable here | Providers showed account status, but the live box had no authenticated accounts or profiles to add, switch, reconnect or remove. |
+| provider.health | works | Read live Ready, Not signed in and Not installed states. Actions → Check it again showed progress and Codex was checked. Exited with Esc. |
+| provider.updates | works | Disabled and reset live Provider update checks. In the demo, enabled and reset Automatically update provider CLIs. Esc returned to the provider list. |
+| provider.catalog | partly | Browsed provider/model choices and selected one in Ctrl+O. No catalog editing controls found for hiding, ordering, favoriting or adding models. |
+| provider.defaults | works | Set a Replay default and fallback, edited thread title instructions, then reset all three. Returned from Settings. |
+| provider.sessions | no | Ctrl+K Import session returned zero matches. No session import/manage action found on the provider pages. |
+| provider.generators | partly | Changed and reset the Text generation model and inspected source-control writer selection. Adding and testing a generation endpoint and guide/voice model selection still need proof. |
+| usage.limits | partly | Demo displayed percentages, reset times and a Codex reset credit. Live Usage showed that Codex was not signed in, so account-backed limits still need proof. |
+| usage.report | partly | Changed period in the live empty page and the demo. Demo displayed tokens and cost by agent, model and day. Project/thread breakdowns and live metered results still need proof. |
+| usage.sources | partly | The live Claude usage permission sheet declined data collection and showed Claude left out. Choosing among active accounts and sources still needs authenticated fixture data. |
+| usage.rates | no | Refresh usage rates and Usage history returned no commands. Usage Actions only offered period, source permission and refreshing counts/limits. |
+
+## 13. Environments
+
+The live host was the sole authorized T3 server on port 7670. Used separate client settings sequentially for scope verification and the built-in demo for simulated other machines. Sampled Environments list and details at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| env.connect | not testable here | Opened the live T3 Connect row and verified it copied the local link command. Demo linked row showed unlink. Actual sign-in/link/unlink requires a T3 Connect account. |
+| env.routes | partly | Added localhost as an alternate to 127.0.0.1 using a one-use fixture link. Chose Try it first, observed it in use, removed a route and re-enabled the machine. Editing an address and forgetting a nonlocal environment still need proof. |
+| env.ssh | partly | Live loopback SSH to a closed port reported refusal and offered retry. The demo added a simulated SSH host and remembered it. Real adoption/start and forwarding require an authorized second SSH host. |
+| env.identity | partly | Renamed the private host locally, inspected its two direct addresses, and verified the copied MCP URL. Changing the host icon still needs proof. |
+| env.access | partly | Created a read-only link, reopened with separate settings, read a real thread and verified chat send was refused. Returned to the full client, listed and revoked the read-only session. Approval of a pending device still needs proof. |
+| env.expose | partly | Disabled and re-enabled the test host in this client. The Reachable form led to host commands. A real network exposure change and desktop local-service disable still need proof. |
+| env.forward | partly | Live host correctly explained its local ports need no forwarding. Demo opened 5173, copied the exact local address and closed it. A real tunnel requires a second reachable environment. |
+| env.pick | partly | Demo enabled automatic placement and opened host weighting options. Selecting and starting on a distinct live destination still needs proof. |
+| env.link | partly | In the demo linked a fictional endpoint with Read only, saw it listed, then removed the link. End-to-end authorization and unlink on two live servers need a second authorized server. |
+| env.reader | not testable here | Simulated handoff target had no owning conversation available in this client. Opening a linked reader and then its actual source requires a second authorized environment. |
+| env.handoff | partly | Demo moved Golden score to its linked homelab and reported status. The destination itself was absent in the demo. An actual transfer or provider handoff still needs proof. |
+| env.routing | partly | Demo PR sharing changed from not shared to read and displayed the permission. Routing live PRs and confirming the account identity require a second authorized environment. |
+| env.remote-agent | partly | Copied MCP endpoint and revoked an isolated scoped client through Access. Authorizing an outside agent and answering a live incoming peer link request still need proof. |
+| env.diagnose | works | Opened offline demo laptop diagnosis, copied its report and returned. Confirmed an offered update on a demo host and observed its displayed version change to 0.1.18. |
+
+## 14. Scheduled tasks and workflows
+
+Ran against only the private server. Temporarily enabled workflow files there, copied the in-app hello example into its fixture folder, and started two isolated runs. Scheduled Tasks and Workflows sampled in the demo at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| schedule.list | works | Listed a real task and saw its next time, active run and Ran just now after completion. Marked the row to read run count and project. Esc returned. |
+| schedule.edit | works | Created a daily Replay task with project, title, prompt, model and workspace. Edited timing to a one-time date and delivery to an ongoing thread. Returned from the form and verified the row and saved values. |
+| schedule.control | works | Paused, resumed, ran immediately, opened its resulting thread, then deleted the fixture with confirmation. The list returned to empty. |
+| schedule.webhook | partly | Converted a live task to webhook, required a signature, saw unsigned 401 and signed 202, inspected redacted delivery detail and rotated the token. The old URL returned 404 and the new one accepted requests. No filter/dedupe controls found, and two requests with the same delivery ID both started runs. |
+| workflow.runs | works | Opened a real waiting workflow, answered, and read its completed step and result. In the demo, selected Write the change → Enter, opened its linked scoreboard thread, and returned to the run with Esc twice. |
+| workflow.control | works | Answered the live workflow and saw its result. Cancelled a separate pending run through x and its confirmation. Resumed a paused run in the interactive demo. |
+| workflow.definitions | partly | Workflows showed the fixture definition and that it starts only by a person. Copied and ran the in-app example. No definition editor or editor handoff was exposed for the existing definition. |
+
+Upstream source check for this slice:
+
+- Scheduled-task webhooks expose **Add filter** and the optional **Duplicate request key** in the web task editor. Set the key to `{{headers.x-github-delivery}}` to dedupe the header used in this fixture. The server runs every qualifying request when `schedule.dedupe` is absent, so the two accepted requests confirm normal default behavior. The TUI gap is configuring the filters and duplicate request key. [Web task editor](../../web/src/components/settings/ScheduledTasksSettings.tsx#L2375), [filter control](../../web/src/components/settings/ScheduledTasksSettings.tsx#L315), [server dedupe](../../server/src/scheduledTasks/webhookDedupe.ts#L56).
+- T3's web Workflows page has **Definitions**, which mounts `WorkflowDefinitionEditor`. Its Save action calls `saveWorkflowDefinition` when the environment grants permission. The TUI listed the definition but exposed no editor or handoff. [Web Workflows page](../../web/src/components/workflows/WorkflowsPage.tsx#L399), [web definition editor](../../web/src/components/workflows/WorkflowDefinitionEditor.tsx#L127).
+
+## 15. Notifications
+
+Used live Replay requests. Sampled alert settings at 120x40 with ASCII/no-colour.
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| notify.local | works | Enabled Bell, left the TUI idle past two minutes, and fed a fresh Replay question. Captured one BEL byte and saw (4) T3 Code in the terminal title. Ctrl+G opened that exact new question. Reset Bell afterward. The tmux settings page showed why system banners were unavailable in this terminal. |
+| notify.publish | not testable here | Palette and Access had no publisher control on the unlinked fixture. A linked T3 Connect account and another device are needed to verify publishing and stopping activity. |
+| notify.haptics | not testable here | No phone or phone feedback handoff was available. Ctrl+K Haptics had no matches. |
+| notify.mobile | not testable here | No registered phone or T3 Connect account was available to receive a push or Live Activity. No matching mobile notification handoff was found in the palette. |
+
+## 16. Everything else
+
+Used the private Linux host and the built-in interactive demo at 80x24. Sampled Browser, Devices, sharing, Diagnostics, Storage and About at 120x40 with ASCII/no-colour. The fixture server's web root returned HTTP 503 because it had no web frontend assets. Browser handoffs could be copied and inspected from the terminal.
+
+### Browser and device previews
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| browser.open | works | Browser → New tab opened two URLs on the fixture's loopback port. Quit, connected via a separately paired TUI configuration, and found the same two tabs in the same thread. Esc returned to the thread. |
+| browser.tabs | partly | Moved between two live tabs, copied the selected URL, closed a tab with x, and restored it with Ctrl+Z. Esc returned. Within-page navigation, reload, zoom and find still need proof. |
+| browser.profile | no | Searched Browser profiles and Import browser in Ctrl+K and checked Browser actions. No profile creation, clear, defaults or import handoff appeared. Esc returned. |
+| browser.viewport | partly | Open this in T3 Code's browser view matched the viewport search and copied the thread URL. Changing emulation and appearance needs a working browser frontend. |
+| browser.capture | partly | Capture in Ctrl+K offered the browser handoff, which copied the thread URL. Picking, annotating, capturing and attaching a page element need a working browser frontend. |
+| browser.access | works | Turned host Agent browser access and Preview tunnel off, then restored both through their confirmation and verified both were on. Esc returned from host settings. |
+| browser.take-control | partly | Searched for Take control and copied the thread's browser-view link. Taking and releasing the agent's preview still needs proof in a working browser frontend. |
+| device.sources | partly | Devices → Look for devices again left the live list empty. Where devices come from pointed to browser Settings → Devices, and Esc returned. Configuring and testing a real source needs a working browser frontend and a device service. |
+| device.control | partly | In the demo, chose an off Pixel Fold, opened it for a thread and saw it in use. Its browser handoff copied a link. x → y powered it off and cleared the thread association. Controlling a real device needs a device service and working browser frontend. |
+| device.capture | partly | Opening a demo simulator for a thread copied the device browser handoff. Capturing the screen and attaching interaction context need a device with a working browser view. |
+| device.access | works | On the live host, enabled Agents can use devices through confirmation, then reset it and verified it was off. Esc returned from settings. |
+
+### Sharing, voice and OS actions
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| share.guest | partly | Demo thread Actions → Share with guest copied a masked 24-hour link. Shared threads listed it, and End the link removed it. Live sharing reported that the fixture needs T3 Connect, so a real guest link lifecycle still needs proof. |
+| share.guest-input | not testable here | The private server has no T3 Connect account. Guest reading, sending and the owner's decision require a second authorized guest session. The demo link had no guest input. |
+| share.prompt | no | Ctrl+K Open prompt link found no match from a thread. Thread actions exposed guest and browser links but no prompt-link creation or open action. |
+| share.visual | partly | The thread's browser-view action copied the exact conversation URL. Opening a visual reply or interacting with an embedded MCP app in context needs a working authenticated web frontend and such a reply. |
+| voice.dictate | not testable here | Ctrl+K Dictate found no match. The SSH fixture had no microphone or phone available to record, review and insert speech. |
+| voice.configure | no | Ctrl+K Voice settings found no match. No terminal sheet exposed microphone, shortcut, model, language or cleanup settings. |
+| voice.listen | no | Ctrl+K Read aloud found no match from a conversation. No speech or playback controls appeared. |
+| os.capture | not testable here | Ctrl+K Capture only found the browser-view handoff. Desktop SnapShot, an OS window picker and its feedback controls require a supported desktop session. |
+| os.widget | not testable here | Ctrl+K Open on phone found no match. Placing, using and removing a widget require a phone. |
+| os.shortcuts | partly | Launched a known thread from another shell using the terminal client in slice 11 and returned to the session. Native chat, agent and scheduled-task shortcuts need a supported phone. |
+| os.window | works | Resized the tmux window from 80x24 to 120x40 and back, switched between the split and single-pane layout, and quit and restored the client from the same fixture in a new terminal session. |
+| os.tray | partly | Quit the TUI with Ctrl+Q, left the live host serving, and reopened the same fixture and tabs. A system-tray restore needs a desktop session. |
+| os.frontend | not testable here | Ctrl+K Desktop frontend settings found no match. Applying, reloading and reverting a custom frontend require an Electron desktop session. |
+| os.links | partly | b on a preview copied its exact URL as the SSH fallback. Choosing a handler and dispatching to it require an OS desktop session with registered handlers. |
+| os.cli | partly | Used the fixture's existing host command to register a disposable project from another shell and opened its thread in the TUI. Ctrl+K CLI setup found no match. Installing or repairing the desktop host command still needs proof. |
+| os.wsl | not testable here | Ctrl+K WSL found no match. The isolated Linux box has no Windows host or WSL distro selector. |
+
+### Maintenance and diagnostics
+
+| ID | Result | Action and limits |
+| --- | --- | --- |
+| host.update | partly | Demo Environments → Update offered 0.1.17 → 0.1.18, confirmed and showed the new version. Release track returned no palette match. Selecting a track and applying a live platform update still need proof. |
+| host.restart | works | Stopped and restarted the private host, then saw the connected TUI recover. In host settings switched Continue threads after restarts off, restored it to on and returned with Esc. |
+| host.storage | works | Live Storage read disk, database and cleanup results. Its retention shortcut opened host settings and showed the disabled rules. Demo Clean up now reported 325 MB freed, and Make the database smaller changed 12.6 GB to 8.1 GB. Esc returned. |
+| host.debug | works | Live Diagnostics displayed processor, memory, recent trace failures and the host's own process tree. c reported Report copied. Esc returned. |
+| host.process | works | Started a 90-second sleep in the owned TUI shell and verified its PID and ancestry under the fixture server. In Diagnostics selected the fresh sleep → x → 1 Ask it to end, saw confirmation and verified its PID exited early. Esc returned. |
+| host.telemetry | partly | Host Settings → Telemetry changed Minimal to Off and displayed the new value. The reset prompted before increasing collection. Testing a trace or metrics destination had no exposed action. |
+| host.licenses | works | About showed app and live host versions. l opened the third-party licenses, Esc returned, c copied the report, and b copied the support page address as the SSH fallback. |
+| host.wrapped | no | Ctrl+K Year summary found no match. No yearly summary viewer or share handoff appeared in About. |
