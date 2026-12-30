@@ -6,6 +6,7 @@ import { confirmed } from "../confirm.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { anyCan, canChange, listOf, meant, ticked, withAll } from "./many.ts";
 import { whatIsOpen } from "./shells.ts";
+import { COMMAND } from "../../name.ts";
 
 const onlyInList = ["list"];
 
@@ -343,6 +344,6 @@ export const copyActions: ReadonlyArray<Action> = [
     terms: ["window", "pop out", "shell"],
     on: "thread",
     when: (app) => app.target() !== null,
-    run: withRow((app, { ref }) => app.copy(`t3-tui ${ref.threadId}`, "Command")),
+    run: withRow((app, { ref }) => app.copy(`${COMMAND} ${ref.threadId}`, "Command")),
   },
 ];

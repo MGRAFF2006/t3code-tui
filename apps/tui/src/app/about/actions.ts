@@ -6,8 +6,9 @@ import type { Line } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import { row } from "../conversation/rows.ts";
 import type { Action, App } from "../types.ts";
+import { COMMAND, NAME, REPOSITORY, UNOFFICIAL } from "../../name.ts";
 
-const PROJECT = "https://github.com/MGRAFF2006/t3code-tui";
+const PROJECT = `https://github.com/${REPOSITORY}`;
 
 const FULL_LINE = 55;
 const OWN_LINE = /^(?:\s|[-*•=#]|\(?[0-9a-z]{1,3}[.)]\s|https?:)/iu;
@@ -32,7 +33,7 @@ function openLicences(app: App): void {
     kind: "text",
     title: "Licences",
     status: "",
-    foot: () => "`t3-tui --licenses` prints them.",
+    foot: () => `\`${COMMAND} --licenses\` prints them.`,
     keys: [{ key: "c", label: "copy", run: () => app.copy(licenses, "Licences") }],
     lines: (width) => {
       laid =
@@ -73,7 +74,7 @@ function openAbout(app: App): void {
     kind: "text",
     title: "About",
     status: "",
-    foot: () => "Not made by the T3 Code team.",
+    foot: () => "It is a fork of T3 Code.",
     closed: () => {
       stop();
       machines.close();
@@ -97,8 +98,10 @@ function openAbout(app: App): void {
       const all = facts();
       const names = Math.max(...all.map(([name]) => measure(name))) + 2;
       return [
-        ...paragraph([bold("T3 Code in the terminal")], width),
-        ...paragraph("It works with the T3 Code of your machines.", width, { style: QUIET }),
+        ...paragraph([bold(NAME)], width),
+        ...paragraph("Your T3 Code threads in the terminal.", width, { style: QUIET }),
+        row(null, []),
+        ...paragraph(UNOFFICIAL, width),
         row(null, []),
         ...all.map(([name, value]) => row(null, [quiet(padded(name, names)), { text: value }])),
       ];

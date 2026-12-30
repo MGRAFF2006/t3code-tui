@@ -2,6 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { AccessArea, AccessState } from "./types.ts";
+import { NAME } from "../../../name.ts";
 
 const DAY = 86_400_000;
 const READ = ["orchestration:read", "filesystem:read", "terminal:read"];
@@ -32,7 +33,7 @@ export function fakeAccess(
         sessions: [
           {
             id: "session-here",
-            name: "T3 Code terminal",
+            name: NAME,
             kind: "desktop",
             details: "Linux",
             connected: true,

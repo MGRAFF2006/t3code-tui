@@ -1,9 +1,10 @@
-/** `t3-tui --window LINK`: the desktop starts it without a terminal, so it opens one and runs in there. */
+/** `--window LINK`: the desktop starts it without a terminal, so it opens one and runs in there. */
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- starts another program, before anything else is loaded
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { installedCommand } from "../../update.ts";
+import { COMMAND } from "../../name.ts";
 
 /** What stands between the name of a terminal and the command it should run. */
 const TERMINALS: ReadonlyArray<readonly [name: string, ...before: ReadonlyArray<string>]> = [
@@ -67,7 +68,7 @@ export function openWindow(rest: ReadonlyArray<string>): number {
   }
   if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
     console.error(
-      "There is no desktop here that could show a window. Start `t3-tui` without --window.",
+      `There is no desktop here that could show a window. Start \`${COMMAND}\` without --window.`,
     );
     return 1;
   }

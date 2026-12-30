@@ -1,10 +1,11 @@
 /*
- * What is installed as `t3-tui`: starts the real program, .t3-tui/t3-tui next to it, waits, and puts the terminal back when
+ * What is installed as the command: starts the real program, .NAME/NAME next to it, waits, and puts the terminal back when
  * that was killed or crashed, which it cannot do itself. Without a libc, so that it is a few kB, has no licence of others in
  * it and is built for every processor on one machine: `build` next to this file.
  *
  * What the program writes to stderr while it draws would be lost with its screen, so it is held back and said at the end.
  */
+/* NAME and VARIABLES come from src/name.ts, through `build`. */
 #define SIGNAL_COUNT 64
 #define HELD 32768
 
@@ -174,20 +175,20 @@ __attribute__((noreturn)) static void leave(int code) { for (;;) call(EXIT, code
 __attribute__((noreturn, used)) void begin(word *stack) {
   long count = (long)stack[0];
   char **arguments = (char **)(stack + 1), **environment = arguments + count + 1;
-  static char self[4200] = "T3_TUI_PARENT=", program[4200];
+  static char self[4200] = VARIABLES "_PARENT=", program[4200];
   int prefix = length(self), variables = 0;
   long size = call(READLINKAT, -100, (long)"/proc/self/exe", (long)(self + prefix), 4096, 0);
-  if (size <= 0) say("t3-tui: /proc is needed to start.\n"), leave(127);
+  if (size <= 0) say(NAME ": /proc is needed to start.\n"), leave(127);
   int slash = 0;
   for (int i = 0; i < size; i++) if ((program[i] = self[prefix + i]) == '/') slash = i + 1;
-  const char *rest = ".t3-tui/t3-tui";
+  const char *rest = "." NAME "/" NAME;
   for (int i = 0; i <= length(rest); i++) program[slash + i] = rest[i];
 
   /*
    * Bun wakes up to 57 times a second only to look whether there is something to clean up. Twice a minute is enough and costs
-   * about 40 MB. The program takes away again what is named in T3_TUI_SET, so that nothing it starts gets it.
+   * about 40 MB. The program takes away again what is named in …_SET, so that nothing it starts gets it.
    */
-  static char timer[] = "BUN_GC_TIMER_INTERVAL=30000", set[] = "T3_TUI_SET=BUN_GC_TIMER_INTERVAL";
+  static char timer[] = "BUN_GC_TIMER_INTERVAL=30000", set[] = VARIABLES "_SET=BUN_GC_TIMER_INTERVAL";
   int own_timer = 0;
   for (; environment[variables]; variables++) {
     int i = 0;
@@ -222,7 +223,7 @@ __attribute__((noreturn, used)) void begin(word *stack) {
   }
   if (!child) {
     call(EXECVE, (long)program, (long)arguments, (long)with, 0, 0);
-    say("t3-tui: "), say(program), say(" is missing or does not start. Install it again.\n");
+    say(NAME ": "), say(program), say(" is missing or does not start. Install it again.\n");
     leave(127);
   }
 
@@ -261,7 +262,7 @@ __attribute__((noreturn, used)) void begin(word *stack) {
   if (code) write_all(2, hidden.text, hidden.size);
   if (number) {
     write_all(2, seen.text, seen.size);
-    say(number == KILL ? "t3-tui was killed. What you typed is kept.\n" : "t3-tui crashed. What you typed is kept.\n");
+    say(number == KILL ? NAME " was killed. What you typed is kept.\n" : NAME " crashed. What you typed is kept.\n");
   }
   leave(code);
 }

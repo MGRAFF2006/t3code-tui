@@ -3,6 +3,7 @@ import { isDark } from "../term/capabilities.ts";
 import type { Capabilities } from "../term/types.ts";
 import { GROUNDS } from "./theme.ts";
 import type { ChangeColors, ColorSource, QuietText } from "./types.ts";
+import { variable } from "../name.ts";
 
 export interface ThemeOptions {
   /** Light or dark, whatever the terminal is. Against its own background we paint one, or nothing could be read. */
@@ -29,10 +30,10 @@ export interface Adapted {
 
 const DEPTHS = ["true", "256", "16", "none"] as const;
 
-/** `T3_TUI_COLORS=true|256|16|none` and `T3_TUI_ASCII=1`. */
+/** `ZWIRN_COLORS=true|256|16|none` and `ZWIRN_ASCII=1`, with the name of the program. */
 export function forcedFrom(env: Readonly<Record<string, string | undefined>>): Forced {
-  const colors = DEPTHS.find((depth) => depth === env.T3_TUI_COLORS);
-  const ascii = env.T3_TUI_ASCII === "1";
+  const colors = DEPTHS.find((depth) => depth === variable("COLORS", env));
+  const ascii = variable("ASCII", env) === "1";
   return { ...(colors && { colors }), ...(ascii && { ascii }) };
 }
 

@@ -2,13 +2,18 @@
 # release [--try FOLDER | --publish]: a pre-release of the terminal client on our fork.
 #   Without an option it builds, checks and says what it would publish.
 #   --try FOLDER lays the files out as GitHub serves them: python3 -m http.server -d FOLDER 8000, then run the
-#   installer with T3_TUI_SERVER=http://localhost:8000.
+#   installer with ZWIRN_SERVER=http://localhost:8000.
 #   --publish creates the pre-release. Only when the person in charge has said so.
 # Builds on the test box (docs/box.md), in its worktree ~/t/release. The version is the one in package.json.
 set -euo pipefail
 
-# Not an option on purpose. This must never reach the original project.
-repository=MGRAFF2006/t3code-tui
+here=$(cd "$(dirname "$0")" && pwd)
+constant() { sed -n "s/^export const $1 = \"\{0,1\}\([^\";]*\)\"\{0,1\};\$/\1/p" "$here/../src/name.ts"; }
+name=$(constant COMMAND) old=$(constant OLD_COMMAND) repository=$(constant REPOSITORY)
+# Not an option on purpose. This must never reach the original project, so the number counts, whatever the name leads to.
+number=1420824850
+title=${name^}
+unofficial=$(sed -n '/^export const UNOFFICIAL/,/;$/s/^ *"\(.*\)";$/\1/p' "$here/../src/name.ts")
 
 fail() { echo "No release: $1" >&2; exit 1; }
 mode=${1:-}
@@ -18,7 +23,6 @@ case $mode in
   *) fail "unknown option $mode" ;;
 esac
 
-here=$(cd "$(dirname "$0")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
 app=$root/apps/tui
 config=~/.cache/tui-box/ssh_config
@@ -31,8 +35,8 @@ version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$app/package.json")
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "package.json has the version '$version'."
 tag=tui-v$version
 
-[ "$(gh repo view "$repository" --json nameWithOwner --jq .nameWithOwner)" = "$repository" ] ||
-  fail "GitHub does not know $repository under this name any more."
+[ "$(gh api "repos/$repository" --jq '"\(.id) \(.full_name)"')" = "$number $repository" ] ||
+  fail "$repository is not our repository, or has another name now. src/name.ts says which one it is."
 tags=$(gh api --paginate "repos/$repository/git/matching-refs/tags/$tag" --jq '.[].ref')
 releases=$(gh api --paginate "repos/$repository/releases" --jq '.[].tag_name')
 if grep -qxF "refs/tags/$tag" <<<"$tags" || grep -qxF "$tag" <<<"$releases"; then
@@ -51,34 +55,43 @@ box "export PATH=\$HOME/.bun/bin:\$PATH; cd ~/t/release/apps/tui && TUI_VERSION=
 files=$(mktemp -d)
 trap 'rm -rf "$files"' EXIT
 rsync -a -e "ssh -F $config" "tuibox:${built#\~/}/" "$files/"
-for file in t3-tui-linux-x64.gz t3-tui-linux-x64-baseline.gz t3-tui-linux-arm64.gz t3-tui-parent-linux-x64 t3-tui-parent-linux-arm64 LICENSES.txt SHA256SUMS; do
+for file in {"$name","$old"}-{linux-x64.gz,linux-x64-baseline.gz,linux-arm64.gz,parent-linux-x64,parent-linux-arm64} LICENSES.txt SHA256SUMS; do
   [ -s "$files/$file" ] || fail "$file is missing."
 done
 (cd "$files" && sha256sum --quiet --strict -c SHA256SUMS)
-said=$(box "cd $built && gzip -dc t3-tui-linux-x64-baseline.gz >try && chmod +x try && ./try --version; rm -f try")
+said=$(box "cd $built && gzip -dc $name-linux-x64-baseline.gz >try && chmod +x try && ./try --version; rm -f try")
 [ "$said" = "$full" ] || fail "the program says it is '$said'."
 
 notes=$(
   cat <<NOTES
-T3 Code in the terminal, for Linux on x64 and arm64 with glibc. An early version, not made by the T3 Code team.
+$title: your T3 Code threads in the terminal, for Linux on x64 and arm64 with glibc. An early version.
+
+**$unofficial**
 
     curl -fsSL https://raw.githubusercontent.com/$repository/$commit/apps/tui/scripts/install.sh | sh
 
-Later \`t3-tui update\`. \`t3-tui --uninstall\` takes it away again. Licences: \`t3-tui --licenses\` or LICENSES.txt.
+Later \`$name update\`. \`$name --uninstall\` takes it away again. Licences: \`$name --licenses\` or LICENSES.txt.
+
+It was called \`$old\` until 0.2.3. \`$old update\` brings this version, both names start it then, and settings, drafts and sign-ins
+stay. The files named $old-… are for that and hold no program.
 NOTES
 )
 
 case $mode in
   --try)
-    mkdir -p "$2/repos/$repository" "$2/$repository/releases/download/$tag"
+    # 0.2 asks by the name it knows, later versions by the number.
+    before=MGRAFF2006/t3code-tui
+    mkdir -p "$2/repos/$before" "$2/repositories/$number" "$2/$repository/releases/download/$tag" "$2/$before/releases/download"
     cp "$files"/* "$2/$repository/releases/download/$tag/"
-    printf '[{"tag_name": "%s"}]\n' "$tag" >"$2/repos/$repository/releases"
+    [ "$repository" = "$before" ] || ln -sfn "$(realpath "$2/$repository/releases/download/$tag")" "$2/$before/releases/download/$tag"
+    printf '[{"tag_name": "%s", "assets": [{"browser_download_url": "https://github.com/%s/releases/download/%s/SHA256SUMS"}]}]\n' \
+      "$tag" "$repository" "$tag" | tee "$2/repos/$before/releases" >"$2/repositories/$number/releases"
     echo "Laid out $tag in $2"
     ;;
   --publish)
     # A draft first: nobody can load a release whose files are still on their way.
     gh release create "$tag" --repo "$repository" --target "$commit" --prerelease --draft \
-      --title "T3 Code in the terminal $version" --notes "$notes" "$files"/*
+      --title "$title $version" --notes "$notes" "$files"/*
     gh release edit "$tag" --repo "$repository" --draft=false
     ;;
   *)

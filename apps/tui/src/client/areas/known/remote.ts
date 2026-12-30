@@ -3,6 +3,7 @@
  * installed, started, changed or stopped by them. T3's own launch script does all of that, without a way to say no.
  */
 import { compareSemverVersions } from "@t3tools/shared/semver";
+import { NAME } from "../../../name.ts";
 
 /** Marks our lines: a login shell can print anything before them. */
 const MARK = "T3TUI";
@@ -107,8 +108,8 @@ set -u
 {
 ${COMMON}
 try() {
-  answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label 'T3 Code terminal' --json ${scopes.map((scope) => `--scope ${scope}`).join(" ")} 2>/dev/null)" ||
-    answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label 'T3 Code terminal' --json 2>/dev/null)" || return 0
+  answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label '${NAME}' --json ${scopes.map((scope) => `--scope ${scope}`).join(" ")} 2>/dev/null)" ||
+    answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label '${NAME}' --json 2>/dev/null)" || return 0
   case "$answer" in *'"credential"'*) printf '${MARK} answer %s\\n' "$(printf '%s' "$answer" | tr -d '\\n')"; exit 0 ;; esac
 }
 strict=no

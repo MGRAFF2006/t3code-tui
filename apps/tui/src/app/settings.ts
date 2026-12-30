@@ -1,4 +1,4 @@
-/** What belongs to this terminal client alone, in ~/.config/t3-tui/settings.json. Unknown entries are kept. */
+/** What belongs to this terminal client alone, in settings.json of its folder. Unknown entries are kept. */
 // oxlint-disable effecttsgo/node-builtin-import -- read before anything heavy loads
 import * as NodePath from "node:path";
 import { clientFolders, readText, writeText } from "../client/files.ts";

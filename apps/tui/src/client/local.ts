@@ -14,6 +14,7 @@ import {
 } from "./local-process.ts";
 import { LOCAL_SCOPES } from "./scopes.ts";
 import type { Failure } from "./types.ts";
+import { NAME } from "../name.ts";
 
 const PROBE_TIMEOUT_MS = 3_000;
 const COMMAND_TIMEOUT_MS = 30_000;
@@ -168,7 +169,7 @@ export async function issuePairingCode(
     "--ttl",
     "5m",
     "--label",
-    "T3 Code terminal",
+    NAME,
     "--json",
   ];
   const scopes = LOCAL_SCOPES.flatMap((scope) => ["--scope", scope]);

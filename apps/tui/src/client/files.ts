@@ -4,6 +4,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import { COMMAND, OLD_COMMAND } from "../name.ts";
 
 export interface ClientFolders {
   /** Credentials and saved machines. */
@@ -14,7 +15,10 @@ export interface ClientFolders {
   readonly state: string;
 }
 
-/** `root` puts everything under one folder, for tests and separate profiles. */
+/**
+ * `root` puts everything under one folder, for tests and separate profiles. Who had the program under its old name keeps those
+ * folders: 0.2 uses them too, in a window that is still open and after a step back.
+ */
 export function clientFolders(root?: string): ClientFolders {
   if (root !== undefined)
     return {
@@ -23,8 +27,11 @@ export function clientFolders(root?: string): ClientFolders {
       state: NodePath.join(root, "state"),
     };
   const home = NodeOS.homedir();
-  const folder = (variable: string, ...fallback: ReadonlyArray<string>) =>
-    NodePath.join(process.env[variable] || NodePath.join(home, ...fallback), "t3-tui");
+  const folder = (variable: string, ...fallback: ReadonlyArray<string>) => {
+    const all = process.env[variable] || NodePath.join(home, ...fallback);
+    const [own, old] = [NodePath.join(all, COMMAND), NodePath.join(all, OLD_COMMAND)];
+    return !NodeFS.existsSync(own) && NodeFS.existsSync(old) ? old : own;
+  };
   return {
     config: folder("XDG_CONFIG_HOME", ".config"),
     cache: folder("XDG_CACHE_HOME", ".cache"),

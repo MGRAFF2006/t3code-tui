@@ -1,4 +1,7 @@
-/** What stands behind `t3-tui` on the command line. */
+/** What stands behind the command, and what `--help` says about it. */
+import * as NodeOS from "node:os";
+import { clientFolders } from "../client/files.ts";
+import { COMMAND, NAME, UNOFFICIAL } from "../name.ts";
 import { DEMOS, type Demo, isDemo } from "./demo-names.ts";
 
 /** Does one thing and ends, for scripts, status bars and keys of the desktop. */
@@ -32,32 +35,33 @@ export type Arguments =
       readonly plain: boolean;
     };
 
-export const HELP = `T3 Code in the terminal
+export const helpText = () => `${NAME}: your T3 Code threads in the terminal
+${UNOFFICIAL}
 
-  t3-tui                 opens your threads
-  t3-tui THREAD          opens a thread by its ID
-  t3-tui LINK            opens the link of a thread, a prompt or a pairing
-  t3-tui FOLDER          a new thread in the project of a folder: \`t3-tui .\`
-  t3-tui --pair LINK     connects by the link that \`t3 pair\` prints on a machine
-  t3-tui --fake          shows made-up threads, to look around without a server
-  t3-tui --usual-keys    starts without the keys you gave to actions
-  t3-tui --plain         text for screen readers, until you change the setting
+  ${COMMAND}                 opens your threads
+  ${COMMAND} THREAD          opens a thread by its ID
+  ${COMMAND} LINK            opens the link of a thread, a prompt or a pairing
+  ${COMMAND} FOLDER          a new thread in the project of a folder: \`${COMMAND} .\`
+  ${COMMAND} --pair LINK     connects by the link that \`t3 pair\` prints on a machine
+  ${COMMAND} --fake          shows made-up threads, to look around without a server
+  ${COMMAND} --usual-keys    starts without the keys you gave to actions
+  ${COMMAND} --plain         text for screen readers, until you change the setting
 
 For scripts, status bars and keys of your desktop. Each does one thing and ends:
-  t3-tui list [--json]             your threads and what they need
-  t3-tui new [--in PROJECT] TEXT   starts a thread in this folder's project
-  t3-tui send THREAD TEXT          sends a message
-  t3-tui run TASK                  runs a scheduled task now
+  ${COMMAND} list [--json]             your threads and what they need
+  ${COMMAND} new [--in PROJECT] TEXT   starts a thread in this folder's project
+  ${COMMAND} send THREAD TEXT          sends a message
+  ${COMMAND} run TASK                  runs a scheduled task now
 A \`-\` in place of TEXT reads it from the standard input.
 
-  t3-tui update          brings the newest version
-  t3-tui --uninstall     removes the program, and your data if you want
-  t3-tui --version
-  t3-tui --licenses
-  t3-tui --help
+  ${COMMAND} update          brings the newest version
+  ${COMMAND} --uninstall     removes the program, and your data if you want
+  ${COMMAND} --version
+  ${COMMAND} --licenses
+  ${COMMAND} --help
 
 Inside, ? shows the keys and Ctrl+K finds every thread and command.
-Settings of this program are in ~/.config/t3-tui/settings.json.`;
+Settings of this program are in ${clientFolders().config.replace(NodeOS.homedir(), "~")}/settings.json.`;
 
 const wrong = (message: string): Arguments => ({ kind: "wrong", message });
 
@@ -71,7 +75,7 @@ function readCommand([name, ...rest]: ReadonlyArray<string>): Arguments | null {
   if (name === "list") {
     const [option, ...more] = rest;
     if (more.length > 0 || (option !== undefined && option !== "--json"))
-      return wrong("`t3-tui list` only knows --json.");
+      return wrong(`\`${COMMAND} list\` only knows --json.`);
     return { kind: "command", name, json: option === "--json" };
   }
   if (name === "new") {
@@ -79,19 +83,19 @@ function readCommand([name, ...rest]: ReadonlyArray<string>): Arguments | null {
     const project = isNamed ? rest[1] : null;
     const words = withoutDashes(isNamed ? rest.slice(2) : rest);
     if (project === undefined || words.join("").trim() === "")
-      return wrong("Write what the agent should do: t3-tui new [--in PROJECT] TEXT");
+      return wrong(`Write what the agent should do: ${COMMAND} new [--in PROJECT] TEXT`);
     return { kind: "command", name, project, text: textOf(words) };
   }
   if (name === "send") {
     const [thread, ...said] = rest;
     const words = withoutDashes(said);
     if (thread === undefined || words.join("").trim() === "")
-      return wrong("It needs a thread and a text: t3-tui send THREAD TEXT");
+      return wrong(`It needs a thread and a text: ${COMMAND} send THREAD TEXT`);
     return { kind: "command", name, thread, text: textOf(words) };
   }
   if (name === "run") {
     const task = rest.join(" ").trim();
-    if (task === "") return wrong("Name the scheduled task: t3-tui run TASK");
+    if (task === "") return wrong(`Name the scheduled task: ${COMMAND} run TASK`);
     return { kind: "command", name, task };
   }
   return null;
@@ -126,7 +130,7 @@ export function readArguments(given: ReadonlyArray<string>): Arguments {
       if (!isDemo(chosen)) return wrong(`--fake knows ${DEMOS.join(", ")}.`);
       demo = chosen;
     } else if (name?.startsWith("-"))
-      return wrong(`There is no option ${name}. \`t3-tui --help\` lists them.`);
+      return wrong(`There is no option ${name}. \`${COMMAND} --help\` lists them.`);
     else if (thread !== null || folder !== null)
       return wrong("Only one thread or folder can be opened at the start.");
     else if (/^(?:\.{1,2}$|\.{0,2}\/)/u.test(name!)) folder = name!;

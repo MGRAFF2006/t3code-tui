@@ -7,17 +7,18 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { installer, version } from "./about.ts";
 import { clientFolders, readText, removeFile, writeText } from "./client/files.ts";
+import { COMMAND, OLD_COMMAND, REPOSITORY_NUMBER, variable } from "./name.ts";
 
 /**
  * What was started: usually the small parent that puts the terminal back after a crash (scripts/parent), with this program in
- * the folder .t3-tui beside it. Nothing that is started from here should take itself for that program, or get what the parent
+ * a hidden folder beside it. Nothing that is started from here should take itself for that program, or get what the parent
  * only set for this one.
  */
-const parent = process.env.T3_TUI_PARENT;
-delete process.env.T3_TUI_PARENT;
-for (const name of (process.env.T3_TUI_SET ?? "").split(","))
-  if (name !== "") delete process.env[name];
-delete process.env.T3_TUI_SET;
+const [PARENT, SET] = [`${COMMAND.toUpperCase()}_PARENT`, `${COMMAND.toUpperCase()}_SET`];
+const parent = process.env[PARENT];
+delete process.env[PARENT];
+for (const name of (process.env[SET] ?? "").split(",")) if (name !== "") delete process.env[name];
+delete process.env[SET];
 const installed = () => {
   const own = NodeFS.realpathSync(process.execPath);
   const isInside = parent !== undefined && NodePath.dirname(own) === folderOf(parent);
@@ -27,13 +28,13 @@ const installed = () => {
 };
 /** What starts this program again, also after an update. null when it runs from source. */
 export const installedCommand = () => (installer === null ? null : installed().command);
-const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), ".t3-tui");
+const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), `.${COMMAND}`);
 
-const RELEASES = "/repos/MGRAFF2006/t3code-tui/releases?per_page=30";
+const RELEASES = `/repositories/${REPOSITORY_NUMBER}/releases?per_page=30`;
 const DAY = 24 * 60 * 60 * 1_000;
 
 /**
- * `t3-tui update` and `t3-tui --uninstall`. Returns the exit code, or null when the program was started for something
+ * `update` and `--uninstall`. Returns the exit code, or null when the program was started for something
  * else.
  */
 export async function ownCommand(given: ReadonlyArray<string>): Promise<number | null> {
@@ -53,7 +54,11 @@ async function update(): Promise<number> {
   return new Promise((resolve) => {
     const child = spawn("/bin/sh", ["-s"], {
       stdio: ["pipe", "inherit", "inherit"],
-      env: { ...process.env, T3_TUI_BIN: NodePath.dirname(command), T3_TUI_UPDATE: "1" },
+      env: {
+        ...process.env,
+        [`${COMMAND.toUpperCase()}_BIN`]: NodePath.dirname(command),
+        [`${COMMAND.toUpperCase()}_UPDATE`]: "1",
+      },
     });
     child.on("error", (error) => {
       console.error(`The update could not start: ${error.message}`);
@@ -64,6 +69,25 @@ async function update(): Promise<number> {
     child.stdin.end(installer);
   });
 }
+
+/** Takes away what leads from the old name to this program (scripts/old-name.sh). A program of 0.2 itself stays. */
+function removeOldName(folder: string): string | null {
+  const command = NodePath.join(folder, OLD_COMMAND);
+  try {
+    const inside = NodePath.join(folder, `.${OLD_COMMAND}`);
+    if (!leadsHere(command)) return null;
+    NodeFS.rmSync(command);
+    if (leadsHere(NodePath.join(inside, OLD_COMMAND))) NodeFS.rmSync(inside, { recursive: true });
+    return command;
+  } catch {
+    return null;
+  }
+}
+
+/** It is a script of a few kB, the program had a hundred MB. */
+const leadsHere = (file: string) =>
+  (NodeFS.statSync(file, { throwIfNoEntry: false })?.size ?? Infinity) < 100_000 &&
+  NodeFS.readFileSync(file, "utf8").includes(`\n# ${OLD_COMMAND} is called ${COMMAND} now.\n`);
 
 async function uninstall(): Promise<number> {
   if (installer === null) {
@@ -80,7 +104,8 @@ async function uninstall(): Promise<number> {
     );
     return 1;
   }
-  console.log(`Removed ${program}.`);
+  const old = removeOldName(NodePath.dirname(program));
+  console.log(`Removed ${old === null ? program : `${program} and ${old}, which led to it`}.`);
   await (await import("./app/desktop/entry.ts")).removeEntry();
   const { cache, config, state } = clientFolders();
   removeFile(cache);
@@ -123,14 +148,14 @@ export function isNewer(candidate: string, than: string): boolean {
 
 /**
  * Says once a day whether there is a newer version. It asks nobody but GitHub, sends nothing about the person or the
- * machine, never holds up the start and never complains. `T3_TUI_NO_UPDATE_CHECK=1` or `enabled: false` turns it off.
- * `onNewer` is called at most once, with the version that `t3-tui update` would bring.
+ * machine, never holds up the start and never complains. `ZWIRN_NO_UPDATE_CHECK=1` or `enabled: false` turns it off.
+ * `onNewer` is called at most once, with the version that `update` would bring.
  */
 export function watchForUpdate(options: {
   readonly enabled: boolean;
   readonly onNewer: (version: string) => void;
 }): void {
-  if (!options.enabled || installer === null || process.env.T3_TUI_NO_UPDATE_CHECK) return;
+  if (!options.enabled || installer === null || variable("NO_UPDATE_CHECK")) return;
   const file = NodePath.join(clientFolders().cache, "update.json");
   setTimeout(() => {
     void check(file).then(
@@ -148,9 +173,9 @@ async function check(file: string): Promise<string | null> {
   if (age >= 0 && age < DAY) return saved.newest;
   // Written first, so that several running clients and a machine without a network do not keep asking.
   writeText(file, JSON.stringify({ ...saved, checked: Date.now() }));
-  const server = process.env.T3_TUI_SERVER || "https://api.github.com";
+  const server = variable("SERVER") || "https://api.github.com";
   const response = await fetch(`${server}${RELEASES}`, {
-    headers: { accept: "application/vnd.github+json", "user-agent": "t3-tui" },
+    headers: { accept: "application/vnd.github+json", "user-agent": COMMAND },
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) return saved.newest;

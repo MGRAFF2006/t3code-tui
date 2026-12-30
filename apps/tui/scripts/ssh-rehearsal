@@ -14,6 +14,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { COMMAND, OLD_COMMAND, REPOSITORY } from "../src/name.ts";
 
 const app = path.resolve(import.meta.dirname, "..");
 const { values, positionals } = parseArgs({
@@ -31,7 +32,7 @@ if (spawnSync("sudo", ["-n", "true"]).status !== 0) {
   process.exit(2);
 }
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), "t3-tui-ssh-"));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), `${COMMAND}-ssh-`));
 const inHome = (...parts) => path.join(home, ...parts);
 const person = `t3r${process.pid}`;
 const socket = path.basename(home);
@@ -290,8 +291,9 @@ try {
   const installed = personRuns("{ curl -fsSL https://t3.codes/install.sh -o install.sh && sh install.sh; } >install.log 2>&1; { command -v t3 && t3 --version; } || tail -n 20 install.log").trim().replace("\n", ", ");
   if (!/t3 v\d/u.test(installed)) throw new Error(`T3 could not be installed there:\n${installed}`);
   const published = inHome("published");
-  run("sh", [path.join(app, "scripts/install.sh")], { env: { HOME: home, PATH: process.env.PATH, SHELL: "/bin/sh", T3_TUI_BIN: published } });
-  const last = run(path.join(published, "t3-tui"), ["--version"]).trim();
+  // 0.2.3 is the last one with the old name, folders and installer.
+  run("sh", ["-c", "curl -fsSL https://raw.githubusercontent.com/$0/tui-v0.2.3/apps/tui/scripts/install.sh | sh", REPOSITORY], { env: { HOME: home, PATH: process.env.PATH, SHELL: "/bin/sh", T3_TUI_BIN: published } });
+  const last = run(path.join(published, OLD_COMMAND), ["--version"]).trim();
   run("tmux", ["-L", socket, "new-session", "-d", "-s", "stays", "exec sleep 3600"]);
 
   console.log(`After an update from ${last}`);
@@ -300,7 +302,7 @@ try {
   personRuns(`t3 environment name ${NAME}`);
   let could = true;
   try {
-    start("updated", path.join(published, "t3-tui"));
+    start("updated", path.join(published, OLD_COMMAND));
     await connect();
     await quit();
   } catch (error) {

@@ -20,7 +20,7 @@ export interface Allowed {
   /** Gets what the look at the machine printed. */
   readonly found: (output: string) => void;
 }
-export const Allowed = Context.Reference<Allowed>("t3-tui/SshAllowed", {
+export const Allowed = Context.Reference<Allowed>("terminal/SshAllowed", {
   defaultValue: () => ({ start: null, found: () => {} }),
 });
 

@@ -35,6 +35,7 @@ import { forge } from "./probe-forge.ts";
 import { work } from "./probe-work.ts";
 import { startWorker } from "./worker/bridge.ts";
 import type { Overview, T3Client, ThreadRef } from "./types.ts";
+import { NAME } from "../name.ts";
 
 const [, , folder = "", home = "", restart = "", serverSource = ""] = process.argv;
 if (!folder || !home)
@@ -353,7 +354,7 @@ function sessions() {
       sessionId: string;
       client?: { label?: string };
     }>;
-    return all.filter((session) => session.client?.label === "T3 Code terminal");
+    return all.filter((session) => session.client?.label === NAME);
   };
   return {
     count: () => mine().length,

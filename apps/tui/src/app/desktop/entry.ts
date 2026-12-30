@@ -9,8 +9,10 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { readText, removeFile } from "../../client/files.ts";
+import { NAME, OLD_COMMAND } from "../../name.ts";
 
-export const ENTRY = "t3-tui.desktop";
+/** Its old name stays: the lists of the desktop say which program opens links by the name of this file. */
+export const ENTRY = `${OLD_COMMAND}.desktop`;
 const LINKS = "x-scheme-handler/t3code";
 
 const dataFolder = () =>
@@ -31,9 +33,9 @@ const execWord = (path: string) =>
 export const entryText = (program: string, links: { readonly before: string | null } | null) =>
   `[Desktop Entry]
 Type=Application
-Name=T3 Code in the terminal
+Name=${NAME}
 GenericName=Coding agents
-Comment=Your threads with coding agents
+Comment=Your T3 Code threads in the terminal
 Exec=${execWord(program)} --window %u
 Icon=utilities-terminal
 Terminal=false
@@ -72,6 +74,20 @@ export async function writeEntry(program: string, links: Entry["links"]): Promis
   replaceText(entryPath(), entryText(program, links));
   // Without it the desktop is only slower to notice.
   await refresh();
+}
+
+/**
+ * After an update, when the program or what the menu says has another name than the entry. Only an entry that starts the
+ * program in this folder is ours to change: there can be another installation.
+ */
+export async function renewEntry(program: string): Promise<void> {
+  const entry = readEntry();
+  if (entry === null) return;
+  const old = NodePath.join(NodePath.dirname(program), OLD_COMMAND);
+  const text = readText(entryPath());
+  const starts = (path: string) => text?.includes(`\nExec=${execWord(path)} `) === true;
+  if ((starts(old) || starts(program)) && text !== entryText(program, entry.links))
+    await writeEntry(program, entry.links);
 }
 
 /** Takes our name out of the choices of the person's desktop. `xdg-mime` can only put another one there. */

@@ -43,6 +43,7 @@ import { startProblem } from "./ssh-reason.ts";
 import { layerReady } from "./ssh-ready.ts";
 import { Allowed, layerAllowed } from "./ssh-spawn.ts";
 import { layerTied } from "./tied.ts";
+import { NAME } from "../../../name.ts";
 
 /** Servers record which client started them, and only that one stops them. It has to outlive restarts. */
 function launcherId(folder: string): string {
@@ -182,7 +183,7 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
             const access = yield* bootstrapRemoteBearerSession({
               httpBaseUrl: bootstrap.httpBaseUrl,
               credential: bootstrap.pairingToken,
-              clientMetadata: { label: "T3 Code terminal", surface: "cli", deviceType: "desktop" },
+              clientMetadata: { label: NAME, surface: "cli", deviceType: "desktop" },
             }).pipe(Effect.mapError(cannotPrepare));
             return {
               environmentId: descriptor.environmentId,

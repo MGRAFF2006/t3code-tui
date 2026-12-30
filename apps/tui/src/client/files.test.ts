@@ -3,7 +3,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { expect, it, onTestFinished } from "@effect/vitest";
+import { expect, it, onTestFinished, vi } from "@effect/vitest";
 import { BearerConnectionCredential, CredentialStore } from "@t3tools/client-runtime/connection";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -14,6 +14,8 @@ import { createPicks } from "./picks.ts";
 import * as Storage from "./storage.ts";
 import { openDatabase, openStore } from "./store.ts";
 import { createSignal } from "./signal.ts";
+import { clientFolders } from "./files.ts";
+import { COMMAND, OLD_COMMAND } from "../name.ts";
 
 const noUploads = { uploads: createSignal({}), want: () => {}, retry: () => {} };
 
@@ -161,4 +163,15 @@ it("keeps the chosen model of a thread for every window and after the end, also 
   // Sent from one window, so no other one sends it again.
   second.set(ref, null);
   await expect.poll(() => first.get(ref)).toBe(null);
+});
+
+it("stays in the folders of its old name for whoever has them", () => {
+  const all = folder();
+  vi.stubEnv("XDG_STATE_HOME", all);
+  onTestFinished(() => void vi.unstubAllEnvs());
+  expect(clientFolders().state).toBe(NodePath.join(all, COMMAND));
+  NodeFS.mkdirSync(NodePath.join(all, OLD_COMMAND));
+  expect(clientFolders().state).toBe(NodePath.join(all, OLD_COMMAND));
+  NodeFS.mkdirSync(NodePath.join(all, COMMAND));
+  expect(clientFolders().state).toBe(NodePath.join(all, COMMAND));
 });

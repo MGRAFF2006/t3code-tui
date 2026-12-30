@@ -8,6 +8,7 @@ import {
   linkProgram,
   readEntry,
   removeEntry,
+  renewEntry,
   takeLinks,
   writeEntry,
 } from "./entry.ts";
@@ -78,4 +79,15 @@ it("leaves nothing behind when nobody had the links, and nothing to one that too
   NodeFS.writeFileSync(NodePath.join(home, "mimeapps.list"), taken);
   await removeEntry();
   expect(list()).toBe(taken);
+});
+
+it("keeps the links when the program has another name after an update, and leaves the entry of another installation", async () => {
+  const path = NodePath.join(home, "applications/t3-tui.desktop");
+  const text = () => NodeFS.readFileSync(path, "utf8");
+  await takeLinks("/opt/t3-tui");
+  await renewEntry("/opt/other");
+  expect(text()).toContain("\nExec=/opt/other --window %u\n");
+  expect(readEntry()?.links).toEqual({ before: "t3code.desktop" });
+  await renewEntry("/home/else/other");
+  expect(text()).toContain("\nExec=/opt/other --window %u\n");
 });

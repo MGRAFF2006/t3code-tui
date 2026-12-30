@@ -1,6 +1,6 @@
 36x8, no cursor
 ------------------------------------
-T3 Code needs 40x10, this is 36x8
+Zwirn needs 40x10, this is 36x8
 
 
 

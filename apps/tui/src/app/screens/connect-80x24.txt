@@ -8,7 +8,7 @@
 
 
 
-   T3 Code is not connected
+   Not connected to T3 Code
    T3 Code does not run on this machine. Start it and look again.
 
 ▎  1  Look again       for T3 Code on this machine

@@ -31,6 +31,7 @@ import { enterIfDue, rowsOf } from "./sheets.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable } from "./table.ts";
 import { createUndo, offersUndo } from "./undo.ts";
+import { NAME } from "../../name.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
@@ -379,7 +380,7 @@ export function createApp(options: AppOptions): RunningApp {
       : whole;
     const { width, height } = surface;
     const count = needing().length;
-    const nextTitle = `${titleMark === null ? "" : `${titleMark} `}${count > 0 ? `(${count}) ` : ""}T3 Code`;
+    const nextTitle = `${titleMark === null ? "" : `${titleMark} `}${count > 0 ? `(${count}) ` : ""}${NAME}`;
     if (nextTitle !== title) terminal.setTitle((title = nextTitle));
     const problem = tooSmall(width, height);
     if (problem !== null) {

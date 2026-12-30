@@ -1,4 +1,4 @@
-/** What of T3 Code this computer knows outside of a terminal: the menu, links, the command `t3`, the background. */
+/** What this computer knows of us outside of a terminal: the menu, links, the command `t3`, the background. */
 import * as NodeOS from "node:os";
 import { formRow } from "../../ui/blocks/sheet.ts";
 import { installedCommand } from "../../update.ts";
@@ -17,6 +17,7 @@ import {
   writeEntry,
 } from "./entry.ts";
 import { programPath } from "./window.ts";
+import { COMMAND, NAME } from "../../name.ts";
 
 const INSTALL = "curl -fsSL https://t3.codes/install.sh | sh";
 const short = (path: string) => path.replace(NodeOS.homedir(), "~");
@@ -98,7 +99,7 @@ function openThisComputer(app: App): void {
           void change(async () => {
             if (!isThere) {
               await writeEntry(program, null);
-              return "“T3 Code in the terminal” is in the menu.";
+              return `“${NAME}” is in the menu.`;
             }
             const other = before();
             const hadLinks = readEntry()?.links != null;
@@ -117,7 +118,7 @@ function openThisComputer(app: App): void {
       text:
         now === null
           ? "Nothing opens them now. Links to web pages stay with your browser."
-          : `${now.name} opens them now. It gets them back when you turn this off or remove t3-tui.`,
+          : `${now.name} opens them now. It gets them back when you turn this off or remove ${COMMAND}.`,
       answers: [
         {
           key: "y",

@@ -1,19 +1,20 @@
 /**
- * `t3-tui`: takes the keyboard, opens the terminal, paints what the last run saved, then connects. Only what the first
+ * Takes the keyboard, opens the terminal, paints what the last run saved, then connects. Only what the first
  * screen needs is loaded before it.
  */
 // oxlint-disable effecttsgo/global-console, effecttsgo/global-timers, effecttsgo/node-builtin-import -- the outermost layer
 import * as NodePath from "node:path";
 import { licenses, version } from "./about.ts";
-import { type Command, HELP, readArguments } from "./app/arguments.ts";
-import { ownCommand, watchForUpdate } from "./update.ts";
+import { type Command, helpText, readArguments } from "./app/arguments.ts";
+import { installedCommand, ownCommand, watchForUpdate } from "./update.ts";
+import { COMMAND, NAME } from "./name.ts";
 
 const code = await ownCommand(process.argv.slice(2));
 if (code !== null) process.exit(code);
 
 const given = readArguments(process.argv.slice(2));
 
-if (given.kind === "help") console.log(HELP);
+if (given.kind === "help") console.log(helpText());
 else if (given.kind === "version") console.log(version);
 else if (given.kind === "licenses") console.log(licenses);
 else if (given.kind === "wrong") {
@@ -24,7 +25,7 @@ else if (given.kind === "window")
   process.exitCode = (await import("./app/desktop/window.ts")).openWindow(given.rest);
 else if (!process.stdin.isTTY || !process.stdout.isTTY) {
   console.error(
-    "T3 Code needs a terminal to draw in, but its input or output goes somewhere else.\nStart `t3-tui` without a pipe. Over SSH use `ssh -t HOST t3-tui`.",
+    `${NAME} needs a terminal to draw in, but its input or output goes somewhere else.\nStart \`${COMMAND}\` without a pipe. Over SSH use \`ssh -t HOST ${COMMAND}\`.`,
   );
   process.exitCode = 1;
 } else {
@@ -161,8 +162,14 @@ async function start({
   askWhenListed(app);
   (await import("./app/connect/in-clear.ts")).askAboutClear(app);
   await loadMatching();
+  const program = demo === null ? installedCommand() : null;
+  if (program !== null)
+    void import("./app/desktop/entry.ts")
+      .then(({ renewEntry }) => renewEntry(program))
+      .catch(() => {});
   watchForUpdate({
     enabled: demo === null && app.settings().updateCheck,
-    onNewer: (newest) => app.whenQuiet(`Version ${newest} is there. \`t3-tui update\` brings it.`),
+    onNewer: (newest) =>
+      app.whenQuiet(`Version ${newest} is there. \`${COMMAND} update\` brings it.`),
   });
 }

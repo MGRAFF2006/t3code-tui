@@ -14,6 +14,7 @@ import * as Option from "effect/Option";
 import { errorSentence } from "../../errors.ts";
 import type { Answer } from "../../who.ts";
 import type { SetupFailure, SetupFailureKind } from "./types.ts";
+import { COMMAND } from "../../../name.ts";
 
 export const versions = (
   name: string,
@@ -29,7 +30,7 @@ export const versions = (
         }
       : {
           kind: "versions",
-          text: `T3 Code on ${name} is newer than this program. Update this one with \`t3-tui update\`.`,
+          text: `T3 Code on ${name} is newer than this program. Update this one with \`${COMMAND} update\`.`,
           older: "here",
         };
 

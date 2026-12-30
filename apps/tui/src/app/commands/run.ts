@@ -1,4 +1,4 @@
-/** `t3-tui list`, `new`, `send` and `run`: one thing without a screen, for scripts, status bars and keys of the desktop. */
+/** `list`, `new`, `send` and `run`: one thing without a screen, for scripts, status bars and keys of the desktop. */
 // oxlint-disable effecttsgo/global-date, effecttsgo/extends-native-error -- outside of any Effect runtime
 import type { T3Client, Project, Signal, ThreadRow } from "../../client/types.ts";
 import { padded } from "../../ui/blocks/text.ts";
@@ -8,6 +8,7 @@ import type { Command } from "../arguments.ts";
 import { projectOfFolder } from "../new-thread/project.ts";
 import { findThread } from "../open-thread.ts";
 import { stateOf, waiting } from "../threads/state.ts";
+import { COMMAND } from "../../name.ts";
 
 export interface Surroundings {
   readonly client: T3Client;
@@ -150,7 +151,7 @@ async function start(around: Surroundings, wanted: string | null, text: string):
     wanted === null
       ? (projectHere(around) ??
         refuse(
-          `${clean(folder)} belongs to no project. Add it with \`t3-tui .\`, or name a project with --in.`,
+          `${clean(folder)} belongs to no project. Add it with \`${COMMAND} .\`, or name a project with --in.`,
         ))
       : {
           project: one(
@@ -173,7 +174,7 @@ async function start(around: Surroundings, wanted: string | null, text: string):
     if (!layout.ok) return refuse(layout.message);
     if (layout.commands.some(({ approved }) => !approved))
       refuse(
-        `${clean(project.title)} wants to run commands for its worktrees, which nobody has read yet. Start one thread there in t3-tui to approve them.`,
+        `${clean(project.title)} wants to run commands for its worktrees, which nobody has read yet. Start one thread there in ${COMMAND} to approve them.`,
       );
   }
   const started = await client.startThread({
@@ -188,7 +189,7 @@ async function start(around: Surroundings, wanted: string | null, text: string):
   if (!started.ok) return refuse(started.message);
   const machine = hosts.find((host) => host.environmentId === environmentId)?.label ?? "";
   if (started.state === "waiting")
-    tell(`It is kept and starts in ${project.title} once ${machine} answers and t3-tui runs.`);
+    tell(`It is kept and starts in ${project.title} once ${machine} answers and ${COMMAND} runs.`);
   else tell(`Started in ${clean(project.title)} on ${clean(machine)}.`);
   print(started.ref.threadId);
 }
@@ -207,7 +208,7 @@ async function send(around: Surroundings, wanted: string, text: string): Promise
     if (!sent.ok) return refuse(sent.message);
     tell(
       sent.state === "waiting"
-        ? `It is kept and goes to ${clean(row.title)} once ${clean(row.hostLabel)} answers and t3-tui runs.`
+        ? `It is kept and goes to ${clean(row.title)} once ${clean(row.hostLabel)} answers and ${COMMAND} runs.`
         : sent.delivery === "queue"
           ? `It waits in ${clean(row.title)} until the agent is done.`
           : `Sent to ${clean(row.title)}.`,

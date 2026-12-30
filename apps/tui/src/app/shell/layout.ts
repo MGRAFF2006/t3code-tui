@@ -1,6 +1,7 @@
 /** Where the parts of the screen are, by its size (docs/design.md, "Layout"). */
 import type { Rect } from "../../ui/types.ts";
 import type { Settings } from "../settings.ts";
+import { NAME } from "../../name.ts";
 
 const SMALLEST = { columns: 40, rows: 10 };
 const SIDE_FROM = 110;
@@ -23,7 +24,7 @@ export interface Layout {
 
 export const tooSmall = (columns: number, rows: number) =>
   columns < SMALLEST.columns || rows < SMALLEST.rows
-    ? `T3 Code needs ${SMALLEST.columns}x${SMALLEST.rows}, this is ${columns}x${rows}`
+    ? `${NAME} needs ${SMALLEST.columns}x${SMALLEST.rows}, this is ${columns}x${rows}`
     : null;
 
 /** Below this many rows the title has no rule under it and sheets have no empty row. */

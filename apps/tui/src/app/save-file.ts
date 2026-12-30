@@ -6,6 +6,7 @@
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
+import { COMMAND } from "../name.ts";
 
 export type Content = Uint8Array | AsyncIterable<Uint8Array>;
 
@@ -44,7 +45,7 @@ async function staged<A>(
   content: Content,
   use: (from: string) => Promise<A>,
 ): Promise<A> {
-  const from = NodePath.join(NodePath.dirname(to), `.t3-tui-${NodeCrypto.randomUUID()}`);
+  const from = NodePath.join(NodePath.dirname(to), `.${COMMAND}-${NodeCrypto.randomUUID()}`);
   // "wx": made here and now, or not at all.
   const file = await NodeFSP.open(from, "wx", 0o600);
   try {

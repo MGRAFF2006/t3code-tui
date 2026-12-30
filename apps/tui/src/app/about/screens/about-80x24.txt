@@ -9,20 +9,20 @@
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
  ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
  ○ Watch the restore run                  Offline           homelab          5m
- ○ Nightly backup check fails on proxmox  Offline           homelab         43m
- ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
-   ↓ 4 more
+   ↓ 6 more
  ▸ Snoozed 1   ▸ Settled 61
  About ─────────────────────────────────────────────────────────────────────────
-   T3 Code in the terminal
-   It works with the T3 Code of your machines.
+   Zwirn
+   Your T3 Code threads in the terminal.
+
+   Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
 
    This client  from source
    homelab-dev  0.1.17, Linux x64
    laptop       0.1.18, macOS arm64
 
   ──────────────────────────────────────────────────────────────────────────────
-   Not made by the T3 Code team.
+   It is a fork of T3 Code.
  l licences   c copy for a report   b its page   Esc back
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
@@ -34,20 +34,20 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    bbbbbbbbbbbbbb  bbb
  g bbbbbbbbbbbbbbbbbbbbb                  bbbbbbb           bbbbbbb          bb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbbbbbb         bbb
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              bbbbbbbbbb      bbb
    bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   aaaaaaaaaaaaaaaaaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   aaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
 
    bbbbbbbbbbbbb
    bbbbbbbbbbbbb
    bbbbbbbbbbbbb
 
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
@@ -57,5 +57,3 @@ d  needs bold
 e  rule
 f  needs
 g  quiet bold
-h  done bold
-i  done

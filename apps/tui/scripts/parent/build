@@ -6,5 +6,8 @@ case $1 in
   arm64) target=aarch64-linux-gnu ;;
   *) echo "build x64|arm64 FILE" >&2; exit 2 ;;
 esac
+name=$(sed -n 's/^export const COMMAND = "\([a-z]*\)";$/\1/p' "$(dirname "$0")/../../src/name.ts")
+[ -n "$name" ] || { echo "src/name.ts has no name." >&2; exit 1; }
 exec clang --target=$target -std=gnu11 -Wall -Wextra -Os -ffreestanding -nostdlib -static -fuse-ld=lld -Wl,-s,--build-id=none \
-  -fno-stack-protector -fno-asynchronous-unwind-tables -fno-builtin -o "$2" "$(dirname "$0")/parent.c"
+  -fno-stack-protector -fno-asynchronous-unwind-tables -fno-builtin \
+  -DNAME="\"$name\"" -DVARIABLES="\"$(echo "$name" | tr a-z A-Z)\"" -o "$2" "$(dirname "$0")/parent.c"

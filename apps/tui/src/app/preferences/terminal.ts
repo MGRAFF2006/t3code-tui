@@ -9,6 +9,7 @@ import { listSettings } from "./list.ts";
 import { BACK, one, put } from "./own.ts";
 import { paletteSetting } from "./palette.ts";
 import type { Setting, Source } from "./types.ts";
+import { COMMAND } from "../../name.ts";
 
 const ON_OFF = [
   [true, "on"],
@@ -432,7 +433,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         group: "Program",
         name: "Look for new versions",
         terms: ["update", "upgrade"],
-        about: "Asks GitHub and sends nothing about you. `t3-tui update` works in any case.",
+        about: `Asks GitHub and sends nothing about you. \`${COMMAND} update\` works in any case.`,
       },
     ),
     {
@@ -474,8 +475,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         group: "More",
         name: "Plain mode",
         terms: ["screen reader", "orca", "accessibility", "blind", "speech", "text"],
-        about:
-          "Text for screen readers, tried with Orca's log, not yet by a person who uses one. Also `t3-tui --plain`.",
+        about: `Text for screen readers, tried with Orca's log, not yet by a person who uses one. Also \`${COMMAND} --plain\`.`,
       },
     ),
     ...DECIDED,

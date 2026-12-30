@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { NAME, REPOSITORY, UNOFFICIAL } from "../src/name.ts";
 import { wasmUrls } from "./wasm-plugin.js";
 
 const app = path.resolve(import.meta.dirname, "..");
@@ -113,14 +114,15 @@ function licenses(inputs) {
     count: packages.size,
     missing,
     text: [
-      `T3 Code terminal client ${version}`,
+      `${NAME} ${version}`,
+      UNOFFICIAL,
       `T3 Code\n\n${fs.readFileSync(path.join(root, "LICENSE"), "utf8").trim()}`,
       `libghostty-vt\n\n${fs.readFileSync(path.join(root, "native/libghostty-vt/LICENSE"), "utf8").trim()}`,
       ...[...texts].map(([text, names]) => `${names.join("\n")}\n\n${text}`),
       ...(missing.length > 0
         ? [`These packages name their licence but bring no text:\n\n${missing.join("\n")}`]
         : []),
-      `Bun ${Bun.version}, which runs this program\n\nEverything needed to build this program again with another JavaScriptCore is public: its own source at\nhttps://github.com/MGRAFF2006/t3code-tui (commit in the version above) and Bun's, as Bun describes here.\n\n${bunLicense()}`,
+      `Bun ${Bun.version}, which runs this program\n\nEverything needed to build this program again with another JavaScriptCore is public: its own source at\nhttps://github.com/${REPOSITORY} (commit in the version above) and Bun's, as Bun describes here.\n\n${bunLicense()}`,
     ].join(rule),
   };
 }

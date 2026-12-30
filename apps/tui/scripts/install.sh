@@ -1,17 +1,20 @@
 #!/bin/sh
-# Installs or updates the T3 Code terminal client as ~/.local/bin/t3-tui, for this user only:
+# Installs or updates Zwirn, your T3 Code threads in the terminal, as ~/.local/bin/zwirn, for this user only:
 #   curl -fsSL https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/tui/next/apps/tui/scripts/install.sh | sh
-# T3_TUI_BIN=/some/folder installs elsewhere. `t3-tui update` runs this same script.
-# T3_TUI_SERVER=http://localhost:8000 takes the files from a copy of the releases, for trying them out.
+# Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
+# ZWIRN_BIN=/some/folder installs elsewhere. `zwirn update` runs this same script.
+# ZWIRN_SERVER=http://localhost:8000 takes the files from a copy of the releases, for trying them out.
 set -eu
 
-repository=MGRAFF2006/t3code-tui
+name=zwirn
+# The number of the repository on GitHub. Its name can change.
+repository=1420824850
 temporary=
 why=
 
 say() { for sentence in "$@"; do printf '%s\n' "$sentence"; done; }
 fail() {
-  printf 't3-tui was not installed: %s\n' "$1" >&2
+  printf '%s was not installed: %s\n' "$name" "$1" >&2
   shift
   for line in "$@"; do printf '%s\n' "$line" >&2; done
   exit 1
@@ -101,22 +104,28 @@ checked() {
     fail "the download is damaged: its checksum is wrong." "Nothing was changed. Try again."
 }
 
+# Where the files of a release lie: "/OWNER/NAME/releases/download/TAG", from the address of its first file.
+place() {
+  tr ',{' '\n\n' <"$1" |
+    sed -n "s|^[[:space:]]*\"browser_download_url\"[[:space:]]*:[[:space:]]*\"https://github.com\(/[^\"]*/$2\)/[^/\"]*\".*|\1|p" | head -n 1
+}
+
 # Installs the program with a small one in front, which puts the terminal back after a crash. Where that cannot be had or does
 # not start, nothing is changed and the program has to be installed by itself.
 in_front() {
-  small=t3-tui-parent-${system%-baseline}
+  small=$name-parent-${system%-baseline}
   grep -q " [ *]$small\$" "$temporary/SHA256SUMS" || return 1
   fetch "$from/$small" "$temporary/$small" || return 1
   checked "$temporary" "$small"
-  mkdir -p "$temporary/try/.t3-tui" "$inside" || return 1
+  mkdir -p "$temporary/try/.$name" "$inside" || return 1
   chmod 755 "$temporary/$small"
-  mv "$temporary/$small" "$temporary/try/t3-tui"
-  mv "$temporary/t3-tui" "$temporary/try/.t3-tui/t3-tui"
-  if "$temporary/try/t3-tui" --version >/dev/null 2>&1 </dev/null; then
-    mv -f "$temporary/try/.t3-tui/t3-tui" "$inside/t3-tui"
-    mv -f "$temporary/try/t3-tui" "$target"
+  mv "$temporary/$small" "$temporary/try/$name"
+  mv "$temporary/$name" "$temporary/try/.$name/$name"
+  if "$temporary/try/$name" --version >/dev/null 2>&1 </dev/null; then
+    mv -f "$temporary/try/.$name/$name" "$inside/$name"
+    mv -f "$temporary/try/$name" "$target"
   else
-    mv "$temporary/try/.t3-tui/t3-tui" "$temporary/t3-tui"
+    mv "$temporary/try/.$name/$name" "$temporary/$name"
     rmdir "$inside" 2>/dev/null || :
     return 1
   fi
@@ -125,69 +134,67 @@ in_front() {
 main() {
   [ -n "${HOME-}" ] || fail "HOME is not set."
   SHELL=${SHELL-}
-  bin=${T3_TUI_BIN:-"$HOME/.local/bin"}
-  target=$bin/t3-tui
-  inside=$bin/.t3-tui
-  api=${T3_TUI_SERVER:-https://api.github.com}
-  web=${T3_TUI_SERVER:-https://github.com}
+  bin=${ZWIRN_BIN:-"$HOME/.local/bin"}
+  target=$bin/$name
+  inside=$bin/.$name
+  server=${ZWIRN_SERVER:-${T3_TUI_SERVER-}}
+  api=${server:-https://api.github.com}
+  web=${server:-https://github.com}
 
   has curl || has wget || fail "it needs curl or wget."
   for tool in gzip sha256sum mktemp; do has "$tool" || fail "it needs $tool."; done
   system=$(platform)
-  file=t3-tui-$system.gz
+  file=$name-$system.gz
 
   mkdir -p "$bin" 2>/dev/null && [ -w "$bin" ] || fail "$bin cannot be written to."
   [ ! -d "$target" ] || fail "$target is a folder."
   # Next to the target, so that the last step is one rename.
-  temporary=$(mktemp -d "$bin/.t3-tui.XXXXXX") || fail "$bin cannot be written to."
+  temporary=$(mktemp -d "$bin/.$name.XXXXXX") || fail "$bin cannot be written to."
   trap clean EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
 
-  fetch "$api/repos/$repository/releases?per_page=30" "$temporary/releases" ||
+  fetch "$api/repositories/$repository/releases?per_page=30" "$temporary/releases" ||
     fail "$why" "Nothing was changed."
   tag=$(newest "$temporary/releases")
-  [ -n "$tag" ] || fail "there is no release yet at https://github.com/$repository/releases."
+  [ -n "$tag" ] || fail "there is no release yet."
   version=${tag#tui-v}
-  from=$web/$repository/releases/download/$tag
+  from=$(place "$temporary/releases" "$tag")
+  [ -n "$from" ] || fail "the release $tag has no files." "Nothing was changed."
+  from=$web$from
 
   old=
   if [ -x "$target" ]; then old=$("$target" --version 2>/dev/null </dev/null) || old=; fi
   old=${old%%+*}
-  if [ "$old" = "$version" ] && [ -z "${T3_TUI_FORCE-}" ]; then
-    # 0.2.0 updates itself without the small program, so that comes with the next update.
-    if [ ! -e "$inside/t3-tui" ] && fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" &&
-      { ln "$target" "$temporary/t3-tui" 2>/dev/null || cp "$target" "$temporary/t3-tui"; }; then
-      in_front || :
-    fi
-    say "t3-tui $version is already the newest."
+  if [ "$old" = "$version" ] && [ -z "${ZWIRN_FORCE-}" ]; then
+    say "$name $version is already the newest."
   else
-    say "Getting t3-tui $version for $system"
+    say "Getting $name $version for $system"
     fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" || fail "its checksums could not be loaded. $why" "Nothing was changed."
     fetch "$from/$file" "$temporary/$file" show ||
       fail "$file could not be loaded completely. $why" "Nothing was changed. Try again."
     checked "$temporary" "$file"
-    gzip -dc "$temporary/$file" >"$temporary/t3-tui" ||
+    gzip -dc "$temporary/$file" >"$temporary/$name" ||
       fail "the file could not be unpacked. Is the disk full?" "Nothing was changed."
-    chmod 755 "$temporary/t3-tui"
-    "$temporary/t3-tui" --version >/dev/null </dev/null ||
+    chmod 755 "$temporary/$name"
+    "$temporary/$name" --version >/dev/null </dev/null ||
       fail "the new program does not start on this machine." "Nothing was changed."
     # A program that is running keeps the old file until it ends.
     if ! in_front; then
-      mv -f "$temporary/t3-tui" "$target"
+      mv -f "$temporary/$name" "$target"
       rm -rf "$inside"
     fi
     if [ -n "$old" ]; then say "Updated $target from $old to $version."; else say "Installed $target, version $version."; fi
   fi
 
-  [ -z "${T3_TUI_UPDATE-}" ] || return 0
+  [ -z "${ZWIRN_UPDATE-}" ] || return 0
   case ":$PATH:" in
     *":$bin:"*)
-      first=$(command -v t3-tui || :)
+      first=$(command -v "$name" || :)
       if [ -n "$first" ] && [ "$first" != "$target" ]; then
-        say "" "Careful: \`t3-tui\` starts $first, which comes first on your PATH."
+        say "" "Careful: \`$name\` starts $first, which comes first on your PATH."
       fi
-      say "Start it with: t3-tui"
+      say "Start it with: $name"
       ;;
     *)
       say "" "$bin is not on your PATH. Add it once with:"

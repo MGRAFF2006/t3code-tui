@@ -12,6 +12,7 @@ import { saveFile, saveNew } from "../save-file.ts";
 import type { App } from "../types.ts";
 import { toolOf } from "./arrange.ts";
 import { browse, openHere } from "../browse.ts";
+import { COMMAND } from "../../name.ts";
 
 type Bytes = { readonly ok: true; readonly bytes: Uint8Array } | Failure;
 export type Picture = "loading" | { readonly failed: string } | { readonly png: Uint8Array };
@@ -46,7 +47,7 @@ const safeName = (name: string) =>
 let shelf: string | null = null;
 async function shelve(file: Attachment, bytes: Uint8Array): Promise<string> {
   if (shelf === null) {
-    const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-tui-view-"));
+    const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), `${COMMAND}-view-`));
     shelf = folder;
     process.once("exit", () => NodeFS.rmSync(folder, { recursive: true, force: true }));
   }

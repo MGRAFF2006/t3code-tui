@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { COMMAND, OLD_COMMAND } from "../src/name.ts";
 
 const TARGETS = {
   // Bun's usual program needs AVX2. `baseline` runs on every 64-bit processor.
@@ -26,7 +27,7 @@ const add = (name) => {
 };
 for (const [name, target] of Object.entries(TARGETS)) {
   if (values.only && values.only !== name) continue;
-  const program = path.join(out, `t3-tui-${name}`);
+  const program = path.join(out, `${COMMAND}-${name}`);
   execFileSync(
     process.execPath,
     [path.join(import.meta.dirname, "build"), "--out", program, "--target", target],
@@ -35,14 +36,24 @@ for (const [name, target] of Object.entries(TARGETS)) {
   fs.renameSync(`${program}-licenses.txt`, path.join(out, "LICENSES.txt"));
   // The same format as gzip, 3 % smaller for some minutes of work.
   execFileSync("pigz", ["-11", "-n", program]);
-  add(`t3-tui-${name}.gz`);
+  add(`${COMMAND}-${name}.gz`);
 }
-// In front of the program, see parent/parent.c. The big files stay whole programs, because 0.2.0 updates itself with them only.
+// In front of the program, see parent/parent.c.
 for (const name of ["x64", "arm64"]) {
   if (values.only && !values.only.startsWith(`linux-${name}`)) continue;
-  const small = `t3-tui-parent-linux-${name}`;
+  const small = `${COMMAND}-parent-linux-${name}`;
   execFileSync(path.join(import.meta.dirname, "parent/build"), [name, path.join(out, small)], { stdio: "inherit" });
   add(small);
+}
+// What 0.2 looks for when it updates itself. See old-name.sh.
+const script = (name) => fs.readFileSync(path.join(import.meta.dirname, name), "utf8");
+const names = { OLD: OLD_COMMAND, NEW: COMMAND, VARIABLES: COMMAND.toUpperCase(), INSTALLER: script("install.sh").trimEnd() };
+const leading = script("old-name.sh").replaceAll(/@([A-Z]+)@/gu, (_, name) => names[name]);
+for (const name of [...Object.keys(TARGETS), "parent-linux-x64", "parent-linux-arm64"]) {
+  const file = `${OLD_COMMAND}-${name}`;
+  fs.writeFileSync(path.join(out, file), leading, { mode: 0o755 });
+  if (name in TARGETS) execFileSync("gzip", ["-9", "-n", path.join(out, file)]);
+  add(name in TARGETS ? `${file}.gz` : file);
 }
 add("LICENSES.txt");
 fs.writeFileSync(path.join(out, "SHA256SUMS"), sums.join(""));

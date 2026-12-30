@@ -71,7 +71,7 @@ export function createConnectPage(app: App, initial: string | null): Page {
   const body = createChoices(app, {
     key: "connect",
     title: "Connect",
-    heading: () => (working ? "Connecting" : "T3 Code is not connected"),
+    heading: () => (working ? "Connecting" : "Not connected to T3 Code"),
     text: () => (working ? "One moment." : (problem ?? "No machine is connected yet.")),
     choices: () => choices,
   });

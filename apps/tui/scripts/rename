@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# rename NEW: another name for this program, in src/name.ts and where it is written out. NEW is one word of small letters.
+# Afterwards `vp test run apps/tui/src` renews no stored screens by itself: add -u and read what changed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+new=${1:-}
+[[ $new =~ ^[a-z]{2,}$ ]] || { echo "rename NEW, one word of small letters" >&2; exit 2; }
+old=$(sed -n 's/^export const COMMAND = "\([a-z]*\)";$/\1/p' src/name.ts)
+git ls-files -z . | xargs -0 grep -lZE "\b($old|${old^}|${old^^})(\b|_)" |
+  xargs -0 sed -Ei "s/\b$old\b/$new/g; s/\b${old^}\b/${new^}/g; s/\b${old^^}(\b|_)/${new^^}\1/g"
+git diff --stat -- .

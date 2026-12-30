@@ -6,6 +6,7 @@
 import * as NodeFS from "node:fs";
 import { openTerminal } from "./terminal.ts";
 import type { CellStyle, TerminalEvent } from "./types.ts";
+import { NAME as PROGRAM } from "../name.ts";
 
 const option = (name: string) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -118,7 +119,7 @@ const say = (text: string) => {
 async function act(key: string): Promise<void> {
   if (key === "f2") say(`copied: ${await terminal.copy("t3 terminal ✓ äöü")}`);
   if (key === "f3") {
-    terminal.notify("T3 Code", "A notification from compat", "compat");
+    terminal.notify(PROGRAM, "A notification from compat", "compat");
     say("notified");
   }
   if (key === "f4") {
@@ -150,7 +151,7 @@ async function act(key: string): Promise<void> {
     if (!show && terminal.capabilities.images === "kitty")
       terminal.writeFrame(terminal.encode.image.remove(7), null);
   }
-  if (key === "f7") terminal.setTitle("(3) T3 Code ✓");
+  if (key === "f7") terminal.setTitle(`(3) ${PROGRAM} ✓`);
 }
 
 const report = () => ({

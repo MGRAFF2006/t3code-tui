@@ -27,5 +27,5 @@ export function noProject(app: App): readonly [value: string, about: string] {
       : ["looking for your projects", ""];
   return hosts.some(({ phase }) => phase === "connected")
     ? ["none yet", "Enter adds one"]
-    : ["none yet", "T3 Code is not connected, Enter leads there"];
+    : ["none yet", "not connected to T3 Code, Enter leads there"];
 }

@@ -10,6 +10,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { COMMAND } from "../src/name.ts";
 
 const app = path.resolve(import.meta.dirname, "..");
 const { values, positionals } = parseArgs({
@@ -32,12 +33,12 @@ for (const file of [built, serverFile])
     process.exit(2);
   }
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), "t3-tui-smoke-"));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), `${COMMAND}-smoke-`));
 const inHome = (...parts) => path.join(home, ...parts);
 const socket = path.basename(home);
 // As it is installed: a small program in front, which puts the terminal back after a crash.
-const program = inHome("bin/t3-tui");
-const inside = inHome("bin/.t3-tui/t3-tui");
+const program = inHome(`bin/${COMMAND}`);
+const inside = inHome(`bin/.${COMMAND}/${COMMAND}`);
 fs.mkdirSync(path.dirname(inside), { recursive: true });
 fs.symlinkSync(built, inside);
 try {
@@ -84,7 +85,7 @@ async function see(what, check, wait = 15_000) {
 
 const exit = inHome("exit");
 const stderr = inHome("stderr");
-const crash = inHome(".local/state/t3-tui/last-crash.txt");
+const crash = inHome(`.local/state/${COMMAND}/last-crash.txt`);
 const project = inHome("scoreboard");
 const BEFORE = "the shell before the program";
 const quoted = (text) => `'${text.replaceAll("'", "'\\''")}'`;
@@ -277,8 +278,8 @@ try {
   if (said !== "") throw new Error(`The program complained:\n${said}`);
 
   for (const [signal, code, words] of [
-    ["SIGKILL", 137, "t3-tui was killed."],
-    ["SIGSEGV", 139, "t3-tui crashed."],
+    ["SIGKILL", 137, `${COMMAND} was killed.`],
+    ["SIGSEGV", 139, `${COMMAND} crashed.`],
   ]) {
     start();
     await see(`the list before ${signal}`, "Test the display");

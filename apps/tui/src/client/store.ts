@@ -9,6 +9,7 @@ import type * as NodeSqlite from "node:sqlite";
 import { clientIsRunning, privateFolder, thisClient } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import type { Signal } from "./types.ts";
+import { NAME } from "../name.ts";
 
 /** Other clients are noticed by the file they write. This is only for folders that tell nobody, such as shared ones. */
 const WATCH_MS = 30_000;
@@ -28,8 +29,7 @@ function sqlite(): typeof NodeSqlite {
   process.emitWarning = () => {};
   try {
     const found = process.getBuiltinModule("node:sqlite") as typeof NodeSqlite | undefined;
-    if (found === undefined)
-      throw new Error("T3 Code in the terminal needs Node 22.13 or Bun 1.5, or newer.");
+    if (found === undefined) throw new Error(`${NAME} needs Node 22.13 or Bun 1.5, or newer.`);
     return found;
   } finally {
     process.emitWarning = emitWarning;

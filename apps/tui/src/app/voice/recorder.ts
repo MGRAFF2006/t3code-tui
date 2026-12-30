@@ -15,6 +15,7 @@ import {
   thisClient,
 } from "../../client/files.ts";
 import type { Kept } from "../kept.ts";
+import { COMMAND } from "../../name.ts";
 
 const RATE = 16_000;
 const BYTES = 2;
@@ -88,7 +89,7 @@ export interface Recording {
 
 const folderOf = (kept: Kept) =>
   kept.folder === null
-    ? NodePath.join(NodeOS.tmpdir(), `t3-tui-voice-${process.pid}`)
+    ? NodePath.join(NodeOS.tmpdir(), `${COMMAND}-voice-${process.pid}`)
     : NodePath.join(NodePath.dirname(kept.folder), "voice");
 
 /** What a client left that is not there any more. */

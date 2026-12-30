@@ -9,6 +9,7 @@ import * as NodePath from "node:path";
 import { privateFolder, writeText } from "../client/files.ts";
 import { outlivesRejections } from "../term/lifecycle.ts";
 import { plainly, withoutSecrets } from "../client/secrets.ts";
+import { COMMAND, NAME } from "../name.ts";
 
 const MOST = 40_000;
 
@@ -17,7 +18,7 @@ const masked = (text: string) =>
   plainly(withoutSecrets(text.replace(/\w+:\/\/\S+|[^\s/\\]{24,}/gu, "(left out)")));
 
 export function reasonText(cause: unknown, version: string, at: number): string {
-  const head = `${new Date(at).toISOString()} t3-tui ${version}, process ${process.pid}`;
+  const head = `${new Date(at).toISOString()} ${COMMAND} ${version}, process ${process.pid}`;
   if (!(cause instanceof Error)) return `${head}\n${masked(String(cause))}\n\n`;
   const calls = (cause.stack ?? "")
     .split("\n")
@@ -58,7 +59,7 @@ export function keepLastWords(folder: string, version: string): void {
   const note = (cause: unknown) => {
     process.exitCode = 1;
     const file = keepReason(folder, reasonText(cause, version, Date.now()));
-    words = `T3 Code ended because of a mistake in this client. What you typed is safe.${file === null ? "" : `\nWhy stands in ${file}`}`;
+    words = `${NAME} ended because of a mistake in this client. What you typed is safe.${file === null ? "" : `\nWhy stands in ${file}`}`;
   };
   process.on("uncaughtException", note);
   process.on("unhandledRejection", (cause) => {

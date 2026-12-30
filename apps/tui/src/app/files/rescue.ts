@@ -19,6 +19,7 @@ import {
 } from "../../client/files.ts";
 import type { App } from "../types.ts";
 import { type Opened, putUnsaved } from "./unsaved.ts";
+import { COMMAND } from "../../name.ts";
 
 interface Note {
   readonly opened: Opened;
@@ -48,7 +49,7 @@ export function placeFor(app: App, name: string, text: string, opened: Opened | 
   const own = opened !== null && folder !== null;
   const inside = own
     ? privateFolder(NodePath.join(privateFolder(folder), crypto.randomUUID()))
-    : NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-tui-"));
+    : NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), `${COMMAND}-`));
   // The name stays, because editors know the language by it.
   const path = NodePath.join(inside, NodePath.basename(name));
   const about = `${inside}.json`;

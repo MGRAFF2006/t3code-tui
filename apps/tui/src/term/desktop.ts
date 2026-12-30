@@ -5,6 +5,7 @@
 import type { Env } from "./capabilities.ts";
 import { openBus, socketOf, toBus, type Call, type Value } from "./dbus.ts";
 import { notifyWithMac } from "./programs.ts";
+import { NAME as ANNOUNCER } from "../name.ts";
 
 export interface Desktop {
   readonly kind: "desktop" | "macos";
@@ -83,7 +84,7 @@ export const openDesktop: OpenDesktop = async (env, on) => {
         const can = (ability: string) => Array.isArray(list) && list.includes(ability);
         const answer = await bus.call(
           toDesktop("Notify", "susssasa{sv}i", [
-            "T3 Code",
+            ANNOUNCER,
             shown.get(id) ?? 0,
             "",
             title,

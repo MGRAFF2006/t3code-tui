@@ -303,7 +303,7 @@ action works is fixed. The desktop's keys are not taken over, because half of th
 action by its name or its key. A swap is only offered where both can still be reached with what they get, and `x` also
 gives back the key of whoever had taken it. The rules hold for a file written by hand too: what breaks one is ignored
 and its row says `not usable`. A file that cannot be read means the usual settings and one sentence, and the first
-change keeps it as `settings.broken.json`. `t3-tui --usual-keys` starts without your keys and shows them on this page,
+change keeps it as `settings.broken.json`. `zwirn --usual-keys` starts without your keys and shows them on this page,
 until you change one there.
 
 **Broadcast mode.** Mail addresses, network addresses, keys and tokens show as `••••`, also in the shell, in titles
@@ -311,7 +311,7 @@ and in the title of the terminal. The title line says `hidden` as long as it is 
 secret, and says so when it is switched on. `c` copies the real text. A request
 with hidden parts says how many there are, so that nobody approves what they cannot see without knowing it.
 
-**Plain mode.** For screen readers, also as `t3-tui --plain`, because nobody finds a setting they cannot read. One
+**Plain mode.** For screen readers, also as `zwirn --plain`, because nobody finds a setting they cannot read. One
 column, no list at the side, no rules, bars or alignment by spaces. Symbols are words: `Failed: Nightly backup check`.
 The cursor stands on the marked row, so it no longer tells text from commands: the line at the bottom begins with
 `Writing` or `Commands` instead. A screen reader speaks each row that changes. So a row stays where it is: what is new

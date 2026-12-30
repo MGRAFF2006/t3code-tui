@@ -8,6 +8,7 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import { COMMAND } from "../../../name.ts";
 
 /** Passes on how `ssh` ended. It waits with what the shell has built in, so that no process of its own stays behind. */
 const WHILE_READ = `exec 3<&0 </dev/null
@@ -26,7 +27,7 @@ const tied = (command: ChildProcess.Command): ChildProcess.Command =>
   ChildProcess.isStandardCommand(command) && command.args.includes("-N")
     ? ChildProcess.make(
         "/bin/sh",
-        ["-c", WHILE_READ, "t3-tui-tunnel", command.command, ...command.args],
+        ["-c", WHILE_READ, `${COMMAND}-tunnel`, command.command, ...command.args],
         { ...command.options, stdin: { stream: Stream.never, endOnDone: false } },
       )
     : command;

@@ -35,6 +35,7 @@ import type { Attention } from "./attention.ts";
 import * as Cache from "./cache.ts";
 import type { ClientFolders } from "./files.ts";
 import * as Storage from "./storage.ts";
+import { NAME } from "../name.ts";
 
 /**
  * The relay changes a sign-in into access to a machine only for the browser sign-in of T3's apps
@@ -57,7 +58,7 @@ const layerCapabilities = Layer.mergeAll(
   Layer.succeed(ClientCapabilities.PrimaryEnvironmentAuth, { bearerToken: Effect.succeedNone }),
   Layer.succeed(ClientCapabilities.RelayDeviceIdentity, { deviceId: Effect.succeedNone }),
   Layer.succeed(ClientCapabilities.ClientPresentation, {
-    metadata: { label: "T3 Code terminal", surface: "cli", deviceType: "desktop" },
+    metadata: { label: NAME, surface: "cli", deviceType: "desktop" },
   }),
 );
 

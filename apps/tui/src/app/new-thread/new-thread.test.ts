@@ -306,7 +306,7 @@ it("leads from there to connecting when nothing is found, and keeps the text for
   await test.play("<ctrl+n>Fix it");
   await ends({ ok: false, message: "T3 Code does not run here." });
   expect(test.app.page().key).toBe("new-thread");
-  expect(test.screen.text()).toContain("T3 Code is not connected, Enter leads there");
+  expect(test.screen.text()).toContain("not connected to T3 Code, Enter leads there");
   await test.play("<enter>");
   expect(test.app.page().key).toBe("connect");
   expect(test.screen.text()).toContain("T3 Code does not run here.");
