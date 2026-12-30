@@ -4,7 +4,6 @@
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
    ↓ 8 more, 2 need you
- ▸ 1 snoozed   ▸ 61 settled
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────
 ▎  Settle thread                                          s
    Snooze thread                                          z
@@ -12,6 +11,7 @@
    Rename thread                                          r
    Copy thread ID
    Change where this thread works
+   Continue on another environment
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
@@ -20,12 +20,12 @@
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
    ddddddddddcccccccccc
- ddddddddddd   dddddddddddd
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
                                                           d
                                                           d
                                                           d
+
 
 
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddd

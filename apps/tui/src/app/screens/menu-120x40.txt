@@ -13,7 +13,6 @@
  ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
-                                          │
                                           │   Enter opens the marked thread
                                           │   ^N    starts a new one
                                           │   ^K    finds threads and commands
@@ -36,6 +35,7 @@
                                           │   Rename thread                                                           r
                                           │   Copy thread ID
                                           │   Change where this thread works
+                                          │   Continue on another environment
                                           │
 ──────────────────────────────────────────│─ n of m
  scoreboard  Pinned                       │ ❯ Type to filter
@@ -54,7 +54,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  f eeeeeeeeeeeeeeeeeeeeeeee            ee c
                                           c
  eeeeeeeeeee   eeeeeeeeeeee               c
-                                          c
                                           c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
                                           c   aaeeeeeeeeeeeeeeeeeeee
                                           c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
@@ -75,6 +74,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c                                                                           e
                                           c                                                                           e
                                           c                                                                           e
+                                          c
                                           c
                                           c
                                           c
