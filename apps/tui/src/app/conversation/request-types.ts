@@ -62,6 +62,8 @@ export interface RequestHost {
   readonly closed: () => string | null;
   readonly fail: (reason: string) => void;
   readonly redraw: () => void;
+  /** Letters that are no answer: they and what follows belong to the box. */
+  readonly write: (text: string) => void;
 }
 
 export interface Requests {
@@ -100,8 +102,6 @@ export interface Requests {
   readonly isFresh: () => boolean;
   /** Tab was pressed: whoever goes to or from a request has seen it. */
   readonly noticed: () => void;
-  /** Letters came that are no answer, so for a moment nothing answers. */
-  readonly isLocked: () => boolean;
   /** Numbers switch answers on and off. */
   readonly isMultiple: () => boolean;
 }

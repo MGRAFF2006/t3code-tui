@@ -4,6 +4,7 @@ import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { goneFrom } from "./moved.ts";
+import { NOT_YET } from "./request.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
@@ -254,7 +255,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) {
         if (requests.decisionFor(plain) === null) {
-          app.fail("That cannot be answered yet. What it wants to do has not arrived.");
+          app.fail(NOT_YET);
           return;
         }
         if (!desk.away()) box.clear();

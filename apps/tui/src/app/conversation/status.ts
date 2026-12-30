@@ -221,7 +221,6 @@ export function hintsOf(
       { id: "page.back", label: "close" },
     ];
   if (where === "request" && request) {
-    if (requests.isLocked()) return [{ id: "page.other", label: "writes" }];
     const enter = requests.enterWords();
     const { of } = requests.steps();
     if (request.kind === "secret")

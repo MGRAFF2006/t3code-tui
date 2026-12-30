@@ -1,4 +1,5 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
+import { fromText } from "../../ui/editor/document.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
 import { pasteImage } from "./attach.ts";
@@ -128,6 +129,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         : null,
     implemented: () => reader.toEnd(),
     planReady: () => row()?.planReady === true,
+    write: (text) => {
+      go("write");
+      box.put(fromText(text));
+      suggesting.follow();
+    },
   });
   const { requests, handleOf } = answering;
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });
@@ -251,13 +257,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         // Opened while something waits: that is what the keys are for. Later it never takes them.
         if (now !== null && box.isEmpty() && where === "write") go("request");
       } else if (
-        // What a subagent asks comes a moment after the thread. Until a key was pressed that is still the opening.
+        // What waits can come a moment after the thread. Until a key was pressed that is still the opening.
         before === null &&
         now !== null &&
         !touched &&
         // Only what already waited then. Whoever sits in the thread keeps the cursor.
         waitedAtOpen &&
-        children.of(now.id) !== null &&
         clock.now() - opened < OPENING_MS &&
         box.isEmpty() &&
         where === "write"
@@ -372,6 +377,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
       visits.drawn(handle.get());
       handle.seen(upTo);
+    },
+    opened: () => {
+      arrive();
+      // Whoever opens a thread wants to answer or to write, also where they were reading before.
+      if (box.mode() !== null || handle.get().parent?.readOnly) return;
+      go(requests.current() !== null && box.isEmpty() ? "request" : "write");
     },
     shown: () => {
       arrive();

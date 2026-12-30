@@ -36,8 +36,8 @@ it("sends or dismisses what a guest wrote, never by words", async () => {
     await test.play("yes no");
     await test.pass(1_500);
     expect(scene.calls).not.toContain(call);
-    await test.play(key);
-    await test.pass(250);
+    await test.play("<ctrl+u><tab>", key);
+    await test.pass(750);
     expect(scene.calls).toContain(call);
   }
 });

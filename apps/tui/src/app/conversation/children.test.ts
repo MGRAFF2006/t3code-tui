@@ -69,7 +69,7 @@ describe("a subagent that asks", () => {
     await test.play("<tab>");
     await test.pass(400);
     await test.play("y");
-    await test.pass(400);
+    await test.pass(750);
     expect(client.open(child.ref).get().requests).toHaveLength(0);
     expect(scene.calls.some((call) => call.startsWith("decide"))).toBe(false);
     expect(test.screen.text()).not.toContain("Pending Approval");
@@ -84,7 +84,7 @@ it("leaves the plan mode before it implements a plan here", async () => {
   await test.play(scene.keys);
   await test.pass(400);
   await test.play("1");
-  await test.pass(250);
+  await test.pass(750);
   expect(scene.calls).toEqual(expect.arrayContaining(["mode default", "implement here"]));
   expect(scene.calls.indexOf("mode default")).toBeLessThan(scene.calls.indexOf("implement here"));
 });

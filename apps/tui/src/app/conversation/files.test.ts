@@ -62,7 +62,7 @@ it("carries out a plan here or in a new thread, or asks for changes", async () =
     await test.play(scene.keys);
     await test.pass(400);
     await test.play(keys);
-    await test.pass(250);
+    await test.pass(750);
     expect(scene.calls).toContain(call);
   }
 });

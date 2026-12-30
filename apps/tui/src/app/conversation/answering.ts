@@ -46,6 +46,7 @@ export function createAnswering(input: {
   readonly closed: () => string | null;
   readonly implemented: () => void;
   readonly planReady: () => boolean;
+  readonly write: (text: string) => void;
 }): Answering {
   const { app, handle, children, pictures, refused, changed } = input;
   const { clock } = app;
@@ -92,6 +93,7 @@ export function createAnswering(input: {
     redraw: () => app.redraw(),
     fail: app.fail,
     closed: input.closed,
+    write: input.write,
     decide: async (request, decision) => {
       const isChild = children.of(request.id) !== null;
       const done = await app.act(
