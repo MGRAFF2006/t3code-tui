@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# seed BASE_DIR PROJECT_FOLDER SERVER_FOLDER: one thread for each scenario, in a running test server with the replay agent.
+# SERVER_FOLDER is apps/server of a T3 checkout.
+set -euo pipefail
+base=$1; project=$2; here=$(cd "$(dirname "$0")" && pwd); cd "$3"
+start() { node src/bin.ts thread start "$project" "$3" --title "$2" --provider tuiReplay --model "$1" --base-dir "$base"; }
+start plan "Plan: move to mirrors" "Plan the migration to mirrored vdevs."
+start approvals "Approvals: three at once" "Test it, push it and send the backup."
+start agents "Agents: two that can be stopped" "Split this between two agents."
+start secret "Secret: disk health of the NAS" "Read the disk health of the NAS."
+start failing "Failing: look at the backup" "Look at why the backup fails."
+start suggestions "Suggestions: what is next" "Finish the keys."

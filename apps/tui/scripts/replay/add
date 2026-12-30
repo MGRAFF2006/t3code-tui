@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# add BASE_DIR [THREADS_FOLDER]: puts the replay agent into the settings of a test server that is not running yet.
+# With the folder of a project it also starts one thread for each scenario, once the server runs.
+set -euo pipefail
+base=$1; here=$(cd "$(dirname "$0")" && pwd)
+node - "$base/userdata/settings.json" "$here/agent.ts" "$(command -v node)" <<'JS'
+const fs = require("node:fs"), path = require("node:path");
+const [, , file, agent, node] = process.argv;
+const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+// In the other modes T3 answers approvals by itself.
+settings.defaultRuntimeMode = "approval-required";
+settings.providerInstances = {
+  ...settings.providerInstances,
+  tuiReplay: {
+    driver: "acpRegistry",
+    displayName: "Replay for the terminal",
+    config: { source: "local", commandPath: node, commandArgs: [agent, "tuiReplay"] },
+  },
+};
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+JS
+echo "Added to $base. Restart its server if it is running."
