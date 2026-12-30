@@ -19,8 +19,8 @@ try() { # try WHAT COMMAND
   if ! env -i HOME="$home" PATH=/usr/bin:/bin SHELL=/bin/sh sh -c "$2" >"$work/said" 2>&1; then
     echo "FAILS  $1"; sed 's/^/       /' "$work/said"; failed=1
   else
-    said=$(find "$home/.local/bin" -maxdepth 1 -type f -exec env -i HOME="$home" PATH=/usr/bin:/bin {} --version \; | sort -u)
-    if [ "${said%%+*}" = "$newest" ]; then echo "works  $1: $newest"; else echo "FAILS  $1: '$said' and not $newest"; failed=1; fi
+    said=$(find "$home/.local/bin" -maxdepth 1 -type f -exec env -i HOME="$home" PATH=/usr/bin:/bin {} --version \; 2>/dev/null | sort -u) || said=nothing
+    if [ "${said%%+*}" = "$newest" ]; then echo "works  $1: $newest"; else echo "FAILS  $1: $said is there and not $newest"; sed 's/^/       /' "$work/said"; failed=1; fi
   fi
   rm -rf "$home"
 }
