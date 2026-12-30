@@ -1,5 +1,6 @@
 /** Pictures on their way into a message: a pasted or dropped path, or the clipboard of this machine. */
 // oxlint-disable effecttsgo/node-builtin-import, t3code/no-global-process-runtime -- the clipboard of this machine, outside of any Effect runtime
+import type { Desk } from "./types.ts";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -66,4 +67,20 @@ export async function clipboardImage(): Promise<Uint8Array | null> {
     if (found !== null) return found;
   }
   return null;
+}
+
+/** The picture in the clipboard goes into the message. */
+export function pasteImage({ app, box, go }: Desk): void {
+  void clipboardImage().then((bytes) => {
+    if (bytes === null) {
+      app.fail(
+        process.env.SSH_CONNECTION
+          ? "Images in the clipboard do not arrive over SSH. Paste the path of a file instead."
+          : "There is no image in the clipboard.",
+      );
+      return;
+    }
+    go("write");
+    void box.attach({ name: "clipboard.png", bytes });
+  });
 }

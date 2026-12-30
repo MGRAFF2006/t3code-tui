@@ -5,7 +5,7 @@ import { measure } from "../../ui/text/cells.ts";
 import type { Span } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import { choiceFor, optionWords, PERMISSIONS } from "../options/groups.ts";
-import type { HintEntry, Status } from "../types.ts";
+import type { HintEntry, Page, Status } from "../types.ts";
 import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
 import { shareWords } from "./share.ts";
@@ -284,4 +284,29 @@ export function hintsOf(
     ...(needsNewLine && !request ? [] : ["box.newLine"]),
     ...(handle.get().running ? [] : ["app.new"]),
   ];
+}
+
+export function titleOf({ handle, row }: Desk): ReturnType<Page["title"]> {
+  const now = row();
+  const { parent } = handle.get();
+  if (parent !== null)
+    return {
+      text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
+      ...(now?.projectTitle && { where: now.projectTitle }),
+    };
+  return {
+    text: now?.title ?? handle.get().title,
+    ...(now?.projectTitle && { where: now.projectTitle }),
+  };
+}
+
+/** What `m` is about here. */
+export function kindsOf(
+  { reader, where }: Desk,
+  { edit, remove }: MarkedActs,
+): ReadonlyArray<string> {
+  const item = where() === "read" ? reader.marked() : null;
+  const isMessage =
+    item?.kind === "attachment" || (item?.kind === "entry" && item.entry.kind === "message");
+  return edit || remove || isMessage ? ["message", "thread"] : ["thread"];
 }

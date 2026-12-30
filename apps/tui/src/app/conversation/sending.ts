@@ -4,7 +4,7 @@ import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { removeQueued } from "./marked.ts";
-import type { Question } from "./request.ts";
+import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);

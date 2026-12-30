@@ -1,14 +1,7 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
-import type { Agents } from "../../client/areas/agents/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
-import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
-import { createDiff } from "../../ui/text/diff.ts";
-import type { Block } from "../../ui/types.ts";
-import { fromText } from "../../ui/editor/document.ts";
-import { type ArrangeOptions, waits } from "./arrange.ts";
-import { clipboardImage } from "./attach.ts";
-import { count } from "../format.ts";
+import { pasteImage } from "./attach.ts";
 import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
@@ -17,19 +10,15 @@ import { createBox } from "./box.ts";
 import { createChildren } from "./children.ts";
 import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
-import { openHit } from "./hit.ts";
 import { createFind } from "./find.ts";
-import { actsOf, editQueued } from "./marked.ts";
-import { isUnknown, lookAtFiles } from "./guest.ts";
-import { PERMISSIONS } from "../options/groups.ts";
+import { actsOf } from "./marked.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
 import { createRefused } from "./refused.ts";
 import { createReader } from "./reader.ts";
-import { type Asked, createRequests, type Decision } from "./request.ts";
 import { createSending } from "./sending.ts";
-import { hintsOf, placeholderOf, statusOf, suggested } from "./status.ts";
+import { hintsOf, kindsOf, titleOf, placeholderOf, statusOf } from "./status.ts";
 import { createSuggesting } from "./suggestions.ts";
 import {
   type Conversation,
@@ -39,20 +28,15 @@ import {
   type Where,
 } from "./types.ts";
 import { createView } from "./view.ts";
+import { createFinding } from "./finding.ts";
+import { boxKey } from "./box-keys.ts";
+import { createAnswering } from "./answering.ts";
+import { createRunning, lastTurn } from "./running.ts";
+import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
 
 const OPENING_MS = 2_000;
 const LOADING_AFTER_MS = 300;
-const ANSWERING = "Sending your answer";
-
-const SAID: Partial<Record<Decision["id"], string>> = {
-  accept: "Allowed once.",
-  acceptForSession: "Allowed for this session.",
-  decline: "Declined.",
-};
-const saidAs = ({ id, label, project }: Decision) =>
-  project ? "Always allowed in this project." : (SAID[id] ?? `${label}.`);
-
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
@@ -61,42 +45,19 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const opened = clock.now();
   let where: Where = "write";
   let begunBefore = false;
-  let backAt: number | null = null;
-  let wasAway = false;
   let isSmall = false;
-  /** When this page first saw the machine gone, if the client does not know better. */
-  let goneAt: number | null = null;
   let known = false;
   let wentAway = false;
   let touched = false;
-  /** When each request came on the screen. `live`: the thread was already open. */
-  const arrivals = new Map<string, { readonly at: number; readonly live: boolean }>();
-  /** Knows how to stop this thread when it is an agent the provider runs by itself. */
-  let siblings: Agents | null = null;
   const statusAtOpen = app.rowOf(ref)?.status;
   const waitedAtOpen = statusAtOpen === "approval" || statusAtOpen === "input";
   /** Tab left the field of a secret for the box, so an empty box is meant. */
   let leftSecret = false;
-  let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
 
   const row = () => app.rowOf(ref);
-  const host = () =>
-    app.overview().hosts.find((each) => each.environmentId === ref.environmentId) ?? null;
-  const away = () => {
-    const now = host();
-    return now !== null && now.phase !== "connected";
-  };
-
-  const awaySince = () => {
-    if (!away()) {
-      goneAt = null;
-      return null;
-    }
-    goneAt ??= clock.now();
-    return host()?.lastContact ?? goneAt;
-  };
-
+  const machine = createMachine(app, ref, dataCame);
+  const { host, away } = machine;
   const reader = createReader(() => {
     loadEarlier();
     redraw();
@@ -114,8 +75,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       dataCame();
     },
   });
-  const lastTurn = () => handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
-  const refused = createRefused(lastTurn);
+  const refused = createRefused(() => lastTurn({ handle }));
   const find = createFind(handle, {
     search: (query) => {
       view.sync(reader, shown());
@@ -150,125 +110,21 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       }
     },
   });
-  const handleOf = (request: { readonly id: string }) => children.of(request.id)?.handle ?? handle;
-  /** Another window of the same person, or the browser, can be faster. */
-  const unlessAnswered = async (
-    request: { readonly id: string },
-    work: () => ReturnType<typeof handle.decide>,
-  ): ReturnType<typeof handle.decide> => {
-    const from = handleOf(request);
-    const result = await work();
-    const { requests: open, guests = [] } = from.get();
-    const isGone = ![...open, ...guests].some(({ id }) => id === request.id);
-    return !result.ok &&
-      (isGone || result.message.includes(request.id) || /already answered/iu.test(result.message))
-      ? { ok: false, message: "Already answered in another window." }
-      : result;
-  };
-  const appearedAt = (id: string) => arrivals.get(id)?.at ?? clock.now();
-  const changes = new Map<string, Block | "loading" | null>();
-  const readChange = (request: Asked) => {
-    if (request.kind !== "approval" || request.about !== "file-change" || changes.has(request.id))
-      return;
-    changes.set(request.id, "loading");
-    void handleOf(request)
-      .proposedChange(request.id)
-      .then((found) => {
-        const patch = found.ok ? found.patch : null;
-        changes.set(
-          request.id,
-          patch === null ? null : createDiff(request.id, patch, { split: false }),
-        );
-        dataCame();
-      });
-  };
-  const requests = createRequests({
-    change: ({ id }) => changes.get(id) ?? null,
-    from: ({ id }) => children.of(id)?.label ?? null,
-    now: clock.now,
-    later: clock.later,
-    redraw,
-    fail: app.fail,
+  const answering = createAnswering({
+    app,
+    handle,
+    children,
+    pictures,
+    refused,
+    changed: dataCame,
     closed: () =>
       away()
         ? `${host()?.label ?? "The machine"} is not connected. This can be answered when it is back.`
         : null,
-    decide: async (request, decision) => {
-      const isChild = children.of(request.id) !== null;
-      const done = await app.act(
-        () => unlessAnswered(request, () => handleOf(request).decide(request.id, decision.id)),
-        {
-          say: saidAs(decision),
-          busy: ANSWERING,
-        },
-      );
-      if (done && decision.id === "decline" && !isChild)
-        refused.add(request, "", appearedAt(request.id));
-      return done;
-    },
-    answer: (request, answers) =>
-      app.act(() => unlessAnswered(request, () => handleOf(request).answer(request.id, answers)), {
-        say: "Answered.",
-        busy: ANSWERING,
-      }),
-    guest: (request, answer) =>
-      app.act(
-        () =>
-          unlessAnswered(request, () =>
-            answer === "send" ? handle.sendGuest(request.id) : handle.dismissGuest(request.id),
-          ),
-        {
-          say: answer === "send" ? `Sent with ${request.name}'s name.` : "Dismissed.",
-          busy: ANSWERING,
-        },
-      ),
-    lookAtFiles: ({ attachments }) => lookAtFiles(app, attachments, pictures.view),
-    permissions: () => {
-      const { runtimeMode } = handle.get().settings;
-      return { words: PERMISSIONS[runtimeMode], asks: runtimeMode === "approval-required" };
-    },
-    browse: () => browse(app, handle.get().webUrl),
-    secret: (request, values) =>
-      app.act(
-        () =>
-          values === null
-            ? handleOf(request).declineSecret(request.id)
-            : handleOf(request).answerSecret(request.id, values),
-        {
-          say: values === null ? "Declined." : "Sent. It is stored nowhere here.",
-          busy: ANSWERING,
-        },
-      ),
-    report: (request, answer) =>
-      app.act(() => handleOf(request).answerFeedback(request.id, answer), {
-        say: answer === "decline" ? "Nothing was sent." : "Sent to the T3 team.",
-        busy: ANSWERING,
-      }),
-    dismiss: (request) =>
-      app.act(() => unlessAnswered(request, () => handleOf(request).dismiss(request.id)), {
-        say: "Dismissed.",
-        busy: ANSWERING,
-      }),
-    implement: async (plan, at) => {
-      const before = handle.get().settings.interactionMode;
-      const work = async () => {
-        // Otherwise the thread would plan again instead of doing it.
-        if (at === "here" && before === "plan") {
-          const built = await handle.setInteractionMode("default");
-          if (!built.ok) return built;
-        }
-        const started = await handle.implementPlan(plan.planId, at);
-        if (!started.ok && at === "here" && before === "plan")
-          await handle.setInteractionMode("plan");
-        return started;
-      };
-      const started = await app.busy("Starting", work());
-      if (!started.ok) app.fail(started.message);
-      else if (at === "new thread") app.openThread(started.ref);
-      else reader.toEnd();
-      return started.ok;
-    },
+    implemented: () => reader.toEnd(),
+    planReady: () => row()?.planReady === true,
   });
+  const { requests, handleOf } = answering;
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });
 
   const go = (next: Where) => {
@@ -293,7 +149,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     agents,
     pictures,
     refused,
-    appearedAt,
+    appearedAt: answering.appearedAt,
     askedBy: () => {
       const now = requests.current();
       return now && children.of(now.id);
@@ -308,13 +164,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     ...createFacts(app, handle, {
       current: requests.current,
       updatedAt: () => row()?.updatedAt,
-      cameAt: (id) => {
-        const came = arrivals.get(id);
-        return came?.live ? came.at : null;
-      },
+      cameAt: answering.cameAt,
       changed: dataCame,
     }),
   };
+  const running = createRunning(desk);
   const commands = createCommands({
     app,
     desk: () => desk,
@@ -336,20 +190,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (hasEarlier && !loadingEarlier && reader.nearStart())
       void app.act(() => handle.loadEarlier());
   }
-
-  const asked = (): ReadonlyArray<Asked> => {
-    const thread = handle.get();
-    const guests = thread.guests ?? [];
-    // A secret comes first: whoever sees the word starts to type.
-    const all = [...thread.requests, ...children.requests()].toSorted(
-      (one, other) => Number(other.kind === "secret") - Number(one.kind === "secret"),
-    );
-    if (all.length > 0 || thread.running || row()?.planReady !== true) return [...all, ...guests];
-    const plan = thread.entries.findLast((entry) => entry.kind === "plan");
-    return plan?.kind === "plan"
-      ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }, ...guests]
-      : guests;
-  };
 
   /** In the list or another thread. A diff, a terminal or an agent of this one is only a look aside. */
   const isElsewhere = () => {
@@ -384,18 +224,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       agents.all(),
       thread.requests.length === 0 && (status === "approval" || status === "input"),
     );
-    const all = asked();
-    for (const { id } of all)
-      if (!arrivals.has(id)) arrivals.set(id, { at: clock.now(), live: known });
-    requests.update(all);
-    all.forEach(readChange);
+    answering.take(known);
     const now = requests.current();
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
       if (!known) {
         known = true;
         if (thread.parent?.readOnly) {
-          siblings = client.agents(thread.parent.ref);
+          running.belongsTo(client.agents(thread.parent.ref));
           // It takes no messages, so there is nothing to write here.
           if (box.isEmpty() && where === "write") where = "read";
         }
@@ -424,34 +260,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (where === "request" && (now === null || wasSecret)) where = "write";
     toSecret();
-    const phase = host()?.phase;
-    if (phase === "connected" && wasAway) {
-      wasAway = false;
-      backAt = clock.now();
-      clock.later(4_000, dataCame);
-    } else if (phase === "reconnecting" || phase === "offline") wasAway = true;
+    machine.look();
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     dataCame();
   };
-  const requestTexts = () =>
-    handle
-      .get()
-      .requests.flatMap((request) =>
-        request.kind === "question"
-          ? request.questions.map(({ text }) => text)
-          : request.kind === "approval"
-            ? [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean)
-            : isUnknown(request)
-              ? []
-              : [request.kind === "secret" ? request.label : request.title],
-      );
-
   const shown = () => ({
     news: visits.news(),
-    asked: requestTexts(),
-    awaySince: awaySince(),
-    stopped,
+    asked: answering.texts(),
+    awaySince: machine.awaySince(),
+    stopped: running.stopped(),
   });
 
   const stops = [
@@ -463,50 +281,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   look();
   void loadReferences().then(dataCame);
 
-  let backTo: { readonly where: Where; readonly scroll: () => void } | null = null;
-  const startFind = (text = "", at: string | null = null) => {
-    backTo = { where, scroll: reader.keep() };
-    const from = at ?? reader.marked()?.key ?? null;
-    box.enter({ kind: "find", key: "find" }, createLine({ text }));
-    find.start(from);
-    where = "write";
-    find.set(text);
-  };
-  const leaveMode = (to: Where) => {
-    find.stop();
-    const mode = box.mode();
-    const isEdit = mode?.kind === "queued" || mode?.kind === "from";
-    const text = box.text();
-    const isLost = isEdit && !box.isUnchanged() && text !== mode.text;
-    box.leave();
-    go(to);
-    if (!isLost) return;
-    app.undo.push(async () => {
-      if (box.mode() !== null) return { ok: false, message: "Finish what is in the box first." };
-      if (mode.kind === "queued") {
-        const entry = handle.get().entries.find(({ key }) => key === mode.key);
-        if (entry?.kind !== "queued")
-          return { ok: false, message: "This message is on its way already." };
-        editQueued(desk, { ...entry, text }, mode.back ?? "read");
-      } else {
-        box.enter({ ...mode, text });
-        go("write");
-      }
-      // After the general words for an undo.
-      clock.later(0, () => app.say("Here is your change again. It is not saved yet."));
-      return { ok: true };
-    });
-    app.say("Your change was not saved. ^Z takes it up again.");
-  };
-  const stopHit = options.find
-    ? openHit(handle, options.find, {
-        show: (key, words) => {
-          if (key !== null) reader.show(key);
-          startFind(words, key);
-        },
-        fail: app.fail,
-      })
-    : () => {};
+  const finding = createFinding(desk, options.find);
+  const { leaveMode } = finding;
 
   const openInBrowser = () => {
     const marked = where === "read" ? reader.marked() : null;
@@ -545,33 +321,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     markedItem: () => reader.marked(),
     desk,
     openInBrowser,
-    pasteImage: () =>
-      void clipboardImage().then((bytes) => {
-        if (bytes === null) {
-          app.fail(
-            process.env.SSH_CONNECTION
-              ? "Images in the clipboard do not arrive over SSH. Paste the path of a file instead."
-              : "There is no image in the clipboard.",
-          );
-          return;
-        }
-        go("write");
-        void box.attach({ name: "clipboard.png", bytes });
-      }),
+    pasteImage: () => pasteImage(desk),
     editOutside: editOutside(app, box),
-    title: () => {
-      const now = row();
-      const { parent } = handle.get();
-      if (parent !== null)
-        return {
-          text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
-          ...(now?.projectTitle && { where: now.projectTitle }),
-        };
-      return {
-        text: now?.title ?? handle.get().title,
-        ...(now?.projectTitle && { where: now.projectTitle }),
-      };
-    },
+    title: () => titleOf(desk),
     places: () => {
       arrive();
       return CONVERSATION_PLACES[where];
@@ -580,7 +332,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     status: (width) => {
       return statusOf(desk, sending, {
         width,
-        backAt,
+        backAt: machine.backAt(),
         // Without a rule under the title there is no other place that says it.
         above: isSmall ? view.above() : 0,
       });
@@ -589,17 +341,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const phase = host()?.phase;
       return away() && phase !== "connecting" ? [inked("offline", "woke", { bold: true })] : null;
     },
-    marked: () => {
-      const { edit, remove } = acts();
-      const item = where === "read" ? reader.marked() : null;
-      const isMessage =
-        item?.kind === "attachment" || (item?.kind === "entry" && item.entry.kind === "message");
-      return edit || remove || isMessage ? ["message", "thread"] : ["thread"];
-    },
+    marked: () => kindsOf(desk, acts()),
     ticking: () => {
-      const { running, entries, setup } = handle.get();
+      const { running: works, entries, setup } = handle.get();
       return (
-        running ||
+        works ||
         setup?.state === "running" ||
         entries.some((entry) => entry.kind === "fold" && (entry.agents?.active ?? 0) > 0)
       );
@@ -699,12 +445,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         if (handle.get().parent === null) wentAway = true;
         return false;
       }
-      if (box.mode()?.kind === "find" && backTo !== null) {
-        leaveMode(
-          backTo.where === "request" && requests.current() === null ? "read" : backTo.where,
-        );
-        backTo.scroll();
-      } else if (box.mode() !== null) leaveMode("read");
+      if (finding.leave()) return true;
+      if (box.mode() !== null) leaveMode("read");
       else go("read");
       return true;
     },
@@ -719,7 +461,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       enter: () => acts().enter?.run(),
       find: () => {
         if (box.mode()?.kind === "find") find.go("older");
-        else startFind();
+        else finding.start();
       },
       other: () => {
         if (box.mode() !== null) {
@@ -740,74 +482,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         else app.say("There is no text to copy here.");
       },
     },
-    stop: () => {
-      const { running, runningSince, background, setup } = handle.get();
-      if (setup?.canCancel)
-        return {
-          name: "Cancel the setup",
-          still: () => handle.get().setup?.canCancel === true,
-          run: () => void app.act(handle.cancelSetup, { say: "Cancelled." }),
-        };
-      if (!running && background.length > 0)
-        return {
-          name: `Stop ${background.length === 1 ? background[0]!.label : "the work in the background"}`,
-          still: () => !handle.get().running && handle.get().background.length > 0,
-          run: () => void app.act(() => handle.interrupt(), { say: "Stopped." }),
-        };
-      const self = siblings
-        ?.get()
-        .agents.find(({ thread, canStop }) => canStop && thread?.threadId === ref.threadId);
-      if (self)
-        return {
-          name: `Stop “${self.label}”`,
-          still: () =>
-            siblings?.get().agents.some(({ key, canStop }) => canStop && key === self.key) === true,
-          run: () => void app.act(async () => siblings!.stop(self.key), { say: "Stopped." }),
-        };
-      if (!running) return null;
-      const queued = handle.get().entries.filter(({ kind }) => kind === "queued").length;
-      const what =
-        handle.get().parent === null ? "this turn" : `“${row()?.title ?? handle.get().title}”`;
-      return {
-        name: `Stop ${what}${queued > 0 ? ` and pause ${count(queued, "queued message")}` : ""}`,
-        // Another turn may have begun meanwhile, and nobody asked to stop that one.
-        still: () => handle.get().running && handle.get().runningSince === runningSince,
-        run: () => {
-          const runId = lastTurn();
-          void app
-            .act(() => handle.interrupt(), { say: "Stopped." })
-            .then((done) => {
-              if (done) stopped = { runId, from: runningSince, to: clock.now() };
-            });
-        },
-      };
-    },
-    goOn: () => {
-      const machine = host();
-      if (machine && away() && !machine.signIn)
-        return { words: "try now", run: () => client.retry(machine.environmentId) };
-      const failed = box.failedUploads();
-      if (failed !== null) return { words: "upload again", run: failed.retry };
-      const { resumable, setup, canRetryTurn } = handle.get();
-      if (setup?.canRetry)
-        return {
-          words: "set up again",
-          run: () => void app.act(handle.retrySetup, { say: "Setting up again." }),
-        };
-      if (resumable === null && canRetryTurn)
-        return {
-          words: "try again",
-          run: () => void app.act(handle.retryTurn, { say: "Sent once more." }),
-        };
-      if (resumable === null) return null;
-      return {
-        words: "resume",
-        run: () =>
-          void app.act(() => handle.resume(), {
-            say: resumable === "queue" ? "The queue goes on." : "It goes on.",
-          }),
-      };
-    },
+    stop: running.stop,
+    goOn: running.goOn,
     carries: () => {
       const { model, runtimeMode } = handle.get().settings;
       return model.model === "" ? null : { model, runtimeMode };
@@ -816,11 +492,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     close: () => {
       visits.leave();
       for (const stop of stops) stop();
-      stopHit();
+      finding.close();
       suggesting.close();
       agents.close();
       children.close();
-      siblings?.close();
+      running.close();
       commands.close();
       box.close();
       handle.close();
@@ -842,49 +518,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return true;
     }
     if (event.type !== "key") return false;
-    if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
-      find.go(event.key === "up" ? "older" : "newer");
-      return true;
-    }
-    const next = suggested(desk);
-    if (next !== null && !event.ctrl && !event.alt) {
-      if (event.key === "right") {
-        box.put(fromText(next));
-        return true;
-      }
-      if (event.key === "backspace") {
-        handle.dismissSuggestedPrompt();
-        return true;
-      }
-    }
-    if (event.key === "up" && !event.shift && !event.ctrl) {
-      const mode = box.mode();
-      const waiting = handle.get().entries.filter((entry) => entry.kind === "queued");
-      // Up goes through what still waits first, then through what was sent.
-      if (mode === null && box.isEmpty() && waiting.length > 0) {
-        editQueued(desk, waiting.at(-1)!, "write");
-        return true;
-      }
-      if (mode?.kind === "queued" && mode.back === "write" && box.isUnchanged()) {
-        const older = waiting[waiting.findIndex(({ key }) => key === mode.key) - 1];
-        box.leave();
-        if (older) {
-          editQueued(desk, older, "write");
-          return true;
-        }
-      }
-    }
-    if (event.key === "up" && box.mode() === null)
-      box.offerSent(
-        handle
-          .get()
-          .entries.flatMap((entry) =>
-            (entry.kind === "message" && entry.from === "you") || entry.kind === "unconfirmed"
-              ? [entry.text]
-              : [],
-          ),
-      );
-    return suggesting.key(event);
+    return boxKey(desk, event) || suggesting.key(event);
   };
   return page;
 };

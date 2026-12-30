@@ -6,7 +6,7 @@ import { clean } from "../../ui/text/clean.ts";
 import type { Block, Line, Span, Style, Surface } from "../../ui/types.ts";
 import type { Dock } from "../types.ts";
 import { guestLines, isUnknown, unknownLines } from "./guest.ts";
-import type { Asked, Choice } from "./request.ts";
+import type { Asked, Choice } from "./request-types.ts";
 
 /** How far the upper part is scrolled. Drawing says how far it can go. */
 export interface Scroll {

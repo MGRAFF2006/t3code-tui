@@ -1,6 +1,6 @@
 /** What was declined from this page, with the words for it. T3 only tells once a turn is open, and never the words. */
 import type { Entry } from "../../client/types.ts";
-import type { Approval } from "./request.ts";
+import type { Approval } from "./request-types.ts";
 
 interface Refusal {
   readonly detail: string;

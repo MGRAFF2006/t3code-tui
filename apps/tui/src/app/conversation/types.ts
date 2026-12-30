@@ -11,7 +11,7 @@ import type { Opens } from "./opens.ts";
 import type { Pictures } from "./pictures.ts";
 import type { Refused } from "./refused.ts";
 import type { Reader } from "./reader.ts";
-import type { Requests } from "./request.ts";
+import type { Requests } from "./request-types.ts";
 
 export interface ConversationOptions {
   /** Opened from a search: show this message, with find already filled in. */

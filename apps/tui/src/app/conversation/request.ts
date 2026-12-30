@@ -1,13 +1,10 @@
 /** What the agent waits for: an approval, questions, a secret, a report or a finished plan. State and keys; `request-sheet.ts` draws it. */
-import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
-import type { Answer, Attachment, Request } from "../../client/types.ts";
-import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
-import type { GuestRequest } from "../../client/areas/guests/types.ts";
-import type { TerminalEvent } from "../../term/types.ts";
-import type { Block } from "../../ui/types.ts";
-import type { Dock, PageLine } from "../types.ts";
-import { guestChoices, isUnknown, UNKNOWN_CHOICES } from "./guest.ts";
+import type { Answer } from "../../client/types.ts";
+import type { SecretRequest } from "../../client/areas/asks/types.ts";
+import { isUnknown } from "./guest.ts";
+import { choicesOf, letterOf } from "./request-choices.ts";
+import type { Asked, Question, RequestHost, Requests } from "./request-types.ts";
 import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
@@ -24,113 +21,6 @@ const FRESH_MS = 1_000;
 
 /** T3's own rule for agents that stand still until they have it. */
 const NEEDS_ANSWER = "This question needs an answer. Answer it or stop the turn.";
-
-export type Approval = Extract<Request, { kind: "approval" }>;
-export type Question = Extract<Request, { kind: "question" }>;
-export type Decision = Approval["decisions"][number];
-export interface PlanReady {
-  readonly kind: "plan";
-  readonly id: string;
-  readonly planId: PlanId;
-  readonly title: string;
-}
-export type Asked = Request | PlanReady | GuestRequest;
-
-/** `y` once, `a` this session, `p` this project, `n` decline, whatever order the provider sends. */
-export function letterOf({ id, project }: Decision): string {
-  if (project) return "p";
-  if (id === "accept") return "y";
-  if (id === "acceptForSession") return "a";
-  return id === "decline" ? "n" : "";
-}
-
-export interface Choice {
-  /** Empty: only the arrows and Enter reach it. */
-  readonly key: string;
-  readonly label: string;
-  readonly note?: string | undefined;
-  readonly warning?: boolean;
-  /** Set where more than one can be chosen. */
-  readonly chosen?: boolean | undefined;
-  readonly answer?: "send" | "send with conversation" | "decline";
-}
-
-export interface RequestHost {
-  readonly now: () => number;
-  readonly later: (milliseconds: number, run: () => void) => void;
-  /** Resolves to false when it did not work, so that it can be answered again. */
-  readonly decide: (request: Approval, decision: Decision) => Promise<boolean>;
-  readonly answer: (
-    request: Question,
-    answers: Readonly<Record<string, Answer>>,
-  ) => Promise<boolean>;
-  readonly dismiss: (request: Question) => Promise<boolean>;
-  readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
-  /** What the edit would change, null when T3 does not know. */
-  readonly change: (request: Asked) => Block | "loading" | null;
-  /** The subagent that asks. null for the thread itself. */
-  readonly from: (request: Asked) => string | null;
-  readonly secret: (
-    request: SecretRequest,
-    values: Readonly<Record<string, string>> | null,
-  ) => Promise<boolean>;
-  readonly report: (
-    request: FeedbackRequest,
-    answer: "send" | "send with conversation" | "decline",
-  ) => Promise<boolean>;
-  readonly guest: (request: GuestRequest, answer: "send" | "dismiss") => Promise<boolean>;
-  readonly lookAtFiles: (request: GuestRequest) => void;
-  /** What this thread may do without asking. */
-  readonly permissions: () => { readonly words: string; readonly asks: boolean };
-  /** For a request that only a newer program knows. */
-  readonly browse: () => void;
-  /** Why nothing can be answered now, such as a machine that is away. */
-  readonly closed: () => string | null;
-  readonly fail: (reason: string) => void;
-  readonly redraw: () => void;
-}
-
-export interface Requests {
-  readonly current: () => Asked | null;
-  readonly update: (asked: ReadonlyArray<Asked>) => void;
-  /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
-  readonly decisionFor: (letter: "y" | "n") => Decision | null;
-  readonly answerWith: (letter: "y" | "n") => void;
-  /** The one choice of a question or a plan that has this number, if a number answers it at once. */
-  readonly numbered: (
-    text: string,
-  ) => { readonly label: string; readonly choose: () => void } | null;
-  /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */
-  readonly dock: (active: boolean, typing: boolean) => Dock | null;
-  readonly key: (event: KeyEvent) => boolean;
-  /** Where a secret is typed, while the keys are at the request. */
-  readonly line: () => Pick<PageLine, "state" | "placeholder" | "change"> | null;
-  readonly paste: (event: TerminalEvent) => boolean;
-  /** `y a n`, for the hints. */
-  readonly shortKeys: () => string;
-  /** What Enter does while the keys are here, or null when it does nothing. */
-  readonly enterWords: () => string | null;
-  /** The question on the screen takes an answer in the person's own words. */
-  readonly takesWords: () => boolean;
-  readonly answerInWords: (text: string, files?: ReadonlyArray<Attachment>) => void;
-  /** The question on the screen, for the files of its answer. */
-  readonly question: () => { readonly request: Question["id"]; readonly id: string } | null;
-  /** Between several questions, as `1 2` for the hints. */
-  readonly steps: () => { readonly at: number; readonly of: number };
-  readonly canDismiss: () => boolean;
-  /** Closes the question on the screen without an answer, or says why that is not possible. */
-  readonly dismiss: () => void;
-  /** Why the question on the screen cannot be closed. null when it can, or when there is none. */
-  readonly keepsOpen: () => string | null;
-  /** It came just now, so Enter in the box cannot have been meant for it. */
-  readonly isFresh: () => boolean;
-  /** Tab was pressed: whoever goes to or from a request has seen it. */
-  readonly noticed: () => void;
-  /** Letters came that are no answer, so for a moment nothing answers. */
-  readonly isLocked: () => boolean;
-  /** Numbers switch answers on and off. */
-  readonly isMultiple: () => boolean;
-}
 
 const typedAs = (answer: Answer | undefined) =>
   [answer?.text, ...(answer?.attachments ?? []).map(({ name }) => `[${name}]`)]
@@ -192,55 +82,13 @@ export function createRequests(host: RequestHost): Requests {
     scroll.choices = 0;
   };
 
-  const choices = (): ReadonlyArray<Choice> => {
-    const request = current();
-    if (request !== null && isUnknown(request)) return UNKNOWN_CHOICES;
-    if (request?.kind === "guest") return guestChoices(request, host.permissions());
-    if (request?.kind === "approval")
-      return request.decisions.map((decision) => ({
-        key: letterOf(decision),
-        label: decision.label,
-        note: decision.warning ?? undefined,
-        warning: decision.warning !== null,
-      }));
-    if (request?.kind === "plan")
-      return [
-        { key: "1", label: "Implement" },
-        { key: "2", label: "Implement in a new thread" },
-      ];
-    if (request?.kind === "feedback")
-      return [
-        { key: "1", label: "Send to the T3 team", answer: "send" as const },
-        ...(request.conversation === null
-          ? []
-          : [
-              {
-                key: "2",
-                label: "Send with the conversation",
-                note: "shows it first",
-                answer: "send with conversation" as const,
-              },
-            ]),
-        { key: "n", label: "Do not send", answer: "decline" as const },
-      ];
-    if (request?.kind === "secret")
-      return request.fields.length < 2
-        ? []
-        : request.fields.map(({ label }, index) => ({
-            key: "",
-            label,
-            note: fields.shown(index) || undefined,
-          }));
-    const now = asked();
-    if (!now || request?.kind !== "question") return [];
-    const chosen = answers[now.id]?.selected ?? [];
-    return now.options.map(({ value, label, description }, index) => ({
-      key: index < 9 ? String(index + 1) : "",
-      label,
-      note: description === "" || description === label ? undefined : description,
-      ...(now.multiple && { chosen: chosen.includes(value) }),
-    }));
-  };
+  const choices = () =>
+    choicesOf(current(), {
+      question: asked(),
+      chosen: answers[asked()?.id ?? ""]?.selected ?? [],
+      permissions: host.permissions,
+      shown: fields.shown,
+    });
 
   const answered = (question: Question["questions"][number]) => {
     const answer = answers[question.id];

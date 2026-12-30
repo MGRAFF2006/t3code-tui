@@ -4,7 +4,7 @@ import type { Attachment } from "../../client/types.ts";
 import { paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Line } from "../../ui/types.ts";
 import type { App } from "../types.ts";
-import type { Choice } from "./request.ts";
+import type { Choice } from "./request-types.ts";
 
 const KNOWN: ReadonlySet<string> = new Set([
   "approval",
