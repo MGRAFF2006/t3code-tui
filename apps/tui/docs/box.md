@@ -25,3 +25,5 @@ host name `tuibox`.
   and tests, but say in the report what has not been run. Do not run builds, tests or servers on homelab-dev instead.
 - **homelab-dev is shared and overbooked: no builds, no test runs, no servers there.** Everything runs on the box. The one
   exception, a try with a real Claude or Codex, needs the lead's word each time and is one small server for as short as possible.
+- **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
+  lead puts repairs there, by cherry-pick. So keep every repair in a commit of its own and say its hash.
