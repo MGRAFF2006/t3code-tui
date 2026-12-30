@@ -29,6 +29,8 @@ export interface OpenSheet {
   line: LineState | null;
   /** Why the text cannot be used, until the next key. */
   problem: string | null;
+  /** Enter came before the rows for this text. */
+  enterFor: string | null;
 }
 
 const PAGE = 8;
@@ -48,6 +50,7 @@ export const openSheet = (sheet: Sheet): OpenSheet => ({
       })
     : null,
   problem: null,
+  enterFor: null,
 });
 
 const hasLine = (sheet: Sheet): sheet is PickSheet | AskSheet =>
@@ -61,10 +64,13 @@ export function rowsOf(open: OpenSheet): ReadonlyArray<SheetRow> {
   return sheet.kind === "form" ? dangerLast(sheet.rows()) : [];
 }
 
+const textOf = ({ line }: OpenSheet) => (line === null ? "" : lineText(line).trim());
+
 /** The rows as they are now, with the mark still on its own. */
 export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
   const rows = rowsOf(open);
-  if (open.sheet.kind === "pick" && open.sheet.best && open.pick.moved !== true)
+  // Who types asks for the best of what fits, also when that arrives later. Moving the bar chooses another row.
+  if (open.sheet.kind === "pick" && textOf(open) !== "" && open.pick.moved !== true)
     open.pick = { ...open.pick, key: undefined, top: 0 };
   if (open.sheet.kind === "pick" || open.sheet.kind === "form")
     open.pick = followPick(
@@ -120,6 +126,12 @@ function submit(open: OpenSheet, host: SheetHost): void {
   if (sheet.kind !== "ask") {
     const meant = open.pick.key;
     markedRows(open);
+    const text = textOf(open);
+    // What stands there is still for the words before. The first row for these is what they mean.
+    if (sheet.kind === "pick" && text !== "" && !open.pick.moved && sheet.waits?.(text)) {
+      open.enterFor = text;
+      return;
+    }
     const { mark, key } = open.pick;
     // The row can have gone since the last frame. What has the mark now is not what they saw.
     if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
@@ -130,11 +142,27 @@ function submit(open: OpenSheet, host: SheetHost): void {
   else open.problem = problem;
 }
 
+/** Enter waited for the rows of this text, and they are there. Called before each frame. */
+export function enterIfDue(open: OpenSheet, host: SheetHost): void {
+  const { sheet, enterFor } = open;
+  if (enterFor === null || sheet.kind !== "pick") return;
+  if (enterFor !== textOf(open)) open.enterFor = null;
+  else {
+    markedRows(open);
+    if (sheet.waits?.(enterFor)) return;
+    open.enterFor = null;
+    // Nobody has seen these rows, but the first one is what was asked for.
+    open.pick = { ...open.pick, key: undefined };
+    queueMicrotask(() => submit(open, host));
+  }
+}
+
 const MOVES: Readonly<Record<string, number>> = { up: -1, down: 1, pageup: -PAGE, pagedown: PAGE };
 
 /** Returns false for what the sheet has no use for. */
 export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
   const { sheet, line } = open;
+  if (event.type === "key" || event.type === "paste") open.enterFor = null;
   if (event.type === "key") {
     open.problem = null;
     const move = MOVES[event.key];

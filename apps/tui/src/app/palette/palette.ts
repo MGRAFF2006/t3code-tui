@@ -190,7 +190,11 @@ export function openPalette(app: App, text = ""): void {
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
     long: true,
-    best: true,
+    waits: (typed) => {
+      if (typed.startsWith(">") || search === null) return false;
+      const { query, pending } = search.get();
+      return query !== typed || (pending && known?.rows.length === 0);
+    },
     get empty() {
       const { pending, problem } = search?.get() ?? { pending: false, problem: null };
       return pending ? "Looking in the messages" : (problem ?? "No thread and no command matches.");
