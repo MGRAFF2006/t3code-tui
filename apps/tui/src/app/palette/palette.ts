@@ -5,6 +5,7 @@ import { matching } from "../matching.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
 import type { Action, App, PickRow } from "../types.ts";
+import { rememberSearch } from "./searches.ts";
 
 /** As many as the desktop app shows before anything is typed. */
 const THREADS_AT_START = 20;
@@ -28,8 +29,10 @@ function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: stri
     bold: state.loud,
     note: row.projectTitle,
     right: snippet !== null ? fromWord(snippet) : age(row.updatedAt, app.clock.now()),
-    run: () =>
-      app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } }),
+    run: () => {
+      if (query !== "") rememberSearch(app, query);
+      app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } });
+    },
   };
 }
 
@@ -61,7 +64,7 @@ function recentThreads(app: App): ReadonlyArray<ThreadRow> {
     .slice(0, THREADS_AT_START);
 }
 
-export function openPalette(app: App): void {
+export function openPalette(app: App, text = ""): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
   const usable = (action: Action) =>
     app.table.nameOf(action) !== "" && app.table.possible(action) !== false;
@@ -114,6 +117,7 @@ export function openPalette(app: App): void {
   app.open({
     kind: "pick",
     title: "Threads and commands",
+    text,
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
     long: true,

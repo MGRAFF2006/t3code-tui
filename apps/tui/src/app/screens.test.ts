@@ -88,9 +88,11 @@ describe("states of the connection", () => {
 it.each(SIZES.slice(1))("a wide page at %ix%i", async (columns, rows) => {
   const test = createTestApp({ size: [columns, rows] });
   await test.play("<down><down><down><down><down><enter><escape>");
+  const ref = test.app.page().thread?.() ?? null;
   test.app.push({
     key: "wide",
     place: "wide",
+    thread: () => ref,
     title: () => ({ text: "Turn changes", where: "2 files" }),
     places: () => ["read"],
     hints: () => ["page.back"],

@@ -26,6 +26,8 @@ export interface Settings {
   readonly editor: string | null;
   /** Asks GitHub once a day whether there is a newer version. */
   readonly updateCheck: boolean;
+  /** The second one is for people who cannot tell red from green. */
+  readonly diffColours: "red-green" | "blue-orange";
   /** Old and new side by side: where there is room for it, always, or never. */
   readonly diffLayout: "auto" | "split" | "stacked";
   readonly diffIgnoreWhitespace: boolean;
@@ -48,6 +50,7 @@ export const DEFAULTS: Settings = {
   editor: null,
   updateCheck: true,
   diffLayout: "auto",
+  diffColours: "red-green",
   diffIgnoreWhitespace: false,
   diffFiles: "some",
 };
@@ -81,6 +84,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     progress: raw.progress !== false,
     editor: typeof raw.editor === "string" ? raw.editor : null,
     updateCheck: raw.updateCheck !== false,
+    diffColours: oneOf(raw.diffColours, ["red-green", "blue-orange"], "red-green"),
     diffLayout: oneOf(raw.diffLayout, ["auto", "split", "stacked"], "auto"),
     diffIgnoreWhitespace: raw.diffIgnoreWhitespace === true,
     diffFiles: oneOf(raw.diffFiles, ["some", "open", "closed"], "some"),

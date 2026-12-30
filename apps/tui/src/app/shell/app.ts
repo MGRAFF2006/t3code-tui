@@ -71,7 +71,10 @@ export function createApp(options: AppOptions): RunningApp {
   const configure = () =>
     renderer.configure({
       nerdFont: settings.symbols === "nerd",
-      theme: settings.colours === "terminal" ? {} : { assume: settings.colours },
+      theme: {
+        changes: settings.diffColours,
+        ...(settings.colours !== "terminal" && { assume: settings.colours }),
+      },
     });
 
   /** News that can wait until the hint line is free. */
@@ -89,7 +92,10 @@ export function createApp(options: AppOptions): RunningApp {
     settings: () => settings,
     change: (patch) => {
       const next: Settings = { ...settings, ...patch };
-      const looks = next.symbols !== settings.symbols || next.colours !== settings.colours;
+      const looks =
+        next.symbols !== settings.symbols ||
+        next.colours !== settings.colours ||
+        next.diffColours !== settings.diffColours;
       settings = next;
       if (looks) configure();
       const problem = options.settings.write(settings);

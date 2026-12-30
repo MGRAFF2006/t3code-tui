@@ -133,7 +133,8 @@ export function aboutThread(
     { text: row.projectTitle || "No project" },
     ...(connected(overview.hosts) > 1 ? [quiet(` @${row.hostLabel}`)] : []),
   ];
-  if (state.words !== "") parts.push(inked(`  ${state.words}`, state.ink));
+  if (row.paused && state.words === "Paused") parts.push(quiet("  Paused, message queued"));
+  else if (state.words !== "") parts.push(inked(`  ${state.words}`, state.ink));
   if (row.shelf === "snoozed")
     parts.push(
       inked(

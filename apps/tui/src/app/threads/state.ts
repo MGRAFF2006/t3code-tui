@@ -43,6 +43,7 @@ const RUNNING = state("running", "Running command", "running");
 const PREPARING = state("working", "Setting up", "working");
 const WORKING = state("working", "Working", "working");
 const WAITING = state("waiting", "Waiting", "quiet");
+const PAUSED = state("waiting", "Paused", "quiet");
 const DRAFT = state("draft", "Draft", "quiet");
 
 const AWAY = state("offline", "Offline", "quiet");
@@ -58,6 +59,7 @@ export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   if (row.status === "preparing") return PREPARING;
   if (row.status === "working") return WORKING;
   if (row.status === "waiting") return WAITING;
+  if (row.paused) return PAUSED;
   return row.hasDraft ? DRAFT : READ;
 }
 

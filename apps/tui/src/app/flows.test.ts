@@ -57,7 +57,9 @@ it("sends, queues while the agent works, and stops with two presses", async () =
   expect(hints(test)).toContain("Stop this turn? ^C again does it.");
   await test.play("<ctrl+c>");
   expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
-  await test.play("<ctrl+r>");
+  await test.play("<escape><escape>");
+  expect(test.screen.text()).toContain("Paused, message queued");
+  await test.play("<ctrl+k>member<enter><ctrl+r>");
   expect(test.screen.text()).not.toContain("Stopped. 1 queued");
 });
 
@@ -393,4 +395,12 @@ it("says every key in full at 80 columns", async () => {
   expect(keys()).not.toContain("…");
   await test.play("<escape><ctrl+k>member<enter><escape>?");
   expect(keys()).not.toContain("…");
+});
+
+it("searches again for what led to a thread before", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>recent searches<enter>");
+  expect(test.screen.text()).toContain("▎  member");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("❯ member");
 });

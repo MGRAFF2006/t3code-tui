@@ -28,7 +28,7 @@ export function openDisplay(app: App, changed: () => void): void {
     kind: "form",
     title: "How changes are shown",
     rows: () => {
-      const { diffLayout, diffFiles, diffIgnoreWhitespace } = app.settings();
+      const { diffLayout, diffFiles, diffIgnoreWhitespace, diffColours } = app.settings();
       return [
         {
           ...formRow("layout", "Side by side", ...LAYOUTS[diffLayout], 24),
@@ -47,6 +47,18 @@ export function openDisplay(app: App, changed: () => void): void {
             24,
           ),
           run: change({ diffIgnoreWhitespace: !diffIgnoreWhitespace }),
+        },
+        {
+          ...formRow(
+            "colours",
+            "Colours of changes",
+            diffColours === "red-green" ? "red and green" : "blue and orange",
+            undefined,
+            24,
+          ),
+          run: change({
+            diffColours: diffColours === "red-green" ? "blue-orange" : "red-green",
+          }),
         },
       ];
     },

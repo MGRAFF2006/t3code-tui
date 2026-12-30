@@ -19,13 +19,11 @@ import { moveActions } from "./shell/moves.ts";
 import { terminalActions, terminalCommands } from "./terminal/actions.ts";
 import { threadActions } from "./threads/actions.ts";
 import { usageActions } from "./usage/actions.ts";
-
 export interface Surroundings {
   readonly columns: () => number;
   /** The folder the program was started in. */
   readonly folder: string | null;
 }
-
 export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> => [
   { actions: moveActions },
   { actions: shellActions(columns) },

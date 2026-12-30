@@ -4,6 +4,7 @@ import { matching } from "../matching.ts";
 import { count } from "../format.ts";
 import { ticked } from "../threads/many.ts";
 import { openPalette } from "./palette.ts";
+import { openSearches, recentSearches } from "./searches.ts";
 
 function openMenu(app: App) {
   const kinds = app.page().marked?.() ?? [];
@@ -48,7 +49,14 @@ export const paletteActions: ReadonlyArray<Action> = [
     keys: ["ctrl+k"],
     hint: "all commands",
     help: "threads and commands",
-    run: openPalette,
+    run: (app) => openPalette(app),
+  },
+  {
+    id: "app.searches",
+    name: "Recent searches",
+    terms: ["history", "again"],
+    when: (app) => recentSearches(app).length > 0,
+    run: (app) => openSearches(app, (query) => openPalette(app, query)),
   },
   {
     id: "app.menu",
