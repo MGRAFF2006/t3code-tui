@@ -14,17 +14,14 @@ function find(app: App, wanted: string) {
 }
 
 export function openWhenKnown(app: App, wanted: string): void {
-  const now = find(app, wanted);
-  if (now) {
-    app.openThread(now.ref);
-    return;
-  }
   let stop = () => {};
-  stop = app.client.overview.subscribe(() => {
+  const look = () => {
     const row = find(app, wanted);
     if (row) app.openThread(row.ref);
     else if (app.overview().freshness !== "live") return;
     else app.fail("No connected machine has this thread. ^K finds the others.");
     stop();
-  });
+  };
+  stop = app.client.overview.subscribe(look);
+  look();
 }

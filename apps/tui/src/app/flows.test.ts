@@ -1,6 +1,7 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
+import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
 
 const hints = (test: ReturnType<typeof createTestApp>) =>
@@ -170,4 +171,37 @@ it("works with the mouse alone", async () => {
   expect(test.screen.row(0)).toContain("Threads");
   await click("▸ 1 snoozed");
   expect(test.screen.text()).toContain("Trainer-Login");
+});
+
+it("opens the thread named at the start by its link or its ID", async () => {
+  for (const name of ["zfs", "https://app.t3.codes/threads/env-laptop/zfs?from=mail"]) {
+    const test = createTestApp({ client: createFakeClient({ cached: true }) });
+    openWhenKnown(test.app, name);
+    await test.pass(0);
+    expect(test.screen.row(0)).toContain("Plan the switch to ZFS mirrors");
+  }
+  const test = createTestApp();
+  openWhenKnown(test.app, "gone");
+  await test.pass(0);
+  expect(hints(test)).toContain("No connected machine has this thread.");
+});
+
+it("survives a window of any size", async () => {
+  const test = createTestApp();
+  await test.play("<down><down><down><down><down><enter>", "a draft that stays", "<ctrl+k>");
+  for (const [columns, rows] of [
+    [1, 1],
+    [40, 10],
+    [41, 11],
+    [109, 12],
+    [110, 10],
+    [160, 11],
+    [400, 100],
+    [80, 24],
+  ] as const) {
+    test.screen.resize(columns, rows);
+    await test.pass(0);
+  }
+  await test.play("<escape>");
+  expect(test.screen.text()).toContain("a draft that stays");
 });

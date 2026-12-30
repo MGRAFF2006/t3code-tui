@@ -1,0 +1,56 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ New thread
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+   What should the agent do?
+   Connected to homelab-dev. There are no threads yet.
+
+   Project       scoreboard          the folder you started in
+   Workspace     Current checkout    main
+   Model         Claude Opus 5.5     High
+
+   ^O changes any of these
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Ask anything. @ files, $ skills, / commands
+ Enter start   ^J new line   ^O options   Esc back              ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+   aaaaaaaaaaaaaaaaaaaaaaaaa
+   ccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+   cccccccccccccc                    ccccccccccccccccccccccccc
+   cccccccccccccc                    cccc
+   cccccccccccccc                    cccc
+
+   aaccccccccccccccccccccc
+
+
+
+
+
+
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d ccccccccccccccccccccccccccccccccccccccccccc
+ aaaaacccccc   aaccccccccc   aacccccccc   aaaccccc              aaccccccccccccc
+--------------------------------------------------------------------------------
+a  text bold
+b  rule
+c  quiet
+d  accent bold

@@ -1,7 +1,8 @@
 /** What each page looks like at each size. A change here is a change somebody will see, so read the difference. */
 import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
-import { connectAtStart } from "./connect/start.ts";
+import { createSignal } from "../client/signal.ts";
+import { connectAtStart, firstThread } from "./connect/start.ts";
 import { createTestApp, type TestApp } from "./testing.ts";
 
 const SIZES = [
@@ -55,6 +56,18 @@ describe("states of the connection", () => {
     await connectAtStart(test.app, null);
     await test.pass(0);
     await stored(test, "connect-80x24");
+  });
+
+  it("opens the box for the first thread when there is none yet", async () => {
+    const client = createFakeClient();
+    const overview = createSignal({ ...client.overview.get(), threads: [] });
+    const test = createTestApp({
+      client: { ...client, overview },
+      folder: "/home/mathis/Projects/scoreboard",
+    });
+    firstThread(test.app);
+    await test.pass(0);
+    await stored(test, "first-80x24");
   });
 
   it("keeps the thread readable while its machine is away", async () => {
