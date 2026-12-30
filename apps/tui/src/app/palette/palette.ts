@@ -139,6 +139,8 @@ export function openPalette(app: App, text = ""): void {
       ...settings.map((action) => commandRow(app, action)),
       ...hits.filter((hit) => hit.snippet !== null).map((hit) => threadRow(app, hit, query)),
     ];
+    // The first row is what Enter takes, so it has to be one that can be taken.
+    rows.sort((a, b) => Number(a.disabled != null) - Number(b.disabled != null));
     known = { query, hits: search, rows };
     return rows;
   };

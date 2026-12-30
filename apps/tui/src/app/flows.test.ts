@@ -548,3 +548,14 @@ it("says once what a key does, also when two actions share it", async () => {
   await test.play("<ctrl+k>member<enter><escape>?");
   expect(test.screen.text().split(" Keys ")[1]!.match(/\^S /gu)).toHaveLength(1);
 });
+
+it("^K never begins with something that cannot be done now", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>permissions");
+  const first = test.screen
+    .text()
+    .split("\n")
+    .find((row) => row.startsWith("▎"));
+  expect(first).toMatch(/^▎ +\S/u);
+  expect(first).not.toContain("Open a thread first");
+});
