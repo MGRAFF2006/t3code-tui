@@ -86,7 +86,8 @@ export function openCommit(
           if (result.ok) {
             all.delete(key);
             input.done();
-          }
+          } else if (onNewBranch && repository.state().branch !== state.branch)
+            values.onNewBranch = false;
           input.close();
         });
     };
