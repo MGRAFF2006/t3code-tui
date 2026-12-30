@@ -47,6 +47,7 @@ export const fakePrompts = (
       const title = projects().find(({ id }) => id === about?.projectId)?.title;
       return {
         ok: true,
+        hasRepository: title !== undefined,
         link: buildNewThreadLink({
           prompt: text,
           repository: title ? onGitHub(`https://github.com/humunkulud/${title}`) : null,

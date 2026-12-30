@@ -144,17 +144,20 @@ export function createPrompts({ atoms, registry }: Asker): PromptArea {
         return failure(
           `A link holds ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters at most, and this text has ${prompt.length.toLocaleString("en-US")}.`,
         );
-      if (about === null) return { ok: true, link: buildNewThreadLink({ prompt }) };
+      if (about === null)
+        return { ok: true, link: buildNewThreadLink({ prompt }), hasRepository: false };
       const { environmentId, projectId, model } = about;
       const project = registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
       const provider = registry
         .get(atoms.server.providersValueAtom(environmentId))
         ?.find(({ instanceId }) => instanceId === model?.instanceId);
+      const repository = promptLinkRepositoryOf(project?.repositoryIdentity);
       return {
         ok: true,
+        hasRepository: repository !== null,
         link: buildNewThreadLink({
           prompt,
-          repository: promptLinkRepositoryOf(project?.repositoryIdentity),
+          repository,
           provider: provider?.driver ?? null,
           model: provider ? (model?.model ?? null) : null,
         }),

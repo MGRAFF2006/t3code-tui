@@ -34,5 +34,13 @@ export interface PromptArea {
       readonly projectId: ProjectId;
       readonly model: ModelSelection | null;
     } | null,
-  ): Promise<{ readonly ok: true; readonly link: string } | Failure>;
+  ): Promise<
+    | {
+        readonly ok: true;
+        readonly link: string;
+        /** A project without a remote has no address that a link could name. */
+        readonly hasRepository: boolean;
+      }
+    | Failure
+  >;
 }

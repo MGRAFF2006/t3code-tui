@@ -244,6 +244,20 @@ it("the wheel takes the mark along, so no key acts on a row nobody sees", async 
   expect(test.screen.row(1)).not.toContain("Größere Anzeige");
 });
 
+it("goes back and forward by key from an empty box, and from word to word in a text", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>golden<enter>", "<ctrl+k>member<enter>", "<ctrl+k>golden<enter>");
+  const title = () => test.app.page().title().text;
+  await test.play("<alt+left>");
+  expect(title()).toContain("member");
+  await test.play("<alt+left>");
+  expect(title()).toContain("Golden");
+  await test.play("<alt+right>");
+  expect(title()).toContain("member");
+  await test.play("two words", "<alt+left>", "!");
+  expect(test.screen.text()).toContain("❯ two !words");
+});
+
 it("undo in a text box never touches a thread, and brings its row back outside of one", async () => {
   const test = createTestApp();
   const settled = () => test.app.overview().threads.filter((row) => row.shelf === "settled").length;

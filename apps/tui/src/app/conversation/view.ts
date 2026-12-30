@@ -121,7 +121,8 @@ export function createView(input: {
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
     const { formulas, clock } = app.settings();
-    const by = `${formulas}:${clock}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const inUnicode = formulas === "unicode" && app.capabilities().unicode;
+    const by = `${inUnicode}:${clock}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -148,7 +149,7 @@ export function createView(input: {
         refused,
         pictures,
         room,
-        formula: formulas === "unicode" ? formula : undefined,
+        formula: inUnicode ? formula : undefined,
       };
       kept = {
         items: shown,

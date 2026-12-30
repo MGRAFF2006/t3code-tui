@@ -39,8 +39,9 @@ function aboutHere(app: App): About {
 
 async function copy(app: App, about: About): Promise<void> {
   const made = await app.busy("Making the link", app.client.promptLink(textHere(app), about));
-  if (made.ok) app.copy(made.link, "Prompt link");
-  else app.fail(made.message);
+  if (!made.ok) return app.fail(made.message);
+  const isWithout = about !== null && !made.hasRepository;
+  app.copy(made.link, "Prompt link", isWithout ? "only with the model: no remote here" : undefined);
 }
 
 export const promptLinkActions: ReadonlyArray<Action> = [

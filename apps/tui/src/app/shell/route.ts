@@ -76,7 +76,10 @@ function key(host: RouteHost, event: KeyEvent): void {
   if (types(event) && page.line?.()?.focused === true && offersUndo(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
-  if (line?.focused) {
+  // Alt with an arrow goes from word to word. Without words it goes back and forward as everywhere.
+  const hasNoWords =
+    line?.state.document.text === "" && (name === "alt+left" || name === "alt+right");
+  if (line?.focused && !hasNoWords) {
     const step = updateLine(line.state, event);
     if (step.handled) {
       if (step.copy !== null) host.copy(step.copy);
