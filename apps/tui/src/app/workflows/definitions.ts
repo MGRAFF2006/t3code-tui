@@ -212,6 +212,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     /** Not over a text of somebody else: taking that back would load it. */
     canUndo = true,
   ): Promise<void> => {
+    const isHere = app.here();
     const say = unsaved.keep(name, text, base ?? "");
     const found = await read(name);
     if (!found.ok) {
@@ -220,7 +221,9 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     }
     const theirs = found.file?.source ?? null;
     if (theirs !== base) {
-      conflict(name, base, text, theirs, say);
+      const ask = () => conflict(name, base, text, theirs, say);
+      if (isHere()) ask();
+      else app.fail(`${name} was changed while you edited it. ${say}.`, ask, "decides");
       return;
     }
     const saved = await app.busy(
@@ -283,8 +286,9 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
   };
 
   const edit = async (name: string) => {
+    const isHere = app.here();
     const found = await read(name);
-    if (!found.ok) return;
+    if (!found.ok || !isHere(`You went on, so ${name} was not opened.`)) return;
     const mine = unsaved.look(name);
     const source = found.file?.source ?? null;
     const locked = cannotSave(app, host);
@@ -333,8 +337,9 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
           const name = /\.ts$/u.test(typed.trim()) ? typed.trim() : `${typed.trim()}.ts`;
           if (!NAME.test(name))
             return "Letters, digits, dashes, underscores and dots, such as release.ts.";
+          const isHere = app.here();
           void read(name).then((found) => {
-            if (!found.ok) return;
+            if (!found.ok || !isHere(`You went on, so ${name} was not opened.`)) return;
             if (found.file) void edit(name);
             else
               void write(

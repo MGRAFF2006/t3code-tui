@@ -143,6 +143,7 @@ export function openPrice(
       app.fail("It needs a price for input and one for output.");
       return;
     } else next = { model, price: { input, output, cacheRead, cacheWrite }, countsAs: null };
+    const isHere = app.here();
     const done = await app.act(() => put(app, model, next), {
       say: `${model} ${countsAs === null ? "has its price" : `counts as ${countsAs}`}. The costs follow.`,
       undo: () => put(app, model, before),
@@ -150,7 +151,7 @@ export function openPrice(
       inForm: true,
     });
     if (!done) return;
-    app.closeSheets();
+    if (isHere()) app.closeSheets();
     changed();
   };
   const wordsOf = (key: keyof Price) => {

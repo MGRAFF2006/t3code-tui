@@ -1,4 +1,5 @@
 import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
 import { createTestApp } from "../testing.ts";
 import { isPromptLink } from "./open.ts";
 
@@ -50,4 +51,24 @@ it("copies the text of the box, or the marked message, with the repository when 
   await test.play("<ctrl+k>copy prompt link with rep<enter>");
   await test.pass(100);
   expect(test.screen.copied.at(-1)).toContain("repo=humunkulud%2Fscoreboard");
+});
+
+it("puts no new thread in front of whoever went on while the link was read", async () => {
+  const fake = createFakeClient();
+  let letGo = () => {};
+  const client: typeof fake = {
+    ...fake,
+    readPromptLink: async (...given) => {
+      await new Promise<void>((resolve) => (letGo = resolve));
+      return fake.readPromptLink(...given);
+    },
+  };
+  const test = createTestApp({ client });
+  await open(test, link("prompt=Fix%20it&repo=judo-club/scoreboard"));
+  await test.play("<ctrl+k>golden<enter>", "half a sentence");
+  letGo();
+  await test.pass(100);
+  expect(test.app.page().places()).toContain("conversation");
+  expect(test.screen.text()).toContain("half a sentence");
+  expect(test.screen.text()).toContain("Open the link again.");
 });

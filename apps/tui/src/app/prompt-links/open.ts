@@ -49,15 +49,18 @@ function write(app: App, project: Project, link: PromptLink, workspace: Workspac
   tell(app, link);
 }
 
+const AGAIN = "You went on before it was ready. Open the link again.";
 function withPullRequest(app: App, project: Project, link: PromptLink): void {
   const { ref, number } = link.pullRequest!;
   if (ref === null) return;
   const checkOut = async () => {
+    const isHere = app.here();
     const pull = app.client.pullRequest(ref);
     const out = await app.busy("Getting the branch ready", pull.checkOut());
     pull.close();
     if (!out.ok) app.fail(out.message, () => void checkOut());
-    else write(app, project, link, { kind: "existing", path: out.path, branch: out.branch });
+    else if (isHere(AGAIN))
+      write(app, project, link, { kind: "existing", path: out.path, branch: out.branch });
   };
   app.open({
     kind: "choose",
@@ -84,11 +87,13 @@ export async function openPromptLink(app: App, address: string): Promise<void> {
     threads[0]?.ref.environmentId ??
     hosts.find(({ phase }) => phase === "connected")?.environmentId ??
     null;
+  const isHere = app.here();
   const read = await app.busy(
     "Reading the link",
     app.client.readPromptLink(address.trim(), machine),
   );
   if (!read.ok) return app.fail(read.message);
+  if (!isHere(AGAIN)) return;
   const { link } = read;
   const withoutProject = async () => {
     if (machine === null) return app.fail("No machine is connected.");
@@ -124,13 +129,15 @@ export async function openPromptLink(app: App, address: string): Promise<void> {
               key: "1",
               label: "Clone it",
               note: repository.url,
-              run: () =>
+              run: () => {
+                const stays = app.here();
                 startClone(app, machine, repository.url, (id) =>
                   whenListed(app, machine, id, (made) => {
-                    if (link.pullRequest === null) write(app, made, link, null);
+                    if (link.pullRequest === null && stays()) write(app, made, link, null);
                     else app.whenQuiet("Open the link again when the clone is done.");
                   }),
-                ),
+                );
+              },
             },
           ]),
       { key: "2", label: "Write without a project", run: () => void withoutProject() },
