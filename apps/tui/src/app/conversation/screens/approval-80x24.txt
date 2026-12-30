@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ───────────────────────────────────────────────────────────────────── ↑ 5 lines
    The check compares snapshot names, and the new ZFS version writes them with
    a time zone. Two snapshots are therefore reported as missing although they
@@ -25,7 +25,7 @@
  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read             ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
 
 

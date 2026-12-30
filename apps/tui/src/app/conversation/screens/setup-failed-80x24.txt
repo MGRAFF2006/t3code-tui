@@ -1,6 +1,6 @@
 80x24, cursor 3,22
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -25,7 +25,7 @@
  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^R set up again   Esc read   ^D diff              ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

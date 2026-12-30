@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard on ho…   2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎  Golden score timer drifts after…   now │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
    Größere Anzeige für 日本語 names…   1h │   second off. Find out why and fix it.
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 b                                     bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

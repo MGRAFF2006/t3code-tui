@@ -1,6 +1,6 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+ Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d

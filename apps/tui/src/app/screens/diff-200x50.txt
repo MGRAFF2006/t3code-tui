@@ -1,6 +1,6 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-…   laptop offline │ Golden score timer drifts after a pause   scoreboard                     │ Uncommitted   fix/golden-score ↑1   4 files +6 −4                      2 need you ^G
+ Threads   homelab-…   laptop offline │ Golden score timer drifts after a pause   scoreboard on homelab-dev      │ Uncommitted   fix/golden-score ↑1   4 files +6 −4                      2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 n…   1h │                                                                          │ ▾ src/timer/timer.ts                                                           +3 −2
  ! Add keyboard control for pen…  11m │                                                                          │        export function start(timer: Timer, now: number) {
@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file   o other changes                                                                               ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                     d aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeff                      ggggggggggbbb
+ aaaaaaa   bbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb      d aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeff                      ggggggggggbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          d b aaaaaaaaaaaaaaaaaa                                                           eeeff
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                          d        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh

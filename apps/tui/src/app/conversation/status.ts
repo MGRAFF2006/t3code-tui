@@ -12,6 +12,7 @@ import { shareWords } from "./share.ts";
 import { goneFrom, moveWords } from "./moved.ts";
 import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
+import { placeName } from "../place-name.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
 const widthOf = (spans: ReadonlyArray<Span>) =>
@@ -296,17 +297,18 @@ export function hintsOf(
   ];
 }
 
-export function titleOf({ handle, row }: Desk): ReturnType<Page["title"]> {
+export function titleOf({ app, handle, row }: Desk): ReturnType<Page["title"]> {
   const now = row();
   const { parent } = handle.get();
+  const where = placeName(app, now);
   if (parent !== null)
     return {
       text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
-      ...(now?.projectTitle && { where: now.projectTitle }),
+      ...(where !== "" && { where }),
     };
   return {
     text: now?.title ?? handle.get().title,
-    ...(now?.projectTitle && { where: now.projectTitle }),
+    ...(where !== "" && { where }),
   };
 }
 

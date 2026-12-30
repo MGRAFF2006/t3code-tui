@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ────────────────────────────────────────────────────────────────────── ↑ 1 line
    Please find the reason and repair it.
 
@@ -25,7 +25,7 @@
  ❯ Tab to decline and say what to do instead
  n answer   Tab write instead   ^C^C stop   Esc read                 ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 

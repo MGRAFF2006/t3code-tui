@@ -1,6 +1,6 @@
 120x40, cursor 116,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard on ho…   2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎! Golden score timer drifts after…   11m │
    Größere Anzeige für 日本語 names…   1h │
@@ -41,7 +41,7 @@
  scoreboard  Pending Approval  fix/golde… │ ❯ Not on the backup host. Test it with the copy in ~/homelab/test first.
  Enter decline and send   ^S queue   Tab back to the request   ^C^C stop   ^D diff   ^O options         ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d

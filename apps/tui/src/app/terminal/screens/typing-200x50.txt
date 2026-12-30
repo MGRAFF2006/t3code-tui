@@ -1,6 +1,6 @@
 200x50, cursor 114,4
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-…   laptop offline │ Golden score timer drifts after a pause   scoreboard                     │ pnpm dev   scoreboard, fix/golden-score                                   2 need you
+ Threads   homelab-…   laptop offline │ Golden score timer drifts after a pause   scoreboard on homelab-dev      │ pnpm dev   scoreboard on homelab-dev, fix/golden-score                    2 need you
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Größere Anzeige für 日本語 n…   1h │                                                                          │mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
  ! Add keyboard control for pen…  11m │                                                                          │Local: http://localhost:5173/
@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
  ^T leave the shell                                                                                                                                                      all other keys go to the shell
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                     d aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                   eeeeeeeeee
+ aaaaaaa   bbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb      d aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                    eeeeeeeeee
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                          d

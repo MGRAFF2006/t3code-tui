@@ -13,6 +13,7 @@ import { count } from "../format.ts";
 import { nameOf } from "../keys.ts";
 import { partOf, terminalPiece, textOf, withContexts } from "../conversation/contexts.ts";
 import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
+import { placeName } from "../place-name.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
 import { askToEnd } from "./end.ts";
@@ -167,6 +168,10 @@ export function createTerminalPage(
       : "not connected";
   };
 
+  const machine = () =>
+    app.overview().hosts.find((each) => each.environmentId === ref.environmentId)?.label ??
+    "The machine";
+
   const dataOf = (event: TerminalEvent): string => {
     if (event.type === "key") return emulator()?.key(event) ?? "";
     return event.type === "paste" ? (emulator()?.paste(event.text) ?? "") : "";
@@ -194,7 +199,7 @@ export function createTerminalPage(
       // Nothing else can be reached now, so this key is ours for the moment.
       if (event.type === "key" && nameOf(event) === "ctrl+r") return false;
       app.fail(
-        "The machine is not connected, so nothing reaches the shell. It goes on there.",
+        `${machine()} is not connected, so nothing reaches the shell. It goes on there.`,
         () => app.client.retry(ref.environmentId),
       );
       return true;
@@ -237,7 +242,7 @@ export function createTerminalPage(
       const slow = app.clock.now() - asked >= LOADING_AFTER_MS;
       const words =
         problem ??
-        (away() === "not connected" ? "The machine is not connected." : slow ? "Loading" : "");
+        (away() === "not connected" ? `${machine()} is not connected.` : slow ? "Loading" : "");
       surface.text(3, 1, words, problem === null ? QUIET : { ink: "failed" }, surface.width - 4);
       if (!slow) app.clock.later(LOADING_AFTER_MS, () => app.redraw("data"));
       return { above: 0, below: 0 };
@@ -303,8 +308,9 @@ export function createTerminalPage(
     return {
       text: plain && of !== "" ? `Terminal ${of}` : name,
       more: [
-        quiet([plain ? "" : of, thread?.projectTitle, thread?.branch].filter(Boolean).join(", ")),
-        ...(away() ? [inked(`   ${away()}`, "woke")] : []),
+        // Before the place, which a narrow window cuts.
+        ...(away() ? [inked(`${away()}   `, "woke")] : []),
+        quiet([plain ? "" : of, placeName(app, thread), thread?.branch].filter(Boolean).join(", ")),
         ...(isShared && away() === null
           ? [quiet(`   ${size.columns}x${size.rows}, as small as the smallest viewer`)]
           : []),

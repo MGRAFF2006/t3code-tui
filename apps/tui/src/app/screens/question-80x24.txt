@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Which date format for the training calendar?   judo-club-site   1 needs you ^G
+ Which date format for the training calendar?   judo-club-sit…   1 needs you ^G
 ────────────────────────────────────────────────────────────────────────────────
 
 
