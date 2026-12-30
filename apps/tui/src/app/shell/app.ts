@@ -11,6 +11,7 @@ import { createConversation } from "../conversation/page.ts";
 import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
+import { createSteady } from "../threads/steady.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
@@ -73,6 +74,12 @@ export function createApp(options: AppOptions): RunningApp {
   /** News that can wait until the hint line is free. */
   const quiets: Array<string> = [];
 
+  const steady = createSteady({
+    source: client.overview.get,
+    now: clock.now,
+    later: (milliseconds) => void clock.later(milliseconds, () => redraw("data")),
+  });
+
   const app: App = {
     client,
     clock,
@@ -86,7 +93,7 @@ export function createApp(options: AppOptions): RunningApp {
       if (problem !== null) app.fail(problem);
       redraw();
     },
-    overview: () => client.overview.get(),
+    overview: steady.get,
     capabilities: () => renderer.capabilities,
     page: active,
     target: () => {
@@ -95,7 +102,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     rowOf: (ref) => {
       const key = keyOf(ref);
-      return client.overview.get().threads.find((row) => row.key === key) ?? null;
+      return steady.get().threads.find((row) => row.key === key) ?? null;
     },
     openKey: () => {
       const ref = stack.top()?.thread?.();
@@ -105,8 +112,12 @@ export function createApp(options: AppOptions): RunningApp {
       app.closeSheets();
       const key = keyOf(ref);
       const known = stack.find(`thread:${key}`);
-      if (known && known === stack.top() && find === undefined) stack.toPage();
-      else {
+      if (known && known === stack.top() && find === undefined) {
+        const fromList = stack.focus() === "list";
+        stack.toPage();
+        // Whoever opens a thread wants to write or to answer, also where they were reading before.
+        if (fromList && known.places().includes("read")) known.moves?.other?.();
+      } else {
         const page = createConversation(app, ref, find ? { find } : {});
         if (over) stack.push(page);
         else stack.replace(page);
@@ -271,7 +282,7 @@ export function createApp(options: AppOptions): RunningApp {
     });
   };
 
-  const needing = () => waiting(client.overview.get());
+  const needing = () => waiting(steady.get());
   const corner = (page: Page): ReadonlyArray<Span> => {
     const own = page.corner?.();
     if (own) return own;

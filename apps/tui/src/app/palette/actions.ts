@@ -43,7 +43,7 @@ export const paletteActions: ReadonlyArray<Action> = [
     id: "app.menu",
     keys: ["m"],
     hint: "actions",
-    help: "all actions for the marked one",
+    help: "all its actions",
     when: (app) => (app.page().marked?.() ?? []).length > 0,
     run: openMenu,
   },

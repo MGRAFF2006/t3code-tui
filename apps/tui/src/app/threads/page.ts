@@ -14,12 +14,15 @@ import {
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
-import type { ThreadRow } from "../../client/types.ts";
+import { shorten } from "../../ui/text/cells.ts";
+import type { Host, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
-import { isAway } from "./state.ts";
+import { isAway } from "./steady.ts";
 import { aboutThread, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
 
+/** Cells for the name of a machine beside the title. */
+const NAME = 20;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface ThreadList extends Page {
@@ -69,16 +72,17 @@ export function createThreadList(app: App): ThreadList {
   const machine = (): ReadonlyArray<Span> => {
     const { hosts } = app.overview();
     const lost = hosts.filter((host) => host.phase !== "connected");
+    const name = (host: Host) => shorten(host.label, NAME);
     const first = lost[0];
-    if (first?.phase === "connecting") return [quiet(`${first.label} connecting`)];
+    if (first?.phase === "connecting") return [quiet(`${name(first)} connecting`)];
     if (first)
       return [
         inked(
           first.signIn
-            ? `${first.label} needs a sign-in`
+            ? `${name(first)} needs a sign-in`
             : lost.length > 1
               ? `${lost.length} machines offline`
-              : `${first.label} ${first.phase === "reconnecting" ? "reconnecting" : "offline"}`,
+              : `${name(first)} ${first.phase === "reconnecting" ? "reconnecting" : "offline"}`,
           "woke",
         ),
       ];

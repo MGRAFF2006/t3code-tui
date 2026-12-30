@@ -5,22 +5,22 @@
    New since you left, 30m ago ────────────────────────────────────────────────
 
 
- Keys ──────────────────────────────────────────────────────────────── ↓ 4 more
-   Everywhere                          Reading
-   ^G      next that needs you         ↑↓      move (also j k)
-   ^K      threads and commands        Enter   open or close
-   ^N      new thread                  n p     next, previous that matters
-   ^D      diff, and back              Space   page (also PgUp PgDn)
-   ^O      model and options           g G     start, end
-   ^F      find                        Tab     write, and back to reading
-   ^Q      quit, agents go on          c       copy
-   ^T      terminal                    Esc     one place back
-   ^Z      undo: There is nothing to…  + -     width of the thread list: The l…
-   ^R      retry, resume, reconnect    w       hide or show the thread list: H…
-                                       m       all actions for the marked one
-                                       s z     settle, snooze
-                                       ^S      steer instead of queue, or the…
-                                       ^V      paste an image
+ Keys ──────────────────────────────────────────────────────────────────────────
+   Reading                             Tab     write, and back to reading
+   e       edit from here, on your me… c       copy
+   x       remove a queued message     Esc     one place back
+   a       open or close all calls of… m       all actions for the marked one
+   b       open in the browser         Everywhere
+   ^S      steer instead of queue, or… ^G      next that needs you
+   ^V      paste an image              ^K      threads and commands
+   + -     width of the thread list    ^N      new thread
+   w       hide or show the thread li… ^D      diff, and back
+   s z     settle, snooze              ^O      model and options
+   ↑↓      move (also j k)             ^F      find
+   Enter   open or close               ^Q      quit, agents go on
+   n p     next, previous that matters ^T      terminal
+   Space   page (also PgUp PgDn)       ^Z      undo
+   g G     start, end                  ^R      retry, resume, reconnect
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
@@ -30,22 +30,22 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
- aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
-   bbbbbbbbbb                          bbbbbbb
+ aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbb                             aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb     aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb    aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            bbbbbbbbbbbb
    aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
-           bbbbbbbbbbbbbbbbbbbbbbbbbb          bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   aaaaaaaa                                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                       aaaaaaaa
-                                       aaaaaaaa
-                                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                       aaaaaaaa
  bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb

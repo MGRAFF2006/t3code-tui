@@ -10,8 +10,8 @@ const KEY = 8;
 interface Entry {
   readonly keys: string;
   readonly words: string;
-  /** Why it cannot work right now. */
-  readonly reason: string | null;
+  /** False: it cannot work right now, so it is dim. */
+  readonly works: boolean;
 }
 
 const NAMES: Readonly<Record<string, string>> = {
@@ -31,7 +31,7 @@ function entries(app: App, actions: ReadonlyArray<Action>): ReadonlyArray<Entry>
       {
         keys: action.helpKeys ?? app.table.keyOf(action),
         words: typeof action.help === "function" ? action.help(app) : action.help,
-        reason: possible === true ? null : possible === false ? "not here" : possible,
+        works: possible === true,
       },
     ];
   });
@@ -43,14 +43,9 @@ const isGlobal = ({ keys, where }: Action) =>
 const ORDER = "gkndofcqptzr";
 const orderOf = ({ keys }: Action) => ORDER.indexOf(keys?.[0]?.at(-1) ?? "");
 
-const cell = (
-  { keys, words, reason }: Entry,
-  width = Number.POSITIVE_INFINITY,
-): ReadonlyArray<Span> => [
-  { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: { bold: reason === null } },
-  reason === null
-    ? { text: words }
-    : { text: shorten(`${words}: ${reason}`, width - KEY), style: QUIET },
+const cell = ({ keys, words, works }: Entry): ReadonlyArray<Span> => [
+  { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: works ? { bold: true } : QUIET },
+  { text: words, ...(!works && { style: QUIET }) },
 ];
 
 export function openKeys(app: App): void {
@@ -60,46 +55,46 @@ export function openKeys(app: App): void {
     app,
     app.table.all.filter(isGlobal).toSorted((a, b) => orderOf(a) - orderOf(b)),
   );
+  const rank = ({ where }: Action) => {
+    const at = where ? places.findIndex((name) => where.includes(name)) : -1;
+    return at < 0 ? places.length : at;
+  };
   const here = entries(
     app,
-    app.table.all.filter(
-      (action) =>
-        !isGlobal(action) &&
-        (action.where === undefined || action.where.some((name) => places.includes(name))),
-    ),
+    app.table.all
+      .filter(
+        (action) =>
+          !isGlobal(action) &&
+          (action.where === undefined || action.where.some((name) => places.includes(name))),
+      )
+      .toSorted((a, b) => rank(a) - rank(b)),
   );
+  const all: ReadonlyArray<Entry | string> = [NAMES[place]!, ...here, "Everywhere", ...everywhere];
+  const spans = (entry: Entry | string | undefined, width: number): ReadonlyArray<Span> => {
+    if (entry === undefined) return [];
+    if (typeof entry === "string") return [{ text: entry, style: QUIET }];
+    const words = shorten(entry.words, width - Math.max(KEY, measure(entry.keys) + 1));
+    return cell({ ...entry, words });
+  };
   const lines = (width: number): ReadonlyArray<Line> => {
-    const groups = [
-      { name: "Everywhere", entries: everywhere },
-      { name: NAMES[place]!, entries: here },
-    ];
     const start: Span = { text: "   " };
-    if (width < 3 + 2 * COLUMN - 8)
-      return groups
-        .toReversed()
-        .flatMap(({ name, entries: all }): ReadonlyArray<Line> => [
-          { spans: [start, { text: name, style: QUIET }] },
-          ...all.map((entry) => ({ spans: [start, ...cell(entry)] })),
-        ]);
-    const rows = Math.max(everywhere.length, here.length);
-    const column = (spans: ReadonlyArray<Span>): ReadonlyArray<Span> => {
-      const used = spans.reduce((sum, { text }) => sum + measure(text), 0);
-      return [...spans, { text: " ".repeat(Math.max(1, COLUMN - used)) }];
-    };
-    return [
-      {
-        spans: [start, ...groups.flatMap(({ name }) => column([{ text: name, style: QUIET }]))],
-      },
-      ...Array.from({ length: rows }, (_, index) => ({
-        spans: [
-          start,
-          ...groups.flatMap(({ entries: all }, side) => {
-            const entry = all[index];
-            return column(entry ? cell(entry, side === 0 ? COLUMN - 2 : undefined) : []);
-          }),
-        ],
-      })),
-    ];
+    // One list that flows into as many columns as there is room for, the keys of the page first.
+    const columns = Math.max(1, Math.min(3, Math.floor((width - 4) / COLUMN)));
+    const rows = Math.ceil(all.length / columns);
+    return Array.from({ length: rows }, (_, row) => ({
+      spans: [
+        start,
+        ...Array.from({ length: columns }, (__, column) => all[column * rows + row]).flatMap(
+          (entry, column) => {
+            const last = column === columns - 1;
+            const room = last ? width - 4 - column * COLUMN : COLUMN - 1;
+            const part = spans(entry, room);
+            const used = part.reduce((sum, { text }) => sum + measure(text), 0);
+            return last ? part : [...part, { text: " ".repeat(COLUMN - used) }];
+          },
+        ),
+      ],
+    }));
   };
   app.open({
     kind: "text",

@@ -7,7 +7,8 @@ import type { Host, Overview, ThreadRow } from "../../client/types.ts";
 import type { OlderSettled } from "../../client/areas/settled/types.ts";
 import { measure } from "../../ui/text/cells.ts";
 import { age, count, moment } from "../format.ts";
-import { isAway, stateIcon, stateOf } from "./state.ts";
+import { stateIcon, stateOf } from "./state.ts";
+import { isAway } from "./steady.ts";
 
 const WORDS = 16;
 const PROJECT = 14;

@@ -3,6 +3,7 @@ import { icon, type SymbolName } from "../../ui/icons.ts";
 import type { Ink, Span } from "../../ui/types.ts";
 import type { Overview, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
+import { isAway } from "./steady.ts";
 
 export interface ThreadState {
   readonly symbol: SymbolName | null;
@@ -42,12 +43,6 @@ const WAITING = state("waiting", "Waiting", "quiet");
 const DRAFT = state("draft", "Draft", "quiet");
 
 const AWAY = state("offline", "Offline", "quiet");
-
-/** A machine that does not answer. What its threads did last may no longer be true. */
-export const isAway = ({ hosts }: Overview, row: ThreadRow): boolean => {
-  const phase = hosts.find((host) => host.environmentId === row.ref.environmentId)?.phase;
-  return phase === "reconnecting" || phase === "offline" || phase === "blocked";
-};
 
 export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   if (isAway(overview, row)) return AWAY;

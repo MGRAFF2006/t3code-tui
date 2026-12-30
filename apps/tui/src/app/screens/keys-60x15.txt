@@ -4,14 +4,14 @@
    New since you left, 30m ago ────────────────────────────
  Keys ─────────────────────────────────────────── ↓ 21 more
    Reading
-   ↑↓      move (also j k)
-   Enter   open or close
-   n p     next, previous that matters
-   Space   page (also PgUp PgDn)
-   g G     start, end
-   Tab     write, and back to reading
-   c       copy
-   Esc     one place back
+   e       edit from here, on your message
+   x       remove a queued message
+   a       open or close all calls of the turn
+   b       open in the browser
+   ^S      steer instead of queue, or the other way round
+   ^V      paste an image
+   + -     width of the thread list
+   w       hide or show the thread list
  ^ means Ctrl ──────────────────────────────────────────────
  ❯ Without a cursor, letters are commands.
  Esc back   ^K find any command by name
@@ -20,14 +20,14 @@
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaa ddddddddddddddddddddddddddddddddddddddddddd ccccccccc
    ccccccc
+   ccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccc
    aaaaaaaa
    aaaaaaaa
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccc
    aaaaaaaa
-   aaaaaaaa
-   aaaaaaaa
-   aaaaaaaa
-   aaaaaaaa
-   aaaaaaaa
+   cccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccc
  aaaccccc   aaccccccccccccccccccccccccc

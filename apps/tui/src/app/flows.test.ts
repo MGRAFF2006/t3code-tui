@@ -1,6 +1,7 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
+import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
 import { askWhenListed } from "./preferences/actions.ts";
 import { openWhenKnown } from "./open-thread.ts";
@@ -267,4 +268,38 @@ it("a result does not follow to another place", async () => {
   expect(hints(test)).toContain("Marked");
   await test.play("<ctrl+n>");
   expect(hints(test)).not.toContain("Marked");
+});
+
+it("a short break changes no row, a longer one makes them all quiet", async () => {
+  const test = createTestApp();
+  const [home] = test.client.overview.get().hosts;
+  test.client.fake.disconnect(home!.environmentId);
+  await test.pass(4_000);
+  expect(test.screen.text()).toContain("Pending Approval");
+  await test.pass(1_500);
+  expect(test.screen.text()).not.toContain("Pending Approval");
+  test.client.fake.reconnect(home!.environmentId);
+  await test.pass(0);
+  expect(test.screen.text()).toContain("Pending Approval");
+});
+
+it("a thread opened from the list has the cursor in its box, also when it was left while reading", async () => {
+  const test = createTestApp();
+  await test.play("<down><down><down><down><down><enter><escape><escape>");
+  expect(test.screen.cursor).toBeNull();
+  await test.play("<enter>");
+  expect(test.screen.cursor).not.toBeNull();
+});
+
+it("answers that last only mark their row, and a sentence typed by mistake answers nothing", () => {
+  const answers = [{ key: "y" }, { key: "a", confirm: true }, { key: "n" }];
+  const start = { mark: null, lockedUntil: 0 };
+  expect(pressAnswer(start, answers, "a", 0)).toMatchObject({ chosen: null, state: { mark: 1 } });
+  expect(pressAnswer(start, answers, "y", 0).chosen).toBe(0);
+  let { state, locked } = pressAnswer(start, answers, "w", 0);
+  expect(locked).toBe(true);
+  ({ state } = pressAnswer(state, answers, "a", 500));
+  // Each letter begins the second again.
+  expect(pressAnswer(state, answers, "n", 1_400).chosen).toBeNull();
+  expect(pressAnswer(state, answers, "n", 1_600).chosen).toBe(2);
 });

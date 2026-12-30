@@ -4,6 +4,7 @@ import type { TerminalEvent } from "../term/types.ts";
 import { createTestScreen, key, type TestScreen } from "../ui/testing.ts";
 import type { Settings } from "./settings.ts";
 import { settingsInMemory } from "./settings.ts";
+import { STEADY_MS } from "./threads/steady.ts";
 import { createApp, type RunningApp } from "./shell/app.ts";
 
 // The stored screens show local times.
@@ -40,7 +41,8 @@ export function createTestApp(
   const client = options.client ?? createFakeClient();
   const settings = settingsInMemory(options.settings);
   const timers = new Set<{ readonly at: number; readonly run: () => void }>();
-  let now = FAKE_NOW;
+  // The first seconds are over: machines that are away show it.
+  let now = FAKE_NOW - STEADY_MS;
   let quit = false;
   const app = createApp({
     terminal: screen.terminal,
@@ -60,6 +62,13 @@ export function createTestApp(
       },
     },
   });
+  app.overview();
+  now = FAKE_NOW;
+  for (const timer of timers)
+    if (timer.at <= now) {
+      timers.delete(timer);
+      timer.run();
+    }
   const drawn = async () => {
     await answered();
     screen.advance(100);

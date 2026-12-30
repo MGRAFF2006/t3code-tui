@@ -16,7 +16,7 @@
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
 
  c cccccccccccccc                                     ccccc
