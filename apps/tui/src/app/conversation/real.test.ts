@@ -3,6 +3,7 @@ import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 import { createTestApp } from "../testing.ts";
 import type { Request } from "../../client/types.ts";
+import { loadPieces } from "./pieces.ts";
 import { at, createScene, entry } from "./scene.ts";
 import * as scenes from "./scenes.ts";
 
@@ -409,4 +410,31 @@ it("says how to reach a machine that this terminal does not know", async () => {
   await test.pass(100);
   expect(test.screen.text()).toContain("“Pair with a machine” connects it.");
   expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
+});
+
+it("names a project by its name, and sends its folder", async () => {
+  const scene = createScene([you]);
+  const id = "project:6f1c2b:0d9e";
+  const item = { id, kind: "project" as const, label: "scoreboard", description: "" };
+  const suggester = {
+    get: () => ({
+      text: "@scoreboard",
+      cursor: 11,
+      at: { start: 0, end: 11, query: "scoreboard" },
+      items: [{ ...item, insert: "[scoreboard](/home/mathis/Projects/scoreboard) " }],
+      pending: false,
+      problem: null,
+    }),
+    subscribe: () => () => {},
+    update: () => {},
+    close: () => {},
+  };
+  const test = createTestApp({ client: { ...scene.client, suggest: () => suggester } });
+  await loadPieces();
+  await test.play(scene.keys, "@scoreboard", "<enter>");
+  expect(test.screen.text()).toContain("❯ @scoreboard");
+  await test.play("<escape>", "<tab>", "tidy up", "<enter>");
+  const sent = scene.calls.find((call) => call.startsWith("send"));
+  expect(sent).toContain("[scoreboard](/home/mathis/Projects/scoreboard)");
+  expect(`${test.screen.text()}${sent}`).not.toMatch(/6f1c2b|0d9e/u);
 });

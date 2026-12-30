@@ -134,7 +134,11 @@ export function createSuggesting(host: {
     const piece =
       kind === "skill"
         ? rich.skillPiece(label.replace(/^\$/u, ""), insert.trimEnd())
-        : rich.filePiece(id.replace(/^[^:]*:/u, ""), insert.trimEnd());
+        : rich.filePiece(
+            // T3 numbers projects, and only their names are for reading.
+            kind === "project" ? label : id.replace(/^[^:]*:/u, ""),
+            insert.trimEnd(),
+          );
     return join(ofPiece(piece), fromText(" "));
   };
   /** A command that is marked and already typed in full: nothing is left to take, so Enter runs it. */
