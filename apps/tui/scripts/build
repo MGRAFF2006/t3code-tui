@@ -21,6 +21,18 @@ const version =
   process.env.TUI_VERSION ||
   `${JSON.parse(fs.readFileSync(inApp("package.json"), "utf8")).version}+${git("rev-parse", "--short=10", "HEAD")}${git("status", "--porcelain", "--", ".") ? ".changed" : ""}`;
 
+/** Node's own way of one file. Bun does not have the module, and one import of it ends the worker at its start. */
+const withoutSea = {
+  name: "node-sea",
+  setup(build) {
+    build.onResolve({ filter: /^node:sea$/ }, () => ({ path: "node:sea", namespace: "none" }));
+    build.onLoad({ filter: /.*/, namespace: "none" }, () => ({
+      contents: "export const isSea = () => false;",
+      loader: "js",
+    }));
+  },
+};
+
 const shared = {
   // The worker keeps its path below `root`, where the bridge looks for it.
   entrypoints: [entry, inApp("src/client/worker/worker.ts")],
@@ -30,7 +42,7 @@ const shared = {
   minify: true,
   // In one piece the start would read everything, 10 ms more until the first paint.
   splitting: true,
-  plugins: [wasmUrls],
+  plugins: [wasmUrls, withoutSea],
 };
 const defines = (licenses) => ({
   "process.env.NODE_ENV": '"production"',
@@ -54,7 +66,7 @@ function licenses(inputs) {
   const packages = new Map();
   for (const input of inputs) {
     // Made up by the plugin; the file behind it is ours.
-    if (input.startsWith("wasm-url:")) continue;
+    if (input.startsWith("wasm-url:") || input.startsWith("none:")) continue;
     const file = fs.realpathSync(path.resolve(process.cwd(), input));
     if (!file.includes(`${path.sep}node_modules${path.sep}`)) continue;
     let folder = path.dirname(file);
