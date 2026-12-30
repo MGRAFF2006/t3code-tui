@@ -7,6 +7,9 @@ const pageOf = (app: App): ScriptsPage | null => {
   return page.places().includes("scripts") ? (page as ScriptsPage) : null;
 };
 const HERE = ["scripts"];
+/** Dim with what the page says about its rights. */
+const unlocked = (app: App, possible: boolean) =>
+  possible && (pageOf(app)?.scripts.get().locked ?? true);
 const move = (id: string, by: 1 | -1): Action => ({
   id: `script.${id}`,
   name: `Move ${id}`,
@@ -15,7 +18,7 @@ const move = (id: string, by: 1 | -1): Action => ({
   where: HERE,
   on: "script",
   ...(by < 0 && { help: "change the order", helpKeys: "Shift+↑↓" }),
-  when: (app) => pageOf(app)?.canMove(by) === true,
+  when: (app) => unlocked(app, pageOf(app)?.canMove(by) === true),
   run: (app) => pageOf(app)?.shift(by),
 });
 
@@ -39,7 +42,7 @@ export const scriptActions: ReadonlyArray<Action> = [
     name: "New script",
     on: "scripts",
     where: HERE,
-    when: (app) => pageOf(app) !== null,
+    when: (app) => unlocked(app, pageOf(app) !== null),
     run: (app) => pageOf(app)?.create(),
   },
   {
@@ -51,7 +54,7 @@ export const scriptActions: ReadonlyArray<Action> = [
     danger: true,
     hint: "remove",
     help: "remove the script",
-    when: (app) => pageOf(app)?.script() != null,
+    when: (app) => unlocked(app, pageOf(app)?.script() != null),
     run: (app) => pageOf(app)?.remove(),
   },
   move("up", -1),
@@ -72,7 +75,7 @@ export const scriptActions: ReadonlyArray<Action> = [
     terms: ["inherit", "default", "reset"],
     on: "scripts",
     where: HERE,
-    when: (app) => pageOf(app)?.scripts.get().own === true,
+    when: (app) => unlocked(app, pageOf(app)?.scripts.get().own === true),
     run: (app) => pageOf(app)?.useMachines(),
   },
 ];

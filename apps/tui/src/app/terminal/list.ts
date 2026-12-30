@@ -16,6 +16,7 @@ import { icon } from "../../ui/icons.ts";
 import type { TerminalRow } from "../../client/areas/terminals/types.ts";
 import { age, count } from "../format.ts";
 import { wayOut } from "../keys/rules.ts";
+import { refused } from "../rights.ts";
 import type { App, Page } from "../types.ts";
 import { openTerminal } from "./open.ts";
 import { askToEnd } from "./end.ts";
@@ -46,7 +47,7 @@ export function createTerminalList(app: App): TerminalListPage {
   };
   const enter = () => {
     const row = marked();
-    if (!row) return;
+    if (!row || refused(app, row.ref.environmentId, "terminal:operate")) return;
     app.openThread(row.ref);
     openTerminal(app, row.ref, row.id);
   };

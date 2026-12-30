@@ -43,6 +43,26 @@ export function mayNot(
     : `Your access to ${label} does not include ${WHAT[missing]}.`;
 }
 
+/** Says why somebody may not do this, before they have written anything for it. */
+export function refused(
+  app: App,
+  environmentId: EnvironmentId | undefined,
+  ...needs: ReadonlyArray<Right>
+): boolean {
+  const reason = mayNot(app, environmentId, ...needs);
+  if (reason !== null) app.fail(reason);
+  return reason !== null;
+}
+
+/** Why there is no machine at all where it can be done, for what asks for the machine afterwards. */
+export function mayNowhere(app: App, ...needs: ReadonlyArray<Right>): string | null {
+  const reasons = app
+    .overview()
+    .hosts.filter(({ phase }) => phase === "connected")
+    .map(({ environmentId }) => mayNot(app, environmentId, ...needs));
+  return reasons.every((reason) => reason !== null) ? (reasons[0] ?? null) : null;
+}
+
 /** The same actions, dim with the reason where the rights for them are missing. Without `where`: on the thread they act on. */
 export const needing = (
   needs: Readonly<Record<string, Right | ReadonlyArray<Right>>>,

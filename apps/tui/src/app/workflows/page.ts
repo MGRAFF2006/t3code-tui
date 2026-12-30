@@ -23,6 +23,7 @@ export interface WorkflowsPage extends Page {
   readonly run: () => Run | null;
   /** The marked file that defines workflows. */
   readonly file: () => DefinitionFile | null;
+  readonly host: () => Host | null;
   readonly create: () => void;
   readonly remove: () => void;
   readonly hasUnsaved: () => boolean;
@@ -214,6 +215,7 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
     key: "workflows",
     run,
     file: () => fileAt()?.file ?? null,
+    host: () => fileAt()?.host ?? null,
     create: () => {
       const [first, ...others] = list.hosts();
       const at = fileAt()?.host ?? run()?.host;

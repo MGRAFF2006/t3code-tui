@@ -9,6 +9,7 @@ import { count } from "../format.ts";
 import { createList } from "../list.ts";
 import { profileName, usualProfile } from "./profiles.ts";
 import { addressOf, NO_ADDRESS, shownAs } from "./tab.ts";
+import { refused } from "../rights.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 
 const NEW = "new";
@@ -114,7 +115,8 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
   };
   const urlOf = (marked: Marked | null) =>
     marked === null ? null : marked.kind === "tab" ? marked.tab.url : marked.server.url;
-  const create = (profile = usualProfile(app)) =>
+  const create = (profile = usualProfile(app)) => {
+    if (refused(app, ref.environmentId, "preview:operate")) return;
     app.open({
       kind: "ask",
       title:
@@ -129,6 +131,7 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
         return null;
       },
     });
+  };
   const enter = () => {
     const url = urlOf(item());
     if (url !== null) void openHere(app, ref, url);

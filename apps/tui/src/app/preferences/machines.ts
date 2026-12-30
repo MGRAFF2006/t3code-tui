@@ -9,6 +9,7 @@ import type {
 } from "../../client/areas/settings/types.ts";
 import type { Host, Project } from "../../client/types.ts";
 import { secretSettings } from "../secrets/settings.ts";
+import { mayNot } from "../rights.ts";
 import type { App } from "../types.ts";
 import { confirmed, riskOf } from "./risks.ts";
 import type { Change, Scope, Setting, Source } from "./types.ts";
@@ -186,7 +187,7 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
       about: [explanation, origin].filter(Boolean).join(" "),
       changed,
       usual: project ? `as ${host.label} has it` : words(kind, kept.default),
-      locked,
+      locked: mayNot(app, environmentId, "settings:write") ?? locked,
       change: changeOf(app, kept, environmentId, project, (next) => put(kept, next)),
       reset: () => put(kept, undefined),
     };

@@ -2,6 +2,7 @@
 import type { WorkspaceFile } from "../../client/areas/files/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import type { Line } from "../../ui/types.ts";
+import { refused } from "../rights.ts";
 import type { App } from "../types.ts";
 import { editorName, editText } from "./editor.ts";
 import { changed, merge } from "./merge.ts";
@@ -49,6 +50,7 @@ export function createEditing(
 ): Editing {
   const { client } = app;
   const unsaved = unsavedTexts(app, ref);
+  const isRefused = () => refused(app, ref.environmentId, "filesystem:write");
 
   /** What the other side changed, in one piece. */
   const theirChange = (base: string, theirs: string): ReadonlyArray<Line> => {
@@ -194,7 +196,13 @@ export function createEditing(
     text.split("\n").findIndex((line) => line.startsWith("<<<<<<< ")) + 1;
 
   /** Opens the editor with `text` over the file as it is now. */
-  const edited = async (file: WorkspaceFile, text: string, line: number) => {
+  const edited = async (
+    file: WorkspaceFile,
+    text: string,
+    line: number,
+    /** What goes on is a text that had waited. */
+    hadWaited = false,
+  ) => {
     const base = file.text ?? "";
     let kept: string | null = null;
     const opened = unsaved.opened(file.path, base);
@@ -217,7 +225,7 @@ export function createEditing(
       app.fail(`There are still marks in the text, so nothing was saved. ${say}.`);
       return;
     }
-    await save(file.path, base, next, file.revision);
+    await save(file.path, base, next, file.revision, hadWaited ? { text: next, base } : null);
   };
 
   const discard = (path: string) => {
@@ -228,6 +236,7 @@ export function createEditing(
 
   return {
     edit: async (file, line) => {
+      if (isRefused()) return;
       const reason = cannotEdit(file);
       if (reason !== null) {
         app.fail(reason);
@@ -243,9 +252,10 @@ export function createEditing(
           file,
           unsaved.keep(file.path, mine.text, mine.base),
         );
-      else await edited(file, mine?.text ?? file.text!, line);
+      else await edited(file, mine?.text ?? file.text!, line, mine !== null);
     },
     create: async (path) => {
+      if (isRefused()) return;
       let kept: string | null = null;
       const before = unsaved.look(path)?.text ?? "";
       const opened = unsaved.opened(path, null);
@@ -261,6 +271,7 @@ export function createEditing(
     },
     waiting: unsaved.has,
     saveAgain: async (file) => {
+      if (isRefused()) return;
       const mine = unsaved.look(file.path);
       if (mine === null) return;
       if (file.text === mine.base) await save(file.path, mine.base, mine.text, file.revision, mine);

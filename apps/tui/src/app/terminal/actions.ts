@@ -1,6 +1,7 @@
 /** The way to a terminal, what can be done with one, and the commands of the project. */
 import type { ProjectAction } from "../../client/areas/terminals/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
+import { mayNot, needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 import { newId } from "./known.ts";
 import { createTerminalList, type TerminalListPage } from "./list.ts";
@@ -26,147 +27,159 @@ const withTerminal = (run: (page: TerminalPage) => void) => (app: App) => {
 };
 const NO_THREAD = "Open a thread first. A terminal belongs to one.";
 
-export const terminalActions: ReadonlyArray<Action> = [
-  {
-    id: "terminal.toggle",
-    name: (app) => (inTerminal(app) ? "Hide terminal" : "Terminal"),
-    terms: ["shell", "console", "command line", "bash"],
-    keys: ["ctrl+t"],
-    hint: (app) => (terminalOf(app)?.isTyping() ? "leave the shell" : "terminal"),
-    help: (app) => (inTerminal(app) ? "keys to the shell, and back" : "terminal"),
-    when: (app) => threadOf(app) !== null || NO_THREAD,
-    run: (app, key) => {
-      const page = terminalOf(app);
-      const ref = threadOf(app);
-      if (page && key === undefined) app.leave(page);
-      else if (page?.isTyping()) page.read();
-      else if (page) page.type();
-      else if (ref) openTerminal(app, ref);
+/** Looking at a shell already takes the right to use it. */
+const OPERATE = "terminal:operate";
+const canOpen = (app: App) => {
+  const ref = threadOf(app);
+  return ref === null ? NO_THREAD : (mayNot(app, ref.environmentId, OPERATE) ?? true);
+};
+
+export const terminalActions: ReadonlyArray<Action> = needing(
+  { "terminal.end": OPERATE, "terminal.clear": OPERATE, "terminals.end": OPERATE },
+  [
+    {
+      id: "terminal.toggle",
+      name: (app) => (inTerminal(app) ? "Hide terminal" : "Terminal"),
+      terms: ["shell", "console", "command line", "bash"],
+      keys: ["ctrl+t"],
+      hint: (app) => (terminalOf(app)?.isTyping() ? "leave the shell" : "terminal"),
+      help: (app) => (inTerminal(app) ? "keys to the shell, and back" : "terminal"),
+      // The way out of a shell is never closed.
+      when: (app) => inTerminal(app) || canOpen(app),
+      run: (app, key) => {
+        const page = terminalOf(app);
+        const ref = threadOf(app);
+        if (page && key === undefined) app.leave(page);
+        else if (page?.isTyping()) page.read();
+        else if (page) page.type();
+        else if (ref) openTerminal(app, ref);
+      },
     },
-  },
-  {
-    id: "terminal.new",
-    name: "New terminal",
-    terms: ["shell"],
-    on: "terminal",
-    when: (app) => threadOf(app) !== null || NO_THREAD,
-    run: (app) => {
-      const ref = threadOf(app);
-      if (!ref) return;
-      const page = terminalOf(app);
-      if (!page) {
-        openTerminal(app, ref, newId(app, ref));
-        return;
-      }
-      page.show(newId(app, ref));
-      page.type();
+    {
+      id: "terminal.new",
+      name: "New terminal",
+      terms: ["shell"],
+      on: "terminal",
+      when: canOpen,
+      run: (app) => {
+        const ref = threadOf(app);
+        if (!ref) return;
+        const page = terminalOf(app);
+        if (!page) {
+          openTerminal(app, ref, newId(app, ref));
+          return;
+        }
+        page.show(newId(app, ref));
+        page.type();
+      },
     },
-  },
-  {
-    id: "terminal.end",
-    name: "Close terminal",
-    keys: ["x"],
-    where: READ,
-    on: "terminal",
-    hint: "close",
-    help: "close this terminal",
-    when: inTerminal,
-    run: withTerminal((page) => page.end()),
-  },
-  {
-    id: "terminal.ctrlT",
-    keys: ["t"],
-    where: READ,
-    hint: "send ^T",
-    help: "send ^T to the shell",
-    when: inTerminal,
-    run: withTerminal((page) => page.sendCtrlT()),
-  },
-  {
-    id: "terminal.extend",
-    keys: ["shift+up", "shift+down"],
-    shown: "Shift ↑↓",
-    where: READ,
-    help: "mark several rows",
-    when: inTerminal,
-    run: (app, key) => terminalOf(app)?.extend(key === "shift+up" ? -1 : 1),
-  },
-  {
-    id: "terminal.quote",
-    name: "Put the marked rows into the message",
-    terms: ["output", "attach", "quote"],
-    keys: ["i"],
-    where: READ,
-    on: "terminal",
-    hint: "into the message",
-    help: "marked rows into the message",
-    when: inTerminal,
-    run: withTerminal((page) => page.quote()),
-  },
-  {
-    id: "terminal.browse",
-    name: "Open the link in this row",
-    keys: ["b"],
-    where: READ,
-    on: "terminal",
-    hint: "open link",
-    help: "open the link in the row",
-    when: (app) => terminalOf(app)?.link() != null,
-    run: withTerminal((page) => page.browse()),
-  },
-  {
-    id: "terminal.copyAll",
-    name: "Copy everything in this terminal",
-    on: "terminal",
-    when: inTerminal,
-    run: withTerminal((page) => page.copyAll()),
-  },
-  {
-    id: "terminal.clear",
-    name: "Clear terminal",
-    on: "terminal",
-    when: inTerminal,
-    run: withTerminal((page) => page.clear()),
-  },
-  {
-    id: "terminal.list",
-    name: "Terminals",
-    terms: ["running commands", "shells"],
-    run: (app) => app.push(createTerminalList(app)),
-  },
-  {
-    id: "terminals.end",
-    name: "Close terminal",
-    keys: ["x"],
-    where: ["terminals"],
-    on: "terminals",
-    hint: "close",
-    help: "close the marked terminal",
-    when: hasRow,
-    run: (app) => listOf(app)?.end(),
-  },
-  {
-    id: "terminals.copy",
-    name: "Copy its command",
-    keys: ["c"],
-    where: ["terminals"],
-    on: "terminals",
-    hint: "copy",
-    help: "copy the command",
-    when: hasRow,
-    run: (app) => app.copy(listOf(app)?.row()?.label ?? "", "Command"),
-  },
-  {
-    id: "terminals.thread",
-    name: "Open its thread",
-    on: "terminals",
-    when: hasRow,
-    run: (app) => {
-      const row = listOf(app)?.row();
-      if (row) app.openThread(row.ref);
+    {
+      id: "terminal.end",
+      name: "Close terminal",
+      keys: ["x"],
+      where: READ,
+      on: "terminal",
+      hint: "close",
+      help: "close this terminal",
+      when: inTerminal,
+      run: withTerminal((page) => page.end()),
     },
-  },
-];
+    {
+      id: "terminal.ctrlT",
+      keys: ["t"],
+      where: READ,
+      hint: "send ^T",
+      help: "send ^T to the shell",
+      when: inTerminal,
+      run: withTerminal((page) => page.sendCtrlT()),
+    },
+    {
+      id: "terminal.extend",
+      keys: ["shift+up", "shift+down"],
+      shown: "Shift ↑↓",
+      where: READ,
+      help: "mark several rows",
+      when: inTerminal,
+      run: (app, key) => terminalOf(app)?.extend(key === "shift+up" ? -1 : 1),
+    },
+    {
+      id: "terminal.quote",
+      name: "Put the marked rows into the message",
+      terms: ["output", "attach", "quote"],
+      keys: ["i"],
+      where: READ,
+      on: "terminal",
+      hint: "into the message",
+      help: "marked rows into the message",
+      when: inTerminal,
+      run: withTerminal((page) => page.quote()),
+    },
+    {
+      id: "terminal.browse",
+      name: "Open the link in this row",
+      keys: ["b"],
+      where: READ,
+      on: "terminal",
+      hint: "open link",
+      help: "open the link in the row",
+      when: (app) => terminalOf(app)?.link() != null,
+      run: withTerminal((page) => page.browse()),
+    },
+    {
+      id: "terminal.copyAll",
+      name: "Copy everything in this terminal",
+      on: "terminal",
+      when: inTerminal,
+      run: withTerminal((page) => page.copyAll()),
+    },
+    {
+      id: "terminal.clear",
+      name: "Clear terminal",
+      on: "terminal",
+      when: inTerminal,
+      run: withTerminal((page) => page.clear()),
+    },
+    {
+      id: "terminal.list",
+      name: "Terminals",
+      terms: ["running commands", "shells"],
+      run: (app) => app.push(createTerminalList(app)),
+    },
+    {
+      id: "terminals.end",
+      name: "Close terminal",
+      keys: ["x"],
+      where: ["terminals"],
+      on: "terminals",
+      hint: "close",
+      help: "close the marked terminal",
+      when: hasRow,
+      run: (app) => listOf(app)?.end(),
+    },
+    {
+      id: "terminals.copy",
+      name: "Copy its command",
+      keys: ["c"],
+      where: ["terminals"],
+      on: "terminals",
+      hint: "copy",
+      help: "copy the command",
+      when: hasRow,
+      run: (app) => app.copy(listOf(app)?.row()?.label ?? "", "Command"),
+    },
+    {
+      id: "terminals.thread",
+      name: "Open its thread",
+      on: "terminals",
+      when: hasRow,
+      run: (app) => {
+        const row = listOf(app)?.row();
+        if (row) app.openThread(row.ref);
+      },
+    },
+  ],
+  (app) => (listOf(app)?.row()?.ref ?? threadOf(app))?.environmentId,
+);
 
 /** What the project of a thread offers, asked once and again when somebody looks a minute later. */
 const offered = new WeakMap<
@@ -202,6 +215,7 @@ export function terminalCommands(app: App): ReadonlyArray<Action> {
     id: `project.run.${action.id}`,
     name: `Run ${action.name}`,
     terms: [action.command, "project action", "script"],
+    when: canOpen,
     run: () => runInTerminal(app, ref, action),
   }));
 }

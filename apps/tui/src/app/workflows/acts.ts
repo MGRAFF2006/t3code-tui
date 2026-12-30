@@ -3,6 +3,7 @@ import type { WorkflowQuestion, WorkflowRun } from "../../client/areas/workflows
 import type { Host } from "../../client/types.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
+import { refused } from "../rights.ts";
 import type { App } from "../types.ts";
 import { workflowsOf } from "./known.ts";
 
@@ -26,6 +27,7 @@ export const runIcon = ({ questions, state }: WorkflowRun) =>
 const KEYS = 9;
 
 export function answer(app: App, { host, run }: Run, question: WorkflowQuestion): void {
+  if (refused(app, host.environmentId, "orchestration:operate")) return;
   const send = (choice: string, reason?: string) =>
     void app.act(
       () => workflowsOf(app, host.environmentId).answer(run.id, question.name, choice, reason),

@@ -16,6 +16,7 @@ import {
   PERMISSION_NOTES,
   PERMISSIONS,
 } from "../options/groups.ts";
+import { refused } from "../rights.ts";
 import type { App, OptionGroup, PickRow } from "../types.ts";
 import { tasksOf } from "./known.ts";
 import {
@@ -93,6 +94,7 @@ export function openTask(
   made: (id: ScheduledTaskId) => void = () => {},
 ): void {
   const { environmentId } = host;
+  if (refused(app, environmentId, "orchestration:operate")) return;
   const id = "id" in what ? what.id : null;
   const tasks = tasksOf(app, environmentId);
   const projects = () =>

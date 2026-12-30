@@ -9,6 +9,7 @@ import { openView } from "../browser/view.ts";
 import { count } from "../format.ts";
 import { keptOpen } from "../kept-open.ts";
 import { createMachineList } from "../machine-list.ts";
+import { refused } from "../rights.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 
 export interface OnMachine {
@@ -33,6 +34,7 @@ async function show(app: App, { host, device }: OnMachine, ref: ThreadRef): Prom
 
 export function chooseThread(app: App, about: OnMachine): void {
   const { host, device } = about;
+  if (refused(app, host.environmentId, "orchestration:operate")) return;
   const threads = () =>
     app
       .overview()

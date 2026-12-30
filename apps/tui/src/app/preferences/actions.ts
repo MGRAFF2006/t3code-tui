@@ -36,12 +36,20 @@ export const settingsActions: ReadonlyArray<Action> = [
     name: "Change this setting",
     on: "setting",
     where: SETTINGS,
-    when: (app) => settingsOf(app)?.setting() != null,
+    when: (app) => {
+      const setting = settingsOf(app)?.setting();
+      return setting != null && (setting.locked ?? true);
+    },
     run: withPage((page) => page.change()),
   },
   {
     id: "settings.reset",
-    name: "Back to the default",
+    name: (app) => {
+      const away = settingsOf(app)?.setting()?.away;
+      return away === undefined
+        ? "Back to the default"
+        : `${away[0]!.toUpperCase()}${away.slice(1)}`;
+    },
     keys: ["x"],
     where: SETTINGS,
     on: "setting",
@@ -49,7 +57,9 @@ export const settingsActions: ReadonlyArray<Action> = [
     help: "back to the default",
     when: (app) => {
       const setting = settingsOf(app)?.setting();
-      return setting == null ? false : setting.changed || "This already is the default.";
+      return (
+        setting != null && (setting.locked ?? (setting.changed || "This already is the default."))
+      );
     },
     run: withPage((page) => page.reset()),
   },

@@ -4,6 +4,7 @@ import type { ThreadRef } from "../../client/types.ts";
 import { bold, quiet } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import { openRepository } from "../git/repository.ts";
+import { mayNot } from "../rights.ts";
 import type { App, PickRow, PickSheet } from "../types.ts";
 import { createEditing } from "./edit.ts";
 import { filesRead } from "./known.ts";
@@ -222,6 +223,7 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       key: "new",
       title: `New file ${path}`,
       right: "opens your editor",
+      disabled: mayNot(app, ref.environmentId, "filesystem:write"),
       run: () => void editing.create(path),
     };
     // A whole name that nothing has is meant as one, however much something else resembles it.
