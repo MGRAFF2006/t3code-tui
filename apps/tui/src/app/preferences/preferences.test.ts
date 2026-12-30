@@ -27,6 +27,10 @@ it("changes a value with Enter and brings the default back with x", async () => 
   expect(test.screen.text()).toContain("Bell: on");
   await test.play("x");
   expect(test.settings().bell).toBe(false);
+  await test.play("<ctrl+z>");
+  expect(test.settings().bell).toBe(true);
+  await test.play("<ctrl+z>");
+  expect(test.settings().bell).toBe(false);
   await test.play("<escape>f", "width", "<enter><enter>", "12<enter>");
   expect(test.screen.text()).toContain("Write a whole number from 20 on.");
   await test.play("<ctrl+u>", "48<enter>");

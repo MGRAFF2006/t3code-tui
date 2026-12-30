@@ -128,7 +128,7 @@ export function createComments(app: App, draft: Draft, path: string): FileCommen
     },
     remove: (comment) => {
       draft.set(withoutComment(draft.get(), comment));
-      undoOn(app, app.page(), "Removal of the comment", async () => {
+      undoOn(app, "Removal of the comment", async () => {
         draft.set(withComment(draft.get(), comment.source, null));
         return { ok: true };
       });

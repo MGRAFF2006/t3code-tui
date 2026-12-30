@@ -65,7 +65,7 @@ export function createEditing(
       else if (app.page() !== page || !page.places().includes("file"))
         app.say(`${nameOf(path)} is saved.`);
       else {
-        undoOn(app, page, `Edit of ${nameOf(path)}`, async () => {
+        undoOn(app, `Edit of ${nameOf(path)}`, async () => {
           const back = await client.writeFile(ref, path, base, written.revision);
           done(path);
           return back.ok ? back : { ok: false, message: back.message };

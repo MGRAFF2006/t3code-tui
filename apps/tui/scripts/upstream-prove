@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # upstream-prove [RELEASE]: merges the fetched origin/main into a copy of this branch on the test box and proves it there:
 # install, types and lint, all tests of apps/tui, the program, and the probe against a server of the new upstream and
-# against that release of T3 Code (0.1.17). Takes what is committed. Changes nothing here and sends nothing to upstream.
+# against that release of T3 Code (0.1.17). At the end it names the commit to merge. Takes what is committed. Changes nothing here and sends nothing to upstream.
 set -euo pipefail
 release=${1:-0.1.17}
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -85,6 +85,6 @@ tmux kill-session -t up-release 2>/dev/null
 # Only what one looks at after a failure stays.
 cd ~/w/repo; [ $failed = 1 ] || git worktree remove --force ~/t/up
 rm -rf ~/srv/up-new ~/srv/up-release ~/t/up-release $out/client-* $out/project-* $out/bundle
-[ $failed = 0 ] && echo "All good. The merge can be made." || exit 1
+[ $failed = 0 ] && echo "All good. Merge exactly this: git merge --no-edit $tip" || exit 1
 BOX
 "${box[@]}" "bash ~/t/up-out/run $tip $release"

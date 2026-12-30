@@ -7,6 +7,19 @@ type Key = keyof Settings;
 type Value<K extends Key> = readonly [value: Settings[K], label: string, note?: string];
 type Words = Pick<Setting, "group" | "name" | "about"> & Partial<Pick<Setting, "terms" | "idle">>;
 
+const BACK = "^Z undoes";
+function put(app: App, next: Partial<Settings>): void {
+  const now = app.settings();
+  const before = Object.fromEntries(
+    Object.keys(next).map((key) => [key, now[key as Key]]),
+  ) as Partial<Settings>;
+  app.change(next);
+  app.undo.push(async () => {
+    app.change(before);
+    return { ok: true };
+  });
+}
+
 function one<K extends Key>(
   app: App,
   key: K,
@@ -16,7 +29,7 @@ function one<K extends Key>(
   // null stands for "not asked yet", which is the first value.
   const usual = DEFAULTS[key] ?? values[0]![0];
   const now = app.settings()[key] ?? usual;
-  const set = (value: Settings[K]) => app.change({ [key]: value } as Partial<Settings>);
+  const set = (value: Settings[K]) => put(app, { [key]: value } as Partial<Settings>);
   const labelOf = (value: Settings[K]) =>
     values.find(([each]) => each === value)?.[1] ?? String(value);
   const other = values.find(([value]) => value !== now);
@@ -40,6 +53,7 @@ function one<K extends Key>(
               })),
           },
     reset: () => set(usual),
+    back: BACK,
   };
 }
 
@@ -73,14 +87,15 @@ function listWidth(app: App): Setting {
       placeholder: "Columns, such as 42. Empty: by the window",
       set: (text) => {
         const columns = Number(text.trim());
-        if (text.trim() === "") app.change({ listWidth: null });
+        if (text.trim() === "") put(app, { listWidth: null });
         else if (!Number.isInteger(columns) || columns < NARROWEST)
           return `Write a whole number from ${NARROWEST} on.`;
-        else app.change({ listWidth: columns });
+        else put(app, { listWidth: columns });
         return null;
       },
     },
-    reset: () => app.change({ listWidth: null }),
+    reset: () => put(app, { listWidth: null }),
+    back: BACK,
   };
 }
 
@@ -261,9 +276,10 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       value: editor ?? "asks",
       usual: "asks",
       changed: editor !== null,
-      change: { kind: "flip", to: "asks", set: () => app.change({ editor: null }) },
+      change: { kind: "flip", to: "asks", set: () => put(app, { editor: null }) },
       locked: editor === null ? "Choose one with “Open in editor” on a file." : null,
-      reset: () => app.change({ editor: null }),
+      reset: () => put(app, { editor: null }),
+      back: BACK,
     },
     one(
       app,

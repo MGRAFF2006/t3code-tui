@@ -37,6 +37,16 @@ const hasWords = (query: string) => {
   return (text: string) => words.every((word) => text.toLowerCase().includes(word));
 };
 
+/** Whether the letters come in this order, as when somebody writes `tmr` for `timer.ts`. */
+const hasLetters = (query: string) => (text: string) => {
+  let at = 0;
+  for (const letter of query.toLowerCase().replace(/\s/gu, "")) {
+    at = text.toLowerCase().indexOf(letter, at) + 1;
+    if (at === 0) return false;
+  }
+  return true;
+};
+
 export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode?: Mode } = {}) {
   const { client, clock } = app;
   const repository = openRepository(app, ref);
@@ -206,7 +216,8 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       run: () => void editing.create(path),
     };
     // A whole name that nothing has is meant as one, however much something else resembles it.
-    const isMeant = /\.\w+$/u.test(path) && !all.some((row) => fits(row.title));
+    const isNear = /\.\w+$/u.test(path) ? fits : hasLetters(path);
+    const isMeant = !all.some((row) => isNear(row.title));
     return isMeant ? [fresh, ...all] : [...all, fresh];
   };
 

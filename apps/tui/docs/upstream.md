@@ -8,14 +8,16 @@ apps/tui/scripts/upstream-news          # what is new and may concern the client
 apps/tui/scripts/upstream-prove         # merge, checks, tests, program and both servers, on the test box; 6 to 10 minutes
 ```
 
-`upstream-prove` works on a copy and changes nothing here. It ends with "All good" or names what failed. Then, while nobody
-commits:
+`upstream-prove` works on a copy and changes nothing here. It ends with "All good" and the commit to merge, or names what
+failed. Then, while nobody commits:
 
 ```sh
-git merge --no-edit origin/main         # uncommitted work in apps/tui may stay, upstream never touches it
+git merge --no-edit HASH                # the commit it named; origin/main may have moved since
 vp i                                    # and commit pnpm-lock.yaml if this changed it
-git log -1 --format=%H origin/main      # goes into the line "Upstream:" of PROGRESS.md once the news are looked through
 ```
+
+Uncommitted work in `apps/tui` may stay, upstream never touches it. Once the news are looked through, the hash goes into the line
+"Upstream:" of PROGRESS.md.
 
 To take it back before anything was built on it: `git revert -m 1 MERGE`.
 

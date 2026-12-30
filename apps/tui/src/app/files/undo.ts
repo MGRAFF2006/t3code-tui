@@ -1,19 +1,16 @@
-/** Undo for the page of a file: only there, where one sees what comes back. */
+/** Undo for the page of a file, named by what it takes back. The program asks before it when somebody left meanwhile. */
 import type { Result } from "../../client/types.ts";
-import type { App, Page } from "../types.ts";
+import type { App } from "../types.ts";
 
 export function undoOn(
   app: App,
-  page: Page,
   /** `Edit of README.md` */
   what: string,
   run: () => Promise<Result>,
 ): void {
   app.undo.push(async () => {
-    if (app.page() !== page)
-      return { ok: false, message: `${what} was not undone. That only works on its page.` };
     const result = await run();
-    // After the general word for it, which comes with the result.
+    // After the general words for it, which come with the result.
     if (result.ok) app.clock.later(0, () => app.say(`${what} undone.`));
     return result;
   });

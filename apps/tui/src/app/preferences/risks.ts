@@ -58,6 +58,11 @@ const RISKS: Readonly<Record<string, Judge>> = {
     (place) =>
       `Threads of ${place} can then be opened by whoever has a guest link. Links made earlier work again.`,
   ),
+  workflowsEnabled: turning(
+    true,
+    (place) =>
+      `Files in the workflows folder of ${place} can then start agents by themselves: at a time, or when something happens elsewhere. Nobody is asked before each run.`,
+  ),
   requireConnectDeviceApproval: turning(
     false,
     (place) =>

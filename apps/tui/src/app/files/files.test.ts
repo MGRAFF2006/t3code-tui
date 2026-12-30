@@ -105,10 +105,26 @@ describe("the editor", () => {
     const test = createTestApp({ client });
     editor('echo "// neu" >> "$1"');
     await play(test, timer, "e");
-    await expect.poll(() => test.screen.text()).toContain("// neu");
-    await play(test, "<ctrl+g>", "<ctrl+z>");
+    await expect.poll(() => test.screen.text()).toContain("timer.ts is saved.");
+    await play(test, "<escape>", "<ctrl+z>");
     await test.pass(0);
     expect(written).toHaveBeenCalledTimes(1);
+    await play(test, "<ctrl+p>timer.ts<enter>", "<ctrl+z>");
+    expect(test.screen.text()).toContain("before you went somewhere else");
+    expect(written).toHaveBeenCalledTimes(1);
+    await play(test, "y");
+    await test.pass(0);
+    expect(test.screen.text()).not.toContain("// neu");
+  });
+
+  it("offers a new file first when nothing resembles the name", async () => {
+    const test = createTestApp();
+    await play(test, timer, "<ctrl+p>", "qqq");
+    await test.pass(200);
+    expect(test.screen.text()).toMatch(/▎ *New file qqq/u);
+    await play(test, "<ctrl+u>", "mer.t");
+    await test.pass(200);
+    expect(test.screen.text()).not.toMatch(/▎ *New file/u);
   });
 
   it("asks when somebody else changed the file, and can keep both", async () => {
