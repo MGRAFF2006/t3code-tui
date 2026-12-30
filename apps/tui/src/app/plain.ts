@@ -171,7 +171,7 @@ export function createPlain(pageOf: () => PlainPage): Plain {
       : { x: 0, y: marked < 0 ? -1 : placeOf[marked]! };
     const waits = page.isInWord && known && before.length === now.length;
     const written = now.map((text, y) => {
-      const isLater = waits && y > 0 && y <= foot;
+      const isLater = waits && y > 0 && (y <= foot || (y === last && !page.isNotice));
       return y !== target.y && (isLater || same(before[y], text)) ? before[y]! : text;
     });
     before = written;
