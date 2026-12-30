@@ -12,7 +12,7 @@
 ▎  - `Timer` now stores the deadline and derives the rest
 ▎    from it.
 ▎  - Pausing keeps the exact remainder in milliseconds.
- ↓ 14 more, End for latest ─────────────────────── Opus 5.5
+ ↓ 14 more, End for latest ────────────────────── ↑ 3 lines
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ e
 e  ccfffffff                aaaaaaaa
 e
 e  cc
- ccccccccccccccccccccccccc ddddddddddddddddddddddd cccccccc
+ ccccccccccccccccccccccccc dddddddddddddddddddddd ccccccccc
  d ccccccccccccccccccccccccccccccccccccccccccc
  aaccccc   accccc   accccccc   aaacccccccc       accccccccc
 ------------------------------------------------------------

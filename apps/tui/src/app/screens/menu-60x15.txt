@@ -1,6 +1,6 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
- Threads                                     laptop offline
+ Threads                     laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
@@ -16,27 +16,27 @@
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaa                                     bbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
    dddddddd
  ddddddddddd   dddddddddddd
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
                                                           d
                                                           d
                                                           d
 
-cccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddd
  j dddddddddddddd
  aaaaadddd   aaddddd   aaaddddd
 ------------------------------------------------------------
 a  text bold
 b  woke
-c  rule
+c  needs bold
 d  quiet
-e  needs bold
+e  rule
 f  accent on marked
 g  text on marked
 h  text bold on marked

@@ -1,11 +1,11 @@
 60x15, cursor 5,13
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
-
  ▸ Read 1 file and changed 1 file             20:48      3s
 
    The keys are in place. I want to run the display tests
    next.
+
  Threads and commands ──────────────────────────────────────
 ▎  Settle thread  This thread waits for your approval. Ans…
  ✓ Golden score timer drifts after a pause  scoreboard  30m
@@ -17,8 +17,8 @@
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbbcc
-
  c cccccccccccccccccccccccccccccc             ccccccccccccc
+
 
 
 

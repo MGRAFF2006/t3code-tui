@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
  ? Which date format for the trai…  judo-club-site  19m │                    it.
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
 ▎  Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ Worked for 16s                                                                                     20:29
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ Worked for 16s                                                                                     20:29
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
+ ○ Refactor the alert rules         homelab          1d │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
                                                         │                    that had already passed.
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │                    - `Timer` now stores the deadline and derives the rest from it.
@@ -57,18 +57,18 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    aaa
  f ddddddddddddddddddddd            ddddddd          dd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 d                                   dddddddddd      ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c                  d dddddddddddddd                                                                                     ddddd
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c                  d dddddddddddddd                                                                                     ddddd
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
-   dddddddddddddddddddddddd         ddddddd          dd c
+ f dddddddddddddddddddddddd         ddddddd          dd c
                                                         c
  ddddddddddd   dddddddddddd                             c
-                                                        c                    ddiiiiiii                aaaaaaaa
+                                                        c                    ddggggggg                aaaaaaaa
                                                         c                    dd
                                                         c
-                                                        c                      jjjjjj jjjjjjjj
-                                                        c                        jjjjjj
+                                                        c                      hhhhhh hhhhhhhh
+                                                        c                        hhhhhh
                                                         c
                                                         c
                                                         c                    aaaa        aaaaaa   aaaaa
@@ -78,11 +78,11 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  d                 kkkll                                                                            ddddddd
+                                                        c                  d                 iiijj                                                                            ddddddd
                                                         c
                                                         cccccccccccccccccc aaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    ddddddddddddddddddaaaaaaaaaaaaaaaaa
-                                                        c                 mnnoooooooooooooooooopppppppppppppppppppnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                                        c                 kllmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
                                                         c                    ddddddddddddddddddaa
                                                         c                    ddddddddddddddddddaa
                                                         c                    ddddddddddddddddddaaddddddddddd          ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -99,7 +99,7 @@ d                                   dddddddddd      ddd c
                                                         c                    ddddddddddddddddddaa
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccc
-           dddddddddddddddddd                           c                  q ddddddddddddddddddddddddddddddddddddddddddddd
+           dddddddddddddddddd                           c                  o ddddddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddddd   aaddddd   aaaddddd                                                                                                                                                      aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -107,15 +107,13 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  woke bold
-i  code
-j  keyword
-k  added
-l  removed
-m  accent on marked
-n  text on marked
-o  quiet on marked
-p  text bold on marked
-q  accent bold
+f  quiet bold
+g  code
+h  keyword
+i  added
+j  removed
+k  accent on marked
+l  text on marked
+m  quiet on marked
+n  text bold on marked
+o  accent bold

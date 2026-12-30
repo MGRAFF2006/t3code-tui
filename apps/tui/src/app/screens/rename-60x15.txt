@@ -1,14 +1,14 @@
 60x15, cursor 38,13
 ------------------------------------------------------------
- Threads                                     laptop offline
+ Threads                     laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
  ? Which date format for the training…  judo-club-site  19m
- $ Watch the restore run                homelab          5m
- ✗ Nightly backup check fails on prox…  homelab         43m
+ ○ Watch the restore run                homelab          5m
+ ○ Nightly backup check fails on prox…  homelab         43m
  ✓ Golden score timer drifts after a…   scoreboard      30m
- ◷ Plan the switch to ZFS mirrors       homelab          2d
+ ○ Plan the switch to ZFS mirrors       homelab          2d
    Move member list to server renderi…  judo-club-site   2h
    ↓ 1 more
  ▸ 1 snoozed   ▸ 61 settled
@@ -16,29 +16,27 @@
  ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back
 ------------------------------------------------------------
- aaaaaaa                                     bbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
  f ddddddddddddddddddddd                ddddddd          dd
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddddd         ddd
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddddd          dd
+ f ddddddddddddddddddddddddddddddddddd  ddddddd         ddd
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ f dddddddddddddddddddddddddddddd       ddddddd          dd
    ddddddddddddddddddddddddddddddddddd  dddddddddddddd   dd
    dddddddd
  ddddddddddd   dddddddddddd
- aaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccc
- j
+ aaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ h
  aaaaaddddddd   aaaddddd
 ------------------------------------------------------------
 a  text bold
 b  woke
-c  rule
+c  needs bold
 d  quiet
-e  needs bold
-f  running bold
-g  failed bold
-h  done bold
-i  woke bold
-j  accent bold
+e  rule
+f  quiet bold
+g  done bold
+h  accent bold

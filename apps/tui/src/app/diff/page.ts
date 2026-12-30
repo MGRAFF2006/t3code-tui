@@ -13,7 +13,18 @@ import { type Comment, readComments } from "./comments.ts";
 import { commentAt, type Desk, fileAt, goToFile, indexAt, rangeAt } from "./desk.ts";
 import { createFiles, type Files } from "./files.ts";
 import { marked } from "./find.ts";
-import { clampTop, findMark, goTo, type Place, type Row, seek, step, TOP, turn } from "./rows.ts";
+import {
+  clampTop,
+  findMark,
+  goTo,
+  type Place,
+  type Row,
+  scroll,
+  seek,
+  step,
+  TOP,
+  turn,
+} from "./rows.ts";
 import { createSearch } from "./search.ts";
 import { sourceTitle, turnsOf } from "./sources.ts";
 import { createWriting, type Writing } from "./writing.ts";
@@ -365,7 +376,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     surface.hit({ x: 0, y: 0, width, height }, (event) => {
       if (event.action !== "wheel-up" && event.action !== "wheel-down") return false;
       const by = event.action === "wheel-up" ? -WHEEL_ROWS : WHEEL_ROWS;
-      desk.set({ ...place, top: clampTop(place.top + by, rows.length, height) });
+      desk.set(scroll(place, rows, height, by));
       return true;
     });
     const isMarked = (row: Row) =>

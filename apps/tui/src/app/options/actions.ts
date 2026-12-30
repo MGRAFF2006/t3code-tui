@@ -5,27 +5,48 @@ import type { Action, App, OptionSource, PickRow } from "../types.ts";
 
 const NAMES = 18;
 
+/** How well a value fits: its name begins so, a word in it does, it is in there, or only its group is meant. */
+function rankOf(label: string, words: ReadonlyArray<string>): number {
+  const text = label.toLowerCase();
+  return Math.max(
+    0,
+    ...words.map((word) =>
+      text.startsWith(word) ? 0 : text.includes(` ${word}`) ? 1 : text.includes(word) ? 2 : 3,
+    ),
+  );
+}
+
 function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
   const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
-  return source.groups().flatMap((group) =>
+  const found = source.groups().flatMap((group) =>
     group.values
       .filter(({ label, terms }) => {
         const text = `${group.name} ${label} ${terms ?? ""}`.toLowerCase();
         return words.every((word) => text.includes(word));
       })
-      .map((value, index): PickRow => ({
-        key: value.key,
-        before: [
-          { text: padded(index === 0 ? group.name : "", NAMES), style: QUIET },
-          { text: value.on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } },
-        ],
-        title: value.label,
-        bold: value.on,
-        note: value.note,
-        disabled: value.disabled ?? null,
-        run: value.set,
-      })),
+      .map((value) => ({ group: group.name, value, rank: rankOf(value.label, words) }))
+      // What cannot be chosen comes last, in its group or, once something is typed, of all.
+      .toSorted((a, b) => Number(a.value.disabled != null) - Number(b.value.disabled != null)),
   );
+  const ordered =
+    words.length === 0
+      ? found
+      : found.toSorted(
+          (a, b) =>
+            Number(a.value.disabled != null) - Number(b.value.disabled != null) || a.rank - b.rank,
+        );
+  return ordered.map(({ group, value }, index): PickRow => ({
+    key: value.key,
+    before: [
+      { text: padded(group === ordered[index - 1]?.group ? "" : group, NAMES), style: QUIET },
+      { text: value.on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } },
+    ],
+    title: value.label,
+    bold: value.on,
+    note: value.note,
+    disabled: value.disabled ?? null,
+    run: value.set,
+  }));
 }
 
 function openOptions(app: App) {

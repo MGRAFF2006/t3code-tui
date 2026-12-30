@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
 ▎? Which date format for the trai…  judo-club-site  19m │
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │
+ ○ Refactor the alert rules         homelab          1d │
                                                         │
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhc
  k eeeeeeeeeeeeeeeeeeeee            eeeeeee          ee c
- l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee         eee c
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
- n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee          ee c
+ k eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee         eee c
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
+ k eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee          ee c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
-   eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
+ k eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
                                                         c
  eeeeeeeeeee   eeeeeeeeeeee                             c
                                                         c
@@ -99,7 +99,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhc
                                                         c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-               oooooooooooooooo                         c
+               mmmmmmmmmmmmmmmm                         c
  aaeeeee   aaaaaeeeee   aeeeeeee   aeeeeeee   aaeeeee   aeeeeeee   aaeeeeeeeeeee   aaeeeee                                                                                                   aeeeeeeeee
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -112,8 +112,6 @@ g  needs bold on marked
 h  text on marked
 i  text bold on marked
 j  quiet on marked
-k  running bold
-l  failed bold
-m  done bold
-n  woke bold
-o  needs
+k  quiet bold
+l  done bold
+m  needs

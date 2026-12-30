@@ -17,11 +17,16 @@ import type { Span } from "../../ui/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
+import { isAway } from "./state.ts";
 import { aboutThread, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
 
 const EMPTY: Arranged = { body: [], pinned: [] };
 
-export function createThreadList(app: App): Page {
+export interface ThreadList extends Page {
+  readonly mark: (key: string) => void;
+}
+
+export function createThreadList(app: App): ThreadList {
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
   let height = 10;
@@ -29,14 +34,15 @@ export function createThreadList(app: App): Page {
   let typing = false;
   let open: ReadonlySet<string> = new Set();
   let followed: string | null = null;
+  /** A row to mark as soon as it is there. */
+  let wanted: string | null = null;
 
   const query = () => (filter ? lineText(filter) : "");
   const marked = (): ThreadRow | null =>
     app.overview().threads.find((row) => row.key === state.mark) ?? null;
-  const isAway = () => {
-    const id = marked()?.ref.environmentId;
-    const phase = app.overview().hosts.find((host) => host.environmentId === id)?.phase;
-    return phase !== undefined && phase !== "connected" && phase !== "connecting";
+  const markedAway = () => {
+    const row = marked();
+    return row !== null && isAway(app.overview(), row);
   };
   const set = (next: ListState) => {
     state = next;
@@ -60,7 +66,7 @@ export function createThreadList(app: App): Page {
     else if (state.mark !== null) toggle(state.mark);
   };
 
-  const corner = (): ReadonlyArray<Span> => {
+  const machine = (): ReadonlyArray<Span> => {
     const { hosts } = app.overview();
     const lost = hosts.filter((host) => host.phase !== "connected");
     const first = lost[0];
@@ -91,7 +97,10 @@ export function createThreadList(app: App): Page {
     return "No threads yet. ^N starts the first one.";
   };
 
-  const page: Page = {
+  const page: ThreadList = {
+    mark: (key) => {
+      wanted = key;
+    },
     key: "threads",
     title: () => ({ text: "Threads" }),
     places: () => ["list"],
@@ -108,7 +117,7 @@ export function createThreadList(app: App): Page {
           : [
               "page.step",
               "page.enter",
-              ...(isAway() ? ["app.goOn"] : []),
+              ...(markedAway() ? ["app.goOn"] : []),
               "page.filter",
               "thread.settle",
               "app.quit",
@@ -116,7 +125,7 @@ export function createThreadList(app: App): Page {
               "app.new",
               "app.next",
             ],
-    corner,
+    beside: machine,
     marked: () => (marked() ? ["thread"] : []),
     thread: () => marked()?.ref ?? null,
     body: (surface, view) => {
@@ -133,6 +142,10 @@ export function createThreadList(app: App): Page {
         }),
       );
       state = reconcile(state, list, height);
+      if (wanted !== null) {
+        state = markKey(state, list, height, wanted);
+        if (state.mark === wanted) wanted = null;
+      }
       // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
       const beside = app.openKey();
       if (beside !== followed) {
@@ -163,7 +176,7 @@ export function createThreadList(app: App): Page {
       const { threads } = app.overview();
       if (filter === null || query().trim() === "")
         return { left: typing ? [{ text: "Filter", style: { bold: true } }] : [], right: [] };
-      const found = threads.filter((row) => matches(row, query())).length;
+      const found = threads.filter((row) => matches(row, query(), app.overview())).length;
       return {
         left: typing
           ? [{ text: "Filter", style: { bold: true } }]

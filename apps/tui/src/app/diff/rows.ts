@@ -177,6 +177,18 @@ export function step(place: Place, rows: ReadonlyArray<Row>, height: number, by:
   return { ...place, top: by > 0 ? clampTop(Infinity, rows.length, height) : 0 };
 }
 
+/** The wheel moves the view and takes the mark along at the edge. */
+export function scroll(place: Place, rows: ReadonlyArray<Row>, height: number, by: number): Place {
+  const top = clampTop(place.top + by, rows.length, height);
+  const now = findMark(rows, place.mark);
+  if (now < 0) return { ...place, top };
+  const [start, end] = extent(rows, now);
+  if (end > top && start < top + height) return { ...place, top };
+  const inSight = (row: Row, at: number) => !row.passed && at >= top && at < top + height;
+  const row = rows[by > 0 ? rows.findIndex(inSight) : rows.findLastIndex(inSight)];
+  return row ? { mark: markOf(row), top, from: null } : { ...place, top };
+}
+
 export function turn(place: Place, rows: ReadonlyArray<Row>, height: number, by: 1 | -1): Place {
   const top = clampTop(place.top + by * Math.max(1, height - 2), rows.length, height);
   const inSight = (row: Row, at: number) => !row.passed && at >= top && at < top + height;

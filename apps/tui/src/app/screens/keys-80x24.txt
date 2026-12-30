@@ -4,9 +4,8 @@
 ───────────────────────────────────────────────────────────────────── ↑ 3 lines
    New since you left, 30m ago ────────────────────────────────────────────────
 
- ▸ Worked for 16s                                                         20:29
 
- Keys ──────────────────────────────────────────────────────────────────────────
+ Keys ──────────────────────────────────────────────────────────────── ↓ 4 more
    Everywhere                          Reading
    ^G      next that needs you         ↑↓      move (also j k)
    ^K      threads and commands        Enter   open or close
@@ -15,12 +14,13 @@
    ^O      model and options           g G     start, end
    ^F      find                        Tab     write, and back to reading
    ^Q      quit, agents go on          c       copy
-   ^Z      undo                        Esc     one place back
-   ^R      retry, resume, reconnect    m       all actions for the marked one
+   ^Z      undo: There is nothing to…  Esc     one place back
+   ^R      retry, resume, reconnect    + -     width of the thread list: The l…
+                                       w       hide or show the thread list: H…
+                                       m       all actions for the marked one
                                        s z     settle, snooze
+                                       ^S      steer instead of queue, or the…
                                        ^V      paste an image
-                                       a       open or close all calls of the…
-                                       b       open in the browser
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
@@ -29,9 +29,8 @@
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 
- b bbbbbbbbbbbbbb                                                         bbbbb
 
- aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
    bbbbbbbbbb                          bbbbbbb
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
@@ -40,11 +39,12 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            aaaaaaaa
+           bbbbbbbbbbbbbbbbbbbbbbbbbb  aaaaaaaa
+   aaaaaaaa                                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                        aaaaaaaa
                                        aaaaaaaa
-                                       aaaaaaaa
+                                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                        aaaaaaaa
  bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

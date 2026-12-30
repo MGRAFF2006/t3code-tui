@@ -56,7 +56,10 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
     draw: (surface) => lines.forEach((line, y) => surface.line(y, line)),
   });
   if (sheet.kind === "ask")
-    return sheet.about ? fixed(paragraph(sheet.about, width, { style: QUIET })) : null;
+    // Its name stands in the rule right above the line.
+    return sheet.about
+      ? { ...fixed(paragraph(sheet.about, width, { style: QUIET })), title: [] }
+      : null;
   if (sheet.kind === "text") {
     const lines = sheet.lines(width);
     const height = Math.min(lines.length, most);
@@ -183,7 +186,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
         })
       : NO_ROWS;
 
-  drawTitle(surface, 0, column, page.title(), options.corner);
+  drawTitle(surface, 0, column, page.title(), options.corner, page.beside?.());
   if (top === 2)
     drawRule(
       surface,
@@ -205,7 +208,12 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     drawRule(surface, bottom, column, raised.title, raised.right);
     raised.draw(inColumn(bottom + 1, sheetRows));
   }
-  const status = statusOf(options, column.width, raised ? 0 : seen.below);
+  const own = statusOf(options, column.width, raised ? 0 : seen.below);
+  // Without a rule under the title the lower one says what is hidden above.
+  const status =
+    top === 1 && seen.above > 0 && sheet === null
+      ? { left: own.left, right: [quiet(`↑ ${seen.above} ${seen.above === 1 ? "line" : "lines"}`)] }
+      : own;
   drawRule(surface, foot, column, status.left, status.right);
   if (line)
     drawLine(inColumn(0, height), foot + 1, boxed, {

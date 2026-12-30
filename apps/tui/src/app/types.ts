@@ -143,6 +143,8 @@ export interface Page {
   } | null;
   /** What is over the count at the top right, such as `offline`. */
   readonly corner?: () => ReadonlyArray<Span> | null;
+  /** Left of that count, and the first to go when room is short: the machine. */
+  readonly beside?: () => ReadonlyArray<Span>;
   /** Events before anything else sees them. True: done. For suggestions and requests. */
   readonly before?: (event: TerminalEvent) => boolean;
   /** Everything no action and no line wanted. */
@@ -302,6 +304,8 @@ export interface App {
 
   readonly open: (sheet: Sheet) => void;
   readonly closeSheets: () => void;
+  /** No sheet is open. */
+  readonly isFree: () => boolean;
 
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
@@ -317,6 +321,8 @@ export interface App {
     done?: {
       readonly say?: string;
       readonly undo?: () => Promise<Result>;
+      /** The thread it is about, by its key. An undo marks its row again. */
+      readonly about?: string;
       /** What the status rule says when the answer takes its time. */
       readonly busy?: string;
     },
@@ -332,7 +338,8 @@ export interface App {
   readonly undo: {
     readonly possible: () => boolean;
     readonly run: () => void;
-    readonly push: (step: () => Promise<Result>) => void;
+    /** `about` is the thread whose row is marked again afterwards. */
+    readonly push: (step: () => Promise<Result>, about?: string) => void;
   };
   /** Two presses of Ctrl+C: the first says what the second will do. */
   readonly arm: (words: string, run: () => void, still: () => boolean) => void;

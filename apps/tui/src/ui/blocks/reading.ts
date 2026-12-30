@@ -79,9 +79,6 @@ export function scrollTo(state: ReadingState, all: Measured, wanted: number): Re
   };
 }
 
-export const scrollBy = (state: ReadingState, all: Measured, by: number) =>
-  scrollTo(state, all, topOf(state, all) + by);
-
 const canMark = (part: Part | undefined) => part !== undefined && part.markable !== false;
 
 /** The marked part, or the last one in sight when the marked one is gone. */
@@ -90,6 +87,19 @@ export function markedIndex(state: ReadingState, all: Measured): number {
   if (index >= 0) return index;
   const bottom = topOf(state, all) + all.height;
   return all.parts.findLastIndex((part, at) => canMark(part) && all.starts[at]! < bottom);
+}
+
+/** The wheel moves the view and takes the mark along at the edge. */
+export function scrollBy(state: ReadingState, all: Measured, by: number): ReadingState {
+  const moved = scrollTo(state, all, topOf(state, all) + by);
+  const marked = indexOf(all, state.mark);
+  if (marked < 0) return moved;
+  const top = topOf(moved, all);
+  const inSight = (part: Part | undefined, at: number) =>
+    canMark(part) && all.starts[at]! + all.heights[at]! > top && all.starts[at]! < top + all.height;
+  if (inSight(all.parts[marked], marked)) return moved;
+  const next = by > 0 ? all.parts.findIndex(inSight) : all.parts.findLastIndex(inSight);
+  return next < 0 ? moved : { ...moved, mark: all.parts[next]!.block.key };
 }
 
 /** Marks a part and scrolls no further than needed to show it, its beginning first. */

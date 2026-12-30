@@ -1,10 +1,10 @@
 /**
- * `t3-tui`: opens the terminal, paints what the last run saved, then connects. Only what the first screen needs is
- * loaded before it.
+ * `t3-tui`: takes the keyboard, opens the terminal, paints what the last run saved, then connects. Only what the first
+ * screen needs is loaded before it.
  */
 // oxlint-disable effecttsgo/global-console, effecttsgo/global-timers -- the outermost layer
-import { readArguments, HELP } from "./app/arguments.ts";
 import { licenses, version } from "./about.ts";
+import { HELP, readArguments } from "./app/arguments.ts";
 
 const given = readArguments(process.argv.slice(2));
 
@@ -19,7 +19,16 @@ else if (given.kind === "wrong") {
     "T3 Code needs a terminal to draw in, but its input or output goes somewhere else.\nStart `t3-tui` without a pipe. Over SSH use `ssh -t HOST t3-tui`.",
   );
   process.exitCode = 1;
-} else await start(given);
+} else {
+  // Keys typed while the program loads are kept by the system and read by the first screen, not by the shell.
+  process.stdin.setRawMode(true);
+  try {
+    await start(given);
+  } catch (error) {
+    process.stdin.setRawMode(false);
+    throw error;
+  }
+}
 
 async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run" }>) {
   const [{ openTerminal }, { createRenderer }, { createApp }, settings] = await Promise.all([
@@ -42,6 +51,8 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
         }
       : (await import("./app/demo.ts")).demoClient(demo);
 
+  // The terminal remembers how it finds the keyboard and leaves it so, therefore as the shell had it.
+  process.stdin.setRawMode(false);
   const terminal = openTerminal();
   const renderer = createRenderer(terminal);
   let leaving = false;
@@ -50,7 +61,10 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
     renderer,
     client,
     clock,
-    settings: demo === null ? settings.settingsFile() : settings.settingsInMemory(),
+    settings:
+      demo === null
+        ? settings.settingsFile()
+        : settings.settingsInMemory(demo === "first" ? {} : { symbols: "plain" }),
     folder: process.cwd(),
     quit: () => {
       if (leaving) return;
@@ -63,12 +77,14 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
       void client.close().finally(() => process.exit(0));
     },
   });
-  const [{ connectAtStart, firstThread }, { loadMatching }] = await Promise.all([
+  const [{ connectAtStart, firstThread }, { loadMatching }, { askWhenListed }] = await Promise.all([
     import("./app/connect/start.ts"),
     import("./app/matching.ts"),
+    import("./app/preferences/actions.ts"),
   ]);
   if (thread !== null) (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
   await connectAtStart(app, pair);
   if (thread === null) firstThread(app);
+  askWhenListed(app);
   await loadMatching();
 }

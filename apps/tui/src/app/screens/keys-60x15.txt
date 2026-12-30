@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    New since you left, 30m ago ────────────────────────────
- Keys ─────────────────────────────────────────── ↓ 15 more
+ Keys ─────────────────────────────────────────── ↓ 20 more
    Reading
    ↑↓      move (also j k)
    Enter   open or close

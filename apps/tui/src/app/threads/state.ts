@@ -1,7 +1,7 @@
 /** What a thread's state looks like and says. The words are those of the desktop app. */
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import type { Ink, Span } from "../../ui/types.ts";
-import type { ThreadRow } from "../../client/types.ts";
+import type { Overview, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
 export interface ThreadState {
@@ -41,7 +41,16 @@ const WORKING = state("working", "Working", "working");
 const WAITING = state("waiting", "Waiting", "quiet");
 const DRAFT = state("draft", "Draft", "quiet");
 
-export function stateOf(row: ThreadRow): ThreadState {
+const AWAY = state("offline", "Offline", "quiet");
+
+/** A machine that does not answer. What its threads did last may no longer be true. */
+export const isAway = ({ hosts }: Overview, row: ThreadRow): boolean => {
+  const phase = hosts.find((host) => host.environmentId === row.ref.environmentId)?.phase;
+  return phase === "reconnecting" || phase === "offline" || phase === "blocked";
+};
+
+export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
+  if (isAway(overview, row)) return AWAY;
   const known = BY_STATUS[row.status];
   if (known) return known;
   if (row.planReady) return PLAN;
@@ -59,10 +68,17 @@ export const stateIcon = ({ symbol }: ThreadState): Span | null =>
 
 const NEEDS: ReadonlySet<ThreadRow["status"]> = new Set(["approval", "input", "action", "request"]);
 
-export const needsYou = (row: ThreadRow) =>
+const needsYou = (row: ThreadRow) =>
   row.shelf === "active" && (NEEDS.has(row.status) || row.planReady);
 
-const hasNews = (row: ThreadRow) => row.shelf === "active" && stateOf(row).loud && !needsYou(row);
+/** The threads that wait for the person, on machines that can take an answer. */
+export const waiting = (overview: Overview): ReadonlyArray<ThreadRow> =>
+  overview.threads.filter((row) => needsYou(row) && !isAway(overview, row));
+
+const withNews = (overview: Overview): ReadonlyArray<ThreadRow> =>
+  overview.threads.filter(
+    (row) => row.shelf === "active" && stateOf(row, overview).loud && !needsYou(row),
+  );
 
 /** Threads Ctrl+G already went to. Another change of the thread makes it new again. */
 const passed = new WeakMap<App["client"], Set<string>>();
@@ -75,8 +91,10 @@ export function nextForYou(app: App): ThreadRow | null {
   const page = app.page().thread?.();
   const here = page && !app.page().places().includes("list") ? app.rowOf(page) : null;
   if (here) seen.add(markOf(here));
-  const rows = app.overview().threads.filter((row) => row.key !== here?.key);
-  const wanted = [...rows.filter(needsYou), ...rows.filter(hasNews)];
+  const overview = app.overview();
+  const wanted = [...waiting(overview), ...withNews(overview)].filter(
+    (row) => row.key !== here?.key,
+  );
   const next = wanted.find((row) => !seen.has(markOf(row)));
   if (next) return next;
   seen.clear();

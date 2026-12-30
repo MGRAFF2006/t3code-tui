@@ -21,7 +21,7 @@
 
  ❯ When it is done, compare the checksums.                               queued
 
- ○ laptop is offline ─────────────────────────────────────── last contact 21:00
+ ○ laptop is offline ─────────────────────────────────────── last contact 19:00
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^S send later   ^R try now   Esc read       ^K all commands
 --------------------------------------------------------------------------------

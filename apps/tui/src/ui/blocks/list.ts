@@ -125,13 +125,12 @@ export function move(state: ListState, list: Arranged, height: number, by: numbe
 export const page = (state: ListState, list: Arranged, height: number, by: 1 | -1) =>
   move(state, list, height, by * Math.max(1, visibleRows(list, height) - 1));
 
-/** The wheel moves the view and leaves the mark alone. */
-export const scroll = (
-  state: ListState,
-  list: Arranged,
-  height: number,
-  by: number,
-): ListState => ({
-  ...state,
-  top: clampTop(state.top + by, list, height),
-});
+/** The wheel moves the view and takes the mark along at the edge, so no letter acts on a row nobody sees. */
+export function scroll(state: ListState, list: Arranged, height: number, by: number): ListState {
+  const top = clampTop(state.top + by, list, height);
+  const last = top + visibleRows(list, height) - 1;
+  if (state.at < 0 || (state.at >= top && state.at <= last)) return { ...state, top };
+  const inSight = markable(list).filter(({ at }) => at !== null && at >= top && at <= last);
+  const next = state.at < top ? inSight[0] : inSight.at(-1);
+  return next ? { mark: next.key, at: next.at ?? -1, top } : { ...state, top };
+}

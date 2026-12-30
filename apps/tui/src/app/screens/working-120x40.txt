@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
-▎$ Watch the restore run               5m │
- ✗ Nightly backup check fails on pr…  43m │
+▎○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
- ◷ Plan the switch to ZFS mirrors      2d │
+ ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
-   Refactor the alert rules            1d │
+ ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
                                           │
@@ -37,9 +37,9 @@
                                           │
                                           │ ❯ When it is done, compare the checksums.                            queued
                                           │
-──────────────────────────────────────────│ ○ laptop is offline ──────────────────────────────────── last contact 21:00
- homelab  Running command  laptop does n… │ ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^O options   ^J new line        ^K all commands
+──────────────────────────────────────────│ ○ laptop is offline ──────────────────────────────────── last contact 19:00
+ homelab  Offline  laptop does not answe… │ ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options            ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaa   ddddddd                                     eeeeeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -47,11 +47,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
 dg                                     dd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+ g ddddddddddddddddddddddddddddddddd  ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ g dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
-   dddddddddddddddddddddddd            dd c
+ g dddddddddddddddddddddddd            dd c
                                           c
  ddddddddddd   dddddddddddd               c
                                           c
@@ -79,8 +79,8 @@ dg                                     dd c
                                           c d ddddddddddddddddddddddddddddddddddddddd                            dddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccc dddddddddddddddddd
-        jjjjjjjjjjjjjjjjjdddddddddddddddd c k
- aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aadddddddd   aaddddddddd        aaddddddddddddd
+        ddddddddddddddddddddddddddddddddd c i
+ aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd            aaddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
@@ -88,8 +88,6 @@ c  rule
 d  quiet
 e  woke bold
 f  needs bold
-g  running bold
-h  failed bold
-i  done bold
-j  running
-k  accent bold
+g  quiet bold
+h  done bold
+i  accent bold

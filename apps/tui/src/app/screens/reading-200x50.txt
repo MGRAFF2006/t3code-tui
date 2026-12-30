@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
 ▎  Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │
+ ○ Refactor the alert rules         homelab          1d │
                                                         │
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
  f ddddddddddddddddddddd            ddddddd          dd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c
 d                                   dddddddddd      ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
-   dddddddddddddddddddddddd         ddddddd          dd c
+ f dddddddddddddddddddddddd         ddddddd          dd c
                                                         c
  ddddddddddd   dddddddddddd                             c
                                                         c
@@ -79,24 +79,24 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c                  d dddddddddddddd                                                                                     ddddd
                                                         c
-                                                        c                 i
-                                                        c                 i
-                                                        c                 i
-                                                        c                 i  ddjjjjjjj                aaaaaaaa
-                                                        c                 i  dd
-                                                        c                 i
-                                                        c                 i    kkkkkk kkkkkkkk
-                                                        c                 i      kkkkkk
-                                                        c                 i
-                                                        c                 i
-                                                        c                 i  aaaa        aaaaaa   aaaaa
-                                                        c                 i  cccccccccccccccccccccccccc
-                                                        c                 i
-                                                        c                 i
-                                                        c                 i
-                                                        c                 i
+                                                        c                 g
+                                                        c                 g
+                                                        c                 g
+                                                        c                 g  ddhhhhhhh                aaaaaaaa
+                                                        c                 g  dd
+                                                        c                 g
+                                                        c                 g    iiiiii iiiiiiii
+                                                        c                 g      iiiiii
+                                                        c                 g
+                                                        c                 g
+                                                        c                 g  aaaa        aaaaaa   aaaaa
+                                                        c                 g  cccccccccccccccccccccccccc
+                                                        c                 g
+                                                        c                 g
+                                                        c                 g
+                                                        c                 g
                                                         c
-                                                        c                  d                 lllmm                                                                            ddddddd
+                                                        c                  d                 jjjkk                                                                            ddddddd
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
            dddddddddddddddddd                           c                  c ddddddddddddddddddddddddddddddddddddddddddd
@@ -107,11 +107,9 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  woke bold
-i  accent
-j  code
-k  keyword
-l  added
-m  removed
+f  quiet bold
+g  accent
+h  code
+i  keyword
+j  added
+k  removed

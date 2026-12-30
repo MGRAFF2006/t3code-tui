@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Threads                                     laptop offline
+ Threads                     laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
@@ -16,24 +16,24 @@
  scoreboard  Pinned
  1 2 3 4 choose   Esc back                       ? all keys
 ------------------------------------------------------------
- aaaaaaa                                     bbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
    dddddddd
  ddddddddddd   dddddddddddd
- aaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaa            ddddddd
    aaa            ddddddd
    aaa            ddddddd
    aaa
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
            dddddddd
  aaaaaaaddddddd   aaaddddd                       addddddddd
 ------------------------------------------------------------
 a  text bold
 b  woke
-c  rule
+c  needs bold
 d  quiet
-e  needs bold
+e  rule

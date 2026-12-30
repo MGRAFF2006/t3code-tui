@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
-▎$ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │
+▎○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │
+ ○ Refactor the alert rules         homelab          1d │
                                                         │
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │
@@ -47,9 +47,9 @@
                                                         │
                                                         │                  ❯ When it is done, compare the checksums.                                                           queued
                                                         │
-────────────────────────────────────────────────────────│───────────────── ○ laptop is offline ─────────────────────────────────────────────────────────────────── last contact 21:00 ──────────────────
- homelab  Running command  laptop does not answer. Che… │                  ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^O options   ^J new line                                                                                        ^K all commands
+────────────────────────────────────────────────────────│───────────────── ○ laptop is offline ─────────────────────────────────────────────────────────────────── last contact 19:00 ──────────────────
+ homelab  Offline  laptop does not answer.              │                  ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                              ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaa   ddddddd                                                                    eeeeeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
 dg                                  ddddddd          dd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c
+ g dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ g dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
-   dddddddddddddddddddddddd         ddddddd          dd c
+ g dddddddddddddddddddddddd         ddddddd          dd c
                                                         c
  ddddddddddd   dddddddddddd                             c
                                                         c
@@ -99,8 +99,8 @@ dg                                  ddddddd          dd c
                                                         c                  d ddddddddddddddddddddddddddddddddddddddd                                                           dddddd
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbb ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddd cccccccccccccccccc
-        jjjjjjjjjjjjjjjjjdddddddddddddddddddddddddddddd c                  k
- aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aadddddddd   aaddddddddd                                                                                        aaddddddddddddd
+        dddddddddddddddddddddddddddddddddd              c                  i
+ aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd                                                                              aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
@@ -108,8 +108,6 @@ c  rule
 d  quiet
 e  woke bold
 f  needs bold
-g  running bold
-h  failed bold
-i  done bold
-j  running
-k  accent bold
+g  quiet bold
+h  done bold
+i  accent bold

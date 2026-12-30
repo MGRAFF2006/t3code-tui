@@ -34,6 +34,7 @@ function settle(app: App, row: ThreadRow) {
   void app
     .act(() => app.client.settle(ref, !settled), {
       say: settled ? "Reopened. ^Z undoes" : "Settled. ^Z undoes",
+      about: row.key,
       undo: () =>
         shelf === "snoozed"
           ? app.client.snooze(ref, snoozedUntil)
@@ -49,6 +50,7 @@ function snooze(app: App, row: ThreadRow) {
   if (shelf === "snoozed") {
     void app.act(() => app.client.snooze(ref, null), {
       say: "Awake again. ^Z undoes",
+      about: row.key,
       undo: () => app.client.snooze(ref, snoozedUntil),
     });
     return;
@@ -66,6 +68,7 @@ function snooze(app: App, row: ThreadRow) {
           void app
             .act(() => app.client.snooze(ref, until), {
               say: `Snoozed: ${[label, when].filter(Boolean).join(", ")}. ^Z undoes`,
+              about: row.key,
               undo: () =>
                 shelf === "settled" ? app.client.settle(ref, true) : app.client.snooze(ref, null),
             })
@@ -168,7 +171,8 @@ export const threadActions: ReadonlyArray<Action> = [
     hint: "rename",
     help: "rename",
     when: reachable,
-    run: withThread((app, { ref, title }) =>
+    run: withThread((app, row) => {
+      const { ref, title } = row;
       app.open({
         kind: "ask",
         title: "Rename thread",
@@ -180,12 +184,13 @@ export const threadActions: ReadonlyArray<Action> = [
           if (text.trim() !== title)
             void app.act(() => app.client.rename(ref, text), {
               say: "Renamed. ^Z undoes",
+              about: row.key,
               undo: () => app.client.rename(ref, title),
             });
           return null;
         },
-      }),
-    ),
+      });
+    }),
   },
   {
     id: "thread.copyId",

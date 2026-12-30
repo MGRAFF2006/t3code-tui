@@ -21,9 +21,9 @@
    ──────────────────────────
    1 pause      0.9 s    0 ms
 
- ○ Reconnecting to homelab-dev   ↓ 5 more, End for late… ─── last contact 21:00
+ ○ Reconnecting to homelab-dev, next try in 5s   ↓ 5 mo… ─── last contact 21:00
  ❯ Keep writing. Messages are sent when homelab-dev is back.
- Enter send later   ^R try now   Esc read   ^O options          ^K all commands
+ Enter send later   ^R try now   Esc read   ^D diff             ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                   ccccccc
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
@@ -46,9 +46,9 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    dddddddddddddddddddddddddd
 
 
- gggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbb ddd bbbbbbbbbbbbbbbbbb
+ gggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbb ddd bbbbbbbbbbbbbbbbbb
  h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbbbbb          aabbbbbbbbbbbbb
+ aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb             aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

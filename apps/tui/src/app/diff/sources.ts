@@ -37,6 +37,8 @@ export function sourceTitle(
       return "Uncommitted";
     case "branch":
       return `Against ${source.base ?? base ?? "the main branch"}`;
+    case "pull request":
+      return `Changes of #${source.number}`;
     case "commit": {
       const known = commits.find((commit) => commit.sha === source.sha);
       return known

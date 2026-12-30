@@ -58,7 +58,7 @@ function key(host: RouteHost, event: KeyEvent): void {
   }
   const sheet = host.sheet();
   if (sheet) {
-    if (!sheetEvent(sheet, event, host)) runKey(host, name, true);
+    if (!sheetEvent(sheet, event, host) && name !== "ctrl+z") runKey(host, name, true);
     return;
   }
   const page = app.page();
@@ -69,6 +69,11 @@ function key(host: RouteHost, event: KeyEvent): void {
     if (step.handled) {
       if (step.copy !== null) host.copy(step.copy);
       line.change(step.state);
+      return;
+    }
+    // With a cursor only text is undone, so that nobody brings back a thread while they mean a word.
+    if (name === "ctrl+z") {
+      app.say("There is no change in the text to undo.");
       return;
     }
   }

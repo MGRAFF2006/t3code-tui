@@ -1,21 +1,18 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
-────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 2 lines ──────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
- ! Add keyboard control for penal…  scoreboard      11m │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
- ? Which date format for the trai…  judo-club-site  19m │                    it.
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
-▎  Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ Worked for 16s                                                                                     20:29
+ ! Add keyboard control for penal…  scoreboard      11m │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │                  ▸ Worked for 16s                                                                                     20:29
+ ○ Nightly backup check fails on…   homelab         43m │
+▎  Golden score timer drifts afte…  scoreboard      30m │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    that had already passed.
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
-                                                        │                    that had already passed.
- ▸ 1 snoozed   ▸ 61 settled                             │
-                                                        │                    - `Timer` now stores the deadline and derives the rest from it.
+ ○ Refactor the alert rules         homelab          1d │                    - `Timer` now stores the deadline and derives the rest from it.
                                                         │                    - Pausing keeps the exact remainder in milliseconds.
-                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │                      export function remaining(timer: Timer, now: number) {
                                                         │                        return timer.pausedAt === null ? timer.deadline - now : timer.deadline - timer.pausedAt;
                                                         │                      }
@@ -38,12 +35,15 @@
                                                         │                    ^O      model and options           g G     start, end
                                                         │                    ^F      find                        Tab     write, and back to reading
                                                         │                    ^Q      quit, agents go on          c       copy
-                                                        │                    ^Z      undo                        Esc     one place back
+                                                        │                    ^Z      undo: There is nothing to…  Esc     one place back
                                                         │                    ^R      retry, resume, reconnect    + -     width of the thread list
                                                         │                                                        w       hide or show the thread list
                                                         │                                                        m       all actions for the marked one
                                                         │                                                        s z     settle, snooze
+                                                        │                                                        ^S      steer instead of queue, or the other way round: not here
                                                         │                                                        ^V      paste an image
+                                                        │                                                        e       edit from here, on your message: not here
+                                                        │                                                        x       remove a queued message: not here
                                                         │                                                        a       open or close all calls of the turn
                                                         │                                                        b       open in the browser
                                                         │
@@ -52,23 +52,20 @@
  Esc back   ^K find any command by name
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    aaa
- f ddddddddddddddddddddd            ddddddd          dd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ f ddddddddddddddddddddd            ddddddd          dd c                  d dddddddddddddd                                                                                     ddddd
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c
 d                                   dddddddddd      ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c                  d dddddddddddddd                                                                                     ddddd
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
-   dddddddddddddddddddddddd         ddddddd          dd c
-                                                        c
- ddddddddddd   dddddddddddd                             c
-                                                        c                    ddiiiiiii                aaaaaaaa
+ f dddddddddddddddddddddddd         ddddddd          dd c                    ddggggggg                aaaaaaaa
                                                         c                    dd
-                                                        c
-                                                        c                      jjjjjj jjjjjjjj
-                                                        c                        jjjjjj
+ ddddddddddd   dddddddddddd                             c
+                                                        c                      hhhhhh hhhhhhhh
+                                                        c                        hhhhhh
                                                         c
                                                         c
                                                         c                    aaaa        aaaaaa   aaaaa
@@ -78,7 +75,7 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  d                 kkkll                                                                            ddddddd
+                                                        c                  d                 iiijj                                                                            ddddddd
                                                         c
                                                         cccccccccccccccccc aaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    dddddddddd                          ddddddd
@@ -89,12 +86,15 @@ d                                   dddddddddd      ddd c
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
+                                                        c                            dddddddddddddddddddddddddd  aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
-                                                        c                    aaaaaaaa                            aaaaaaaa
                                                         c                                                        aaaaaaaa
                                                         c                                                        aaaaaaaa
                                                         c                                                        aaaaaaaa
+                                                        c                                                                dddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         c                                                        aaaaaaaa
+                                                        c                                                                ddddddddddddddddddddddddddddddddddddddddd
+                                                        c                                                                ddddddddddddddddddddddddddddddddd
                                                         c                                                        aaaaaaaa
                                                         c                                                        aaaaaaaa
                                                         c
@@ -107,10 +107,8 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  woke bold
-i  code
-j  keyword
-k  added
-l  removed
+f  quiet bold
+g  code
+h  keyword
+i  added
+j  removed

@@ -136,6 +136,7 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     run: (app) => {
       const listHidden = !app.settings().listHidden;
       app.change({ listHidden });
+      if (listHidden) app.focusPage();
       app.say(
         listHidden
           ? "Thread list hidden. Esc still goes to it, w brings it back."

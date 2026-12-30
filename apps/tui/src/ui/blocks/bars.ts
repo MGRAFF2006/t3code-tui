@@ -41,26 +41,32 @@ export interface Title {
 /** Below this there is only room for the title itself. */
 const WHERE_FROM = 61;
 
+/** Less than this of a project or machine name says nothing. */
+const LEAST = 6;
+
+/** `right` always has its place. The title comes next, then `beside` it, then `soft`, such as the machine. */
 export function drawTitle(
   surface: Surface,
   y: number,
   column: Column,
   title: Title,
   right: ReadonlyArray<Span>,
+  soft: ReadonlyArray<Span> = [],
 ): void {
   const { x, width } = column;
   const rightWidth = spansWidth(right);
+  const room = width - 2 - (rightWidth ? rightWidth + 3 : 0);
+  const used = surface.text(x + 1, y, title.text, { bold: true }, room);
+  if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
+  let left = room - used;
   const where: ReadonlyArray<Span> =
     width >= WHERE_FROM && (title.where || title.more)
       ? [quiet(title.where ?? ""), ...(title.more ?? [])]
       : [];
-  // What stands behind the title may take half of the row, never more.
-  const most = Math.floor(width / 2);
-  const taken = where.length > 0 ? Math.min(most, spansWidth(where)) + 3 : 0;
-  const room = width - 2 - (rightWidth ? rightWidth + 3 : 0) - taken;
-  const used = surface.text(x + 1, y, title.text, { bold: true }, room);
-  if (taken > 0) surface.text(x + 1 + used + 3, y, where, undefined, taken - 3);
-  if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
+  if (where.length > 0 && left - 3 >= LEAST)
+    left -= 3 + surface.text(x + 1 + used + 3, y, where, undefined, left - 3);
+  const softWidth = Math.min(spansWidth(soft), left - 3);
+  if (softWidth >= LEAST) surface.text(x + 1 + room - softWidth, y, soft, undefined, softWidth);
 }
 
 export interface Hint {

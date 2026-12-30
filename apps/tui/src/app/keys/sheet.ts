@@ -1,6 +1,6 @@
 /** `?`: the keys of the place you are in, made from the action table. */
 import { padded, QUIET } from "../../ui/blocks/text.ts";
-import { measure } from "../../ui/text/cells.ts";
+import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import type { Action, App } from "../types.ts";
 
@@ -10,6 +10,8 @@ const KEY = 8;
 interface Entry {
   readonly keys: string;
   readonly words: string;
+  /** Why it cannot work right now. */
+  readonly reason: string | null;
 }
 
 const NAMES: Readonly<Record<string, string>> = {
@@ -18,16 +20,19 @@ const NAMES: Readonly<Record<string, string>> = {
   write: "Writing",
 };
 
+/** Every key of the place, also one that cannot work on the marked row. What is only for other places is left out. */
 function entries(app: App, actions: ReadonlyArray<Action>): ReadonlyArray<Entry> {
-  return actions
-    .filter((action) => {
-      const possible = app.table.possible(action);
-      return action.help !== undefined && (possible === true || (possible && isGlobal(action)));
-    })
-    .map((action) => ({
-      keys: action.helpKeys ?? app.table.keyOf(action),
-      words: typeof action.help === "function" ? action.help(app) : action.help!,
-    }));
+  return actions.flatMap((action): ReadonlyArray<Entry> => {
+    const possible = app.table.possible(action);
+    if (action.help === undefined || (possible === false && action.where === undefined)) return [];
+    return [
+      {
+        keys: action.helpKeys ?? app.table.keyOf(action),
+        words: typeof action.help === "function" ? action.help(app) : action.help,
+        reason: possible === true ? null : possible === false ? "not here" : possible,
+      },
+    ];
+  });
 }
 
 const isGlobal = ({ keys, where }: Action) =>
@@ -36,9 +41,14 @@ const isGlobal = ({ keys, where }: Action) =>
 const ORDER = "gkndofcqptzr";
 const orderOf = ({ keys }: Action) => ORDER.indexOf(keys?.[0]?.at(-1) ?? "");
 
-const cell = ({ keys, words }: Entry): ReadonlyArray<Span> => [
-  { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: { bold: true } },
-  { text: words },
+const cell = (
+  { keys, words, reason }: Entry,
+  width = Number.POSITIVE_INFINITY,
+): ReadonlyArray<Span> => [
+  { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: { bold: reason === null } },
+  reason === null
+    ? { text: words }
+    : { text: shorten(`${words}: ${reason}`, width - KEY), style: QUIET },
 ];
 
 export function openKeys(app: App): void {
@@ -81,9 +91,9 @@ export function openKeys(app: App): void {
       ...Array.from({ length: rows }, (_, index) => ({
         spans: [
           start,
-          ...groups.flatMap(({ entries: all }) => {
+          ...groups.flatMap(({ entries: all }, side) => {
             const entry = all[index];
-            return column(entry ? cell(entry) : []);
+            return column(entry ? cell(entry, side === 0 ? COLUMN - 2 : undefined) : []);
           }),
         ],
       })),

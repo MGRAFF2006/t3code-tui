@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Threads                                                 homelab-dev connecting
+ Threads                                 homelab-dev connecting   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
 ▎  Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
@@ -25,11 +25,11 @@
  scoreboard  Opus 5.5  Pinned
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
- aaaaaaa                                                 bbbbbbbbbbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffeeeeeeeffe
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     hhhhhhhhhhhhhhhh  bbbbbbbbbb      bbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  hhhhhhhhhhhhhh    bbbbbbbbbbbbbb  bbb
+ aaaaaaa                                 bbbbbbbbbbbbbbbbbbbbbb   cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggggfffffffggf
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     hhhhhhhhhhhhhhhh  bbbbbbbbbb      bbb
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  hhhhhhhhhhhhhh    bbbbbbbbbbbbbb  bbb
  i bbbbbbbbbbbbbbbbbbbbb                  jjjjjjjjjjjjjjj   bbbbbbb          bb
  k aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  llllll            bbbbbbb         bbb
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  nnnn              bbbbbbbbbb      bbb
@@ -46,17 +46,17 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffeeeeeeeffe
 
 
 
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
            bbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb     abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
-c  rule
-d  accent on marked
-e  text on marked
-f  quiet on marked
-g  needs bold
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
 h  needs
 i  running bold
 j  running

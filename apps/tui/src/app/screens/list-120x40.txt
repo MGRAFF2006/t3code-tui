@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │
 ▎? Which date format for the traini…  19m │
- $ Watch the restore run               5m │
- ✗ Nightly backup check fails on pr…  43m │
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
- ◷ Plan the switch to ZFS mirrors      2d │
+ ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
-   Refactor the alert rules            1d │
+ ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
                                           │
@@ -47,11 +47,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhc
  k eeeeeeeeeeeeeeeeeeeee               ee c
- l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c
- n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      ee c
+ k eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eee c
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c
+ k eeeeeeeeeeeeeeeeeeeeeeeeeeeeee      ee c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
-   eeeeeeeeeeeeeeeeeeeeeeee            ee c
+ k eeeeeeeeeeeeeeeeeeeeeeee            ee c
                                           c
  eeeeeeeeeee   eeeeeeeeeeee               c
                                           c
@@ -79,7 +79,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhc
                                           c
                                           c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-               oooooooooooooooo           c
+               mmmmmmmmmmmmmmmm           c
  aaeeeee   aaaaaeeeee   aeeeeeee   aeeeeeee   aaeeeee   aeeeeeee   aaeeeeeeeeeee   aaeeeee                   aeeeeeeeee
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -92,8 +92,6 @@ g  needs bold on marked
 h  text on marked
 i  text bold on marked
 j  quiet on marked
-k  running bold
-l  failed bold
-m  done bold
-n  woke bold
-o  needs
+k  quiet bold
+l  done bold
+m  needs

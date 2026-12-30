@@ -8,7 +8,7 @@
  ▾ 1 snoozed                              │
    Trainer-Login mit Passkeys prüfen   1d │
                                           │
-                                          │
+   ^K finds 60 older settled threads too  │
                                           │
                                           │
                                           │
@@ -49,7 +49,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhc
  eeeeeeeeeee                              c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
                                           c
-                                          c
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  c
                                           c
                                           c
                                           c

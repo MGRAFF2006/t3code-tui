@@ -5,8 +5,9 @@ import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import type { Host, Overview, ThreadRow } from "../../client/types.ts";
 import type { OlderSettled } from "../../client/areas/settled/types.ts";
+import { measure } from "../../ui/text/cells.ts";
 import { age, count, moment } from "../format.ts";
-import { stateIcon, stateOf } from "./state.ts";
+import { isAway, stateIcon, stateOf } from "./state.ts";
 
 const WORDS = 16;
 const PROJECT = 14;
@@ -37,8 +38,8 @@ export const threadColumns = (overview: Overview, width: number): ReadonlyArray<
   {},
 ];
 
-function toRow(row: ThreadRow, hosts: boolean, now: number): Row {
-  const state = stateOf(row);
+function toRow(row: ThreadRow, overview: Overview, hosts: boolean, now: number): Row {
+  const state = stateOf(row, overview);
   const project = row.projectTitle || "No project";
   return {
     kind: "row",
@@ -57,11 +58,17 @@ function toRow(row: ThreadRow, hosts: boolean, now: number): Row {
 const fold = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Every word has to be somewhere in the title, project, machine, branch or state. */
-export function matches(row: ThreadRow, query: string): boolean {
+export function matches(row: ThreadRow, query: string, overview: Overview): boolean {
   const words = fold(query).split(/\s+/u).filter(Boolean);
   if (words.length === 0) return true;
   const text = fold(
-    [row.title, row.projectTitle, row.hostLabel, row.branch ?? "", stateOf(row).words].join(" "),
+    [
+      row.title,
+      row.projectTitle,
+      row.hostLabel,
+      row.branch ?? "",
+      stateOf(row, overview).words,
+    ].join(" "),
   );
   return words.every((word) => text.includes(word));
 }
@@ -70,9 +77,9 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
   const { query, open, older, width, now } = shown;
   const filtered = query.trim() !== "";
   const hosts = showsHosts(overview, width);
-  const rows = overview.threads.filter((row) => !filtered || matches(row, query));
+  const rows = overview.threads.filter((row) => !filtered || matches(row, query, overview));
   const shelf = (name: ThreadRow["shelf"]) => rows.filter((row) => row.shelf === name);
-  const items: Array<Item> = shelf("active").map((row) => toRow(row, hosts, now));
+  const items: Array<Item> = shelf("active").map((row) => toRow(row, overview, hosts, now));
   const add = (
     key: string,
     label: (number: number) => string,
@@ -82,11 +89,16 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     if (kept.length + more === 0) return;
     const isOpen = filtered || open.has(key);
     items.push({ kind: "fold", key, label: label(kept.length + more), open: isOpen });
-    if (isOpen) items.push(...kept.map((row) => toRow(row, hosts, now)));
+    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now)));
   };
   add(SNOOZED, (number) => `${number} snoozed`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;
   add(SETTLED, (number) => `${number} settled`, shelf("settled"), more);
+  if (filtered && older.count > 0)
+    items.push({
+      kind: "heading",
+      text: `^K finds ${count(older.count, "older settled thread")} too`,
+    });
   if (more > 0 && open.has(SETTLED))
     items.push({
       kind: "fold",
@@ -104,7 +116,7 @@ export function aboutThread(
   now: number,
   width: number,
 ): ReadonlyArray<Span> {
-  const state = stateOf(row);
+  const state = stateOf(row, overview);
   const host = overview.hosts.find((each) => each.environmentId === row.ref.environmentId);
   const parts: Array<Span> = [
     { text: row.projectTitle || "No project" },
@@ -119,8 +131,18 @@ export function aboutThread(
       ),
     );
   else if (row.shelf === "settled") parts.push(quiet("  Settled"));
-  if (host && host.phase !== "connected" && host.problem) parts.push(quiet(`  ${host.problem}`));
-  else if (row.modelLabel && width > 60) parts.push(quiet(`  ${row.modelLabel}`));
+  if (host && isAway(overview, row) && host.problem) {
+    // Whole sentences: the first says what is wrong, the next what helps, if there is room for it.
+    const used = parts.reduce((sum, { text }) => sum + measure(text), 0);
+    const sentences = host.problem.match(/[^.]+(?:\.|$)/gu) ?? [];
+    let words = "";
+    for (const sentence of sentences)
+      if (words === "" || used + 4 + measure(words + sentence) < width) words += sentence;
+      else break;
+    parts.push(quiet(`  ${words.trim()}`));
+  }
+  if (!isAway(overview, row) && row.modelLabel && width > 60)
+    parts.push(quiet(`  ${row.modelLabel}`));
   if (host?.phase === "connected" && row.branch) parts.push(quiet(`  ${row.branch}`));
   if (row.pinned) parts.push(quiet("  Pinned"));
   return parts;

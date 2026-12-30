@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │
+ ○ Refactor the alert rules         homelab          1d │
                                                         │
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee  eee c
  f eeeeeeeeeeeeeeeeeeeee            eeeeeee          ee c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee         eee c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eeeeeee          ee c
+ f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee         eee c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
+ f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee          ee c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
-   eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
+ f eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
                                                         c
  eeeeeeeeeee   eeeeeeeeeeee                             c
                                                         c
@@ -92,14 +92,14 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         cccccccccccccccccc aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-                                                        c                 jkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
+                                                        c                 hiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
                                                         c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeee cccccccccccccccccc
-           eeeeeeee                                     c                  n eeeeeeeeeeeeee
+           eeeeeeee                                     c                  l eeeeeeeeeeeeee
  aaaaaeeee   aaeeeee   aaaeeeee                                                                                                                                                         aaeeeeeeeeeeeee
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -107,12 +107,10 @@ b  woke
 c  rule
 d  needs bold
 e  quiet
-f  running bold
-g  failed bold
-h  done bold
-i  woke bold
-j  accent on marked
-k  text on marked
-l  text bold on marked
-m  quiet on marked
-n  accent bold
+f  quiet bold
+g  done bold
+h  accent on marked
+i  text on marked
+j  text bold on marked
+k  quiet on marked
+l  accent bold

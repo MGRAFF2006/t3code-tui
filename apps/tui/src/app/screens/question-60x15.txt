@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Which date format for the training calen…   1 needs you ^G
-
  ▸ How should training dates look? · Which…   20:40
+
  ? Awaiting Input  1 of 2 ──────────────────────────────────
    How should training dates look?
 
@@ -12,13 +12,13 @@
       ISO, sorts well
    3  Dienstag, 14. Januar
       Long, best on phones
- Waiting for you, 19m ───────────────────────────── GPT-5.4
+ Waiting for you, 19m ─────────────────────────── ↑ 2 lines
  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   Esc read    ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbcc
-
  c cccccccccccccccccccccccccccccccccccccccc   ccccccccccccc
+
  bbbbbbbbbbbbbbbbcccccccc dddddddddddddddddddddddddddddddddd
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
@@ -28,7 +28,7 @@
       ccccccccccccccc
    aaa
       cccccccccccccccccccc
- eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddd ccccccc
+ eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddd ccccccccc
  d ccccccccccccccccccccccc
  aaaaaccccccc   aaaccccccccccccccc   aaaccccc    accccccccc
 ------------------------------------------------------------

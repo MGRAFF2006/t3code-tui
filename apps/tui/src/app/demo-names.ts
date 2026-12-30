@@ -7,6 +7,7 @@ export const DEMOS = [
   "many",
   "none",
   "refused",
+  "first",
 ] as const;
 export type Demo = (typeof DEMOS)[number];
 export const isDemo = (name: string): name is Demo =>

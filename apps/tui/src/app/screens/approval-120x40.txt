@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 names…   1h │
 ▎! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
- $ Watch the restore run               5m │
- ✗ Nightly backup check fails on pr…  43m │
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
- ◷ Plan the switch to ZFS mirrors      2d │
+ ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
-   Refactor the alert rules            1d │
+ ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
                                           │
@@ -47,11 +47,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  f ddddddddddddddddddddd               dd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
+ f ddddddddddddddddddddddddddddddddd  ddd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ f dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
-   dddddddddddddddddddddddd            dd c
+ f dddddddddddddddddddddddd            dd c
                                           c
  ddddddddddd   dddddddddddd               c
                                           c
@@ -78,8 +78,8 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c   aaa
                                           c   aaa
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjj ccccccccccccccccccccccccccc dddddddddddddddddddddddddd
-           jjjjjjjjjjjjjjjjjjdddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh ccccccccccccccccccccccccccc dddddddddddddddddddddddddd
+           hhhhhhhhhhhhhhhhhhdddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                     addddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -87,8 +87,6 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  done bold
-i  woke bold
-j  needs
+f  quiet bold
+g  done bold
+h  needs

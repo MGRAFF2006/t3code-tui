@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 n…   1h │                                                                          │   src/clock/useMatchClock.ts
  ! Add keyboard control for pen…  11m │                                                                          │
  ? Which date format for the tr…  19m │                                                                          │
- $ Watch the restore run           5m │                                                                          │
- ✗ Nightly backup check fails o…  43m │                                                                          │
+ ○ Watch the restore run           5m │                                                                          │
+ ○ Nightly backup check fails o…  43m │                                                                          │
    Golden score timer drifts af…  30m │                                                                          │
- ◷ Plan the switch to ZFS mirro…   2d │                                                                          │
+ ○ Plan the switch to ZFS mirro…   2d │                                                                          │
    Move member list to server r…   2h │                                                                          │
-   Refactor the alert rules        1d │                                                                          │
+ ○ Refactor the alert rules        1d │                                                                          │
                                       │                                                                          │
  ▸ 1 snoozed   ▸ 61 settled           │                                                                          │
                                       │                                                                          │
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  f ddddddddddddddddddddd           dd c                                                                          c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
+ f ddddddddddddddddddddddddddddd  ddd c                                                                          c
    ddddddddddddddddddddddddddddd  ddd c                                                                          c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dd c                                                                          c
+ f ddddddddddddddddddddddddddddd   dd c                                                                          c
    ddddddddddddddddddddddddddddd   dd c                                                                          c
-   dddddddddddddddddddddddd        dd c                                                                          c
+ f dddddddddddddddddddddddd        dd c                                                                          c
                                       c                                                                          c
  ddddddddddd   dddddddddddd           c                                                                          c
                                       c                                                                          c
@@ -81,11 +81,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
-                                      c   ddiiiiiii                aaaaaaaa                                      c
+                                      c   ddggggggg                aaaaaaaa                                      c
                                       c   dd                                                                     c
                                       c                                                                          c
-                                      c     jjjjjj jjjjjjjj                                                      c
-                                      c       jjjjjj                                                             c
+                                      c     hhhhhh hhhhhhhh                                                      c
+                                      c       hhhhhh                                                             c
                                       c   dd                                                                     c
                                       c                                                                          c
                                       c                                                                          c
@@ -96,7 +96,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
-                                      c d                 kkkll                                          ddddddd c
+                                      c d                 iiijj                                          ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd c ddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c ddddddddddddddddddddddddd
@@ -107,10 +107,8 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  woke bold
-i  code
-j  keyword
-k  added
-l  removed
+f  quiet bold
+g  code
+h  keyword
+i  added
+j  removed

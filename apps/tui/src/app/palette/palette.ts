@@ -11,15 +11,21 @@ const THREADS_AT_START = 20;
 /** Commands that begin with what was typed stand before the threads, but never push them away. */
 const FIRST_COMMANDS = 3;
 
+/** The words found, from the beginning of a word. */
+const fromWord = (snippet: string) =>
+  /^[\p{Ll}\p{P}]/u.test(snippet) && !snippet.startsWith("…")
+    ? `…${snippet.replace(/^\S*\s+/u, "")}`
+    : snippet;
+
 function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: string): PickRow {
-  const state = stateOf(row);
+  const state = stateOf(row, app.overview());
   return {
     key: row.key,
     icon: stateIcon(state) ?? undefined,
     title: row.title,
     bold: state.loud,
     note: row.projectTitle,
-    right: snippet ?? age(row.updatedAt, app.clock.now()),
+    right: snippet !== null ? fromWord(snippet) : age(row.updatedAt, app.clock.now()),
     run: () =>
       app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } }),
   };

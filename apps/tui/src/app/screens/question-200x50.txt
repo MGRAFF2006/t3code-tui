@@ -5,12 +5,12 @@
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
 ▎? Which date format for the trai…  judo-club-site  19m │
- $ Watch the restore run            homelab          5m │
- ✗ Nightly backup check fails on…   homelab         43m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ◷ Plan the switch to ZFS mirrors   homelab          2d │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
-   Refactor the alert rules         homelab          1d │
+ ○ Refactor the alert rules         homelab          1d │
                                                         │
  ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │
@@ -49,7 +49,7 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────── Waiting for you, 19m ─────────────────────────────────────────────────────────── GPT-5.4, High, Supervised ──────────────────
  judo-club-site  Awaiting Input                         │                  ❯ Tab to type your answer
- 1 2 3 answer   Tab type an answer   ←→ questions   ^C^C stop   Esc read                                                                                                                     ? all keys
+ 1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   Esc read                                                                                                                     ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddddddd                               eeeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -57,11 +57,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
  f ddddddddddddddddddddd            ddddddd          dd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
-   dddddddddddddddddddddddd         ddddddd          dd c
+ f dddddddddddddddddddddddd         ddddddd          dd c
                                                         c
  ddddddddddd   dddddddddddd                             c
                                                         c
@@ -98,17 +98,15 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
                                                         c                    aaa                     ddddddddddddddd
                                                         c                    aaa                     dddddddddddddddddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjj ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd cccccccccccccccccc
-               jjjjjjjjjjjjjjjj                         c                  c ddddddddddddddddddddddd
- aaaaaddddddd   aaaddddddddddddddd   aadddddddddd   aaaaddddd   aaaddddd                                                                                                                     addddddddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd cccccccccccccccccc
+               hhhhhhhhhhhhhhhh                         c                  c ddddddddddddddddddddddd
+ aaaaaddddddd   aaaddddddddddddddd   aaaaddddd   aadddddddddd   aaaddddd                                                                                                                     addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  failed bold
-h  done bold
-i  woke bold
-j  needs
+f  quiet bold
+g  done bold
+h  needs

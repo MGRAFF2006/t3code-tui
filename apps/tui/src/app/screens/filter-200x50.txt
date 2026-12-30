@@ -8,7 +8,7 @@
  ▾ 1 snoozed                                            │
    Trainer-Login mit Passkeys prü…  judo-club-site   1d │
                                                         │
-                                                        │
+   ^K finds 60 older settled threads too                │
                                                         │
                                                         │
                                                         │
@@ -59,7 +59,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhc
  eeeeeeeeeee                                            c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
                                                         c
-                                                        c
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee                c
                                                         c
                                                         c
                                                         c

@@ -1,6 +1,8 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
+import { mouse } from "../ui/testing.ts";
+import { askWhenListed } from "./preferences/actions.ts";
 import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
 
@@ -28,8 +30,9 @@ it("goes from one waiting thread to the next, answers, settles and undoes", asyn
   await test.play("13<enter>");
   expect(test.screen.text()).not.toContain("Awaiting Input");
 
+  // The failed one is on a machine that is away, so what it says may no longer be true.
   await test.play("<ctrl+g>");
-  expect(test.screen.row(0)).toContain("Nightly backup check");
+  expect(test.screen.row(0)).toContain("Golden score");
   await test.play("<escape><escape>");
   await test.play("<ctrl+k>golden<enter><escape>s");
   expect(hints(test)).toContain("Settled. ^Z undoes");
@@ -204,4 +207,64 @@ it("survives a window of any size", async () => {
   }
   await test.play("<escape>");
   expect(test.screen.text()).toContain("a draft that stays");
+});
+
+it("the wheel takes the mark along, so no key acts on a row nobody sees", async () => {
+  const test = createTestApp({ size: [80, 14] });
+  await test.send(mouse("wheel-down", 20, 5));
+  const mark = test.screen.find("▎");
+  expect(mark?.y).toBe(2);
+  expect(test.screen.row(2)).not.toContain("Größere Anzeige");
+});
+
+it("undo in a text box never touches a thread, and brings its row back outside of one", async () => {
+  const test = createTestApp();
+  const settled = () => test.app.overview().threads.filter((row) => row.shelf === "settled").length;
+  await test.play("<down><down><down><down><down>s");
+  expect(settled()).toBe(2);
+  await test.play("<ctrl+n><ctrl+z>");
+  expect(settled()).toBe(2);
+  expect(hints(test)).toContain("no change in the text");
+  await test.play("<escape><up><up><ctrl+z>");
+  expect(settled()).toBe(1);
+  await test.pass(0);
+  expect(test.screen.row(test.screen.find("▎")!.y)).toContain("Golden score");
+});
+
+it("hiding the list puts the keys into the page beside it", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<down><down><down><down><down><enter><escape><escape>w");
+  expect(test.app.page().places()).toContain("conversation");
+});
+
+it("asks for the symbols once", async () => {
+  const test = createTestApp();
+  askWhenListed(test.app);
+  await test.pass(300);
+  expect(test.screen.text()).toContain("Which row looks right?");
+  await test.play("<escape>");
+  await test.pass(0);
+  expect(test.settings().symbols).toBe("plain");
+  askWhenListed(test.app);
+  await test.pass(300);
+  expect(test.screen.text()).not.toContain("Which row looks right?");
+});
+
+it("puts what begins with the typed letters first, and what cannot be chosen last", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+n><ctrl+o>work");
+  const y = test.screen.find("New worktree")!.y;
+  expect(y).toBeLessThan(test.screen.find("Current checkout")!.y);
+  await test.play("<escape><ctrl+o>model");
+  const rows = test.screen.text().split("\n");
+  const at = (text: string) => rows.findIndex((row) => row.includes(text));
+  expect(at("Cursor Auto")).toBeGreaterThan(at("GPT-5.4"));
+});
+
+it("a result does not follow to another place", async () => {
+  const test = createTestApp();
+  await test.play("u");
+  expect(hints(test)).toContain("Marked");
+  await test.play("<ctrl+n>");
+  expect(hints(test)).not.toContain("Marked");
 });

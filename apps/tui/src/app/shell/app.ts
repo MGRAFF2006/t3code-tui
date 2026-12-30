@@ -10,7 +10,7 @@ import { areas } from "../areas.ts";
 import { createConversation } from "../conversation/page.ts";
 import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
-import { needsYou } from "../threads/state.ts";
+import { waiting } from "../threads/state.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
@@ -142,6 +142,7 @@ export function createApp(options: AppOptions): RunningApp {
       for (const { sheet } of closed) sheet.closed?.();
       redraw();
     },
+    isFree: () => sheets.length === 0,
     say: (text) => feedback.show({ text, kind: "said" }),
     fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
     arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
@@ -172,7 +173,7 @@ export function createApp(options: AppOptions): RunningApp {
         app.fail(result.message, () => void app.act(work, done));
         return false;
       }
-      if (done.undo) undo.push(done.undo);
+      if (done.undo) undo.push(done.undo, done.about);
       if (done.say !== undefined) app.say(done.say);
       redraw();
       return true;
@@ -198,7 +199,11 @@ export function createApp(options: AppOptions): RunningApp {
       push: undo.push,
       run: () => {
         const step = undo.take();
-        if (step) void app.act(step, { say: "Undone." });
+        if (!step) return;
+        void app.act(step.run, { say: "Undone." }).then((done) => {
+          if (done && step.about !== undefined) list.mark(step.about);
+          redraw();
+        });
       },
     },
   };
@@ -249,11 +254,11 @@ export function createApp(options: AppOptions): RunningApp {
     });
   };
 
-  const needing = () => client.overview.get().threads.filter(needsYou);
+  const needing = () => waiting(client.overview.get());
   const corner = (page: Page): ReadonlyArray<Span> => {
     const own = page.corner?.();
     if (own) return own;
-    const ref = page.thread?.();
+    const ref = page === list ? null : page.thread?.();
     const others = needing().filter((row) => !ref || row.key !== keyOf(ref)).length;
     return others === 0
       ? []
@@ -265,10 +270,10 @@ export function createApp(options: AppOptions): RunningApp {
 
   function draw(surface: Surface): void {
     const { width, height } = surface;
-    const waiting = needing().length;
-    if (waiting > needed && !watched && settings.bell) terminal.bell();
-    needed = waiting;
-    const nextTitle = waiting > 0 ? `(${waiting}) T3 Code` : "T3 Code";
+    const count = needing().length;
+    if (count > needed && !watched && settings.bell) terminal.bell();
+    needed = count;
+    const nextTitle = count > 0 ? `(${count}) T3 Code` : "T3 Code";
     if (nextTitle !== title) terminal.setTitle((title = nextTitle));
     const problem = tooSmall(width, height);
     if (problem !== null) {
@@ -298,7 +303,10 @@ export function createApp(options: AppOptions): RunningApp {
         host,
         small,
         screen: height,
-        corner: layout.beside !== null && page === before ? [] : corner(page),
+        corner:
+          (layout.beside !== null && page === before) || (page === list && layout.main !== null)
+            ? []
+            : corner(page),
         busy: options.active ? busyWords() : null,
         ruled: page === list,
         copy: (text) => host.copy(text),
@@ -399,7 +407,14 @@ export function createApp(options: AppOptions): RunningApp {
     if (event.type === "focus") {
       watched = event.focused;
       if (!watched) show([]);
-    } else if (event.type !== "mouse") route(host, event);
+    } else if (event.type !== "mouse") {
+      const page = active();
+      const notice = feedback.notice();
+      route(host, event);
+      // A result belongs to the place it was said in.
+      if (active() !== page && notice?.kind === "said" && feedback.notice() === notice)
+        feedback.clear();
+    }
     redraw();
   });
   configure();

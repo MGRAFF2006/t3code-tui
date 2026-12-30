@@ -64,6 +64,9 @@ export function createNewThread(app: App, options: { readonly folder: string | n
   const choice = () => choiceFor(choices(), model) ?? choiceFor(choices(), null);
   const current = () => branches.find((branch) => branch.current)?.name ?? "";
   const mainBranch = () => branches.find((branch) => branch.isDefault)?.name ?? "";
+  /** The main branch has a row of its own, and its copy on the remote is the same choice. */
+  const isMain = ({ name, isDefault, remote }: Branch) =>
+    isDefault || (remote && mainBranch() !== "" && name.endsWith(`/${mainBranch()}`));
   const workspaceWords = (): readonly [value: string, note: string] =>
     workspace.kind === "project"
       ? ["Current checkout", current()]
@@ -200,7 +203,7 @@ export function createNewThread(app: App, options: { readonly folder: string | n
               set: use({ kind: "existing", path: branch.worktree!, branch: branch.name }),
             })),
           ...branches
-            .filter((branch) => !branch.isDefault)
+            .filter((branch) => !isMain(branch))
             .map((branch) => ({
               key: `workspace:${branch.name}`,
               label: `New worktree from ${branch.name}`,
