@@ -222,3 +222,14 @@ it("a thread links, watches and lets go of a pull request", async () => {
   await test.play("<ctrl+k>unlink pull<enter>");
   expect(said(test)).toContain("Unlinked.");
 });
+
+describe("workflow runs", () => {
+  it("stand on the page they are about, and open", async () => {
+    const test = await open([80, 24], PULLS, "<enter>");
+    await test.play("/Workflow", "<escape>");
+    expect(test.screen.text()).toContain("Workflow  ");
+    await test.play("<enter>");
+    await test.pass(0);
+    expect(test.app.page().key).toContain("run-ask");
+  });
+});

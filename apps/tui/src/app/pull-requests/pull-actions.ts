@@ -2,7 +2,6 @@
 import type {
   PullRequest,
   PullRequestDetails,
-  PullRequestRef,
   PullRequestRow,
 } from "../../client/areas/pulls/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
@@ -13,10 +12,11 @@ import { watch } from "./links.ts";
 import { pullList } from "./lists.ts";
 import { mergeable, openMerge, STEPS, takeStep, updateBranch } from "./merge.ts";
 import type { PullAbout } from "./pull-parts.ts";
+import { askAbout, type Known, reference, workOn } from "./pull-ask.ts";
 import { isPullPage, type PullPage } from "./pull-page.ts";
 import { isReview, openReview, type ReviewPage } from "./review.ts";
 import { reviewDrafts } from "./review-drafts.ts";
-import { begin, intoBox, loaded, pickThread, withThread } from "./start.ts";
+import { loaded, pickThread, withThread } from "./start.ts";
 import { openSubmit } from "./submit.ts";
 
 const READ = ["pull:read", "review:read", "pulls:list"];
@@ -34,12 +34,6 @@ const pullOf = (app: App): PullRequest | null =>
   pullPage(app)?.pull ?? reviewPage(app)?.pull ?? null;
 const rowOf = (app: App): PullRequestRow | null => pullList(app)?.row() ?? null;
 
-interface Known {
-  readonly ref: PullRequestRef;
-  readonly title: string;
-  readonly url: string;
-  readonly branch: string;
-}
 function knownOf(app: App): Known | null {
   const row = rowOf(app);
   if (row) return row;
@@ -135,7 +129,6 @@ const steps: ReadonlyArray<Action> = STEPS.map((step) =>
   }),
 );
 
-const reference = ({ ref, title, url }: Known) => `pull request #${ref.number} “${title}” (${url})`;
 /** What the bar stands at, so that the agent looks at the same place. */
 function context(app: App): string {
   const quote = reviewPage(app)?.act.quote();
@@ -155,69 +148,12 @@ function context(app: App): string {
 function work(app: App, text: string): void {
   void withPull(app, (pull) => {
     const known = knownOf(app);
-    if (!known) return;
-    const { environmentId, projectId } = known.ref;
-    void begin(app, {
-      project: { environmentId, projectId },
-      text,
-      workspace: async () => {
-        // Git has a branch in one folder only. Is it the project's own, the work goes on there.
-        const found = await app.client.branches(environmentId, projectId);
-        const current = found.ok && found.branches.find((branch) => branch.current);
-        if (current && current.name === known.branch)
-          return { ok: true, workspace: { kind: "project" } };
-        const out = await pull.checkOut();
-        if (!out.ok) return out;
-        if (!out.current)
-          app.whenQuiet(
-            "The worktree has commits or edits of its own, so it is not the newest state.",
-          );
-        return {
-          ok: true,
-          workspace: { kind: "existing", path: out.path, branch: out.branch },
-        };
-      },
-      link: (handle) => handle.linkPullRequest(known.url),
-    });
+    if (known) workOn(app, known, pull, text);
   });
 }
 function askAgent(app: App): void {
   const known = knownOf(app);
-  if (!known) return;
-  const text = `About ${reference(known)}:${context(app)}\n\n`;
-  app.open({
-    kind: "choose",
-    title: `Ask an agent about #${known.ref.number}`,
-    answers: [
-      {
-        key: "1",
-        label: "In a new thread, on its branch",
-        run: () =>
-          app.open({
-            kind: "ask",
-            title: `Ask about #${known.ref.number}`,
-            placeholder: "What do you want to know, or have done?",
-            multiline: true,
-            enter: "start",
-            run: (question) => {
-              if (question.trim() === "") return "Write the question first.";
-              work(app, `${text}${question.trim()}`);
-              return null;
-            },
-          }),
-      },
-      {
-        key: "2",
-        label: "In a thread you have",
-        run: () =>
-          pickThread(app, known.ref.environmentId, {
-            title: "Ask in which thread?",
-            enter: "write there",
-            run: (ref) => void intoBox(app, ref, text.trimEnd()),
-          }),
-      },
-    ],
-  });
+  if (known) askAbout(app, { known, context: context(app), start: (text) => work(app, text) });
 }
 
 const linkedThreads = (app: App) => pullOf(app)?.get().threads ?? [];

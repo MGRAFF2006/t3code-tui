@@ -19,16 +19,16 @@
                                                         │
                                                         │                  ▸ 2 commits
                                                         │                  ± Changed 4 files  +7 −4                                                                           ^D diff
+                                                        │                  ≡ Review guide, 3 stops                                                          from before the last push
                                                         │
                                                         │                    Thread  Golden score timer drifts after a pause
+                                                        │                  ? Workflow  Timer drifts after a pause   Waits for you: Which way?                                     20m
                                                         │
                                                         │                  ❯ kanako                                                                                                3h
                                                         │                    Does this also hold when the clock of the machine jumps?
                                                         │
                                                         │                  ❯ kanako  src/timer/timer.ts, line 14                                                                   2h
                                                         │                    Please say in the name that this is a point in time.
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -70,15 +70,15 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c                  d ddddddddd
                                                         c                  d                  kkkll                                                                           ddddddd
+                                                        c                  d                                                                                ddddddddddddddddddddddddd
                                                         c
                                                         c                    dddddddd
+                                                        c                  h dddddddddd                          dddddddddddddddddddddddddddd                                     ddd
                                                         c
                                                         c                  d aaaaaa                                                                                                dd
                                                         c
                                                         c
                                                         c                  d aaaaaaddddddddddddddddddddddddddddd                                                                   dd
-                                                        c
-                                                        c
                                                         c
                                                         c
                                                         c

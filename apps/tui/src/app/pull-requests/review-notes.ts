@@ -1,17 +1,19 @@
 /** What people wrote on the lines of a pull request, put under those lines. */
 import type { PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
+import type { GuideNote } from "../../client/areas/guide/types.ts";
 import type { LineComment } from "../../client/areas/pulls/types.ts";
 import { type DiffItem, underDiff } from "../../ui/text/diff.ts";
-import { inked } from "../../ui/blocks/text.ts";
+import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import type { DiffFile } from "../../client/areas/diffs/types.ts";
 import type { Row } from "../diff/rows.ts";
 import { markdownLines } from "./parts.ts";
 import { type DiscussedThread, threadKey, threadLines } from "./pull-parts.ts";
 
-/** Something under a line: yours that waits, or a discussion. */
+/** Something under a line: yours that waits, a discussion, or what the review guide says. */
 export type Note =
   | { readonly kind: "mine"; readonly comment: LineComment }
-  | { readonly kind: "thread"; readonly thread: DiscussedThread };
+  | { readonly kind: "thread"; readonly thread: DiscussedThread }
+  | { readonly kind: "guide"; readonly note: GuideNote };
 
 /** Cells left of a note: the numbers, the bar and a space. */
 const NOTE_INDENT = 8;
@@ -34,7 +36,7 @@ const isAt = (item: DiffItem, position: PullRequestReviewPosition): boolean => {
     ? item.before === position.oldLine
     : item.after === position.newLine && item.kind !== "removed";
 };
-const holds = (item: DiffItem, { line, side }: DiscussedThread): boolean =>
+const holds = (item: DiffItem, { line, side }: Pick<DiscussedThread, "line" | "side">): boolean =>
   side === "left"
     ? item.before === line && item.kind !== "added"
     : item.after === line && item.kind !== "removed";
@@ -47,13 +49,22 @@ export function placeNotes(
 ): ReadonlyMap<number, ReadonlyArray<Note>> {
   const placed = new Map<number, Array<Note>>();
   for (const note of notes) {
-    const path = note.kind === "mine" ? note.comment.path : note.thread.path;
+    const path =
+      note.kind === "mine"
+        ? note.comment.path
+        : note.kind === "thread"
+          ? note.thread.path
+          : note.note.path;
     if (path !== file.path) continue;
     const at = items.findIndex(
       (item) =>
         item.kind !== "hunk" &&
         item.kind !== "note" &&
-        (note.kind === "mine" ? isAt(item, note.comment.position) : holds(item, note.thread)),
+        (note.kind === "mine"
+          ? isAt(item, note.comment.position)
+          : note.kind === "thread"
+            ? holds(item, note.thread)
+            : holds(item, { ...note.note, side: "right" })),
     );
     if (at >= 0) placed.set(at, [...(placed.get(at) ?? []), note]);
   }
@@ -70,6 +81,17 @@ export interface NoteLook {
 
 export function noteLines(note: Note, { width, now, isOpen }: NoteLook) {
   const room = Math.max(12, width - NOTE_INDENT);
+  if (note.kind === "guide")
+    return underDiff([
+      { spans: [quiet(`${note.note.mark}  `), bold(note.note.title)] },
+      ...markdownLines(note.note.text, room, 0).map((line) => ({
+        ...line,
+        spans: line.spans.map((span) => ({
+          ...span,
+          style: { ink: "quiet" as const, ...span.style },
+        })),
+      })),
+    ]);
   return underDiff(
     note.kind === "mine"
       ? [

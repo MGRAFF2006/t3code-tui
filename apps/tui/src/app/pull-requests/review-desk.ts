@@ -1,4 +1,6 @@
 /** What the parts of a review share: the files, what people wrote on their lines, and where the bar stands. */
+import type { DiffFile } from "../../client/areas/diffs/types.ts";
+import type { GuideExcerpt } from "../../client/areas/guide/types.ts";
 import type { PullRequest, PullRequestRef } from "../../client/areas/pulls/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import type { DiffItem } from "../../ui/text/diff.ts";
@@ -7,7 +9,9 @@ import { createFiles, type Files } from "../diff/files.ts";
 import { clampTop, findMark, goTo, type Place, type Row, TOP } from "../diff/rows.ts";
 import { count } from "../format.ts";
 import type { App } from "../types.ts";
+import { byGuide, excerptAt, markOf, type Spot, type Tour } from "./guide-rows.ts";
 import type { DiscussedThread } from "./pull-parts.ts";
+import { createGuideOrder, type GuideOrder } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { type Note, noteKey, placeNotes, withNotes } from "./review-notes.ts";
 import { isBehind } from "./submit.ts";
@@ -23,6 +27,8 @@ export interface ReviewStart {
   readonly commit?: { readonly sha: string; readonly subject: string };
   /** A discussion to begin at. */
   readonly at?: DiscussedThread;
+  /** In the order of its review guide. */
+  readonly byGuide?: boolean;
 }
 
 /** The part of the diff page's desk that its search and its actions on files need. */
@@ -33,6 +39,17 @@ export interface ReviewDesk extends FileDesk {
   readonly drafts: ReviewDrafts;
   readonly commit: ReviewStart["commit"] | null;
   readonly viewed: Set<string>;
+  /** null for one commit. */
+  readonly order: GuideOrder | null;
+  readonly setByGuide: (on: boolean) => void;
+  /** What the bar stands at when that is a row of the guide itself. */
+  readonly spot: () => Spot | null;
+  readonly spotOf: (row: Row) => Spot | null;
+  /** The stop the bar is in, from 1. */
+  readonly stop: () => number | null;
+  /** The files as they stand on the page. */
+  readonly inOrder: () => ReadonlyArray<DiffFile>;
+  readonly goToExcerpt: (excerpt: GuideExcerpt) => Promise<void>;
   readonly note: () => Note | null;
   readonly item: () => DiffItem | null;
   readonly isOpen: (note: Note) => boolean;
@@ -47,12 +64,14 @@ export interface ReviewDesk extends FileDesk {
 export function createReviewDesk(
   app: App,
   ref: PullRequestRef,
-  { commit, at }: ReviewStart,
+  { commit, at, byGuide: startsByGuide = false }: ReviewStart,
 ): ReviewDesk {
   const pull = app.client.pullRequest(ref);
   const drafts = reviewDrafts(app, ref);
   const opens = new Map<string, boolean>();
   const viewed = new Set<string>();
+  const order = commit ? null : createGuideOrder(app, ref);
+  if (startsByGuide) order?.choose(true);
   let changes = 0;
   let place: Place = TOP;
   let width = 80;
@@ -60,8 +79,11 @@ export function createReviewDesk(
   let wanted = at ?? null;
   /** Files that were viewed when the page opened. They start folded, once each. */
   let readBefore: Set<string> = new Set();
-  let drawn: { readonly by: ReadonlyArray<unknown>; readonly rows: ReadonlyArray<Row> } | null =
-    null;
+  let drawn: {
+    readonly by: ReadonlyArray<unknown>;
+    readonly rows: ReadonlyArray<Row>;
+    readonly tour: Tour | null;
+  } | null = null;
 
   // The diff page's own files, fed with the changes of the pull request instead of those of a thread.
   const files: Files = createFiles(
@@ -100,6 +122,12 @@ export function createReviewDesk(
             each.kind === "thread" ? [{ kind: "thread" as const, thread: each }] : [],
           ),
           ...drafts.get().comments.map((comment) => ({ kind: "mine" as const, comment })),
+          ...(order?.shown()?.stops ?? []).flatMap((stop, index) =>
+            stop.notes.map((note) => ({
+              kind: "guide" as const,
+              note: { ...note, mark: markOf(index, note) },
+            })),
+          ),
         ];
   const isOpen = (note: Note) =>
     opens.get(noteKey(note)) ?? (note.kind === "thread" && !note.thread.resolved);
@@ -121,6 +149,8 @@ export function createReviewDesk(
   const rows = (): ReadonlyArray<Row> => {
     const plain = files.rows(width);
     const now = app.clock.now();
+    const guide = order?.shown() ?? null;
+    const mayWrite = order?.guide.get().canWrite === true;
     const by = [
       plain,
       pull.get().details?.discussion,
@@ -128,13 +158,69 @@ export function createReviewDesk(
       changes,
       Math.floor(now / MINUTE),
       width,
+      guide,
+      mayWrite,
     ];
-    if (!drawn || by.some((value, index) => value !== drawn!.by[index]))
-      drawn = { by, rows: withNotes(plain, notesOf, { width, now, isOpen }, tag) };
+    if (!drawn || by.some((value, index) => value !== drawn!.by[index])) {
+      const byFile = withNotes(plain, notesOf, { width, now, isOpen }, tag);
+      const tour = guide && {
+        guide,
+        older: mayWrite ? " “Write a review guide” makes a new one." : "",
+        rows: byFile,
+        files: files.list(),
+        itemsOf: files.items,
+        width,
+      };
+      const made = tour && byGuide(tour);
+      drawn = { by, rows: made?.rows ?? byFile, tour: made };
+    }
     return drawn.rows;
   };
   const changed = () => {
     changes += 1;
+    app.redraw();
+  };
+
+  const spotOf = ({ file }: { readonly file: string }) => drawn?.tour?.spots.get(file) ?? null;
+  const spot = () => (place.mark ? spotOf(place.mark) : null);
+  const inOrder = () => {
+    const tour = (rows(), drawn?.tour);
+    return tour ? tour.order.flatMap((id) => files.find(id) ?? []) : files.list();
+  };
+  const setByGuide = (on: boolean) => {
+    const now = spot();
+    const all = rows();
+    const from = place.mark ? findMark(all, place.mark) : 0;
+    // From a row of the guide, on to the file that comes after it.
+    const file = now && all.slice(from).find((row) => !row.passed && files.find(row.file))?.file;
+    if (file) place = { ...place, mark: { file, item: null, comment: null } };
+    const isAtStart = all.findIndex((row) => !row.passed) === from;
+    order?.choose(on);
+    const next = rows();
+    place = isAtStart && on ? TOP : goTo(place, next, height, findMark(next, place.mark), "top");
+    app.redraw();
+  };
+  const goToExcerpt = async (excerpt: GuideExcerpt) => {
+    const file = files.list().find(({ path }) => path === excerpt.path);
+    const before = place;
+    if (file) {
+      files.setOpen(file.id, true);
+      if ((await files.patch(file.id)) === null) {
+        app.fail(`${file.path} could not be read.`);
+        return;
+      }
+      // Somebody who went on meanwhile is not pulled back.
+      if (place.mark !== before.mark) return;
+    }
+    const item = file ? excerptAt(files.items(file.id), excerpt) : -1;
+    const all = rows();
+    const row = all.findIndex((each) => each.file === file?.id && each.item === item);
+    if (row < 0) {
+      app.fail("These lines are not in the changes.");
+      return;
+    }
+    const next = goTo(place, all, height, row);
+    place = { ...next, top: clampTop(row - Math.floor(height / 3), all.length, height) };
     app.redraw();
   };
 
@@ -203,6 +289,25 @@ export function createReviewDesk(
     drafts,
     commit: commit ?? null,
     viewed,
+    order,
+    setByGuide,
+    spot,
+    spotOf,
+    stop: () => {
+      const tour = drawn?.tour;
+      if (!tour || !place.mark) return null;
+      const known = tour.stopOf.get(place.mark.file);
+      if (known !== undefined) return known + 1;
+      const at = findMark(tour.rows, place.mark);
+      const before = tour.rows.slice(0, at + 1).findLast((row) => {
+        const kind = spotOf(row)?.kind;
+        return kind === "stop" || kind === "rest";
+      });
+      const found = before ? spotOf(before) : null;
+      return found?.kind === "stop" ? found.stop + 1 : null;
+    },
+    inOrder,
+    goToExcerpt,
     files: () => files,
     rows,
     height: () => height,
@@ -240,6 +345,7 @@ export function createReviewDesk(
     },
     close: () => {
       stop();
+      order?.close();
       files.close();
       pull.close();
     },

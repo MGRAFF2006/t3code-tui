@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ #41 fix(timer): keep the exact rest          2 need you ^G
+▎  2 of 3  The end instead of the rest
+▎  `start` stores when the bout ends. What is left follows
+▎  from that and from now.
+▎! Contract: Everybody who reads `timer.left` has to call
+▎  `remaining` now. Is that acceptable for the display on
+▎  the second screen?
+   timer.ts 13-14  The deadline is set once per start
+   interval.ts 1-2 before  The interval that is gone
+   timer.ts 200-210  残り時間の表示はこ… not in the changes
+   2B  Twice at once
+   Two people can press pause in the same moment.
+ Stop 2 of 3   ↓ 48 more ─────────────────────── ↑ 10 lines
+ ❯
+ Review guide: o                                 ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbccc
+d  ccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaa
+d  eeeeeee
+d
+df bbbbbbbbbbffffffffffffffffffffffffffffffffffffffffffff
+d  ffffffffffffffffffffffffffffffffffffffffffffffffffffff
+d  ffffffffffffffffff
+                 cccccccccccccccccccccccccccccccccccc
+                         ccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccccccccc cccccccccccccccccc
+   ccccaaaaaaaaaaaaa
+
+ ccccccccccccccccccccccc ggggggggggggggggggggggg cccccccccc
+ g
+                                                 accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  code
+f  needs
+g  rule

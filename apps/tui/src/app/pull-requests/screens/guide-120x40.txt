@@ -1,0 +1,98 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ #41 fix(timer): keep the exact rest   4 files +6 −4                                                      2 need you ^G
+───────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 8 lines
+▎  2 of 3  The end instead of the rest
+▎  `start` stores when the bout ends. What is left follows from that and from now.
+▎! Contract: Everybody who reads `timer.left` has to call `remaining` now. Is that acceptable for the display on the
+▎  second screen?
+   timer.ts 13-14  The deadline is set once per start
+   interval.ts 1-2 before  The interval that is gone
+   timer.ts 200-210  残り時間の表示はこの値だけを読むので、一時停止のたびに切り捨てられた端数がここ… not in the changes
+   2B  Twice at once
+   Two people can press pause in the same moment.
+   Line 8 of pause.ts is not in the changes.
+ ? What happens when the machine sleeps during a bout?
+   src/timer/pause.ts  not in the changes
+
+ ▾ src/timer/timer.ts                                                                                             +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+   13 +   timer.deadline = now + timer.left;
+      │ 2A  Which clock is this?
+      │ `now` comes from the caller. A wall clock can jump, a monotonic one cannot.
+   14 +   schedule(timer.deadline);
+      │ kanako                                                                                                       2h
+      │ Please say in the name that this is a point in time.
+   15   }
+   16
+   17   export function remaining(timer: Timer, now: number) {
+   17 -   return timer.left;
+   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline - timer.pausedAt;
+   19   }
+   20
+
+ ▾ src/timer/interval.ts                                                                                 deleted  +0 −2
+   Nothing used it any more
+    1 - export const TICK = 1000;
+    2 - export const start = () => setInterval(() => {}, TICK);
+ Stop 2 of 3   ↓ 15 more ───────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+ Review guide: o                                                                                             ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd                                                      eeeeeeeeeebbb
+fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbb
+g  bbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa
+g  hhhhhhh
+gi eeeeeeeeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+g  iiiiiiiiiiiiii
+                 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                         bbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb bbbbbbbbbbbbbbbbbb
+   bbbbaaaaaaaaaaaaa
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ b
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ b aaaaaaaaaaaaaaaaaa                                                                                             cccdd
+        jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbbb
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      b bbbbaaaaaaaaaaaaaaaaaaaa
+      b hhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      b aaaaaa                                                                                                       bb
+      b
+bbbbbbbb
+bbbbbbbb
+bbbbbbbb
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbbb
+bbbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaaaa                                                                                 bbbbbbbbbcccdd
+   bbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+ bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ f
+                                                                                                             abbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  accent
+h  code
+i  needs
+j  quiet italic
+k  removed on removed
+l  text on removed
+m  added on added
+n  text on added

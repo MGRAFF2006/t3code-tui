@@ -7,6 +7,7 @@ import { type IssueAbout, issuePieces } from "./issue-parts.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { openPullAt } from "./pull-page.ts";
 import { createReadingPage } from "./reading-page.ts";
+import { createRuns, openRun } from "./runs.ts";
 import { createWriting, type Target } from "./writing.ts";
 
 const MINUTE = 60_000;
@@ -29,18 +30,36 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     readonly by: ReadonlyArray<unknown>;
     readonly pieces: ReadonlyArray<Piece<IssueAbout>>;
   } | null = null;
-  const fresh = keepFresh(app, () => issue.refresh(), issue.get().loading);
-  const stop = issue.subscribe(() => app.redraw("data"));
+  const runs = createRuns(app, () => {
+    const { details } = issue.get();
+    return details && { url: details.url, issue: ref };
+  });
+  const refresh = () => {
+    issue.refresh();
+    runs.refresh();
+  };
+  const fresh = keepFresh(app, refresh, issue.get().loading);
+  runs.look();
+  const stop = issue.subscribe(() => {
+    runs.look();
+    app.redraw("data");
+  });
 
   const pieces = () => {
     const { details, threads } = issue.get();
     if (!details) return [];
     const now = app.clock.now();
-    const by = [details, threads, changes, Math.floor(now / MINUTE)];
+    const by = [details, threads, runs.get(), changes, Math.floor(now / MINUTE)];
     if (!known || by.some((value, index) => value !== known!.by[index]))
       known = {
         by,
-        pieces: issuePieces({ details, threads, now, isOpen: (key) => opens.has(key) }),
+        pieces: issuePieces({
+          details,
+          threads,
+          runs: runs.get(),
+          now,
+          isOpen: (key) => opens.has(key),
+        }),
       };
     return known.pieces;
   };
@@ -83,7 +102,7 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     enterWords: (about) => {
       const long = longOf(about);
       if (long) return opens.has(long) ? "close" : "open";
-      return ["link", "pull", "earlier"].includes(about.kind) ? "open" : null;
+      return ["link", "pull", "run", "earlier"].includes(about.kind) ? "open" : null;
     },
     enter: (about) => {
       const long = longOf(about);
@@ -94,6 +113,7 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
       }
       if (about.kind === "earlier")
         void app.act(() => issue.loadEarlier(), { busy: "Reading earlier comments" });
+      else if (about.kind === "run") openRun(app, about.run);
       else if (about.kind === "pull") openPullAt(app, ref, about.pull);
       else if (about.kind === "link") {
         const thread = issue.get().threads[about.index];
@@ -152,13 +172,17 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
           said: "Changed.",
         });
     },
-    goOn: () => readAgain(app, issue.get().problem !== null, () => issue.refresh()),
-    shown: fresh.shown,
+    goOn: () => readAgain(app, issue.get().problem !== null, refresh),
+    shown: () => {
+      runs.refresh();
+      fresh.shown();
+    },
     hidden: fresh.hidden,
     close: () => {
       fresh.hidden();
       writing.leave();
       stop();
+      runs.close();
       issue.close();
     },
   };

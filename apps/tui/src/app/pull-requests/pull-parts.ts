@@ -1,5 +1,6 @@
 /** A pull request as parts to read: state, description, checks, commits, changes, discussion. */
 import { bold, INDENT, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import type { ReviewGuideState } from "../../client/areas/guide/types.ts";
 import { icon } from "../../ui/icons.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import { shortenPath } from "../../ui/text/diff.ts";
@@ -16,22 +17,26 @@ import { block, plusMinus, row } from "../conversation/rows.ts";
 import { age, count } from "../format.ts";
 import { checkNote, checksSummary, checkSymbol, namesOf, sortChecks } from "./checks.ts";
 import { foldLine, type Piece, saidLines, textBlock, threadPieces } from "./parts.ts";
+import { type AboutRun, runPieces } from "./runs.ts";
 
 export type DiscussedThread = Extract<Discussed, { kind: "thread" }>;
 export type PullAbout =
-  | { readonly kind: "head" | "changes" | "cut" }
+  | { readonly kind: "head" | "changes" | "cut" | "guide" }
   /** What opens and closes. */
   | { readonly kind: "fold"; readonly key: string }
   | { readonly kind: "text" }
   | { readonly kind: "check"; readonly check: Check }
   | { readonly kind: "commit"; readonly sha: string; readonly subject: string }
   | { readonly kind: "link"; readonly index: number }
+  | { readonly kind: "run"; readonly run: AboutRun }
   | { readonly kind: "remark"; readonly remark: Remark }
   | { readonly kind: "thread"; readonly thread: DiscussedThread };
 
 export interface PullParts {
   readonly details: PullRequestDetails;
   readonly threads: PullRequestState["threads"];
+  readonly guide: ReviewGuideState;
+  readonly runs: ReadonlyArray<AboutRun>;
   readonly now: number;
   readonly isOpen: (key: string, otherwise: boolean) => boolean;
 }
@@ -301,6 +306,36 @@ function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Pi
     : pieces;
 }
 
+/** One row: the guide there is, the one that is written, or why the last try gave none. */
+function guidePieces({ guide: state, now }: PullParts): ReadonlyArray<Piece<PullAbout>> {
+  const { guide, writingSince, failed } = state;
+  const [words, note] =
+    writingSince !== null
+      ? ["An agent writes a review guide", age(writingSince, now)]
+      : guide
+        ? [
+            `Review guide, ${count(guide.stops.length, "stop")}`,
+            guide.stale ? "from before the last push" : "",
+          ]
+        : failed !== null
+          ? [`No review guide: ${failed}`, ""]
+          : ["", ""];
+  if (words === "") return [];
+  return [
+    {
+      about: { kind: "guide" },
+      part: {
+        tight: true,
+        block: block("guide", (width) => {
+          const right = note !== "" && width >= 56 ? [quiet(note)] : [];
+          const room = width - INDENT - 2 - spansWidth(right);
+          return [row(icon("plan", { ink: "quiet" }), [{ text: shorten(words, room) }], right)];
+        }),
+      },
+    },
+  ];
+}
+
 export function pullPieces(input: PullParts): ReadonlyArray<Piece<PullAbout>> {
   const { details, threads, now, isOpen } = input;
   const { author, branch, base, files, additions, deletions } = details;
@@ -343,7 +378,11 @@ export function pullPieces(input: PullParts): ReadonlyArray<Piece<PullAbout>> {
         }),
       },
     },
+    ...guidePieces(input),
     ...threadPieces(threads, (index): PullAbout => ({ kind: "link", index })),
+    ...runPieces(input.runs, now, (run): PullAbout => ({ kind: "run", run })).map((piece) =>
+      threads.length > 0 ? { ...piece, part: { ...piece.part, tight: true } } : piece,
+    ),
     ...discussionPieces(input),
   ];
 }

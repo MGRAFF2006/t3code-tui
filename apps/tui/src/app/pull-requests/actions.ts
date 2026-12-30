@@ -1,6 +1,7 @@
 /** Everything about pull requests and issues for the table: the two lists, their pages, and the links of a thread. */
 import type { Action } from "../types.ts";
 import { discussionActions } from "./discussion-actions.ts";
+import { guideActions } from "./guide-actions.ts";
 import { issueActions } from "./issue-actions.ts";
 import { linkActions } from "./links.ts";
 import { issueList, openIssueList, openPullList, pullList } from "./lists.ts";
@@ -35,6 +36,7 @@ export const forgeActions: ReadonlyArray<Action> = [
   // What the bar stands at comes first in `m`, then the whole.
   ...discussionActions,
   ...pullActions,
+  ...guideActions,
   ...issueActions,
   ...linkActions,
 ];

@@ -1,0 +1,66 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ #41 fix(timer): keep the exact rest   4 files +6 −4              2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 9 lines
+▎  2 of 3  The end instead of the rest
+▎  `start` stores when the bout ends. What is left follows from that and from
+▎  now.
+▎! Contract: Everybody who reads `timer.left` has to call `remaining` now. Is
+▎  that acceptable for the display on the second screen?
+   timer.ts 13-14  The deadline is set once per start
+   interval.ts 1-2 before  The interval that is gone
+   timer.ts 200-210  残り時間の表示はこの値だけを読むので、… not in the changes
+   2B  Twice at once
+   Two people can press pause in the same moment.
+   Line 8 of pause.ts is not in the changes.
+ ? What happens when the machine sleeps during a bout?
+   src/timer/pause.ts  not in the changes
+
+ ▾ src/timer/timer.ts                                                     +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+   13 +   timer.deadline = now + timer.left;
+ Stop 2 of 3   ↓ 36 more ───────────────────────────────────────────────────────
+ ❯
+ Review guide: o                                                     ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd              eeeeeeeeeebbb
+fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbb
+g  bbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa
+g  hhhhhhh
+g
+gi eeeeeeeeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+g  iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+                 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                         bbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb bbbbbbbbbbbbbbbbbb
+   bbbbaaaaaaaaaaaaa
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ b
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ b aaaaaaaaaaaaaaaaaa                                                     cccdd
+        jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbbb
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+ bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ f
+                                                                     abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  accent
+h  code
+i  needs
+j  quiet italic
+k  removed on removed
+l  text on removed
+m  added on added
+n  text on added

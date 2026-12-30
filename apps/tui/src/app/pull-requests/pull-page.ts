@@ -1,4 +1,5 @@
 /** One pull request to read, with what can be written on it. */
+import type { ReviewGuide } from "../../client/areas/guide/types.ts";
 import type { PullRequest, PullRequestRef, Remark } from "../../client/areas/pulls/types.ts";
 import { inked } from "../../ui/blocks/text.ts";
 import { browse } from "../browse.ts";
@@ -10,8 +11,10 @@ import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { replyTarget } from "./reply.ts";
+import { askToWrite } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { openReview } from "./review.ts";
+import { createRuns, openRun } from "./runs.ts";
 import { createWriting, type Target } from "./writing.ts";
 
 const MINUTE = 60_000;
@@ -19,6 +22,7 @@ const MINUTE = 60_000;
 export interface PullPage extends Page {
   readonly pull: PullRequest;
   readonly drafts: ReviewDrafts;
+  readonly guide: ReviewGuide;
   readonly about: () => PullAbout | null;
   readonly write: (what: "comment" | "reply" | "edit" | "title" | "text") => void;
 }
@@ -27,6 +31,7 @@ export const isPullPage = (page: Page): page is PullPage => page.places().includ
 
 export function createPullPage(app: App, ref: PullRequestRef): PullPage {
   const pull = app.client.pullRequest(ref);
+  const guide = app.client.reviewGuide(ref);
   const drafts = reviewDrafts(app, ref);
   const writing = createWriting(app, `${ref.host}/${ref.repository}#${ref.number}`);
   const opens = new Map<string, boolean>();
@@ -35,7 +40,16 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     readonly by: ReadonlyArray<unknown>;
     readonly pieces: ReadonlyArray<Piece<PullAbout>>;
   } | null = null;
-  const stop = pull.subscribe(() => app.redraw("data"));
+  const runs = createRuns(app, () => {
+    const { details } = pull.get();
+    return details && { url: details.url, pullRequest: ref };
+  });
+  runs.look();
+  const stop = pull.subscribe(() => {
+    runs.look();
+    app.redraw("data");
+  });
+  const stopGuide = guide.subscribe(() => app.redraw("data"));
 
   const isOpen = (key: string, otherwise: boolean) => opens.get(key) ?? otherwise;
   const toggle = (key: string, now: boolean) => {
@@ -45,9 +59,26 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
   const pieces = () => {
     const { details, threads } = pull.get();
     if (!details) return [];
-    const by = [details, threads, changes, Math.floor(app.clock.now() / MINUTE)];
+    const by = [
+      details,
+      threads,
+      guide.get(),
+      runs.get(),
+      changes,
+      Math.floor(app.clock.now() / MINUTE),
+    ];
     if (!known || by.some((value, index) => value !== known!.by[index]))
-      known = { by, pieces: pullPieces({ details, threads, now: app.clock.now(), isOpen }) };
+      known = {
+        by,
+        pieces: pullPieces({
+          details,
+          threads,
+          guide: guide.get(),
+          runs: runs.get(),
+          now: app.clock.now(),
+          isOpen,
+        }),
+      };
     return known.pieces;
   };
 
@@ -116,8 +147,9 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
         return isOpen(about.key, about.key === "checks" && opensAtStart()) ? "close" : "open";
       const long = longOf(about);
       if (long) return isOpen(long, false) ? "close" : "open";
-      if (about.kind === "changes" || about.kind === "commit" || about.kind === "link")
-        return "open";
+      if (about.kind === "changes" || ["commit", "link", "run"].includes(about.kind)) return "open";
+      if (about.kind === "guide")
+        return guide.get().guide ? "open" : guide.get().writingSince === null ? "write one" : null;
       return about.kind === "check" && about.check.url !== null ? "see its log" : null;
     },
     enter: (about) => {
@@ -126,7 +158,11 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
       else if (longOf(about)) toggle(longOf(about)!, isOpen(longOf(about)!, false));
       else if (about.kind === "changes") openReview(app, ref);
       else if (about.kind === "commit") openReview(app, ref, { commit: about });
-      else if (about.kind === "link") {
+      else if (about.kind === "run") openRun(app, about.run);
+      else if (about.kind === "guide") {
+        if (guide.get().guide) openReview(app, ref, { byGuide: true });
+        else if (guide.get().writingSince === null) askToWrite(app, guide, ref.number);
+      } else if (about.kind === "link") {
         const thread = pull.get().threads[about.index];
         if (thread) app.openThread(thread.ref, { over: true });
       } else if (about.kind === "check" && about.check.url !== null) browse(app, about.check.url);
@@ -156,6 +192,7 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     key: `pull:${ref.host}/${ref.repository}#${ref.number}`,
     pull,
     drafts,
+    guide,
     title: () => {
       const { details } = pull.get();
       const project = app
@@ -202,11 +239,21 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
           said: "Changed.",
         });
     },
-    goOn: () => readAgain(app, pull.get().problem !== null, () => pull.refresh()),
+    goOn: () =>
+      readAgain(app, pull.get().problem !== null, () => {
+        pull.refresh();
+        guide.refresh();
+        runs.refresh();
+      }),
+    // A run goes on while somebody looks at it, and this page only knows how it was.
+    shown: runs.refresh,
     close: () => {
       // What is in the line stays for the next time.
       writing.leave();
       stop();
+      stopGuide();
+      runs.close();
+      guide.close();
       pull.close();
     },
   };

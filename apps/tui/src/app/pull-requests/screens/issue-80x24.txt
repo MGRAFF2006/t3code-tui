@@ -11,12 +11,12 @@
 
  ± Pull request #41  fix(timer): keep the exact rest          closes this, open
    Thread  Golden score timer drifts after a pause
+ ? Workflow  Timer drifts after a pause   Waits for you: Which way?         20m
 
  ❯ humunkulud                                                               14h
    I can see it too, twelve pauses cost ten seconds.
 
    trainer-jo added the bug label                                           13h
-
 
 
 
@@ -36,12 +36,12 @@ e  bbbbbbbbbbbbbbbbbb
 
  b bbbbbbbbbbbbbbbbbb                                         bbbbbbbbbbbbbbbbb
    bbbbbbbb
+ g bbbbbbbbbb                          bbbbbbbbbbbbbbbbbbbbbbbbbbbb         bbb
 
  b aaaaaaaaaa                                                               bbb
 
 
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                           bbb
-
 
 
 
@@ -56,3 +56,4 @@ c  needs bold
 d  rule
 e  accent
 f  done bold
+g  needs

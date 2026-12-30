@@ -10,6 +10,7 @@ import {
 } from "@t3tools/client-runtime/review-guide-tour";
 import type { PullRequestDiffResult } from "@t3tools/contracts/pullRequest";
 import type { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
+import { resolveReviewGuideModelSelection } from "@t3tools/shared/serverSettings";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -68,6 +69,7 @@ export function createGuides(services: Asker): GuideArea {
         writingSince: null,
         failed: null,
         canWrite: false,
+        writer: null,
       });
       let saved: PullRequestReviewGuide | null = null;
       let stops: ReadonlyArray<GuideStop> = [];
@@ -108,6 +110,12 @@ export function createGuides(services: Asker): GuideArea {
             writingSince: writing ? Date.parse(run.startedAt) : null,
             failed: writing ? null : failed,
             canWrite: canWrite && !off,
+            writer: config
+              ? modelLabel(
+                  config.providers,
+                  resolveReviewGuideModelSelection(config.settings, config.providers, projectId),
+                )
+              : null,
           }),
         );
         if (writing) timer ??= setTimeout(askAgain, ASK_AGAIN_MS);

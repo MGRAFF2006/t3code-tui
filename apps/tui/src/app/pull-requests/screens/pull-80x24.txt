@@ -19,9 +19,9 @@
 
  ▸ 2 commits
  ± Changed 4 files  +7 −4                                               ^D diff
+ ≡ Review guide, 3 stops                              from before the last push
 
-   Thread  Golden score timer drifts after a pause
- ↓ 6 more ──────────────────────────────────────────────────────────────────────
+ ↓ 8 more ──────────────────────────────────────────────────────────────────────
  ❯ Tab to comment
  ↑↓ move   ^D changes   m review, merge   b browser   Esc back       ? all keys
 --------------------------------------------------------------------------------
@@ -44,8 +44,8 @@ e  bbbbbbbbbbbbbbbbbb
 
  b bbbbbbbbb
  b                  iiijj                                               bbbbbbb
+ b                                                    bbbbbbbbbbbbbbbbbbbbbbbbb
 
-   bbbbbbbb
  bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d bbbbbbbbbbbbbb
  aabbbbb   aabbbbbbbb   abbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb       abbbbbbbbb

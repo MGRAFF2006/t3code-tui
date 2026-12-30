@@ -1,4 +1,5 @@
 /** The changes of a pull request: comments on lines that wait until the review is submitted, and files ticked as viewed. */
+import type { ReviewGuide } from "../../client/areas/guide/types.ts";
 import type { PullRequest, PullRequestRef } from "../../client/areas/pulls/types.ts";
 import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
@@ -8,16 +9,23 @@ import { type Desk, fileAt, goToFile, indexAt } from "../diff/desk.ts";
 import { marked as withFound } from "../diff/find.ts";
 import { goTo, type Row, scroll, seek, step, turn } from "../diff/rows.ts";
 import { createSearch } from "../diff/search.ts";
-import { count } from "../format.ts";
+import { count, running } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { readAgain } from "./fresh.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
+import { askAbout, workOn } from "./pull-ask.ts";
 import { createReviewDesk, type ReviewStart } from "./review-desk.ts";
 import type { ReviewDrafts } from "./review-drafts.ts";
 import { type Note, positionOf } from "./review-notes.ts";
 import { createWriting } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
+/** What Enter does with a row of the guide. */
+const SPOT_WORDS: Readonly<Record<string, string>> = {
+  excerpt: "go there",
+  question: "ask an agent",
+  elsewhere: "go there",
+};
 
 export interface ReviewPage extends Page {
   readonly pull: PullRequest;
@@ -25,6 +33,10 @@ export interface ReviewPage extends Page {
   readonly hasFile: () => boolean;
   readonly note: () => Note | null;
   readonly isViewed: () => boolean;
+  /** null for one commit. */
+  readonly guide: ReviewGuide | null;
+  readonly isByGuide: () => boolean;
+  readonly setByGuide: (on: boolean) => void;
   /** Changes of one commit are only read. */
   readonly isCommit: boolean;
   readonly act: ReviewActs &
@@ -34,7 +46,7 @@ export const isReview = (page: Page): page is ReviewPage => page.places().includ
 
 export function createReview(app: App, ref: PullRequestRef, start: ReviewStart = {}): ReviewPage {
   const review = createReviewDesk(app, ref, start);
-  const { pull, drafts, commit, viewed, set, place, rows, height } = review;
+  const { pull, drafts, commit, viewed, order, set, place, rows, height } = review;
   const files = review.files();
   // Search and file actions of the diff page only touch what a review has too.
   const desk = review as unknown as Desk;
@@ -53,6 +65,18 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     if (all.length > 0) return null;
     return loading ? "Loading" : (problem ?? "There are no changes in it.");
   };
+  /** A question of the guide goes to an agent as it stands there. */
+  const ask = (title: string, question: string) => {
+    const { details } = pull.get();
+    if (!details) return;
+    const known = { ...details, ref };
+    askAbout(app, {
+      known,
+      context: ` stop “${title}” of its review guide.`,
+      question,
+      start: (text) => workOn(app, known, pull, text),
+    });
+  };
   const enter = () => {
     if (writing.target()) {
       void writing.send();
@@ -62,7 +86,15 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       search.next(1);
       return;
     }
+    const spot = review.spot();
+    if (spot) {
+      if (spot.kind === "excerpt") void review.goToExcerpt(spot.excerpt);
+      else if (spot.kind === "question") ask(spot.title, spot.text);
+      else if (spot.kind === "elsewhere") goToFile(desk, spot.file);
+      return;
+    }
     const note = review.note();
+    if (note?.kind === "guide") return;
     if (note?.kind === "mine") {
       acts.edit();
       return;
@@ -83,7 +115,10 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     goToFile(desk, file.id);
   };
   const enterWords = (): string | null => {
+    const spot = review.spot();
+    if (spot) return SPOT_WORDS[spot.kind] ?? null;
     const note = review.note();
+    if (note?.kind === "guide") return null;
     if (note) return note.kind === "mine" ? "edit" : review.isOpen(note) ? "close" : "open";
     if (review.item()?.kind === "hunk") return null;
     const file = fileAt(desk);
@@ -108,14 +143,22 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     if (nothing() !== null) return ["page.back"];
     const note = review.note();
     const words = enterWords();
+    const isByGuide = order?.shown() != null;
     return [
       { id: "page.step", label: "line" },
-      { id: "page.jump", label: "file" },
-      note?.kind === "mine"
-        ? "review.remove"
-        : note
-          ? { id: "page.other", label: "reply" }
-          : "review.comment",
+      { id: "page.jump", label: isByGuide ? "stop, file" : "file" },
+      ...(review.spot()
+        ? []
+        : [
+            note?.kind === "mine"
+              ? "review.remove"
+              : note?.kind === "thread"
+                ? { id: "page.other", label: "reply" }
+                : "review.comment",
+          ]),
+      ...(order?.guide.get().guide
+        ? [{ id: "review.order", label: isByGuide ? "by file" : "by guide" }]
+        : []),
       ...(commit ? [] : ["review.view", { id: "app.menu", label: "submit" }]),
       "page.back",
       ...(words === null ? [] : [{ id: "page.enter", label: words }]),
@@ -156,7 +199,12 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
         const { file, item, comment } = row;
         set({ ...place(), from: null, mark: { file, item, comment } });
         // A discussion is long, so the first click only marks it.
-        if (item === null || (comment !== null && isMarked)) enter();
+        if (
+          (item === null && !review.spot()) ||
+          SPOT_WORDS[review.spot()?.kind ?? ""] ||
+          (comment !== null && isMarked)
+        )
+          enter();
         return true;
       });
     });
@@ -173,6 +221,9 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     hasFile: () => fileAt(desk) !== null,
     note: review.note,
     isCommit: commit !== null,
+    guide: order?.guide ?? null,
+    isByGuide: () => order?.shown() != null,
+    setByGuide: review.setByGuide,
     isViewed: () => viewed.has(fileAt(desk)?.path ?? ""),
     act: { ...acts, allFiles, hunk, copyPath, copyPatch, pickFile },
     title: () => {
@@ -196,7 +247,10 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     places: () => (typing() ? ["review:write", "review", "write"] : ["review:read", "review"]),
     marked: () => {
       const note = review.note();
-      const kinds = note === null ? [] : [note.kind === "mine" ? "draft-comment" : "discussion"];
+      const kinds =
+        note === null || note.kind === "guide"
+          ? []
+          : [note.kind === "mine" ? "draft-comment" : "discussion"];
       return [...kinds, "review", "pull"];
     },
     hints,
@@ -208,22 +262,35 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
           right: columns > 80 && target.enter === "keep" ? [quiet("waits until you submit")] : [],
         };
       if (search.line()) return { left: [bold("Find"), quiet(`  ${search.words()}`)], right: [] };
-      const list = files.list();
+      const list = review.inOrder();
       const file = fileAt(desk);
+      const guide = order?.shown() ?? null;
+      const stop = guide && review.stop();
       const index = file ? list.indexOf(file) : -1;
       const waiting = commit ? 0 : drafts.get().comments.length;
       const seen = list.filter(({ path }) => viewed.has(path)).length;
       const left: Array<Span> = [];
+      if (guide && stop !== null)
+        left.push(quiet(`Stop ${stop} of ${guide.stops.length}${index >= 0 ? "   " : ""}`));
       if (index >= 0) left.push(quiet(`File ${index + 1} of ${list.length}`));
       if (seen > 0) left.push(quiet(`   ${seen} viewed`));
       if (waiting > 0) left.push(inked(`   ${count(waiting, "comment")} not submitted`, "woke"));
       const again = files.state().loading && list.length > 0;
-      return { left, right: again ? [quiet("Reading again")] : [] };
+      const since = order?.guide.get().writingSince ?? null;
+      const spent = since === null ? "" : running(since, app.clock.now());
+      const words = again
+        ? "Reading again"
+        : since === null
+          ? ""
+          : columns > 90
+            ? `An agent writes a review guide  ${spent}`
+            : `Guide  ${spent}`;
+      return { left, right: words === "" ? [] : [quiet(words)] };
     },
     body,
     line: () => {
       const isThread = review.note()?.kind === "thread";
-      const canComment = nothing() === null && !commit;
+      const canComment = nothing() === null && !commit && !review.spot();
       return {
         state: typing() ?? writing.line(),
         placeholder:
@@ -256,7 +323,16 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       },
       jump: (by) => {
         const all = rows();
-        const isFile = (row: Row) => row.item === null;
+        // A stop has several rows. Its first one is where it begins.
+        const begins = new Set(
+          all.filter((row, at) => all[at - 1]?.passed === true || all[at - 1]?.file !== row.file),
+        );
+        const isFile = (row: Row) => {
+          const kind = review.spotOf(row)?.kind;
+          return (
+            row.item === null && begins.has(row) && (!kind || kind === "stop" || kind === "rest")
+          );
+        };
         const next = seek(all, indexAt(desk), by, isFile);
         if (next >= 0) set(goTo(place(), all, height(), next, "top"));
       },
@@ -266,9 +342,19 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
         else acts.comment();
       },
       copy: () => {
+        const spot = review.spot();
+        if (spot) {
+          const stop = spot.kind === "stop" ? order?.shown()?.stops[spot.stop] : undefined;
+          if (stop) app.copy(`${stop.title}\n\n${stop.summary}`, "Stop");
+          else if (spot.kind === "question") app.copy(spot.text, "Question");
+          else if (spot.kind === "excerpt") app.copy(spot.excerpt.path, "Path");
+          else if (spot.kind === "note") app.copy(spot.note.text, "Note");
+          return;
+        }
         const note = review.note();
         const item = review.item();
         if (note?.kind === "mine") app.copy(note.comment.text, "Comment");
+        else if (note?.kind === "guide") app.copy(note.note.text, "Note");
         else if (note)
           app.copy(note.thread.remarks.map(({ text }) => text).join("\n\n"), "Discussion");
         else if (item && positionOf(item)) app.copy(item.text, "Line");
@@ -284,6 +370,7 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       readAgain(app, files.state().problem !== null || pull.get().problem !== null, () => {
         files.refresh();
         pull.refresh();
+        order?.guide.refresh();
       }),
     back: () => {
       if (typing() === null) return false;

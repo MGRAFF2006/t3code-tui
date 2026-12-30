@@ -59,6 +59,8 @@ export interface ReviewGuideState {
   /** Why the last try for this commit gave none. */
   readonly failed: string | null;
   readonly canWrite: boolean;
+  /** The model that would write the next one. null: not known. */
+  readonly writer: string | null;
 }
 
 export interface ReviewGuide extends Signal<ReviewGuideState> {

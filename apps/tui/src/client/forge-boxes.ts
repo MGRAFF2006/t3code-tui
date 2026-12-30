@@ -115,4 +115,5 @@ export const forgeAreas = (
       ],
       ["refresh"],
     ),
+        writer: null,
 });

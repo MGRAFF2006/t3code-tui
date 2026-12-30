@@ -104,7 +104,7 @@ export function createReviewActs(review: ReviewDesk, writing: Writing): ReviewAc
       };
       put(on);
       // On to the next one that is still to be read.
-      const list = files().list();
+      const list = review.inOrder();
       const index = list.indexOf(file);
       const left = [...list.slice(index + 1), ...list.slice(0, index)];
       const next = on ? left.find(({ path }) => !viewed.has(path)) : undefined;

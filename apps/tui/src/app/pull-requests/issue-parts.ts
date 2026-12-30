@@ -5,12 +5,14 @@ import type { IssueDetails, IssueEntry, IssueState } from "../../client/areas/is
 import { block, row } from "../conversation/rows.ts";
 import { age } from "../format.ts";
 import { linkPiece, type Piece, saidLines, textBlock, threadPieces } from "./parts.ts";
+import { type AboutRun, runPieces } from "./runs.ts";
 
 type Comment = Extract<IssueEntry, { kind: "comment" }>;
 type LinkedPull = IssueDetails["pullRequests"][number];
 export type IssueAbout =
   | { readonly kind: "head" | "text" | "event" | "earlier" }
   | { readonly kind: "link"; readonly index: number }
+  | { readonly kind: "run"; readonly run: AboutRun }
   | { readonly kind: "pull"; readonly pull: LinkedPull }
   | { readonly kind: "comment"; readonly comment: Comment };
 
@@ -19,10 +21,11 @@ const PULL_NOTES = { open: "open", closed: "closed", merged: "merged" } as const
 export function issuePieces(input: {
   readonly details: IssueDetails;
   readonly threads: IssueState["threads"];
+  readonly runs: ReadonlyArray<AboutRun>;
   readonly now: number;
   readonly isOpen: (key: string) => boolean;
 }): ReadonlyArray<Piece<IssueAbout>> {
-  const { details, threads, now, isOpen } = input;
+  const { details, threads, runs, now, isOpen } = input;
   const { open, state, author, labels, assignees, can } = details;
   const facts = [
     assignees.length > 0 ? `Assigned to ${assignees.join(", ")}` : "Nobody is assigned",
@@ -65,6 +68,11 @@ export function issuePieces(input: {
       ...piece,
       part: { ...piece.part, tight: piece.part.tight === true || details.pullRequests.length > 0 },
     })),
+    ...runPieces(runs, now, (run): IssueAbout => ({ kind: "run", run })).map((piece) =>
+      threads.length + details.pullRequests.length > 0
+        ? { ...piece, part: { ...piece.part, tight: true } }
+        : piece,
+    ),
     ...(details.hasEarlier
       ? [
           {

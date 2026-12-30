@@ -78,7 +78,12 @@ export const discussionActions: ReadonlyArray<Action> = [
     help: "comment on the line",
     when: (app) => {
       const page = reviewPage(app);
-      return page !== null && page.hasFile() && !page.isCommit && page.note() === null;
+      return (
+        page !== null &&
+        page.hasFile() &&
+        !page.isCommit &&
+        (page.note()?.kind ?? "guide") === "guide"
+      );
     },
     run: (app) => reviewPage(app)?.act.comment(),
   },

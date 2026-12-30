@@ -47,10 +47,20 @@ const guide = (at: number, stale: boolean): Guide => ({
           end: 2,
           caption: "The interval that is gone",
         },
+        // What a guide from before the last push gets wrong: lines and files that are not there any more.
+        {
+          path: "src/timer/timer.ts",
+          side: "new",
+          start: 200,
+          end: 210,
+          caption:
+            "残り時間の表示はこの値だけを読むので、一時停止のたびに切り捨てられた端数がここで戻ってくる",
+        },
       ],
       files: [
         { path: "src/timer/timer.ts", note: null },
         { path: "src/timer/interval.ts", note: "Nothing used it any more" },
+        { path: "src/timer/pause.ts", note: null },
       ],
       notes: [
         {
@@ -60,17 +70,25 @@ const guide = (at: number, stale: boolean): Guide => ({
           title: "Which clock is this?",
           text: "`now` comes from the caller. A wall clock can jump, a monotonic one cannot.",
         },
+        {
+          mark: "B",
+          path: "src/timer/pause.ts",
+          line: 8,
+          title: "Twice at once",
+          text: "Two people can press pause in the same moment.",
+        },
       ],
       questions: ["What happens when the machine sleeps during a bout?"],
     },
     {
-      title: "Zeitmessung in words",
+      title:
+        "Zeitmessung in words, 残り時間ではなく終了時刻を保存する理由を次の人のために書いておく",
       summary: "One page says how time is kept, so the next person does not bring the rest back.",
       attention: null,
       excerpts: [],
       files: [
         { path: "docs/Zeitmessung.md", note: "New" },
-        { path: "src/timer/clock.ts", note: "Only renamed" },
+        { path: "src/timer/timer.ts", note: null },
       ],
       notes: [],
       questions: [],
@@ -89,6 +107,7 @@ export function fakeGuides(simulation: Simulation, now: number): GuideArea {
     writingSince: null,
     failed: number === 38 ? "The model answered without a guide." : null,
     canWrite: true,
+    writer: "Claude Opus 5.5",
   });
   return {
     reviewGuide: (ref) => {
