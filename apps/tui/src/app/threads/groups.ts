@@ -67,6 +67,7 @@ function set(
 function chooseGroup(app: App): void {
   const rows = meant(app);
   const what = rows.length === 1 ? "It" : count(rows.length, "thread");
+  const verb = rows.length === 1 ? "is" : "are";
   app.open({
     kind: "pick",
     title: `Group for ${rows.length === 1 ? rows[0]!.title : count(rows.length, "thread")}`,
@@ -84,7 +85,7 @@ function chooseGroup(app: App): void {
             title: group.name,
             right: count(group.threads, "thread"),
             disabled: rows.every((row) => row.group?.id === group.id) ? "already there" : null,
-            run: () => set(app, rows, { id: group.id }, `${what} now in ${group.name}.`),
+            run: () => set(app, rows, { id: group.id }, `${what} ${verb} now in ${group.name}.`),
           })),
         ...(name === "" || groups.some((group) => group.name === name)
           ? []
@@ -92,7 +93,7 @@ function chooseGroup(app: App): void {
               {
                 key: "new",
                 title: `New group ${name}`,
-                run: () => set(app, rows, { name }, `${what} now in ${name}.`),
+                run: () => set(app, rows, { name }, `${what} ${verb} now in ${name}.`),
               },
             ]),
       ];
