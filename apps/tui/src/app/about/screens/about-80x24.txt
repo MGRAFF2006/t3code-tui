@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Threads                                         laptop offline   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+ ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ ○ Watch the restore run                  Offline           homelab          5m
+ ○ Nightly backup check fails on proxmox  Offline           homelab         43m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+ ○ Plan the switch to ZFS mirrors         Offline           homelab          2d
+   Move member list to server rendering                     judo-club-site   2h
+ ○ Refactor the alert rules               Offline           homelab          1d
+
+ ▸ 1 snoozed   ▸ 61 settled
+ About ─────────────────────────────────────────────────────────────────────────
+   T3 Code in the terminal
+   Not made by the T3 Code team. It works with the T3 Code of your machines.
+
+   This client             from source
+   homelab-dev             0.1.17, Linux x64
+   laptop                  0.1.18, macOS arm64
+
+  ──────────────────────────────────────────────────────────────────────────────
+ ❯
+ l licences   c copy for a report   b its page   Esc back
+--------------------------------------------------------------------------------
+ aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    dddddddddddddd  ddd
+ g ddddddddddddddddddddd                  ddddddd           ddddddd          dd
+ g ddddddddddddddddddddddddddddddddddddd  ddddddd           ddddddd         ddd
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              dddddddddd      ddd
+ g dddddddddddddddddddddddddddddd         ddddddd           ddddddd          dd
+   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
+ g dddddddddddddddddddddddd               ddddddd           ddddddd          dd
+
+ ddddddddddd   dddddddddddd
+ aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   aaaaaaaaaaaaaaaaaaaaaaa
+   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+   dddddddddddddddddddddddd
+   dddddddddddddddddddddddd
+   dddddddddddddddddddddddd
+
+  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ e
+ addddddddd   adddddddddddddddddd   addddddddd   aaaddddd
+--------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  needs bold
+d  quiet
+e  rule
+f  needs
+g  quiet bold
+h  done bold
+i  done
