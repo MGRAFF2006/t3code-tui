@@ -16,14 +16,20 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
 import * as Schema from "effect/Schema";
-import { withoutNumbers } from "./sentence.ts";
+import { withoutNumbers, withTitles } from "./sentence.ts";
 import type { Failure, Result } from "./types.ts";
 
 export const failure = (message: string): Failure => ({ ok: false, message });
 export const done: Result = { ok: true };
 
+let titleOf: (threadId: string) => string | null = () => null;
+/** Refusals of T3 name threads by their ids. Whoever knows the threads says what they are called. */
+export const nameThreads = (find: typeof titleOf) => {
+  titleOf = find;
+};
+
 const asSentence = (message: string) => {
-  const line = withoutNumbers(message.trim().split("\n")[0]!.trim());
+  const line = withoutNumbers(withTitles(message.trim().split("\n")[0]!.trim(), titleOf));
   return /[.!?…]$/u.test(line) ? line : `${line}.`;
 };
 

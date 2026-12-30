@@ -35,6 +35,7 @@ import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
 import { cacheOf } from "./cache.ts";
 import { storedDrafts } from "./drafts.ts";
+import { nameThreads } from "./errors.ts";
 import { removeFile } from "./files.ts";
 import { createAttachmentFiles, dropStrayFiles } from "./attachments.ts";
 import { createMachines } from "./machines.ts";
@@ -163,6 +164,11 @@ export function startLive(
     hostLabel,
     models: (ref, projectId, current) => watchModels(ref.environmentId, projectId, current),
   };
+  nameThreads(
+    (threadId) =>
+      registry.get(atoms.threadShells.threadShellsAtom).find(({ id }) => id === threadId)?.title ??
+      null,
+  );
   const opened = new Set<LiveThread>();
   const newThreads = new Map<string, ReturnType<typeof watchNewThreadDefaults>>();
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
