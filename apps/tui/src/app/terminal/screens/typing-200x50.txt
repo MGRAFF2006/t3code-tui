@@ -48,7 +48,7 @@
                                       │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
 ─────────────────────────── 9 threads │──────────────────────────────────────────────────── Opus 5.5, Supervised │
- scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
+ scoreboard  fix/golden-score         │   Tab to write                                                           │
  ^T leave the shell                                                                                                                                                      all other keys go to the shell
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaa   ddddddddddddddddddddddddddddddddddddddddddd                    eeeeeeeeee
@@ -99,7 +99,7 @@ d                                 ddd c                                         
                                       c d                                  jjjkk                         ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c
-           dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c
+           dddddddddddddddddd         c   dddddddddddd                                                           c
  aadddddddddddddddd                                                                                                                                                     ddddddddddddddddddddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -107,7 +107,7 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  accent
+f  accent bold
 g  quiet bold
 h  code
 i  keyword

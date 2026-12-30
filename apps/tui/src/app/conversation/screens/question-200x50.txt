@@ -48,7 +48,7 @@
                                                         │                    3  Montag, 12. Januar friendly, but long on phones
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── Waiting for you, 4m ──────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
- scoreboard  Awaiting Input  fix/golden-score           │                  ❯ Tab to type your answer
+ scoreboard  Awaiting Input  fix/golden-score           │                    Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   x dismiss   Esc read                                                                                                         ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
@@ -99,7 +99,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb       bb d
                                                         d                    aaa                   bbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd hhhhhhhhhhhhhhhhhhh dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           hhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb           d                  d bbbbbbbbbbbbbbbbbbbbbbb
+           hhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb           d                    bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aabbbbbbbbbb   abbbbbbbb   aaabbbbb                                                                                                         abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

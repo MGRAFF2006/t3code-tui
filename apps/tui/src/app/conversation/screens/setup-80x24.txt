@@ -21,7 +21,7 @@
        Packages: +412
    · Start the agent
 
- ● Setting up 25s ─────────────────────────────────────── Opus 5.5, Full access
+ ● Setting up 25s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access
  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^C^C stop   Esc read   ^D diff   ^O options       ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
        bbbbbbbbbbbbbb
    b bbbbbbbbbbbbbbb
 
- ffffffffffffffff ddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+ ffffffffffffffff ggggggggggggggggggggggggggggggggggggggg bbbbbbbbbbbbbbbbbbbbb
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb       aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

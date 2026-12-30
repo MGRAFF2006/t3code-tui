@@ -55,7 +55,7 @@ export function draw(state: EditorState, surface: Surface, focused: boolean): vo
         index += 1;
         next = cells[index];
       }
-      surface.text(left + cell.column, y, text, selected ? SELECTED : PLAIN);
+      surface.text(left + cell.column, y, text, selected ? SELECTED : focused ? PLAIN : QUIET);
     }
     const last = cells.at(-1);
     // A selected line break shows as one cell, so an empty line can be seen to be selected.

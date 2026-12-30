@@ -48,7 +48,7 @@
                                                         │                    n  Decline
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── Waiting for you, 11m ─────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
- scoreboard  Pending Approval  fix/golden-score         │                  ❯ Tab to decline and say what to do instead
+ scoreboard  Pending Approval  fix/golden-score         │                    Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
@@ -99,7 +99,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         d                    aaa
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd hhhhhhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb         d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb         d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                                                                                                     abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

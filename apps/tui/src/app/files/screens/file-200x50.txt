@@ -48,7 +48,7 @@
                                       │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
 ─────────────────────────── 9 threads │──────────────────────────────────────────────────── Opus 5.5, Supervised │ Line 2 of 3 ────────────────────────────────────────────────────────── not committed
- scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ ❯ i to comment on this line
+ scoreboard  fix/golden-score         │   Tab to write                                                           │   i to comment on this line
  ↑↓ line   i comment   c copy   e edit   Esc back   ^F find   ^P files                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaa   ddddddddddddddddddddd                                       eeeeeeeeeeddd
@@ -99,7 +99,7 @@ d                                 ddd c                                         
                                       c d                                  jjjkk                         ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c ddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddd
-           dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c c ddddddddddddddddddddddddd
+           dddddddddddddddddd         c   dddddddddddd                                                           c   ddddddddddddddddddddddddd
  aaddddd   adddddddd   addddd   addddd   aaaddddd   aaddddd   aadddddd                                                                                                                       addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

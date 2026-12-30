@@ -48,7 +48,7 @@
                                       │                                                                          │
                                       │                                                                          │
 ─────────────────────────── 9 threads │ 1 comment not submitted ─────────────────────────────────────────────────│ File 1 of 4   1 comment not submitted ───────────────────────────────────────────────
- scoreboard  Pinned                   │ ❯ Tab to comment                                                         │ ❯ i to comment on this line
+ scoreboard  Pinned                   │   Tab to comment                                                         │   i to comment on this line
  It waits until you submit the review, with m.                                                                                                                                               ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddeeeff         ggggggggggddd
@@ -99,7 +99,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c                                                                          c
                                       c                                                                          c
 ccccccccccccccccccccccccccc ddddddddd c bbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccccccccccccccccccccccccccccccccccc
-           dddddddd                   c c dddddddddddddd                                                         c c ddddddddddddddddddddddddd
+           dddddddd                   c   dddddddddddddd                                                         c   ddddddddddddddddddddddddd
                                                                                                                                                                                              addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

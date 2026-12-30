@@ -37,7 +37,7 @@
                                           │     WEB  Website
                                           │     Read SCO
                                           │
-─────────────────────────────── 9 threads │───────────────────────────────────────────────────────────────────── 3 of 3
+─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 of 3
  scoreboard  Pinned                       │ ❯ A team
  Enter tick   ↑↓ move   Esc back                                                                        ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d     aaaaaaaa
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb dlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbb
            bbbbbbbb                       d l bbbbbb
  aaaaabbbbb   aabbbbb   aaabbbbb                                                                        aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

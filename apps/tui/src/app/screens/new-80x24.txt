@@ -21,7 +21,7 @@
 
 
 
-────────────────────────────────────────────────────────────────────────────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back              ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
 
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  e ccccccccccccccccccccccccccccccccccccccccccc
  aaaaacccccc   aaccccccccc   aacccccccc   aaaccccc              aaccccccccccccc
 --------------------------------------------------------------------------------

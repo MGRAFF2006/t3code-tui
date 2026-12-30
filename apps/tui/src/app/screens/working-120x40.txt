@@ -37,7 +37,7 @@
                                           │
                                           │ ❯ When it is done, compare the checksums.                            queued
                                           │
-─────────────────────────────── 9 threads │ ○ laptop is offline ──────────────────────────────────── last contact 19:00
+─────────────────────────────── 9 threads │ ○ laptop is offline ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ last contact 19:00
  homelab  Offline  laptop does not answe… │ ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line              ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ bg                                     bb d
                                           d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                            bbbbbb
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d ccccccccccccccccccc dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb d ccccccccccccccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbbbbbbbbb
         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb d i
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb              aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

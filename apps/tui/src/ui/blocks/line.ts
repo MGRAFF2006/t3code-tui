@@ -75,12 +75,7 @@ export function drawLine(
   },
 ): void {
   const { focused, placeholder, onMouse } = options;
-  surface.text(
-    1,
-    y,
-    SYMBOLS.prompt,
-    focused ? { ink: "accent", bold: true, icon: true } : { ink: "rule", icon: true },
-  );
+  if (focused) surface.text(1, y, SYMBOLS.prompt, { ink: "accent", bold: true, icon: true });
   const rect = { x: TEXT_AT, y, width: line.width, height: lineHeight(line) };
   const area = surface.sub(rect);
   if (lineIsEmpty(line) && placeholder !== "")

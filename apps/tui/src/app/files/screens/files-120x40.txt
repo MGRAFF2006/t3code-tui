@@ -37,7 +37,7 @@
                                           │   README.md
                                           │   Show 1 that Git ignores
                                           │
-─────────────────────────────── 9 threads │───────────────────────────────────────────────────────────────────── 8 of 8
+─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8 of 8
  scoreboard  fix/golden-score             │ ❯ Name, folder/ or path:line
  Enter open   ↑↓ move   Tab search inside files   Esc back                                              ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ b                                     bbb d   bbggggggg                aaaaaaaa
                                           d
                                           d
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb dooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo bbbbbb
            bbbbbbbbbbbbbbbbbb             d o bbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbbbbbb   aaabbbbb                                              aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

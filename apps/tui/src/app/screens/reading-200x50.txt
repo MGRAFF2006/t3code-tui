@@ -48,7 +48,7 @@
                                                         │                  ± 1 file changed during this turn  +1 −1                                                           ^D diff
                                                         │
 ───────────────────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, Supervised ──────────────────
- scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
+ scoreboard  fix/golden-score                           │                    Tab to write
  ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
@@ -99,7 +99,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                  b                                  jjjkk                                                           bbbbbbb
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb                           d                    bbbbbbbbbbbb
  aabbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb                                                                                                      abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

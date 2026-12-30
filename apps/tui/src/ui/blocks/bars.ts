@@ -25,10 +25,11 @@ export function drawRule(
   column: Column,
   left: ReadonlyArray<Span> = [],
   right: ReadonlyArray<Span> = [],
+  thick = false,
 ): void {
-  surface.rule(y);
+  surface.rule(y, [], [], thick);
   if (left.length + right.length === 0) return;
-  surface.sub({ x: column.x, y, width: column.width, height: 1 }).rule(0, left, right);
+  surface.sub({ x: column.x, y, width: column.width, height: 1 }).rule(0, left, right, thick);
 }
 
 export interface Title {

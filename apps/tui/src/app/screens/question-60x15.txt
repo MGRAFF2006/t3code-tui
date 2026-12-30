@@ -13,7 +13,7 @@
    3  Dienstag, 14. Januar
       Long, best on phones
  Waiting for you, 19m ──────────────────────────────────────
- ❯ Tab to type your answer
+   Tab to type your answer
  1 2 3 answer   Tab type an answer   Esc read    ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbccc
@@ -29,7 +29,7 @@
    aaa
       cccccccccccccccccccc
  eeeeeeeeeeeeeeeeeeee dddddddddddddddddddddddddddddddddddddd
- d ccccccccccccccccccccccc
+   ccccccccccccccccccccccc
  aaaaaccccccc   aaaccccccccccccccc   aaaccccc    accccccccc
 ------------------------------------------------------------
 a  text bold

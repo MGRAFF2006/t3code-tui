@@ -47,7 +47,7 @@
                                                         │
                                                         │                  ❯ When it is done, compare the checksums.                                                           queued
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── ○ laptop is offline ─────────────────────────────────────────────────────────────────── last contact 19:00 ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ ○ laptop is offline ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ last contact 19:00 ━━━━━━━━━━━━━━━━━━
  homelab  Offline  laptop does not answer.              │                  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                                              ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ bg                                  bbbbbbb          bb d
                                                         d
                                                         d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                           bbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd ccccccccccccccccccc ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb dddddddddddddddddd
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb diiiiiiiiiiiiiiiii ccccccccccccccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbbbbbbbbb iiiiiiiiiiiiiiiiii
         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb              d                  i
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                                                                                              aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

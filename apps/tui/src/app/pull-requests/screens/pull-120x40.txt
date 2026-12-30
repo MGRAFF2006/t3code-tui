@@ -38,7 +38,7 @@
                                           │
                                           │
 ─────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────────────────
- scoreboard  Pinned                       │ ❯ Tab to comment
+ scoreboard  Pinned                       │   Tab to comment
  ↑↓ move   ^D changes   m review, merge   b browser   Esc back   n p next, previous                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb              eeeeeeeeeebbb
@@ -79,7 +79,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           bbbbbbbb                       d d bbbbbbbbbbbbbb
+           bbbbbbbb                       d   bbbbbbbbbbbbbb
  aabbbbb   aabbbbbbbb   abbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb   aaabbbbbbbbbbbbbbb                          abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

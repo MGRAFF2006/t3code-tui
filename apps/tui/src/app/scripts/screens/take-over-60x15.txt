@@ -13,7 +13,7 @@
    It runs by itself in every new worktree, and the agent
    waits for it. Set up no longer does.
  3 lines, 58 characters ────────────────────────────────────
- ❯ Nothing runs now.
+   Nothing runs now.
  y take it over   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
@@ -29,7 +29,7 @@
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  cccccccccccccccccccccc dddddddddddddddddddddddddddddddddddd
- d ccccccccccccccccc
+   ccccccccccccccccc
  accccccccccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold

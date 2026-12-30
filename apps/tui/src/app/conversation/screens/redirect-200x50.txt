@@ -47,7 +47,7 @@
                                                         │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────────────────────────────────────
                                                         │                  $ ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since 2026-12-27 --strict'
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── Enter declines this and sends your message ──────────────────────────────────────────────────────────────────────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ Enter declines this and sends your message ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  scoreboard  Pending Approval  fix/golden-score         │                  ❯ Not on the backup host. Test it with the copy in ~/homelab/test first.
  Enter decline and send   ^S queue   Tab back to the request   ^C^C stop   ^D diff   ^O options   ^J new line                                                                           ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,8 +98,8 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         dddddddddddddddddd eeeeeeeeeeeeeeeeee                    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb         d                  i
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dhhhhhhhhhhhhhhhhh iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+           iiiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbb         d                  h
  aaaaabbbbbbbbbbbbbbbbb   aabbbbbb   aaabbbbbbbbbbbbbbbbbbbb   aaaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                                                                           aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -109,5 +109,5 @@ d  rule
 e  needs bold
 f  quiet bold
 g  code
-h  needs
-i  accent bold
+h  accent bold
+i  needs

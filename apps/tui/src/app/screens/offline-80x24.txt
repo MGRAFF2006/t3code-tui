@@ -21,7 +21,7 @@
    ──────────────────────────
    1 pause      0.9 s    0 ms
 
- ○ Reconnecting to homelab-dev, next try in 5s   ↓ 5 more, End for latest ──────
+ ○ Reconnecting to homelab-dev, next try in 5s   ↓ 5 more, End for latest ━━━━━━
  ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff             ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    dddddddddddddddddddddddddd
 
 
- gggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbb dddddd
+ gggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbb hhhhhh
  h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb             aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

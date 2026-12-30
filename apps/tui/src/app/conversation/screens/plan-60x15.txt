@@ -13,7 +13,7 @@
    1  Implement
    2  Implement in a new thread
  Waiting for you ──────────────────────────────── ↑ 3 lines
- ❯ Tab to say what to change
+   Tab to say what to change
  1 2 answer   Esc read                           ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@
    aaa
    aaa
  ddddddddddddddd ffffffffffffffffffffffffffffffff ccccccccc
- f ccccccccccccccccccccccccc
+   ccccccccccccccccccccccccc
  aaaccccccc   aaaccccc                           accccccccc
 ------------------------------------------------------------
 a  text bold

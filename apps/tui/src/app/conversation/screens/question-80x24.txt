@@ -22,7 +22,7 @@
    3  Montag, 12. Januar friendly, but long on phones
 
  Waiting for you, 4m ──────────────────────────────────── Opus 5.5, Full access
- ❯ Tab to type your answer
+   Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   Esc read            ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa                   bbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
  fffffffffffffffffff dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

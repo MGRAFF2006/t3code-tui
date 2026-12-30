@@ -21,7 +21,7 @@
 
  ▾ docs/Zeitmessung.md                                               new  +3 −0
     1 + # Zeitmessung
- Comment on line 13 of timer.ts   ↓ 9 more ─────────────────────────────────────
+ Comment on line 13 of timer.ts   ↓ 9 more ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Second one
  It goes with your next message. Here you can write more.       ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ bbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaa                                               bbbbbcccdd
 bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb fffffffffffffffffffffffffffffffffffff
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb ooooooooooooooooooooooooooooooooooooo
  o
                                                                 aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

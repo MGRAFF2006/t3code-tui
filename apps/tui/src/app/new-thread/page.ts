@@ -12,6 +12,7 @@ import { mayNot } from "../rights.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
 import { loadPieces, withPieces } from "../conversation/pieces.ts";
+import { TAB_WRITES } from "../conversation/status.ts";
 import { whenLooked } from "../connect/looking.ts";
 import { cloningOf } from "../projects/clones.ts";
 import {
@@ -581,6 +582,7 @@ export function createNewThread(
     line: () => ({
       state: line,
       placeholder: PLACEHOLDER,
+      idle: TAB_WRITES,
       focused: true,
       change: (next) => {
         changeLine(next);

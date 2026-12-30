@@ -12,7 +12,7 @@
 ▎  ✓ SCO  Scoreboard  gets the issues of agents
      WEB  Website
      Read SCO
-──────────────────────────────────────────────────── 3 of 3
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 of 3
  ❯ A team
  Enter tick   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@
 effffggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffffffff
 
      aaaaaaaa
-dddddddddddddddddddddddddddddddddddddddddddddddddddd cccccc
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii cccccc
  i cccccc
  aaaaaccccc   aaccccc   aaaccccc
 ------------------------------------------------------------

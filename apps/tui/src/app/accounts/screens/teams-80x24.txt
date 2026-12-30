@@ -21,7 +21,7 @@
      WEB  Website
      Read SCO
 
-──────────────────────────────────────────────────────────────────────── 3 of 3
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 of 3
  ❯ A team
  Enter tick   ↑↓ move   Esc back                                ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ effffggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffffffffffffffffffffffffffff
 
      aaaaaaaa
 
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbb
  i bbbbbb
  aaaaabbbbb   aabbbbb   aaabbbbb                                aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

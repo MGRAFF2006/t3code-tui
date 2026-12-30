@@ -22,7 +22,7 @@
  ❯ Then update the changelog.                                            queued
 
  Paused. 2 queued messages wait ───────────────────────── Opus 5.5, Full access
- ❯ A new message starts the queue again too
+   Tab to write
  ^R resume   Enter send now   e edit   x remove   Esc threads        ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ hijiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiij
  b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
 
  gggggggggggggggggggggggggggggg ddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

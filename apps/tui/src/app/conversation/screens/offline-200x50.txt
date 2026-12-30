@@ -47,7 +47,7 @@
                                                         │
                                                         │                  ❯ Zeig die Restzeit auch auf dem großen Display.                                              not sent yet
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── ○ Reconnecting to homelab-dev ───────────────────────────────────────────────────────── last contact 21:00 ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ ○ Reconnecting to homelab-dev ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ last contact 21:00 ━━━━━━━━━━━━━━━━━━
  scoreboard  Offline  The connection dropped.           │                  ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff   ^O options   ^J new line   ^N new thread                                                                                          ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ bf                                  bbbbbbbbbb      bbb d
                                                         d
                                                         d                  b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                              cccccccccccc
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd ccccccccccccccccccccccccccccc ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb dddddddddddddddddd
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dlllllllllllllllll ccccccccccccccccccccccccccccc lllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbbbbbbbbbbbb llllllllllllllllll
            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           d                  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb   aabbbbbbbbbbb                                                                                          aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

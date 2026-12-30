@@ -13,7 +13,7 @@
 
 
  Line 2 of 3 ──────────────────────────────── not committed
- ❯ i to comment on this line
+   i to comment on this line
  ↑↓ line   i comment   c copy   Esc back         ? all keys
 ------------------------------------------------------------
  aaaaaaaa                                     bbbbbbbbbbccc
@@ -29,7 +29,7 @@ ccccccc
 
 
  ccccccccccc ffffffffffffffffffffffffffffffff ccccccccccccc
- f ccccccccccccccccccccccccc
+   ccccccccccccccccccccccccc
  aaccccc   acccccccc   accccc   aaaccccc         accccccccc
 ------------------------------------------------------------
 a  text bold

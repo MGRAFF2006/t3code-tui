@@ -38,7 +38,7 @@
                                           │   n  Decline
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you, 11m ──────────────────────────────── Opus 5.5, Full access
- scoreboard  Pending Approval  fix/golde… │ ❯ Tab to decline and say what to do instead
+ scoreboard  Pending Approval  fix/golde… │   Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
                                           d   aaa
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d hhhhhhhhhhhhhhhhhhhh dddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbb d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           hhhhhhhhhhhhhhhhhhbbbbbbbbbbbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                     abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

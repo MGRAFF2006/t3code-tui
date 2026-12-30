@@ -21,7 +21,7 @@
    Finished task 7  scoreboard                                              25d
    ↓ 36 more
 
-─ n of m
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43 of 263
  ❯ score
  Enter open   ↑↓ move   Esc back                                ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ effggggggggggggggggggggggggggggggggggghhhhhhhhhhhhfffffffffffffffffffffffffffhhf
                   bbbbbbbbbbbb                                              bbb
    bbbbbbbbb
 
-ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbbb
  j
  aaaaabbbbb   aabbbbb   aaabbbbb                                aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

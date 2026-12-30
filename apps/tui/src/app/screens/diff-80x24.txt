@@ -22,7 +22,7 @@
     2 +
     3 + Der Timer speichert das Ende, nicht den Rest.
  File 1 of 4   ↓ 7 more ────────────────────────────────────────────────────────
- ❯ i to comment on this line
+   i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
@@ -47,7 +47,7 @@ bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
  bbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb          abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

@@ -47,7 +47,7 @@
                                                         │                    Finished task 23  scoreboard                                                                         41d
                                                         │                    ↓ 28 more
                                                         │
-───────────────────────────────────────────── 9 threads │─ n of m ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43 of 265 ━━━━━━━━━━━━━━━━━━
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ score
  Enter open   ↑↓ move   Esc back                                                                                                                                                        ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,8 +98,8 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         d                                    bbbbbbbbbbbb                                                                         bbb
                                                         d                    bbbbbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd
-           llllllllllllllllllbbbbbbbbbbbbbbbbbbb        d                  m
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbbb llllllllllllllllll
+           mmmmmmmmmmmmmmmmmmbbbbbbbbbbbbbbbbbbb        d                  l
  aaaaabbbbb   aabbbbb   aaabbbbb                                                                                                                                                        aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -113,5 +113,5 @@ h  accent on marked
 i  text on marked
 j  text bold on marked
 k  quiet on marked
-l  needs
-m  accent bold
+l  accent bold
+m  needs

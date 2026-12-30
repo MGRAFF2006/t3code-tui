@@ -22,7 +22,7 @@
  ± 2 files changed during this turn  +42 −11                            ^D diff
 
 ───────────────────────────────────────────────────────── Opus 5.5, Full access
- ❯ Ask anything. @ files, $ skills, / commands
+   Tab to write
  ↑↓ move   Enter open   c copy   s settle   Esc threads              ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ e    bbbbbbbb                                                              bbbb
  b                                   hhhhiii                            bbbbbbb
 
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

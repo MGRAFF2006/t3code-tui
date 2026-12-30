@@ -22,7 +22,7 @@
    20
 
  File 1 of 4   1 comment not submitted   ↓ 11 more ─────────────────────────────
- ❯ i to comment on this line
+   i to comment on this line
  It waits until you submit the review, with m.                       ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd   eeeeeeeeeebbb
@@ -47,7 +47,7 @@ bbbbbbbb
 bbbbbbbb
 
  bbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbb fffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
                                                                      abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

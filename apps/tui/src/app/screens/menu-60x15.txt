@@ -12,7 +12,7 @@
    Regenerate title
    Never settle by itself
    ↓ 16 more
-─ n of m
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23 of 23
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
 
 
    bbbbbbbbb
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbb
  j bbbbbbbbbbbbbb
  aaaaabbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------

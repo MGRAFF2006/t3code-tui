@@ -12,7 +12,7 @@
 
  ❯ Danach bitte auch prüfen, ob die Shido-Anzeige    queued
    nach dem Seitenwechsel stimmt.
- ● Working 2m 19s ────────────────────────────── ↑ 27 lines
+ ● Working 2m 19s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ↑ 27 lines
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff
 ------------------------------------------------------------
@@ -29,7 +29,7 @@
  c cccccccccccccccccccccccccccccccccccccccccccccc    cccccc
    cccccccccccccccccccccccccccccc
  eeeeeeeeeeeeeeee ffffffffffffffffffffffffffffff cccccccccc
- g
+ f
  aaaaacccccc   aacccccc   aaaaccccc   aaaccccc   aaccccc
 ------------------------------------------------------------
 a  text bold
@@ -37,5 +37,4 @@ b  needs bold
 c  quiet
 d  running
 e  working
-f  rule
-g  accent bold
+f  accent bold

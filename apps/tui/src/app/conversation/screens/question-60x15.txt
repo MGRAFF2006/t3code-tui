@@ -13,7 +13,7 @@
    2  2026-01-12         sorts well, unusual for parents
    3  Montag, 12. Januar friendly, but long on phones
  Waiting for you, 4m ──────────────────────────── ↑ 5 lines
- ❯ Tab to type your answer
+   Tab to type your answer
  1 2 3 answer   Tab type an answer   Esc read    ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@
    aaa                   ccccccccccccccccccccccccccccccc
    aaa                   cccccccccccccccccccccccccccc
  fffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeeeee ccccccccc
- e ccccccccccccccccccccccc
+   ccccccccccccccccccccccc
  aaaaaccccccc   aaaccccccccccccccc   aaaccccc    accccccccc
 ------------------------------------------------------------
 a  text bold

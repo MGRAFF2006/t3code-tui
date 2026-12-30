@@ -235,9 +235,9 @@ it("goes up through the queue before the sent messages", async () => {
   await test.play("<ctrl+k>member<enter>", "Start<enter>", "One<enter>", "Two<enter>");
   await test.play("<up>");
   expect(test.screen.text()).toContain("Edit the queued message");
-  expect(test.screen.text()).toMatch(/─\n ❯ Two/u);
+  expect(test.screen.text()).toMatch(/━\n ❯ Two/u);
   await test.play("<up>");
-  expect(test.screen.text()).toMatch(/─\n ❯ One/u);
+  expect(test.screen.text()).toMatch(/━\n ❯ One/u);
   await test.play("!<enter>");
   expect(test.screen.text()).toMatch(/One! +queued/u);
   await test.play("<up><up><up>");
@@ -455,7 +455,7 @@ describe("the box", () => {
     expect(test.screen.text()).toMatch(/First +queued\n.*Second +queued/u);
     await test.play("a draft", "<escape>", "e", "!<enter>");
     expect(test.screen.text()).toMatch(/Second! +queued/u);
-    expect(test.screen.text()).toContain("❯ a draft");
+    expect(test.screen.text()).toContain("   a draft");
     await test.play("<up>x");
     expect(test.screen.text()).not.toMatch(/First +queued/u);
     expect(test.screen.text()).toMatch(/▎❯ Second! +queued/u);

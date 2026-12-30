@@ -38,7 +38,7 @@
                                           │▎        at clock.ts:22:7
                                           │
 ─────────────────────────────── 9 threads │ ↓ 26 more, End for latest ─────────────────────────── Opus 5.5, Full access
- scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
+ scoreboard  fix/golden-score             │   Tab to write
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ b                                     bbb d
                                           dg    bbbbbbbbbbbbbbbbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d   bbbbbbbbbbbb
  aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb        abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

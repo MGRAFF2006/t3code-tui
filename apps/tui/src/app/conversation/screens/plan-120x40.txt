@@ -38,7 +38,7 @@
                                           │   2  Implement in a new thread
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you ───────────────────────────────────── Opus 5.5, Full access
- scoreboard  Plan Ready  fix/golden-score │ ❯ Tab to say what to change
+ scoreboard  Plan Ready  fix/golden-score │   Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                                                              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
                                           d   aaa
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d ggggggggggggggg ddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           ggggggggggggbbbbbbbbbbbbbbbbbb d d bbbbbbbbbbbbbbbbbbbbbbbbb
+           ggggggggggggbbbbbbbbbbbbbbbbbb d   bbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbbbb   aaabbbbbbbbbbbbbbbbbbb   aaabbbbb                                                              abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

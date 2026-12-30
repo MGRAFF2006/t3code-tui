@@ -22,7 +22,7 @@
    no longer does.
 
  3 lines, 58 characters ────────────────────────────────────────────────────────
- ❯ Nothing runs now.
+   Nothing runs now.
  y take it over   Esc back
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaa   bbbbbbbbbb                                     ccccccccccbbb
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    eeeeeeeeeeeeeee
 
  bbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- d bbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbb
  abbbbbbbbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold

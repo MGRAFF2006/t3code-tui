@@ -13,7 +13,7 @@
    ^V      paste an image
    + -     width of the thread list
  ^ means Ctrl ──────────────────────────────────────────────
- ❯ Without a cursor, letters are commands.
+   Without a cursor, letters are commands.
  c change them   Esc back   ^K find any command by name
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@
    aaaaaaaa
    cccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
- d ccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccccccccccc
  acccccccccccc   aaaccccc   aaccccccccccccccccccccccccc
 ------------------------------------------------------------
 a  text bold

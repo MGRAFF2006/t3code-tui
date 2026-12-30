@@ -37,7 +37,7 @@
                                           │   The member type has two optional fields that the table does not handle
                                           │   yet, so I look at those first.
                                           │
-─────────────────────────────── 9 threads │ Find  4 of 4 ───────────────────────────────────────────────────────────────
+─────────────────────────────── 9 threads │ Find  4 of 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  scoreboard  fix/golden-score             │ ❯ member
  Enter older   ↑↓ older, newer   Tab read here   Esc back                                               ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ b                                     bbb d
                                           d   mmmmnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                           d   mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d aaaabbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ddddddddddddddddddddddddddddddd bbbbbbbbb d aaaabbbbbbbb ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
            bbbbbbbbbbbbbbbbbb             d o
  aaaaabbbbbb   aabbbbbbbbbbbbb   aaabbbbbbbbbb   aaabbbbb                                               aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

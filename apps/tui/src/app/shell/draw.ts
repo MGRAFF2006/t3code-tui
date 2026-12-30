@@ -132,7 +132,11 @@ function lineOf(options: DrawPage, width: number): PageLine | null {
       focus: () => {},
     };
   const line = page.line?.() ?? null;
-  return line && { ...line, focused: line.focused && active && open === null };
+  if (line === null) return null;
+  const focused = line.focused && active && open === null;
+  // Under a question no key leads there, so nothing invites to it.
+  const idle = open === null ? (line.idle ?? line.placeholder) : "";
+  return { ...line, focused, placeholder: focused ? line.placeholder : idle };
 }
 
 interface StatusRow {
@@ -226,8 +230,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       : NO_ROWS;
 
   drawTitle(surface, 0, column, page.title(), options.corner, page.beside?.());
-  if (active && page.shell?.typing() === true && sheet === null)
-    surface.text(0, 1, "━".repeat(width), { ink: "accent" });
+  if (active && page.shell?.typing() === true && sheet === null) surface.rule(1, [], [], true);
   else if (top === 2) drawRule(surface, 1, column, [], hiddenWords(seen, isList, bare));
   if (sheet) {
     // A click beside the sheet closes it, and does nothing else.
@@ -236,11 +239,14 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       return event.action === "press" || event.action === "release";
     });
   }
+  // A sheet that says something has its rule above that, and one is enough.
+  const isOneRule =
+    sheet?.sheet.kind === "ask" && sheet.sheet.about !== undefined && sheet.problem === null;
   if (raised) {
     if (sheet?.sheet.kind === "choose" && sheet.sheet.loud === true) {
       surface.paint({ x: 0, y: bottom, width, height: 1 }, { paper: "marked" });
       surface.text(column.x + 1, bottom, raised.title);
-    } else drawRule(surface, bottom, column, raised.title, raised.right);
+    } else drawRule(surface, bottom, column, raised.title, raised.right, isOneRule);
     raised.draw(inColumn(bottom + 1, sheetRows));
   }
   options.onParts({
@@ -262,10 +268,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     spansWidth(left) + spansWidth(status.right) + 8 > column.width && left.length > 0
       ? []
       : status.right;
-  // A sheet that says something has its rule above that, and one is enough.
-  const isOneRule =
-    sheet?.sheet.kind === "ask" && sheet.sheet.about !== undefined && left.length === 0;
-  if (!isOneRule) drawRule(surface, foot, column, left, beside);
+  if (!isOneRule) drawRule(surface, foot, column, left, beside, cursor);
   const press = (x: number, y: number, cells: number, run: (() => void) | undefined) => {
     if (!run || cells <= 0) return;
     surface.hit({ x, y, width: cells, height: 1 }, (event) => {

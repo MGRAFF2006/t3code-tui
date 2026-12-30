@@ -38,7 +38,7 @@
 
 
  File 1 of 4   1 comment not submitted ─────────────────────────────────────────────────────────────────────────────────
- ❯ i to comment on this line
+   i to comment on this line
  It waits until you submit the review, with m.                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd                                           eeeeeeeeeebbb
@@ -79,7 +79,7 @@ bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
 
 
  bbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkk fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
                                                                                                              abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

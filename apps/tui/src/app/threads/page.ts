@@ -22,6 +22,7 @@ import type { Span } from "../../ui/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
+import { TAB_WRITES } from "../conversation/status.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { knownIn, missing, noteWork } from "../connect/known.ts";
@@ -596,7 +597,12 @@ export function createThreadList(app: App): ThreadList {
       enter,
       other: () => {
         if (typing) typing = false;
-        else app.focusPage();
+        else {
+          app.focusPage();
+          // Its box says that this key leads there.
+          const line = app.page().line?.();
+          if (line?.idle === TAB_WRITES && !line.focused) app.page().moves?.other?.();
+        }
         app.redraw();
       },
       filter: () => {

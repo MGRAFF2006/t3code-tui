@@ -47,7 +47,7 @@
                                                         │
                                                         │                    Delete thread
                                                         │
-───────────────────────────────────────────── 9 threads │─ n of m ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23 of 23 ━━━━━━━━━━━━━━━━━━
  scoreboard  Pinned                                     │                  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                                                                                                                                         ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
                                                         d
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb dddddddddddddddddd
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbb llllllllllllllllll
            bbbbbbbb                                     d                  l bbbbbbbbbbbbbb
  aaaaabbbb   aabbbbb   aaabbbbb                                                                                                                                                         aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

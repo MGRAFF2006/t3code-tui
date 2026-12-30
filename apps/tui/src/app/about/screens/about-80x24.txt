@@ -22,7 +22,7 @@
    laptop       0.1.18, macOS arm64
 
   ──────────────────────────────────────────────────────────────────────────────
- ❯ Not made by the T3 Code team.
+   Not made by the T3 Code team.
  l licences   c copy for a report   b its page   Esc back
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
@@ -47,7 +47,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    bbbbbbbbbbbbb
 
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- e bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold

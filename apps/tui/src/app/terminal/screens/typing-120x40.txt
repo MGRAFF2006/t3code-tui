@@ -85,4 +85,4 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 a  text bold
 b  quiet
 c  needs bold
-d  accent
+d  accent bold

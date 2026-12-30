@@ -21,7 +21,7 @@
    homelab  root@192.0.2.10                                in your SSH settings
    By a link  `t3 pair` prints it there
 
-──────────────────────────────────────────────────────────────────────── 4 of 4
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 of 4
  ❯ A name, or user@host
  Enter connect   ↑↓ move   Esc back                             ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ deefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggggggggge
           bbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbbbbbbbbb
             bbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh bbbbbb
  h bbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbb   aabbbbb   aaabbbbb                             aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

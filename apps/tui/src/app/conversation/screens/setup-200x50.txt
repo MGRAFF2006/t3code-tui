@@ -47,7 +47,7 @@
                                                         │                        Packages: +412
                                                         │                    · Start the agent
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── ● Setting up 25s ─────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ ● Setting up 25s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access ━━━━━━━━━━━━━━━━━━
  scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line   ^N new thread                                                                                                 ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                        bbbbbbbbbbbbbb
                                                         d                    b bbbbbbbbbbbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd hhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb diiiiiiiiiiiiiiiii hhhhhhhhhhhhhhhh iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbbbbbbbbbbbb iiiiiiiiiiiiiiiiii
            bbbbbbbbbbbbbbbbbb                           d                  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb   aabbbbbbbbbbb                                                                                                 aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

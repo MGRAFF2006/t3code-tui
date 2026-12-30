@@ -12,7 +12,7 @@
                        Medium
                      ✓ High
    ↓ 8 more
-─ n of m
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16 of 16
  ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffff
    ccccccccccccccccccaa
    ccccccccccccccccccaaaaaa
    cccccccc
-dddddddddddddddddddddddddddddddddddddddddddddddddd cccccccc
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii cccccccc
  i ccccccccccccccccccccccccccccccccccccccccccccc
  aaaaaccccccc   aaccccc   aaaccccc
 ------------------------------------------------------------

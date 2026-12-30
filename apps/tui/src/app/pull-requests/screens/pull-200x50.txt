@@ -48,7 +48,7 @@
                                                         │
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- scoreboard  Pinned                                     │                  ❯ Tab to comment
+ scoreboard  Pinned                                     │                    Tab to comment
  ↑↓ move   ^D changes   m review, merge   b browser   Esc back   n p next, previous                                                                                                          ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                             eeeeeeeeeebbb
@@ -99,7 +99,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           bbbbbbbb                                     d                  d bbbbbbbbbbbbbb
+           bbbbbbbb                                     d                    bbbbbbbbbbbbbb
  aabbbbb   aabbbbbbbb   abbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb   aaabbbbbbbbbbbbbbb                                                                                                          abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

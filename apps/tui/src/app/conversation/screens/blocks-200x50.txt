@@ -47,7 +47,7 @@
                                                         │                  ▾ Thinking                                                                                   20:59     14s
                                                         │                    The member type has two optional fields that the table does not handle yet, so I look at those first.
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── Find  4 of 4 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ Find  4 of 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  scoreboard  fix/golden-score                           │                  ❯ member
  Enter older   ↑↓ older, newer   Tab read here   Esc back                                                                                                                               ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                  b bbbbbbbb                                                                                   bbbbbbbbbbbbb
                                                         d                    mmmmnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd aaaabbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dooooooooooooooooo aaaabbbbbbbb oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
            bbbbbbbbbbbbbbbbbb                           d                  o
  aaaaabbbbbb   aabbbbbbbbbbbbb   aaabbbbbbbbbb   aaabbbbb                                                                                                                               aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

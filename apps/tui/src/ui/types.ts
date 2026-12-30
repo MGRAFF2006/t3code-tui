@@ -106,7 +106,13 @@ export interface Surface {
   ): number;
   line(y: number, line: Line): void;
   /** A rule over the whole width, with words set into it at the left and right. */
-  rule(y: number, left?: ReadonlyArray<Span>, right?: ReadonlyArray<Span>): void;
+  rule(
+    y: number,
+    left?: ReadonlyArray<Span>,
+    right?: ReadonlyArray<Span>,
+    /** Letters are text below it. */
+    thick?: boolean,
+  ): void;
   /** Blank cells. Text drawn on them later keeps their paper unless it brings its own. */
   paint(rect: Rect, style: Style): void;
   /** A part with its own origin. May reach over the edge, for blocks that are half scrolled away; that part is cut. */

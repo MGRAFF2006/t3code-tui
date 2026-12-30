@@ -12,7 +12,7 @@
  ○ Plan the switch to ZFS mirrors     Offline            2d
    ↓ 3 more
  ▸ Snoozed 1   ▸ Settled 61
- Rename thread ─────────────────────────────────────────────
+ Rename thread ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back
 ------------------------------------------------------------
@@ -29,7 +29,7 @@
    bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaaaaaaaaa iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
- j
+ i
  aaaaabbbbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
@@ -40,5 +40,4 @@ e  needs
 f  quiet bold
 g  done bold
 h  done
-i  rule
-j  accent bold
+i  accent bold

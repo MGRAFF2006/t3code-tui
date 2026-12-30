@@ -457,6 +457,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return {
         state: box.line(),
         placeholder: placeholderOf(desk),
+        idle: placeholderOf(desk, "read"),
         focused: place.where === "write",
         focus: () => go("write"),
         change: (next) => {

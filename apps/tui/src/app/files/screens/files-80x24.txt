@@ -21,7 +21,7 @@
    README.md
    Show 1 that Git ignores
 
-──────────────────────────────────────────────────────────────────────── 8 of 8
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8 of 8
  ❯ Name, folder/ or path:line
  Enter open   ↑↓ move   Tab search inside files   Esc back      ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ fghiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggh
 
 
 
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbb
  j bbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbbbbbb   aaabbbbb      aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

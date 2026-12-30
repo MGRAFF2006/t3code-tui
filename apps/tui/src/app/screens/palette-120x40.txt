@@ -37,7 +37,7 @@
                                           │   Finished task 17  scoreboard                                          35d
                                           │   ↓ 31 more
                                           │
-─────────────────────────────── 9 threads │─ n of m
+─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43 of 265
  scoreboard  Pending Approval  feat/pena… │ ❯ score
  Enter open   ↑↓ move   Esc back                                                                        ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,8 +78,8 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
                                           d                   bbbbbbbbbbbb                                          bbb
                                           d   bbbbbbbbb
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
-           llllllllllllllllllbbbbbbbbbbbb d m
+ddddddddddddddddddddddddddddddd bbbbbbbbb dllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbbb
+           mmmmmmmmmmmmmmmmmmbbbbbbbbbbbb d l
  aaaaabbbbb   aabbbbb   aaabbbbb                                                                        aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -93,5 +93,5 @@ h  accent on marked
 i  text on marked
 j  text bold on marked
 k  quiet on marked
-l  needs
-m  accent bold
+l  accent bold
+m  needs

@@ -37,7 +37,7 @@
                                           │
                                           │
                                           │
-─────────────────────────────── 9 threads │ Rename thread ──────────────────────────────────────────────────────────────
+─────────────────────────────── 9 threads │ Rename thread ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  scoreboard  Pinned                       │ ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back                                                                                ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d aaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ddddddddddddddddddddddddddddddd bbbbbbbbb d aaaaaaaaaaaaa hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
            bbbbbbbb                       d h
  aaaaabbbbbbb   aaabbbbb                                                                                aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

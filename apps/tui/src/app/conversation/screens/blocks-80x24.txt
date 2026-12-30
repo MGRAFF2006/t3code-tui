@@ -21,7 +21,7 @@
    The member type has two optional fields that the table does not handle yet,
    so I look at those first.
 
- Find  4 of 4 ──────────────────────────────────────────────────────────────────
+ Find  4 of 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ member
  Enter older   ↑↓ older, newer   Tab read here   Esc back       ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    jjjjkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
    jjjjjjjjjjjjjjjjjjjjjjjjj
 
- aaaabbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaaabbbbbbbb llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
  l
  aaaaabbbbbb   aabbbbbbbbbbbbb   aaabbbbbbbbbb   aaabbbbb       aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

@@ -12,7 +12,7 @@
 
    ^O changes any of these
 
-────────────────────────────────────────────────────────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back
 ------------------------------------------------------------
@@ -29,11 +29,10 @@
    aaccccccccccccccccccccc
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- e ccccccccccccccccccccccccccccccccccccccccccc
+ d ccccccccccccccccccccccccccccccccccccccccccc
  aaaaacccccc   aaccccccccc   aacccccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
-d  rule
-e  accent bold
+d  accent bold

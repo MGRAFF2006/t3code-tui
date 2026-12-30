@@ -22,7 +22,7 @@
    n p     next, previous that matters ^T      terminal
    Space   page (also PgUp PgDn)       ^Z      undo
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
- ❯ See the cursor: letters are text. No cursor: letters are commands.
+   See the cursor: letters are text. No cursor: letters are commands.
  c change them   Esc back   ^K find any command by name
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            bbbbbbbbbbbb
  bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

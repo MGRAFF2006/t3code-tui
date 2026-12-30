@@ -21,7 +21,7 @@
    brings those conversations in.
 
 
-────────────────────────────────────────────────────────────────────────────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back              ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    cccccccccccccccccccccccccccccc
 
 
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccccccc
  aaaaacccccc   aaccccccccc   aacccccccc   aaaccccc              aaccccccccccccc
 --------------------------------------------------------------------------------

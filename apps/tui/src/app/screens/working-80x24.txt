@@ -21,7 +21,7 @@
 
  ❯ When it is done, compare the checksums.                               queued
 
- ○ laptop is offline ─────────────────────────────────────── last contact 19:00
+ ○ laptop is offline ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ last contact 19:00
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read           ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                               bbbbbb
 
- eeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
+ eeeeeeeeeeeeeeeeeee fffffffffffffffffffffffffffffffffffffff bbbbbbbbbbbbbbbbbb
  f
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb           aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

@@ -21,7 +21,7 @@
 
 
 
- Filter ─ n of m
+ Filter ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 of 11
  ❯ judo
  Enter open   Tab keep the filter   ↑↓ move   Esc clear         ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkkkkkkkkkkkkhhkkkh
 
 
 
- aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
+ aaaaaa lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbb
  l
  aaaaabbbbb   aaabbbbbbbbbbbbbbbb   aabbbbb   aaabbbbbb         aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

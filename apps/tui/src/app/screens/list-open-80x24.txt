@@ -22,7 +22,7 @@
    n  Decline
 
  Waiting for you, 11m ──────────────────────────────────── Opus 5.5, Supervised
- ❯ Tab to decline and say what to do instead
+   Tab to decline and say what to do instead
  Tab answer   ↑↓ move   c copy   s settle   Esc threads              ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbb   cccccccccccbbb
@@ -47,7 +47,7 @@ e
    bbbbbbbbbb
 
  ffffffffffffffffffff dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbbbb   aabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

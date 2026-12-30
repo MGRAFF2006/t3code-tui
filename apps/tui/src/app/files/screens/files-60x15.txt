@@ -12,7 +12,7 @@
  ± docs/Zeitmessung.md                              changed
    docs/                                             folder
    ↓ 4 more
-──────────────────────────────────────────────────── 8 of 8
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8 of 8
  ❯ Name, folder/ or path:line
  Enter open   ↑↓ move   Tab search inside files   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ efghhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggfffffffg
  c aaaaaaaaaaaaaaaaaaa                              ccccccc
                                                      cccccc
    cccccccc
-dddddddddddddddddddddddddddddddddddddddddddddddddddd cccccc
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii cccccc
  i cccccccccccccccccccccccccc
  aaaaaccccc   aaccccc   aaacccccccccccccccccccc   aaaccccc
 ------------------------------------------------------------

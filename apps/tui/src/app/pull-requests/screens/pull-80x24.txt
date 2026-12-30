@@ -22,7 +22,7 @@
  ≡ Review guide, 3 stops                              from before the last push
 
  ↓ 8 more ──────────────────────────────────────────────────────────────────────
- ❯ Tab to comment
+   Tab to comment
  ↑↓ move   ^D changes   m review, merge   b browser   Esc back       ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccbbb
@@ -47,7 +47,7 @@ e  bbbbbbbbbbbbbbbbbb
  b                                                    bbbbbbbbbbbbbbbbbbbbbbbbb
 
  bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- d bbbbbbbbbbbbbb
+   bbbbbbbbbbbbbb
  aabbbbb   aabbbbbbbb   abbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb       abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

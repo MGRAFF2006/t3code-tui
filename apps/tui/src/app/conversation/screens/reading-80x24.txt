@@ -22,7 +22,7 @@
 ▎  All 41 clock tests pass, and the shortcuts are untouched.
 
  ↓ 2 more, End for latest ─────────────────────────────── Opus 5.5, Full access
- ❯ Ask anything. @ files, $ skills, / commands
+   Tab to write
  ↑↓ move   c copy   s settle   Tab write   Esc threads               ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ e
 e
 
  bbbbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbb
  aabbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb               abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

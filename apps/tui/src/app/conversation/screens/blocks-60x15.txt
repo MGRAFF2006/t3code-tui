@@ -12,7 +12,7 @@
  ▾ Thinking                                   20:59     14s
    The member type has two optional fields that the table
    does not handle yet, so I look at those first.
- Find  4 of 4 ────────────────────────────────── ↑ 17 lines
+ Find  4 of 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ↑ 17 lines
  ❯ member
  Enter older   ↑↓ older, newer   Tab read here   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@
  c cccccccc                                   ccccccccccccc
    eeeeffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- aaaacccccccc dddddddddddddddddddddddddddddddddd cccccccccc
+ aaaacccccccc gggggggggggggggggggggggggggggggggg cccccccccc
  g
  aaaaacccccc   aaccccccccccccc   aaacccccccccc   aaaccccc
 ------------------------------------------------------------

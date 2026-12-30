@@ -13,7 +13,7 @@
    a  Always allow this session
    n  Decline
  Waiting for you, 11m ────────────────────────── ↑ 14 lines
- ❯ Tab to decline and say what to do instead
+   Tab to decline and say what to do instead
  y a n answer   Tab write instead   Esc read     ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@
    aaa
    aaa
  eeeeeeeeeeeeeeeeeeee dddddddddddddddddddddddddd cccccccccc
- d ccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccccccccccccc
  aaaaaccccccc   aaacccccccccccccc   aaaccccc     accccccccc
 ------------------------------------------------------------
 a  text bold

@@ -12,7 +12,7 @@
    judo-pi  pi@192.0.2.14              in your SSH settings
    homelab  root@192.0.2.10            in your SSH settings
    By a link  `t3 pair` prints it there
-──────────────────────────────────────────────────── 4 of 4
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 of 4
  ❯ A name, or user@host
  Enter connect   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ deefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggggggggge
           bbbbbbbbbbbbbbb              bbbbbbbbbbbbbbbbbbbb
           bbbbbbbbbbbbbbbbb            bbbbbbbbbbbbbbbbbbbb
             bbbbbbbbbbbbbbbbbbbbbbbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh bbbbbb
  h bbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------

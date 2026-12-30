@@ -21,7 +21,7 @@
    Export as Markdown
    Copy link
    ↓ 10 more
-─ n of m
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23 of 23
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggig
 
 
    bbbbbbbbb
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbb
  j bbbbbbbbbbbbbb
  aaaaabbbb   aabbbbb   aaabbbbb                                 aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

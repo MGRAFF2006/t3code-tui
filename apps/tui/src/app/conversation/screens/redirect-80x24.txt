@@ -21,7 +21,7 @@
  $ ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since
    2026-12-27 --strict'
 
- Enter declines this and sends your message ────────────────────────────────────
+ Enter declines this and sends your message ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Not on the backup host. Test it with the copy in ~/homelab/test first.
  Enter decline and send   ^S queue   Tab back to the request    ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbb
 
- ffffffffffffffffffffffffffffffffffffffffff dddddddddddddddddddddddddddddddddddd
+ ffffffffffffffffffffffffffffffffffffffffff gggggggggggggggggggggggggggggggggggg
  g
  aaaaabbbbbbbbbbbbbbbbb   aabbbbbb   aaabbbbbbbbbbbbbbbbbbbb    aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

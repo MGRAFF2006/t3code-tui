@@ -38,7 +38,7 @@
                                           │   up no longer does.
                                           │
 ─────────────────────────────── 9 threads │ 3 lines, 58 characters ─────────────────────────────────────────────────────
- scoreboard  fix/golden-score             │ ❯ Nothing runs now.
+ scoreboard  fix/golden-score             │   Nothing runs now.
  y take it over   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbb                                  eeeeeeeeeebbb
@@ -79,7 +79,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d   cccccccccccccccccc
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d   bbbbbbbbbbbbbbbbb
  abbbbbbbbbbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

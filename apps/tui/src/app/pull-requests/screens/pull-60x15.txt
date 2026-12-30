@@ -13,7 +13,7 @@
 
    Closes #12.
  ↓ 17 more ─────────────────────────────────────────────────
- ❯ Tab to comment
+   Tab to comment
  ↑↓ move   ^D changes   Esc back                 ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbccc
@@ -29,7 +29,7 @@ d  cccccccccccccccccc
 
 
  ccccccccc hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
- h cccccccccccccc
+   cccccccccccccc
  aaccccc   aacccccccc   aaaccccc                 accccccccc
 ------------------------------------------------------------
 a  text bold

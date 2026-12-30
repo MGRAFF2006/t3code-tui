@@ -38,7 +38,7 @@
                                           │   3  Dienstag, 14. Januar Long, best on phones
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you, 19m ────────────────────────────────── GPT-5.4, Supervised
- judo-club-site  Awaiting Input           │ ❯ Tab to type your answer
+ judo-club-site  Awaiting Input           │   Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   Esc read                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb   eeeeeeeeeeebbb
@@ -79,7 +79,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
                                           d   aaa                     bbbbbbbbbbbbbbbbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d hhhhhhhhhhhhhhhhhhhh dddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbb
-               hhhhhhhhhhhhhhhh           d d bbbbbbbbbbbbbbbbbbbbbbb
+               hhhhhhhhhhhhhhhh           d   bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aabbbbbbbbbb   aaabbbbb                                     abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

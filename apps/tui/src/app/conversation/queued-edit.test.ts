@@ -63,7 +63,7 @@ describe("an edit of a message that leaves the queue", () => {
     expect(said(test)).toContain("the draft is put aside. ^S in an empty box brings it back.");
     expect(test.client.stash.get()).toMatchObject([{ text: "half a thought" }]);
     await test.play("<escape>");
-    expect(test.screen.text()).toContain("❯ Then the tests, and the docs");
+    expect(test.screen.text()).toContain("   Then the tests, and the docs");
     expect(scene.client.open(test.app.page().thread!()!).draft.get()).toBe(
       "Then the tests, and the docs",
     );
@@ -79,7 +79,7 @@ describe("an edit of a message that leaves the queue", () => {
     scene.change({}, ways.removed.rows);
     await test.pass(100);
     expect(said(test)).toContain("It was removed elsewhere.");
-    expect(test.screen.text()).toContain("❯ half a thought");
+    expect(test.screen.text()).toContain("   half a thought");
     expect(test.client.stash.get()).toEqual([]);
   });
 

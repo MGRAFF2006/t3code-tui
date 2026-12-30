@@ -38,7 +38,7 @@
                                           │ ± 2 files changed during this turn  +42 −11                         ^D diff
                                           │
 ─────────────────────────────── 9 threads │────────────────────────────────────────────────────── Opus 5.5, Full access
- scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
+ scoreboard  fix/golden-score             │   Tab to write
  ↑↓ move   Enter open   c copy   s settle   Tab write   Esc threads   a open all   n p your messages         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ b                                     bbb d
                                           d b                                   jjjjkkk                         bbbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d   bbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb         abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

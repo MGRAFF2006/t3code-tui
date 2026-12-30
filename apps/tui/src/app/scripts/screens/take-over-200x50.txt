@@ -48,7 +48,7 @@
                                                         │                    It runs by itself in every new worktree, and the agent waits for it. Set up no longer does.
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── 3 lines, 58 characters ──────────────────────────────────────────────────────────────────────────────────────────────────────
- scoreboard  fix/golden-score                           │                  ❯ Nothing runs now.
+ scoreboard  fix/golden-score                           │                    Nothing runs now.
  y take it over   Esc back
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaa   bbbbbbbbbb                                                                 eeeeeeeeeebbb
@@ -99,7 +99,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d                    ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb                           d                    bbbbbbbbbbbbbbbbb
  abbbbbbbbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

@@ -47,6 +47,7 @@ export const createFrame = (
 
 const NONE: ReadonlyArray<Span> = [];
 const RULE_STYLE = styleNumber({ ink: "rule" });
+const THICK_STYLE = styleNumber({ ink: "accent", bold: true });
 const widthOf = (spans: ReadonlyArray<Span>) => {
   let width = 0;
   for (const span of spans) width += measure(span.text);
@@ -138,10 +139,16 @@ export class GridSurface implements Surface {
     });
   }
 
-  rule(y: number, left: ReadonlyArray<Span> = NONE, right: ReadonlyArray<Span> = NONE): void {
+  rule(
+    y: number,
+    left: ReadonlyArray<Span> = NONE,
+    right: ReadonlyArray<Span> = NONE,
+    thick = false,
+  ): void {
     const row = this.visible({ x: 0, y, width: this.width, height: 1 });
     if (row.height === 0) return;
-    this.frame.grid.put(row.x, row.y, "─".repeat(row.width), RULE_STYLE, row.x, row.x + row.width);
+    const [sign, style] = thick ? ["━", THICK_STYLE] : ["─", RULE_STYLE];
+    this.frame.grid.put(row.x, row.y, sign.repeat(row.width), style, row.x, row.x + row.width);
     const rightWidth = right.length > 0 ? widthOf(right) : 0;
     const room = this.width - 4 - (rightWidth > 0 ? rightWidth + 3 : 0);
     if (left.length > 0 && room > 0) {

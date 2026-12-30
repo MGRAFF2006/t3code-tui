@@ -37,7 +37,7 @@
                                           │   homelab  root@192.0.2.10                             in your SSH settings
                                           │   By a link  `t3 pair` prints it there
                                           │
-───────────────────────── no open threads │───────────────────────────────────────────────────────────────────── 4 of 4
+───────────────────────── no open threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 of 4
  Enter connects it and shows what is ope… │ ❯ A name, or user@host
  Enter connect   ↑↓ move   Esc back                                                                     ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c          bbbbbbbbbbbbbbbbb                             bbbbbbbbbbbbbbbbbbbb
                                           c            bbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           c
-ccccccccccccccccccccccccc bbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+ccccccccccccccccccccccccc bbbbbbbbbbbbbbb chhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh bbbbbb
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c h bbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbb   aabbbbb   aaabbbbb                                                                     aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

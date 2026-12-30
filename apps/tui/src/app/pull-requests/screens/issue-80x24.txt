@@ -22,7 +22,7 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Tab to comment
+   Tab to comment
  ↑↓ move   m start work, state   b browser   Esc back                ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                  ccccccccccbbb
@@ -47,7 +47,7 @@ e  bbbbbbbbbbbbbbbbbb
 
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- d bbbbbbbbbbbbbb
+   bbbbbbbbbbbbbb
  aabbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb                abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

@@ -22,7 +22,7 @@
 
 
  Line 2 of 3 ──────────────────────────────────────────────────── not committed
- ❯ i to comment on this line
+   i to comment on this line
  ↑↓ line   i comment   c copy   e edit   Esc back   ^F find          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbbbbbbbbbb                                 ccccccccccbbb
@@ -47,7 +47,7 @@ bbbbbbb
 
 
  bbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   abbbbbbbb   abbbbb   abbbbb   aaabbbbb   aabbbbb          abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

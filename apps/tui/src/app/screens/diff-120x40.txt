@@ -38,7 +38,7 @@
 
 
  File 1 of 4 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ i to comment on this line
+   i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file                 ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
@@ -79,7 +79,7 @@ bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
 
 
  bbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb   abbbbbbbbbb   aaaaabbbbbbbbbbb                 abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

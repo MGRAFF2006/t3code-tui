@@ -304,7 +304,7 @@ describe("the queue", () => {
     expect(test.screen.text()).not.toContain("Later this");
     await test.play("<escape><ctrl+z>");
     await test.pass(100);
-    expect(test.screen.text()).toContain("❯ Later this");
+    expect(test.screen.text()).toContain("   Later this");
     expect(test.screen.text()).not.toMatch(/Later this +queued/u);
     expect(hints(test)).toContain("Back in the box, not sent.");
   });
@@ -329,11 +329,11 @@ describe("the queue", () => {
       expect(thread().entries.some(({ kind }) => kind === "queued")).toBe(false);
       if (draft === "") {
         expect(hints(test)).toContain("Back in the box, not sent.");
-        expect(test.screen.text()).toMatch(/❯ \[Image 1: foto\.png.*\] Later this/u);
+        expect(test.screen.text()).toMatch(/\n {3}\[Image 1: foto\.png.*\] Later this/u);
         continue;
       }
       expect(hints(test)).toContain("Put aside, not sent.");
-      expect(test.screen.text()).toContain("❯ half a thought");
+      expect(test.screen.text()).toContain("   half a thought");
       expect(test.client.stash.get()).toMatchObject([
         { text: expect.stringContaining("Later this"), attachments: [{ name: "foto.png" }] },
       ]);

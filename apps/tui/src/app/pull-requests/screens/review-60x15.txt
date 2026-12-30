@@ -13,7 +13,7 @@
       │ Please say in the name that this is a point in
       │ time.
  File 1 of 4   1 comment not submitted   ↓ 22 more ─────────
- ❯ i to comment on this line
+   i to comment on this line
  It waits until you submit the review, with m.   ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbccc
@@ -29,7 +29,7 @@ cccccckklllllllllllllllllllllllllllllllllllllllllllllllllll
       c
       c
  cccccccccccjjjjjjjjjjjjjjjjjjjjjjjjjjcccccccccccc mmmmmmmmm
- m ccccccccccccccccccccccccc
+   ccccccccccccccccccccccccc
                                                  accccccccc
 ------------------------------------------------------------
 a  text bold

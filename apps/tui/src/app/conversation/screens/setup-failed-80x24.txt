@@ -21,7 +21,7 @@
    · Start the agent
    The setup script ended with code 1. The agent has not started.
 
-───────────────────────────────────────────────────────── Opus 5.5, Full access
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access
  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^R set up again   Esc read   ^D diff              ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    b bbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+ggggggggggggggggggggggggggggggggggggggggggggggggggggggggg bbbbbbbbbbbbbbbbbbbbb
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbb   aabbbbbbbbbbbbb   aaabbbbb   aabbbbb              aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

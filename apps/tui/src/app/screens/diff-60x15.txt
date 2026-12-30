@@ -13,7 +13,7 @@
       ↪ number) {
    17 -   return timer.left;
  File 1 of 4   ↓ 17 more ───────────────────────────────────
- ❯ i to comment on this line
+   i to comment on this line
  ↑↓ line   n p file   i comment   Esc back       ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaa                                  bbbbbbbbbbccc
@@ -29,7 +29,7 @@ cccccccc
 cccccccc
 ccccccgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
  ccccccccccccccccccccccc lllllllllllllllllllllllllllllllllll
- l ccccccccccccccccccccccccc
+   ccccccccccccccccccccccccc
  aaccccc   aaaccccc   acccccccc   aaaccccc       accccccccc
 ------------------------------------------------------------
 a  text bold

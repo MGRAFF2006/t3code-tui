@@ -37,7 +37,7 @@
                                           │ ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem            queued
                                           │   Seitenwechsel stimmt.
                                           │
-─────────────────────────────── 9 threads │ ● Working 2m 19s ──────────────────────────────────── Opus 5.5, Full access
+─────────────────────────────── 9 threads │ ● Working 2m 19s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access
  scoreboard  fix/golden-score             │ ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                     ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ b                                     bbb d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb            bbbbbb
                                           d   bbbbbbbbbbbbbbbbbbbbb
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d mmmmmmmmmmmmmmmm dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb d mmmmmmmmmmmmmmmm nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn bbbbbbbbbbbbbbbbbbbbb
            bbbbbbbbbbbbbbbbbb             d n
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                     aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

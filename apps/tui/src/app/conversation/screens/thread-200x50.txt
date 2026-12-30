@@ -47,7 +47,7 @@
                                                         │
                                                         │                  ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem Seitenwechsel stimmt.                     queued
                                                         │
-───────────────────────────────────────────── 9 threads │───────────────── ● Working 2m 19s ─────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
+───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━ ● Working 2m 19s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access ━━━━━━━━━━━━━━━━━━
  scoreboard  fix/golden-score                           │                  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                                                     ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,8 +98,8 @@ b                                   bbbbbbbbbb      bbb d
                                                         d
                                                         d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd mmmmmmmmmmmmmmmm ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb                           d                  n
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dmmmmmmmmmmmmmmmmm nnnnnnnnnnnnnnnn mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm bbbbbbbbbbbbbbbbbbbbb mmmmmmmmmmmmmmmmmm
+           bbbbbbbbbbbbbbbbbb                           d                  m
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                                                                                                     aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -114,5 +114,5 @@ i  removed
 j  keyword
 k  comment
 l  running
-m  working
-n  accent bold
+m  accent bold
+n  working

@@ -48,7 +48,7 @@
                                       │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
 ─────────────────────────── 9 threads │──────────────────────────────────────────────────── Opus 5.5, Supervised │
- scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
+ scoreboard  fix/golden-score         │   Tab to write                                                           │
  Enter type   ^T back   PgUp scroll   c copy   b open link   i into the message   x close   t send ^T                                                                                        ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaa   ddddddddddddddddddddddddddddddddddddddddddd                 eeeeeeeeeeddd
@@ -99,7 +99,7 @@ d                                 ddd c                                         
                                       c d                                  jjjkk                         ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c
-           dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c
+           dddddddddddddddddd         c   dddddddddddd                                                           c
  aaaaaddddd   aaddddd   aaaaddddddd   addddd   adddddddddd   addddddddddddddddd   adddddd   adddddddd                                                                                        addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

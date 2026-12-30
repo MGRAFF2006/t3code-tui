@@ -13,7 +13,7 @@
    The drift comes from `useMatchClock`. I will store when
    the clock started.
  ↓ 7 more, End for latest ─────────────────────── ↑ 7 lines
- ❯ Ask anything. @ files, $ skills, / commands
+   Tab to write
  ↑↓ move   Enter open   c copy   Esc threads     ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@ d    cccccccc                                          cccc
                         fffffffffffffff
 
  cccccccccccccccccccccccc ggggggggggggggggggggggg ccccccccc
- g ccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccc
  aaccccc   aaaaaccccc   accccc   aaacccccccc     accccccccc
 ------------------------------------------------------------
 a  text bold

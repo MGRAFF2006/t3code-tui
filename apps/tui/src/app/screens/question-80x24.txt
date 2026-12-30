@@ -22,7 +22,7 @@
    3  Dienstag, 14. Januar Long, best on phones
 
  Waiting for you, 19m ───────────────────────────────────── GPT-5.4, Supervised
- ❯ Tab to type your answer
+   Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   Esc read            ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb   cccccccccccbbb
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa                     bbbbbbbbbbbbbbbbbbbb
 
  eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

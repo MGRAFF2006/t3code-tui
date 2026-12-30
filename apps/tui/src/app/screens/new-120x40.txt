@@ -37,7 +37,7 @@
                                           │
                                           │
                                           │
-─────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────────────────
+─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  scoreboard  Pinned                       │ ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back   ^S start, next one   ^Q quit                       ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ddddddddddddddddddddddddddddddd bbbbbbbbb dhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
            bbbbbbbb                       d h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbb   aabbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbb   aabbbbb                       aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

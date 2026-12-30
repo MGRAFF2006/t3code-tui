@@ -13,7 +13,7 @@
    homelab-dev  0.1.17, Linux x64
    laptop       0.1.18, macOS arm64
   ──────────────────────────────────────────────────────────
- ❯ Not made by the T3 Code team.
+   Not made by the T3 Code team.
  l licences   c copy for a report   b its page   Esc back
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
@@ -29,7 +29,7 @@
    bbbbbbbbbbbbb
    bbbbbbbbbbbbb
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- e bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold

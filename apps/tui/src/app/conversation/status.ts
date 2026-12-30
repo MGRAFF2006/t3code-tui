@@ -22,6 +22,7 @@ const widthOf = (spans: ReadonlyArray<Span>) =>
 const isUnfinished = (entry: Entry) => "endedAt" in entry && entry.endedAt === null;
 const BACK_MS = 4_000;
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
+export const TAB_WRITES = "Tab to write";
 
 export interface Around {
   readonly width: number;
@@ -142,7 +143,8 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
   };
 }
 
-export function placeholderOf(desk: Desk): string {
+/** `where`: the keys can be in the list beside it, and then nothing invites to write. */
+export function placeholderOf(desk: Desk, where = desk.where()): string {
   const { handle, box, requests } = desk;
   const mode = box.mode();
   if (mode?.kind === "find") return "Words in this thread";
@@ -154,27 +156,26 @@ export function placeholderOf(desk: Desk): string {
   if (handle.get().parent?.readOnly) return "Write to the parent thread, Esc goes there";
   if (machine && desk.away())
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
-  if (request?.kind === "secret" && desk.where() !== "request") return "Tab enters the secret";
+  if (request?.kind === "secret" && where !== "request") return "Tab enters the secret";
   const child = desk.askedBy();
   if (request && child !== null && !requests.takesWords())
-    return desk.where() === "write"
+    return where === "write"
       ? `Write to this thread. Tab answers ${child.label}`
       : "Tab to write to this thread";
   if (request?.kind === "guest")
-    return desk.where() === "write"
+    return where === "write"
       ? `Write to the agent. Tab answers ${request.name}`
       : "Tab to write to the agent";
   if (request?.kind === "approval")
-    return desk.where() === "write"
+    return where === "write"
       ? "Say what to do instead. Enter declines and sends it"
       : "Tab to decline and say what to do instead";
   if (request?.kind === "plan")
-    return desk.where() === "write"
-      ? "Say what to change in the plan"
-      : "Tab to say what to change";
+    return where === "write" ? "Say what to change in the plan" : "Tab to say what to change";
   if (request && requests.takesWords())
-    return desk.where() === "write" ? "Type your answer" : "Tab to type your answer";
-  if (request && desk.where() !== "write") return "Tab to write to the agent instead";
+    return where === "write" ? "Type your answer" : "Tab to type your answer";
+  if (request && where !== "write") return "Tab to write to the agent instead";
+  if (where !== "write") return TAB_WRITES;
   const { queuePaused, entries } = handle.get();
   if (queuePaused && entries.some((entry) => entry.kind === "queued"))
     return "A new message starts the queue again too";

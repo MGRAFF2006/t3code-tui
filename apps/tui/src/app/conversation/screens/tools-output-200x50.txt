@@ -48,7 +48,7 @@
                                                         │                 ▎                at clock.ts:32:7
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── ↓ 15 more, End for latest ────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
- scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
+ scoreboard  fix/golden-score                           │                    Tab to write
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                        ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
@@ -99,7 +99,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                 g            bbbbbbbbbbbbbbbbbbbb
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb                           d                    bbbbbbbbbbbb
  aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb                                                                                        abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

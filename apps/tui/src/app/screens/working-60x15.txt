@@ -12,7 +12,7 @@
  ▸ Tasks 1 of 3  Watch the restore                    20:54
 
  ❯ When it is done, compare the checksums.           queued
- ○ laptop is offline ───────────────────────────── Opus 5.5
+ ○ laptop is offline ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read
 ------------------------------------------------------------
@@ -29,12 +29,11 @@
 
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           bbbbbb
  ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
- f
+ e
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
 c  woke bold
 d  woke
-e  rule
-f  accent bold
+e  accent bold

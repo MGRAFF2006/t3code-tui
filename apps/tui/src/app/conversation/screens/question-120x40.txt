@@ -38,7 +38,7 @@
                                           │   3  Montag, 12. Januar friendly, but long on phones
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you, 4m ───────────────────────────────── Opus 5.5, Full access
- scoreboard  Awaiting Input  fix/golden-… │ ❯ Tab to type your answer
+ scoreboard  Awaiting Input  fix/golden-… │   Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   x dismiss   Esc read                         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bb d
                                           d   aaa                   bbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d hhhhhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           hhhhhhhhhhhhhhhhbbbbbbbbbbbbbb d d bbbbbbbbbbbbbbbbbbbbbbb
+           hhhhhhhhhhhhhhhhbbbbbbbbbbbbbb d   bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aabbbbbbbbbb   abbbbbbbb   aaabbbbb                         abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

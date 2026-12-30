@@ -38,7 +38,7 @@
                                           │   Starting
                                           │
  1 working ───────────────────── 1 thread │ ● Working 2s ──────────────────────────────────────── Opus 5.5, Full access
- notes  Working                           │ ❯ Ask anything. @ files, $ skills, / commands
+ notes  Working                           │   Tab to write
  ↑↓ move   Enter open   f filter   s settle   a connect   ^Q quit   z snooze   ^N new thread   ^G next       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbb                         c aaaaaaaaaaa   bbbbb
@@ -79,7 +79,7 @@ efgggggggggggggggggggggggggggggggggggghhhgc
                                           c   bbbbbbbb
                                           c
  ddddddddd ccccccccccccccccccccc bbbbbbbb c dddddddddddd cccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbb
-      ddddddddd                           c c bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      ddddddddd                           c   bbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   abbbbbbbb   aabbbbb   abbbbbbb   aabbbbbbbbbbb   aabbbbb       abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

@@ -22,7 +22,7 @@
    Commit 3 files
 
  File 1 of 4   1 file not in the commit ────────────────────────────────────────
- ❯ i to comment on this line
+
  Enter change   ↑↓ move   Esc back                                   ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
@@ -47,7 +47,7 @@ mnnooooooooooooooooppppppoooooooooooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnn
    aaaaaaaaaaaaaa
 
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbb
+
  aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

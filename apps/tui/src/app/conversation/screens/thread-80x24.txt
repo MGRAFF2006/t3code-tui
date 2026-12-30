@@ -21,7 +21,7 @@
  ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem               queued
    Seitenwechsel stimmt.
 
- ● Working 2m 19s ─────────────────────────────────────── Opus 5.5, Full access
+ ● Working 2m 19s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Full access
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff        ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb               bbbbbb
    bbbbbbbbbbbbbbbbbbbbb
 
- hhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+ hhhhhhhhhhhhhhhh iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbbbbbbbbbbbb
  i
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb        aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

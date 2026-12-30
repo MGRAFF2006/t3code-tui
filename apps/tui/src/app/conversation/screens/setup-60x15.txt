@@ -12,7 +12,7 @@
    ● Run setup script  43 %                             24s
        Packages: +412
    · Start the agent
- ● Setting up 25s ──────────────────────────────── Opus 5.5
+ ● Setting up 25s ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5
  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^C^C stop   Esc read   ^D diff   ^O options
 ------------------------------------------------------------
@@ -29,7 +29,7 @@
        cccccccccccccc
    c ccccccccccccccc
  eeeeeeeeeeeeeeee ffffffffffffffffffffffffffffffff cccccccc
- g ccccccccccccccccccccccccccccccccccccccccccc
+ f ccccccccccccccccccccccccccccccccccccccccccc
  aaaaaccccc   aaaaccccc   aaaccccc   aaccccc   aacccccccc
 ------------------------------------------------------------
 a  text bold
@@ -37,5 +37,4 @@ b  needs bold
 c  quiet
 d  done
 e  working
-f  rule
-g  accent bold
+f  accent bold

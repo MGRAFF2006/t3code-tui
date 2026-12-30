@@ -615,12 +615,12 @@ it("^K never begins with something that cannot be done now", async () => {
 it("finds the effort of a model by any of its names, and says only what is not as usual", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>member<enter>");
-  expect(test.screen.text()).toContain("─ Opus 5.5, Supervised");
+  expect(test.screen.text()).toContain("━ Opus 5.5, Supervised");
   await test.play("<ctrl+o>effort");
   expect(test.screen.text()).toMatch(/▎ +Reasoning +✓? *Low/u);
   await test.play("<ctrl+u>effort low<enter>");
   await test.pass(0);
-  expect(test.screen.text()).toContain("─ Opus 5.5, Low, Supervised");
+  expect(test.screen.text()).toContain("━ Opus 5.5, Low, Supervised");
 });
 
 it("says that settled threads are on their way, and does not close them again meanwhile", async () => {

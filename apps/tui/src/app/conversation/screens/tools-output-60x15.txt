@@ -13,7 +13,7 @@
 ▎        at clock.ts:7:7
 ▎        at clock.ts:8:7
  ↓ 41 more, End for latest ───────────────────── ↑ 10 lines
- ❯ Ask anything. @ files, $ skills, / commands
+   Tab to write
  ↑↓ move   Enter close   c copy   Esc threads    ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@ d    ccccccccccccccccccc
 d    ccccccccccccccccccc
 d    ccccccccccccccccccc
  ccccccccccccccccccccccccc fffffffffffffffffffff cccccccccc
- f ccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccc
  aaccccc   aaaaacccccc   accccc   aaacccccccc    accccccccc
 ------------------------------------------------------------
 a  text bold

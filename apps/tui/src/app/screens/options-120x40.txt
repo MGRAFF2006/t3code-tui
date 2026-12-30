@@ -37,7 +37,7 @@
                                           │   Mode              ✓ Build
                                           │                       Plan
                                           │
-─────────────────────────────── 9 threads │─ n of m
+─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16 of 16
  scoreboard  fix/golden-score             │ ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back                                                                      ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ b                                     bbb d   aaaa        aaaaaa   aaaaa
                                           d   bbbbbbbbbbbbbbbbbbaaaaaaa
                                           d   bbbbbbbbbbbbbbbbbbaa
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb dooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo bbbbbbbb
            bbbbbbbbbbbbbbbbbb             d o bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                      aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

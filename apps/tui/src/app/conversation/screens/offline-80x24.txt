@@ -21,7 +21,7 @@
 
  ❯ Zeig die Restzeit auch auf dem großen Display.                  not sent yet
 
- ○ Reconnecting to homelab-dev ───────────────────────────── last contact 21:00
+ ○ Reconnecting to homelab-dev ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ last contact 21:00
  ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff             ^K all commands
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                  jjjjjjjjjjjj
 
- jjjjjjjjjjjjjjjjjjjjjjjjjjjjj ddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
+ jjjjjjjjjjjjjjjjjjjjjjjjjjjjj kkkkkkkkkkkkkkkkkkkkkkkkkkkkk bbbbbbbbbbbbbbbbbb
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb             aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

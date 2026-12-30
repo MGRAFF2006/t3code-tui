@@ -96,6 +96,8 @@ export interface Status {
 export interface PageLine {
   readonly state: LineState;
   readonly placeholder: string;
+  /** In place of that while the keys are elsewhere: how one gets here. */
+  readonly idle?: string;
   /** The cursor is here: letters are text. */
   readonly focused: boolean;
   readonly change: (state: LineState) => void;

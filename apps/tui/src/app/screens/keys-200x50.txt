@@ -48,7 +48,7 @@
                                                         │                    g G     start, end                  ^R      retry, resume, reconnect
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── ^ means Ctrl ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- scoreboard  fix/golden-score                           │                  ❯ See the cursor: letters are text. No cursor: letters are commands.
+ scoreboard  fix/golden-score                           │                    See the cursor: letters are text. No cursor: letters are commands.
  c change them   Esc back   ^K find any command by name
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
@@ -99,7 +99,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                    aaaaaaaa                            aaaaaaaa
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-           bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb                           d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

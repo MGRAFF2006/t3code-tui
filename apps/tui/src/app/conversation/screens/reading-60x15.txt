@@ -13,7 +13,7 @@
 ▎    const now = pausedAt ?? performance.now();
 ▎    return Math.max(0, limit - (now - startedAt));  // ms
  ↓ 11 more, End for latest ───────────────────── ↑ 15 lines
- ❯ Ask anything. @ files, $ skills, / commands
+   Tab to write
  ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
@@ -29,7 +29,7 @@ e
 e    ggggg
 e    gggggg                                          hhhhh
  ccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccc
- d ccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccc
  aaccccc   accccc   accccccc   aaacccccccc       accccccccc
 ------------------------------------------------------------
 a  text bold

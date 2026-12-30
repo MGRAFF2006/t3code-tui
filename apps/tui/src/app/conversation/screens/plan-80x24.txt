@@ -22,7 +22,7 @@
    2  Implement in a new thread
 
  Waiting for you ──────────────────────────────────────── Opus 5.5, Full access
- ❯ Tab to say what to change
+   Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                      ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa
 
  eeeeeeeeeeeeeee dddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbbbb   aaabbbbbbbbbbbbbbbbbbb   aaabbbbb                      abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

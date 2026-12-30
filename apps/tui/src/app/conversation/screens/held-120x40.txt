@@ -38,7 +38,7 @@
                                           │ ❯ Then update the changelog.                                         queued
                                           │
 ─────────────────────────────── 9 threads │ Paused. 2 queued messages wait ────────────────────── Opus 5.5, Full access
- scoreboard  fix/golden-score             │ ❯ A new message starts the queue again too
+ scoreboard  fix/golden-score             │   Tab to write
  ^R resume   Enter send now   e edit   x remove   c copy   Tab write   Esc threads   a open all              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
@@ -79,7 +79,7 @@ b                                     bbb d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbb                                         bbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d cccccccccccccccccccccccccccccc dddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
-           bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d   bbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   abbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb              abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold

@@ -12,7 +12,7 @@
 
  ❯ Zeig die Restzeit auch auf dem großen       not sent yet
    Display.
- ○ Reconnecting to homelab-dev ───────────────── ↑ 27 lines
+ ○ Reconnecting to homelab-dev ━━━━━━━━━━━━━━━━━ ↑ 27 lines
  ❯ Keep writing. Messages are sent when homelab-dev is bac…
  Enter send later   ^R try now   Esc read   ^D diff
 ------------------------------------------------------------
@@ -29,7 +29,7 @@
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ffffffffffff
    aaaaaaaa
  fffffffffffffffffffffffffffff ggggggggggggggggg cccccccccc
- h cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ g cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  aaaaaccccccccccc   aacccccccc   aaaccccc   aaccccc
 ------------------------------------------------------------
 a  text bold
@@ -38,5 +38,4 @@ c  quiet
 d  added
 e  removed
 f  woke
-g  rule
-h  accent bold
+g  accent bold
