@@ -313,6 +313,8 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     size = io.size();
     send({ type: "resize", ...size });
     send({ type: "changed" });
+    // Frames were refused meanwhile, and whoever tried one waits to hear that it can go on.
+    for (const listener of drainListeners) listener();
   };
 
   const unguard =

@@ -125,6 +125,20 @@ it("refuses frames while the terminal takes nothing, then asks for the newest", 
   expect(screen.written).not.toContain("third");
 });
 
+it("asks for a frame again when one was refused while the terminal was lent out", async () => {
+  const { terminal, screen } = fakeTerminal();
+  terminal.writeFrame("before", null);
+  let waits = false;
+  terminal.onDrain(() => {
+    if (waits) waits = !terminal.writeFrame("after", null);
+  });
+  await terminal.suspend(async () => {
+    waits = !terminal.writeFrame("meanwhile", null);
+  });
+  expect(screen.written).not.toContain("meanwhile");
+  expect(screen.written.slice(screen.written.lastIndexOf("\x1b[?1049h"))).toContain("after");
+});
+
 it("holds frames back when a slow link has not shown the earlier ones", () => {
   const { terminal, type } = fakeTerminal();
   const drained = vi.fn();
