@@ -36,8 +36,8 @@
                                           │   Branch prefix                                                          t3
                                           │   Branch naming instructions                                          empty
                                           │   Review guides (beta)                                                  off
-                                          │   ↓ 41 more
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 60 settings
+                                          │   ↓ 37 more
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────── 57 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c   ddddddddd
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
            dddddddd                       c
  aaddddd   aaaaaddddddd   addddddddd   addddddd   aaaddddd                                                   addddddddd
 ------------------------------------------------------------------------------------------------------------------------

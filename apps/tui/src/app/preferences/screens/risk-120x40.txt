@@ -26,7 +26,7 @@
                                           │   Background compaction                                                 off
                                           │   Fast worktree checkout                                                off
                                           │   Delete old tool calls                                                 off
-                                          │   ↓ 4 more
+                                          │
                                           │ “Delete old tool calls” for homelab-dev? ───────────────────────────────────
                                           │   T3 Code then deletes for good, in all threads of homelab-dev: tool calls
                                           │   and thinking of subagents idle for 2 days and of other threads idle for
@@ -37,7 +37,7 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 60 settings
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────── 57 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
-                                          c   dddddddd
+                                          c
                                           c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccc
                                           c
                                           c
@@ -78,7 +78,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   aaa
                                           c   aaa
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
            dddddddd                       c
  aaaddddddd   aaaddddd                                                                                       addddddddd
 ------------------------------------------------------------------------------------------------------------------------
