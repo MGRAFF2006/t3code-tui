@@ -2,6 +2,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { Result } from "../../types.ts";
+import type { FakeRoster } from "../providers/fake.ts";
 import type {
   AgentField,
   AgentKind,
@@ -85,6 +86,7 @@ function start(id: string, name: string | null): AgentSettingsState {
       field({
         id: "config.transport",
         label: "Connection",
+        usual: "auto",
         kind: {
           type: "choice",
           value: "auto",
@@ -97,6 +99,7 @@ function start(id: string, name: string | null): AgentSettingsState {
       field({
         id: "config.browser",
         label: "Use its own browser",
+        usual: true,
         kind: { type: "switch", value: true },
       }),
     ],
@@ -124,7 +127,7 @@ function start(id: string, name: string | null): AgentSettingsState {
 }
 
 /** Every agent with a field of each kind, two variables and a model of each kind. */
-export function fakeAgentSettings(simulation: Simulation): AgentSettingsArea {
+export function fakeAgentSettings(simulation: Simulation, roster: FakeRoster): AgentSettingsArea {
   const agents = new Map<string, Source<AgentSettingsState>>();
   let added = 0;
   return {
@@ -135,7 +138,9 @@ export function fakeAgentSettings(simulation: Simulation): AgentSettingsArea {
           return fail("T3 on this computer does not know this kind of agent.");
         if (name.trim() === "") return fail("Enter a name.");
         added += 1;
-        const id = ProviderInstanceId.make(`${kind === "chatgpt" ? "codex" : kind}_${added}`);
+        const driver = kind === "chatgpt" ? "codex" : kind;
+        const id = ProviderInstanceId.make(`${driver}_${added}`);
+        roster.add(environmentId, driver, id, name.trim());
         agents.set(`${environmentId}:${id}`, createSignal(start(id, name.trim())));
         return { ok: true as const, id };
       }),
@@ -189,6 +194,10 @@ export function fakeAgentSettings(simulation: Simulation): AgentSettingsArea {
             return typeof change === "string" || fieldId !== "displayName"
               ? change
               : { ...change, name: String(value).trim() || now.program };
+          }).then((result) => {
+            if (result.ok && fieldId === "displayName")
+              roster.rename(environmentId, id, state.get().name);
+            return result;
           }),
         setSecret: (fieldId, secret) =>
           act("setSecret", (now) =>
@@ -281,6 +290,7 @@ export function fakeAgentSettings(simulation: Simulation): AgentSettingsArea {
                     removal: null,
                   },
             );
+            if (removal?.onlyResets !== true) roster.remove(environmentId, id);
             return ok;
           }),
         close: () => {},

@@ -72,6 +72,10 @@ export function fieldsOf(is: ProviderInstanceDescription): ReadonlyArray<AgentFi
                   choices: (field.options ?? []).map(({ value, label }) => ({ value, label })),
                 }
               : { type: "text", value: text },
+        ...(field.control === "switch" && { usual: field.defaultBooleanValue ?? false }),
+        ...(field.control === "select" && {
+          usual: readSelectValue(undefined, field.key, field.options),
+        }),
         locked: locks?.configKeys.has(field.key) ? locks.reason : null,
       },
     ];

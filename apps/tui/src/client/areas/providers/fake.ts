@@ -46,6 +46,13 @@ const agent = (
   },
 });
 
+/** What another part of the fake does to the agents of a machine. */
+export interface FakeRoster {
+  add(environmentId: EnvironmentId, kind: string, id: ProviderInstanceId, name: string): void;
+  rename(environmentId: EnvironmentId, id: ProviderInstanceId, name: string): void;
+  remove(environmentId: EnvironmentId, id: ProviderInstanceId): void;
+}
+
 /** Claude can be updated, Cursor needs a sign-in, Pi is not installed and OpenCode is off. */
 const agents = (now: number): ReadonlyArray<ProviderInfo> => {
   const out = { signedIn: false, line: "Sign in to use it here.", canSignOut: false };
@@ -115,7 +122,11 @@ export interface ProviderControls {
 export function fakeProviders(
   simulation: Simulation,
   now: number,
-): { readonly area: ProvidersArea; readonly controls: ProviderControls } {
+): {
+  readonly area: ProvidersArea;
+  readonly controls: ProviderControls;
+  readonly roster: FakeRoster;
+} {
   const machines = new Map<EnvironmentId, Source<ProvidersState>>();
   let asks: SignInStep = {
     kind: "code",
@@ -150,6 +161,38 @@ export function fakeProviders(
   };
   return {
     controls: { signInAsks: (step) => void (asks = step) },
+    roster: {
+      add: (environmentId, kind, id, name) => {
+        const state = machine(environmentId);
+        const { providers } = state.get();
+        const like = providers.find(({ driver }) => driver === kind);
+        const added: ProviderInfo = {
+          ...agent(id, name, now, {
+            state: "attention",
+            headline: "Not signed in",
+            email: null,
+            version: like?.version ?? null,
+            account: {
+              signedIn: false,
+              line: "Sign in to use it here.",
+              canSignIn: true,
+              canSignOut: false,
+              signOutQuestion: "",
+              help: null,
+            },
+          }),
+          driver: kind,
+          program: like?.program ?? name,
+        };
+        state.set({ ...state.get(), providers: [...providers, added] });
+      },
+      rename: (environmentId, id, name) => void change(environmentId, id, () => ({ name })),
+      remove: (environmentId, id) => {
+        const state = machine(environmentId);
+        const providers = state.get().providers.filter((one) => one.id !== id);
+        state.set({ ...state.get(), providers });
+      },
+    },
     area: {
       providers: (environmentId) => {
         const state = machine(environmentId);

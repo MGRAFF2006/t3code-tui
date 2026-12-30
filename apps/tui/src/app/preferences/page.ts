@@ -19,8 +19,15 @@ import { count } from "../format.ts";
 import type { App, HintEntry, Moves, Page } from "../types.ts";
 import { changeSetting, resetSetting } from "./change.ts";
 import { scopesOf } from "./sources.ts";
-import type { Scope, Setting } from "./types.ts";
+import type { Owner, Scope, Setting } from "./types.ts";
 
+const FOLD = "fold:";
+const GENERAL: Omit<Owner, "scopes" | "gone"> = {
+  key: "settings",
+  other: "for what",
+  title: "Settings for",
+  placeholder: "This terminal, a machine or a project",
+};
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface SettingsPage extends Page {
@@ -38,7 +45,11 @@ export function createSettingsPage(
   app: App,
   start: string | null = null,
   first: string | null = null,
+  owner?: Owner,
 ): SettingsPage {
+  const about = owner ?? GENERAL;
+  const scopes = owner?.scopes ?? (() => scopesOf(app));
+  const opened = new Set<string>();
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
   let height = 10;
@@ -50,8 +61,12 @@ export function createSettingsPage(
   let stop = () => {};
 
   const scope = (): Scope => {
-    const all = scopesOf(app);
-    return all.find((each) => each.key === key) ?? all[0]!;
+    const all = scopes();
+    const found = all.find((each) => each.key === key);
+    // An agent that was removed must not turn into the next one.
+    if (found === undefined && owner && key !== null)
+      return { key, name: "", settings: () => [], problem: () => owner.gone };
+    return found ?? all[0]!;
   };
   const show = (next: string | null) => {
     stop();
@@ -75,7 +90,7 @@ export function createSettingsPage(
   /** Where else what is looked for can be set, when it is not here. */
   const elsewhere = () => {
     if (query() === "" || shown().length > 0) return null;
-    for (const where of scopesOf(app)) {
+    for (const where of scopes()) {
       if (where.named === false || where.key === scope().key) continue;
       const settings = found(where);
       if (settings[0]) return { where, first: settings[0], settings };
@@ -93,15 +108,30 @@ export function createSettingsPage(
     // The one somebody was led to is not listed yet, and the bar is still on another.
     if (wanted !== null) app.say("The settings are still loading.");
     else if (now) changeSetting(app, now);
+    else if (state.mark?.startsWith(FOLD)) {
+      if (!opened.delete(state.mark)) opened.add(state.mark);
+      app.redraw();
+    }
   };
   show(start);
 
+  const isOpen = ({ group }: Setting) => query() !== "" || opened.has(`${FOLD}${group}`);
   const items = (): ReadonlyArray<Item> => {
     let group = "";
-    return shown().flatMap((each): ReadonlyArray<Item> => {
-      const heading: ReadonlyArray<Item> =
-        each.group === group ? [] : [{ kind: "heading", text: each.group }];
+    const all = shown();
+    const headingOf = (each: Setting): ReadonlyArray<Item> => {
+      if (each.group === group) return [];
+      if (each.acts === true) return [];
+      // While somebody looks for one, its part is only a heading: Enter should mean what was found.
+      if (each.folded !== true || query() !== "") return [{ kind: "heading", text: each.group }];
+      const changed = all.filter((one) => one.group === each.group && one.changed).length;
+      const label = `${each.group}${changed === 0 ? "" : `, ${changed} changed`}`;
+      return [{ kind: "fold", key: `${FOLD}${each.group}`, label, open: isOpen(each) }];
+    };
+    return all.flatMap((each): ReadonlyArray<Item> => {
+      const heading = headingOf(each);
       group = each.group;
+      if (each.folded === true && !isOpen(each)) return heading;
       const isOff = each.idle != null || each.locked != null;
       const value: Span = each.changed
         ? { text: each.value, style: { bold: true } }
@@ -116,6 +146,7 @@ export function createSettingsPage(
           icon: null,
           title: each.name,
           tone: isOff ? "quiet" : "normal",
+          ...(each.acts === true && { apart: true }),
           columns: [value],
         },
       ];
@@ -137,9 +168,12 @@ export function createSettingsPage(
     const now = setting();
     return [
       "page.step",
-      { id: "page.enter", label: "change" },
+      {
+        id: "page.enter",
+        label: now ? (now.acts === true ? "do it" : "change") : "open or close",
+      },
       ...(now?.changed ? ["settings.reset"] : []),
-      "settings.scope",
+      { id: "settings.scope", label: about.other },
       "page.filter",
       "page.back",
     ];
@@ -177,8 +211,8 @@ export function createSettingsPage(
   };
 
   return {
-    key: "settings",
-    title: () => ({ text: "Settings", where: scope().name }),
+    key: about.key,
+    title: () => scope().title?.() ?? { text: "Settings", where: scope().name },
     places: () => (typing ? ["settings:write", "settings", "write"] : ["settings", "read"]),
     setting,
     change,
@@ -186,7 +220,7 @@ export function createSettingsPage(
       const now = setting();
       if (now) resetSetting(app, now);
     },
-    canSwitch: () => scopesOf(app).length > 1,
+    canSwitch: () => scopes().length > 1,
     show: (next, id) => {
       show(next);
       wanted = id;
@@ -195,11 +229,11 @@ export function createSettingsPage(
       const now = scope().key;
       app.open({
         kind: "pick",
-        title: "Settings for",
-        placeholder: "This terminal, a machine or a project",
+        title: about.title,
+        placeholder: about.placeholder,
         enter: "show",
         rows: (typed) =>
-          scopesOf(app)
+          scopes()
             .filter(({ name }) => name.toLowerCase().includes(typed.trim().toLowerCase()))
             .map((each) => ({
               key: each.key,
@@ -229,6 +263,11 @@ export function createSettingsPage(
       list = arrange(problem === null ? items() : []);
       state = reconcile(state, list, height);
       if (wanted !== null) {
+        const folded = shown().find(({ id, folded }) => id === wanted && folded === true);
+        if (folded && !isOpen(folded)) {
+          opened.add(`${FOLD}${folded.group}`);
+          list = arrange(items());
+        }
         state = markKey(state, list, height, wanted);
         if (state.mark === wanted) wanted = null;
       }
@@ -266,7 +305,8 @@ export function createSettingsPage(
     },
     foot: () => {
       const now = setting();
-      if (!now) return [];
+      if (!now)
+        return state.mark?.startsWith(FOLD) ? [quiet("Enter opens or closes this part")] : [];
       const why = now.locked ?? now.idle;
       return [
         ...(why == null ? [] : [inked(`${why}  `, "woke")]),

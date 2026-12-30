@@ -7,7 +7,7 @@
  ? Cursor                                       v1.4.0            Not signed in
    Pi                                                             Not installed
    OpenCode                                     v1.4.0                      Off
-
+   Another agent or account
 
 
 
@@ -32,7 +32,7 @@ fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhh
  j aaaaaa                                       bbbbbb
    bb
    bbbbbbbb                                     bbbbbb
-
+   bbbbbbbbbbbbbbbbbbbbbbbb
 
 
 

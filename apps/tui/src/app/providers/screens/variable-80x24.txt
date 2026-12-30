@@ -1,0 +1,60 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Codex   homelab-dev                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Program, folders and variables
+   HTTPS_PROXY                                            http://proxy.lan:3128
+
+
+
+
+
+
+
+
+
+
+
+ HTTPS_PROXY ───────────────────────────────────────────────────────────────────
+▎  Name            HTTPS_PROXY
+   Secret          no  everybody here can read it
+   Value           http://proxy.lan:3128
+   Save
+
+ 2 changed ──────────────────────────────────────────────────────────── 1 of 13
+ Usually not there.  A variable for this agent alone.
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+--------------------------------------------------------------------------------
+ aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                          aaaaaaaaaaaaaaaaaaaaa
+
+
+
+
+
+
+
+
+
+
+
+ aaaaaaaaaaa ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+effgggggggggggggggghhhhhhhhhhhffffffffffffffffffffffffffffffffffffffffffffffffff
+   bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   aaaa
+
+ bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
+ bbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
+h  text bold on marked

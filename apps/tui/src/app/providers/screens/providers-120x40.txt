@@ -7,7 +7,7 @@
  ? Which date format for the traini…  19m │ ? Cursor                                    v1.4.0            Not signed in
  ○ Watch the restore run               5m │   Pi                                                          Not installed
  ○ Nightly backup check fails on pr…  43m │   OpenCode                                  v1.4.0                      Off
- ✓ Golden score timer drifts after…   30m │
+ ✓ Golden score timer drifts after…   30m │   Another agent or account
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
@@ -48,7 +48,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c k aaaaaa                                    dddddd
  l ddddddddddddddddddddd               dd c   dd
  l ddddddddddddddddddddddddddddddddd  ddd c   dddddddd                                  dddddd
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   dddddddddddddddddddddddd
  l dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
  l dddddddddddddddddddddddd            dd c

@@ -1,0 +1,93 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Models of Codex   homelab-dev                                 2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Favourites
+ ! Add keyboard control for penalti…  11m │▎  Codex Large
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │   Offered
+ ○ Nightly backup check fails on pr…  43m │   Codex Small
+ ✓ Golden score timer drifts after…   30m │   Club tuned                                                   added by you
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │ ▸ 1 hidden
+ ○ Refactor the alert rules            1d │   Add model
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────── 4 models
+ scoreboard  Pinned                       │ large
+ ↑↓ move   Enter no favourite   v hide   Shift+↑↓ order   f filter   Esc back                                ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaa   ddddddddddd                                 eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   dddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ h ddddddddddddddddddddd               dd c   ddddddd
+ h ddddddddddddddddddddddddddddddddd  ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c                                                                dddddddddddd
+ h dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c dddddddddd
+ h dddddddddddddddddddddddd            dd c   ddddddddd
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd
+           dddddddd                       c ddddd
+ aaddddd   aaaaaddddddddddddd   addddd   aaaaaaaadddddd   addddddd   aaaddddd                                addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  text on marked
+h  quiet bold
+i  done bold

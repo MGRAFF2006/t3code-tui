@@ -14,6 +14,8 @@ export interface Row {
   readonly columns: ReadonlyArray<Span>;
   /** Somebody has to come here. Counted when the row is out of sight. */
   readonly calls?: boolean;
+  /** An empty row above it, for one that belongs to no part. */
+  readonly apart?: boolean;
 }
 export interface Heading {
   readonly kind: "heading";
@@ -55,7 +57,7 @@ export function arrange(items: ReadonlyArray<Item>): Arranged {
   }
   const body: Array<Item | null> = [];
   for (const item of items.slice(0, end)) {
-    if (item.kind !== "row" && body.length > 0) body.push(null);
+    if ((item.kind !== "row" || item.apart === true) && body.length > 0) body.push(null);
     body.push(item);
   }
   return { body, pinned };

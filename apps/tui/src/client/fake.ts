@@ -590,7 +590,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeScripts(simulation),
     ...fakeTools(simulation),
     ...fakeSecrets(simulation),
-    ...fakeAgentSettings(simulation),
+    ...fakeAgentSettings(simulation, providers.roster),
     ...fakeServices(simulation),
     ...fakeEarlier(simulation, FAKE_NOW),
     ...fakeGuides(simulation, FAKE_NOW),

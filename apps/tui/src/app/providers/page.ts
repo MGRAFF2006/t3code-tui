@@ -8,7 +8,11 @@ import { count } from "../format.ts";
 import { createMachineList } from "../machine-list.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { providersOf } from "./known.ts";
+import { addAgent } from "./add.ts";
+import { openAgentSettings } from "./agent-settings.ts";
 import { type Agent, nextStep, STEP_WORDS, take } from "./steps.ts";
+
+const ADD = "add";
 
 const SYMBOL: Readonly<Record<ProviderInfo["state"], Span | null>> = {
   ready: icon("done"),
@@ -33,7 +37,8 @@ export function createProvidersPage(app: App): ProvidersPage {
   const agent = () => agents().find((each) => keyOf(each) === list.mark()) ?? null;
   const enter = () => {
     const now = agent();
-    if (now && !take(app, now)) app.table.run("app.menu");
+    if (list.mark() === ADD) addAgent(app);
+    else if (now && !take(app, now)) openAgentSettings(app, now);
   };
 
   /** Somebody who never installed it does not miss it. */
@@ -67,6 +72,14 @@ export function createProvidersPage(app: App): ProvidersPage {
         items: providers.map((info) => rowOf({ host, info })),
       };
     },
+    last: {
+      kind: "row",
+      key: ADD,
+      icon: null,
+      title: "Another agent or account",
+      tone: "quiet",
+      columns: [],
+    },
     enter: () => enter(),
   });
 
@@ -81,8 +94,11 @@ export function createProvidersPage(app: App): ProvidersPage {
       const step = now && nextStep(now.info);
       return [
         "page.step",
-        { id: "page.enter", label: step ? STEP_WORDS[step] : "all actions" },
-        ...(step ? ["app.menu"] : []),
+        {
+          id: "page.enter",
+          label: step ? STEP_WORDS[step] : list.mark() === ADD ? "add one" : "settings",
+        },
+        ...(now ? ["app.menu"] : []),
         "page.back",
       ];
     },
@@ -99,7 +115,10 @@ export function createProvidersPage(app: App): ProvidersPage {
     body: list.body,
     foot: () => {
       const now = agent();
-      if (!now) return [];
+      if (!now)
+        return list.mark() === ADD
+          ? [quiet("One that is not here yet, or a second account of one that is")]
+          : [];
       const { info } = now;
       const { update } = info;
       const news = info.updateProblem ?? info.restart;

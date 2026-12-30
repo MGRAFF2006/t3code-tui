@@ -7,7 +7,7 @@
  ? Which date format for the trai…  judo-club-site  19m │                  ? Cursor                                                                   v1.4.0            Not signed in
  ○ Watch the restore run            homelab          5m │                    Pi                                                                                         Not installed
  ○ Nightly backup check fails on…   homelab         43m │                    OpenCode                                                                 v1.4.0                      Off
- ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    Another agent or account
  ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
@@ -58,7 +58,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  k aaaaaa                                                                   dddddd
  l ddddddddddddddddddddd            ddddddd          dd c                    dd
  l dddddddddddddddddddddddddddddd   ddddddd         ddd c                    dddddddd                                                                 dddddd
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    dddddddddddddddddddddddd
  l dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
  l dddddddddddddddddddddddd         ddddddd          dd c

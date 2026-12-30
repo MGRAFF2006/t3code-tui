@@ -3,6 +3,9 @@ import type { Action, App } from "../types.ts";
 import { providersOf } from "./known.ts";
 import { createProvidersPage, type ProvidersPage } from "./page.ts";
 import type { SignInPage } from "./sign-in-page.ts";
+import { addAgent } from "./add.ts";
+import { openAgentSettings } from "./agent-settings.ts";
+import { modelActions } from "./model-actions.ts";
 import { type Agent, install, setEnabled, signIn, signOut, update } from "./steps.ts";
 
 const pageOf = (app: App): ProvidersPage | null => {
@@ -48,6 +51,25 @@ export const providerActions: ReadonlyArray<Action> = [
     terms: ["agents", "accounts", "sign in", "login", "install", "claude", "codex", "cursor"],
     when: (app) => pageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createProvidersPage(app)),
+  },
+  {
+    id: "provider.settings",
+    name: "Settings of the agent",
+    terms: ["models", "api key", "variables", "folder", "name"],
+    on: "provider",
+    where: ["providers"],
+    when: (app) => agentOf(app) !== null,
+    run: (app) => {
+      const agent = agentOf(app);
+      if (agent) openAgentSettings(app, agent);
+    },
+  },
+  {
+    id: "provider.add",
+    name: "Add another agent or account",
+    terms: ["second account", "provider", "claude", "codex", "opencode", "new agent"],
+    when: (app) => app.overview().hosts.some(({ phase }) => phase === "connected"),
+    run: addAgent,
   },
   forAgent(
     "sign-in",
@@ -97,6 +119,7 @@ export const providerActions: ReadonlyArray<Action> = [
       }),
     { terms: ["refresh", "health"] },
   ),
+  ...modelActions,
   {
     id: "sign-in.browse",
     name: "Open the page in the browser",

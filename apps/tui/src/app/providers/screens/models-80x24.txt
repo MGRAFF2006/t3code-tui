@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Models of Codex   homelab-dev                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Favourites
+▎  Codex Large
+
+   Offered
+   Codex Small
+   Club tuned                                                      added by you
+
+ ▸ 1 hidden
+   Add model
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────── 4 models
+ large
+ ↑↓ move   Enter no favourite   v hide   Shift+↑↓ order   Esc back   ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                                    ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbb
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+   bbbbbbb
+
+                                                                   bbbbbbbbbbbb
+
+ bbbbbbbbbb
+   bbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+ bbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbb   aaaaaaaabbbbbb   aaabbbbb   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked

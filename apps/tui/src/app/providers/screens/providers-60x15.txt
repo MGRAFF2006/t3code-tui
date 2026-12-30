@@ -6,7 +6,7 @@
  ? Cursor                                     Not signed in
    Pi                                         Not installed
    OpenCode                                             Off
-
+   Another agent or account
 
 
 
@@ -22,7 +22,7 @@ efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
  h aaaaaa
    cc
    cccccccc
-
+   cccccccccccccccccccccccc
 
 
 

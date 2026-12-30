@@ -20,6 +20,8 @@ export interface AgentField {
   readonly explanation: string | null;
   /** What it is when it stays empty, or an example. */
   readonly example: string | null;
+  /** What a switch or a choice is when nobody chose. An empty text is always the usual one. */
+  readonly usual?: string | boolean;
   readonly kind:
     | { readonly type: "text"; readonly value: string }
     | { readonly type: "switch"; readonly value: boolean }

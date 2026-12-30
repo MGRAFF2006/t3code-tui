@@ -2,6 +2,7 @@
  * What the settings page is made of. A source lists the scopes it knows, such as this terminal, a machine or a project,
  * and each scope its settings. The page, Ctrl+K and the way back to a default come from that.
  */
+import type { Title } from "../../ui/blocks/bars.ts";
 import type { App } from "../types.ts";
 
 /** What is kept elsewhere takes a moment: true once it is there, or what Ctrl+Z does then. Failures were said by then. */
@@ -53,6 +54,10 @@ export interface Setting {
   readonly back?: string;
   /** Why it does nothing here now. It can still be changed. */
   readonly idle?: string | null;
+  /** Its group stands behind one line until somebody opens it. */
+  readonly folded?: boolean;
+  /** It is no value but something to do, and stands apart from the others. */
+  readonly acts?: boolean;
   /** Why it cannot be changed. */
   readonly locked?: string | null;
 }
@@ -62,6 +67,8 @@ export interface Scope {
   readonly key: string;
   readonly name: string;
   readonly note?: string;
+  /** The title of its page, if that is not simply "Settings". */
+  readonly title?: () => Title;
   /** False: Ctrl+K does not list each of its settings. */
   readonly named?: boolean;
   readonly settings: () => ReadonlyArray<Setting>;
@@ -69,6 +76,19 @@ export interface Scope {
   readonly problem?: () => string | null;
   /** Tells when a value changed somewhere else. */
   readonly subscribe?: (listener: () => void) => () => void;
+}
+
+/** What a settings page is about, when it is not this terminal, a machine or a project. */
+export interface Owner {
+  readonly key: string;
+  readonly scopes: () => ReadonlyArray<Scope>;
+  /** The hint of the key that goes to another one. */
+  readonly other: string;
+  /** For the choice of another one. */
+  readonly title: string;
+  readonly placeholder: string;
+  /** While there is none. */
+  readonly gone: string;
 }
 
 export type Source = (app: App) => ReadonlyArray<Scope>;

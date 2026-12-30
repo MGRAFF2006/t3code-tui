@@ -1,0 +1,93 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Codex   homelab-dev                                           2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Account
+ ! Add keyboard control for penalti…  11m │▎  Signed in as                             someone@example.com, ChatGPT Pro
+ ? Which date format for the traini…  19m │   API key                                                              none
+ ○ Watch the restore run               5m │   Name                                                                Codex
+ ○ Nightly backup check fails on pr…  43m │   Turned on                                                             yes
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Models
+   Move member list to server rende…   2h │   Offered                                3, 1 of them a favourite, 1 hidden
+ ○ Refactor the alert rules            1d │
+                                          │ ▸ Program, folders and variables, 2 changed
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │   Set Codex back
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 13 settings
+ scoreboard  Pinned                       │ Enter signs out.
+ ↑↓ move   Enter change   o other agent   f filter   Esc back                                                ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   ddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ h ddddddddddddddddddddd               dd c
+ h ddddddddddddddddddddddddddddddddd  ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ h dddddddddddddddddddddddddddddd      dd c   dddddd
+   ddddddddddddddddddddddddddddddddd   dd c
+ h dddddddddddddddddddddddd            dd c
+                                          c ddddddddddddddddddddddddddddddddddddddddddd
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
+           dddddddd                       c
+ aaddddd   aaaaaddddddd   adddddddddddd   addddddd   aaaddddd                                                addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  text on marked
+h  quiet bold
+i  done bold

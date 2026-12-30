@@ -9,6 +9,8 @@ const settingsOf = (app: App): SettingsPage | null => {
   const page = app.page();
   return page.places().includes("settings") ? (page as SettingsPage) : null;
 };
+/** The page of this terminal, the machines and projects, and not that of an agent. */
+const generalOf = (app: App) => (app.page().key === "settings" ? settingsOf(app) : null);
 const withPage = (run: (page: SettingsPage) => void) => (app: App) => {
   const page = settingsOf(app);
   if (page) run(page);
@@ -16,7 +18,7 @@ const withPage = (run: (page: SettingsPage) => void) => (app: App) => {
 
 /** The page with this setting marked. Nothing changes by that. */
 export function openSetting(app: App, scope: string, id: string): void {
-  const page = settingsOf(app);
+  const page = generalOf(app);
   if (page) page.show(scope, id);
   else app.push(createSettingsPage(app, scope, id));
 }
@@ -26,7 +28,7 @@ export const settingsActions: ReadonlyArray<Action> = [
     id: "settings.open",
     name: "Settings",
     terms: ["preferences", "options", "configure"],
-    when: (app) => settingsOf(app) === null || OPEN_ALREADY,
+    when: (app) => generalOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createSettingsPage(app)),
   },
   {
