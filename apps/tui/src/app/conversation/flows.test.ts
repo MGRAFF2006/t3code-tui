@@ -179,12 +179,13 @@ describe("the box", () => {
     await test.play("a draft", "<escape>", "e", "!<enter>");
     expect(test.screen.text()).toMatch(/Second! +queued/u);
     expect(test.screen.text()).toContain("❯ a draft");
-    await test.play("x");
-    expect(test.screen.text()).not.toContain("Second!");
+    await test.play("<up>x");
+    expect(test.screen.text()).not.toMatch(/First +queued/u);
+    expect(test.screen.text()).toMatch(/▎❯ Second! +queued/u);
     await test.play("<ctrl+c><ctrl+c>");
     expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
     await test.play("<ctrl+r>");
-    expect(test.screen.text()).not.toMatch(/First +queued/u);
+    expect(test.screen.text()).not.toMatch(/Second! +queued/u);
   });
 
   it("sends later while offline, and everything once the machine is back", async () => {

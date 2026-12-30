@@ -83,7 +83,16 @@ export function createReader(changed: () => void): Reader {
    * if that is of its kind, else to the neighbour itself.
    */
   const heir = (key: string, before: ReadonlyMap<string, Item>): string | null => {
-    const { kind } = before.get(key) ?? {};
+    const gone = before.get(key);
+    const { kind } = gone ?? {};
+    // After a queued message was removed or sent, the bar goes to the next one.
+    if (gone?.kind === "entry" && gone.entry.kind === "queued") {
+      const waiting = order.slice(order.indexOf(key) + 1).find((each) => {
+        const item = parts[partAt(each)]?.item;
+        return item?.kind === "entry" && item.entry.kind === "queued";
+      });
+      if (waiting !== undefined) return waiting;
+    }
     for (let at = order.indexOf(key) - 1; at >= 0; at -= 1) {
       const index = partAt(order[at]);
       if (index < 0) continue;
