@@ -112,3 +112,18 @@ it("shares the pull requests of a machine, and takes that back", async () => {
   await test.play("<enter>");
   expect(test.screen.text()).toMatch(/Pull requests +not shared/u);
 });
+
+it("keeps the old address of a machine when nothing answers at the new one, until Enter comes twice", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play(
+    "<ctrl+k>environments<enter><enter>",
+    "<enter>e<ctrl+u>http://off.invalid:1<enter>",
+  );
+  expect(test.screen.text()).toContain("Nothing answers at http://off.invalid:1.");
+  // What was typed is still there, and the machine keeps its way.
+  expect(test.screen.text()).toContain("❯ http://off.invalid:1");
+  await test.play("2<enter>");
+  expect(test.screen.text()).toContain("Nothing answers at http://off.invalid:12.");
+  await test.play("<enter>");
+  expect(test.screen.text()).toMatch(/Ways to it .*http:\/\/off\.invalid:12/u);
+});

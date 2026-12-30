@@ -168,11 +168,13 @@ export function fakeMachines(
               return { routes: moved ? rest.toSpliced(to, 0, moved) : routes };
             }),
           ),
-        changeAddress: (id, address) =>
+        changeAddress: (id, address, untried = false) =>
           simulation.act("machines.changeAddress", null, () =>
-            change(id, ({ routes }) => ({
-              routes: routes.map((route) => (route.editable ? { ...route, address } : route)),
-            })),
+            !untried && new URL(address).hostname.endsWith(".invalid")
+              ? { ok: false, message: `Nothing answers at ${address}.` }
+              : change(id, ({ routes }) => ({
+                  routes: routes.map((route) => (route.editable ? { ...route, address } : route)),
+                })),
           ),
         lookForUpdates: async () => {
           list().set({ ...list().get(), lookingForUpdates: true });
