@@ -29,7 +29,7 @@ const NOT_DONE = "The forge did not do this.";
 const DIFF_PAGES = 30;
 const LATE_MS = 5_000;
 /** T3's words for a merge of commits that are not the newest any more. */
-const HEAD_MOVED = /^The head is now/u;
+const HEAD_MOVED = /\bThe head is now\b/u;
 /** GitHub names no reason. */
 const NOT_OPENED = /Could not open the pull request/u;
 
