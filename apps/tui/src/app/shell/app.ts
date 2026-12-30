@@ -21,6 +21,7 @@ import { createPlain, PLAIN_ROOM, PLAIN_WIDEST, type PlainParts } from "../plain
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
+import { createAfterFrame } from "./after-frame.ts";
 import { drawBottom, noticeRows } from "./bottom.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
@@ -35,7 +36,7 @@ import { createStack } from "./stack.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable } from "./table.ts";
 import { createBeen } from "./been.ts";
-import { createUndo } from "./undo.ts";
+import { createUndo, offersUndo } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
@@ -183,11 +184,6 @@ export function createApp(options: AppOptions): RunningApp {
     });
   };
 
-  /** News that can wait until the hint line is free. */
-  const quiets: Array<string> = [];
-  const waitingForFree = new Set<() => void>();
-  let wasFree = true;
-
   const steady = createSteady({
     source: client.overview.get,
     now: clock.now,
@@ -307,11 +303,9 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     closeSheet: (sheet: Sheet) => {
-      // A question with answers is opened as an heir of the one that was given.
-      const isIt = ({ sheet: open }: OpenSheet) =>
-        open === sheet || Object.getPrototypeOf(open) === sheet;
-      if (!sheets.some(isIt)) return;
-      sheets = sheets.filter((each) => !isIt(each));
+      const others = sheets.filter((each) => each.sheet !== sheet);
+      if (others.length === sheets.length) return;
+      sheets = others;
       sheet.closed?.();
       redraw();
     },
@@ -323,12 +317,9 @@ export function createApp(options: AppOptions): RunningApp {
     },
     here,
     isFree: () => sheets.length === 0,
-    whenFree: (run) => {
-      waitingForFree.add(run);
-      return () => waitingForFree.delete(run);
-    },
+    whenFree: (run) => frames.whenFree(run),
     whenQuiet: (text) => {
-      quiets.push(text);
+      frames.whenQuiet(text);
       redraw();
     },
     mark: (words) => {
@@ -336,7 +327,7 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     say: (text) => {
-      if (text.includes("^Z")) undo.name(text);
+      if (offersUndo(text)) undo.name(text);
       feedback.show({ text, kind: "said" });
     },
     unsay: (text) => {
@@ -422,6 +413,22 @@ export function createApp(options: AppOptions): RunningApp {
   const list = createThreadList(app);
   const nothing = createNothing(app);
   const acting = createActing({ app, undo, feedback, visitNow, mark: (key) => list.mark(key) });
+
+  const frames = createAfterFrame({
+    isFree: app.isFree,
+    isSaying: () => feedback.notice() !== null,
+    say: app.say,
+    page: active,
+    run: (event) => {
+      const page = active();
+      const notice = feedback.notice();
+      route(host, event);
+      const isDone = event.type === "key" && event.key === "enter";
+      // A result belongs to the place it was said in, and goes with the next thing that is done.
+      if ((active() !== page || isDone) && notice?.kind === "said" && feedback.notice() === notice)
+        feedback.clear();
+    },
+  });
 
   const host: RouteHost = {
     app,
@@ -602,17 +609,7 @@ export function createApp(options: AppOptions): RunningApp {
     const open = top?.thread?.();
     alerts.working(open != null && app.rowOf(open)?.runningSince != null);
     schedule(drawn);
-    const isFree = sheets.length === 0;
-    if (isFree && !wasFree) for (const run of waitingForFree) queueMicrotask(run);
-    wasFree = isFree;
-    if (quiets.length > 0 && feedback.notice() === null && sheets.length === 0)
-      app.say(quiets.shift()!);
-    isTyped = false;
-    if (held.length > 0) {
-      const due = held;
-      held = [];
-      queueMicrotask(() => due.forEach(take));
-    }
+    frames.drawn();
   }
 
   const alerts = createAlerts({ terminal, clock, settings: () => settings, overview: steady.get });
@@ -624,32 +621,12 @@ export function createApp(options: AppOptions): RunningApp {
     say: (text) => {
       if (!feedback.notice()) app.say(text);
     },
-    whenQuiet: (text) => quiets.push(text),
+    whenQuiet: frames.whenQuiet,
     changed: () => {
       alerts.look();
       redraw("data");
     },
   });
-  /** Somebody typed into the filter of a page, and the rows for it were not drawn yet. */
-  let isTyped = false;
-  let held: ReadonlyArray<TerminalEvent> = [];
-  /** Words and Enter can arrive in one piece. Enter means the first row for these words, so it waits for that frame. */
-  function take(event: TerminalEvent): void {
-    const line = sheets.length === 0 ? active().line?.() : null;
-    const isFilter = line?.focused === true && !line.state.options.multiline;
-    const isEnter = event.type === "key" && event.key === "enter";
-    if (held.length > 0 || (isEnter && isFilter && isTyped && active().moves?.enter)) {
-      held = [...held, event];
-      return;
-    }
-    if (isFilter) isTyped = true;
-    const page = active();
-    const notice = feedback.notice();
-    route(host, event);
-    // A result belongs to the place it was said in, and goes with the next thing that is done.
-    if ((active() !== page || isEnter) && notice?.kind === "said" && feedback.notice() === notice)
-      feedback.clear();
-  }
   /** Tells a sheet when another of its rows is marked, once for each. */
   let lastMarked: string | null = null;
   const noteMarked = () => {
@@ -692,7 +669,7 @@ export function createApp(options: AppOptions): RunningApp {
       })
     ) {
       // The row under the bar went away a moment ago, and this key was meant for it.
-    } else if (event.type !== "mouse") take(event);
+    } else if (event.type !== "mouse") frames.take(event);
     noteMarked();
     redraw();
   };

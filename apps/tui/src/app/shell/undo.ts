@@ -35,6 +35,10 @@ export interface Undo {
   readonly remove: (step: Step) => void;
 }
 
+/** What is said offers `^Z` in words, and the key does what stands there. Only here it is known how that is written. */
+export const offersUndo = (said: string): boolean => said.includes("^Z");
+export const withoutOffer = (said: string): string => said.replace(/\s*\^Z.*$/u, "");
+
 const isIn = (page: Page, place: string) => page.places().includes(place);
 
 export const pageOf = (page: Page): Step["page"] => ({
@@ -82,7 +86,7 @@ export function undoneWords(
   thread: string | null,
 ): string {
   if (undone !== undefined) return undone;
-  const what = (said ?? "").replace(/\s*\^Z.*$/u, "").replace(/\.$/u, "");
+  const what = withoutOffer(said ?? "").replace(/\.$/u, "");
   if (undoes !== undefined)
     return thread === null ? `${undoes} undone.` : `${undoes} of “${thread}” undone.`;
   if (what === "") return thread === null ? "Undone." : `Undone for “${thread}”.`;

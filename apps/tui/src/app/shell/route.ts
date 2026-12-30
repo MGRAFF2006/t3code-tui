@@ -6,6 +6,7 @@ import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
 import { actionFor } from "./table.ts";
+import { offersUndo } from "./undo.ts";
 
 export interface RouteHost extends SheetHost {
   readonly app: App;
@@ -46,9 +47,9 @@ function answersNotice({ feedback }: RouteHost, name: string): boolean {
 }
 
 /** `Settled. ^Z undoes` stands on the screen. */
-const offersUndo = ({ app, feedback }: RouteHost): boolean => {
+const canTakeBack = ({ app, feedback }: RouteHost): boolean => {
   const notice = feedback.notice();
-  return notice?.kind === "said" && notice.text.includes("^Z") && app.undo.possible();
+  return notice?.kind === "said" && offersUndo(notice.text) && app.undo.possible();
 };
 
 function key(host: RouteHost, event: KeyEvent): void {
@@ -68,12 +69,12 @@ function key(host: RouteHost, event: KeyEvent): void {
     return;
   }
   // As long as a result offers it, that is what is taken back. It goes with the first letter that is typed.
-  if (name === "ctrl+z" && offersUndo(host)) {
+  if (name === "ctrl+z" && canTakeBack(host)) {
     app.undo.run();
     return;
   }
   const page = app.page();
-  if (types(event) && page.line?.()?.focused === true && offersUndo(host)) host.feedback.clear();
+  if (types(event) && page.line?.()?.focused === true && canTakeBack(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
   // Alt with an arrow goes from word to word. Without words it goes back and forward as everywhere.
@@ -133,7 +134,7 @@ export function route(host: RouteHost, event: TerminalEvent): void {
     return;
   }
   const page = host.app.page();
-  if (page.line?.()?.focused === true && offersUndo(host)) host.feedback.clear();
+  if (page.line?.()?.focused === true && canTakeBack(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
   if (!line?.focused) {

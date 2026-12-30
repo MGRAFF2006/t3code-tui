@@ -25,6 +25,8 @@ import type { AskSheet, ChooseSheet, PickRow, PickSheet, Sheet } from "../types.
 
 export interface OpenSheet {
   readonly sheet: Sheet;
+  /** Of a question, the safe one first. */
+  readonly answers: ChooseSheet["answers"];
   pick: PickState;
   /** Only sheets that ask for text have a line. */
   line: LineState | null;
@@ -43,11 +45,8 @@ const safeFirst = ({ answers }: ChooseSheet) =>
   answers.toSorted((a, b) => Number(b.key === "n") - Number(a.key === "n"));
 
 export const openSheet = (sheet: Sheet): OpenSheet => ({
-  sheet:
-    sheet.kind === "choose"
-      ? // Not a copy: a title that counts goes on counting.
-        Object.assign(Object.create(sheet) as typeof sheet, { answers: safeFirst(sheet) })
-      : sheet,
+  sheet,
+  answers: sheet.kind === "choose" ? safeFirst(sheet) : [],
   pick:
     sheet.kind === "choose"
       ? CHOOSE_START
@@ -72,7 +71,7 @@ const hasLine = (sheet: Sheet): sheet is PickSheet | AskSheet =>
 export function rowsOf(open: OpenSheet): ReadonlyArray<SheetRow> {
   const { sheet } = open;
   if (sheet.kind === "choose")
-    return sheet.answers.map(({ key, label, note }) => answerRow(key, label, note));
+    return open.answers.map(({ key, label, note }) => answerRow(key, label, note));
   if (sheet.kind === "pick") return dangerLast(sheet.rows(open.line ? lineText(open.line) : ""));
   return sheet.kind === "form" ? dangerLast(sheet.rows()) : [];
 }
@@ -122,7 +121,7 @@ const canRun = (row: SheetRow): row is PickRow => row.gap !== true;
 function choose(open: OpenSheet, index: number, host: SheetHost): void {
   const { sheet } = open;
   if (sheet.kind === "choose") {
-    const answer = sheet.answers[index];
+    const answer = open.answers[index];
     if (answer) host.finish(open, answer.run);
     return;
   }
@@ -157,7 +156,7 @@ function submit(open: OpenSheet, host: SheetHost): void {
     // The row can have gone since the last frame. What has the mark now is not what they saw.
     if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
     else if (mark === null && sheet.kind === "choose" && sheet.enter !== undefined) {
-      const usual = sheet.answers.findIndex((answer) => answer.key === sheet.enter);
+      const usual = open.answers.findIndex((answer) => answer.key === sheet.enter);
       if (usual >= 0) choose(open, usual, host);
     }
     return;
@@ -244,7 +243,7 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       return true;
     }
     if (sheet.kind === "choose" && plain) {
-      const index = sheet.answers.findIndex((answer) => answer.key === event.key);
+      const index = open.answers.findIndex((answer) => answer.key === event.key);
       if (index >= 0) choose(open, index, host);
       return true;
     }
@@ -301,7 +300,7 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
     ];
   if (sheet.instead) return sheet.instead;
   return [
-    { keys: sheet.answers.map(({ key }) => key).join(" "), label: sheet.verb ?? "choose" },
+    { keys: open.answers.map(({ key }) => key).join(" "), label: sheet.verb ?? "choose" },
     ...(sheet.hints ?? []),
     out,
   ];

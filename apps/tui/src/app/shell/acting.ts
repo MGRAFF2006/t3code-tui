@@ -3,7 +3,7 @@ import type { Result } from "../../client/types.ts";
 import { named } from "../format.ts";
 import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
-import { pageOf, type Undo, undoneWords } from "./undo.ts";
+import { pageOf, type Undo, undoneWords, withoutOffer } from "./undo.ts";
 
 const SLOW_MS = 300;
 const MISTAKE =
@@ -121,7 +121,7 @@ export function createActing(host: {
       app.open({
         kind: "choose",
         title: `Take back the last change in ${step.page.title}?`,
-        text: `${(step.said ?? "").replace(/\s*\^Z.*$/u, "")} That was before you went somewhere else.`.trimStart(),
+        text: `${withoutOffer(step.said ?? "")} That was before you went somewhere else.`.trimStart(),
         answers: [
           { key: "n", label: "Leave it as it is", run: () => {} },
           { key: "y", label: "Take it back", run: takeBack },
