@@ -12,7 +12,7 @@
    Settings
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    ↓ 70 more
-───────────────────────────────────────────────── 74 of 134
+─ n of m
  ❯ se
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------

@@ -21,7 +21,7 @@
                        Auto-accept edits
                        Full access
    ↓ 2 more
-────────────────────────────────────────────────────────────────────── 16 of 16
+─ n of m
  ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back                              ^K all commands
 --------------------------------------------------------------------------------

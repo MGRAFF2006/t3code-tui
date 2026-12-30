@@ -12,7 +12,7 @@
    Rename thread                                          r
    Copy thread ID
    Change where this thread works
-──────────────────────────────────────────────────── 6 of 6
+─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------

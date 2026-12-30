@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    New since you left, 30m ago ────────────────────────────
- Keys ─────────────────────────────────────────── ↓ 23 more
+ Keys ─────────────────────────────────────────── ↓ 24 more
    Reading
    e       edit your message from here
    x       remove a queued message
@@ -11,7 +11,7 @@
    Shift+↑↓ move a queued message
    ^S      steer, or queue instead
    ^V      paste an image
-   + -     width of the thread list
+   ^S      put the draft aside, or take it back
  ^ means Ctrl ──────────────────────────────────────────────
  ❯ Without a cursor, letters are commands.
  Esc back   ^K find any command by name
@@ -27,7 +27,7 @@
    cccccccccccccccccccccccccccccc
    ccccccccccccccccccccccccccccccc
    aaaaaaaa
-   cccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccc
  aaaccccc   aaccccccccccccccccccccccccc

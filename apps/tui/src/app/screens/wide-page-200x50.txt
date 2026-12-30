@@ -7,7 +7,7 @@
  ? Which date format for the tr…  19m │                                                                          │
  ○ Watch the restore run           5m │                                                                          │
  ○ Nightly backup check fails o…  43m │                                                                          │
-▎  Golden score timer drifts af…  30m │                                                                          │
+   Golden score timer drifts af…  30m │                                                                          │
  ○ Plan the switch to ZFS mirro…   2d │                                                                          │
    Move member list to server r…   2h │                                                                          │
  ○ Refactor the alert rules        1d │                                                                          │
@@ -58,7 +58,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  f ddddddddddddddddddddd           dd c                                                                          c
  f ddddddddddddddddddddddddddddd  ddd c                                                                          c
-d                                 ddd c                                                                          c
+   ddddddddddddddddddddddddddddd  ddd c                                                                          c
  f ddddddddddddddddddddddddddddd   dd c                                                                          c
    ddddddddddddddddddddddddddddd   dd c                                                                          c
  f dddddddddddddddddddddddd        dd c                                                                          c

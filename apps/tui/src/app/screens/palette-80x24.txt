@@ -21,7 +21,7 @@
    While the agent works, Enter: queues
    ↓ 67 more
 
-───────────────────────────────────────────────────────────────────── 74 of 134
+─ n of m
  ❯ se
  Enter run   ↑↓ move   Esc back         the keys on the right are the short way
 --------------------------------------------------------------------------------

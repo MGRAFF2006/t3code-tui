@@ -92,7 +92,7 @@ export const stashActions: ReadonlyArray<Action> = [
     keys: ["ctrl+s"],
     where: ["conversation"],
     hint: (app) => next(app)?.words ?? "",
-    help: "put the draft aside, or take it back",
+    help: "the draft aside, and back",
     when: (app) => next(app) !== null,
     run: (app) => next(app)?.run(),
   },

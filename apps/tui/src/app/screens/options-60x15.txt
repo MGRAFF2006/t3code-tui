@@ -12,7 +12,7 @@
                        Medium
                      ✓ High
    ↓ 8 more
-────────────────────────────────────────────────── 16 of 16
+─ n of m
  ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back
 ------------------------------------------------------------
