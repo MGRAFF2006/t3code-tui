@@ -24,6 +24,9 @@ import { createScripts } from "./areas/scripts/live.ts";
 import { createTools } from "./areas/tools/live.ts";
 import { createSecrets } from "./areas/secrets/live.ts";
 import { createAgentSettings } from "./areas/agent-settings/live.ts";
+import { createAcp } from "./areas/acp/live.ts";
+import { createForges } from "./areas/forges/live.ts";
+import { createTrackers } from "./areas/trackers/live.ts";
 import { createPrices } from "./areas/prices/live.ts";
 import { createServices } from "./areas/services/live.ts";
 import { createEarlier } from "./areas/earlier/live.ts";
@@ -244,6 +247,9 @@ export function startLive(
     ...createAgentSettings(services),
     ...createServices(services),
     ...createPrices(services),
+    ...createForges(services),
+    ...createAcp(services),
+    ...createTrackers(services),
     ...createEarlier(services, projects.addProject),
     ...createSchedule(services),
     ...createAccess(services),

@@ -69,7 +69,14 @@ export function createUsagePage(app: App): UsagePage {
   const open = () => {
     const now = about();
     if (now?.kind === "model")
-      openPrice(app, now.model, () => usage.get().models.map(({ name }) => name), recount);
+      openPrice(
+        app,
+        now.model,
+        () => usage.get().models.map(({ name }) => name),
+        usage.get().models.some(({ name, cost }) => name === now.model && cost !== null) &&
+          ownPrices(app).get(now.model) === undefined,
+        recount,
+      );
     if (now?.kind === "prices") newest();
     if (now?.kind === "question") {
       const { id, name, machine, explanation } = now.question;

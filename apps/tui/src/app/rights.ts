@@ -39,7 +39,7 @@ export function mayNot(
   if (missing === undefined) return null;
   // `review:write` comes with old access and allows nothing any more.
   return rights.every((right) => right.endsWith(":read") || right === "review:write")
-    ? `You may only read on ${label}.`
+    ? `You may only read on ${label}. Pair again for more.`
     : `Your access to ${label} does not include ${WHAT[missing]}.`;
 }
 

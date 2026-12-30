@@ -15,6 +15,18 @@ import { openLinks } from "./links.ts";
 import { openPorts } from "./ports.ts";
 import type { App, PickRow } from "../types.ts";
 
+/** A yes to another program is given on T3's page, which its own sign-in opens. Only that page knows what it asked for. */
+const letAgentIn = (app: App, label: string, address: string, access: () => void) =>
+  app.open({
+    kind: "choose",
+    title: `Other agents on ${label}`,
+    text: `Give a program this address: ${address}\nIts sign-in opens a page of T3 in your browser. There you see what it asks for and say yes. After that it stands under “Who may use it”, where you can take it away.`,
+    answers: [
+      { key: "1", label: "Copy the address", run: () => app.copy(address, "MCP address") },
+      { key: "2", label: "Who may use it", run: access },
+    ],
+  });
+
 export const PHASES: Readonly<Record<Machine["phase"], string>> = {
   connecting: "Connecting",
   connected: "Connected",
@@ -359,6 +371,20 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
               ),
               run: () => app.copy(connect.command, "Command for that machine"),
             },
+            ...(connect.publishing
+              ? [
+                  {
+                    ...formRow(
+                      "publish",
+                      "Tells phones",
+                      connect.publishing.on ? "what agents do" : "nothing",
+                      `Enter copies \`${connect.publishing.command}\``,
+                    ),
+                    run: () =>
+                      app.copy(connect.publishing?.command ?? "", "Command for that machine"),
+                  },
+                ]
+              : []),
           ]
         : []),
       ...(isConnected
@@ -396,8 +422,11 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
               ? []
               : [
                   {
-                    ...formRow("mcp", "Other agents", machine.mcpUrl, "Enter copies it"),
-                    run: () => app.copy(machine.mcpUrl!, "MCP address"),
+                    ...formRow("mcp", "Other agents", machine.mcpUrl, "how they get in"),
+                    run: () =>
+                      letAgentIn(app, machine.label, machine.mcpUrl!, () =>
+                        openAccess(app, machine),
+                      ),
                   },
                 ]),
           ]

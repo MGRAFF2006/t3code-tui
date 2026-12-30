@@ -34,6 +34,7 @@ const agent = (
   updateProblem: null,
   restart: null,
   canInstall: false,
+  keepsSessions: false,
   ...rest,
   account: {
     signedIn: true,
@@ -182,6 +183,7 @@ export function fakeProviders(
             },
           }),
           driver: kind,
+          keepsSessions: kind === "acpRegistry",
           program: like?.program ?? name,
         };
         state.set({ ...state.get(), providers: [...providers, added] });

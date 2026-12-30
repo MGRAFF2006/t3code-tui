@@ -123,6 +123,13 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
         "Inactivity does not settle threads with a pull request. Merge and close still do.",
     },
     {
+      key: "snoozePresets",
+      label: "Snooze times",
+      kind: text("1h, today 18:00, monday 09:00"),
+      explanation:
+        "What z offers, on every device: 90m, 3h, 2d, today 18:00 or monday 09:00, with commas between. “Indefinitely” is always there.",
+    },
+    {
       key: "snoozeLimitedThreads",
       label: "Snooze until limits reset",
       kind: SWITCH,

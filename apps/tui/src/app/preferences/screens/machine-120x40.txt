@@ -15,6 +15,7 @@
  ▸ 1 snoozed   ▸ 61 settled               │   Auto-settle merged threads                                             on
                                           │   Auto-settle inactive threads                                       7 days
                                           │   Keep threads with a PR                                                off
+                                          │   Snooze times                         [object Object],[object Object],[ob…
                                           │   Snooze until limits reset                                             off
                                           │   Resume after usage limits                                             off
                                           │   Compact idle threads                                      When you return
@@ -35,9 +36,8 @@
                                           │   Worktree branch naming                                      Static prefix
                                           │   Branch prefix                                                          t3
                                           │   Branch naming instructions                                          empty
-                                          │   Review guides (beta)                                                  off
-                                          │   ↓ 41 more
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 60 settings
+                                          │   ↓ 42 more
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 61 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -62,12 +62,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
+                                          c
                                           c   ddddddddddddddd
                                           c
                                           c
                                           c
                                           c   ddddddddddddddddddddddd
-                                          c
                                           c
                                           c
                                           c

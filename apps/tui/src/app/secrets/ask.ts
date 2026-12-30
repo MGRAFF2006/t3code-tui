@@ -31,6 +31,10 @@ export function secretWords(app: App, environmentId: EnvironmentId, now: KeptSec
 }
 
 /** Which secret of a source is meant. `take` returns false when it did not work, and the text is back in the line then. */
+/** `GITHUB_TOKEN` is a name, `API key` is what it is. */
+const whereFrom = (name: string) =>
+  `Where does ${/^(?:[A-Z][A-Z0-9_]*|It)$/u.test(name) ? name.replace(/^It$/u, "it") : `the ${name}`} come from?`;
+
 export function askReference(
   app: App,
   environmentId: EnvironmentId,
@@ -64,7 +68,7 @@ export function askReference(
   else
     app.open({
       kind: "pick",
-      title: `Where does ${name} come from?`,
+      title: whereFrom(name),
       placeholder: "Type to filter",
       rows: (query) =>
         sources
@@ -136,7 +140,7 @@ export function askSecret(app: App, question: SecretQuestion): void {
   }
   app.open({
     kind: "pick",
-    title: `Where does ${name} come from?`,
+    title: whereFrom(name),
     placeholder: "Type to filter",
     rows: (query) => {
       const none = whyNoSource(app, environmentId);

@@ -17,7 +17,7 @@ import * as Equal from "effect/Equal";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { ask, type Asker } from "../../ask.ts";
-import { done, failure } from "../../errors.ts";
+import { done, failure, onlyRead } from "../../errors.ts";
 import { createSignal, keep } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { freeId, moved, problemWith, saved, scriptOf, suggestions } from "./list.ts";
@@ -87,7 +87,7 @@ export function createScripts(services: Asker): ScriptArea {
               ? managedPolicy && isManagedSettingPath(managedPolicy, "defaultProjectScripts")
                 ? `Managed by ${managedPolicy.organization}.`
                 : null
-              : "This client may only look at the scripts. Pair it again with more access.",
+              : onlyRead(hostLabel(environmentId)),
         };
       };
       const state = createSignal(read());

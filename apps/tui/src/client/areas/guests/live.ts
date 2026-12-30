@@ -61,6 +61,8 @@ export function createGuests(services: Asker): GuestArea {
     if (!connected(environmentId) || config === null) return no(null, notConnected(host));
     if (managedCapabilityDenial(config.managedPolicy, "connect") !== undefined)
       return no(null, `${config.managedPolicy?.organization ?? "A policy"} does not allow it.`);
+    // What this client may do is only known after it was read once.
+    await askQuery(services, atoms.session.sessionStateAtom(environmentId), environmentId, "");
     if (!registry.get(server.createGuestShare.permissionAtom(environmentId)))
       return no(
         "permission",

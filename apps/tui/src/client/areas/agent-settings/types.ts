@@ -1,5 +1,5 @@
 /** How one agent of a machine is set up: its name, its program, keys and variables, and its models. And adding another one. */
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { Failure, Result, Signal } from "../../types.ts";
 
@@ -81,6 +81,8 @@ export interface AgentSettingsState {
     readonly consequence: string;
     readonly onlyResets: boolean;
   } | null;
+  /** Projects where it is on or off whatever the machine says. The others do as `ProviderInfo.enabled`. */
+  readonly inProjects: ReadonlyArray<{ readonly projectId: ProjectId; readonly on: boolean }>;
   /** Why nothing can be changed here, if so. */
   readonly locked: string | null;
 }
@@ -108,6 +110,8 @@ export interface AgentSettings extends Signal<AgentSettingsState> {
   /** By the id the agent knows it by. `name` empty shows the id. */
   addModel(model: { readonly id: string; readonly name: string }): Promise<Result>;
   removeModel(model: string): Promise<Result>;
+  /** null does as the machine says again. */
+  setInProject(projectId: ProjectId, on: boolean | null): Promise<Result>;
   remove(): Promise<Result>;
   close(): void;
 }

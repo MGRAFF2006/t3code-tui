@@ -49,6 +49,8 @@ export interface ProviderInfo {
     readonly help: string | null;
   };
   readonly canInstall: boolean;
+  /** `agentSessions` can list what it kept outside of T3. */
+  readonly keepsSessions: boolean;
 }
 
 export interface ProvidersState {

@@ -45,7 +45,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 import { mSource } from "gt-i18n";
 import { act, ask, type Asker } from "../../ask.ts";
-import { failure } from "../../errors.ts";
+import { failure, onlyRead } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Failure, Result } from "../../types.ts";
 import { draftOf, keptOf } from "../agent-settings/view.ts";
@@ -131,9 +131,7 @@ function watchServices<Kind extends string, Config>(
       sessionGrantsScope(known, AuthSettingsWriteScope);
     return {
       loading: false,
-      locked: may
-        ? list.lock(pageOf(environmentId, config))
-        : "This client may only look at these. Pair it again with more access.",
+      locked: may ? list.lock(pageOf(environmentId, config)) : onlyRead(hostLabel(environmentId)),
       items: Object.entries(list.read(config)).map(([id, entry]) => list.show(config, id, entry)),
     };
   });

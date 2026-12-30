@@ -101,11 +101,20 @@ These are in the client and work with made-up data. Nobody has seen them do the 
   `T3CODE_FEATURE_FLAGS=secret_providers`.
 - **Signing in a second account.** Adding another Claude, Codex or ChatGPT, its settings, variables, keys and models, and removing it
   are proven. Nobody has signed one in on a test server.
-- **An outside agent that asks for access.** Answered on T3's page in the browser, `/connect-agent` in the web app. Here one opens
-  that page, sees such clients and takes their access away.
+- **An outside agent that asks for access.** Its own sign-in opens T3's page `/connect-agent` in the browser, and the yes is given
+  there: only that address carries what it asks for, so this client cannot open the page by itself. Here one copies the address
+  for the agent, sees such clients and takes their access away.
 - **Text generators and sources of usage limits.** Adding, testing, keys, switching and removing run against a stand-in on a
   test server. Nobody has tried them with a real key of OpenAI, OpenRouter or Anthropic, or with a real CLIProxyAPI hub.
 - **The usual price of a model beside one's own.** T3 does not say what it would count with, so the page only offers the way back.
+- **Signing in to forges and issue trackers.** Accounts, exceptions, tokens, T3's app for GitHub, and Linear with two accounts run
+  against stand-ins on a test server. Nobody has tried them with a real account. Jira is only proven up to its form.
+- **What a machine tells phones** (pushes and Live Activities). No machine linked with T3 Connect was there to show the row with
+  real data. This client cannot switch it: T3 Connect signs in only T3's own apps. The way out is there, or the command that the
+  row copies, `t3 connect publish` on that machine.
+- **An agent out of the ACP registry.** The search is proven against the real registry. Nobody has added one from there: that
+  downloads a program of somebody else. An agent by its command, its own sessions and being off for one project are proven with
+  T3's own stand-in for such an agent. It cannot delete a session, so that is only made up.
 - **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.
@@ -116,6 +125,16 @@ These are in the client and work with made-up data. Nobody has seen them do the 
   did not within 90 seconds, and no other account was there.
 - **A pull request in one's own words, the last step.** The address with title and text is right, but nobody has pressed the button on
   GitHub's page behind it.
+
+## What is missing
+
+The only list of it. Whoever finds something missing writes it here, and takes it out with the commit that brings it. `[data]` waits
+for a call of the client, `[page]` has the call and no page.
+
+- `[page]` Accounts of forges and issue trackers, and as whom T3 acts for a repository: `forges`, `trackers`, `repositoryAccount`.
+- `[page]` Text generators and sources of usage limits: `generators`, `generatorModels`, `generatorPresets`, `limitSources`.
+- `[data]` Browser profiles, a size limit for attached images, dictating and reading aloud, and defaults for shells. T3 keeps the first,
+  and whether closing a shell asks, with each client and not on the machine.
 
 ## Limits of pull requests
 

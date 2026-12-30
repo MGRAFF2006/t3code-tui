@@ -70,6 +70,7 @@ export function providerInfo(provider: ServerProvider, host: string): ProviderIn
       signOutQuestion: `Sign out of ${name} on ${host}? This stops running threads that share this sign-in. Thread history is kept.${note === null ? "" : ` ${mSource(note)}`}`,
       help: provider.setup?.documentationUrl ?? null,
     },
+    keepsSessions: provider.enabled && provider.nativeSessions?.canList === true,
     canInstall: provider.enabled && !provider.installed && provider.setup?.canInstall === true,
   };
 }

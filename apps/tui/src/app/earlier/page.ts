@@ -177,17 +177,21 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
       const now = folder();
       return [
         "page.step",
-        {
-          id: "page.enter",
-          label:
-            list.mark() === DONE
-              ? isOpen
-                ? "close"
-                : "open"
-              : now?.done === true
-                ? "its threads"
-                : "take over",
-        },
+        ...(list.mark() === null
+          ? []
+          : [
+              {
+                id: "page.enter",
+                label:
+                  list.mark() === DONE
+                    ? isOpen
+                      ? "close"
+                      : "open"
+                    : now?.done === true
+                      ? "its threads"
+                      : "take over",
+              },
+            ]),
         ...(now && !now.done ? ["earlier.tick"] : []),
         "earlier.host",
         "page.back",

@@ -5,6 +5,7 @@ import { createProvidersPage, type ProvidersPage } from "./page.ts";
 import type { SignInPage } from "./sign-in-page.ts";
 import { addAgent } from "./add.ts";
 import { openAgentSettings } from "./agent-settings.ts";
+import { sessionActions } from "./sessions-page.ts";
 import { modelActions } from "./model-actions.ts";
 import { type Agent, install, setEnabled, signIn, signOut, update } from "./steps.ts";
 
@@ -120,6 +121,7 @@ export const providerActions: ReadonlyArray<Action> = [
     { terms: ["refresh", "health"] },
   ),
   ...modelActions,
+  ...sessionActions,
   {
     id: "sign-in.browse",
     name: "Open the page in the browser",

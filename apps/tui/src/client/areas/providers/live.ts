@@ -13,7 +13,7 @@ import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, ask, type Asker } from "../../ask.ts";
-import { done, failure } from "../../errors.ts";
+import { done, failure, onlyRead } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import { createSignIn } from "./sign-in.ts";
 import type { Providers, ProvidersArea, ProvidersState } from "./types.ts";
@@ -57,9 +57,7 @@ export function createProviders(services: Asker): ProvidersArea {
             loading: false,
             problem: null,
             providers: keepRows(before.providers, providers, ({ id }) => id),
-            locked: mayManage
-              ? null
-              : "This client may only look at the agents. Pair it again with more access.",
+            locked: mayManage ? null : onlyRead(hostLabel(environmentId)),
           }),
         );
       };

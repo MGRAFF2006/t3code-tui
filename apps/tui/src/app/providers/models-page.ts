@@ -129,6 +129,13 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
       const now = model();
       if (!now) return;
       const { id } = now;
+      const beside = found().filter(
+        (each) => each.favorite === now.favorite && (now.favorite || each.hidden === now.hidden),
+      );
+      if (beside.at(to === "up" ? 0 : -1)?.id === id) {
+        app.fail("It cannot go further.");
+        return;
+      }
       act(
         now,
         () => live.moveModel(id, to),

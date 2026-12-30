@@ -19,7 +19,7 @@ import type {
   SshSetup,
   SshSetupState,
 } from "./areas/machines/types.ts";
-import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
+import type { Providers, ProvidersState } from "./areas/providers/types.ts";
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Scripts, ScriptsState } from "./areas/scripts/types.ts";
 import type { Tools, ToolsState } from "./areas/tools/types.ts";
@@ -30,6 +30,7 @@ import type {
   LimitSources,
   LimitSourcesState,
 } from "./areas/services/types.ts";
+import type { AgentSessions, AgentSessionsState } from "./areas/acp/types.ts";
 import type { Prices, PricesState } from "./areas/prices/types.ts";
 import type { AgentSettings, AgentSettingsState } from "./areas/agent-settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
@@ -37,6 +38,7 @@ import type { YearState } from "./areas/year/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
 import { emptyThread } from "./empty-thread.ts";
+import { SIGN_IN_START, signInBox } from "./sign-in-box.ts";
 import { forward } from "./worker/forward.ts";
 
 const NOTHING_COUNTED: Omit<UsageState, "days"> = {
@@ -74,6 +76,7 @@ export const machineBoxes = (
   | "secrets"
   | "agentSettings"
   | "generators"
+  | "agentSessions"
   | "prices"
   | "limitSources"
   | "providers"
@@ -351,6 +354,23 @@ export const machineBoxes = (
         }),
         ["save", "remove", "check"],
       ),
+    agentSessions: (environmentId, id, projectId) =>
+      forward<AgentSessionsState, AgentSessions>(
+        bridge.watch<"agentSessions", AgentSessionsState>(
+          "agentSessions",
+          [environmentId, id, projectId],
+          {
+            loading: true,
+            problem: null,
+            sessions: [],
+            more: false,
+            cannotTake: null,
+            canRemove: false,
+            busy: null,
+          },
+        ),
+        ["loadMore", "take", "remove", "refresh"],
+      ),
     prices: (environmentId) =>
       forward<PricesState, Prices>(
         bridge.watch<"prices", PricesState>("prices", [environmentId], {
@@ -388,6 +408,7 @@ export const machineBoxes = (
           models: [],
           canAddModels: false,
           removal: null,
+          inProjects: [],
           locked: null,
         }),
         [
@@ -401,6 +422,7 @@ export const machineBoxes = (
           "moveModel",
           "addModel",
           "removeModel",
+          "setInProject",
           "remove",
         ],
       ),
@@ -415,29 +437,7 @@ export const machineBoxes = (
         ["refresh", "setEnabled", "update"],
       ),
     signInAgent: (environmentId, id) =>
-      forward<SignInState, SignIn>(
-        bridge.watch<"signInAgent", SignInState>("signInAgent", [environmentId, id], {
-          loading: true,
-          phase: "idle",
-          message: null,
-          methods: [],
-          step: null,
-          install: { phase: "none", message: null, percent: null, note: null },
-        }),
-        [
-          "start",
-          "opened",
-          "paste",
-          "enter",
-          "type",
-          "resize",
-          "allow",
-          "cancel",
-          "signOut",
-          "install",
-          "cancelInstall",
-        ],
-      ),
+      signInBox(bridge.watch("signInAgent", [environmentId, id], SIGN_IN_START)),
     usage: (days, environmentIds) =>
       forward<UsageState, Usage>(
         bridge.watch<"usage", UsageState>("usage", [days, environmentIds], {

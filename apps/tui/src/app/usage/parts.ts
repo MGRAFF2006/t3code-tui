@@ -176,7 +176,7 @@ function limits(state: UsageState, now: number): ReadonlyArray<Piece> {
 function priceParts({ own, fetched }: Costs, now: number): ReadonlyArray<Piece> {
   const words =
     fetched === null
-      ? "Enter gets the newest"
+      ? ""
       : `${count(fetched.models, "model")}${fetched.at === null ? "" : `, fetched ${fetched.at > now - 60_000 ? "just now" : `${age(fetched.at, now)} ago`}`}`;
   return [
     heading("prices", "Prices"),

@@ -156,10 +156,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
       if (now) return [quiet(`${now.tool}   x: ${now.agent} asks again the next time.`)];
       const place = placeOf();
       if (!place) return list.mark() === SAME ? [quiet("Enter opens or closes this part")] : [];
-      return [
-        { text: MEANS[place.setting.value] ?? place.setting.about },
-        quiet("  Threads that exist keep theirs."),
-      ];
+      return [{ text: MEANS[place.setting.value] ?? place.setting.about }];
     },
     get moves() {
       return {

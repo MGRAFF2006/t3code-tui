@@ -1,0 +1,95 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Sessions of Night Owl   scoreboard on homelab-dev             2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │▎  Plan the club championship                                             3h
+ ! Add keyboard control for penalti…  11m │ ✓ Rename the mats                                             a thread   1d
+ ? Which date format for the traini…  19m │ ✓ Count the points again                                 not all of it   2d
+ ○ Watch the restore run               5m │   Older ones
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── 3 sessions
+ scoreboard  Pinned                       │ It becomes a thread in scoreboard, and Night Owl goes on with it.
+ ↑↓ move   Enter take over   x delete   o project   Esc back                                                 ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd             eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd cfggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c i ddddddddddddddd                                             dddddddd   dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c i                                                        bbbbbbbbbbbbb   dd
+ j ddddddddddddddddddddd               dd c   dddddddddd
+ j ddddddddddddddddddddddddddddddddd  ddd c
+ k aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ j dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ j dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
+           dddddddd                       c ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaadddddddddd   addddddd   adddddddd   aaaddddd                                                 addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  text on marked
+h  quiet on marked
+i  done
+j  quiet bold
+k  done bold

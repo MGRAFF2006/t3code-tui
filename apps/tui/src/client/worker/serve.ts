@@ -46,6 +46,13 @@ const OPEN: {
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
   secrets: (client, environmentId) => client.secrets(environmentId),
+  agentSessions: (client, environmentId, id, projectId) =>
+    client.agentSessions(environmentId, id, projectId),
+  forges: (client, environmentId) => client.forges(environmentId),
+  repositoryAccount: (client, environmentId, projectId) =>
+    client.repositoryAccount(environmentId, projectId),
+  signInForge: (client, environmentId, kind) => client.signInForge(environmentId, kind),
+  trackers: (client, environmentId) => client.trackers(environmentId),
   prices: (client, environmentId) => client.prices(environmentId),
   generators: (client, environmentId) => client.generators(environmentId),
   limitSources: (client, environmentId) => client.limitSources(environmentId),

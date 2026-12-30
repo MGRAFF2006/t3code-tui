@@ -14,6 +14,7 @@ import {
   scroll,
 } from "../../ui/blocks/list.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
 import type { App, HintEntry, Moves, Page } from "../types.ts";
@@ -28,6 +29,8 @@ const GENERAL: Omit<Owner, "scopes" | "gone"> = {
   title: "Settings for",
   placeholder: "This terminal, a machine or a project",
 };
+/** The column is as wide as its longest value, and the names need their room. All of it stands in the line of Enter. */
+const VALUE = 36;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface SettingsPage extends Page {
@@ -133,11 +136,12 @@ export function createSettingsPage(
       group = each.group;
       if (each.folded === true && !isOpen(each)) return heading;
       const isOff = each.idle != null || each.locked != null;
+      const words = shorten(each.value, VALUE);
       const value: Span = each.changed
-        ? { text: each.value, style: { bold: true } }
+        ? { text: words, style: { bold: true } }
         : isOff
-          ? quiet(each.value)
-          : { text: each.value };
+          ? quiet(words)
+          : { text: words };
       return [
         ...heading,
         {
@@ -170,7 +174,7 @@ export function createSettingsPage(
       "page.step",
       {
         id: "page.enter",
-        label: now ? (now.acts === true ? "do it" : "change") : "open or close",
+        label: now ? (now.enter ?? (now.acts === true ? "do it" : "change")) : "open or close",
       },
       ...(now?.changed ? ["settings.reset"] : []),
       { id: "settings.scope", label: about.other },

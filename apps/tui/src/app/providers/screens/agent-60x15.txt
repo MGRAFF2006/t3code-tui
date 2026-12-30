@@ -6,15 +6,15 @@
    API key                                             none
    Name                                               Codex
    Turned on                                            yes
+   In projects                                      as here
 
    Models
    Offered               3, 1 of them a favourite, 1 hidden
 
- ▸ Program, folders and variables, 2 changed
-   ↓ 1 more
- 2 changed ──────────────────────────────────── 13 settings
- Enter signs out.
- ↑↓ move   Enter change   Esc back               ? all keys
+   ↓ 2 more
+ 2 changed ──────────────────────────────────── 14 settings
+
+ ↑↓ move   Enter sign out   Esc back             ? all keys
 ------------------------------------------------------------
  aaaaa                                        bbbbbbbbbbccc
    ccccccc
@@ -23,14 +23,14 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
 
+
    cccccc
 
 
- ccccccccccccccccccccccccccccccccccccccccccc
    cccccccc
  ccccccccc ffffffffffffffffffffffffffffffffffff ccccccccccc
 
- aaccccc   aaaaaccccccc   aaaccccc               accccccccc
+ aaccccc   aaaaaccccccccc   aaaccccc             accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

@@ -7,6 +7,7 @@
    API key                                                                 none
    Name                                                                   Codex
    Turned on                                                                yes
+   In projects                                                          as here
 
    Models
    Offered                                   3, 1 of them a favourite, 1 hidden
@@ -20,15 +21,15 @@
 
 
 
+ 2 changed ──────────────────────────────────────────────────────── 14 settings
 
- 2 changed ──────────────────────────────────────────────────────── 13 settings
- Enter signs out.
- ↑↓ move   Enter change   o other agent   f filter   Esc back        ? all keys
+ ↑↓ move   Enter sign out   o other agent   f filter   Esc back      ? all keys
 --------------------------------------------------------------------------------
  aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbb
 efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
 
 
 
@@ -45,10 +46,9 @@ efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 
 
-
  bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
 
- aabbbbb   aaaaabbbbbbb   abbbbbbbbbbbb   abbbbbbb   aaabbbbb        abbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbb   abbbbbbbbbbbb   abbbbbbb   aaabbbbb      abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

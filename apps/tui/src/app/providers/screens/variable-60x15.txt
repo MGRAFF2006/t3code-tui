@@ -12,7 +12,7 @@
    Secret          no  everybody here can read it
    Value           http://proxy.lan:3128
    Save
- 2 changed ──────────────────────────────────────── 1 of 13
+ 2 changed ──────────────────────────────────────── 1 of 14
  Usually not there.  A variable for this agent alone.
  Enter change   ↑↓ move   Esc back               ? all keys
 ------------------------------------------------------------

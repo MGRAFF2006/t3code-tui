@@ -33,6 +33,8 @@ export function createSignInPage(
   { host, info }: SignInTo,
   what: "sign in" | "install",
   account: SignIn = app.client.signInAgent(host.environmentId, info.id),
+  /** What is said when somebody leaves before it is done. */
+  left?: string,
 ): SignInPage {
   const shell = createSignInShell(app, account);
   let begun = false;
@@ -270,6 +272,7 @@ export function createSignInPage(
     },
     close: () => {
       const { phase, install } = account.get();
+      if (!over && left !== undefined) app.say(left);
       stop();
       shell.close();
       const isOn = phase === "starting" || phase === "waiting" || phase === "checking";

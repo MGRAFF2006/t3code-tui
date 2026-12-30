@@ -7,12 +7,13 @@
  ? Which date format for the traini…  19m │   API key                                                              none
  ○ Watch the restore run               5m │   Name                                                                Codex
  ○ Nightly backup check fails on pr…  43m │   Turned on                                                             yes
- ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │   Models
-   Move member list to server rende…   2h │   Offered                                3, 1 of them a favourite, 1 hidden
- ○ Refactor the alert rules            1d │
-                                          │ ▸ Program, folders and variables, 2 changed
- ▸ 1 snoozed   ▸ 61 settled               │
+ ✓ Golden score timer drifts after…   30m │   In projects                                                       as here
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │   Models
+ ○ Refactor the alert rules            1d │   Offered                                3, 1 of them a favourite, 1 hidden
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │ ▸ Program, folders and variables, 2 changed
+                                          │
                                           │   Set Codex back
                                           │
                                           │
@@ -36,10 +37,9 @@
                                           │
                                           │
                                           │
-                                          │
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 13 settings
- scoreboard  Pinned                       │ Enter signs out.
- ↑↓ move   Enter change   o other agent   f filter   Esc back                                                ? all keys
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 14 settings
+ scoreboard  Pinned                       │
+ ↑↓ move   Enter sign out   o other agent   f filter   Esc back                                              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -49,11 +49,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  h ddddddddddddddddddddd               dd c
  h ddddddddddddddddddddddddddddddddd  ddd c
  i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- h dddddddddddddddddddddddddddddd      dd c   dddddd
-   ddddddddddddddddddddddddddddddddd   dd c
+ h dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c   dddddd
  h dddddddddddddddddddddddd            dd c
-                                          c ddddddddddddddddddddddddddddddddddddddddddd
- ddddddddddd   dddddddddddd               c
+                                          c
+ ddddddddddd   dddddddddddd               c ddddddddddddddddddddddddddddddddddddddddddd
                                           c
                                           c
                                           c
@@ -80,7 +80,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
            dddddddd                       c
- aaddddd   aaaaaddddddd   adddddddddddd   addddddd   aaaddddd                                                addddddddd
+ aaddddd   aaaaaddddddddd   adddddddddddd   addddddd   aaaddddd                                              addddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

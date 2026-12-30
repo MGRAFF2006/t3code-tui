@@ -26,6 +26,8 @@ import {
   withProviderDraftText,
 } from "@t3tools/client-runtime/provider-instance-draft";
 import {
+  buildProviderInstanceOverridePatch,
+  canWriteProviderOverride,
   deriveProviderInstanceRows,
   describeProviderInstance,
   planProviderInstanceUpdate,
@@ -59,7 +61,7 @@ import {
   AuthSettingsWriteScope,
   sessionGrantsScope,
 } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   type ProviderInstanceConfig,
   ProviderInstanceId,
@@ -72,7 +74,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { mSource } from "gt-i18n";
 import { act, type Asker } from "../../ask.ts";
-import { commandResult, done, failure, notConnected } from "../../errors.ts";
+import { commandResult, done, failure, notConnected, onlyRead } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import type { AgentKind, AgentSettings, AgentSettingsArea, AgentSettingsState } from "./types.ts";
@@ -199,6 +201,7 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
         models: [],
         canAddModels: false,
         removal: null,
+        inProjects: [],
         locked: null,
       };
       const stateAtom = Atom.make((get): AgentSettingsState => {
@@ -229,10 +232,13 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
             description.removalDenial === undefined && row.explicitInstance !== undefined
               ? { ...providerInstanceRemovalPrompt(row), onlyResets: row.isDefault }
               : null,
-          locked:
-            manages && writes
-              ? null
-              : "This client may only look at the agents. Pair it again with more access.",
+          inProjects: Object.entries(config.settings.projectSettingsOverrides).flatMap(
+            ([projectId, own]) => {
+              const on = own.providerInstances?.[instanceId]?.enabled;
+              return on === undefined ? [] : [{ projectId: projectId as ProjectId, on }];
+            },
+          ),
+          locked: manages && writes ? null : onlyRead(hostLabel(environmentId)),
         };
       });
       const state = createSignal(registry.get(stateAtom));
@@ -250,10 +256,12 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
       );
 
       /** The settings T3 sends to everybody come after its answer. */
-      const caughtUp = (wanted: ProviderInstanceConfig | undefined) =>
+      const until = (check: (config: ServerConfig) => boolean) =>
         new Promise<void>((resolve) => {
-          const isThere = () =>
-            Equal.equals(registry.get(configAtom)?.settings.providerInstances[instanceId], wanted);
+          const isThere = () => {
+            const config = registry.get(configAtom);
+            return config !== null && check(config);
+          };
           const finish = () => {
             clearTimeout(limit);
             stopWaiting();
@@ -265,6 +273,8 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
           });
           if (isThere()) finish();
         });
+      const caughtUp = (wanted: ProviderInstanceConfig | undefined) =>
+        until(({ settings }) => Equal.equals(settings.providerInstances[instanceId], wanted));
       let last: Promise<unknown> = Promise.resolve();
       const inOrder = (
         work: (config: ServerConfig, is: ProviderInstanceDescription) => Promise<Result>,
@@ -518,6 +528,45 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
           // It is gone either way; a star or a place left behind only shows as an empty row.
           return removed.ok && forget !== null ? setting(() => forget) : removed;
         },
+        setInProject: (projectId, on) =>
+          inOrder(async ({ settings, environment }) => {
+            if (environment.capabilities.projectProviderInstanceOverrides !== true)
+              return failure("T3 on this machine is too old to differ for a project.");
+            const session = AsyncResult.getOrElse(
+              registry.get(atoms.session.sessionStateAtom(environmentId)),
+              () => null,
+            );
+            if (!canWriteProviderOverride(session, settings, [projectId], instanceId))
+              return failure(
+                "This project has scripts or servers of its own, and this client may not write those. Pair it again with more access.",
+              );
+            const wanted = on ?? undefined;
+            const saved = await act(
+              services,
+              atoms.server.updateSettings,
+              environmentId,
+              {
+                patch: {
+                  projectSettingsOverrides: buildProviderInstanceOverridePatch(
+                    settings,
+                    [projectId],
+                    instanceId,
+                    wanted,
+                  ),
+                },
+              },
+              NOT_SAVED,
+            );
+            // The entry of a project is stored whole, so the next change has to begin with this one.
+            if (saved.ok)
+              await until(
+                (config) =>
+                  config.settings.projectSettingsOverrides[projectId]?.providerInstances?.[
+                    instanceId
+                  ]?.enabled === wanted,
+              );
+            return saved;
+          }),
         remove: () =>
           inOrder(async (_config, { removalDenial, row }) => {
             if (removalDenial !== undefined) return failure(removalDenial);

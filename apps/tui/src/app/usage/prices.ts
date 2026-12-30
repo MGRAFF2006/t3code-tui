@@ -76,6 +76,8 @@ export function openPrice(
   app: App,
   model: string,
   others: () => ReadonlyArray<string>,
+  /** T3 has a price of its own for it. */
+  known: boolean,
   changed: () => void,
 ): void {
   const before = ownPrices(app).get(model);
@@ -153,6 +155,7 @@ export function openPrice(
   const wordsOf = (key: keyof Price) => {
     const value = draft[key];
     if (value != null) return dollars(value);
+    if (known && before?.price == null && Object.keys(draft).length === 0) return "as T3 knows it";
     return NEEDED.has(key) ? "not set" : "like input";
   };
   app.open({

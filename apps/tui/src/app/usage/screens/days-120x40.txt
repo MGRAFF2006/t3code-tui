@@ -27,7 +27,7 @@
                                           │   local  Pi                                       2 %     3.72M    no price
                                           │
                                           │   Prices
-                                          │   What T3 knows                                       Enter gets the newest
+                                          │   What T3 knows
                                           │
                                           │   By day
                                           │▎  Tue 2026-12-29  ─────────────────────────────────         66M      $44.00
@@ -68,7 +68,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c        dddd
                                           c
                                           c   aaaaaa
-                                          c                                                       ddddddddddddddddddddd
+                                          c
                                           c
                                           c   aaaaaa
                                           ci                  iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii

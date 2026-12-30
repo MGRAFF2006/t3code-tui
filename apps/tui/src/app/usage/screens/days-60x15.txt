@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Usage                                        2 need you ^G
    Prices
-   What T3 knows                      Enter gets the newest
+   What T3 knows
 
    By day
 ▎  Tue 2026-12-29  ────────────────         66M      $44.00
@@ -18,7 +18,7 @@
 ------------------------------------------------------------
  aaaaa                                        bbbbbbbbbbccc
    aaaaaa
-                                      ccccccccccccccccccccc
+
 
    aaaaaa
 d                  dddddddddddddddd

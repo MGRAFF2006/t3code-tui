@@ -20,11 +20,12 @@ import * as Equal from "effect/Equal";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, type Asker } from "../../ask.ts";
-import { failure } from "../../errors.ts";
+import { failure, onlyRead } from "../../errors.ts";
 import { modelLabel } from "../../models.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { CATALOGUE, type Definition } from "./catalogue.ts";
+import { readSnoozeTimes, writeSnoozeTimes } from "./snooze-times.ts";
 import type { Setting, Settings, SettingsArea, SettingsState, SettingValue } from "./types.ts";
 
 const PER_PROJECT: ReadonlySet<string> = new Set(PROJECT_SCOPED_SERVER_SETTING_KEYS);
@@ -40,6 +41,7 @@ function valueOf(settings: ServerSettings, { key, field }: Definition): SettingV
         : "onReturn";
   const value = settings[key] as unknown;
   if (key === "usageHistoryRetentionDays" && value === "unlimited") return null;
+  if (key === "snoozePresets") return writeSnoozeTimes(settings.snoozePresets);
   return (
     field === undefined ? (value ?? null) : ((value as Record<string, unknown>)[field] ?? null)
   ) as SettingValue;
@@ -51,15 +53,18 @@ const isKept = ({ environment, observability }: ServerConfig, { key, needs }: De
   (key !== "storageCleanup" || environment.capabilities.storageCleanup === true) &&
   (key !== "telemetryTier" || observability.telemetry !== undefined);
 
-const problemWith = ({ kind }: Definition, value: SettingValue): string | null => {
+const problemWith = ({ key, kind }: Definition, value: SettingValue): string | null => {
   const no = "This value does not fit here.";
   switch (kind.type) {
     case "switch":
       return typeof value === "boolean" ? null : no;
     case "choice":
       return kind.choices.some((choice) => choice.value === value) ? null : no;
-    case "text":
-      return typeof value === "string" ? null : no;
+    case "text": {
+      if (typeof value !== "string") return no;
+      const times = key === "snoozePresets" ? readSnoozeTimes(value) : null;
+      return typeof times === "string" ? times : null;
+    }
     case "number":
       if (value === null) return kind.off === null ? no : null;
       return Number.isInteger(value) &&
@@ -85,12 +90,16 @@ function patchOf(
     return { backgroundActivity: { schemaVersion: 1, profile: value, overrides: {} } } as never;
   if (key === "usageHistoryRetentionDays")
     return { usageHistoryRetentionDays: (value as number | null) ?? "unlimited" };
+  if (key === "snoozePresets") {
+    const times = readSnoozeTimes(String(value));
+    return typeof times === "string" ? {} : { snoozePresets: times };
+  }
   if (field === undefined) return { [key]: value };
   return { [key]: { ...(settings[key] as object), [field]: value } };
 }
 
 export function createSettings(services: Asker): SettingsArea {
-  const { atoms, registry } = services;
+  const { atoms, registry, hostLabel } = services;
   return {
     settings: (environmentId, projectId): Settings => {
       const configAtom = atoms.server.configValueAtom(environmentId);
@@ -131,7 +140,7 @@ export function createSettings(services: Asker): SettingsArea {
                 : "machine",
           explanation: definition.explanation ?? null,
           locked: !mayWrite
-            ? "This client may only look at the settings. Pair it again with more access."
+            ? onlyRead(hostLabel(environmentId))
             : managedPolicy && isManagedSettingPath(managedPolicy, key)
               ? `Managed by ${managedPolicy.organization}.`
               : key === "enablePreviewTunnel" && managedPolicy?.limits?.previewTunnel === false

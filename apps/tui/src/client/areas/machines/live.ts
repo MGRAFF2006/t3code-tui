@@ -245,6 +245,12 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
                     ? `${link.reachability.reason} ${link.reachability.fix}`.trim()
                     : null,
                 command: linked ? "t3 connect unlink" : "t3 connect link",
+                publishing: linked
+                  ? {
+                      on: link.publishAgentActivity,
+                      command: `t3 connect publish${link.publishAgentActivity ? " --disable" : ""}`,
+                    }
+                  : null,
               },
       };
     }),

@@ -1,10 +1,10 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 48 lines
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 49 lines
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │   Storage
- ? Which date format for the traini…  19m │   Delete worktrees with deleted threads                                 off
+ ? Which date format for the traini…  19m │   Delete worktrees with deleted thre…                                   off
  ○ Watch the restore run               5m │   Delete merged worktrees                                               off
  ○ Nightly backup check fails on pr…  43m │   Delete inactive worktrees                                             off
  ✓ Golden score timer drifts after…   30m │   Delete settled worktrees                                              off
@@ -37,7 +37,7 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 60 settings
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 61 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------

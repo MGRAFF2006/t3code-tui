@@ -62,7 +62,8 @@ export function update(app: App, { host, info }: Agent): void {
   });
 }
 
-export const signIn = (app: App, agent: Agent) => app.push(createSignInPage(app, agent, "sign in"));
+export const signIn = (app: App, agent: Agent, left?: string) =>
+  app.push(createSignInPage(app, agent, "sign in", undefined, left));
 export const install = (app: App, agent: Agent) =>
   app.push(createSignInPage(app, agent, "install"));
 

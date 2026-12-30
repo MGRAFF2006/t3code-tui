@@ -60,6 +60,8 @@ export interface Setting {
   readonly folded?: boolean;
   /** It is no value but something to do, and stands apart from the others. */
   readonly acts?: boolean;
+  /** What Enter does, where that is not "change". */
+  readonly enter?: string;
   /** Why it cannot be changed. */
   readonly locked?: string | null;
 }

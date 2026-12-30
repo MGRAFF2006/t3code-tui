@@ -3,12 +3,12 @@ import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, type Asker } from "../../ask.ts";
-import { failure } from "../../errors.ts";
+import { failure, onlyRead } from "../../errors.ts";
 import { createSignal, keep } from "../../signal.ts";
 import { goesRound, isPrice, type PriceArea, type PricesState } from "./types.ts";
 
 export function createPrices(services: Asker): PriceArea {
-  const { atoms, registry } = services;
+  const { atoms, registry, hostLabel } = services;
   return {
     prices: (environmentId) => {
       const stateAtom = Atom.make((get): PricesState => {
@@ -27,7 +27,7 @@ export function createPrices(services: Asker): PriceArea {
           locked:
             known !== null && sessionGrantsScope(known, AuthSettingsWriteScope)
               ? null
-              : "This client may only look at the prices. Pair it again with more access.",
+              : onlyRead(hostLabel(environmentId)),
           own: [...models].toSorted().map((model) => {
             const price = usagePriceOverrides[model];
             return {

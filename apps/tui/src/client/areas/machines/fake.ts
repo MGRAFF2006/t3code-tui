@@ -74,6 +74,8 @@ export function fakeMachines(
               reachable: index === 0 ? true : null,
               problem: null,
               command: index === 0 ? "t3 connect unlink" : "t3 connect link",
+              publishing:
+                index === 0 ? { on: true, command: "t3 connect publish --disable" } : null,
             }
           : null,
     })),

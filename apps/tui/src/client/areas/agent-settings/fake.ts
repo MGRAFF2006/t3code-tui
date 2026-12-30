@@ -122,6 +122,7 @@ function start(id: string, name: string | null): AgentSettingsState {
       consequence: "Its saved settings, including any custom command, will be removed.",
       onlyResets: name === null,
     },
+    inProjects: [],
     locked: null,
   };
 }
@@ -275,6 +276,13 @@ export function fakeAgentSettings(simulation: Simulation, roster: FakeRoster): A
               ? { models: models.filter((one) => one.id !== modelId) }
               : "Only a model that was added by hand can be removed. Hide it instead.",
           ),
+        setInProject: (projectId, on) =>
+          act("setInProject", ({ inProjects }) => ({
+            inProjects: [
+              ...inProjects.filter((one) => one.projectId !== projectId),
+              ...(on === null ? [] : [{ projectId, on }]),
+            ],
+          })),
         remove: () =>
           simulation.act("agentSettings.remove", environmentId, () => {
             const { removal } = state.get();

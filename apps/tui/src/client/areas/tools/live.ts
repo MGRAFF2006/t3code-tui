@@ -32,7 +32,7 @@ import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, ask, type Asker } from "../../ask.ts";
-import { commandResult, errorSentence, failure } from "../../errors.ts";
+import { commandResult, errorSentence, failure, onlyRead } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { draftFrom, formOf, problemOf } from "./form.ts";
@@ -128,13 +128,11 @@ export function createTools(services: Asker): ToolArea {
           skills: skillsOf(facts),
           approvals: approvalsOf(facts),
           serversLocked: !canManage
-            ? "This client may not manage agents there. Pair it again with more access."
+            ? onlyRead(hostLabel(environmentId))
             : projectId && config.environment.capabilities.projectMcpServerEdits !== true
               ? "T3 on this machine is too old for servers of a single project."
               : null,
-          locked: canWrite
-            ? null
-            : "This client may only look at the settings. Pair it again with more access.",
+          locked: canWrite ? null : onlyRead(hostLabel(environmentId)),
         };
       });
       const state = createSignal(registry.get(stateAtom));

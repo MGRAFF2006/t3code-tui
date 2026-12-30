@@ -28,6 +28,9 @@ import { fakeScripts } from "./areas/scripts/fake.ts";
 import { fakeTools } from "./areas/tools/fake.ts";
 import { fakeSecrets } from "./areas/secrets/fake.ts";
 import { fakeAgentSettings } from "./areas/agent-settings/fake.ts";
+import { fakeAcp } from "./areas/acp/fake.ts";
+import { fakeForges } from "./areas/forges/fake.ts";
+import { fakeTrackers } from "./areas/trackers/fake.ts";
 import { fakePrices } from "./areas/prices/fake.ts";
 import { fakeServices } from "./areas/services/fake.ts";
 import { fakeEarlier } from "./areas/earlier/fake.ts";
@@ -67,6 +70,7 @@ import {
   fakeProjects,
   labelOf,
 } from "./fake-data.ts";
+import { emptyThread } from "./empty-thread.ts";
 import {
   createFakeDraft,
   type Entry,
@@ -378,6 +382,25 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       return sent.ok ? { ...sent, ref: entry.row.ref } : sent;
     },
   };
+  /** One that only a list or a link knows, as an archived one here. T3 answers with an error then. */
+  const openMissing = (ref: ThreadRef): ReturnType<T3Client["open"]> => {
+    const [like] = entries.values();
+    if (!like) throw new Error("The fake has no thread at all.");
+    const { projectId, modelSelection } = like.thread.projection.thread;
+    const row = { ...like.row, ref, key: `${ref.environmentId}:${ref.threadId}`, title: "" };
+    const entry = adopt({
+      thread: new FakeThread(ref.threadId, projectId, "", modelSelection, FAKE_NOW),
+      earlier: 0,
+      row,
+    });
+    entries.delete(row.key);
+    const state = {
+      ...emptyThread(ref, undefined),
+      loading: false,
+      problem: "This thread could not be loaded.",
+    };
+    return { ...openFake(world, entry), get: () => state };
+  };
   const during = ({ environmentId, threadId }: ThreadRef, change: (entry: Entry) => void) => {
     const entry = entries.get(`${environmentId}:${threadId}`);
     if (!entry) throw new Error(`The fake has no thread ${threadId}.`);
@@ -600,6 +623,9 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeAgentSettings(simulation, providers.roster),
     ...fakeServices(simulation),
     ...fakePrices(simulation),
+    ...fakeForges(simulation),
+    ...fakeAcp(simulation, providers.roster, FAKE_NOW, () => golden.threadId),
+    ...fakeTrackers(simulation, fakeProjects.scoreboard.id),
     ...fakeEarlier(simulation, FAKE_NOW),
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
@@ -721,11 +747,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     overview,
     newDraft,
     open: (ref) => {
+      const key = `${ref.environmentId}:${ref.threadId}`;
       const older = held.findIndex((entry) => entry.row.ref.threadId === ref.threadId);
       // A search finds threads the overview does not list yet, and those open like any other.
       if (older >= 0) for (const entry of held.splice(older, 1)) adopt(entry);
-      const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
-      if (!entry) throw new Error(`The fake has no thread ${ref.threadId}.`);
+      const entry = entries.get(key);
+      if (!entry) return openMissing(ref);
       opens += 1;
       entry.row = { ...entry.row, usedAt: FAKE_NOW + opens };
       // Whoever opens it may do so because the overview changed.

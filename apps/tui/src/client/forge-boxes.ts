@@ -9,6 +9,9 @@ import type {
   PullRequestState,
 } from "./areas/pulls/types.ts";
 import type { Diff } from "./areas/diffs/types.ts";
+import type { Forges, ForgesState, RepositoryAccount } from "./areas/forges/types.ts";
+import type { Trackers, TrackersState } from "./areas/trackers/types.ts";
+import { SIGN_IN_START, signInBox } from "./sign-in-box.ts";
 import type { T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
 import { forward } from "./worker/forward.ts";
@@ -20,8 +23,55 @@ export const forgeAreas = (
   bridge: Bridge,
 ): Pick<
   T3Client,
-  "pullRequests" | "pullRequest" | "pullRequestDiff" | "reviewGuide" | "issues" | "issue"
+  | "pullRequests"
+  | "pullRequest"
+  | "pullRequestDiff"
+  | "reviewGuide"
+  | "issues"
+  | "issue"
+  | "forges"
+  | "signInForge"
+  | "repositoryAccount"
+  | "trackers"
 > => ({
+  forges: (environmentId) =>
+    forward<ForgesState, Forges>(
+      bridge.watch<"forges", ForgesState>("forges", [environmentId], {
+        ...LOADING,
+        locked: null,
+        forges: [],
+      }),
+      ["turnHost", "chooseAccount", "setRule", "setLogin", "tokenPage", "signOutApp"],
+      ["refresh"],
+    ),
+  repositoryAccount: (environmentId, projectId) =>
+    bridge.watch<"repositoryAccount", RepositoryAccount>(
+      "repositoryAccount",
+      [environmentId, projectId],
+      {
+        loading: true,
+        repository: null,
+        account: null,
+        asking: true,
+        problem: null,
+        because: "nothing",
+        name: "",
+        appReaches: null,
+        pushes: null,
+      },
+    ),
+  signInForge: (environmentId, kind) =>
+    signInBox(bridge.watch("signInForge", [environmentId, kind], SIGN_IN_START)),
+  trackers: (environmentId) =>
+    forward<TrackersState, Trackers>(
+      bridge.watch<"trackers", TrackersState>("trackers", [environmentId], {
+        ...LOADING,
+        locked: null,
+        accounts: [],
+      }),
+      ["connect", "disconnect", "bind"],
+      ["refresh"],
+    ),
   pullRequests: (search) =>
     forward<PullRequestListView, PullRequestList>(
       bridge.watch<"pullRequests", PullRequestListView>("pullRequests", [search], {

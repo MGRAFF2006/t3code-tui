@@ -74,6 +74,11 @@ export interface Machine {
     readonly problem: string | null;
     /** To type on that machine: links it, or ends the link. */
     readonly command: string;
+    /**
+     * The machine tells the phones of its T3 Connect account what agents do: pushes and Live Activities. null while it is
+     * not linked. Only an app that is signed in there, or this command on that machine, changes it.
+     */
+    readonly publishing: { readonly on: boolean; readonly command: string } | null;
   } | null;
 }
 

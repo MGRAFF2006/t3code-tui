@@ -9,9 +9,11 @@ import { confirmed, SILENT } from "../confirm.ts";
 import { askSecret, secretWords } from "../secrets/ask.ts";
 import { count } from "../format.ts";
 import type { App } from "../types.ts";
+import { inProjectsWords, openInProjects } from "./in-projects.ts";
 import { openModels } from "./models-page.ts";
 import { agentKey, agentSettingsOf, agentsOf, forgetAgent, providersOf } from "./known.ts";
 import { type Agent, setEnabled, signIn, signOut } from "./steps.ts";
+import { openSessions } from "./sessions-page.ts";
 import { openVariable, removeVariable } from "./variable.ts";
 
 const FOLD = "Program, folders and variables";
@@ -161,7 +163,8 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
       value: account.signedIn
         ? [info.email, plan].filter(Boolean).join(", ") || "signed in"
         : "not signed in",
-      about: account.signedIn ? "Enter signs out." : account.line,
+      about: account.signedIn ? "" : account.line,
+      enter: account.signedIn && account.canSignOut ? "sign out" : "sign in",
       changed: false,
       usual: "",
       locked:
@@ -192,6 +195,48 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
         return SILENT;
       },
     },
+    {
+      id: "projects",
+      group: "Account",
+      name: "In projects",
+      terms: ["project", "off", "only"],
+      value: inProjectsWords(live),
+      about: "One project can have it on or off by itself.",
+      changed: state.inProjects.length > 0,
+      usual: "as here",
+      locked,
+      change: { kind: "open", run: () => openInProjects(app, agent, live) },
+      reset: async () => {
+        const before = live.get().inProjects;
+        const all = (put: (one: (typeof before)[number]) => Promise<Result>) => async () => {
+          for (const one of before) {
+            const result = await put(one);
+            if (!result.ok) return result;
+          }
+          return { ok: true } as const;
+        };
+        return app.act(
+          all(({ projectId }) => live.setInProject(projectId, null)),
+          { undo: all(({ projectId, on }) => live.setInProject(projectId, on)) },
+        );
+      },
+    },
+    ...(info.keepsSessions
+      ? [
+          {
+            id: "sessions",
+            group: "Account",
+            name: "Its own sessions",
+            terms: ["history", "import", "resume"],
+            value: "",
+            about: "What it did outside of T3. A thread can be made of each.",
+            changed: false,
+            usual: "",
+            change: { kind: "open" as const, run: () => openSessions(app, agent) },
+            reset: () => {},
+          },
+        ]
+      : []),
     {
       id: "models",
       group: "Models",

@@ -24,7 +24,7 @@ it.each([
 it("keeps a secret without ever showing it, and asks before it goes", async () => {
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "<enter>", "f", "api key", "<enter>");
-  expect(test.screen.text()).toContain("Where does API key come from?");
+  expect(test.screen.text()).toContain("Where does the API key come from?");
   await test.play("type", "<enter>", "sk-made-up");
   expect(test.screen.text()).not.toContain("made-up");
   await test.play("<enter>");
@@ -82,4 +82,28 @@ it("adds a second account with a folder of its own and goes on to the sign-in", 
   await test.play("<enter>");
   await test.pass(50);
   expect(test.screen.text()).toContain("Sign in to Work");
+});
+
+it("adds an agent of others after a question, and makes a thread of a session it kept", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+k>another agent<enter>", "registry<enter>", "owl<enter>");
+  expect(test.screen.text()).toContain("made by Owl Labs");
+  expect(test.screen.text()).toContain("with your rights.");
+  await test.play("y");
+  await test.pass(50);
+  await test.play("<escape>", "<ctrl+k>providers<enter>", "G", "k", "m", "settings of<enter>");
+  await test.play("f", "own sessions", "<enter>");
+  await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/sessions-120x40.txt");
+  await test.play("j", "<enter>");
+  expect(test.screen.text()).not.toContain("Sessions of Night Owl");
+});
+
+it("turns an agent off for one project alone", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "<enter>", "f", "in projects", "<enter>", "scoreboard<enter>", "3");
+  expect(test.screen.text()).toContain("off, only here");
+  await test.play("<escape>");
+  expect(test.screen.text()).toMatch(/In projects +off in 1/u);
+  await test.play("x");
+  expect(test.screen.text()).toMatch(/In projects +as here/u);
 });

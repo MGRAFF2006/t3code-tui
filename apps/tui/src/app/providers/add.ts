@@ -3,7 +3,8 @@ import type { AgentKind } from "../../client/areas/agent-settings/types.ts";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { Host } from "../../client/types.ts";
 import { connectedHosts } from "../machine-list.ts";
-import type { App } from "../types.ts";
+import type { App, PickRow } from "../types.ts";
+import { askCommand, pickFromRegistry } from "./registry.ts";
 import { openAgentSettings } from "./agent-settings.ts";
 import { agentsOf, agentSettingsOf, providersOf } from "./known.ts";
 import { type Agent, install, signIn } from "./steps.ts";
@@ -43,7 +44,8 @@ function goOn(app: App, host: Host, id: ProviderInstanceId): void {
     if (over || app.page() !== from || !agent || agent.info.state === "quiet") return;
     finish();
     if (agent.info.canInstall) install(app, agent);
-    else if (!agent.info.account.signedIn && agent.info.account.canSignIn) signIn(app, agent);
+    else if (!agent.info.account.signedIn && agent.info.account.canSignIn)
+      signIn(app, agent, `${agent.info.name} is added, not signed in. Providers has it.`);
     else openAgentSettings(app, agent);
   };
   const stop = providers.subscribe(look);
@@ -124,7 +126,8 @@ function askName(app: App, host: Host, kind: AgentKind, first: Agent | null): vo
 }
 
 async function askKind(app: App, host: Host): Promise<void> {
-  const { locked } = providersOf(app, host.environmentId).get();
+  const { environmentId } = host;
+  const { locked } = providersOf(app, environmentId).get();
   if (locked !== null) {
     app.fail(locked);
     return;
@@ -134,10 +137,14 @@ async function askKind(app: App, host: Host): Promise<void> {
     app.fail(`${host.label} did not say which agents it can take.`);
     return;
   }
+  const sameOf = (kind: AgentKind) =>
+    agentsOf(app).filter(
+      ({ host: { environmentId }, info }) =>
+        environmentId === host.environmentId && info.driver === kind.id,
+    );
+  // T3 lists agents that nobody uses there too. Beside one of those nothing is a second account.
   const firstOf = (kind: AgentKind) =>
-    agentsOf(app).find(
-      (each) => each.host.environmentId === host.environmentId && each.info.driver === kind.id,
-    ) ?? null;
+    sameOf(kind).find(({ info }) => info.enabled && info.version !== null) ?? null;
   app.open({
     kind: "pick",
     title: "Which agent?",
@@ -146,18 +153,41 @@ async function askKind(app: App, host: Host): Promise<void> {
     rows: (query) =>
       kinds
         .filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()))
-        .map((kind) => {
+        .map((kind): PickRow => {
           const first = firstOf(kind);
           return {
             key: kind.id,
             title: kind.name,
             note:
-              [first && "a second account, there is one already", kind.note]
+              [
+                first
+                  ? "a second account, there is one already"
+                  : sameOf(kind).length > 0
+                    ? "it is in the list already, not in use"
+                    : null,
+                kind.note,
+              ]
                 .filter(Boolean)
                 .join(". ") || undefined,
             run: () => askName(app, host, kind, first),
           };
-        }),
+        })
+        .concat(
+          [
+            {
+              key: "registry",
+              title: "One from the registry",
+              note: "agents of others that speak the Agent Client Protocol",
+              run: () => pickFromRegistry(app, host, (id) => goOn(app, host, id)),
+            },
+            {
+              key: "command",
+              title: "One by its command",
+              note: "it is on that machine already and speaks the same protocol",
+              run: () => askCommand(app, host, (id) => goOn(app, host, id)),
+            },
+          ].filter(({ title }) => title.toLowerCase().includes(query.trim().toLowerCase())),
+        ),
   });
 }
 
