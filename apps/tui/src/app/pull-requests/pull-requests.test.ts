@@ -81,6 +81,8 @@ describe("the list", () => {
 
   it("merges a marked row after reading it, and says what stands in the way", async () => {
     const test = await open([80, 24], PULLS);
+    // This forge knows no stacks, so nothing is asked about them.
+    test.client.fake.failNext("pulls.stack", "Nobody asked for this.");
     await test.play("mmerge<enter>");
     expect(test.screen.text()).toContain("Merge #41 into main?");
     expect(test.screen.text()).toContain("Changes were requested.");
