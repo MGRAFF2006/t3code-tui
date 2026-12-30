@@ -14,7 +14,6 @@ import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-de
 import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { modelSelectionsEqual } from "@t3tools/shared/model";
 import type {
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
@@ -43,7 +42,8 @@ import { commandResult, done, failure } from "./errors.ts";
 import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
-import { hasModel, modelLabel } from "./models.ts";
+import { chosenModel } from "./chosen-model.ts";
+import { modelLabel } from "./models.ts";
 import type { Picks } from "./picks.ts";
 import type { Outbox } from "./outbox.ts";
 import { backgroundOf, mergeTargetOf, parentOf } from "./relatives.ts";
@@ -175,26 +175,6 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     for (const [key, atom] of wanted) if (!warmed.has(key)) warmed.set(key, registry.mount(atom));
   };
   let loadingEarlier = false;
-  /** A model of another provider replaces the running session, so it waits for the next message. */
-  const pick = (): ModelSelection | null => {
-    const chosen = services.picks.get(ref);
-    const current = projection()?.thread.modelSelection;
-    return chosen && current && modelSelectionsEqual(chosen, current) ? null : chosen;
-  };
-  /** Set when the machine does not have it any more. */
-  const lostPick = (): ModelSelection | null => {
-    const chosen = pick();
-    const providers = registry.get(providersAtom) ?? [];
-    return chosen !== null && providers.length > 0 && !hasModel(providers, chosen) ? chosen : null;
-  };
-  /** The one that is chosen, or the one that a message still on its way takes along. */
-  const pickedModel = (): ModelSelection | null =>
-    (lostPick() === null ? pick() : null) ??
-    (mine().findLast(
-      (entry) => entry.start === null && entry.problem === null && entry.modelSelection !== null,
-    )?.modelSelection as ModelSelection | undefined) ??
-    null;
-
   const lastSeen = Date.parse(registry.get(shellAtom)?.lastVisitedAt ?? "");
   const seenAt = Number.isNaN(lastSeen) ? null : lastSeen;
   const canSaveRules = () => {
@@ -218,6 +198,15 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const projection = () => Option.getOrNull(threadState().data);
   const connected = () => registry.get(phaseAtom) === "connected";
 
+  const chosen = chosenModel({
+    picks: services.picks,
+    ref,
+    projection,
+    listed: () => registry.get(shellAtom)?.modelSelection ?? null,
+    unsent: mine,
+    providers: () => registry.get(providersAtom) ?? [],
+  });
+
   const setup = watchSetup(services, ref, projection, () => changed());
   const ahead = watchNext(services, ref, () => changed());
 
@@ -229,11 +218,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     const providers = registry.get(providersAtom) ?? [];
     const source = data?.thread ?? shell;
     const starting = mine().find((entry) => entry.start !== null);
-    const lost = lostPick();
-    const model =
-      pickedModel() ??
-      source?.modelSelection ??
-      (starting?.modelSelection as ModelSelection | null | undefined);
+    const lost = chosen.lost();
+    const model = chosen.get();
     const live = state.status === "live" && connected();
     const {
       interruptibleRunId: _run,
@@ -367,7 +353,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const models = services.models(
     ref,
     () => projection()?.thread.projectId ?? registry.get(shellAtom)?.projectId ?? null,
-    () => pickedModel() ?? projection()?.thread.modelSelection ?? null,
+    chosen.get,
   );
 
   const emit = () => {
@@ -379,6 +365,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     ahead.follow();
     const before = state.get();
     state.set(read(before));
+    chosen.settle(state.get().freshness === "live");
     if (state.get().settings.model !== before.settings.model) models.refresh();
   };
   const changed = () => {
@@ -444,21 +431,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     projectionAtom: stateAtom,
     connected,
     refresh: emit,
-    pickedModel,
-    pickModel: (selection) => {
-      services.picks.set(ref, selection);
-      if (closed) return;
-      emit();
-      models.refresh();
-    },
-    tookModel: (selection) => {
-      const chosen = services.picks.get(ref);
-      if (chosen === null) return;
-      // Somebody may have chosen another one while it was on its way.
-      const isIt =
-        selection === null ? lostPick() !== null : modelSelectionsEqual(chosen, selection);
-      if (isIt) core.pickModel(null);
-    },
+    chosen,
   };
 
   /** T3 leaves long texts and outputs out until someone opens them. */

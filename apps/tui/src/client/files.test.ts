@@ -107,7 +107,8 @@ it("keeps what is typed, forgotten and cleared while another client holds the fi
 it("keeps the chosen model of a thread for every window and after the end, also in a file of an older version", async () => {
   const state = folder();
   const ref = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("thread") };
-  const chosen = { instanceId: ProviderInstanceId.make("other"), model: "large" };
+  const selection = { instanceId: ProviderInstanceId.make("other"), model: "large" };
+  const chosen = { selection, taken: false };
   const older = openStore(state, "1-0");
   older.database.exec("DROP TABLE picks; PRAGMA user_version = 1;");
   older.close();
@@ -122,6 +123,10 @@ it("keeps the chosen model of a thread for every window and after the end, also 
   holder.exec("COMMIT");
   await expect.poll(() => second.get(ref)).toEqual(chosen);
   expect(createPicks(openStore(state, "1-2")).get(ref)).toEqual(chosen);
+  // The first version that kept choices wrote only the model.
+  holder.exec(`UPDATE picks SET selection = '${JSON.stringify(selection)}'`);
+  await expect.poll(() => second.get(ref)).toEqual(chosen);
+  expect(createPicks(openStore(state, "1-3")).get(ref)).toEqual(chosen);
   // Sent from one window, so no other one sends it again.
   second.set(ref, null);
   await expect.poll(() => first.get(ref)).toBe(null);

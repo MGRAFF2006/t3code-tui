@@ -1,15 +1,21 @@
 /**
- * The model of another provider that somebody chose for a thread. T3 only takes it with the next message, so until then
- * it stays here like the text beside it: when the thread is left, after a restart, and for every window of this person.
+ * The model that somebody chose for a thread, on disk like the text beside it: when the thread is left, after a restart,
+ * and for every window of this person. `chosen-model.ts` says what it means and when it goes.
  */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { threadDraft } from "./drafts.ts";
 import { eventually, type Store } from "./store.ts";
 import type { Signal, ThreadRef } from "./types.ts";
 
+export interface Pick {
+  readonly selection: ModelSelection;
+  /** A message has taken it along. */
+  readonly taken: boolean;
+}
+
 export interface Picks {
-  readonly get: (ref: ThreadRef) => ModelSelection | null;
-  readonly set: (ref: ThreadRef, selection: ModelSelection | null) => void;
+  readonly get: (ref: ThreadRef) => Pick | null;
+  readonly set: (ref: ThreadRef, pick: Pick | null) => void;
   readonly forget: (environmentId: string) => void;
   /** Counts up when this or another window chose something. */
   readonly revision: Signal<number>;
@@ -30,6 +36,7 @@ export function createPicks(store: Store): Picks {
   const unsaved = new Map<string, string | null>();
   let known = new Map<string, string | null>();
   let knownAt = revision.get();
+  const parsed = new Map<string, { readonly text: string; readonly pick: Pick }>();
 
   const stored = (key: string): string | null => {
     const waiting = unsaved.get(key);
@@ -63,10 +70,22 @@ export function createPicks(store: Store): Picks {
   };
   return {
     get: (ref) => {
-      const selection = stored(keyOf(ref));
-      return selection === null ? null : (JSON.parse(selection) as ModelSelection);
+      const key = keyOf(ref);
+      const text = stored(key);
+      if (text === null) return null;
+      // The same choice stays the same object, so that nobody takes it for a change.
+      const before = parsed.get(key);
+      if (before?.text === text) return before.pick;
+      const written = JSON.parse(text) as Pick | ModelSelection;
+      // The first version that kept choices wrote only the model.
+      const pick = "selection" in written ? written : { selection: written, taken: false };
+      const same =
+        before && JSON.stringify(before.pick.selection) === JSON.stringify(pick.selection);
+      const kept = same ? { ...pick, selection: before.pick.selection } : pick;
+      parsed.set(key, { text, pick: kept });
+      return kept;
     },
-    set: (ref, selection) => put(keyOf(ref), selection && JSON.stringify(selection)),
+    set: (ref, pick) => put(keyOf(ref), pick && JSON.stringify(pick)),
     forget: (environmentId) => {
       const start = `${environmentId}:`;
       forget.run(start.length, start);
