@@ -138,13 +138,13 @@ draft you had. `m` on a message also has rewind to here and fork from here, whic
 
 **Terminal.** `^T` opens the last shell of the thread, or starts one in its workspace. While you see its cursor
 **every key goes to the shell except `^T`**, and the line under the title is thick and in the accent colour. `^T`
-takes the keys back; the shell keeps running and stays on screen. Now letters are commands: `Esc` returns to where you
-were, Enter types again, `PgUp` scrolls, `c` copies, `i` puts marked rows into your message, `b` opens a link, `n` `p`
-switch terminals, `x` closes one (confirm if something runs), `t` sends a real `^T`. `^G` and all other keys of ours
-work again too. The title is the running command. The shell gets the full width, no margin, and every row but three.
-Its colours are the terminal's own. The cursor is in the shell here, the only exception to "one line". No splits: `n`
-`p`, or your own tmux. `^K` "Terminals" lists them: `$` while something runs, command, folder, age. Project actions
-are in `^K`.
+takes the keys back; the shell keeps running and stays on screen. Now letters are commands: a second `^T` or `Esc`
+returns to where you were, Enter types again, `PgUp` scrolls, `c` copies, `i` puts marked rows into your message and
+goes there, `b` opens a link, `n` `p` switch terminals, `x` closes one (confirm if something runs), `t` sends a real
+`^T`. `^G` and all other keys of ours work again too. The title is the running command. The shell gets the full width,
+no margin, and every row but three. Its colours are the terminal's own. The cursor is in the shell here, the only
+exception to "one line". No splits: `n` `p`, or your own tmux. `^K` "Terminals" lists them: `$` while something runs,
+command, folder, age. Project actions are in `^K`.
 
 **Images and attachments.** Pasting an image or a path, `^K` "Attach file", or `@`. An attachment is a piece of the
 text, `[foto.png]`, removed with one Backspace; it uploads at once, `[foto.png, 43 %]`, a failure says `not uploaded`

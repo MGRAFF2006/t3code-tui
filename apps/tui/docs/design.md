@@ -48,6 +48,189 @@ describes the row. fzf: one matching box for everything, in a line that never mo
   s, and a letter that is no answer locks the answers until one second passes without a key. Enter in the box does nothing if a
   request appeared less than a second ago, and says so.
 
+## Where the keys go, and words typed in the wrong place
+
+Decided on 2026-12-30. The rule above is right, but it is not enough. Two people who had looked at the screen settled
+a thread and quit the program with words that were meant as text. Others type on without looking. So the place shows
+itself more clearly, and a word never does anything.
+
+### The thick line
+
+**Where letters are text the rule above the cursor is thick and in the accent colour. Everywhere else every rule is
+thin, and no `❯` is to be seen.** The shell already has it under its title. Now the box has it, and every filter, menu
+and one-line field.
+
+```text
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+ ▸ Worked for 16s                                                         19:29
+
+   The drift came from restarting the interval on every resume. Each restart
+   dropped the part of a second that had already passed.
+
+   - `Timer` now stores the deadline and derives the rest from it.
+   - Pausing keeps the exact remainder in milliseconds.
+
+   All 48 tests pass.
+
+ ± 1 file changed during this turn  +1 −1                               ^D diff
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Opus 5.5, Supervised
+ ❯ Ask anything. @ files, $ skills, / commands
+ Enter send   ^J new line   Esc read   ^D diff   ^O options     ^K all commands
+```
+
+```text
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+ ▸ Worked for 16s                                                         19:29
+
+▎  The drift came from restarting the interval on every resume. Each restart
+▎  dropped the part of a second that had already passed.
+▎
+▎  - `Timer` now stores the deadline and derives the rest from it.
+▎  - Pausing keeps the exact remainder in milliseconds.
+▎
+▎  All 48 tests pass.
+
+ ± 1 file changed during this turn  +1 −1                               ^D diff
+
+────────────────────────────────────────────────────────── Opus 5.5, Supervised
+   Tab to write
+ ↑↓ move   c copy   s settle   Tab write   Esc threads               ? all keys
+```
+
+- While the keys are elsewhere the box has no prompt and no invitation, only `Tab to write`, quiet. A draft stands
+  there quiet, without `❯`. Beside the list in a wide window it is the same, and there `Tab` leads to it too.
+- It costs no row. In ASCII the thick line is `=`, without colours it is bold. In plain mode the last line says
+  `Writing` or `Commands`, as before.
+- A filter that is kept shows itself as thin, with its word in the rule and without a cursor. Above while it is typed,
+  below when it is kept:
+
+```text
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 of 40 
+ ❯ timer
+ Enter open   ↑↓ move   Tab keep the filter   Esc clear         ^K all commands
+
+ Filter timer ───────────────────────────────────────────────────────── 3 of 40 
+ scoreboard  Done  Opus 5.5  fix/golden-score
+ ↑↓ move   Enter open   f filter   s settle   Esc clear              ? all keys
+```
+
+### A word does nothing
+
+Every letter that **changes, copies or leaves something** (`s` `z` `u` `r` `v` `x` `e` `c` `b` `t` `w` `+` `-`) waits
+0.25 s before it acts. If another letter, a sign or Space comes in that time neither of them does anything, because
+that is how a word begins.
+
+- **At once, as before:** everything that only moves or shows (`j` `k` `n` `p` `g` `G` Space `a` `?`), and what opens
+  a line to type in (`f` `/` `i` `m` `o`), because what follows is text there.
+- **No wait on purpose:** the same letter again, `j`, an arrow, Enter, `Esc` or a Ctrl key after such a letter means
+  it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. While it
+  waits its hint is bold, so the key is seen to have arrived.
+- **A letter that means nothing here** begins a word too, also when it is typed slowly. This is the rule that requests
+  already have.
+- **From then on** letters, digits, signs, Space and Enter do nothing until one second passes without a key. Nothing
+  is settled, sent, answered or opened.
+- **The words are not lost.** The last line says so and names the one key that uses them: `Tab` while reading, `^N` in
+  the list. They come into the box, the cursor behind them, and nothing is sent. Every other key drops them. `^C` only
+  drops them, so `^C` `^C` after a word does not quit or stop anything.
+
+```text
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+ ▸ Worked for 16s                                                         19:29
+
+▎  The drift came from restarting the interval on every resume. Each restart
+▎  dropped the part of a second that had already passed.
+▎
+▎  - `Timer` now stores the deadline and derives the rest from it.
+▎  - Pausing keeps the exact remainder in milliseconds.
+▎
+▎  All 48 tests pass.
+
+ ± 1 file changed during this turn  +1 −1                               ^D diff
+
+────────────────────────────────────────────────────────── Opus 5.5, Supervised
+   Tab to write
+ Letters are commands here, nothing was done. Tab writes “Scoreboard shows the…”
+```
+
+```text
+ Threads   laptop                             2 need you ^G
+ ▾ Active 3
+▎! Add keyboard control for penalti…  Pending Approval  11m
+ ✓ Golden score timer drifts          Done              30m
+   Move member list to server                            2h
+ ▾ Working 2
+ $ Watch the restore run              Running command    5m
+ ● Refactor the alert rules           Working           12m
+ ▸ Settled 61
+
+
+ 2 working ────────────────────────────────────── 5 threads
+ scoreboard  Pending Approval  Opus 5.5
+ Letters are commands here, nothing was done. ^N writes
+ “Scoreboard shows the wrong…” to a new agent
+```
+
+It holds on every page. Where neither a box nor `^N` fits, such as in the settings, the line only says `Letters are
+commands here, nothing was done.` In a request the words go into the box with `Tab` too, and there Enter does what the
+rule says.
+
+**What it costs:** a quarter of a second for each change that is not followed by a move, and nothing for moving,
+reading, filtering and menus. vim waits a full second where a key could be the beginning of a longer one, lazygit does
+not wait but asks before what cannot be undone. One case is left: somebody who types so slowly that the first letter
+stands alone settles a thread. The next letter stops it there, and `^Z` brings the thread back.
+
+**Weighed and not taken:** words that go into the box by themselves. In a wide list the box belongs to another thread
+than the bar, `Enter` at the end of the sentence would send it there, and people who use the letters on purpose would
+find text where they gave commands. Words that filter the list, or a first letter that is taken back afterwards:
+clever, and hard to explain.
+
+### Smaller decisions of the same day
+
+- **A request while you write:** its letters and numbers are dim, and the hints say `Tab answer`. An empty box has `y
+  Enter allow` in them too, because that works.
+- **`@src` with its list open:** Enter takes the row, also for `$`. It never sends while such a list has a row marked.
+  `Esc` closes the list, then Enter sends.
+- **`/` in a request** opens the box with `/` in it, so `/side` can be typed. `^F` finds there. While reading, `/`
+  still finds.
+- **At the start** the bar is on the first thread of the list, and the list is at its top. Who waits says the title,
+  and `^G` goes there. After that the bar stands on the thread you come from, however it was opened.
+- **`^O`:** Enter takes a row and closes, as today. `Tab` takes it and stays, with the filter empty again, so project
+  and model are one round. In the list it opens the options of the marked thread and names it in its title. A Ctrl key
+  that cannot work somewhere always says why.
+- **Sent off with `^S`:** the line says `Started. It is the first one under Working.` The bar goes there when you come
+  to the list.
+- **A single answer in the box,** `1`, `y` or `no`, answers as long as its question stands, also after a restart. The
+  rule says it before Enter: `Enter answers: ISO, sorts well`.
+- **Declined is no fault:** `You declined the edit of src/math.ts`, quiet and without `✗`. The same for a command,
+  `You declined pnpm db:reset`.
+- **`^T`:** in the shell the first one takes the keys back, a second one leaves it. So the key that led in leads out,
+  and Enter types again. `i` puts the marked rows into the message and goes there, with the cursor behind them.
+
 ## Layout: title, conversation, status rule, box, hints
 
 | Size | Thread list | Conversation | Diff |
@@ -208,6 +391,6 @@ quiet, whatever its last state was. In a list where waiting rows are out of sigh
 ## Rejected
 
 - **Copying the desktop layout, a tab bar, borders around panes:** they cost rows and say nothing.
-- **Vim-style modes with a name:** the cursor already shows it. **Two rows per thread:** the foot of the list has it.
+- **Vim-style modes with a name:** the cursor and the thick line show it. **Two rows per thread:** the foot of the list has it.
 - **Numbers for approvals:** the third choice is "decline" with one provider and "always allow" with another.
 - **Coloured inline code:** it competed with the one accent. **Tinted messages:** they break transparent terminals.
