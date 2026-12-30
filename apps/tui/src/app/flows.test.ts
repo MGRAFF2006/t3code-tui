@@ -47,7 +47,7 @@ it("goes from one waiting thread to the next, answers, settles and undoes", asyn
   await test.play("<escape><ctrl+z>");
   expect(golden()).toBe("active");
   await test.pass(4_000);
-  expect(hints(test)).not.toContain("Undone");
+  expect(hints(test)).not.toMatch(/undone|Took back/iu);
 });
 
 it("sends, queues while the agent works, and stops with two presses", async () => {
@@ -536,7 +536,7 @@ it("takes a step back only where it was done, and says which one", async () => {
   expect(hints(test)).toContain("There is nothing to undo.");
   await test.play("<ctrl+k>projects<enter><ctrl+z>");
   expect(titles()).not.toContain("Anders");
-  expect(hints(test)).toContain("Undone in Projects: Renamed.");
+  expect(hints(test)).toContain("Took back “Renamed” in Projects.");
   await test.play("<escape><home><down><down><down><down><down>s", "<ctrl+z>");
   expect(hints(test)).toContain("Settle of “Golden score");
 });
@@ -828,4 +828,13 @@ it("the list can be in the order of age, and says then why nothing can be moved 
   expect(test.app.target()?.key).toBe(newest.key);
   await test.play("<shift+down>");
   expect(hints(test)).toContain("The list is in the order of age.");
+});
+
+it("leads from ^K to the prices, from ? to other keys", async () => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<ctrl+k>prices<enter>");
+  expect(test.app.page().key).toBe("usage");
+  expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain("What T3 knows");
+  await test.play("<escape>", "?c");
+  expect(test.app.page().key).toBe("keys");
 });

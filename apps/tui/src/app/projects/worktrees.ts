@@ -103,8 +103,8 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
       marked()
         ? [
             "page.step",
-            "worktree.remove",
             { id: "page.enter", label: "its threads" },
+            "worktree.remove",
             "page.copy",
             "page.back",
           ]

@@ -39,7 +39,7 @@
                                           │
  Filter ─ n of m │─────────────────────────────────────────────────────────────────────────────
  ❯ judo                                   │
- Enter open   ↑↓ move   Tab keep the filter   Esc clear                                                 ^K all commands
+ Enter open   Tab keep the filter   ↑↓ move   Esc clear                                                 ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhd
                                           d
  aaaaaa ddddddddddddddddddddddddd bbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  k                                        d
- aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbb   aaabbbbbb                                                 aabbbbbbbbbbbbb
+ aaaaabbbbb   aaabbbbbbbbbbbbbbbb   aabbbbb   aaabbbbbb                                                 aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

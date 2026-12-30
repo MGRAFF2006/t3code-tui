@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ ^ means Ctrl ───────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score             │ ❯ See the cursor: letters are text. No cursor: letters are commands.
- Esc back   ^K find any command by name
+ c change them   Esc back   ^K find any command by name
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
@@ -80,7 +80,7 @@ b                                     bbb d   bb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
            bbbbbbbbbbbbbbbbbb             d d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
+ abbbbbbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

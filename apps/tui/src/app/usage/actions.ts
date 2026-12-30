@@ -1,6 +1,7 @@
 import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { createUsagePage, type UsagePage } from "./page.ts";
+import { PRICES } from "./parts.ts";
 
 const usageOf = (app: App): UsagePage | null => {
   const page = app.page();
@@ -14,6 +15,13 @@ export const usageActions: ReadonlyArray<Action> = [
     terms: ["limits", "tokens", "costs", "rate limit", "subscription", "credits"],
     when: (app) => usageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createUsagePage(app)),
+  },
+  {
+    id: "usage.toPrices",
+    name: "Prices of models",
+    terms: ["price", "cost", "price list"],
+    when: (app) => usageOf(app) === null || OPEN_ALREADY,
+    run: (app) => app.push(createUsagePage(app, PRICES)),
   },
   {
     id: "usage.period",

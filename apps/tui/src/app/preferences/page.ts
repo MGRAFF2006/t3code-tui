@@ -169,8 +169,8 @@ export function createSettingsPage(
     if (typing)
       return [
         { id: "page.enter", label: elsewhere() ? "go there" : "change" },
-        { keys: "↑↓", label: "move" },
         { keys: "Tab", label: "keep the filter", run: keepFilter },
+        { keys: "↑↓", label: "move" },
         { id: "page.back", label: "clear" },
       ];
     const now = setting();

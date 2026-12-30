@@ -90,7 +90,7 @@ export const settingCommands: NonNullable<Area["more"]> = (app) => {
   return scopesOf(app).flatMap((scope) =>
     (scope.named === false ? [] : scope.settings()).map((setting): Action => ({
       id: `setting.${scope.key}.${setting.id}`,
-      name: `${setting.name}${several && scope.key.startsWith("machine:") ? `, ${scope.name}` : ""}: ${setting.value}`,
+      name: `${setting.name}${several && scope.key.startsWith("machine:") ? `, ${scope.name}` : ""}${setting.value === "" ? "" : `: ${setting.value}`}`,
       terms: [setting.group, scope.name, "setting", ...(setting.terms ?? [])],
       run: () => openSetting(app, scope.key, setting.id),
     })),

@@ -54,8 +54,8 @@ export function createFilter(app: App, placeholder: string): Filter {
     moves: () => ({ filter: open, find: open, ...(typing && { other: settle }) }),
     hints: (enter) => [
       { id: "page.enter", label: enter },
-      { keys: "↑↓", label: "move" },
       { id: "page.other", label: "keep the filter" },
+      { keys: "↑↓", label: "move" },
       { id: "page.back", label: "clear" },
     ],
     back: () => {

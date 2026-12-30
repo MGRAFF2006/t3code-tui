@@ -41,6 +41,11 @@ function placeColumns(
   let end = width - 1;
   for (let index = specs.length - 1; index >= 0; index -= 1) {
     const spec = specs[index]!;
+    // One that says nothing in any row takes no room.
+    const isEmpty =
+      spec.width === undefined &&
+      rows.every((row) => row?.kind !== "row" || (row.columns[index]?.text ?? "") === "");
+    if (isEmpty) continue;
     let cells = spec.width ?? 3;
     if (spec.width === undefined)
       for (const row of rows)

@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────── 4 models
  scoreboard  Pinned                       │ large
- ↑↓ move   Enter no favourite   v hide   Shift+↑↓ order   f filter   Esc back                                ? all keys
+ ↑↓ move   Enter no favourite   v hide   Shift+↑ order   f filter   Esc back                                 ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
            bbbbbbbb                       d bbbbb
- aabbbbb   aaaaabbbbbbbbbbbbb   abbbbb   aaaaaaaabbbbbb   abbbbbbb   aaabbbbb                                abbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbb   aaaaaaabbbbbb   abbbbbbb   aaabbbbb                                 abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

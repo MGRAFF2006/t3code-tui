@@ -222,8 +222,8 @@ export function createListPage<Row extends Listed, Search extends { readonly que
       typing
         ? [
             { id: "page.enter", label: "open" },
-            { keys: "↑↓", label: "move" },
             { id: "page.other", label: "keep the filter" },
+            { keys: "↑↓", label: "move" },
             { id: "page.back", label: "clear" },
           ]
         : kind.hints,

@@ -30,7 +30,7 @@ export interface UsagePage extends Page {
   readonly fetchPrices: () => void;
 }
 
-export function createUsagePage(app: App): UsagePage {
+export function createUsagePage(app: App, start?: string): UsagePage {
   const usage = app.client.usage(7);
   let fetched: Fetched | null = null;
   let drawn: {
@@ -138,6 +138,7 @@ export function createUsagePage(app: App): UsagePage {
     pieces,
     enter: () => open(),
     copied: "Usage",
+    start,
   });
 
   const page: UsagePage = {

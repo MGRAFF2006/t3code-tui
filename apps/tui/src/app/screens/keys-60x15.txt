@@ -14,7 +14,7 @@
    + -     width of the thread list
  ^ means Ctrl ──────────────────────────────────────────────
  ❯ Without a cursor, letters are commands.
- Esc back   ^K find any command by name
+ c change them   Esc back   ^K find any command by name
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
@@ -30,7 +30,7 @@
    cccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd
  d ccccccccccccccccccccccccccccccccccccccc
- aaaccccc   aaccccccccccccccccccccccccc
+ acccccccccccc   aaaccccc   aaccccccccccccccccccccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

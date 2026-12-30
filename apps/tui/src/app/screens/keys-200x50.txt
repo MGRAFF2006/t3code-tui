@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── ^ means Ctrl ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score                           │                  ❯ See the cursor: letters are text. No cursor: letters are commands.
- Esc back   ^K find any command by name
+ c change them   Esc back   ^K find any command by name
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
            bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
+ abbbbbbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

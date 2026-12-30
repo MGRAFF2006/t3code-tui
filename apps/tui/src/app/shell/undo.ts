@@ -69,13 +69,14 @@ export function createUndo(): Undo {
   };
 }
 
-/** `Settle of “Refactor the alert rules” undone.` */
+/** `Settle of “Refactor the alert rules” undone.` What was said is quoted, or it would read as if it were so now. */
 export function undoneWords({ undoes, said, page, about }: Step, thread: string | null): string {
-  const what = undoes ?? (said ?? "").replace(/\s*\^Z.*$/u, "").replace(/\.$/u, "");
-  if (thread !== null)
-    return undoes ? `${undoes} of “${thread}” undone.` : `Undone for “${thread}”: ${what}.`;
-  if (what === "") return "Undone.";
+  const what = (said ?? "").replace(/\s*\^Z.*$/u, "").replace(/\.$/u, "");
+  if (undoes !== undefined)
+    return thread === null ? `${undoes} undone.` : `${undoes} of “${thread}” undone.`;
+  if (what === "") return thread === null ? "Undone." : `Undone for “${thread}”.`;
+  if (thread !== null) return `Took back “${what}” for “${thread}”.`;
   return about === undefined && page.key !== "list"
-    ? `Undone in ${page.title}: ${what}.`
-    : `Undone: ${what}.`;
+    ? `Took back “${what}” in ${page.title}.`
+    : `Took back “${what}”.`;
 }

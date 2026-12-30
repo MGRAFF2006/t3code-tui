@@ -97,8 +97,8 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
       typing
         ? [
             { id: "page.enter", label: "its threads" },
-            { keys: "↑↓", label: "move" },
             { id: "page.other", label: "keep the filter" },
+            { keys: "↑↓", label: "move" },
             { id: "page.back", label: "clear" },
           ]
         : [

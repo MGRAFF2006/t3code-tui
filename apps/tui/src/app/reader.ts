@@ -37,11 +37,13 @@ export function createReader<About>(
     /** The same objects while nothing changed. */
     readonly pieces: () => ReadonlyArray<Piece<About>>;
     readonly enter: () => void;
+    /** Where it begins, as soon as this part is there and unless somebody moved. */
+    readonly start?: string | undefined;
     /** What `c` says it copied. */
     readonly copied: string;
   },
 ): Reader<About> {
-  const { pieces, enter, copied } = options;
+  const { pieces, enter, copied, start } = options;
   let state: ReadingState = AT_START;
   let all: Measured = measureParts([], COPY_WIDTH, 1);
   /** Until somebody moves, a part that goes away, such as `Loading`, leaves the bar to the first one. */
@@ -65,6 +67,11 @@ export function createReader<About>(
         state = { ...toStart(state, all), follow: false };
       else if (isGone)
         state = { ...state, mark: all.parts[markedIndex(state, all)]?.block.key ?? null };
+      const at =
+        moved || start === undefined ? -1 : parts.findIndex(({ block }) => block.key === start);
+      // With its heading above it.
+      if (at >= 0)
+        state = { ...scrollTo(state, all, all.starts[at]! - 2), mark: start!, follow: false };
       return drawReading(surface, state, all, {
         focused: view.active,
         align: "top",

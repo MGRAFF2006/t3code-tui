@@ -102,7 +102,7 @@ it("says what is lost before something is deleted for a whole machine, and Ctrl+
   expect(test.screen.text()).toContain("Guest links: on. ^Z undoes");
   // A setting is changed from many places, so it is taken back from everywhere.
   await test.play("<escape>", "<ctrl+z>");
-  expect(test.screen.text()).toContain("Undone in Settings: Guest links: on.");
+  expect(test.screen.text()).toContain("Took back “Guest links: on” in Settings.");
   await test.play("<ctrl+k>", "guest links: off<enter>");
   expect(test.screen.text()).toMatch(/Guest links +off/u);
   await test.play("<ctrl+k>", "delete old tool calls<enter>", "<enter>");

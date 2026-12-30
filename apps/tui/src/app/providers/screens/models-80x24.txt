@@ -23,7 +23,7 @@
 
 ────────────────────────────────────────────────────────────────────── 4 models
  large
- ↑↓ move   Enter no favourite   v hide   Shift+↑↓ order   Esc back   ? all keys
+ ↑↓ move   Enter no favourite   v hide   Shift+↑ order   Esc back    ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaa   bbbbbbbbbbb                                    ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
  bbbbb
- aabbbbb   aaaaabbbbbbbbbbbbb   abbbbb   aaaaaaaabbbbbb   aaabbbbb   abbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbb   aaaaaaabbbbbb   aaabbbbb    abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

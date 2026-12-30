@@ -253,6 +253,21 @@ export const projectActions: ReadonlyArray<Action> = needing(
       run: withProject((app, project) => app.push(createWorktrees(app, project))),
     },
     {
+      id: "worktree.threads",
+      name: "Its threads",
+      on: "worktree",
+      when: (app) => worktrees(app)?.worktree() != null,
+      run: (app) => worktrees(app)?.moves?.enter?.(),
+    },
+    {
+      id: "worktree.copyPath",
+      name: "Copy path",
+      terms: ["folder"],
+      on: "worktree",
+      when: (app) => worktrees(app)?.worktree() != null,
+      run: (app) => worktrees(app)?.moves?.copy?.(),
+    },
+    {
       id: "worktree.remove",
       name: "Remove worktree",
       danger: true,

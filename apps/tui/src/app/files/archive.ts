@@ -94,8 +94,8 @@ async function createArchivePage(
       typing
         ? [
             { id: "page.enter", label: "open" },
-            { keys: "↑↓", label: "move" },
             { keys: "Tab", label: "keep the filter", run: keepFilter },
+            { keys: "↑↓", label: "move" },
             { id: "page.back", label: "clear" },
           ]
         : ["page.step", { id: "page.enter", label: "open" }, "page.filter", "page.back"],

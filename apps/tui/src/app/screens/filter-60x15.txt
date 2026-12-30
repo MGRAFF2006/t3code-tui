@@ -14,7 +14,7 @@
 
  Filter ─ n of m
  ❯ judo
- Enter open   ↑↓ move   Tab keep the filter   Esc clear
+ Enter open   Tab keep the filter   ↑↓ move   Esc clear
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
@@ -30,7 +30,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjh
 
  aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
  k
- aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbb   aaabbbbbb
+ aaaaabbbbb   aaabbbbbbbbbbbbbbbb   aabbbbb   aaabbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet

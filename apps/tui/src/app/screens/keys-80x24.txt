@@ -23,7 +23,7 @@
    Space   page (also PgUp PgDn)       ^Z      undo
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
- Esc back   ^K find any command by name
+ c change them   Esc back   ^K find any command by name
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
@@ -48,7 +48,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaa                            bbbbbbbbbbbb
  bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
+ abbbbbbbbbbbb   aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

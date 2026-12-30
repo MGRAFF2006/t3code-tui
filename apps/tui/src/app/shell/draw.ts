@@ -64,10 +64,8 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
     draw: (surface) => lines.forEach((line, y) => surface.line(y, line)),
   });
   if (sheet.kind === "ask")
-    // Its name stands in the rule right above the line.
-    return sheet.about
-      ? { ...fixed(paragraph(sheet.about, width, { style: QUIET })), title: [] }
-      : null;
+    // Without words its name stands in the rule right above the line.
+    return sheet.about ? fixed(paragraph(sheet.about, width, { style: QUIET })) : null;
   if (sheet.kind === "text") {
     const lines = sheet.lines(width);
     const height = Math.min(lines.length, most);
@@ -146,7 +144,8 @@ interface StatusRow {
 function statusOf(options: DrawPage, width: number, below: number): StatusRow {
   const { sheet: open, page, busy } = options;
   if (open?.problem) return { left: [inked(open.problem, "woke")], right: [] };
-  if (open?.sheet.kind === "ask") return { left: [bold(titleText(open.sheet.title))], right: [] };
+  if (open?.sheet.kind === "ask")
+    return { left: open.sheet.about ? [] : [bold(titleText(open.sheet.title))], right: [] };
   if (open?.sheet.kind === "text") return { left: [quiet(open.sheet.status)], right: [] };
   if (open?.sheet.kind === "pick") {
     const shown = rowsOf(open).filter(({ gap }) => !gap).length;
@@ -252,7 +251,10 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     spansWidth(left) + spansWidth(status.right) + 8 > column.width && left.length > 0
       ? []
       : status.right;
-  drawRule(surface, foot, column, left, beside);
+  // A sheet that says something has its rule above that, and one is enough.
+  const isOneRule =
+    sheet?.sheet.kind === "ask" && sheet.sheet.about !== undefined && left.length === 0;
+  if (!isOneRule) drawRule(surface, foot, column, left, beside);
   const press = (x: number, y: number, cells: number, run: (() => void) | undefined) => {
     if (!run || cells <= 0) return;
     surface.hit({ x, y, width: cells, height: 1 }, (event) => {

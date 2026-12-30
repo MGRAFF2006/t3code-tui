@@ -206,6 +206,8 @@ function limits(
   ];
 }
 
+/** The first row of the part with the prices. */
+export const PRICES = "prices:known";
 function priceParts({ own, fetched }: Costs, now: number): ReadonlyArray<Piece> {
   const words =
     fetched === null
@@ -218,9 +220,7 @@ function priceParts({ own, fetched }: Costs, now: number): ReadonlyArray<Piece> 
       part: {
         tight: true,
         stop: true,
-        block: block("prices:known", () => [
-          row(null, [{ text: "What T3 knows" }], [quiet(words)]),
-        ]),
+        block: block(PRICES, () => [row(null, [{ text: "What T3 knows" }], [quiet(words)])]),
       },
     },
     ...[...own.values()].map((one): Piece => ({

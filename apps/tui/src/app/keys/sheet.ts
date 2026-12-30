@@ -119,6 +119,16 @@ export function openKeys(app: App): void {
     kind: "text",
     title: "Keys",
     status: "^ means Ctrl",
+    keys: [
+      {
+        key: "c",
+        label: "change them",
+        run: () => {
+          app.closeSheets();
+          app.table.run("page.keys");
+        },
+      },
+    ],
     foot: (width) =>
       width < 72
         ? "Without a cursor, letters are commands."

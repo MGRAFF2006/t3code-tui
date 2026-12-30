@@ -72,8 +72,8 @@ function createArchived(app: App): ArchivedPage {
       typing
         ? [
             { id: "page.enter", label: "bring back" },
-            { keys: "↑↓", label: "move" },
             { id: "page.other", label: "keep the filter" },
+            { keys: "↑↓", label: "move" },
             { id: "page.back", label: "clear" },
           ]
         : [

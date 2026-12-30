@@ -337,8 +337,8 @@ export function createThreadList(app: App): ThreadList {
         : typing
           ? [
               { id: "page.enter", label: "open" },
-              { keys: "↑↓", label: "move" },
               { keys: "Tab", label: "keep the filter", run: () => page.moves?.other?.() },
+              { keys: "↑↓", label: "move" },
               { id: "page.back", label: "clear" },
             ]
           : ticked().length > 0
