@@ -74,6 +74,9 @@ it("asks before it takes a tab from an agent, and puts a picture into the messag
     await test.pass(0);
     expect(test.screen.text()).toContain("The picture is in your next message.");
   });
+  // Whoever types on means the agent.
+  await test.play("look");
+  expect(test.screen.text()).toMatch(/❯ \[Image 1: localhost.+\] look/u);
   const { ref } = test.app.overview().threads.find(({ title }) => title.startsWith("Golden"))!;
   const handle = test.client.open(ref);
   expect(handle.draft.attachments.get().map(({ name }) => name)).toEqual(["localhost-5173.jpg"]);

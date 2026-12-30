@@ -115,7 +115,9 @@ export function createComments(app: App, draft: Draft, path: string): FileCommen
       draft.set(withComment(draft.get(), source, now.instead));
       begun.delete(keyOf(now));
       subject = null;
-      app.say(now.instead ? "Changed." : "It goes with your next message.");
+      app.say(
+        now.instead ? "Changed." : "It goes with your next message. Here you can write more.",
+      );
       return true;
     },
     leave: () => {

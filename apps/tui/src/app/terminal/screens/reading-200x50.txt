@@ -49,7 +49,7 @@
                                       │                                                                          │
 ─────────────────────────── 9 threads │──────────────────────────────────────────────────── Opus 5.5, Supervised │
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
- Esc back   Enter type in it   PgUp scroll   c copy   b open link   i into the message   x close   t send ^T                                                                                 ? all keys
+ Enter type   ^T back   PgUp scroll   c copy   b open link   i into the message   x close   t send ^T                                                                                        ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaa   ddddddddddddddddddddddddddddddddddddddddddd                 eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -100,7 +100,7 @@ d                                 ddd c                                         
                                       c                                                                          c
 ccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c
            dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c
- aaaddddd   aaaaaddddddddddd   aaaaddddddd   addddd   adddddddddd   addddddddddddddddd   adddddd   adddddddd                                                                                 addddddddd
+ aaaaaddddd   aaddddd   aaaaddddddd   addddd   adddddddddd   addddddddddddddddd   adddddd   adddddddd                                                                                        addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

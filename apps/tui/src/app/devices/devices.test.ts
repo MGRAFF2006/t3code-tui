@@ -67,6 +67,8 @@ it("puts a picture of the screen into the message of its thread", async () => {
   await test.play(OPEN, "i");
   await test.pass(0);
   expect(test.screen.text()).toContain("The picture is in your next message");
-  await test.play("j");
+  await test.play("look");
+  expect(test.screen.text()).toMatch(/\[Image 1: .+\] look/u);
+  await test.play("<escape><escape>", OPEN, "j");
   expect(test.screen.text()).not.toMatch(/i picture/u);
 });

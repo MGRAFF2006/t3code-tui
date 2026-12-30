@@ -245,8 +245,8 @@ try {
   press("Enter");
   await see("what a command printed", "smoke-42");
   press("C-t");
-  await see("the keys outside of the terminal", "Esc back");
-  press("Escape");
+  await see("the keys outside of the terminal", "^T back");
+  press("C-t");
   await see("the thread again", "All three are through");
   press("C-k");
   await see("the palette", "Threads and commands");

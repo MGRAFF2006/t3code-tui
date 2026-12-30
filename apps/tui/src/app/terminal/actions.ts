@@ -42,16 +42,18 @@ export const terminalActions: ReadonlyArray<Action> = needing(
       name: (app) => (inTerminal(app) ? "Hide terminal" : "Terminal"),
       terms: ["shell", "console", "command line", "bash"],
       keys: ["ctrl+t"],
-      hint: (app) => (terminalOf(app)?.isTyping() ? "leave the shell" : "terminal"),
-      help: (app) => (inTerminal(app) ? "keys to the shell, and back" : "terminal"),
+      hint: (app) => {
+        const page = terminalOf(app);
+        return page === null ? "terminal" : page.isTyping() ? "leave the shell" : "back";
+      },
+      help: (app) => (inTerminal(app) ? "out of the shell, then back" : "terminal"),
       // The way out of a shell is never closed.
       when: (app) => inTerminal(app) || canOpen(app),
       run: (app, key) => {
         const page = terminalOf(app);
         const ref = threadOf(app);
-        if (page && key === undefined) app.leave(page);
-        else if (page?.isTyping()) page.read();
-        else if (page) page.type();
+        if (page?.isTyping() && key !== undefined) page.read();
+        else if (page) app.leave(page);
         else if (ref) openTerminal(app, ref);
       },
     },
@@ -104,13 +106,16 @@ export const terminalActions: ReadonlyArray<Action> = needing(
     },
     {
       id: "terminal.quote",
-      name: "Put the marked rows into the message",
-      terms: ["output", "attach", "quote"],
+      name: (app) =>
+        terminalOf(app)?.hasMarked()
+          ? "Put the marked rows into the message"
+          : "Put the last command into the message",
+      terms: ["output", "attach", "quote", "rows"],
       keys: ["i"],
       where: READ,
       on: "terminal",
       hint: "into the message",
-      help: "marked rows into the message",
+      help: "last command or marked rows into the message",
       when: inTerminal,
       run: withTerminal((page) => page.quote()),
     },

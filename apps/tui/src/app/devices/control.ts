@@ -2,6 +2,7 @@
 import type { DeviceAction, DeviceSettings } from "../../client/areas/devices/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { addressOf, NO_ADDRESS } from "../browser/tab.ts";
+import { toBoxIfHere } from "../to-box.ts";
 import type { App, PickRow } from "../types.ts";
 import { devicesOf } from "./known.ts";
 import type { OnMachine } from "./page.ts";
@@ -262,6 +263,7 @@ export async function pictureOfDevice(
   ref: ThreadRef,
 ): Promise<void> {
   const { id, hostId, name } = device;
+  const isHere = app.here();
   const taken = await app.busy(
     `Taking a picture of ${name}`,
     devicesOf(app, host.environmentId).picture(id, hostId),
@@ -274,7 +276,6 @@ export async function pictureOfDevice(
   const file = `${name.replace(/[^\w.-]+/gu, "-")}.png`;
   const added = await handle.draft.attach({ name: file, bytes: taken.bytes });
   handle.close();
-  if (added.ok)
-    app.say(`The picture is in your next message to “${app.rowOf(ref)?.title ?? "its thread"}”.`);
+  if (added.ok) toBoxIfHere(app, ref, "The picture is in your next message.", isHere);
   else app.fail(added.message);
 }

@@ -101,7 +101,7 @@ export function createWriting(desk: Desk): Writing {
       begun.delete(keyOf(now));
       subject = null;
       desk.set({ ...desk.place(), from: null });
-      app.say(instead ? "Changed." : "It goes with your next message.");
+      app.say(instead ? "Changed." : "It goes with your next message. Here you can write more.");
     },
     leave: () => {
       if (!subject) return;

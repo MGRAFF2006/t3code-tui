@@ -14,7 +14,7 @@ Local: http://localhost:5173/
 
 
 
- Esc back   Enter type in it   PgUp scroll       ? all keys
+ Enter type   ^T back   PgUp scroll   c copy     ? all keys
 ------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -30,7 +30,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
 
- aaabbbbb   aaaaabbbbbbbbbbb   aaaabbbbbbb       abbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaaabbbbbbb   abbbbb     abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet

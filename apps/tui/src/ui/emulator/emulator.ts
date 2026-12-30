@@ -6,6 +6,7 @@ import type { GhosttySnapshot, GhosttyTheme } from "@t3tools/terminal-ghostty/co
 
 import type { Capabilities, Cursor, KeyEvent, MouseEvent } from "../../term/types.ts";
 import type { Line } from "../types.ts";
+import { createCommands, type Rows } from "./commands.ts";
 import { browserKey, mouseButton } from "./keys.ts";
 import { colorOf, createRowReader, paletteOf } from "./rows.ts";
 
@@ -53,6 +54,8 @@ export interface Emulator {
   textOf(from: number, to: number): string;
   /** Every row from the start of the scrollback, for searching. */
   rows(): ReadonlyArray<string>;
+  /** The last command with its output, where the shell tells. */
+  lastCommand(): Rows | null;
   close(): void;
 }
 
@@ -131,16 +134,38 @@ export async function createEmulator(options: EmulatorOptions): Promise<Emulator
     return text;
   }
 
+  const lastRow = () => (core.scrollbarState()?.total ?? rows) - 1;
+  const textOf = (from: number, to: number): string => {
+    // The rows can be fewer than a moment ago: cleared, smaller, or a program took the screen. Asking the core for one that is
+    // not there is an error.
+    const last = lastRow();
+    if (from > last || to < from) return "";
+    core.setSelection(
+      { x: 0, y: from, tag: SCREEN },
+      { x: columns - 1, y: Math.min(to, last), tag: SCREEN },
+    );
+    return selected(true);
+  };
+  const commands = createCommands({
+    write: (data) => {
+      core.write(data);
+      changed();
+    },
+    row: () => (core.isAlternateScreen() ? null : lastRow() - rows + 1 + look().cursorY),
+    text: (row) => textOf(row, row),
+    last: lastRow,
+  });
+
   return {
     write({ data, reset, answer }) {
       changed();
       if (reset) {
-        core.resetAndWrite(data);
-        return;
+        core.resetAndWrite("");
+        commands.reset();
       }
-      answers = answer;
+      answers = answer && !reset;
       try {
-        core.write(data);
+        commands.write(data);
       } finally {
         answers = true;
       }
@@ -225,17 +250,8 @@ export async function createEmulator(options: EmulatorOptions): Promise<Emulator
       // The oldest form has bytes that no text can carry. It ends at column 95, so nobody misses it.
       return report.binary ? "" : report.data;
     },
-    textOf(from, to) {
-      // The rows can be fewer than a moment ago: cleared, smaller, or a program took the screen. Asking the core for one that is
-      // not there is an error.
-      const last = (core.scrollbarState()?.total ?? rows) - 1;
-      if (from > last || to < from) return "";
-      core.setSelection(
-        { x: 0, y: from, tag: SCREEN },
-        { x: columns - 1, y: Math.min(to, last), tag: SCREEN },
-      );
-      return selected(true);
-    },
+    textOf,
+    lastCommand: commands.last,
     rows() {
       core.selectAll();
       return selected(false).split("\n");

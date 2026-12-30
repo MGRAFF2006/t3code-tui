@@ -57,7 +57,7 @@ describe("terminal", () => {
     expect(test.screen.cursor).not.toBeNull();
     await test.play("<ctrl+t>");
     expect(test.screen.cursor).toBeNull();
-    expect(hints(test)).toContain("Enter type in it");
+    expect(hints(test)).toContain("Enter type   ^T back");
     await test.play("<enter>");
     expect(test.screen.cursor).not.toBeNull();
   });
@@ -68,6 +68,13 @@ describe("terminal", () => {
     expect(test.screen.row(0)).toContain("Golden score");
     await test.play("<ctrl+t>");
     await shows(test, "echo kept");
+  });
+
+  it("a second ^T leaves it", async () => {
+    const test = await open();
+    await test.play("<ctrl+t><ctrl+t>");
+    expect(test.screen.row(0)).toContain("Golden score");
+    expect(test.app.page().shell).toBeUndefined();
   });
 
   it("keeps what is typed before the screen of the shell is there", async () => {
@@ -84,8 +91,26 @@ describe("terminal", () => {
     await shows(test, "localhost:5173");
     await test.play("<ctrl+t><up><shift+up>i");
     expect(hints(test)).toContain("2 rows in your next message.");
-    await test.play("<escape>");
     expect(test.screen.text()).toMatch(/❯ why \[.+, lines \d-\d\]/u);
+    // What is typed next is for the agent and never for the shell.
+    await test.play("is that");
+    expect(test.screen.text()).toMatch(/lines \d-\d\] is that/u);
+    expect(test.app.page().shell).toBeUndefined();
+  });
+
+  it("takes the last command with its output when no row was chosen", async () => {
+    const test = await open();
+    await shows(test, "localhost:5173");
+    await test.play("<ctrl+t><ctrl+k>new terminal<enter>");
+    await shows(test, "$");
+    await test.play("i");
+    await test.play("<ctrl+c>");
+    await test.play("ls<enter>");
+    await shows(test, "README.md  docs");
+    await test.play("<ctrl+t>i");
+    expect(hints(test)).toContain("The last command, 2 rows, in your next message.");
+    const { draft } = test.client.open(test.app.page().thread!()!);
+    expect(draft.get()).toMatch(/\| .*\$ ls\n.*\| README\.md {2}docs/u);
   });
 
   it("starts a second one, switches between them and closes it", async () => {
@@ -97,7 +122,7 @@ describe("terminal", () => {
     await shows(test, "localhost:5173");
     await test.play("x");
     expect(test.screen.text()).toContain("What runs in it is ended");
-    await test.play("n<ctrl+t><ctrl+t>n");
+    await test.play("n<enter><ctrl+t>n");
     await shows(test, "Terminal 2 of 2");
     // T3 can be late to know of a command, so it asks here too.
     await test.play("x");

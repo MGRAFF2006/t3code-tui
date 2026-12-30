@@ -23,7 +23,7 @@
     1 + # Zeitmessung
  Comment on line 13 of timer.ts   ↓ 9 more ─────────────────────────────────────
  ❯ Second one
- It goes with your next message.                                ^K all commands
+ It goes with your next message. Here you can write more.       ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff

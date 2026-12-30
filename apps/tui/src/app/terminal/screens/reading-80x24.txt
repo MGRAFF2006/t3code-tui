@@ -23,7 +23,7 @@ Local: http://localhost:5173/
 
 
 
- Esc back   Enter type in it   PgUp scroll   c copy   b open link    ? all keys
+ Enter type   ^T back   PgUp scroll   c copy   b open link           ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
 
- aaabbbbb   aaaaabbbbbbbbbbb   aaaabbbbbbb   abbbbb   abbbbbbbbbb    abbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaaabbbbbbb   abbbbb   abbbbbbbbbb           abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

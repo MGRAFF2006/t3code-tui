@@ -15,12 +15,15 @@ import { leadsOut } from "../keys/rules.ts";
 import { partOf, terminalPiece, textOf, withContexts } from "../conversation/contexts.ts";
 import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import { placeName, placeOf } from "../place-name.ts";
+import { toBox } from "../to-box.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
+import { lastCommand, withoutEmpty } from "./last-command.ts";
 import { askToEnd } from "./end.ts";
 import { noteEnd, noteTyping, remember, terminalsOf } from "./known.ts";
 import { type Mark, moveTo, rangeOf, scrollBy, topRow } from "./reading.ts";
 import { openShell, type Shell } from "./shell.ts";
+import type { Rows } from "../../ui/emulator/commands.ts";
 
 const WHEEL_ROWS = 3;
 const LOADING_AFTER_MS = 300;
@@ -39,7 +42,9 @@ export interface TerminalPage extends Page {
   readonly show: (id: string, action?: ProjectAction) => void;
   readonly sendCtrlT: () => void;
   readonly extend: (by: 1 | -1) => void;
-  /** Puts the marked rows into the message of the thread, where one more thing can be added before it is sent. */
+  /** Somebody chose rows. The bar alone only stands where the shell was left. */
+  readonly hasMarked: () => boolean;
+  /** Puts the marked rows into the message of the thread, or the last command with its output, and leads there. */
   readonly quote: () => void;
   readonly clear: () => void;
   readonly end: () => void;
@@ -65,6 +70,7 @@ export function createTerminalPage(
   /** Typed before the screen of the shell was there. Only then it is known how a key is written for it. */
   let early: ReadonlyArray<TerminalEvent> = [];
   let mark: Mark = { row: 0, from: null };
+  let isChosen = false;
   let columns = 80;
   let rows = 24;
 
@@ -74,10 +80,15 @@ export function createTerminalPage(
     mark = next;
     app.redraw();
   };
+  const choose = (next: Mark) => {
+    isChosen = true;
+    set(next);
+  };
   const find = createFind(
     () => shell,
     (row) => {
       const screen = emulator();
+      isChosen = true;
       if (screen) mark = moveTo(screen, height(), { row, from: null }, row);
     },
   );
@@ -101,6 +112,7 @@ export function createTerminalPage(
     action = run;
     asked = app.clock.now();
     mark = { row: 0, from: null };
+    isChosen = false;
     remember(app, ref, id);
     app.redraw();
   };
@@ -111,6 +123,7 @@ export function createTerminalPage(
     // The line somebody was in is what they mean.
     const at = screen?.cursor()?.y ?? 0;
     mark = { row: (screen ? topRow(screen) : 0) + at, from: null };
+    isChosen = false;
     app.redraw();
   };
   const type = () => {
@@ -294,7 +307,7 @@ export function createTerminalPage(
       if (wheel !== 0) set(scrollBy(screen, lines.length, mark, wheel * WHEEL_ROWS));
       else if (event.action === "press" && event.button === "left") {
         app.focusPage();
-        if (!typing) set({ row: above + from + event.y, from: null });
+        if (!typing) choose({ row: above + from + event.y, from: null });
       }
       return true;
     });
@@ -343,9 +356,9 @@ export function createTerminalPage(
         { id: "page.other", label: "read from here" },
       ];
     return [
-      "page.back",
+      { id: "page.enter", label: "type" },
+      "terminal.toggle",
       ...(away() === null ? [] : ["app.goOn"]),
-      { id: "page.enter", label: "type in it" },
       { keys: "PgUp", label: "scroll" },
       "page.copy",
       ...(mine().length > 1 ? [{ id: "page.jump", label: "other terminal" }] : []),
@@ -358,7 +371,29 @@ export function createTerminalPage(
 
   const step = (by: number) => {
     const screen = emulator();
-    if (screen) set(moveTo(screen, height(), { ...mark, from: null }, mark.row + by));
+    if (screen) choose(moveTo(screen, height(), { ...mark, from: null }, mark.row + by));
+  };
+  /** What `i` takes, and what to call it. */
+  const toQuote = (): { readonly rows: Rows; readonly what: string | null } | null => {
+    const screen = emulator();
+    if (screen === null) return null;
+    const all = screen.rows();
+    if (isChosen) {
+      const rows = withoutEmpty(all, rangeOf(mark));
+      return rows && { rows, what: null };
+    }
+    const top = topRow(screen);
+    const sight = [top, top + height() - 1] as const;
+    if (!screen.isFullScreen()) {
+      // The prompt can be out of sight.
+      screen.scrollToEnd();
+      const at = topRow(screen) + (screen.cursor()?.y ?? height() - 1);
+      const told = screen.lastCommand();
+      const rows = told ? withoutEmpty(all, told) : lastCommand(all, at);
+      if (rows) return { rows, what: "The last command" };
+    }
+    const rows = withoutEmpty(all, sight);
+    return rows && { rows, what: "What was in sight" };
   };
 
   const page: TerminalPage = {
@@ -447,31 +482,32 @@ export function createTerminalPage(
     extend: (by) => {
       const screen = emulator();
       if (screen)
-        set(
+        choose(
           moveTo(screen, height(), { row: mark.row, from: mark.from ?? mark.row }, mark.row + by),
         );
     },
+    hasMarked: () => isChosen,
     quote: () => {
-      const [first, last] = rangeOf(mark);
-      const part = partOf(
-        label(),
-        emulator()
-          ?.rows()
-          .slice(first, last + 1) ?? [],
-        first + 1,
-      );
-      if (part.text.trim() === "") {
-        app.fail("These rows are empty. Shift+↑↓ marks others.");
+      const found = toQuote();
+      if (found === null) {
+        app.fail(
+          isChosen
+            ? "These rows are empty. Shift+↑↓ marks others."
+            : "There is nothing in this terminal yet.",
+        );
         return;
       }
+      const [first, last] = found.rows;
+      const part = partOf(label(), (emulator()?.rows() ?? []).slice(first, last + 1), first + 1);
       const handle = app.client.open(ref);
       const before = withContexts(handle.draft.get().trimEnd(), fromText);
       const piece = ofPiece(terminalPiece(part));
-      const space = fromText(isEmpty(before) ? "" : " ");
-      handle.draft.set(textOf(join(before, space, piece)));
+      const space = fromText(isEmpty(before) || /\s$/u.test(before.text) ? "" : " ");
+      handle.draft.set(textOf(join(before, space, piece, fromText(" "))));
       handle.close();
-      set({ ...mark, from: null });
-      app.say(`${count(last - first + 1, "row")} in your next message.`);
+      const rows = count(last - first + 1, "row");
+      const what = found.what === null ? rows : `${found.what}, ${rows},`;
+      toBox(app, ref, `${what} in your next message. Nothing is sent yet.`);
     },
     sendCtrlT: () => {
       shell?.terminal.write(CTRL_T);

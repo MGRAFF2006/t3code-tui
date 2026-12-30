@@ -53,6 +53,27 @@ describe("emulator", () => {
     expect(screen.cursor).toMatchObject({ x: 3, y: 2, shape: "block" });
   });
 
+  it("knows the last command where the shell marks it, also after the history, a new width and dropped rows", async () => {
+    const { emulator, write } = await start(20, 4);
+    const mark = (kind: string) => `${ESC}]133;${kind}\x07`;
+    const run = (name: string, output: string) =>
+      `${mark("A")}$ ${mark("B")}${name}\r\n${mark("C")}${output}\r\n${mark("D;0")}`;
+    expect(emulator.lastCommand()).toBeNull();
+    write(`${run("one", "1")}${run("two", "2\r\n2")}${mark("A")}$ ${mark("B")}`, { reset: true });
+    const text = () => {
+      const [from, to] = emulator.lastCommand()!;
+      return emulator.textOf(from, to);
+    };
+    expect(text()).toBe("$ two\n2\n2");
+    write(`three\r\n${mark("C")}`);
+    write("running");
+    expect(text()).toBe("$ three\nrunning");
+    write(`\r\n${mark("D;1")}${mark("A")}$ ${mark("B")}`);
+    expect(text()).toBe("$ three\nrunning");
+    emulator.resize(40, 6);
+    expect(text()).toBe("$ three\nrunning");
+  });
+
   it("has no text for rows that were cleared away, and does not fail over them", async () => {
     const { emulator, write } = await start(10, 4);
     write(Array.from({ length: 50 }, (_, row) => `row ${row}`).join("\r\n"));

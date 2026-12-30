@@ -9,6 +9,7 @@ import {
 } from "../../client/areas/previews/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
+import { toBoxIfHere } from "../to-box.ts";
 import type { App } from "../types.ts";
 import { profileName } from "./profiles.ts";
 
@@ -219,6 +220,7 @@ export async function picture(
   ref: ThreadRef,
   tab: PreviewTab,
 ): Promise<void> {
+  const isHere = app.here();
   const taken = await app.busy("Taking a picture of the page", previews.picture(tab.id));
   if (!taken.ok) {
     app.fail(taken.message);
@@ -228,7 +230,7 @@ export async function picture(
   const handle = app.client.open(ref);
   const added = await handle.draft.attach({ name, bytes: taken.bytes });
   handle.close();
-  if (added.ok) app.say("The picture is in your next message.");
+  if (added.ok) toBoxIfHere(app, ref, "The picture is in your next message.", isHere);
   else app.fail(added.message);
 }
 

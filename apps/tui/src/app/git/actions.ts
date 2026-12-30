@@ -5,6 +5,7 @@ import type { DiffPage } from "../diff/page.ts";
 import { openDiff } from "../diff/open.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { needing } from "../rights.ts";
+import { toBox } from "../to-box.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { browse } from "../browse.ts";
 import { openSwitch } from "./branches.ts";
@@ -198,8 +199,7 @@ export const gitActions: ReadonlyArray<Action> = needing(
         const text = `The branch ${branch ?? "here"} and its counterpart on the remote both have new commits. Merge the remote's commits into it, resolve the conflicts so that both sides keep what they meant, and run the tests.`;
         const { draft } = page;
         draft.set(draft.get().trim() === "" ? text : `${draft.get().trimEnd()}\n\n${text}`);
-        app.openThread(ref);
-        app.say("The message is in the box. Nothing is sent yet.");
+        toBox(app, ref, "The message is in the box. Nothing is sent yet.");
       },
     },
     {

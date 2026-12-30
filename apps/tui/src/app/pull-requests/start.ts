@@ -3,6 +3,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { Workspace } from "../../client/areas/projects/types.ts";
 import type { Result, T3Client, ThreadHandle, ThreadRef } from "../../client/types.ts";
 import { matching } from "../matching.ts";
+import { toBoxIfHere } from "../to-box.ts";
 import type { App } from "../types.ts";
 
 type Project = Pick<ThreadRef, "environmentId"> & {
@@ -87,8 +88,7 @@ export async function intoBox(app: App, ref: ThreadRef, text: string): Promise<v
     const before = draft.get().trimEnd();
     draft.set(before === "" ? `${text} ` : `${before}\n\n${text} `);
   });
-  if (isHere(`It is in the box of “${app.rowOf(ref)?.title ?? "that thread"}”.`))
-    app.openThread(ref);
+  toBoxIfHere(app, ref, "It is in your next message.", isHere);
 }
 
 /** Threads of one machine, the open one first. */
