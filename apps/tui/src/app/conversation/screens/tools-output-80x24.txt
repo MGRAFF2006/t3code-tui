@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
+ Golden score timer drifts after a pause   scor… on homelab-dev   2 need you ^G
 ───────────────────────────────────────────────────────────────────── ↑ 4 lines
 
  ▾ Read 6 files, ran 2 commands                                   14:02     38s

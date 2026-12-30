@@ -1,5 +1,5 @@
 /** The fixed rows of every page: title line, rules with words in them, and the hints. */
-import { measure } from "../text/cells.ts";
+import { measure, shorten } from "../text/cells.ts";
 import type { Span, Surface } from "../types.ts";
 import { spansWidth } from "../text/wrap.ts";
 import { bold, quiet } from "./text.ts";
@@ -51,6 +51,15 @@ const LEAST = 6;
 /** In a narrow window it only stands if this much of it does. */
 const LEAST_NARROW = 12;
 
+/** `scoreb… on laptop`: of a project and its machine the project gives way, because the machine is what differs. */
+function placeIn(where: string, room: number): string {
+  const at = where.lastIndexOf(" on ");
+  if (at < 0 || measure(where) <= room) return where;
+  const machine = where.slice(at);
+  const left = room - measure(machine);
+  return left < 4 ? machine.trim() : `${shorten(where.slice(0, at), left)}${machine}`;
+}
+
 /** `right` always has its place. The title comes next, then `beside` it, then `soft`, such as the machine. */
 export function drawTitle(
   surface: Surface,
@@ -71,7 +80,7 @@ export function drawTitle(
   const most = left - 3 - kept;
   const isNarrow = width < WHERE_FROM;
   const fits = title.short === undefined || measure(title.where ?? "") <= most;
-  const place = (fits ? title.where : title.short) ?? "";
+  const place = fits ? placeIn(title.where ?? "", most) : title.short!;
   const where: ReadonlyArray<Span> =
     (!isNarrow || title.always === true) && (place !== "" || title.more)
       ? [quiet(place), ...(title.more ?? [])]
