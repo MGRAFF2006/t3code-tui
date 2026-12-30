@@ -508,7 +508,7 @@ it.each(["delete", "remove", "archive"])(
 it("takes a step back only where it was done, and says which one", async () => {
   const test = createTestApp();
   const titles = () => test.app.overview().projects.map(({ title }) => title);
-  await test.play("<ctrl+k>projects<enter><home>e", "<ctrl+u>Anders<enter>");
+  await test.play("<ctrl+k>projects<enter><home>r", "<ctrl+u>Anders<enter>");
   await test.play("<escape><ctrl+z>");
   expect(titles()).toContain("Anders");
   expect(hints(test)).toContain("There is nothing to undo.");

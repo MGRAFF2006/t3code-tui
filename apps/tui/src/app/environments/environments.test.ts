@@ -21,7 +21,7 @@ it("puts a way first, updates T3 Code after asking", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>environments<enter><enter>", "<down><enter>1");
   expect(test.screen.text()).toMatch(/Ways to it +Tailscale/u);
-  await test.play("<down><down><down><enter>");
+  await test.play("<down><down><down><down><enter>");
   expect(test.screen.text()).toContain("From 0.1.17 to 0.1.18.");
   await test.play("y");
   await test.play("<ctrl+k>environments<enter>");

@@ -203,6 +203,7 @@ export const archivedActions: ReadonlyArray<Action> = [
   {
     id: "archived.delete",
     name: "Delete thread",
+    danger: true,
     keys: ["x"],
     where: ["archived"],
     on: "archived",

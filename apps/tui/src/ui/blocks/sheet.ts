@@ -6,6 +6,7 @@ import { icon } from "../icons.ts";
 import { measure } from "../text/cells.ts";
 import type { Span, Style, Surface } from "../types.ts";
 import { spansWidth } from "../text/wrap.ts";
+import { noteMark } from "./marks.ts";
 import { INDENT, padded, QUIET } from "./text.ts";
 
 export interface SheetRow {
@@ -21,10 +22,18 @@ export interface SheetRow {
   readonly bold?: boolean;
   /** Set when it cannot be chosen now. The reason stands at the right. */
   readonly disabled?: string | null | undefined;
+  /** It takes something away. It stands last, apart from the others, and is only marked by a key of the person. */
+  readonly danger?: boolean;
+  /** It does what the form is for. The mark does not come to it by itself. */
+  readonly acts?: boolean;
+  /** The empty row before those. It cannot be marked. */
+  readonly gap?: boolean;
 }
 
 export interface PickState {
   readonly mark: number | null;
+  /** The row the mark is on, so that it stays there when others come and go. Unset: nobody chose one yet. */
+  readonly key?: string | undefined;
   readonly top: number;
   /** Rows the sheet had when it opened. It keeps them while you type. */
   readonly height: number;
@@ -44,20 +53,79 @@ export function sizedPick(state: PickState, count: number, most: number): PickSt
   const top = Math.max(0, Math.min(Math.max(state.top, at - visible + 1), at, count - visible));
   return height === state.height && mark === state.mark && top === state.top
     ? state
-    : { height, mark, top };
+    : { ...state, height, mark, top };
 }
 
 export const movePick = (state: PickState, count: number, by: number): PickState => {
   if (count === 0) return state;
-  const from = state.mark ?? (by > 0 ? -1 : count);
-  return { ...state, mark: Math.max(0, Math.min(count - 1, from + by)) };
+  // The first key marks the first row, whichever way it goes: the last one may be the one that deletes.
+  const mark = state.mark === null ? 0 : Math.max(0, Math.min(count - 1, state.mark + by));
+  return { ...state, mark };
 };
+const GAP: SheetRow = { key: "gap", title: "", gap: true };
+/** Rows that take something away go to the end, behind an empty one. */
+export function dangerLast<A extends SheetRow>(
+  rows: ReadonlyArray<A>,
+): ReadonlyArray<A | SheetRow> {
+  const danger = rows.filter((row) => row.danger === true);
+  if (danger.length === 0 || danger.length === rows.length) return rows;
+  return [...rows.filter((row) => row.danger !== true), GAP, ...danger];
+}
+
+const isHarmless = (row: SheetRow | undefined) =>
+  row !== undefined && !row.danger && !row.acts && !row.gap && row.disabled == null;
+const orNull = (index: number) => (index < 0 ? null : index);
+
+/** Where the mark is before anybody moved it. `asked`: the person typed words for what is listed. */
+function firstMark(rows: ReadonlyArray<SheetRow>, asked: boolean): number | null {
+  const harmless = rows.findIndex(isHarmless);
+  if (harmless >= 0) return harmless;
+  return orNull(rows.findIndex((row) => !row.gap && (asked || !row.danger)));
+}
+
+/**
+ * Fits the mark to new rows. It stays on its row, and that one where it was on the screen. When the row is gone the
+ * nearest one that does no harm has the mark, or none.
+ */
+export function followPick(
+  state: PickState,
+  rows: ReadonlyArray<SheetRow>,
+  asked = false,
+): PickState {
+  const { mark, key, top } = state;
+  if (rows.length === 0) return key === undefined ? state : { ...state, key: undefined };
+  if (key === undefined || mark === null) {
+    const first = firstMark(rows, asked);
+    return { ...state, mark: first, key: first === null ? undefined : rows[first]!.key };
+  }
+  if (rows[mark]?.key === key) return state;
+  const found = rows.findIndex((row) => row.key === key);
+  if (found >= 0) return { ...state, mark: found, top: Math.max(0, top + found - mark) };
+  for (let far = 0; far < rows.length + mark; far += 1)
+    for (const index of [mark - far, mark + far])
+      if (isHarmless(rows[index])) return { ...state, mark: index, key: rows[index]!.key };
+  return { ...state, mark: null, key: undefined };
+}
+
+/** Moves the mark, over the empty row before the last ones. */
+export function stepPick(state: PickState, rows: ReadonlyArray<SheetRow>, by: number): PickState {
+  let { mark } = movePick(state, rows.length, by);
+  if (mark !== null && rows[mark]?.gap) mark += Math.sign(by);
+  return { ...state, mark, key: mark === null ? undefined : rows[mark]?.key };
+}
+
 export const clickedRow = (state: PickState, index: number): PickState => ({
   ...state,
   mark: index,
+  key: undefined,
 });
 /** New text: the best match is marked again. */
-export const restartPick = (state: PickState): PickState => ({ ...state, mark: 0, top: 0 });
+export const restartPick = (state: PickState): PickState => ({
+  ...state,
+  mark: 0,
+  key: undefined,
+  top: 0,
+});
 
 /** `…/clock/useMatchClock.ts`: whole folders go first, and what is left keeps its end. */
 export function shortenPath(path: string, width: number): string {
@@ -84,6 +152,7 @@ export function drawRows(
 ): void {
   const { width, height } = surface;
   const { focused, empty, onClick, onWheel } = options;
+  if (focused) noteMark(state.mark === null ? null : (rows[state.mark]?.key ?? null), () => rows);
   if (rows.length === 0) surface.text(INDENT, 0, empty, QUIET, width - INDENT - 1);
   const visible = rows.length > height ? height - 1 : height;
   surface.hit({ x: 0, y: 0, width, height }, (event) => {
@@ -92,6 +161,7 @@ export function drawRows(
     return true;
   });
   rows.slice(state.top, state.top + visible).forEach((row, y) => {
+    if (row.gap) return;
     const index = state.top + y;
     const marked = focused && index === state.mark;
     const off = row.disabled != null;
@@ -148,6 +218,7 @@ export const formAction = (key: string, words: string): SheetRow => ({
   key,
   title: words,
   bold: true,
+  acts: true,
 });
 /** An answer with its key in front. */
 export const answerRow = (key: string, words: string, note?: string): SheetRow => ({

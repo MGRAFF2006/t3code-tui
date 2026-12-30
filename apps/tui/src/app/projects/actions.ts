@@ -1,5 +1,6 @@
 /** What can be done with a project, on its page and for the thread that is open. */
 import type { Project, ThreadRow } from "../../client/types.ts";
+import { openHere } from "../browse.ts";
 import { count } from "../format.ts";
 import { createSettingsPage } from "../preferences/page.ts";
 import { projectOf } from "../new-thread/project.ts";
@@ -7,6 +8,7 @@ import type { Action, App, Possible } from "../types.ts";
 import { openAdd } from "./add.ts";
 import { cloningOf } from "./clones.ts";
 import { openFolders } from "./folders.ts";
+import { folderHint } from "./names.ts";
 import { createProjects } from "./page.ts";
 import { keyOf, projectPage, targetProject } from "./target.ts";
 import { openMove } from "./workspace.ts";
@@ -22,7 +24,9 @@ const worktrees = (app: App): WorktreePage | null => {
 /** In Ctrl+K the name says which project it is about. On its page the bar does. */
 const named = (words: string) => (app: App) => {
   const project = targetProject(app);
-  return project === null ? "" : projectPage(app) ? words : `${words}: ${project.title}`;
+  if (project === null || projectPage(app)) return project === null ? "" : words;
+  const folder = folderHint(app, project);
+  return `${words}: ${project.title}${folder === undefined ? "" : `, ${folder}`}`;
 };
 const reachable = (app: App): Possible => {
   const project = targetProject(app);
@@ -192,7 +196,7 @@ export const projectActions: ReadonlyArray<Action> = [
   {
     id: "project.rename",
     name: named("Rename project"),
-    keys: ["e"],
+    keys: ["r"],
     where: HERE,
     on: "project",
     help: "rename",
@@ -202,6 +206,7 @@ export const projectActions: ReadonlyArray<Action> = [
   {
     id: "project.pin",
     name: (app) => named(targetProject(app)?.pinned ? "Unpin project" : "Pin project")(app),
+    terms: ["pin", "unpin", "top"],
     on: "project",
     when: reachable,
     run: withProject(pin),
@@ -210,7 +215,7 @@ export const projectActions: ReadonlyArray<Action> = [
     id: "project.archive",
     name: (app) =>
       named(targetProject(app)?.archived ? "Unarchive project" : "Archive project")(app),
-    terms: ["hide", "restore", "bring back"],
+    terms: ["archive", "unarchive", "hide", "restore", "bring back"],
     on: "project",
     when: reachable,
     run: withProject(archive),
@@ -236,6 +241,7 @@ export const projectActions: ReadonlyArray<Action> = [
   {
     id: "worktree.remove",
     name: "Remove worktree",
+    danger: true,
     keys: ["x"],
     where: ["worktrees"],
     on: "worktree",
@@ -302,6 +308,22 @@ export const projectActions: ReadonlyArray<Action> = [
     run: moveBy(1),
   },
   {
+    id: "project.openFolder",
+    name: named("Open the project's folder"),
+    terms: ["file manager", "finder", "explorer"],
+    on: "project",
+    when: (app) => {
+      const project = targetProject(app);
+      if (!project) return false;
+      const host = app
+        .overview()
+        .hosts.find((each) => each.environmentId === project.environmentId);
+      if (!host?.local) return "It is on another machine. “Copy the project's path” has its place.";
+      return openHere() || "Nothing here can show a folder, such as over SSH.";
+    },
+    run: withProject((app, { path }) => void openHere(path, app)),
+  },
+  {
     id: "project.copyPath",
     name: named("Copy the project's path"),
     terms: ["folder"],
@@ -312,6 +334,7 @@ export const projectActions: ReadonlyArray<Action> = [
   {
     id: "project.remove",
     name: named("Remove project"),
+    danger: true,
     terms: ["delete", "forget"],
     keys: ["x"],
     where: HERE,

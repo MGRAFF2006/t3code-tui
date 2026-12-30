@@ -128,7 +128,11 @@ function chooseSnooze(
           note: when,
           run: () => use(until, [label, when].filter(Boolean).join(", ")),
         })),
-        { key: "c", label: "Another time", run: () => askWhen(app, title, use) },
+        {
+          key: String(Math.min(choices.length, 8) + 1),
+          label: "Another time",
+          run: () => askWhen(app, title, use),
+        },
       ],
     });
   });
@@ -233,7 +237,7 @@ export const threadActions: ReadonlyArray<Action> = [
   {
     id: "thread.settle",
     name: (app) => (app.target()?.shelf === "settled" ? "Unsettle thread" : "Settle thread"),
-    terms: ["done", "archive", "finish", "reopen", "bring back", "restore"],
+    terms: ["settle", "unsettle", "done", "archive", "finish", "reopen", "bring back", "restore"],
     keys: ["s"],
     where: BOTH,
     on: "thread",
@@ -247,7 +251,7 @@ export const threadActions: ReadonlyArray<Action> = [
   {
     id: "thread.snooze",
     name: (app) => (app.target()?.shelf === "snoozed" ? "Wake thread" : "Snooze thread"),
-    terms: ["later", "wake"],
+    terms: ["snooze", "unsnooze", "later", "wake"],
     keys: ["z"],
     where: BOTH,
     on: "thread",

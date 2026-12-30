@@ -6,10 +6,12 @@ import {
   type Fold,
   type Item,
   type ListState,
+  markable,
   pinnedHeight,
   type Row,
   visibleRows,
 } from "./list.ts";
+import { noteMark } from "./marks.ts";
 import { INDENT, quiet, QUIET } from "./text.ts";
 
 export interface ColumnSpec {
@@ -84,6 +86,7 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
       ? []
       : [quiet(", "), { text: options.callingWords(rows), style: { ink: "needs", bold: true } }];
   const { width, height } = surface;
+  if (focused) noteMark(state.mark, () => markable(list));
   const visible = visibleRows(list, height);
   const shown = list.body.slice(state.top, state.top + visible);
   const { columns, title } = placeColumns(width, options.columns, list.body);
@@ -119,7 +122,13 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
     if (row.icon) surface.text(1, y, [row.icon]);
     const style: Style =
       row.tone === "loud" ? { bold: true } : row.tone === "quiet" && !marked && !open ? QUIET : {};
-    surface.text(INDENT, y, row.title, style, title);
+    surface.text(
+      INDENT,
+      y,
+      [{ text: row.title, style }, ...(row.note ? [quiet(`  ${row.note}`)] : [])],
+      undefined,
+      title,
+    );
     for (const column of columns) {
       const span: Span = row.columns[column.index] ?? { text: "" };
       const x = column.right ? column.x + column.width - measure(span.text) : column.x;

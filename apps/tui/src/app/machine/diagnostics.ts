@@ -49,14 +49,20 @@ const lineOf = (
 ) =>
   row(
     symbol,
-    [{ text: " ".repeat(indent) + shorten(text, Math.max(8, width - 6 - indent - spansWidth(right))) }],
+    [
+      {
+        text:
+          " ".repeat(indent) + shorten(text, Math.max(8, width - 6 - indent - spansWidth(right))),
+      },
+    ],
     right,
   );
 
 function sentence(state: DiagnosticsState, name: string, now: number): Piece<About> {
   const { load, problem } = state;
-  const recent = <A extends { readonly lastAt?: number; readonly at?: number }>(all: ReadonlyArray<A>) =>
-    all.filter((each) => now - (each.lastAt ?? each.at ?? 0) < DAY);
+  const recent = <A extends { readonly lastAt?: number; readonly at?: number }>(
+    all: ReadonlyArray<A>,
+  ) => all.filter((each) => now - (each.lastAt ?? each.at ?? 0) < DAY);
   const failures = recent(state.failures).reduce((sum, each) => sum + each.count, 0);
   const errors = recent(state.warnings).filter(({ level }) => level === "error").length;
   const wrong = [
@@ -69,7 +75,9 @@ function sentence(state: DiagnosticsState, name: string, now: number): Piece<Abo
     if (problem !== null) return paragraph(problem, width, { symbol: icon("failed") });
     return wrong.length === 0
       ? paragraph([bold(`${name} is fine`)], width, { symbol: icon("done") })
-      : paragraph([bold(name), { text: `: ${wrong.join(", ")}` }], width, { symbol: icon("limited") });
+      : paragraph([bold(name), { text: `: ${wrong.join(", ")}` }], width, {
+          symbol: icon("limited"),
+        });
   });
 }
 
@@ -224,7 +232,12 @@ export function stopProcess(app: App, page: DiagnosticsPage): void {
     text: `${shorten(command, 200)}\nWhat it started ends with it. T3 Code does not say which thread it belongs to: if it is an agent, that thread loses the turn it works on.`,
     answers: [
       { key: "1", label: "Ask it to end", run: () => stop("interrupt") },
-      { key: "2", label: "End it at once", note: "it cannot save anything", run: () => stop("kill") },
+      {
+        key: "2",
+        label: "End it at once",
+        note: "it cannot save anything",
+        run: () => stop("kill"),
+      },
       { key: "n", label: "Let it go on", run: () => {} },
     ],
   });

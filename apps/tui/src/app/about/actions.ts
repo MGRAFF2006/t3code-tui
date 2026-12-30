@@ -38,9 +38,15 @@ function openLicences(app: App): void {
       laid =
         laid?.width === width
           ? laid
-          : { width, lines: reflowed(licenses).flatMap((line) =>
-                paragraph(/^-{20,}$/u.test(line) ? "─".repeat(Math.max(1, width - 4)) : line, width),
-              ), };
+          : {
+              width,
+              lines: reflowed(licenses).flatMap((line) =>
+                paragraph(
+                  /^-{20,}$/u.test(line) ? "─".repeat(Math.max(1, width - 4)) : line,
+                  width,
+                ),
+              ),
+            };
       return laid.lines;
     },
   });
@@ -91,18 +97,16 @@ function openAbout(app: App): void {
       const all = facts();
       const names = Math.max(...all.map(([name]) => measure(name))) + 2;
       return [
-      ...paragraph([bold("T3 Code in the terminal")], width),
-      ...paragraph(
-        "Not made by the T3 Code team. It works with the T3 Code of your machines.",
-        width,
-        {
-          style: QUIET,
-        },
-      ),
-      row(null, []),
-      ...all.map(([name, value]) =>
-        row(null, [quiet(padded(name, names)), { text: value }]),
-      ),
+        ...paragraph([bold("T3 Code in the terminal")], width),
+        ...paragraph(
+          "Not made by the T3 Code team. It works with the T3 Code of your machines.",
+          width,
+          {
+            style: QUIET,
+          },
+        ),
+        row(null, []),
+        ...all.map(([name, value]) => row(null, [quiet(padded(name, names)), { text: value }])),
       ];
     },
   });

@@ -37,6 +37,7 @@ function openMenu(app: App) {
           title: name,
           right: app.table.keyOf(action),
           disabled: possible === true ? null : possible,
+          ...(action.danger && { danger: true }),
           run: () => action.run(app),
         }));
     },

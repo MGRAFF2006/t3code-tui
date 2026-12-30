@@ -97,6 +97,7 @@ export function createEditing(
         title: `${name} is not there any more`,
         text: "It was removed or replaced while you edited it. Nothing was saved.",
         answers: [
+          { key: "n", label: "Decide later", run: () => {} },
           {
             key: "1",
             label: "Write it again with your text",
@@ -116,6 +117,7 @@ export function createEditing(
       title: `${name} was changed while you edited it`,
       text: "Nothing was saved. Which one stays?",
       answers: [
+        { key: "n", label: "Decide later", run: () => app.say(say) },
         {
           key: "1",
           label: "Yours",

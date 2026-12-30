@@ -43,9 +43,14 @@ function cleanupPieces(cleanup: Cleanup, now: number): ReadonlyArray<Piece<About
   ];
   return [
     heading("Last cleanup"),
-    part("cleanup", (width) => paragraph(words.join(", "), width, {
-      right: [quiet(since === "now" ? "just now" : `${since} ago`)],
-    }), { tight: true, stop: true }),
+    part(
+      "cleanup",
+      (width) =>
+        paragraph(words.join(", "), width, {
+          right: [quiet(since === "now" ? "just now" : `${since} ago`)],
+        }),
+      { tight: true, stop: true },
+    ),
     ...entries.map(({ what, result, why }, index) =>
       part(
         `entry:${index}`,
@@ -99,7 +104,9 @@ export function storagePieces(
             (width) => [
               row(null, [{ text: "Database" }], [{ text: sizeOf(database.bytes) }]),
               ...(database.reclaimable > 0
-                ? paragraph(`${sizeOf(database.reclaimable)} of it is empty.`, width, { style: QUIET })
+                ? paragraph(`${sizeOf(database.reclaimable)} of it is empty.`, width, {
+                    style: QUIET,
+                  })
                 : []),
               ...(database.why === null ? [] : paragraph(database.why, width, { style: QUIET })),
             ],
@@ -149,7 +156,9 @@ export function cleanUp(app: App, page: StoragePage): void {
             .then((ok) => {
               const last = page.live().get().lastCleanup;
               if (ok && last)
-                app.say(`${count(last.removed, "thing")} removed, ${sizeOf(last.freed)} came free.`);
+                app.say(
+                  `${count(last.removed, "thing")} removed, ${sizeOf(last.freed)} came free.`,
+                );
             }),
       },
       { key: "n", label: "Not now", run: () => {} },

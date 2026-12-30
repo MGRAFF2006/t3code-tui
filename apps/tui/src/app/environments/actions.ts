@@ -116,13 +116,14 @@ export const environmentActions: ReadonlyArray<Action> = [
   {
     id: "environment.forget",
     name: "Remove it from this terminal",
+    danger: true,
     terms: ["forget", "delete"],
     keys: ["x"],
     where: ["environments"],
     on: "machine",
     help: "remove the machine",
     when: (app) => machineOf(app) !== null,
-    run: withMachine((app, _list, machine) => forget(app, machine)),
+    run: withMachine(forget),
   },
   ...handOffActions,
 ];

@@ -15,12 +15,12 @@
    Regenerate title
    Never settle by itself
    Archive thread
-   Delete thread
    Add to group
    Tags
    Thread details
    Export as Markdown
-   ↓ 5 more
+   Copy link
+   ↓ 6 more
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands

@@ -6,6 +6,8 @@ export interface Row {
   readonly key: string;
   readonly icon: Span | null;
   readonly title: string;
+  /** Quiet words behind the title, for rows that would look the same otherwise. */
+  readonly note?: string | undefined;
   /** Loud: needs you or is new. Quiet: nothing to do here. */
   readonly tone: "loud" | "normal" | "quiet";
   /** From left to right, one for each column of the page. */

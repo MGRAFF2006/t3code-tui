@@ -15,7 +15,6 @@
  ▸ 1 snoozed   ▸ 61 settled               │
                                           │
                                           │
-                                          │
                                           │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
                                           │▎  Settle thread                                                           s
                                           │   Snooze thread                                                           z
@@ -26,7 +25,6 @@
                                           │   Regenerate title
                                           │   Never settle by itself
                                           │   Archive thread
-                                          │   Delete thread
                                           │   Add to group
                                           │   Tags
                                           │   Thread details
@@ -36,6 +34,8 @@
                                           │   Copy the command that opens it in another terminal
                                           │   Change where this thread works
                                           │   Continue on another environment
+                                          │
+                                          │   Delete thread
                                           │
 ──────────────────────────────────────────│─ n of m
  scoreboard  Pinned                       │ ❯ Type to filter
@@ -56,12 +56,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  eeeeeeeeeee   eeeeeeeeeeee               c
                                           c
                                           c
-                                          c
                                           c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccc
                                           chiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
                                           c                                                                           e
                                           c                                                                           e
                                           c                                                                           e
+                                          c
                                           c
                                           c
                                           c

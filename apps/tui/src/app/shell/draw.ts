@@ -8,6 +8,7 @@ import type { Line, Span, Surface } from "../../ui/types.ts";
 import type { Page, PageLine } from "../types.ts";
 import {
   clickRow,
+  markedRows,
   type OpenSheet,
   rowsOf,
   type SheetHost,
@@ -76,7 +77,7 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
       right: below > 0 ? [quiet(`↓ ${below} more`)] : top > 0 ? [quiet(`↑ ${top} above`)] : [],
     };
   }
-  const rows = rowsOf(open);
+  const rows = markedRows(open);
   const text = sheet.kind === "choose" && sheet.text ? paragraph(sheet.text, width) : [];
   const above = text.length > 0 ? text.length + 1 : 0;
   const share = sheet.kind === "pick" && sheet.long ? Math.floor(screen / 3) : most - above;
@@ -142,7 +143,7 @@ function statusOf(options: DrawPage, width: number, below: number): StatusRow {
   if (open?.sheet.kind === "ask") return { left: [bold(titleText(open.sheet.title))], right: [] };
   if (open?.sheet.kind === "text") return { left: [quiet(open.sheet.status)], right: [] };
   if (open?.sheet.kind === "pick") {
-    const shown = rowsOf(open).length;
+    const shown = rowsOf(open).filter(({ gap }) => !gap).length;
     const total = Math.max(shown, open.sheet.total?.() ?? open.sheet.rows("").length);
     return { left: [], right: [quiet(`${shown} of ${total}`)] };
   }

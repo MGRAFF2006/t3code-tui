@@ -18,6 +18,7 @@ import {
 import type { App, OptionGroup, Page } from "../types.ts";
 import { openAdd } from "../projects/add.ts";
 import { cloningOf } from "../projects/clones.ts";
+import { folderHint } from "../projects/names.ts";
 import { withLayout } from "./layout.ts";
 import {
   endFlight,
@@ -387,7 +388,7 @@ export function createNewThread(
           .map((each) => ({
             key: `project:${each.environmentId}:${each.id}`,
             label: each.title,
-            note: label(each),
+            note: [folderHint(app, each), label(each)].filter(Boolean).join("  "),
             on: each === project,
             set: () => useProject(each, each.path),
           })),
@@ -533,7 +534,13 @@ export function createNewThread(
       const picked = choice();
       const [place, note] = workspaceWords(ownWorktrees() ?? workspace(), branches);
       const rows: ReadonlyArray<readonly [string, string, string]> = [
-        ["Project", project?.title ?? "none yet", why],
+        [
+          "Project",
+          project?.title ?? "none yet",
+          [project && why !== project.path ? folderHint(app, project) : null, why]
+            .filter(Boolean)
+            .join(", "),
+        ],
         ...(project?.scratch ? [] : [["Workspace", place, note] as const]),
         ...(options.group ? [["Group", options.group.name, ""] as const] : []),
         several.length > 1

@@ -39,11 +39,8 @@ export const machineActions: ReadonlyArray<Action> = [
     ["processes", "health", "memory", "load", "log", "errors", "report"],
     (app, id) => app.push(createDiagnosticsPage(app, id)),
   ),
-  opener(
-    "storage",
-    "Storage",
-    ["disk", "space", "cleanup", "database", "worktrees"],
-    (app, id) => app.push(createStoragePage(app, id)),
+  opener("storage", "Storage", ["disk", "space", "cleanup", "database", "worktrees"], (app, id) =>
+    app.push(createStoragePage(app, id)),
   ),
   {
     id: "machine.switch",

@@ -25,7 +25,6 @@
                                                         │
                                                         │
                                                         │
-                                                        │
                                                         │───────────────── Actions for Größere Anzeige für 日本語 names 🥋 ─────────────────────────────────────────────────────────────────────────────
                                                         │                 ▎  Settle thread                                                                                          s
                                                         │                    Snooze thread                                                                                          z
@@ -36,7 +35,6 @@
                                                         │                    Regenerate title
                                                         │                    Never settle by itself
                                                         │                    Archive thread
-                                                        │                    Delete thread
                                                         │                    Add to group
                                                         │                    Tags
                                                         │                    Thread details
@@ -46,6 +44,8 @@
                                                         │                    Copy the command that opens it in another terminal
                                                         │                    Change where this thread works
                                                         │                    Continue on another environment
+                                                        │
+                                                        │                    Delete thread
                                                         │
 ────────────────────────────────────────────────────────│─ n of m ──────────────────
  scoreboard  Pinned                                     │                  ❯ Type to filter
@@ -76,12 +76,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
-                                                        c
                                                         cccccccccccccccccc aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                 hiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
+                                                        c
                                                         c
                                                         c
                                                         c

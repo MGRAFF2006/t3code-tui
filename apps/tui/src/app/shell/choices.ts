@@ -1,12 +1,13 @@
 /** A page that only asks where to go from here, for the moments when there is nothing else to show. */
 import {
   answerRow,
-  clickedRow,
   drawRows,
-  movePick,
+  followPick,
   PICK_START,
   type PickState,
+  type SheetRow,
   sizedPick,
+  stepPick,
 } from "../../ui/blocks/sheet.ts";
 import { bold, paragraph, QUIET } from "../../ui/blocks/text.ts";
 import type { App, Page } from "../types.ts";
@@ -31,6 +32,14 @@ export function createChoices(
 ): Page {
   const { key, title, heading, text, choices } = input;
   let pick: PickState = PICK_START;
+  const rowsOf = (all: ReadonlyArray<Choice>): ReadonlyArray<SheetRow> => {
+    const names = Math.max(0, ...all.map(({ label }) => label.length));
+    return all.map(({ label, note }, index) => ({
+      ...answerRow(String(index + 1), label.padEnd(names), note),
+      // The numbers belong to the places, the bar to the choice.
+      key: label,
+    }));
+  };
   return {
     key,
     title: () => ({ text: title }),
@@ -53,11 +62,15 @@ export function createChoices(
     foot: () => [],
     moves: {
       step: (by) => {
-        pick = movePick(pick, choices().length, by);
+        const rows = rowsOf(choices());
+        pick = stepPick(followPick(pick, rows), rows, by);
         app.redraw();
       },
       enter: () => {
-        if (pick.mark !== null) choices()[pick.mark]?.run();
+        const { key } = pick;
+        choices()
+          .find(({ label }) => label === key)
+          ?.run();
       },
     },
     event: (event) => {
@@ -69,15 +82,12 @@ export function createChoices(
     body: (surface, view) => {
       const { width, height } = surface;
       const all = choices();
-      const names = Math.max(0, ...all.map(({ label }) => label.length));
-      const rows = all.map(({ label, note }, index) =>
-        answerRow(String(index + 1), label.padEnd(names), note),
-      );
+      const rows = rowsOf(all);
       const said = paragraph(text(), width, { style: QUIET });
       const y = Math.max(0, Math.floor((height - said.length - rows.length - 2) / 2));
       surface.text(3, y, [bold(heading())]);
       said.forEach((line, index) => surface.line(y + 1 + index, line));
-      pick = sizedPick(pick, rows.length, rows.length);
+      pick = sizedPick(followPick(pick, rows), rows.length, rows.length);
       drawRows(
         surface.sub({ x: 0, y: y + said.length + 2, width, height: rows.length }),
         pick,
@@ -87,7 +97,7 @@ export function createChoices(
           empty: "",
           onWheel: () => {},
           onClick: (index) => {
-            pick = clickedRow(pick, index);
+            pick = { ...pick, mark: index, key: rows[index]?.key };
             choices()[index]?.run();
           },
         },

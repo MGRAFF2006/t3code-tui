@@ -52,6 +52,8 @@ export interface Action {
   readonly on?: string;
   /** It can be done with several ticked rows at once. */
   readonly many?: boolean;
+  /** It takes something away for good. In `m` it stands last, apart from the others. */
+  readonly danger?: boolean;
 }
 
 /** One hint: an action by its id, with other words where they say more, or something of the page's own. */
@@ -231,6 +233,7 @@ export interface ChooseSheet extends SheetBase {
   readonly text?: string;
   /** Without the empty row below it, for a question that should hide as little as possible. */
   readonly low?: boolean;
+  /** The answer with `n` changes nothing. It is shown first, wherever it stands here. */
   readonly answers: ReadonlyArray<{
     readonly key: string;
     readonly label: string;

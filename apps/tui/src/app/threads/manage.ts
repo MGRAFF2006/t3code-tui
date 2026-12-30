@@ -149,7 +149,7 @@ export const manageActions: ReadonlyArray<Action> = [
   {
     id: "thread.pin",
     name: (app) => (allPinned(app) ? "Unpin thread" : "Pin thread"),
-    terms: ["top", "keep"],
+    terms: ["pin", "unpin", "top", "keep"],
     on: "thread",
     many: true,
     when: (app) => anyCan(app, (row) => connected(app, row)),
@@ -234,6 +234,7 @@ export const manageActions: ReadonlyArray<Action> = [
   {
     id: "thread.delete",
     name: "Delete thread",
+    danger: true,
     terms: ["remove", "forever"],
     on: "thread",
     many: true,

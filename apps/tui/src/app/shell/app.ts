@@ -1,12 +1,13 @@
 /** The running program: pages, sheets and results, drawn as one screen. */
-import type { Terminal } from "../../term/types.ts";
+import type { Terminal, TerminalEvent } from "../../term/types.ts";
 import { drawHints } from "../../ui/blocks/bars.ts";
+import { takeMark } from "../../ui/blocks/marks.ts";
 import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import { wrap } from "../../ui/text/wrap.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
-import type { T3Client, ThreadRef } from "../../client/types.ts";
+import type { Result, T3Client, ThreadRef } from "../../client/types.ts";
 import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
 import { createConversation } from "../conversation/page.ts";
@@ -14,15 +15,17 @@ import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
+import { nameOf } from "../keys.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { route, type RouteHost } from "./route.ts";
-import { openSheet, type OpenSheet, sheetHints } from "./sheets.ts";
+import { openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
 import { createStack } from "./stack.ts";
-import { createTable, hintsOf } from "./table.ts";
+import { createSteadyMark } from "./steady-mark.ts";
+import { actionFor, createTable, hintsOf } from "./table.ts";
 import { createUndo, pageOf, undoneWords } from "./undo.ts";
 
 const SECOND = 1_000;
@@ -30,6 +33,8 @@ const MINUTE = 60_000;
 /** Letters of a title in front of what failed. */
 const NAMED = 32;
 const SLOW_MS = 300;
+const MISTAKE =
+  "This did not work because of a mistake in this client. Check whether it went through.";
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -63,6 +68,9 @@ export function createApp(options: AppOptions): RunningApp {
   let title = "";
   /** While somebody else has the screen nothing on it counts as read. */
   let watched = true;
+  const steadyMark = createSteadyMark(clock.now);
+  /** The page or sheet the keys go to. */
+  const place = () => sheets.at(-1) ?? active();
   let stopTick: (() => void) | null = null;
   let tickEvery = 0;
 
@@ -74,6 +82,16 @@ export function createApp(options: AppOptions): RunningApp {
     lastActive = active();
     return visits;
   };
+  /** Letters are text here. */
+  const isTyping = () => {
+    const sheet = sheets.at(-1);
+    if (sheet) return sheet.line !== null;
+    const page = active();
+    return page.line?.()?.focused === true || page.shell?.typing() === true;
+  };
+  const actsOnRow = (event: TerminalEvent) =>
+    event.type === "key" &&
+    actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
 
   const configure = () =>
@@ -214,12 +232,13 @@ export function createApp(options: AppOptions): RunningApp {
       if (feedback.notice()?.kind === "said") feedback.clear();
       const from = active();
       const visit = visitNow();
-      const working = work();
+      const working = (async () => work())();
       // Most answers come at once. Only what takes longer says so.
       const stopWaiting = clock.later(SLOW_MS, () => {
         void app.busy(done.busy ?? "One moment", working);
       });
-      const result = await working;
+      // What is thrown is a mistake of this client. It must not take the program with it.
+      const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
       stopWaiting();
       if (!result.ok) {
         const elsewhere = active() === from ? null : from.thread?.();
@@ -383,6 +402,9 @@ export function createApp(options: AppOptions): RunningApp {
       surface.text(0, 0, problem);
       return;
     }
+    // What a form was about can be gone, such as a machine that another window removed.
+    const form = sheets.at(-1);
+    if (form?.sheet.kind === "form" && rowsOf(form).length === 0) host.cancel(form);
     const inList = stack.focus() === "list";
     const top = stack.top();
     const wide = top?.place === "wide";
@@ -436,6 +458,7 @@ export function createApp(options: AppOptions): RunningApp {
     for (const x of layout.dividers)
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
     drawBottom(surface, sheet, bottom);
+    steadyMark.drawn(place(), takeMark());
     show(drawn);
     const open = top?.thread?.();
     alerts.working(open != null && app.rowOf(open)?.runningSince != null);
@@ -470,7 +493,7 @@ export function createApp(options: AppOptions): RunningApp {
     const { width, height } = surface;
     const y = height - 1;
     const page = active();
-    const typing = sheet ? sheet.line !== null : page.line?.()?.focused === true;
+    const typing = isTyping();
     const all = app.table.find(
       typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys",
     );
@@ -533,6 +556,10 @@ export function createApp(options: AppOptions): RunningApp {
       watched = event.focused;
       alerts.focus(watched);
       if (!watched) show([]);
+    } else if (
+      !steadyMark.takes(place(), event, { typing: isTyping(), acts: () => actsOnRow(event) })
+    ) {
+      // The row under the bar went away a moment ago, and this key was meant for it.
     } else if (event.type !== "mouse") {
       const page = active();
       const notice = feedback.notice();

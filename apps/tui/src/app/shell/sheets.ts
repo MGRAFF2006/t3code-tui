@@ -11,13 +11,16 @@ import {
 import {
   answerRow,
   CHOOSE_START,
-  movePick,
+  clickedRow,
+  dangerLast,
+  followPick,
   PICK_START,
   type PickState,
   restartPick,
   type SheetRow,
+  stepPick,
 } from "../../ui/blocks/sheet.ts";
-import type { AskSheet, PickRow, PickSheet, Sheet } from "../types.ts";
+import type { AskSheet, ChooseSheet, PickRow, PickSheet, Sheet } from "../types.ts";
 
 export interface OpenSheet {
   readonly sheet: Sheet;
@@ -30,8 +33,12 @@ export interface OpenSheet {
 
 const PAGE = 8;
 
+/** The answer that changes nothing stands first, so that the first arrow key marks it. */
+const safeFirst = ({ answers }: ChooseSheet) =>
+  answers.toSorted((a, b) => Number(b.key === "n") - Number(a.key === "n"));
+
 export const openSheet = (sheet: Sheet): OpenSheet => ({
-  sheet,
+  sheet: sheet.kind === "choose" ? { ...sheet, answers: safeFirst(sheet) } : sheet,
   pick: sheet.kind === "choose" ? CHOOSE_START : PICK_START,
   line: hasLine(sheet)
     ? createLine({
@@ -50,8 +57,20 @@ export function rowsOf(open: OpenSheet): ReadonlyArray<SheetRow> {
   const { sheet } = open;
   if (sheet.kind === "choose")
     return sheet.answers.map(({ key, label, note }) => answerRow(key, label, note));
-  if (sheet.kind === "pick") return sheet.rows(open.line ? lineText(open.line) : "");
-  return sheet.kind === "form" ? sheet.rows() : [];
+  if (sheet.kind === "pick") return dangerLast(sheet.rows(open.line ? lineText(open.line) : ""));
+  return sheet.kind === "form" ? dangerLast(sheet.rows()) : [];
+}
+
+/** The rows as they are now, with the mark still on its own. */
+export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
+  const rows = rowsOf(open);
+  if (open.sheet.kind === "pick" || open.sheet.kind === "form")
+    open.pick = followPick(
+      open.pick,
+      rows,
+      open.line !== null && lineText(open.line).trim() !== "",
+    );
+  return rows;
 }
 
 export interface SheetHost {
@@ -69,6 +88,8 @@ export function takeLineStep(open: OpenSheet, step: LineStep, host: SheetHost): 
   if (before !== lineText(step.state)) open.pick = restartPick(open.pick);
 }
 
+const canRun = (row: SheetRow): row is PickRow => row.gap !== true;
+
 function choose(open: OpenSheet, index: number, host: SheetHost): void {
   const { sheet } = open;
   if (sheet.kind === "choose") {
@@ -76,26 +97,30 @@ function choose(open: OpenSheet, index: number, host: SheetHost): void {
     if (answer) host.finish(open, answer.run);
     return;
   }
-  const row = rowsOf(open)[index] as PickRow | undefined;
-  if (!row) return;
+  const row = rowsOf(open)[index];
+  if (!row || !canRun(row)) return;
   if (row.disabled != null) host.fail(row.disabled);
   else if (row.keep || sheet.kind === "form") row.run();
   else host.finish(open, row.run);
 }
 
 export function clickRow(open: OpenSheet, index: number, host: SheetHost): void {
-  open.pick = { ...open.pick, mark: index };
+  open.pick = { ...clickedRow(open.pick, index), key: rowsOf(open)[index]?.key };
   choose(open, index, host);
 }
 
 export const wheelRows = (open: OpenSheet, by: number) => {
-  open.pick = movePick(open.pick, rowsOf(open).length, by);
+  open.pick = stepPick(open.pick, markedRows(open), by);
 };
 
 function submit(open: OpenSheet, host: SheetHost): void {
-  const { sheet, line, pick } = open;
+  const { sheet, line } = open;
   if (sheet.kind !== "ask") {
-    if (pick.mark !== null) choose(open, pick.mark, host);
+    const meant = open.pick.key;
+    markedRows(open);
+    const { mark, key } = open.pick;
+    // The row can have gone since the last frame. What has the mark now is not what they saw.
+    if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
     return;
   }
   const problem = sheet.run(line ? lineText(line) : "");
@@ -120,7 +145,7 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
     if (move !== undefined && plain && !event.shift && sheet.kind !== "ask") {
       if (sheet.kind === "text")
         open.pick = { ...open.pick, top: Math.max(0, open.pick.top + move) };
-      else open.pick = movePick(open.pick, rowsOf(open).length, move);
+      else open.pick = stepPick(open.pick, markedRows(open), move);
       return true;
     }
     if (event.key === "enter" && plain && !event.shift) {
@@ -162,7 +187,8 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
     label,
     run: () => submit(open, host),
   });
-  const marked = open.pick.mark === null ? undefined : rowsOf(open)[open.pick.mark];
+  const rows = markedRows(open);
+  const marked = open.pick.mark === null ? undefined : rows[open.pick.mark];
   const own = (marked as PickRow | undefined)?.enter;
   const out: Hint = { keys: "Esc", label: "back", out: true, run: () => host.cancel(open) };
   const move: Hint = { keys: "↑↓", label: "move" };

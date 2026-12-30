@@ -75,7 +75,7 @@ it("asks before it settles a thread whose subagent still works", async () => {
 
 it("snoozes until a time that was typed", async () => {
   const test = createTestApp();
-  await test.play("<ctrl+k>member<enter><escape>z", "c", "bald<enter>");
+  await test.play("<ctrl+k>member<enter><escape>z", "5", "bald<enter>");
   expect(test.screen.text()).toContain("Write it like 3h");
   await test.play("<ctrl+u>2 days<enter>");
   expect(row(test, "Move member")?.shelf).toBe("snoozed");

@@ -125,3 +125,13 @@ it.each([
   await test.play("<end><ctrl+n>");
   expect(test.screen.text()).toMatch(row);
 });
+
+it("two projects of one name say which folder they are", async () => {
+  const client = createFakeClient();
+  const [own, ...others] = client.overview.get().projects;
+  const other = others.find(({ environmentId }) => environmentId !== own!.environmentId)!;
+  await client.updateProject(other.environmentId, other.id, { title: own!.title });
+  const test = createTestApp({ client, size: [110, 40] });
+  await test.play("<ctrl+k>projects<enter>");
+  expect(test.screen.text().match(/scoreboard +~\/Projects\/\w+/gu)?.length).toBe(2);
+});

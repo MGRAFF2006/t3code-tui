@@ -19,7 +19,7 @@
    Finished task 3  scoreboard                                              21d
    Finished task 5  scoreboard                                              23d
    Finished task 7  scoreboard                                              25d
-   ↓ 34 more
+   ↓ 35 more
 
 ─ n of m
  ❯ score

@@ -418,7 +418,12 @@ export function openTask(
       ...(task?.webhook
         ? [
             {
-              ...formRow("address", "Address", masked(task.webhook.address), "Enter copies all of it"),
+              ...formRow(
+                "address",
+                "Address",
+                masked(task.webhook.address),
+                "Enter copies all of it",
+              ),
               enter: "copy",
               run: () => copyKey(app, task.webhook!.address),
             },

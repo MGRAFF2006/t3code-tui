@@ -101,7 +101,9 @@ it("never lets a webhook task lose its rules by another time", async () => {
 });
 
 it("takes the project of the folder it was started in, or that of the open thread", async () => {
-  const folder = createTestApp().app.overview().projects.find(({ title }) => title === "scoreboard")!.path;
+  const folder = createTestApp()
+    .app.overview()
+    .projects.find(({ title }) => title === "scoreboard")!.path;
   const project = async (steps: string) => {
     const test = createTestApp({ size: [120, 40], folder });
     await test.play(steps, OPEN, "G", "<enter>");

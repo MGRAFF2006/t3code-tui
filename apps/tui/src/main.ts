@@ -35,11 +35,20 @@ else if (given.kind === "wrong") {
 }
 
 async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run" }>) {
-  const [{ openTerminal }, { createRenderer }, { createApp }, settings] = await Promise.all([
+  const [
+    { openTerminal },
+    { createRenderer },
+    { createApp },
+    settings,
+    { keepLastWords },
+    { clientFolders },
+  ] = await Promise.all([
     import("./term/terminal.ts"),
     import("./ui/renderer.ts"),
     import("./app/shell/app.ts"),
     import("./app/settings.ts"),
+    import("./app/last-words.ts"),
+    import("./client/files.ts"),
   ]);
   const { client, clock } =
     demo === null
@@ -55,6 +64,7 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
         }
       : (await import("./app/demo.ts")).demoClient(demo);
 
+  if (demo === null) keepLastWords(clientFolders().state, version);
   // The terminal remembers how it finds the keyboard and leaves it so, therefore as the shell had it.
   process.stdin.setRawMode(false);
   const terminal = openTerminal();

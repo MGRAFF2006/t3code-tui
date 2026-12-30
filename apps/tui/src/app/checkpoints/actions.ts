@@ -59,6 +59,7 @@ function rewind(app: App, desk: Desk, message: Message): void {
       title: `Rewind to ${clockTime(message.at)}`,
       text: `${yours === 0 ? "This message and its answer leave" : `This message, ${count(yours, "later one")} of yours and the answers leave`} the thread. Its text goes into the box.`,
       answers: [
+        { key: "n", label: "Leave the thread as it is", run: () => {} },
         { key: "1", label: "Keep the files as they are", run: () => go(false) },
         ...(can.files ? [{ key: "2", label: "Also restore the files", run: () => go(true) }] : []),
       ],

@@ -45,7 +45,7 @@
                                                         │                    Finished task 19  scoreboard                                                                         37d
                                                         │                    Finished task 21  scoreboard                                                                         39d
                                                         │                    Finished task 23  scoreboard                                                                         41d
-                                                        │                    ↓ 26 more
+                                                        │                    ↓ 27 more
                                                         │
 ────────────────────────────────────────────────────────│─ n of m ──────────────────
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ score

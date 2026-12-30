@@ -19,6 +19,7 @@ import { count } from "../format.ts";
 import { shortFolder } from "../terminal/list.ts";
 import type { ThreadList } from "../threads/page.ts";
 import type { App } from "../types.ts";
+import { folderHint } from "./names.ts";
 import { keyOf, type ProjectPage } from "./target.ts";
 
 const ARCHIVED = "fold:archived";
@@ -55,6 +56,7 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
     key: keyOf(project),
     icon: null,
     title: project.title,
+    note: folderHint(app, project),
     tone: project.archived ? "quiet" : "normal",
     columns: [
       quiet(project.pinned ? "Pinned" : ""),

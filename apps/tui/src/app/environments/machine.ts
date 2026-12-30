@@ -2,6 +2,8 @@
 import type { Machine, MachineList, MachineRoute } from "../../client/areas/machines/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
+import { shorten } from "../../ui/text/cells.ts";
+import { count } from "../format.ts";
 import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
 import { openPorts } from "./ports.ts";
@@ -82,6 +84,7 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
             say: `${route.name} is removed.`,
           }),
       },
+      { key: "n", label: "Leave it", run: () => {} },
     ],
   });
 }
@@ -120,6 +123,31 @@ export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
       ...paragraph(headline, width, { style: { bold: true } }),
       ...steps.flatMap((step) => paragraph(step, width, { symbol: { text: "-" } })),
     ],
+  });
+}
+
+/** Whether others reach a machine is decided where T3 Code runs there, so all that helps here is what to type. */
+const REACHES: ReadonlyArray<readonly [who: string, command: string]> = [
+  ["From everywhere, over T3 Connect", "t3 connect link"],
+  ["From devices in the same network", "t3 up --lan"],
+  ["From your tailnet, over HTTPS", "t3 serve --tailscale-serve"],
+  ["Shows how it is reached now", "t3 status"],
+];
+function openReach(app: App, { label }: Machine): void {
+  app.open({
+    kind: "pick",
+    title: `How others reach ${label}`,
+    placeholder: "Type to filter",
+    enter: "copy the command",
+    rows: (query) =>
+      REACHES.filter(([who, command]) =>
+        `${who} ${command}`.toLowerCase().includes(query.trim().toLowerCase()),
+      ).map(([who, command]) => ({
+        key: command,
+        title: who,
+        right: command,
+        run: () => app.copy(command, `Command for ${label}`),
+      })),
   });
 }
 
@@ -196,15 +224,40 @@ export function turn(app: App, list: MachineList, { environmentId, on, label }: 
   });
 }
 
-export function forget(app: App, { environmentId, label }: Machine): void {
+const NAMED = 3;
+const listed = (names: ReadonlyArray<string>) =>
+  [
+    ...names.slice(0, NAMED).map((name) => `“${shorten(name, 40)}”`),
+    ...(names.length > NAMED ? [`${names.length - NAMED} more`] : []),
+  ].join(", ");
+
+export function forget(app: App, list: MachineList, machine: Machine): void {
+  const { environmentId, label, on } = machine;
+  const { count: drafts, titles } = app.client.draftsOf(environmentId);
   app.open({
     kind: "choose",
     title: `Remove ${label} from this terminal?`,
-    text: "Its threads leave the list, and drafts for it are deleted here. Nothing changes on the machine except that this terminal loses its access.",
+    text: [
+      "Its threads leave the list. Nothing changes on the machine except that this terminal loses its access.",
+      drafts === 0
+        ? ""
+        : `${count(drafts, "draft")} you did not send ${drafts === 1 ? "is" : "are"} deleted, and ^Z does not bring that back: ${listed(titles)}.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
     answers: [
+      ...(on
+        ? [
+            {
+              key: "u",
+              label: `Only stop using it${drafts === 0 ? "" : ", which keeps the drafts"}`,
+              run: () => turn(app, list, machine),
+            },
+          ]
+        : []),
       {
         key: "y",
-        label: "Remove it",
+        label: drafts === 0 ? "Remove it" : `Remove it and delete ${count(drafts, "draft")}`,
         run: () =>
           void app.busy(`Removing ${label}`, app.client.forget(environmentId)).then((done) => {
             if (done.ok) app.say(done.note ?? `${label} is removed.`);
@@ -279,6 +332,10 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
               run: () => openAccess(app, machine),
             },
             {
+              ...formRow("reach", "Reachable", "by whom, and what changes it"),
+              run: () => openReach(app, machine),
+            },
+            {
               ...formRow("ports", "Its ports", "open them on this computer"),
               run: () => openPorts(app, machine),
             },
@@ -300,7 +357,11 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
         ...formRow("use", "Used here", on ? "yes" : "no", on ? undefined : "it is only kept"),
         run: () => turn(app, list, machine),
       },
-      { ...formAction("forget", "Remove it from this terminal"), run: () => forget(app, machine) },
+      {
+        ...formAction("forget", "Remove it from this terminal"),
+        danger: true,
+        run: () => forget(app, list, machine),
+      },
     ];
   };
   app.open({
