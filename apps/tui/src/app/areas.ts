@@ -18,7 +18,6 @@ import { shellActions } from "./shell/actions.ts";
 import { moveActions } from "./shell/moves.ts";
 import { terminalActions, terminalCommands } from "./terminal/actions.ts";
 import { threadActions } from "./threads/actions.ts";
-import { usageActions } from "./usage/actions.ts";
 
 export interface Surroundings {
   readonly columns: () => number;
@@ -43,6 +42,5 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: projectActions, more: cloneCommands },
   { actions: connectActions },
   { actions: settingsActions, more: settingCommands },
-  { actions: usageActions },
   { actions: keysActions },
 ];
