@@ -42,10 +42,7 @@ export function createList(
   let list: Arranged = { body: [], pinned: [] };
   let height = 10;
   let wanted: string | null = marks.get(options.id) ?? null;
-  /** Until somebody moves, the bar is on the first row, also when rows come in above it. */
-  let moved = false;
   const set = (next: ListState) => {
-    moved = true;
     state = next;
     if (state.mark !== null) marks.set(options.id, state.mark);
     app.redraw();
@@ -73,13 +70,12 @@ export function createList(
         return { above: 0, below: 0 };
       }
       list = arrange(shown);
-      state = reconcile(moved ? state : LIST_START, list, height);
+      state = reconcile(state, list, height);
       if (wanted !== null) {
         const marked = markKey(state, list, height, wanted);
         if (marked.mark === wanted) {
           state = marked;
           wanted = null;
-          moved = true;
         }
       }
       const { above } = drawList(surface, {

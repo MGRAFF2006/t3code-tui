@@ -21,8 +21,10 @@ export function createMachineList(
       /** Why there are no rows, or what one has to know about them. */
       readonly words: string | null;
       readonly items: ReadonlyArray<Item>;
+      /** Its rows are still on their way. */
+      readonly loading?: boolean;
     };
-    /** Below all of them. */
+    /** Below all of them, once they are there. The bar would stay on it otherwise. */
     readonly last?: Item;
     readonly enter: () => void;
   },
@@ -39,7 +41,8 @@ export function createMachineList(
         : `${words[0]!.toUpperCase()}${words.slice(1)}`;
       return [{ kind: "heading", text }, ...own];
     });
-    return hosts().length > 0 && last ? [...all, last] : all;
+    const isWhole = hosts().length > 0 && !hosts().some((host) => entries(host).loading === true);
+    return isWhole && last ? [...all, last] : all;
   };
   return {
     ...createList(app, {

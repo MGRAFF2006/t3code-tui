@@ -44,7 +44,7 @@ export function createReader<About>(
   const { pieces, enter, copied } = options;
   let state: ReadingState = AT_START;
   let all: Measured = measureParts([], COPY_WIDTH, 1);
-  /** Until somebody moves, the bar is on the first part, also when parts come in above it. */
+  /** Until somebody moves, a part that goes away, such as `Loading`, leaves the bar to the first one. */
   let moved = false;
   const set = (next: ReadingState) => {
     moved = true;
@@ -60,8 +60,10 @@ export function createReader<About>(
     body: (surface, view) => {
       const parts = pieces().map(({ part }) => part);
       all = measureParts(parts, surface.width, surface.height);
-      if (state.mark === null || !moved) state = { ...toStart(state, all), follow: false };
-      else if (!parts.some(({ block }) => block.key === state.mark))
+      const isGone = !parts.some(({ block }) => block.key === state.mark);
+      if (state.mark === null || (isGone && !moved))
+        state = { ...toStart(state, all), follow: false };
+      else if (isGone)
         state = { ...state, mark: all.parts[markedIndex(state, all)]?.block.key ?? null };
       return drawReading(surface, state, all, {
         focused: view.active,

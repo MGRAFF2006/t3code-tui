@@ -132,3 +132,30 @@ it("shows the address of a webhook task and who may call it, and does not offer 
   await test.play("<pagedown><pagedown><enter>");
   expect(test.screen.text()).toContain("Everybody who knows the address  ✓");
 });
+
+it("leaves the bar on its row when tasks come and go above it, and begins with the first task", async () => {
+  const fake = createFakeClient();
+  let loading = true;
+  const client: typeof fake = {
+    ...fake,
+    scheduledTasks: (environmentId) => {
+      const all = fake.scheduledTasks(environmentId);
+      return {
+        ...all,
+        get: () => (loading ? { ...all.get(), loading, tasks: [] } : all.get()),
+      };
+    },
+  };
+  const test = createTestApp({ client, size: [80, 24] });
+  await test.play(OPEN);
+  expect(test.screen.text()).not.toContain("New task");
+  loading = false;
+  test.app.redraw();
+  await test.pass(500);
+  expect(test.screen.text()).toMatch(/▎.*Look at the backups/u);
+  await test.play("jj");
+  const [first] = tasksIn(test);
+  await test.client.scheduledTasks(machineOf(test)).remove(first!.id);
+  await test.pass(500);
+  expect(test.screen.text()).toMatch(/▎.*Backup alerts/u);
+});

@@ -72,6 +72,7 @@ export function createTasksPage(app: App, folder: string | null): TasksPage {
       const zone = zoneOf(timeZone, app.clock.now());
       const clock = zone.other === null ? null : `times are those of ${zone.other}`;
       return {
+        loading,
         words: problem ?? (loading ? "asking" : tasks.length > 0 ? clock : null),
         items: tasks.map((task) => rowOf({ host, task }, zone)),
       };
