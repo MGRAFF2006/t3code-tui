@@ -34,7 +34,7 @@ else if (given.kind === "wrong") {
   }
 }
 
-async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run" }>) {
+async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { kind: "run" }>) {
   const [
     { openTerminal },
     { createRenderer },
@@ -70,15 +70,16 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
   const terminal = openTerminal();
   const renderer = createRenderer(terminal);
   let leaving = false;
+  const file =
+    demo === null
+      ? settings.settingsFile(undefined, usualKeys)
+      : settings.settingsInMemory(demo === "first" ? {} : { symbols: "plain" });
   const app = createApp({
     terminal,
     renderer,
     client,
     clock,
-    settings:
-      demo === null
-        ? settings.settingsFile()
-        : settings.settingsInMemory(demo === "first" ? {} : { symbols: "plain" }),
+    settings: file,
     folder: process.cwd(),
     quit: () => {
       if (leaving) return;
@@ -107,6 +108,8 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
   answerSshQuestions(app);
   await connectAtStart(app, pair);
   if (thread === null) firstThread(app);
+  if (file.problem !== null) app.whenQuiet(file.problem);
+  if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");
   askWhenListed(app);
   await loadMatching();
   watchForUpdate({

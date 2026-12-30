@@ -98,6 +98,11 @@ it("with access that may only read, what changes something is dim and says why, 
   const last = () => test.screen.row(39);
   await test.play("<home>s");
   expect(last()).toContain("You may only read on");
+  await test.play("<ctrl+k>pin thread<enter>");
+  expect(last()).toContain("You may only read on");
+  await test.play("<ctrl+n>Hello<enter>");
+  expect(last()).toContain("Your text stays here.");
+  expect(test.screen.text()).toContain("Hello");
   await test.play("<ctrl+k>projects<enter><home>x");
   expect(last()).toContain("You may only read on");
   expect(test.app.isFree()).toBe(true);

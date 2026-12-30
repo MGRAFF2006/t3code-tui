@@ -12,6 +12,8 @@ export interface Choice {
   readonly label: string;
   readonly note?: string;
   readonly on: boolean;
+  /** It is saved like this already, so choosing it changes nothing. */
+  readonly same?: boolean;
   readonly set: () => Done;
 }
 

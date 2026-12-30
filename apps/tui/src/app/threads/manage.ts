@@ -2,6 +2,7 @@
 import type { Result, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import { projectOf } from "../new-thread/project.ts";
+import { mayNot } from "../rights.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
 import type { ThreadList } from "./page.ts";
@@ -9,6 +10,8 @@ import type { ThreadList } from "./page.ts";
 const onlyInList = ["list"];
 
 const connected = (app: App, row: ThreadRow): true | string => {
+  const refused = mayNot(app, row.ref.environmentId, "orchestration:operate");
+  if (refused !== null) return refused;
   const host = app.overview().hosts.find((each) => each.environmentId === row.ref.environmentId);
   return (
     host === undefined ||
@@ -134,10 +137,10 @@ const canMove =
     if (!row) return false;
     if (!row.pinned && app.settings().listOrder === "created")
       return "The list is in the order of age. Settings, “Order” changes that.";
-    if (row.moves[to]) return true;
-    if (row.shelf !== "active") return "Only threads that are not settled or snoozed can be moved.";
     const known = connected(app, row);
     if (known !== true) return known;
+    if (row.moves[to]) return true;
+    if (row.shelf !== "active") return "Only threads that are not settled or snoozed can be moved.";
     return `It is the ${to === "up" ? "first" : "last"} here${row.pinned ? " that is pinned" : ""} already.`;
   };
 const moveTo = (to: "up" | "down" | "top" | "bottom") => (app: App) => {

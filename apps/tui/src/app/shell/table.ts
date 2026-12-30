@@ -17,7 +17,7 @@ export const keyOf = (app: App, action: Action): string => {
 
 const LETTER = /^(shift\+)?.$/u;
 
-/** The action for a key in these places. The most specific place wins, and among equals the one that can run. */
+/** The action for a key in these places. The most specific place wins, among equals the one that can run, then one with its usual key. */
 export function actionFor(
   app: App,
   actions: ReadonlyArray<Action>,
@@ -33,7 +33,8 @@ export function actionFor(
     if (at < 0) continue;
     const now = possible(app, action);
     if (now === false) continue;
-    const rank = at * 2 + (now === true ? 0 : 1);
+    const isOwn = app.settings().keys[action.id] !== undefined;
+    const rank = at * 4 + (now === true ? 0 : 2) + (isOwn ? 1 : 0);
     if (best === null || rank < best.rank) best = { action, possible: now, rank };
   }
   return best;

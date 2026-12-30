@@ -61,5 +61,5 @@ const NAMES: Readonly<Record<string, string>> = {
 export function shownKey(name: string): string {
   if (name.startsWith("ctrl+")) return `^${shownKey(name.slice(5)).toUpperCase()}`;
   if (name.startsWith("shift+")) return name.slice(6).toUpperCase();
-  return NAMES[name] ?? name;
+  return NAMES[name] ?? (/^f\d+$/u.test(name) ? name.toUpperCase() : name);
 }

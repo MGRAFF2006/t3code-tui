@@ -48,15 +48,22 @@ export function whyFixed(action: Action): string | null {
 const isWhileTyping = (action: Action) => !LETTER.test(usual(action)[0] ?? "");
 
 /** The box takes some Ctrl keys for itself, such as `^A` and `^W`. */
-const boxTakes = (event: KeyEvent) =>
-  updateLine(createLine({ text: "one two", multiline: true }), event).handled;
+const boxTakes = (letter: string) =>
+  updateLine(createLine({ text: "one two", multiline: true }), {
+    type: "key",
+    key: letter,
+    ctrl: true,
+    alt: false,
+    shift: false,
+    text: null,
+  }).handled;
 
+export const NO_ALT =
+  "Alt cannot be used: in most terminals it arrives as Esc and the letter, which already mean something.";
 /** Why this key cannot be used for it. null: it can. */
-export function whyNot(action: Action, event: KeyEvent): string | null {
-  const name = nameOf(event);
-  const { key, ctrl, alt } = event;
-  if (alt)
-    return "Alt cannot be used: over SSH it arrives as Esc and the letter, which already mean something.";
+export function whyNot(action: Action, name: string): string | null {
+  const [, ctrl, alt, , key = ""] = /^(ctrl\+)?(alt\+)?(shift\+)?(.*)$/su.exec(name) ?? [];
+  if (alt) return NO_ALT;
   const same = SAME_BYTE[name];
   if (same !== undefined)
     return `In a terminal ${shownKey(name)} is ${same}, so it cannot be told apart.`;
@@ -70,20 +77,39 @@ export function whyNot(action: Action, event: KeyEvent): string | null {
   if (action.id === WAY_OUT && !ctrl)
     return "This one leads out of a shell, so it has to be a Ctrl key.";
   if (ctrl && !/^[a-z]$/u.test(key)) return "With Ctrl only letters arrive in every terminal.";
-  if (isWhileTyping(action) && boxTakes(event))
+  if (isWhileTyping(action) && boxTakes(key))
     return `${shownKey(name)} already does something in the text of the box.`;
   return null;
 }
 
-/** Another action that would no longer be reached with it: in one of the same places, or everywhere. */
-export function rivalOf(app: App, action: Action, key: string): Action | null {
-  const overlaps = (other: Action) =>
-    action.where === undefined ||
-    other.where === undefined ||
-    other.where.some((place) => action.where!.includes(place));
-  return (
-    app.table.all.find(
-      (other) => other !== action && overlaps(other) && app.table.keysOf(other).includes(key),
-    ) ?? null
+/** Every reading page is `read` and every page with a cursor `write`, whatever else it is. */
+const isWide = (place: string) => place === "read" || place === "write";
+/** `conversation` also holds while it is `conversation:write`. */
+const isWithin = (inner: string, outer: string) =>
+  inner === outer || inner.startsWith(`${outer}:`) || isWide(outer);
+const overlap = ({ where: some }: Action, { where: others }: Action) =>
+  some === undefined ||
+  others === undefined ||
+  some.some((one) => others.some((other) => isWithin(one, other) || isWithin(other, one)));
+
+/** The other actions that have this key somewhere where this one would need it. */
+export const rivalsOf = (app: App, action: Action, key: string): ReadonlyArray<Action> =>
+  app.table.all.filter(
+    (other) => other !== action && overlap(action, other) && app.table.keysOf(other).includes(key),
   );
+
+/** Why these two cannot swap: the other one, `theirs`, could not be reached with the old key. null: they can. */
+export function whyNoSwap(
+  app: App,
+  action: Action,
+  rival: Action,
+  old: string,
+  theirs: string,
+): string | null {
+  const fixed = whyFixed(rival);
+  if (fixed !== null) return fixed;
+  const isTaken = rivalsOf(app, rival, old).some((other) => other !== action);
+  return isTaken || whyNot(rival, old) !== null
+    ? `“${theirs}” cannot have ${shownKey(old)} for it${isTaken ? ", which something else has there" : isWhileTyping(rival) && !old.includes("+") ? ", because it also works while you type" : ""}. Give it another key first.`
+    : null;
 }

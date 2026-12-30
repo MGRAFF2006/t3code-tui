@@ -50,6 +50,7 @@ export function one<K extends Key>(
                 label,
                 ...(note !== undefined && { note }),
                 on: value === now,
+                same: value === app.settings()[key],
                 set: () => set(value),
               })),
           },

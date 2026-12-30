@@ -12,6 +12,8 @@ export type Arguments =
       readonly thread: string | null;
       readonly pair: string | null;
       readonly demo: Demo | null;
+      /** Keys of one's own are left out, so that they can be repaired. */
+      readonly usualKeys: boolean;
     };
 
 export const HELP = `T3 Code in the terminal
@@ -24,6 +26,7 @@ export const HELP = `T3 Code in the terminal
   )
     .slice(1, 4)
     .join(", ")})
+  t3-tui --usual-keys    starts without the keys you gave to actions
   t3-tui update          brings the newest version
   t3-tui --uninstall     removes the program, and your data if you want
   t3-tui --version
@@ -39,6 +42,7 @@ export function readArguments(given: ReadonlyArray<string>): Arguments {
   let thread: string | null = null;
   let pair: string | null = null;
   let demo: Demo | null = null;
+  let usualKeys = false;
   for (let index = 0; index < given.length; index += 1) {
     const [name, value] = given[index]!.startsWith("--")
       ? given[index]!.split(/=(.*)/su, 2)
@@ -46,7 +50,8 @@ export function readArguments(given: ReadonlyArray<string>): Arguments {
     if (name === "--help" || name === "-h") return { kind: "help" };
     if (name === "--version" || name === "-v") return { kind: "version" };
     if (name === "--licenses") return { kind: "licenses" };
-    if (name === "--pair") {
+    if (name === "--usual-keys") usualKeys = true;
+    else if (name === "--pair") {
       const link = value ?? given[(index += 1)];
       if (!link || !URL.canParse(link))
         return wrong("--pair needs the link that `t3 pair` prints on the other machine.");
@@ -60,5 +65,5 @@ export function readArguments(given: ReadonlyArray<string>): Arguments {
     else if (thread !== null) return wrong("Only one thread can be opened at the start.");
     else thread = name!;
   }
-  return { kind: "run", thread, pair, demo };
+  return { kind: "run", thread, pair, demo, usualKeys };
 }

@@ -11,6 +11,8 @@ export type ListColumn = (typeof COLUMNS)[number];
 export interface Settings {
   /** Keys the person gave to actions, by the id of the action. Each takes the place of its usual ones. */
   readonly keys: Readonly<Record<string, string>>;
+  /** They do not hold while the program runs, `--usual-keys`. Never saved. */
+  readonly keysRest: boolean;
   readonly listColumns: ReadonlyArray<ListColumn>;
   /** Pinned ones keep their own order. `created`: the newest first. */
   readonly listOrder: "changed" | "created";
@@ -64,6 +66,7 @@ export interface Settings {
 
 export const DEFAULTS: Settings = {
   keys: {},
+  keysRest: false,
   listColumns: ["state", "project", "machine", "age"],
   listOrder: "changed",
   listParts: "none",
@@ -100,6 +103,8 @@ export interface SettingsFile {
   /** Returns a sentence when it could not be saved. */
   readonly write: (settings: Settings) => string | null;
   readonly kept: Kept;
+  /** The file was there and could not be read. */
+  readonly problem: string | null;
 }
 
 const oneOf = <A>(value: unknown, allowed: ReadonlyArray<A>, fallback: A): A =>
@@ -116,6 +121,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
             ),
           )
         : {},
+    keysRest: false,
     listColumns: Array.isArray(raw.listColumns)
       ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
       : DEFAULTS.listColumns,
@@ -158,32 +164,40 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
   };
 }
 
-function parse(text: string | null): Readonly<Record<string, unknown>> {
+/** null: there is something else in it than settings. */
+function parse(text: string | null): Readonly<Record<string, unknown>> | null {
+  if (text === null || text.trim() === "") return {};
   try {
-    const value: unknown = JSON.parse(text ?? "{}");
+    const value: unknown = JSON.parse(text);
     return typeof value === "object" && value !== null && !Array.isArray(value)
       ? (value as Record<string, unknown>)
-      : {};
+      : null;
   } catch {
-    return {};
+    return null;
   }
 }
 
-export function settingsFile(folder?: string): SettingsFile {
+export function settingsFile(folder?: string, keysRest = false): SettingsFile {
   const path = NodePath.join(clientFolders(folder).config, "settings.json");
-  const raw = () => {
+  const text = () => {
     try {
-      return parse(readText(path));
+      return readText(path);
     } catch {
-      return {};
+      return null;
     }
   };
+  const first = parse(text());
   return {
     kept: keptFiles(folder),
-    read: () => decode(raw()),
-    write: (settings) => {
+    problem: first === null ? "settings.json cannot be read. The usual settings hold." : null,
+    read: () => ({ ...decode(parse(text()) ?? {}), keysRest }),
+    write: ({ keysRest: _, ...settings }) => {
       try {
-        writeText(path, `${JSON.stringify({ ...raw(), ...settings }, null, 2)}\n`);
+        const before = text();
+        const raw = parse(before);
+        if (raw === null && before !== null)
+          writeText(path.replace(/\.json$/u, ".broken.json"), before);
+        writeText(path, `${JSON.stringify({ ...raw, ...settings }, null, 2)}\n`);
         return null;
       } catch (error) {
         return `The settings could not be saved: ${error instanceof Error ? error.message : path}`;
@@ -197,6 +211,7 @@ export function settingsInMemory(initial: Partial<Settings> = {}): SettingsFile 
   let current: Settings = { ...DEFAULTS, ...initial };
   return {
     kept: keptInMemory(),
+    problem: null,
     read: () => current,
     write: (settings) => {
       current = settings;

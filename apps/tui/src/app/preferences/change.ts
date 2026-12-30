@@ -48,7 +48,7 @@ export function changeSetting(app: App, setting: Setting): void {
       ...choice,
       label: `${choice.label}${choice.on ? `  ${SYMBOLS.done}` : ""}`,
       run: () => {
-        say(app, setting, choice.label, choice.set());
+        if (choice.same !== true) say(app, setting, choice.label, choice.set());
       },
     }));
     if (choices.length <= KEYS)

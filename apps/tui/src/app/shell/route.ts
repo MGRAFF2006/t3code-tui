@@ -119,7 +119,8 @@ export function route(host: RouteHost, event: TerminalEvent): void {
     if (shell.send(event)) return;
   }
   if (event.type === "key") {
-    for (const each of pressed(event)) key(host, asEnter(host, each));
+    const isAsked = host.sheet() === null && host.app.page().wantsKey?.() === true;
+    for (const each of isAsked ? [event] : pressed(event)) key(host, asEnter(host, each));
     return;
   }
   if (event.type !== "paste") return;

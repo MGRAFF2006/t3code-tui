@@ -4,7 +4,7 @@ import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
-import { createKeysPage, isKeysPage } from "./page.ts";
+import { createKeysPage, giveAllBack, isKeysPage } from "./page.ts";
 
 const COLUMN = 36;
 const KEY = 8;
@@ -162,19 +162,17 @@ export const keysActions: ReadonlyArray<Action> = [
     },
     run: (app) => {
       const page = app.page();
-      if (isKeysPage(page)) page.giveBack("marked");
+      if (isKeysPage(page)) page.giveBack();
     },
   },
   {
     id: "keys.resetAll",
     name: "Give all usual keys back",
+    terms: ["reset", "keyboard", "shortcuts", "default"],
     on: "keys",
     when: (app) =>
-      isKeysPage(app.page()) &&
-      (Object.keys(app.settings().keys).length > 0 || "All of them are the usual ones."),
-    run: (app) => {
-      const page = app.page();
-      if (isKeysPage(page)) page.giveBack("all");
-    },
+      Object.keys(app.settings().keys).length > 0 ||
+      (isKeysPage(app.page()) && "All of them are the usual ones."),
+    run: giveAllBack,
   },
 ];

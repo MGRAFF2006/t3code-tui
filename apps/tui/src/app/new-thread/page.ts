@@ -6,6 +6,7 @@ import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
+import { mayNot } from "../rights.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
 import { loadPieces, withPieces } from "../conversation/pieces.ts";
@@ -206,6 +207,8 @@ export function createNewThread(
 
   /** Why it cannot start as it stands on the screen. */
   const obstacle = (): string | null => {
+    const refused = mayNot(app, project?.environmentId, "orchestration:operate");
+    if (refused !== null) return `${refused} Your text stays here.`;
     const gone = lost();
     if (gone !== null) return `${gone} is not there any more. ^O chooses another model.`;
     if (!defaults?.get() || choices().length === 0)

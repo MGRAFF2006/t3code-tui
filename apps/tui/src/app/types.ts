@@ -164,6 +164,8 @@ export interface Page {
   readonly beside?: () => ReadonlyArray<Span>;
   /** Events before anything else sees them. True: done. For suggestions and requests. */
   readonly before?: (event: TerminalEvent) => boolean;
+  /** It asks which key is pressed, so Alt with a letter is not taken for Esc and that letter. */
+  readonly wantsKey?: () => boolean;
   /** Everything no action and no line wanted. */
   readonly event?: (event: TerminalEvent) => boolean;
   /** `^R`: what it goes on with here, or null. */

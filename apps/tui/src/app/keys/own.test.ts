@@ -1,4 +1,9 @@
+// oxlint-disable effecttsgo/node-builtin-import -- the settings are a real file
 import { expect, it } from "vite-plus/test";
+import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+import { settingsFile } from "../settings.ts";
 import { createTestApp } from "../testing.ts";
 
 const marked = (test: ReturnType<typeof createTestApp>) =>
@@ -38,6 +43,13 @@ it("refuses with the reason what a terminal cannot tell apart or what always wor
   expect(hints(test)).toContain("in the text of the box");
   await test.play("<ctrl+k>");
   expect(hints(test)).toContain("always does the same");
+  await test.play("<alt+x>");
+  expect(hints(test)).toContain("Alt cannot be used");
+  expect(test.screen.text()).toContain("press a key");
+  // The same in a terminal of the old kind.
+  await test.play("<escape>x");
+  expect(hints(test)).toContain("Alt cannot be used");
+  await test.play("<enter>");
   await test.play("<escape>");
   expect(test.settings().keys).toEqual({});
   await to(test, "All keys");
@@ -54,4 +66,76 @@ it("names who has the key already, and swaps the two", async () => {
   expect(test.settings().keys).toEqual({});
   await test.play("<enter>z1");
   expect(test.settings().keys).toEqual({ "thread.settle": "z", "thread.snooze": "s" });
+});
+
+it("swaps only where both can be reached afterwards", async () => {
+  const test = createTestApp({ size: [110, 40] });
+  // A letter would be text in the box, and `^N` starts a thread from there too.
+  await to(test, "Settle thread");
+  await test.play("<enter><ctrl+n>");
+  expect(test.screen.text()).toContain("already is “New thread");
+  expect(test.screen.text()).toContain("cannot have s for it");
+  expect(test.screen.text()).not.toContain("Swap:");
+  await test.play("1<escape>");
+  expect(test.settings().keys).toEqual({});
+});
+
+it("gives the usual key back also to who had taken it", async () => {
+  const test = createTestApp({ size: [110, 40] });
+  await to(test, "Settle thread");
+  await test.play("<enter>z1");
+  await to(test, "Settle thread");
+  await test.play("x");
+  expect(test.settings().keys).toEqual({});
+  await test.play("<ctrl+z>");
+  expect(Object.keys(test.settings().keys)).toHaveLength(2);
+});
+
+it("does not let a file written by hand take the ways out", async () => {
+  const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-tui-keys-"));
+  try {
+    const config = NodePath.join(folder, "config");
+    NodeFS.mkdirSync(config, { recursive: true });
+    const path = NodePath.join(config, "settings.json");
+    const keys = {
+      "app.commands": "q",
+      "page.back": "f9",
+      "page.enter": "ctrl+y",
+      "app.keys": "f8",
+      "terminal.toggle": "t",
+      "thread.settle": "ctrl+k",
+      "app.quit": "ctrl+y",
+    };
+    NodeFS.writeFileSync(path, JSON.stringify({ keys }));
+    const test = createTestApp({ size: [110, 40], file: settingsFile(folder) });
+    await test.play("<home><ctrl+k>change keys<enter>");
+    expect(test.app.page().key).toBe("keys");
+    const of = (id: string) => test.app.table.keysOf(test.app.table.find(id)!);
+    expect(of("page.back")).toEqual(["escape"]);
+    expect(of("page.enter")).toEqual(["enter"]);
+    expect(of("app.keys")).toEqual(["?", "f1"]);
+    expect(of("terminal.toggle")).toEqual(["ctrl+t"]);
+    expect(of("app.quit")).toEqual(["ctrl+y"]);
+
+    const resting = settingsFile(folder, true);
+    expect(resting.read().keysRest).toBe(true);
+    resting.write({ ...resting.read(), bell: true });
+    expect(settingsFile(folder).read()).toMatchObject({ keys, keysRest: false, bell: true });
+
+    NodeFS.writeFileSync(path, '{ "keys": {,');
+    const broken = settingsFile(folder);
+    expect(broken.problem).toContain("cannot be read");
+    broken.write(broken.read());
+    expect(NodeFS.readFileSync(path.replace(".json", ".broken.json"), "utf8")).toContain("{,");
+  } finally {
+    NodeFS.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+it("finds an action by its name or its key", async () => {
+  const test = createTestApp({ size: [110, 40] });
+  await test.play("<ctrl+k>change keys<enter>", "f^d");
+  expect(marked(test)).toMatch(/diff.*\^D/iu);
+  await test.play("<ctrl+u>settle th<enter>y");
+  expect(test.settings().keys).toEqual({ "thread.settle": "y" });
 });
