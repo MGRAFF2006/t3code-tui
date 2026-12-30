@@ -439,6 +439,8 @@ export interface T3Client
     readonly interactionMode?: ProviderInteractionMode;
   }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
   settle(ref: ThreadRef, settled: boolean): Promise<Result>;
+  /** Puts a thread that was settled here back exactly where it was: its place, its pin and its snooze. */
+  undoSettle(ref: ThreadRef): Promise<Result>;
   /** Until a time in milliseconds, or null to wake it now. */
   snooze(ref: ThreadRef, until: number | null): Promise<Result>;
   /** The times set in T3's settings on this machine, soonest first, then "Indefinitely". */

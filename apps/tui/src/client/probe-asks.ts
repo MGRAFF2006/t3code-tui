@@ -1,5 +1,5 @@
 /** What an agent asks for and how a turn goes on. Needs the provider of `scripts/replay/add`. */
-// oxlint-disable effecttsgo/node-builtin-import -- a plain script
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- a plain script
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -251,4 +251,40 @@ async function defaults(client: T3Client) {
   report("an unknown access never starts", !wrong.ok, said(wrong));
 }
 
-export const asks = { defaults, box, secrets, turns };
+async function undo(client: T3Client) {
+  const thread = await begin(client, "suggestions", "Undo me.");
+  await until(thread, (value) => !value.running && !value.loading);
+  const { ref } = thread.get();
+  const row = () =>
+    client.overview.get().threads.find(({ ref: { threadId } }) => threadId === ref.threadId);
+  await until(client.overview, () => row()?.status === "ready");
+  const wake = Date.now() + 3_600_000;
+  await client.snooze(ref, wake);
+  await until(client.overview, () => row()?.shelf === "snoozed");
+  const settled = await client.settle(ref, true);
+  report(
+    "settle a snoozed thread",
+    settled.ok && (await until(client.overview, () => row()?.shelf !== "snoozed")),
+    said(settled),
+  );
+  const back = await client.undoSettle(ref);
+  report(
+    "undo puts it back to sleep",
+    back.ok &&
+      (await until(
+        client.overview,
+        () => row()?.shelf === "snoozed" && Math.abs((row()?.snoozedUntil ?? 0) - wake) < 1_000,
+      )),
+    back.ok ? row() : back,
+  );
+  const twice = await client.undoSettle(ref);
+  report("only once", !twice.ok, said(twice));
+  const first = ofKind(thread.get(), "message")[0];
+  thread.close();
+  const opened = client.open(ref);
+  const shown = first && (await opened.reveal(first.id));
+  report("a message can be shown while the thread still loads", shown?.ok === true, shown);
+  opened.close();
+}
+
+export const asks = { undo, defaults, box, secrets, turns };

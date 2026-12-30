@@ -388,6 +388,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     });
     return sent.ok ? { ...sent, ref } : sent;
   };
+  const beforeSettled = new Map<string, ThreadRow>();
   const held = fakeOlderEntries();
   const { print: printInTerminal, ...terminalArea } = fakeTerminals(
     simulation,
@@ -517,7 +518,24 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       return openFake(world, entry);
     },
     startThread: start,
-    settle: (ref, settled) => organize("settle", ref, { shelf: settled ? "settled" : "active" }),
+    settle: async (ref, settled) => {
+      const key = `${ref.environmentId}:${ref.threadId}`;
+      const row = entries.get(key)?.row;
+      const result = await organize("settle", ref, {
+        shelf: settled ? "settled" : "active",
+        ...(settled ? { pinned: false, snoozedUntil: null } : {}),
+      });
+      if (result.ok && settled && row) beforeSettled.set(key, row);
+      return result;
+    },
+    undoSettle: async (ref) => {
+      const row = beforeSettled.get(`${ref.environmentId}:${ref.threadId}`);
+      if (!row) return fail("There is nothing to undo for this thread.");
+      const { shelf, pinned, snoozedUntil } = row;
+      const result = await organize("undoSettle", ref, { shelf, pinned, snoozedUntil });
+      if (result.ok) beforeSettled.delete(row.key);
+      return result;
+    },
     snooze: (ref, time) =>
       organize("snooze", ref, {
         shelf: time === null ? "active" : "snoozed",

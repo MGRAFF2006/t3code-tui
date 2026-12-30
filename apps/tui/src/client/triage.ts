@@ -1,12 +1,17 @@
 /** Moving threads between the shelves, and naming them. */
 // oxlint-disable effecttsgo/global-date -- the edge between atoms and the interface
 import { type AtomCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { executeThreadUndo, planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { resolveSnoozePresets } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { commandResult, failure } from "./errors.ts";
+import { commandResult, done, failure } from "./errors.ts";
 import { wokeAt } from "./rows.ts";
 import type { ThreadServices } from "./thread.ts";
 import type { Result, T3Client, ThreadRef } from "./types.ts";
+
+const REOPEN = "The thread could not be reopened.";
+const PLACE = "The thread is open again, but not in its old place.";
 
 export function createTriage({
   atoms,
@@ -14,7 +19,7 @@ export function createTriage({
   hostLabel,
 }: ThreadServices): Pick<
   T3Client,
-  "settle" | "snooze" | "snoozeChoices" | "markUnread" | "markRead" | "rename"
+  "settle" | "undoSettle" | "snooze" | "snoozeChoices" | "markUnread" | "markRead" | "rename"
 > {
   const { commands } = atoms;
   const run = async <Input extends { readonly threadId: ThreadId }, A, E>(
@@ -33,11 +38,64 @@ export function createTriage({
       hostLabel(environmentId),
       fallback,
     );
+  /** Threads as they were before they were settled here. */
+  const before = new Map<string, EnvironmentThreadShell>();
   return {
-    settle: (ref, settled) =>
-      settled
-        ? run(commands.settle, ref, {}, "The thread could not be settled.")
-        : run(commands.unsettle, ref, { reason: "user" }, "The thread could not be reopened."),
+    settle: async (ref, settled) => {
+      const key = `${ref.environmentId}:${ref.threadId}`;
+      if (!settled) {
+        before.delete(key);
+        return run(commands.unsettle, ref, { reason: "user" }, REOPEN);
+      }
+      const shell = registry.get(atoms.threadShells.threadShellAtom(ref));
+      const result = await run(commands.settle, ref, {}, "The thread could not be settled.");
+      if (result.ok && shell !== null) before.set(key, shell);
+      return result;
+    },
+    undoSettle: async (ref) => {
+      const key = `${ref.environmentId}:${ref.threadId}`;
+      const shell = before.get(key);
+      if (shell === undefined) return failure("There is nothing to undo for this thread.");
+      const plan = planThreadUndo("settle", shell);
+      const result = await executeThreadUndo<Result>(
+        plan,
+        async (step) => {
+          switch (step.action) {
+            case "unsettle": {
+              const { restoreUnsettledAt } = step;
+              return run(
+                commands.unsettle,
+                ref,
+                {
+                  reason: "user",
+                  ...(restoreUnsettledAt === undefined ? {} : { restoreUnsettledAt }),
+                },
+                REOPEN,
+              );
+            }
+            case "reorderActive":
+              return run(commands.reorderActive, ref, { orderKey: step.orderKey }, PLACE);
+            case "pin":
+              return run(
+                commands.pin,
+                ref,
+                step.orderKey ? { orderKey: step.orderKey } : {},
+                PLACE,
+              );
+            case "snooze": {
+              // A time that has passed meanwhile leaves the thread awake.
+              if (Date.parse(step.snoozedUntil) <= Date.now()) return done;
+              return run(commands.snooze, ref, { snoozedUntil: step.snoozedUntil }, PLACE);
+            }
+            case "unsnooze":
+              return run(commands.unsnooze, ref, { reason: "user" }, PLACE);
+          }
+        },
+        ({ ok }) => ok,
+      );
+      if (result.ok) before.delete(key);
+      return result;
+    },
     snooze: (ref, until) =>
       until === null
         ? run(commands.unsnooze, ref, { reason: "user" }, "The thread could not be woken.")

@@ -24,6 +24,7 @@ import type { AttachmentSource, Failure, Result, ThreadRef } from "../../types.t
 import type { LiveThread } from "../../worker/protocol.ts";
 import type { HistoryActions } from "./types.ts";
 
+const LOAD_MS = 20_000;
 const REWIND_MS = 120_000;
 const DOWNLOAD_MS = 60_000;
 const TITLE_LENGTH = 80;
@@ -174,11 +175,28 @@ export function historyActions(
     };
   };
 
+  const loaded = () =>
+    new Promise<boolean>((resolve) => {
+      const finish = (value: boolean) => {
+        clearTimeout(limit);
+        stop();
+        resolve(value);
+      };
+      const limit = setTimeout(() => finish(false), LOAD_MS);
+      const stop = registry.subscribe(core.projectionAtom, () => {
+        if (projection() !== null) finish(true);
+      });
+      if (projection() !== null) finish(true);
+    });
+
   return {
     reveal: async (messageId) => {
       const has = () => projection()?.messages.some((message) => message.id === messageId) === true;
       if (has()) return done;
       if (!connected()) return failure(notConnected(host()));
+      // A page that opens at a message asks before the thread is here.
+      if (!(await loaded())) return failure("This thread is still loading. Try again.");
+      if (has()) return done;
       const result = await runAtomCommand(
         registry,
         atoms.commands.loadEarlierHistory,

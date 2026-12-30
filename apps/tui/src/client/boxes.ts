@@ -231,6 +231,7 @@ const PASSED_ON = [
   "projectFromThread",
   "scratch",
   "settle",
+  "undoSettle",
   "snooze",
   "markUnread",
   "markRead",
