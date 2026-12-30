@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { createScene, entry } from "./scene.ts";
 import * as asks from "./scenes-asks.ts";
+import { answersIn } from "./words.ts";
 
 const golden = async () => {
   const test = createTestApp();
@@ -185,4 +186,24 @@ it("says before a key is pressed that this access may only read", async () => {
   scene.client.fake.allow(environmentId, null);
   await settled(test);
   expect(test.screen.text()).not.toMatch(why);
+});
+
+it("puts each answer behind its question, also skipped ones and those with files or blank lines", () => {
+  const text = "What should it be called? · Which parts · or all? · Which colour?";
+  const detail = [
+    "What should it be called?\nClub board\n\nfor the hall\nlogo.png",
+    "Which parts · or all?\nClock, Next fight",
+    "Which colour?",
+  ].join("\n\n");
+  expect(answersIn(text, detail)).toEqual([
+    { question: "What should it be called?", answer: "Club board for the hall logo.png" },
+    { question: "Which parts · or all?", answer: "Clock, Next fight" },
+    { question: "Which colour?", answer: null },
+  ]);
+  expect(answersIn("Tea or coffee?", "Tea or coffee?\nneither, I want water")).toEqual([
+    { question: "Tea or coffee?", answer: "neither, I want water" },
+  ]);
+  // Nobody answered, or the detail is something else.
+  expect(answersIn("Tea or coffee?", "Tea or coffee?")).toBe(null);
+  expect(answersIn("Tea or coffee?", "- Tea\n- Coffee")).toBe(null);
 });

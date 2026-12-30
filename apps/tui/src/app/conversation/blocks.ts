@@ -188,10 +188,14 @@ function notice(entry: EntryOf<"notice">, { opens }: BlockContext): Block {
   if (answers !== null)
     return block(entry.key, (width) =>
       answers.flatMap(({ question, answer }, index) =>
-        paragraph([quiet(`${question}  `), { text: answer }], width, {
-          symbol: icon("input", QUIET),
-          ...(index === 0 && { right: [quiet(clockTime(entry.at))] }),
-        }),
+        paragraph(
+          [quiet(`${question}  `), answer === null ? quiet("skipped") : { text: answer }],
+          width,
+          {
+            symbol: icon("input", QUIET),
+            ...(index === 0 && { right: [quiet(clockTime(entry.at))] }),
+          },
+        ),
       ),
     );
   const more = opens.level(entry) > 0 ? opens.detail(entry.key) : undefined;
