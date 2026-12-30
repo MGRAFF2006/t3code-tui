@@ -58,7 +58,10 @@ export interface Suggesting {
 }
 
 export function createSuggesting(host: {
-  readonly box: Box;
+  /** Any line will do that keeps its text as a document. */
+  readonly box: Pick<Box, "line" | "mode" | "rich" | "change">;
+  /** T3's own commands act on an open thread. False where there is none yet. */
+  readonly ownCommands?: boolean;
   readonly start: () => Suggester;
   /** Enter was pressed and there was nothing to suggest after all. */
   /** The place above the box belongs to a request. */
@@ -91,7 +94,7 @@ export function createSuggesting(host: {
     if (state.at !== null && state.text[state.at.start] === "@")
       return { ...state, items: filesFirst(state.items, state.at.query) };
     if (!isStart || state.at === null) return state;
-    const own = ownCommands(state.at.query);
+    const own = host.ownCommands === false ? [] : ownCommands(state.at.query);
     const others = state.items.filter(({ label }) => !own.some((each) => each.label === label));
     const typed = state.at.query.toLowerCase();
     // What is called like that comes before what only speaks of it.
