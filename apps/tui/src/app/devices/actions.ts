@@ -1,0 +1,110 @@
+import type { Action, App } from "../types.ts";
+import {
+  chooseThread,
+  createDevicesPage,
+  devicesOf,
+  type DevicesPage,
+  type OnMachine,
+  openSources,
+} from "./page.ts";
+
+const pageOf = (app: App): DevicesPage | null => {
+  const page = app.page();
+  return page.places().includes("devices") ? (page as DevicesPage) : null;
+};
+const forDevice = (
+  id: string,
+  name: string,
+  when: (about: OnMachine) => boolean,
+  run: (app: App, about: OnMachine) => void,
+  more: Partial<Action> = {},
+): Action => ({
+  id: `device.${id}`,
+  name,
+  on: "device",
+  where: ["devices"],
+  ...more,
+  when: (app) => {
+    const about = pageOf(app)?.device();
+    return about ? when(about) : false;
+  },
+  run: (app) => {
+    const about = pageOf(app)?.device();
+    if (about) run(app, about);
+  },
+});
+
+export const deviceActions: ReadonlyArray<Action> = [
+  {
+    id: "devices.open",
+    name: "Devices",
+    terms: ["simulator", "emulator", "phone", "tablet", "android", "ios"],
+    when: (app) => pageOf(app) === null,
+    run: (app) => app.push(createDevicesPage(app)),
+  },
+  forDevice("give", "Give it to a thread", ({ device }) => device.openIn === null, chooseThread, {
+    terms: ["start", "open", "boot"],
+  }),
+  forDevice(
+    "release",
+    "Take it from its thread",
+    ({ device }) => device.openIn !== null,
+    (app, { host, device }) => {
+      const { openIn, id, hostId, name } = device;
+      if (openIn === null) return;
+      const devices = devicesOf(app, host.environmentId);
+      void app.act(() => devices.release(openIn, id, hostId), {
+        say: `${name} is free. ^Z undoes`,
+        undo: () => devices.open(openIn, id, hostId),
+      });
+    },
+  ),
+  forDevice(
+    "off",
+    "Power off",
+    ({ device }) => device.canPowerOff,
+    (app, { host, device }) => {
+      const { id, hostId, name, openIn } = device;
+      const user = openIn ? app.rowOf(openIn)?.title : undefined;
+      app.open({
+        kind: "choose",
+        title: `Power off ${name}?`,
+        text: `${user === undefined ? "No thread has it open." : `“${user}” uses it and loses it.`} What is not saved on it is lost.`,
+        answers: [
+          {
+            key: "y",
+            label: "Power it off",
+            run: () =>
+              void app.act(() => devicesOf(app, host.environmentId).powerOff(id, hostId), {
+                say: `${name} is off.`,
+                busy: `Powering off ${name}`,
+              }),
+          },
+          { key: "n", label: "Leave it on", run: () => {} },
+        ],
+      });
+    },
+    { keys: ["x"], hint: "power off", help: "power off the device", terms: ["shutdown", "stop"] },
+  ),
+  {
+    id: "devices.sources",
+    name: "Where devices come from",
+    terms: ["sources", "ssh", "host"],
+    on: "devices",
+    where: ["devices"],
+    when: (app) => pageOf(app) !== null,
+    run: (app) => openSources(app, pageOf(app)?.hosts() ?? []),
+  },
+  {
+    id: "devices.refresh",
+    name: "Look for devices again",
+    terms: ["refresh", "reload"],
+    on: "devices",
+    where: ["devices"],
+    when: (app) => pageOf(app) !== null,
+    run: (app) => {
+      for (const { environmentId } of pageOf(app)?.hosts() ?? [])
+        void app.act(() => devicesOf(app, environmentId).refresh(), { say: "Looked again." });
+    },
+  },
+];

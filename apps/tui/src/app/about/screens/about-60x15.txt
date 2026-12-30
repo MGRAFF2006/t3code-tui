@@ -9,9 +9,9 @@
    Not made by the T3 Code team. It works with the T3 Code
    of your machines.
 
-   This client             from source
-   homelab-dev             0.1.17, Linux x64
-   laptop                  0.1.18, macOS arm64
+   This client  from source
+   homelab-dev  0.1.17, Linux x64
+   laptop       0.1.18, macOS arm64
   ──────────────────────────────────────────────────────────
  ❯
  l licences   c copy for a report   b its page   Esc back
@@ -25,9 +25,9 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    ddddddddddddddddd
 
-   dddddddddddddddddddddddd
-   dddddddddddddddddddddddd
-   dddddddddddddddddddddddd
+   ddddddddddddd
+   ddddddddddddd
+   ddddddddddddd
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  e
  addddddddd   adddddddddddddddddd   addddddddd   aaaddddd

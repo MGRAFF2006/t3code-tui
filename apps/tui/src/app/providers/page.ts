@@ -36,14 +36,22 @@ export function createProvidersPage(app: App): ProvidersPage {
     if (now && !take(app, now)) app.table.run("app.menu");
   };
 
+  /** Somebody who never installed it does not miss it. */
+  const isMissing = ({ state, version, canInstall }: ProviderInfo) =>
+    canInstall || (state === "attention" && version === null);
   const rowOf = (each: Agent): Item => {
     const { name, program, state: how, headline, version, updating, update } = each.info;
     return {
       kind: "row",
       key: keyOf(each),
-      icon: updating === null ? SYMBOL[how] : icon("working"),
+      icon: updating !== null ? icon("working") : isMissing(each.info) ? null : SYMBOL[how],
       title: name === program ? name : `${name}, ${program}`,
-      tone: how === "off" ? "quiet" : how === "attention" || how === "broken" ? "loud" : "normal",
+      tone:
+        how === "off" || isMissing(each.info)
+          ? "quiet"
+          : how === "attention" || how === "broken"
+            ? "loud"
+            : "normal",
       columns: [
         update === null ? quiet(version ?? "") : inked(version ?? update.title, "woke"),
         updating === null ? { text: headline } : quiet(updating),
@@ -51,6 +59,7 @@ export function createProvidersPage(app: App): ProvidersPage {
     };
   };
   const list = createMachineList(app, {
+    id: "providers",
     entries: (host) => {
       const { providers, loading, problem } = providersOf(app, host.environmentId).get();
       return {
@@ -79,7 +88,9 @@ export function createProvidersPage(app: App): ProvidersPage {
     },
     status: () => {
       const all = agents();
-      const due = all.filter(({ info }) => info.enabled && nextStep(info) !== null).length;
+      const due = all.filter(
+        ({ info }) => info.enabled && !isMissing(info) && nextStep(info) !== null,
+      ).length;
       return {
         left: due > 0 ? [quiet(`${due} to look at`)] : [],
         right: all.length > 0 ? [quiet(count(all.length, "provider"))] : [],

@@ -1,0 +1,116 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Devices   homelab-dev                                                                        2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎● Pixel 9                                                                               Android 16  in use
+ ! Add keyboard control for penal…  scoreboard      11m │                  ● Galaxy Tab S9, a real one                                                             Android 16    free
+ ? Which date format for the trai…  judo-club-site  19m │                    Pixel Fold                                                                            Android 16     off
+ ○ Watch the restore run            homelab          5m │                    iPhone 17                                                                               iOS 26.1     off
+ ○ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 devices ──────────────────
+ scoreboard  Pinned                                     │                  Open in Größere Anzeige für 日本語 names 🥋   This machine
+ ↑↓ move   Enter see it   m actions   Esc back                                                                                                                                               ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaa   ddddddddddd                                                                        eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiihhhhhhhhh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  j                                                                                       dddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    dddddddddd                                                                            dddddddddd     ddd
+ k ddddddddddddddddddddd            ddddddd          dd c                    ddddddddd                                                                               dddddddd     ddd
+ k dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ k dddddddddddddddddddddddddddddd   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+ k dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
+           dddddddd                                     c                                                             ddddddddddddddd
+ aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                                                                                                               addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  working on marked
+h  text on marked
+i  quiet on marked
+j  working
+k  quiet bold
+l  done bold

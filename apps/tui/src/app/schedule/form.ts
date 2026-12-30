@@ -7,7 +7,7 @@ import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { padded } from "../../ui/blocks/text.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
 import { notWider } from "../new-thread/kept.ts";
-import { projectOf } from "../new-thread/project.ts";
+import { copyKey, masked } from "../masked.ts";
 import { workspaceValues, workspaceWords } from "../new-thread/workspaces.ts";
 import {
   choiceFor,
@@ -18,7 +18,10 @@ import {
 } from "../options/groups.ts";
 import type { App, OptionGroup, PickRow } from "../types.ts";
 import { tasksOf } from "./known.ts";
+import { callersOf, setSignature } from "./webhook.ts";
 import { readSchedule, WHEN_HELP } from "./when.ts";
+import { whenOf } from "./words.ts";
+import { zoneOf } from "../zone.ts";
 
 /** What is not chosen yet is what a new thread would get. */
 interface Draft extends Omit<TaskInput, "model" | "runtimeMode" | "projectId"> {
@@ -74,10 +77,12 @@ function pick(
 export function openTask(
   app: App,
   host: Host,
-  id: ScheduledTaskId | null,
+  /** One that is there, or a new one in this project. */
+  what: { readonly id: ScheduledTaskId } | { readonly start: Project | null },
   made: (id: ScheduledTaskId) => void = () => {},
 ): void {
   const { environmentId } = host;
+  const id = "id" in what ? what.id : null;
   const tasks = tasksOf(app, environmentId);
   const projects = () =>
     app
@@ -87,9 +92,9 @@ export function openTask(
   drafts.set(app, mine);
 
   const begin = (): Draft | null => {
-    const target = projectOf(app, app.target());
+    const start = "start" in what ? what.start : null;
     const project =
-      (target?.environmentId === environmentId ? target : null) ??
+      (start?.environmentId === environmentId ? start : null) ??
       projects().find((each) => !each.scratch) ??
       projects()[0];
     if (!project) return null;
@@ -111,7 +116,9 @@ export function openTask(
     if (id === null) return mine.get(environmentId) ?? null;
     const task = tasks.get().tasks.find((each) => each.id === id);
     const project = projects().find((each) => each.id === task?.projectId);
-    return task && project ? { ...task, project } : null;
+    return task && project
+      ? { ...task, when: whenOf(task, zoneOf(tasks.get().timeZone, app.clock.now())), project }
+      : null;
   };
   if (id === null && !mine.has(environmentId)) {
     const draft = begin();
@@ -205,18 +212,17 @@ export function openTask(
     });
 
   const askWhen = (draft: Draft) => {
-    const zone = tasks.get().timeZone;
-    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zone = zoneOf(tasks.get().timeZone, app.clock.now());
     app.open({
       kind: "ask",
       title: "When it runs",
-      about: `${WHEN_HELP}${zone !== null && zone !== here ? ` A time of day is that of ${host.label}, ${zone}.` : ""}`,
+      about: `${WHEN_HELP}${zone.other === null ? "" : ` Times are those of ${host.label}, ${zone.other}.`}`,
       text: draft.when,
       placeholder: "daily 09:00",
       enter: "keep",
       run: (typed) => {
         if (typed.trim() === draft.when) return null;
-        const read = readSchedule(typed, app.clock.now());
+        const read = readSchedule(typed, app.clock.now(), zone);
         if (!read.ok) return read.message;
         if (id !== null && draft.schedule.type === "webhook")
           // Its filters, its rule for duplicates and its age limit belong to the address, and so do those who call it.
@@ -289,32 +295,11 @@ export function openTask(
   };
 
   const rows = (draft: Draft): ReadonlyArray<PickRow> => {
+    const task = tasks.get().tasks.find((each) => each.id === id);
     const model = choice(draft);
     const mode = modeOf(draft);
     const [place, from] = workspaceWords(draft.workspace, branches);
     return [
-      {
-        ...formRow("title", "Title", draft.title || "not written yet"),
-        run: () =>
-          askText("Title", draft.title, (title) => change({ title }), {
-            placeholder: "What it is for",
-            needed: "It needs a title.",
-          }),
-      },
-      {
-        ...formRow("prompt", "Prompt", oneLine(draft.prompt) || "not written yet"),
-        run: () =>
-          askText("Prompt", draft.prompt, (prompt) => change({ prompt }), {
-            placeholder: "What the agent should do",
-            multiline: true,
-            needed: "It needs a prompt.",
-            ...(draft.schedule.type === "webhook" && {
-              about:
-                "{{body}} is what was sent, {{body.name}} a part of it, {{headers.name}} a header.",
-            }),
-          }),
-      },
-      { ...formRow("when", "When", draft.when), run: () => askWhen(draft) },
       {
         ...formRow("project", "Project", draft.project.title),
         disabled: id === null ? null : "stays",
@@ -342,6 +327,28 @@ export function openTask(
             () => "No project is called that.",
           ),
       },
+      {
+        ...formRow("title", "Title", draft.title || "not written yet"),
+        run: () =>
+          askText("Title", draft.title, (title) => change({ title }), {
+            placeholder: "What it is for",
+            needed: "It needs a title.",
+          }),
+      },
+      {
+        ...formRow("prompt", "Prompt", oneLine(draft.prompt) || "not written yet"),
+        run: () =>
+          askText("Prompt", draft.prompt, (prompt) => change({ prompt }), {
+            placeholder: "What the agent should do",
+            multiline: true,
+            needed: "It needs a prompt.",
+            ...(draft.schedule.type === "webhook" && {
+              about:
+                "{{body}} is what was sent, {{body.name}} a part of it, {{headers.name}} a header.",
+            }),
+          }),
+      },
+      { ...formRow("when", "When", draft.when), run: () => askWhen(draft) },
       {
         ...formRow("thread", "Thread", threadWords(draft.thread.kind)),
         run: () => askThread(draft),
@@ -408,6 +415,19 @@ export function openTask(
               "Runs before each run, in the project. The agent only starts when it ends with 0. Empty: always.",
           }),
       },
+      ...(task?.webhook
+        ? [
+            {
+              ...formRow("address", "Address", masked(task.webhook.address), "Enter copies all of it"),
+              enter: "copy",
+              run: () => copyKey(app, task.webhook!.address),
+            },
+            {
+              ...formRow("callers", "Who may start it", callersOf(task)),
+              run: () => setSignature(app, { host, task }),
+            },
+          ]
+        : []),
       ...(id === null
         ? [{ ...formAction("create", "Create task"), run: () => create(draft) }]
         : []),

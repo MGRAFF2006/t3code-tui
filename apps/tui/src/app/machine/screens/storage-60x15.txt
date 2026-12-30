@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Storage                                      2 need you ^G
+   Disks
+▎▲ /  T3 Code is here                40.8 GB free of 515 GB
+   Samsung T7                       1299 GB free of 1997 GB
+
+   What T3 Code uses
+   Database                                         12.6 GB
+   4.5 GB of it is empty.
+
+   Last cleanup
+   3 removed, 1 kept, 1 failed, 2.6 GB came free     1d ago
+
+ ↓ 10 more ─────────────────────────────────────────────────
+
+ ↑↓ move   m actions   Esc back                  ? all keys
+------------------------------------------------------------
+ aaaaaaa                                      bbbbbbbbbbccc
+   aaaaa
+de  ccccccccccccccccc                eeeeeeeeeeeecccccccccc
+                                                ccccccccccc
+
+   aaaaaaaaaaaaaaaaa
+
+   cccccccccccccccccccccc
+
+   aaaaaaaaaaaa
+                                                     cccccc
+
+ ccccccccc fffffffffffffffffffffffffffffffffffffffffffffffff
+
+ aaccccc   acccccccc   aaaccccc                  accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  woke
+f  rule

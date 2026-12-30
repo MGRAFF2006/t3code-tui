@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Browser   Golden score timer drifts after a pause                2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Tabs
+▎● Scoreboard                              http://localhost:5173/
+ ✗ http://localhost:4000/                                          did not load
+
+   Servers
+   vite                                                               port 5173
+   A program                                   not of this thread     port 8080
+   New tab
+
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────────────────────────────────────────────── 2 tabs
+ The agent uses it   http://localhost:5173/
+ ↑↓ move   Enter your browser   x close   c copy   Esc back          ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbb
+efggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhggggggggggggggg
+ i                                                                 iiiiiiiiiiii
+
+   bbbbbbb
+
+   bbbbbbbbb                                   bbbbbbbbbbbbbbbbbb
+   bbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+                  bbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbbb   abbbbb   aaabbbbb          abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  working on marked
+g  text on marked
+h  quiet on marked
+i  failed

@@ -5,7 +5,7 @@
  ✓ Codex                                       v0.92.0  Signed in · ChatGPT Pro
 ▎✓ Claude                                       v3.1.2   Signed in · Claude Max
  ? Cursor                                       v1.4.0            Not signed in
- ? Pi                                                             Not installed
+   Pi                                                             Not installed
    OpenCode                                     v1.4.0                      Off
 
 
@@ -21,7 +21,7 @@
 
 
 
- 3 to look at ───────────────────────────────────────────────────── 5 providers
+ 2 to look at ───────────────────────────────────────────────────── 5 providers
  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back                       ? all keys
 --------------------------------------------------------------------------------
@@ -30,7 +30,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e                                             bbbbbbb
 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhh
  j aaaaaa                                       bbbbbb
- j aa
+   bb
    bbbbbbbb                                     bbbbbb
 
 

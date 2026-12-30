@@ -1,4 +1,5 @@
 import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 const OPEN = "<ctrl+k>scheduled tasks<enter>";
@@ -19,13 +20,34 @@ it.each([
   await expect(test.screen.snapshot()).toMatchFileSnapshot(`screens/task-${columns}x${rows}.txt`);
 });
 
+it("shows every time on the clock of the machine, and says which one that is", async () => {
+  const fake = createFakeClient();
+  const client: typeof fake = {
+    ...fake,
+    scheduledTasks: (environmentId) => {
+      const all = fake.scheduledTasks(environmentId);
+      return { ...all, get: () => ({ ...all.get(), timeZone: "America/New_York" }) };
+    },
+  };
+  const test = createTestApp({ client, size: [120, 40] });
+  const [first] = tasksIn(test);
+  const nextRunAt = Date.parse("2026-12-30T11:30:00Z");
+  await test.client.scheduledTasks(machineOf(test)).change(first!.id, {
+    schedule: { type: "once", runAt: "2026-12-30T11:30:00Z" },
+  });
+  Object.assign(tasksIn(test)[0]!, { nextRunAt });
+  await test.play(OPEN);
+  expect(test.screen.text()).toContain("Times are those of America/New_York");
+  expect(test.screen.text()).toMatch(/Once, 2026-12-30 06:30 +Tomorrow 06:30/u);
+});
+
 it("makes a task, and keeps what was filled in when the form is closed", async () => {
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "G", "<enter>");
-  await test.play("<enter>", "Read the news<enter>");
+  await test.play("<down><enter>", "Read the news<enter>");
   await test.play("<escape>", "<enter>");
   expect(test.screen.text()).toContain("Read the news");
-  await test.play("<down><enter>", "What is new?<enter>");
+  await test.play("<down><down><enter>", "What is new?<enter>");
   await test.play("<down><enter>", "<ctrl+a>", "soon<enter>");
   expect(test.screen.text()).toContain("Write it like daily 06:30");
   await test.play("<ctrl+a>", "weekdays 7:15<enter>", "<up><up><up><pagedown><pagedown><enter>");
@@ -43,7 +65,7 @@ it("changes, pauses, runs and deletes one", async () => {
   expect(tasksIn(test)[0]).toMatchObject({ when: "Every 2 hours", runs: 41 });
   await test.play("<escape>", "m", "pause<enter>");
   expect(tasksIn(test)[0]?.paused).toBe(true);
-  await test.play("R");
+  await test.play("m", "run it now<enter>");
   expect(tasksIn(test)[0]).toMatchObject({ state: "running", runs: 42 });
   await test.play("x", "<enter>");
   expect(tasksIn(test)).toHaveLength(4);
@@ -76,4 +98,35 @@ it("never lets a webhook task lose its rules by another time", async () => {
   expect(test.screen.text()).toContain("Make a new task for a time.");
   await test.play("<ctrl+a>", "webhook<enter>");
   expect(tasksIn(test)[2]?.schedule).toEqual(schedule);
+});
+
+it("takes the project of the folder it was started in, or that of the open thread", async () => {
+  const folder = createTestApp().app.overview().projects.find(({ title }) => title === "scoreboard")!.path;
+  const project = async (steps: string) => {
+    const test = createTestApp({ size: [120, 40], folder });
+    await test.play(steps, OPEN, "G", "<enter>");
+    return /Project +(\S+)/u.exec(test.screen.text())?.[1];
+  };
+  expect(await project("")).toBe("scoreboard");
+  expect(await project("<ctrl+k>training calendar<enter>")).toBe("judo-club-site");
+});
+
+it("shows the address of a webhook task and who may call it, and does not offer to run it", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "jj");
+  expect(test.screen.text()).toContain("/api/hooks/••••");
+  expect(test.screen.text()).not.toContain("3f9c1e7a2b");
+  await test.play("l");
+  expect(test.screen.text()).toContain("/api/hooks/3f9c1e7a2b");
+  await test.pass(5_000);
+  expect(test.screen.text()).not.toContain("3f9c1e7a2b");
+  await test.play("c");
+  expect(test.screen.text()).toContain("The whole address, with its key, copied.");
+  await test.play("m", "run it now<enter>");
+  expect(test.screen.text()).toContain("only a call there starts it");
+  await test.play("<escape>", "<enter>");
+  expect(test.screen.text()).toContain("everybody who knows the address");
+  expect(test.screen.text()).not.toContain("3f9c1e7a2b");
+  await test.play("<pagedown><pagedown><enter>");
+  expect(test.screen.text()).toContain("Everybody who knows the address  ✓");
 });

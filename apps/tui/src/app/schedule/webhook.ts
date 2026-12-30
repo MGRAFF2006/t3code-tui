@@ -1,6 +1,6 @@
 /** The web address that starts a task: who may call it, and what was sent to it. */
 import type { WebhookDelivery } from "../../client/areas/schedule/types.ts";
-import { icon } from "../../ui/icons.ts";
+import { icon, SYMBOLS } from "../../ui/icons.ts";
 import { bold, paragraph, quiet } from "../../ui/blocks/text.ts";
 import type { Line } from "../../ui/types.ts";
 import { row } from "../conversation/rows.ts";
@@ -35,18 +35,32 @@ export function newAddress(app: App, { host, task }: Task): void {
   });
 }
 
+/** Who can start it now, in words. */
+export function callersOf({ schedule }: Task["task"]): string {
+  if (schedule.type !== "webhook") return "";
+  const { signature } = schedule;
+  if (signature === null) return "everybody who knows the address";
+  return signature.header.toLowerCase() === GITHUB.header
+    ? "requests signed like those of GitHub"
+    : `requests signed in ${signature.header}`;
+}
+
 export function setSignature(app: App, { host, task }: Task): void {
   const { schedule } = task;
   if (schedule.type !== "webhook") return;
+  const { signature } = schedule;
+  const isGithub = signature?.header.toLowerCase() === GITHUB.header;
+  const mark = (signed: boolean) =>
+    (signed ? isGithub : signature === null) ? `  ${SYMBOLS.done}` : "";
   const tasks = tasksOf(app, host.environmentId);
   app.open({
     kind: "choose",
     title: "Who may start it",
-    text: "A signature proves who sent a request. Without one the address is enough.",
+    text: `Now: ${callersOf(task)}. A signature proves who sent a request. Without one the address is enough.`,
     answers: [
       {
         key: "1",
-        label: "Only requests signed like those of GitHub",
+        label: `Only requests signed like those of GitHub${mark(true)}`,
         note: GITHUB.header,
         run: () =>
           app.open({
@@ -71,7 +85,7 @@ export function setSignature(app: App, { host, task }: Task): void {
       },
       {
         key: "2",
-        label: "Everybody who knows the address",
+        label: `Everybody who knows the address${mark(false)}`,
         run: () =>
           void app.act(
             () => tasks.change(task.id, { schedule: { ...schedule, signature: null } }),

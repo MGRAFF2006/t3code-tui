@@ -1,0 +1,43 @@
+60x15, no cursor
+------------------------------------------------------------
+ Devices                                      2 need you ^G
+▎● Pixel 9                               Android 16  in use
+ ● Galaxy Tab S9, a real one             Android 16    free
+   Pixel Fold                            Android 16     off
+   iPhone 17                               iOS 26.1     off
+
+
+
+
+
+
+
+───────────────────────────────────────────────── 4 devices
+ Open in Größere Anzeige für 日本語 names 🥋   This machine
+ ↑↓ move   Enter see it   m actions   Esc back   ? all keys
+------------------------------------------------------------
+ aaaaaaa                                      bbbbbbbbbbccc
+defffffffffffffffffffffffffffffffffffffffggggggggggfffffffff
+ h                                       cccccccccc
+   cccccccccc                            cccccccccc     ccc
+   ccccccccc                               cccccccc     ccc
+
+
+
+
+
+
+
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccccc
+                                            ccccccccccccccc
+ aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  working on marked
+f  text on marked
+g  quiet on marked
+h  working
+i  rule

@@ -17,9 +17,9 @@
    T3 Code in the terminal
    Not made by the T3 Code team. It works with the T3 Code of your machines.
 
-   This client             from source
-   homelab-dev             0.1.17, Linux x64
-   laptop                  0.1.18, macOS arm64
+   This client  from source
+   homelab-dev  0.1.17, Linux x64
+   laptop       0.1.18, macOS arm64
 
   ──────────────────────────────────────────────────────────────────────────────
  ❯
@@ -42,9 +42,9 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaaaaaaaaaaaaaaaaaaa
    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
-   dddddddddddddddddddddddd
-   dddddddddddddddddddddddd
-   dddddddddddddddddddddddd
+   ddddddddddddd
+   ddddddddddddd
+   ddddddddddddd
 
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  e

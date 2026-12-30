@@ -39,7 +39,7 @@
                                           │
 ──────────────────────────────────────────│ 1 failed ────────────────────────────────────────────────────────── 4 tasks
  scoreboard  Pinned                       │ Failed 1d ago. The worktree could not be created: the disk is full.   6 ru…
- ↑↓ move   Enter change   R run now   m actions   Esc back                                                   ? all keys
+ ↑↓ move   Enter change   m actions   Esc back                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaa   ddddddddddd                                 eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -80,7 +80,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
            dddddddd                       c mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd
- aaddddd   aaaaaddddddd   adddddddd   adddddddd   aaaddddd                                                   addddddddd
+ aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                               addddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

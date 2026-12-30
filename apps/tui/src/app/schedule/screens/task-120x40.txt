@@ -27,10 +27,10 @@
                                           │
                                           │
                                           │ Update the dependencies ────────────────────────────────────────────────────
+                                          │   Project         scoreboard                                          stays
                                           │▎  Title           Update the dependencies
                                           │   Prompt          Update what is safe to update and open a pull request.
                                           │   When            Mon, Thu at 18:00
-                                          │   Project         scoreboard                                          stays
                                           │   Thread          a new one each time
                                           │   Workspace       New worktree  from main
                                           │   Model           Claude Opus 5.5
@@ -68,10 +68,10 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c aaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          c   dddddddddddddddddddddddddd                                          ddddd
                                           cijjkkkkkkkkkkkkkkkkllllllllllllllllllllllljjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
                                           c   dddddddddddddddd
                                           c   dddddddddddddddd
-                                          c   dddddddddddddddddddddddddd                                          ddddd
                                           c   dddddddddddddddd
                                           c   dddddddddddddddd            ddddddddddd
                                           c   dddddddddddddddd

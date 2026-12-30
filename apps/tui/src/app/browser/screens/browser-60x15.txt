@@ -1,0 +1,42 @@
+60x15, no cursor
+------------------------------------------------------------
+ Browser                                      2 need you ^G
+   Tabs
+▎● Scoreboard
+ ✗ http://localhost:4000/                      did not load
+
+   Servers
+   vite                                           port 5173
+   A program                                      port 8080
+   New tab
+
+
+
+──────────────────────────────────────────────────── 2 tabs
+ The agent uses it   http://localhost:5173/
+ ↑↓ move   Enter your browser   Esc back         ? all keys
+------------------------------------------------------------
+ aaaaaaa                                      bbbbbbbbbbccc
+   cccc
+deffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ g                                             gggggggggggg
+
+   ccccccc
+
+   ccccccccc
+   ccccccc
+
+
+
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh cccccc
+                  ccccccccccccccccccccccccc
+ aaccccc   aaaaaccccccccccccc   aaaccccc         accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  working on marked
+f  text on marked
+g  failed
+h  rule

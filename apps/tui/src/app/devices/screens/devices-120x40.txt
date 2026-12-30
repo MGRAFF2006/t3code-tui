@@ -1,0 +1,96 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Devices   homelab-dev                                         2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │▎● Pixel 9                                                Android 16  in use
+ ! Add keyboard control for penalti…  11m │ ● Galaxy Tab S9, a real one                              Android 16    free
+ ? Which date format for the traini…  19m │   Pixel Fold                                             Android 16     off
+ ○ Watch the restore run               5m │   iPhone 17                                                iOS 26.1     off
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│────────────────────────────────────────────────────────────────── 4 devices
+ scoreboard  Pinned                       │ Open in Größere Anzeige für 日本語 names 🥋   This machine
+ ↑↓ move   Enter see it   m actions   Esc back                                                               ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaa   ddddddddddd                                         eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd cfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiihhhhhhhhh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c j                                                        dddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   dddddddddd                                             dddddddddd     ddd
+ k ddddddddddddddddddddd               dd c   ddddddddd                                                dddddddd     ddd
+ k ddddddddddddddddddddddddddddddddd  ddd c
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ k dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ k dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
+           dddddddd                       c                                            ddddddddddddddd
+ aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                               addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  working on marked
+h  text on marked
+i  quiet on marked
+j  working
+k  quiet bold
+l  done bold

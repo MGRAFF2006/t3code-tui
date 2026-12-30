@@ -1,13 +1,29 @@
 /** What runs here and on the machines, for a report, and whose work is in it. */
 import { licenses, version } from "../../about.ts";
-import { bold, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { bold, padded, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { measure } from "../../ui/text/cells.ts";
 import type { Line } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import { row } from "../conversation/rows.ts";
 import type { Action, App } from "../types.ts";
 
 const PROJECT = "https://github.com/MGRAFF2006/t3code-tui";
-const NAMES = 24;
+
+const FULL_LINE = 55;
+const OWN_LINE = /^(?:\s|[-*•=#]|\(?[0-9a-z]{1,3}[.)]\s|https?:)/iu;
+/** Licences come with line ends of their own. Lines that only end because they were full are one paragraph again. */
+export function reflowed(text: string): ReadonlyArray<string> {
+  const lines: Array<string> = [];
+  let isFull = false;
+  for (const line of text.split("\n")) {
+    const last = lines.at(-1);
+    if (isFull && last !== undefined && line.trim() !== "" && !OWN_LINE.test(line))
+      lines[lines.length - 1] = `${last} ${line.trim()}`;
+    else lines.push(line.trimEnd());
+    isFull = line.trimEnd().length >= FULL_LINE && !/^[-=_*\s]+$/u.test(line);
+  }
+  return lines;
+}
 
 function openLicences(app: App): void {
   // A text of some thousand lines is only laid out again for another width.
@@ -22,7 +38,9 @@ function openLicences(app: App): void {
       laid =
         laid?.width === width
           ? laid
-          : { width, lines: licenses.split("\n").flatMap((line) => paragraph(line, width)) };
+          : { width, lines: reflowed(licenses).flatMap((line) =>
+                paragraph(/^-{20,}$/u.test(line) ? "─".repeat(Math.max(1, width - 4)) : line, width),
+              ), };
       return laid.lines;
     },
   });
@@ -69,7 +87,10 @@ function openAbout(app: App): void {
       },
       { key: "b", label: "its page", run: () => browse(app, PROJECT) },
     ],
-    lines: (width) => [
+    lines: (width) => {
+      const all = facts();
+      const names = Math.max(...all.map(([name]) => measure(name))) + 2;
+      return [
       ...paragraph([bold("T3 Code in the terminal")], width),
       ...paragraph(
         "Not made by the T3 Code team. It works with the T3 Code of your machines.",
@@ -79,10 +100,11 @@ function openAbout(app: App): void {
         },
       ),
       row(null, []),
-      ...facts().map(([name, value]) =>
-        row(null, [quiet(name.slice(0, NAMES - 2).padEnd(NAMES)), { text: value }]),
+      ...all.map(([name, value]) =>
+        row(null, [quiet(padded(name, names)), { text: value }]),
       ),
-    ],
+      ];
+    },
   });
 }
 

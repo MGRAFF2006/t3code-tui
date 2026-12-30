@@ -14,7 +14,7 @@
 
  1 failed ───────────────────────────────────────── 4 tasks
  Failed 1d ago. The worktree could not be created: the dis…
- ↑↓ move   Enter change   R run now   Esc back   ? all keys
+ ↑↓ move   Enter change   m actions   Esc back   ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
  d

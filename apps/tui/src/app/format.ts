@@ -1,4 +1,6 @@
 /** Times as the screens write them. */
+import { HERE, type Zone } from "./zone.ts";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -33,19 +35,16 @@ export function clockTime(at: number): string {
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** When something will be: `18:00`, `Tomorrow 09:00`, `Monday 09:00`, `2027-01-14 09:00`. */
-export function moment(at: number, now: number): string {
-  const date = new Date(at);
-  const today = new Date(now);
-  const days = Math.round(
-    (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() -
-      new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) /
-      DAY,
-  );
-  if (days === 0) return clockTime(at);
-  if (days === 1) return `Tomorrow ${clockTime(at)}`;
-  if (days > 1 && days < 7) return `${WEEKDAYS[date.getDay()]} ${clockTime(at)}`;
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${clockTime(at)}`;
+/** When something will be: `18:00`, `Tomorrow 09:00`, `Monday 09:00`, `2027-01-14 09:00`, on the clock of `zone`. */
+export function moment(at: number, now: number, zone: Zone = HERE): string {
+  const wall = zone.wall(at);
+  const date = new Date(wall);
+  const time = `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}`;
+  const days = Math.floor(wall / DAY) - Math.floor(zone.wall(now) / DAY);
+  if (days === 0) return time;
+  if (days === 1) return `Tomorrow ${time}`;
+  if (days > 1 && days < 7) return `${WEEKDAYS[date.getUTCDay()]} ${time}`;
+  return `${date.toISOString().slice(0, 10)} ${time}`;
 }
 
 export const count = (number: number, one: string, many = `${one}s`) =>

@@ -1,6 +1,9 @@
 /** Reads a time as people write it: `3h`, `2 days`, `18:00`, `tomorrow 9`, `friday`, `2027-01-05 09:00`. */
-// oxlint-disable effecttsgo/global-date -- the calendar of this terminal, for a time that comes from outside
+// oxlint-disable effecttsgo/global-date -- a calendar, for a time that comes from outside
+import { HERE, type Zone } from "../zone.ts";
+
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 const UNITS: ReadonlyArray<readonly [RegExp, number]> = [
   [/^m(?:in(?:ute)?s?)?$/u, MINUTE],
   [/^h(?:(?:ou)?rs?)?$/u, 60 * MINUTE],
@@ -28,43 +31,46 @@ export type When =
   | { readonly ok: true; readonly at: number }
   | { readonly ok: false; readonly message: string };
 
-export function readWhen(typed: string, now: number): When {
+/** `zone` is whose clock it is: ours, or that of a machine. */
+export function readWhen(typed: string, now: number, zone: Zone = HERE): When {
   const text = typed.trim().toLowerCase().replace(/\s+/gu, " ");
   const no = (message = HELP): When => ({ ok: false, message });
+  const today = zone.wall(now);
   const amount = /^(?:in )?(\d+) ?([a-z]+)$/u.exec(text);
   if (amount) {
     const many = Number(amount[1]);
     const unit = UNITS.findIndex(([words]) => words.test(amount[2]!));
     if (many === 0 || unit < 0) return no();
     // Days keep the time of day, also over a change of the clocks.
-    const then = new Date(now);
-    if (unit < 2) then.setTime(now + many * UNITS[unit]![1]);
-    else then.setDate(then.getDate() + many * (unit === 3 ? 7 : 1));
-    return Number.isNaN(then.getTime()) ? no() : { ok: true, at: then.getTime() };
+    const then =
+      unit < 2
+        ? now + many * UNITS[unit]![1]
+        : zone.at(today + many * (unit === 3 ? 7 : 1) * DAY);
+    return Number.isNaN(new Date(then).getTime()) ? no() : { ok: true, at: then };
   }
   const [first = "", ...rest] = text.replace(/ at /u, " ").split(" ");
-  const day = new Date(now);
-  let clock: Clock | null = { hours: MORNING, minutes: 0 };
+  const at = (day: number, { hours, minutes }: Clock) =>
+    zone.at(day - (day % DAY) + (hours * 60 + minutes) * MINUTE);
+  const early = clockIn(first);
+  if (early && first.includes(":") && rest.length === 0) {
+    // An hour that is over means the one of tomorrow.
+    const then = at(today, early);
+    return { ok: true, at: then > now ? then : at(today + DAY, early) };
+  }
+  let day = today;
   const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(first);
   const weekday = first.length >= 3 ? DAYS.findIndex((name) => name.startsWith(first)) : -1;
-  if (clockIn(first)?.hours !== undefined && first.includes(":") && rest.length === 0) {
-    clock = clockIn(first)!;
-    day.setHours(clock.hours, clock.minutes, 0, 0);
-    // An hour that is over means the one of tomorrow.
-    if (day.getTime() <= now) day.setDate(day.getDate() + 1);
-    return { ok: true, at: day.getTime() };
-  }
-  if (first === "tomorrow") day.setDate(day.getDate() + 1);
-  else if (weekday >= 0) day.setDate(day.getDate() + ((weekday - day.getDay() + 7) % 7 || 7));
+  if (first === "tomorrow") day += DAY;
+  else if (weekday >= 0) day += ((weekday - new Date(today).getUTCDay() + 7) % 7 || 7) * DAY;
   else if (isoDate) {
     const [year, month, date] = isoDate.slice(1).map(Number) as [number, number, number];
-    day.setFullYear(year, month - 1, date);
-    if (day.getMonth() !== month - 1 || day.getDate() !== date)
+    day = Date.UTC(year, month - 1, date);
+    if (new Date(day).getUTCMonth() !== month - 1 || new Date(day).getUTCDate() !== date)
       return no("There is no such day in the calendar.");
   } else if (first !== "today") return no();
   if (rest.length > 1) return no();
-  if (rest[0] !== undefined) clock = clockIn(rest[0]);
+  const clock = rest[0] === undefined ? { hours: MORNING, minutes: 0 } : clockIn(rest[0]);
   if (clock === null) return no();
-  day.setHours(clock.hours, clock.minutes, 0, 0);
-  return day.getTime() <= now ? no("That time is over already.") : { ok: true, at: day.getTime() };
+  const then = at(day, clock);
+  return then <= now ? no("That time is over already.") : { ok: true, at: then };
 }

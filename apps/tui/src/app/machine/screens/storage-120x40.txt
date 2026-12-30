@@ -1,0 +1,94 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Storage   homelab-dev                                         2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Disks
+ ! Add keyboard control for penalti…  11m │▎▲ /  T3 Code is here                                 40.8 GB free of 515 GB
+ ? Which date format for the traini…  19m │   Samsung T7                                        1299 GB free of 1997 GB
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │   What T3 Code uses
+ ✓ Golden score timer drifts after…   30m │   Database                                                          12.6 GB
+ ○ Plan the switch to ZFS mirrors      2d │   4.5 GB of it is empty.
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │   Last cleanup
+                                          │   3 removed, 1 kept, 1 failed, 2.6 GB came free                      1d ago
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │ ✓ ~/.t3/worktrees/scoreboard/golden-score
+                                          │   Its pull request is merged.
+                                          │   ~/.t3/worktrees/scoreboard/half-done
+                                          │   It has changes that are not committed.
+                                          │ ✗ ~/.t3/worktrees/judo-club-site/old
+                                          │   A program still uses the folder.
+                                          │ ✓ Rotated logs
+                                          │   Older than 14 days.
+                                          │ ✓ Browser captures
+                                          │   Older than 30 days.
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ scoreboard  Pinned                       │
+ ↑↓ move   m actions   Esc back                                                                              ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaa   ddddddddddd                                         eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   aaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfb  ddddddddddddddddd                                 bbbbbbbbbbbbdddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                 ddddddddddd
+ g ddddddddddddddddddddd               dd c
+ g ddddddddddddddddddddddddddddddddd  ddd c   aaaaaaaaaaaaaaaaa
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ g dddddddddddddddddddddddddddddd      dd c   dddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c
+ g dddddddddddddddddddddddd            dd c   aaaaaaaaaaaa
+                                          c                                                                      dddddd
+ ddddddddddd   dddddddddddd               c
+                                          c i
+                                          c   ddddddddddddddddddddddddddd
+                                          c
+                                          c   dddddddddddddddddddddddddddddddddddddd
+                                          c j
+                                          c   dddddddddddddddddddddddddddddddd
+                                          c i
+                                          c   ddddddddddddddddddd
+                                          c i
+                                          c   ddddddddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd                       c
+ aaddddd   adddddddd   aaaddddd                                                                              addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent
+g  quiet bold
+h  done bold
+i  done
+j  failed

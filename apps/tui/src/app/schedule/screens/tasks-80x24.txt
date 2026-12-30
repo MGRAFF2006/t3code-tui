@@ -23,7 +23,7 @@
 
  1 failed ───────────────────────────────────────────────────────────── 4 tasks
  Failed 1d ago. The worktree could not be created: the disk is full.   6 runs,…
- ↑↓ move   Enter change   R run now   m actions   Esc back           ? all keys
+ ↑↓ move   Enter change   m actions   Esc back                       ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaa   bbbbbbbbbbb                                    ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjjjjjjjhhhhhhhhhhhhhhhhh
 
  bbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
  kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbb
- aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbbb   aaabbbbb           abbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb                       abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -1,3 +1,4 @@
+import { copyKey } from "../masked.ts";
 import type { Action, App } from "../types.ts";
 import { tasksOf } from "./known.ts";
 import { createTasksPage, type Task, type TasksPage, threadOf } from "./page.ts";
@@ -37,20 +38,20 @@ const setPaused =
     });
 const isWebhook = ({ task }: Task) => task.webhook !== null;
 
-export const scheduleActions: ReadonlyArray<Action> = [
+export const scheduleActions = (folder: () => string | null): ReadonlyArray<Action> => [
   {
     id: "tasks.open",
     name: "Scheduled tasks",
     terms: ["cron", "automation", "repeat", "webhook", "timer"],
     when: (app) => pageOf(app) === null,
-    run: (app) => app.push(createTasksPage(app)),
+    run: (app) => app.push(createTasksPage(app, folder())),
   },
   {
     id: "tasks.new",
     name: "New scheduled task",
     terms: ["cron", "automation", "repeat", "webhook"],
     run: (app) => {
-      const page = pageOf(app) ?? createTasksPage(app);
+      const page = pageOf(app) ?? createTasksPage(app, folder());
       if (pageOf(app) === null) app.push(page);
       page.create();
     },
@@ -58,13 +59,16 @@ export const scheduleActions: ReadonlyArray<Action> = [
   forTask(
     "run",
     "Run it now",
-    ({ task }) => task.blocked ?? true,
+    ({ task }) =>
+      task.blocked ??
+      (task.schedule.type !== "webhook" ||
+        "It needs what is sent to its address, so only a call there starts it."),
     (app, { host, task }) =>
       void app.act(() => tasksOf(app, host.environmentId).runNow(task.id), {
         say: `The prompt of ${task.title} is sent.`,
         busy: `Starting ${task.title}`,
       }),
-    { hint: "run now", keys: ["shift+r"], help: "run it now" },
+    { terms: ["start", "now"] },
   ),
   forTask("pause", "Pause", ({ task }) => !task.paused, setPaused(true)),
   forTask("resume", "Go on with it", ({ task }) => task.paused, setPaused(false), {
@@ -93,11 +97,23 @@ export const scheduleActions: ReadonlyArray<Action> = [
     isWebhook,
     (app, { host, task }) => {
       if (!task.webhook) return;
-      app.copy(task.webhook.address, "Address");
-      if (task.webhook.localOnly) app.say(`Copied. It only works on ${host.label} itself.`);
+      copyKey(app, task.webhook.address);
+      if (task.webhook.localOnly)
+        app.say(`Copied with its key. It only works on ${host.label} itself.`);
     },
     { terms: ["webhook", "url"] },
   ),
+  {
+    id: "task.peek",
+    name: "Show its whole address for a moment",
+    terms: ["webhook", "url", "token"],
+    keys: ["l"],
+    where: ["tasks"],
+    on: "task",
+    help: "show the address of a webhook for a moment",
+    when: (app) => pageOf(app)?.task()?.task.webhook != null,
+    run: (app) => pageOf(app)?.peek(),
+  },
   forTask(
     "requests",
     "What was sent to it",

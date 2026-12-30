@@ -2,6 +2,7 @@ import { browse } from "../browse.ts";
 import type { Action, App } from "../types.ts";
 import { answer, cancel, resume, type Run } from "./acts.ts";
 import { createWorkflowsPage, type WorkflowsPage } from "./page.ts";
+import { EXAMPLE, GUIDE, START } from "./example.ts";
 import type { RunPage } from "./run-page.ts";
 
 const listOf = (app: App): WorkflowsPage | null => {
@@ -48,6 +49,20 @@ export const workflowActions: ReadonlyArray<Action> = [
     when: (app) => listOf(app) === null,
     run: (app) => app.push(createWorkflowsPage(app)),
   },
+  ...(
+    [
+      ["example", "Copy an example of a workflow", (app: App) => app.copy(EXAMPLE, "Example")],
+      ["start", "Copy the command that starts it", (app: App) => app.copy(START, "Command")],
+      ["guide", "How workflows are written", (app: App) => browse(app, GUIDE)],
+    ] as const
+  ).map(([id, name, run]): Action => ({
+    id: `workflows.${id}`,
+    name,
+    on: "workflows",
+    where: ["workflows"],
+    when: (app) => listOf(app) !== null,
+    run,
+  })),
   forRun(
     "answer",
     "Answer it",

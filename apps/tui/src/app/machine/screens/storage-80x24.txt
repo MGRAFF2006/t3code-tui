@@ -1,0 +1,60 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Storage   homelab-dev                                            2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Disks
+▎▲ /  T3 Code is here                                    40.8 GB free of 515 GB
+   Samsung T7                                           1299 GB free of 1997 GB
+
+   What T3 Code uses
+   Database                                                             12.6 GB
+   4.5 GB of it is empty.
+
+   Last cleanup
+   3 removed, 1 kept, 1 failed, 2.6 GB came free                         1d ago
+
+ ✓ ~/.t3/worktrees/scoreboard/golden-score
+   Its pull request is merged.
+   ~/.t3/worktrees/scoreboard/half-done
+   It has changes that are not committed.
+ ✗ ~/.t3/worktrees/judo-club-site/old
+   A program still uses the folder.
+ ✓ Rotated logs
+   Older than 14 days.
+ ↓ 2 more ──────────────────────────────────────────────────────────────────────
+
+ ↑↓ move   m actions   Esc back                                      ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa   bbbbbbbbbbb                                            ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   aaaaa
+ef  bbbbbbbbbbbbbbbbb                                    ffffffffffffbbbbbbbbbb
+                                                                    bbbbbbbbbbb
+
+   aaaaaaaaaaaaaaaaa
+
+   bbbbbbbbbbbbbbbbbbbbbb
+
+   aaaaaaaaaaaa
+                                                                         bbbbbb
+
+ g
+   bbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ h
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ g
+   bbbbbbbbbbbbbbbbbbb
+ bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ aabbbbb   abbbbbbbb   aaabbbbb                                      abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  woke
+g  done
+h  failed

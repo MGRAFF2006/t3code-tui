@@ -9,6 +9,7 @@ import type {
 import type { Machine } from "../../client/areas/machines/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { age, moment } from "../format.ts";
+import { copyKey, createPeek } from "../masked.ts";
 import type { App, PickRow } from "../types.ts";
 
 /** Everything that opens a further sheet runs after this one is gone, so what is watched has to outlive it. */
@@ -158,21 +159,25 @@ function create(app: App, label: string, access: Access, act: Act): void {
   });
 }
 
-/** It holds the code, so it is on the screen until it is closed and nowhere else. */
+/** It holds the code, so that only stands on the screen for a moment, when somebody asks for it. */
 function show(app: App, label: string, { addresses, expiresAt }: PairingLink): void {
   const best = addresses[0];
+  const peek = createPeek(app);
   app.open({
     kind: "text",
     title: `A link to ${label}`,
     status: `Works once, until ${moment(expiresAt, app.clock.now())}`,
     foot: () => "Open it on the other device, or paste it into “Pair with a machine”.",
     keys: best
-      ? [{ key: "c", label: "copy the first", run: () => app.copy(best.url, "Link") }]
+      ? [
+          { key: "c", label: "copy the first", run: () => copyKey(app, best.url) },
+          { key: "l", label: "show for a moment", run: peek.show },
+        ]
       : [],
     lines: (width) =>
       addresses.flatMap(({ name, url }) => [
         ...paragraph(name, width, { style: { ink: "quiet" } }),
-        ...paragraph(url, width),
+        ...paragraph(peek.of(url), width),
         { spans: [] },
       ]),
   });

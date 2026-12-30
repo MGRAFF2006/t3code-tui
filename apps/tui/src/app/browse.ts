@@ -20,7 +20,8 @@ export function openHere(path?: string, app?: App): boolean {
   return true;
 }
 
-export function browse(app: App, url: string | null): void {
+/** `more` is said with it once it is open. */
+export function browse(app: App, url: string | null, more = ""): void {
   if (url === null || !/^https?:\/\//u.test(url)) {
     app.fail("This address is not known until its machine is connected.");
     return;
@@ -32,6 +33,6 @@ export function browse(app: App, url: string | null): void {
   }
   const child = NodeChildProcess.spawn(command, [url], { detached: true, stdio: "ignore" });
   child.once("error", () => app.copy(url, "No browser found, link"));
-  child.once("spawn", () => app.say("Opened in the browser."));
+  child.once("spawn", () => app.say(`Opened in the browser. ${more}`.trimEnd()));
   child.unref();
 }

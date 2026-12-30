@@ -1,6 +1,8 @@
 /** When a task runs, as people write it. What the list shows can be written again. */
+// oxlint-disable effecttsgo/global-date -- the moment that was read, as T3 wants it
 import type { ScheduledTaskUpsertSchedule } from "@t3tools/contracts/scheduledTask";
 import { readWhen } from "../threads/when.ts";
+import type { Zone } from "../zone.ts";
 
 export const WHEN_HELP =
   "Write it like daily 06:30, weekdays 9:00, mon thu 18:00, every 30 minutes, tomorrow 9:00, 2027-01-05 09:00 or webhook.";
@@ -54,7 +56,8 @@ function daysIn(words: ReadonlyArray<string>): ReadonlyArray<number> | null {
   return days.length === 0 || days.includes(-1) ? null : [...new Set(days)];
 }
 
-export function readSchedule(typed: string, now: number): Read {
+/** Every time of day is one on the clock of the machine. */
+export function readSchedule(typed: string, now: number, zone: Zone): Read {
   const text = typed
     .toLowerCase()
     .replace(/,| at /gu, " ")
@@ -80,9 +83,11 @@ export function readSchedule(typed: string, now: number): Read {
     };
   }
   if (daysIn(words) !== null) return { ok: false, message: "Write the time of day behind it too." };
-  const once = readWhen(text.replace(/^once /u, ""), now);
+  const once = readWhen(text.replace(/^once /u, ""), now, zone);
   if (once.ok)
-    // oxlint-disable-next-line effecttsgo/global-date -- the moment that was just read, as T3 wants it
-    return { ok: true, schedule: { type: "once", runAt: new Date(once.at).toISOString() } };
+    return {
+      ok: true,
+      schedule: { type: "once", runAt: new Date(once.at).toISOString() },
+    };
   return once.message.startsWith("Write it") ? NO : once;
 }

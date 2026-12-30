@@ -3,10 +3,10 @@
  Scheduled tasks                              2 need you ^G
  ✗ Update the dependencies                   Thursday 13:00
  Update the dependencies ───────────────────────────────────
+   Project         scoreboard                         stays
 ▎  Title           Update the dependencies
    Prompt          Update what is safe to update and open…
    When            Mon, Thu at 18:00
-   Project         scoreboard                         stays
    Thread          a new one each time
    Workspace       New worktree  from main
    Model           Claude Opus 5.5
@@ -19,10 +19,10 @@
  aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
  d aaaaaaaaaaaaaaaaaaaaaaa
  aaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   cccccccccccccccccccccccccc                         ccccc
 fgghhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiigggggggggggggggggg
    cccccccccccccccc
    cccccccccccccccc
-   cccccccccccccccccccccccccc                         ccccc
    cccccccccccccccc
    cccccccccccccccc            ccccccccccc
    cccccccccccccccc

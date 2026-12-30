@@ -1,0 +1,56 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Workflows   homelab-dev                                          2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   No workflow yet. Each is a file in ~/.t3/workflows on homelab-dev, for
+   example hello.ts. m copies this one:
+
+   const { workflow, ask } = T3;
+
+   export default workflow(
+     "hello",
+     { version: 1, payload: Schema.Struct({ name: Schema.String }) },
+     Effect.fn(function* ({ name }) {
+       const answer = yield* ask("go", {
+         title: `Go on with ${name}?`,
+         choices: ["Yes", "No"],
+       });
+       return { said: Option.isSome(answer) ? answer.value.choice : "nothing"…
+     }),
+   );
+
+   It starts there with
+   t3 workflow start hello --input '{"name":"the first one"}' --key first
+────────────────────────────────────────────────────────────────────────────────
+
+ ↑↓ move   m actions   Esc back                                      ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaa   bbbbbbbbbbb                                          ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   aaaaaaaaaaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ aabbbbb   abbbbbbbb   aaabbbbb                                      abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule

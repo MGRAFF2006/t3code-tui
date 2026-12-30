@@ -6,6 +6,7 @@ import { createMachineList } from "../machine-list.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { type Run, runIcon } from "./acts.ts";
 import { workflowsOf } from "./known.ts";
+import { exampleLines } from "./example.ts";
 import { createRunPage } from "./run-page.ts";
 
 export interface WorkflowsPage extends Page {
@@ -29,6 +30,7 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
     };
   };
   const list = createMachineList(app, {
+    id: "workflows",
     entries: (host) => {
       const now = workflowsOf(app, host.environmentId).get();
       const { loading, problem, unavailable, definitionProblem, workflows } = now;
@@ -66,6 +68,18 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
         .runs.map((run) => ({ host, run })),
     );
   const run = () => all().find((each) => keyOf(each) === list.mark()) ?? null;
+  /** They are switched on somewhere, and nobody has written one yet. */
+  const isNew = () => {
+    const states = list.hosts().map((host) => workflowsOf(app, host.environmentId).get());
+    const isEmpty = states.every(({ runs, workflows }) => runs.length + workflows.length === 0);
+    return (
+      isEmpty &&
+      states.some(
+        ({ loading, problem, unavailable, definitionProblem }) =>
+          !loading && problem === null && unavailable === null && definitionProblem === null,
+      )
+    );
+  };
   const enter = () => {
     const now = run();
     if (now) app.push(createRunPage(app, now));
@@ -76,14 +90,14 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
     run,
     title: () => ({ text: "Workflows", ...list.where() }),
     places: () => ["workflows", "read"],
-    marked: () => (run() ? ["run"] : []),
+    marked: () => [...(run() ? ["run"] : []), "workflows"],
     hints: (): ReadonlyArray<HintEntry> => {
       const now = run();
       return [
         "page.step",
         ...(now ? [{ id: "page.enter", label: "open" }] : []),
         ...(now && now.run.questions.length > 0 ? ["run.answer"] : []),
-        ...(now ? ["app.menu"] : []),
+        "app.menu",
         "page.back",
       ];
     },
@@ -103,7 +117,14 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
         right: runs.length > 0 ? [quiet(count(runs.length, "run"))] : [],
       };
     },
-    body: list.body,
+    body: (surface, view) => {
+      if (!isNew()) return list.body(surface, view);
+      exampleLines(list.where().where ?? "a machine", surface.width)
+        .slice(0, surface.height)
+        .forEach((line, y) => surface.line(y, line));
+      surface.selectable({ x: 0, y: 0, width: surface.width, height: surface.height });
+      return { above: 0, below: 0 };
+    },
     moves: list.moves,
     foot: () => {
       const now = run()?.run;

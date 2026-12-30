@@ -1,15 +1,18 @@
 /** Every area of the program, one line each. The order is that of Ctrl+K. */
 import type { Area } from "./types.ts";
 import { aboutActions } from "./about/actions.ts";
+import { browserActions } from "./browser/actions.ts";
 import { checkpointActions } from "./checkpoints/actions.ts";
 import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
+import { deviceActions } from "./devices/actions.ts";
 import { diffActions } from "./diff/actions.ts";
 import { environmentActions } from "./environments/actions.ts";
 import { sshCommands } from "./environments/ssh.ts";
 import { fileActions } from "./files/actions.ts";
 import { gitActions } from "./git/actions.ts";
 import { keysActions } from "./keys/sheet.ts";
+import { machineActions } from "./machine/actions.ts";
 import { newThreadActions } from "./new-thread/actions.ts";
 import { optionActions } from "./options/actions.ts";
 import { paletteActions } from "./palette/actions.ts";
@@ -61,10 +64,13 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: connectActions },
   { actions: environmentActions, more: sshCommands },
   { actions: settingsActions, more: settingCommands },
-  { actions: scheduleActions },
+  { actions: scheduleActions(() => folder) },
   { actions: workflowActions },
   { actions: providerActions },
   { actions: usageActions },
+  { actions: browserActions },
+  { actions: deviceActions },
+  { actions: machineActions },
   { actions: aboutActions },
   { actions: keysActions },
 ];

@@ -1,0 +1,112 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Diagnostics   homelab-dev                                                                    2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎▲ homelab-dev: 16 things failed in the last day, 1 error in its log
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                    Processor  42 % of 8
+ ○ Watch the restore run            homelab          5m │                    Memory     12.0 GB of 34.4 GB
+ ○ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    What failed
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ GitManager.fetch                                                                               14×    3m
+   Move member list to server ren…  judo-club-site   2h │                  ▸ ProviderSession.start                                                                           2×   50m
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │                    Warnings
+ ▸ 1 snoozed   ▸ 61 settled                             │                  ▸ The checkpoint of a turn could not be written.                                               error    5m
+                                                        │                  ▸ The event loop was blocked for 380 ms.                                                     warning   20m
+                                                        │
+                                                        │                    What took long
+                                                        │                    ProjectionStore.rebuild                                                                      8.2 s    1h
+                                                        │                    GitManager.fetch                                                                             5.0 s    3m
+                                                        │
+                                                        │                    Programs T3 Code started
+                                                        │                    claude                                                                            3m 41s   31 %   326 MB
+                                                        │                      node                                                                            3m 59s  172 %   346 MB
+                                                        │                        esbuild                                                                       4m 00s   40 %   346 MB
+                                                        │                    codex                                                                             3m 32s    2 %   317 MB
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────── read just now ──────────────────
+ scoreboard  Pinned                                     │
+ ↑↓ move   c copy   m actions   Esc back                                                                                                                                                     ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaa   ddddddddddd                                                                    eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fb aaaaaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    ddddddddddd
+ g ddddddddddddddddddddd            ddddddd          dd c                    ddddddddddd
+ g dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    aaaaaaaaaaa
+ g dddddddddddddddddddddddddddddd   ddddddd          dd c                  d                                                                                                ddddddddd
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                  d                                                                                                 dddddddd
+ g dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c                    aaaaaaaa
+ ddddddddddd   dddddddddddd                             c                  d                                                                                              ddddddddddd
+                                                        c                  d                                                                                            ddddddddddddd
+                                                        c
+                                                        c                    aaaaaaaaaaaaaa
+                                                        c                                                                                                                 ddddddddddd
+                                                        c                                                                                                                 ddddddddddd
+                                                        c
+                                                        c                    aaaaaaaaaaaaaaaaaaaaaaaa
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddd cccccccccccccccccc
+           dddddddd                                     c
+ aaddddd   addddd   adddddddd   aaaddddd                                                                                                                                                     addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent
+g  quiet bold
+h  done bold

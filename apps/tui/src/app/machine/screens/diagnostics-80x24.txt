@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Diagnostics   homelab-dev                                        2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎▲ homelab-dev: 16 things failed in the last day, 1 error in its log
+
+   Processor  42 % of 8
+   Memory     12.0 GB of 34.4 GB
+
+   What failed
+ ▸ GitManager.fetch                                                   14×    3m
+ ▸ ProviderSession.start                                               2×   50m
+
+   Warnings
+ ▸ The checkpoint of a turn could not be written.                   error    5m
+ ▸ The event loop was blocked for 380 ms.                         warning   20m
+
+   What took long
+   ProjectionStore.rebuild                                          8.2 s    1h
+   GitManager.fetch                                                 5.0 s    3m
+
+   Programs T3 Code started
+   claude                                                3m 41s   31 %   326 MB
+ ↓ 3 more ─────────────────────────────────────────────────────── read just now
+
+ ↑↓ move   c copy   m actions   Esc back                             ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaa   bbbbbbbbbbb                                        ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ef aaaaaaaaaaa
+
+   bbbbbbbbbbb
+   bbbbbbbbbbb
+
+   aaaaaaaaaaa
+ b                                                                    bbbbbbbbb
+ b                                                                     bbbbbbbb
+
+   aaaaaaaa
+ b                                                                  bbbbbbbbbbb
+ b                                                                bbbbbbbbbbbbb
+
+   aaaaaaaaaaaaaa
+                                                                    bbbbbbbbbbb
+                                                                    bbbbbbbbbbb
+
+   aaaaaaaaaaaaaaaaaaaaaaaa
+
+ bbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbb
+
+ aabbbbb   abbbbb   abbbbbbbb   aaabbbbb                             abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  woke

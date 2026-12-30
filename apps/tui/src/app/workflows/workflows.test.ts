@@ -1,4 +1,5 @@
 import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
 import { createTestApp } from "../testing.ts";
 
 const OPEN = "<ctrl+k>workflows<enter>";
@@ -34,3 +35,25 @@ it("lets a paused run go on, and cancels only after a yes", async () => {
   await test.play("x", "y");
   expect(test.screen.text()).toContain("is cancelled.");
 });
+
+it.each([
+  [60, 15],
+  [80, 24],
+] as const)(
+  "says where the first one goes at %ix%i, with an example to copy",
+  async (columns, rows) => {
+    const fake = createFakeClient();
+    const client: typeof fake = {
+      ...fake,
+      workflows: (environmentId) => {
+        const all = fake.workflows(environmentId);
+        return { ...all, get: () => ({ ...all.get(), runs: [], workflows: [] }) };
+      },
+    };
+    const test = createTestApp({ size: [columns, rows], client });
+    await test.play(OPEN);
+    await expect(test.screen.snapshot()).toMatchFileSnapshot(`screens/none-${columns}x${rows}.txt`);
+    await test.play("m", "example<enter>");
+    expect(test.screen.text()).toContain("Example copied.");
+  },
+);

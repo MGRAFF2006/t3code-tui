@@ -4,7 +4,7 @@
  ✓ Codex                            Signed in · ChatGPT Pro
 ▎✓ Claude                            Signed in · Claude Max
  ? Cursor                                     Not signed in
- ? Pi                                         Not installed
+   Pi                                         Not installed
    OpenCode                                             Off
 
 
@@ -12,7 +12,7 @@
 
 
 
- 3 to look at ───────────────────────────────── 5 providers
+ 2 to look at ───────────────────────────────── 5 providers
  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back   ? all keys
 ------------------------------------------------------------
@@ -20,7 +20,7 @@
  d
 efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
  h aaaaaa
- h aa
+   cc
    cccccccc
 
 

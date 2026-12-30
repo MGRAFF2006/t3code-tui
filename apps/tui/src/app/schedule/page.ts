@@ -7,10 +7,14 @@ import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
 import { age, count, moment } from "../format.ts";
 import { createMachineList } from "../machine-list.ts";
+import { copyKey, createPeek } from "../masked.ts";
+import { startingProject } from "../new-thread/project.ts";
 import { withMachine } from "../projects/add.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { openTask } from "./form.ts";
 import { tasksOf } from "./known.ts";
+import { type Zone, zoneOf } from "../zone.ts";
+import { whenOf } from "./words.ts";
 
 export interface Task {
   readonly host: Host;
@@ -19,6 +23,8 @@ export interface Task {
 export interface TasksPage extends Page {
   readonly task: () => Task | null;
   readonly create: () => void;
+  /** The address of a webhook task, for a moment. */
+  readonly peek: () => void;
 }
 
 const NEW = "new";
@@ -34,9 +40,13 @@ const SYMBOL: Readonly<Record<ScheduledTask["state"], Span>> = {
 /** The one thread all its runs share, once there is one. */
 export const threadOf = ({ thread }: ScheduledTask) => ("ref" in thread ? thread.ref : null);
 
-export function createTasksPage(app: App): TasksPage {
+/** `folder`: where the program was started. */
+export function createTasksPage(app: App, folder: string | null): TasksPage {
+  // The page itself hides which thread was open.
+  const start = startingProject(app, folder, null)?.project ?? null;
+  const peek = createPeek(app);
   const keyOf = ({ host, task }: Task) => `${host.environmentId}:${task.id}`;
-  const rowOf = (each: Task): Item => {
+  const rowOf = (each: Task, zone: Zone): Item => {
     const { task } = each;
     const { paused, blocked, nextRunAt, state } = task;
     const works = state === "running" || state === "queued";
@@ -45,22 +55,25 @@ export function createTasksPage(app: App): TasksPage {
         ? task.schedule.type === "webhook"
           ? "when called"
           : ""
-        : moment(nextRunAt, app.clock.now());
+        : moment(nextRunAt, app.clock.now(), zone);
     return {
       kind: "row",
       key: keyOf(each),
       icon: blocked !== null ? icon("failed") : paused && !works ? null : SYMBOL[state],
       title: task.title,
       tone: paused ? "quiet" : blocked !== null || state === "failed" ? "loud" : "normal",
-      columns: [quiet(task.when), paused ? quiet("paused") : { text: next }],
+      columns: [quiet(whenOf(task, zone)), paused ? quiet("paused") : { text: next }],
     };
   };
   const list = createMachineList(app, {
+    id: "tasks",
     entries: (host) => {
-      const { loading, problem, tasks } = tasksOf(app, host.environmentId).get();
+      const { loading, problem, tasks, timeZone } = tasksOf(app, host.environmentId).get();
+      const zone = zoneOf(timeZone, app.clock.now());
+      const clock = zone.other === null ? null : `times are those of ${zone.other}`;
       return {
-        words: problem ?? (loading ? "asking" : null),
-        items: tasks.map((task) => rowOf({ host, task })),
+        words: problem ?? (loading ? "asking" : tasks.length > 0 ? clock : null),
+        items: tasks.map((task) => rowOf({ host, task }, zone)),
       };
     },
     last: { kind: "row", key: NEW, icon: null, title: "New task", tone: "quiet", columns: [] },
@@ -75,11 +88,11 @@ export function createTasksPage(app: App): TasksPage {
   const task = () => all().find((each) => keyOf(each) === list.mark()) ?? null;
   const create = () =>
     withMachine(app, "A new task on which machine?", (host) =>
-      openTask(app, host, null, (id) => list.show(`${host.environmentId}:${id}`)),
+      openTask(app, host, { start }, (id) => list.show(`${host.environmentId}:${id}`)),
     );
   const enter = () => {
     const now = task();
-    if (now) openTask(app, now.host, now.task.id);
+    if (now) openTask(app, now.host, { id: now.task.id });
     else if (list.mark() === NEW) create();
   };
 
@@ -87,13 +100,14 @@ export function createTasksPage(app: App): TasksPage {
     key: "tasks",
     task,
     create,
+    peek: peek.show,
     title: () => ({ text: "Scheduled tasks", ...list.where() }),
     places: () => ["tasks", "read"],
     marked: () => (task() ? ["task"] : []),
     hints: (): ReadonlyArray<HintEntry> => [
       "page.step",
       { id: "page.enter", label: task() ? "change" : "write one" },
-      ...(task() ? ["task.run", "app.menu"] : []),
+      ...(task() ? ["app.menu"] : []),
       "page.back",
     ],
     status: () => {
@@ -109,10 +123,11 @@ export function createTasksPage(app: App): TasksPage {
       ...list.moves,
       copy: () => {
         const now = task();
-        if (now) app.copy(now.task.prompt, "Prompt");
+        if (now?.task.webhook) copyKey(app, now.task.webhook.address);
+        else if (now) app.copy(now.task.prompt, "Prompt");
       },
     },
-    foot: () => {
+    foot: (width) => {
       const now = task();
       if (!now)
         return list.mark() === NEW
@@ -123,21 +138,30 @@ export function createTasksPage(app: App): TasksPage {
             ]
           : [];
       const { blocked, state, problem, lastRunAt, runs, projectTitle } = now.task;
+      // In a narrow list the schedule has no column.
+      const { timeZone } = tasksOf(app, now.host.environmentId).get();
+      const when = width < 72 ? `${whenOf(now.task, zoneOf(timeZone, app.clock.now()))}   ` : "";
       const since = lastRunAt === null ? "now" : age(lastRunAt, app.clock.now());
       const ago = since === "now" ? "just now" : `${since} ago`;
       const about = quiet(`   ${count(runs, "run")}, ${projectTitle}`);
       if (blocked !== null) return [inked(blocked, "failed")];
+      const { webhook } = now.task;
+      if (webhook && state !== "failed" && state !== "running")
+        return [
+          { text: peek.of(webhook.address) },
+          quiet(`   l shows it   ${lastRunAt === null ? "never called" : `ran ${ago}`}`),
+        ];
       switch (state) {
         case "never":
-          return [{ text: "Has not run yet" }, quiet(`   ${projectTitle}`)];
+          return [quiet(when), { text: "Has not run yet" }, quiet(`   ${projectTitle}`)];
         case "queued":
-          return [{ text: "Its prompt waits in the thread" }, about];
+          return [quiet(when), { text: "Its prompt waits in the thread" }, about];
         case "running":
-          return [{ text: `Began ${ago} and still works` }, about];
+          return [quiet(when), { text: `Began ${ago} and still works` }, about];
         case "failed":
           return [inked(`Failed ${ago}. ${problem ?? ""}`.trim(), "failed"), about];
         case "succeeded":
-          return [{ text: `Ran ${ago}` }, about];
+          return [quiet(when), { text: `Ran ${ago}` }, about];
       }
     },
   };
