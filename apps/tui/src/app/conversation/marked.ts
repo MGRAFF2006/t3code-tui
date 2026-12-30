@@ -2,13 +2,56 @@
 import type { Entry } from "../../client/types.ts";
 import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
-import { clockTime } from "../format.ts";
-import type { Item } from "./arrange.ts";
+import { clockTime, count } from "../format.ts";
+import type { App } from "../types.ts";
+import type { EntryOf, Item } from "./arrange.ts";
 import { openableOf } from "./opens.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 import { readDetail, wordsOf } from "./words.ts";
 
 const NOTHING: MarkedActs = { enter: null, edit: null, remove: null, copy: null };
+
+/** Puts a queued message into the box. The draft waits aside. */
+export function editQueued(desk: Desk, entry: EntryOf<"queued">, back: "read" | "write"): void {
+  desk.box.enter({
+    kind: "queued",
+    key: entry.key,
+    text: entry.text,
+    back,
+    files: { own: entry.attachments, draft: desk.handle.queuedBox(entry.key) },
+  });
+  desk.go("write");
+}
+
+function nameOf(item: Item): string {
+  if (item.kind === "group") return "Calls";
+  if (item.kind === "agents") return "Agents";
+  if (item.kind === "attachment") return "File name";
+  if (item.kind !== "entry") return "Text";
+  const { entry } = item;
+  switch (entry.kind) {
+    case "message":
+      return entry.from === "agent" ? "Answer" : "Message";
+    case "tool":
+      return "Call and output";
+    case "plan":
+      return "Plan";
+    case "tasks":
+      return "Tasks";
+    case "thought":
+      return "Thought";
+    case "error":
+      return "Error";
+    default:
+      return "Text";
+  }
+}
+
+/** `Answer copied, 12 lines.` */
+const copied = (app: App, text: string, what: string) => {
+  const lines = text.trimEnd().split("\n").length;
+  app.copy(text, lines > 1 ? `${what}, ${count(lines, "line")},` : what);
+};
 
 export function actsOf(
   desk: Desk,
@@ -73,13 +116,7 @@ export function actsOf(
         name: "Edit the queued message",
         blocked: null,
         run: () => {
-          box.enter({
-            kind: "queued",
-            key: entry.key,
-            text: entry.text,
-            files: { own: entry.attachments, draft: handle.queuedBox(entry.key) },
-          });
-          desk.go("write");
+          editQueued(desk, entry, "read");
         },
       };
     if (entry.kind !== "message" || entry.from !== "you") return null;
@@ -175,14 +212,11 @@ export function actsOf(
     return {
       run: () => {
         if (!more) {
-          app.copy(words, entry?.kind === "message" ? "Message" : "Text");
+          copied(app, words, nameOf(item));
           return;
         }
         void handle.detail(entry.key).then((raw) => {
-          app.copy(
-            readDetail(entry, raw)?.full || words,
-            entry.kind === "tool" ? "Call and output" : "Text",
-          );
+          copied(app, readDetail(entry, raw)?.full || words, nameOf(item));
         });
       },
     };

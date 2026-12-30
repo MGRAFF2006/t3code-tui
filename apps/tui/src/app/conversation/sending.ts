@@ -4,6 +4,9 @@ import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Desk } from "./types.ts";
 
+const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
+const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
+
 export interface Sending {
   readonly submit: (how: "enter" | "other") => void;
   readonly words: (how: "enter" | "other") => string;
@@ -23,6 +26,12 @@ export function createSending(desk: Desk): Sending {
     requests.current()?.kind === "approval" && !desk.begunBefore() ? approvals().length : 0;
   const answers = () =>
     requests.current()?.kind === "question" && requests.takesWords() && !desk.begunBefore();
+  /** Habit types `y` and Enter. A single word that can only be an answer is one. */
+  const plainAnswer = (): "y" | "n" | null => {
+    if (declines() === 0) return null;
+    const word = box.text().trim().toLowerCase();
+    return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
+  };
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
   const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
@@ -69,7 +78,7 @@ export function createSending(desk: Desk): Sending {
       return;
     }
     box.leave("keep");
-    desk.go("read");
+    desk.go(mode?.back ?? "read");
     void handle.editQueued(key, text, files).then((result) => {
       if (result.ok) {
         app.say("Changed.");
@@ -183,6 +192,16 @@ export function createSending(desk: Desk): Sending {
         if (requests.current() !== null) desk.go("request");
         return;
       }
+      const plain = how === "enter" ? plainAnswer() : null;
+      if (plain !== null) {
+        if (requests.decisionFor(plain) === null) {
+          app.fail("That cannot be answered yet. What it wants to do has not arrived.");
+          return;
+        }
+        if (!desk.away()) box.clear();
+        requests.answerWith(plain);
+        return;
+      }
       if (how === "enter" && declines() > 0) {
         const host = desk.host();
         if (desk.away()) {
@@ -192,6 +211,8 @@ export function createSending(desk: Desk): Sending {
           return;
         }
         const shown = approvals().map(({ id }) => id);
+        const refused = requests.current();
+        if (refused?.kind === "approval") desk.refused.add(refused, box.text().trim());
         go((text) => handle.redirect(text, shown));
         return;
       }
@@ -211,6 +232,8 @@ export function createSending(desk: Desk): Sending {
         const { at, of } = requests.steps();
         return at + 1 < of ? "next" : "answer";
       }
+      const plain = how === "enter" ? plainAnswer() : null;
+      if (plain !== null) return plain === "y" ? "allow once" : "decline";
       if (how === "enter" && declines() > 0) return "decline and send";
       if (desk.away()) return "send later";
       const delivery = deliver(how);
@@ -224,6 +247,8 @@ export function createSending(desk: Desk): Sending {
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
       }
       if (box.isEmpty()) return null;
+      const plain = plainAnswer();
+      if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
       const number = declines();
       if (number > 0) {
         if (width < 70)

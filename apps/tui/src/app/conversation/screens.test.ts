@@ -23,8 +23,8 @@ const TYPED = "Zeig die Restzeit auch auf dem großen Display";
 const SCREENS: Readonly<Record<string, Shown>> = {
   thread: { scene: () => scenes.thread({ queued: true }), keys: [TYPED] },
   reading: { scene: scenes.reading, keys: ["<escape>"] },
-  tools: { scene: scenes.tools, keys: ["<escape><up><up><up><up><up><up><up><up>"] },
-  "tools-output": { scene: scenes.tools, keys: ["<escape>", "<up><up><up><up><up>", "<enter>"] },
+  tools: { scene: scenes.tools, keys: ["<escape><up><up><up><up><up><up><up>"] },
+  "tools-output": { scene: scenes.tools, keys: ["<escape>", "<up><up><up><up>", "<enter>"] },
   blocks: { scene: scenes.blocks, keys: ["<ctrl+f>member"] },
   "blocks-tasks": { scene: scenes.blocks, keys: ["<escape>g", "<down><enter>"], once: true },
   approval: { scene: () => scenes.approval() },

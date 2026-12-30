@@ -6,6 +6,7 @@ import type { App } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
 import { arrange, type ArrangeOptions, type Item } from "./arrange.ts";
 import { type BlockContext, isShortened, pictureIn } from "./blocks.ts";
+import type { Refused } from "./refused.ts";
 import type { Pictures } from "./pictures.ts";
 import type { Opens } from "./opens.ts";
 import type { News } from "./news.ts";
@@ -47,8 +48,9 @@ export function createView(input: {
   readonly opens: Opens;
   readonly agents: KnownAgents;
   readonly pictures: Pictures;
+  readonly refused: Refused;
 }): View {
-  const { app, handle, ref, opens, agents, pictures } = input;
+  const { app, handle, ref, opens, agents, pictures, refused } = input;
   const partsOf = createParts();
   let arranged: {
     readonly by: string;
@@ -107,7 +109,7 @@ export function createView(input: {
     const now = app.clock.now();
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -130,6 +132,7 @@ export function createView(input: {
         folder: folder(),
         diffKey: diffPage ? app.table.keyOf(diffPage) : null,
         agentOf: agents.find,
+        refused,
         pictures,
         room,
       };

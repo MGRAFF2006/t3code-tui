@@ -3,7 +3,6 @@ import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
 import type { Answer, Request } from "../../client/types.ts";
 import type { Dock } from "../types.ts";
-import type { Where } from "./types.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Keys that arrive this soon were meant for something else. */
@@ -60,8 +59,11 @@ export interface RequestHost {
 export interface Requests {
   readonly current: () => Asked | null;
   readonly update: (asked: ReadonlyArray<Asked>) => void;
-  readonly focus: () => void;
-  readonly dock: (where: Where, typing: boolean) => Dock | null;
+  /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
+  readonly decisionFor: (letter: "y" | "n") => Decision | null;
+  readonly answerWith: (letter: "y" | "n") => void;
+  /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */
+  readonly dock: (active: boolean, typing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;
   /** `y a n`, for the hints. */
   readonly shortKeys: () => string;
@@ -248,7 +250,16 @@ export function createRequests(host: RequestHost): Requests {
       restart();
       guard();
     },
-    focus: guard,
+    decisionFor: (letter) => {
+      const request = current();
+      if (request?.kind !== "approval") return null;
+      return request.decisions.find((each) => letterOf(each) === letter) ?? null;
+    },
+    answerWith: (letter) => {
+      const request = current();
+      if (request?.kind !== "approval") return;
+      choose(request.decisions.findIndex((each) => letterOf(each) === letter));
+    },
     shortKeys: () =>
       choices()
         .map(({ key }) => key)
@@ -339,8 +350,7 @@ export function createRequests(host: RequestHost): Requests {
       choose(index);
       return true;
     },
-    dock: (where, typing) => {
-      const focused = where === "request";
+    dock: (focused, typing) => {
       const request = current();
       if (request === null) return null;
       return drawRequest({
@@ -351,8 +361,7 @@ export function createRequests(host: RequestHost): Requests {
         typed: asked() ? (answers[asked()!.id]?.text ?? "") : "",
         mark: focused ? mark : null,
         focused,
-        writing: where === "write",
-        typing: typing && where === "write",
+        typing,
         sending: sending === request.id,
         closed: host.closed(),
         scroll,

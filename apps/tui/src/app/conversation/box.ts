@@ -27,6 +27,8 @@ export interface Mode {
   /** What the line is about: the queued or the earlier message. */
   readonly key: string;
   readonly text?: string;
+  /** Where the keys go afterwards. */
+  readonly back?: "read" | "write";
   /** Files it already has, and the box that takes new ones without touching the draft. */
   readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
@@ -42,6 +44,8 @@ export interface Box {
   /** The text as it is sent, long pastes and links in full. */
   readonly text: () => string;
   readonly isEmpty: () => boolean;
+  /** Nothing was typed since a mode began. */
+  readonly isUnchanged: () => boolean;
   readonly mode: () => Mode | null;
   readonly enter: (mode: Mode, line?: LineState) => void;
   /** `keep`: new files of the mode are still needed. */
@@ -89,6 +93,7 @@ export function createBox(
   /** Files the line of a mode has shown once. Deleting one there is meant. */
   const offered = new Set<string>();
   let stopMode = () => {};
+  let began: Document | null = null;
   let quiet = false;
   let sentTexts: ReadonlyArray<string> = [];
 
@@ -190,6 +195,7 @@ export function createBox(
     line: () => line,
     text: () => plainText(line.document),
     isEmpty: () => isEmpty(line.document),
+    isUnchanged: () => line.document === began,
     mode: () => mode,
     enter: (next, start) => {
       aside ??= line;
@@ -205,6 +211,7 @@ export function createBox(
           host.changed();
         }) ?? (() => {});
       showFiles();
+      began = line.document;
       host.changed();
     },
     leave: (keep) => {

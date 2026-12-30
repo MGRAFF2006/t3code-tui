@@ -1,5 +1,6 @@
 /** Puts the entries of a thread in the order and the groups of the design. Pure: what is open comes from outside. */
 import type { Attachment, Entry } from "../../client/types.ts";
+import { isSameCall } from "./refused.ts";
 import { firstNew, type News } from "./news.ts";
 
 export type EntryOf<K extends Entry["kind"]> = Extract<Entry, { kind: K }>;
@@ -20,6 +21,8 @@ export type Item = ItemBase &
     | {
         readonly kind: "entry";
         readonly entry: Entry;
+        /** The person declined this call. */
+        readonly refused?: boolean;
         /** When the turn behind a fold came to its end. The fold itself only knows when it began. */
         readonly endedAt?: number;
       }
@@ -106,6 +109,16 @@ const repeats = (text: string, asked: ReadonlyArray<string>) => {
   return start !== "" && asked.some((each) => each.startsWith(start) || start.startsWith(each));
 };
 
+/** T3's notices about an answered approval: `Declined: rm -rf build`. */
+const DECIDED = /^(?:Approved|Declined|Not answered): /u;
+const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
+  entries.findLast(
+    (entry) =>
+      entry.kind === "tool" &&
+      entry.runId === notice.runId &&
+      isSameCall(entry.label, notice.text.replace(DECIDED, "")),
+  ) ?? null;
+
 export function arrange(
   entries: ReadonlyArray<Entry>,
   options: ArrangeOptions,
@@ -118,6 +131,13 @@ export function arrange(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
   );
   const ends = endsOf(entries);
+  const refusals = new Set(
+    entries.flatMap((entry) =>
+      entry.kind === "notice" && entry.text.startsWith("Declined: ")
+        ? (callFor(entries, entry)?.key ?? [])
+        : [],
+    ),
+  );
   const items: Array<Item> = [];
   if (options.loadingEarlier) items.push({ kind: "earlier", key: "earlier" });
   let groupKey: string | null = null;
@@ -197,7 +217,12 @@ export function arrange(
         break;
       case "notice":
         // T3's words for the request itself. What came of it stands in the calls after it.
-        if (entry.text === "Approval requested" || repeats(entry.text, asked)) break;
+        if (
+          entry.text === "Approval requested" ||
+          repeats(entry.text, asked) ||
+          (DECIDED.test(entry.text) && callFor(entries, entry) !== null)
+        )
+          break;
         if (entry.text === "Interrupted") {
           const start = entries.findLast((each, at) => at < index && startsTurn(each));
           items.push({ kind: "stopped", key, from: start?.at ?? null, to: entry.at });
@@ -214,6 +239,7 @@ export function arrange(
           kind: "entry",
           key,
           entry,
+          ...(refusals.has(key) && { refused: true }),
           ...(groupKey !== null && { tight: true, parent: groupKey }),
         });
     }

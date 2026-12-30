@@ -182,8 +182,12 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       "app.stop",
     ];
   }
+  // Where Shift+Enter arrives as Enter, somebody has to be told before the message is gone.
+  const needsNewLine =
+    !desk.app.capabilities().fullKeyboard && !box.isEmpty() && !box.text().includes("\n");
   return [
     "box.send",
+    ...(needsNewLine && !request ? ["box.newLine"] : []),
     "box.other",
     ...(desk.away() || handle.get().resumable !== null ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
@@ -192,7 +196,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       : ["app.stop", { id: "page.back", label: "read" }]),
     "page.diff",
     "app.options",
-    "box.newLine",
+    ...(needsNewLine && !request ? [] : ["box.newLine"]),
     ...(handle.get().running ? [] : ["app.new"]),
   ];
 }

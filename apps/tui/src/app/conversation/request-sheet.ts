@@ -26,8 +26,6 @@ export interface RequestView {
   readonly typed: string;
   readonly mark: number | null;
   readonly focused: boolean;
-  /** The keys are in the box. */
-  readonly writing: boolean;
   /** Words stand in the box, so the answers of an approval step aside. */
   readonly typing: boolean;
   readonly sending: boolean;
@@ -99,7 +97,7 @@ interface ChoiceRow {
 function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
   const { choices, mark } = view;
   // Dim keys do nothing yet.
-  const off = view.sending || view.writing;
+  const off = view.sending || !view.focused;
   const labels = Math.max(0, ...choices.map(({ label }) => measure(label)));
   const switches = choices.some(({ chosen }) => chosen !== undefined);
   const before = INDENT + 3 + (switches ? 2 : 0);

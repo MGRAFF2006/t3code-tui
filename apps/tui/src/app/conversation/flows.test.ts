@@ -110,7 +110,7 @@ it("goes from one approval to the next, and declines all of them with words", as
   const scene = scenes.approval(scenes.approvalRequest(), second);
   const test = await open(scene);
   expect(test.screen.text()).toContain("1 more after this");
-  await test.play("<tab>", "No");
+  await test.play("<tab>", "Not this");
   expect(test.screen.text()).toContain("Enter declines all 2 and sends your message");
   await test.play("<ctrl+u><tab>");
   await test.pass(400);
@@ -151,6 +151,82 @@ it("waits since the question came, says so for a stopped turn and an empty /", a
   await stopped.play("<ctrl+c><ctrl+c>");
   expect(stopped.screen.text()).toMatch(/You stopped after \d+s/u);
   expect(stopped.screen.text()).not.toContain("New since you left");
+});
+
+it("answers after leaving for the list, and draws dim keys wherever they do nothing", async () => {
+  const scene = scenes.approval();
+  const test = await open(scene);
+  const isDim = () => {
+    const at = test.screen.find("y  Approve")!;
+    return test.screen.cell(at.x, at.y).ink === "quiet";
+  };
+  expect(isDim()).toBe(false);
+  await test.play("<escape>");
+  expect(isDim()).toBe(true);
+  await test.play("<escape><enter>");
+  expect(isDim()).toBe(false);
+  await test.play("y");
+  expect(scene.calls).toContain("decide accept");
+});
+
+it("takes y or nein and Enter in the box for what they mean", async () => {
+  for (const [word, says, call] of [
+    ["y", "Enter allows this once", "decide accept"],
+    ["Nein", "Enter declines this", "decide decline"],
+  ] as const) {
+    const scene = scenes.approval();
+    const test = await open(scene);
+    // No pause after a deliberate Tab.
+    await test.play("<tab>", word);
+    expect(test.screen.text()).toContain(says);
+    await test.play("<enter>");
+    expect(scene.calls).toContain(call);
+    expect(scene.calls.some((each) => each.startsWith("redirect"))).toBe(false);
+  }
+});
+
+it("shows a declined command as declined, with the words", async () => {
+  const scene = scenes.approval();
+  const test = await open(scene);
+  await test.play("<tab>", "Use the copy", "<enter>");
+  const command = scenes.COMMAND;
+  const call = entry("tool", "20:59", {
+    label: command,
+    state: "failed",
+    startedAt: at("20:59"),
+    endedAt: at("21:00"),
+    run: "1",
+  });
+  scene.change({ requests: [], running: false }, [
+    behind(entry("fold", "20:58", { label: "Worked for 9s", run: "1" }), call),
+    entry("message", "21:00", { text: "Fine.", run: "1" }),
+  ]);
+  await test.pass(0);
+  expect(test.screen.text()).toContain("Worked for 9s, 1 declined");
+  await test.play("<escape><up><enter>");
+  expect(test.screen.text()).toMatch(/✗ Declined ssh backup/u);
+  expect(test.screen.text()).toContain("❯ Use the copy");
+});
+
+it("goes up through the queue before the sent messages", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "Start<enter>", "One<enter>", "Two<enter>");
+  await test.play("<up>");
+  expect(test.screen.text()).toContain("Edit the queued message");
+  expect(test.screen.text()).toMatch(/─\n ❯ Two/u);
+  await test.play("<up>");
+  expect(test.screen.text()).toMatch(/─\n ❯ One/u);
+  await test.play("!<enter>");
+  expect(test.screen.text()).toMatch(/One! +queued/u);
+  await test.play("<up><up><up>");
+  expect(test.screen.text()).toMatch(/\n ❯ Start *\n/u);
+});
+
+it("copies the answer at the end and says what it copied", async () => {
+  const test = await open(scenes.reading());
+  await test.play("<escape>Gc");
+  expect(test.screen.copied[0]).toMatch(/^Fixed\. The drift/u);
+  expect(hints(test)).toMatch(/Answer, \d+ lines, copied\./u);
 });
 
 describe("coming back", () => {

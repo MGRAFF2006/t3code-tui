@@ -12,7 +12,6 @@ import {
   scrollTo,
   type Seen,
   step,
-  toEnd,
   topOf,
   toStart,
   turnPage,
@@ -69,6 +68,12 @@ export interface Reader {
 
 const KEEPS_ABOVE = 2;
 
+const isAfterword = (item: Item) =>
+  item.kind === "changes" ||
+  item.kind === "stopped" ||
+  item.kind === "new" ||
+  (item.kind === "entry" && (item.entry.kind === "tasks" || item.entry.kind === "notice"));
+
 export function createReader(changed: () => void): Reader {
   let state: ReadingState = AT_END;
   let all: Measured = measureParts([], 80, 1);
@@ -115,6 +120,16 @@ export function createReader(changed: () => void): Reader {
       return sameKind ? next!.block.key : order[at]!;
     }
     return parts[0]?.block.key ?? null;
+  };
+
+  /** Below the last answer there is often only what it changed or planned. The bar starts on the answer. */
+  const onAnswer = (now: ReadingState): ReadingState => {
+    if (now.mark !== null) return now;
+    let index = markedIndex(now, all);
+    while (index > 0 && isAfterword(parts[index]!.item)) index -= 1;
+    const item = parts[index]?.item;
+    const isAnswer = item?.kind === "entry" && item.entry.kind === "message";
+    return isAnswer ? { ...now, mark: item.key } : now;
   };
 
   const settle = (next: ReadonlyArray<ItemPart>) => {
@@ -199,14 +214,14 @@ export function createReader(changed: () => void): Reader {
 
   return {
     take: (next) => take(next),
-    marked: () => parts[markedIndex(state, all)]?.item ?? null,
-    step: (by) => read(step(state, all, by)),
+    marked: () => parts[markedIndex(onAnswer(state), all)]?.item ?? null,
+    step: (by) => read(step(onAnswer(state), all, by)),
     turn: (by) => set(turnPage(state, all, by)),
-    edge: (to) => set(to === "start" ? toStart(state, all) : toEnd(state, all)),
+    edge: (to) => set(to === "start" ? toStart(state, all) : AT_END),
     jump: (by) => {
-      const next = jump(state, all, by);
+      const next = jump(onAnswer(state), all, by);
       // Below your last message there is only what came of it.
-      if (next === state && by > 0) set(toEnd(state, all));
+      if (next.mark === onAnswer(state).mark && by > 0) set(AT_END);
       else read(next);
     },
     toEnd: () => set(AT_END),
@@ -251,13 +266,13 @@ export function createReader(changed: () => void): Reader {
       }
       if (whole !== null && partAt(whole) >= 0) state = markPart(state, all, partAt(whole));
       whole = null;
-      const seen = drawReading(surface, state, all, {
+      const seen = drawReading(surface, onAnswer(state), all, {
         focused,
         align: "bottom",
         onWheel: (rows) => set(scrollBy(state, all, rows)),
         onMark,
       });
-      const marked = parts[markedIndex(state, all)];
+      const marked = parts[markedIndex(onAnswer(state), all)];
       if (focused && marked) {
         if (marked.item.kind === "group" || marked.item.kind === "agents")
           drawBars(surface, marked.item.key);

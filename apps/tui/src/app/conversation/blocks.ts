@@ -12,6 +12,7 @@ import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { readableComments } from "./comments.ts";
 import { isLong, LONG } from "./long.ts";
 import { FEW, type Opens } from "./opens.ts";
+import type { Refused } from "./refused.ts";
 import type { Pictures } from "./pictures.ts";
 import {
   block,
@@ -41,6 +42,7 @@ export interface BlockContext {
   /** The key that opens the changes, once there is a page for them. */
   readonly diffKey: string | null;
   readonly agentOf: (entry: Subagent) => AgentRow | null;
+  readonly refused: Refused;
   readonly pictures: Pictures;
   /** Rows the conversation has on the screen. */
   readonly room: number;
@@ -240,9 +242,17 @@ function callWith(entry: Tool, { folder, opens }: BlockContext) {
   return command ? { ...call, what: command } : call;
 }
 
-function tool(entry: Tool, context: BlockContext, column: number): Block {
+function tool(entry: Tool, context: BlockContext, column: number, isRefused: boolean): Block {
   const { now, opens } = context;
-  const call = callWith(entry, context);
+  const said =
+    entry.state === "failed" || isRefused
+      ? context.refused.wordsFor(entry.runId, entry.label)
+      : null;
+  const refused = isRefused || said !== null || entry.state === "declined";
+  const words = said ?? "";
+  const call = refused
+    ? { ...callWith(entry, context), verb: "Declined" }
+    : callWith(entry, context);
   // `$` means a command, everything else that runs has the sign of work.
   const symbol =
     entry.state === "running" && entry.action !== "command"
@@ -251,12 +261,23 @@ function tool(entry: Tool, context: BlockContext, column: number): Block {
   const duration = took(entry.startedAt, entry.endedAt ?? now);
   return block(entry.key, (width) => [
     callRow(call, width, {
-      column,
-      symbol,
+      column: refused ? Math.max(column, 9) : column,
+      symbol: refused ? null : symbol,
       right: entry.grouped ? [quiet(duration)] : timed(entry.startedAt, duration),
-      alone: entry.grouped ? undefined : symbol ? icon(symbol) : folded(opens.level(entry) > 0),
+      alone:
+        refused && !entry.grouped
+          ? icon("failed", QUIET)
+          : entry.grouped
+            ? undefined
+            : symbol
+              ? icon(symbol)
+              : folded(opens.level(entry) > 0),
     }),
-    ...output(entry, context, entry.grouped ? column : column - 2, width),
+    ...(refused
+      ? words === ""
+        ? []
+        : underCall([`❯ ${words}`], width, { column, style: {}, wrapped: true })
+      : output(entry, context, entry.grouped ? column : column - 2, width)),
   ]);
 }
 
@@ -324,11 +345,16 @@ function tasks(entry: EntryOf<"tasks">, { opens }: BlockContext): Block {
   ]);
 }
 
-function fold({ key, agents, label, open }: EntryOf<"fold">, endedAt: number): Block {
-  const words =
+function fold(
+  { key, agents, label, open }: EntryOf<"fold">,
+  endedAt: number,
+  declined: number,
+): Block {
+  const working =
     agents !== null && agents.active > 0
-      ? `${label}, ${agents.active} of ${count(agents.total, "subagent")} still working`
-      : label;
+      ? `, ${agents.active} of ${count(agents.total, "subagent")} still working`
+      : "";
+  const words = `${label}${working}${declined > 0 ? `, ${declined} declined` : ""}`;
   return block(key, (width) => [header(folded(open), words, [quiet(clockTime(endedAt))], width)]);
 }
 
@@ -459,6 +485,9 @@ const agentWords = (entry: Subagent, { agentOf }: BlockContext) => {
 
 /** What a block of this item depends on besides its entry. The same words, the same block. */
 export function variantOf(item: Item, context: BlockContext): string {
+  return `${ownVariant(item, context)}:${context.refused.version()}:${item.kind === "entry" && item.refused === true}`;
+}
+function ownVariant(item: Item, context: BlockContext): string {
   const { now, opens, away, folder, diffKey } = context;
   const second = Math.floor(now / 1_000);
   if (item.kind === "earlier" || item.kind === "stopped") return "";
@@ -541,7 +570,8 @@ export const makeBlock = (
       const last = context.opens.lastEnd(entry);
       // A group stays the current one after its last call, and then its time stands still.
       const until = endedAt ?? last ?? (last === undefined && context.waiting ? undefined : null);
-      const words = live && open && calls.length > 0 ? groupWords(calls) : entry.label;
+      const declined = context.refused.count(entry.runId, startedAt, endedAt);
+      const words = `${live && open && calls.length > 0 ? groupWords(calls) : entry.label}${declined > 0 ? `, ${declined} declined` : ""}`;
       return block(key, (width) => [
         header(
           folded(open),
@@ -552,8 +582,13 @@ export const makeBlock = (
       ]);
     }
     case "entry":
-      if (item.entry.kind === "fold") return fold(item.entry, item.endedAt ?? item.entry.at);
-      return entryBlock(item.entry, context, column, names, before);
+      if (item.entry.kind === "fold")
+        return fold(
+          item.entry,
+          item.endedAt ?? item.entry.at,
+          context.refused.count(item.entry.runId),
+        );
+      return entryBlock(item.entry, context, column, names, before, item.refused === true);
   }
 };
 
@@ -563,13 +598,14 @@ function entryBlock(
   column: number,
   names: number,
   before: Block | undefined,
+  refused: boolean,
 ): Block {
   const { key } = entry;
   switch (entry.kind) {
     case "message":
       return message(entry, before, context);
     case "tool":
-      return tool(entry, context, column);
+      return tool(entry, context, column, refused);
     case "thought":
       return thought(entry, context, column);
     case "busy":

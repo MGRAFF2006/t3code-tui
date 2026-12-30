@@ -281,7 +281,7 @@ export const blocks = (): Scene => {
   );
 };
 
-const COMMAND =
+export const COMMAND =
   "ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since 2026-12-27 --strict'";
 export const approvalRequest = (patch: Partial<Extract<Request, { kind: "approval" }>> = {}) => ({
   kind: "approval" as const,

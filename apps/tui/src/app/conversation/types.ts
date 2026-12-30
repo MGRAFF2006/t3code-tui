@@ -8,6 +8,7 @@ import type { Find } from "./find.ts";
 import type { Item } from "./arrange.ts";
 import type { Opens } from "./opens.ts";
 import type { Pictures } from "./pictures.ts";
+import type { Refused } from "./refused.ts";
 import type { Reader } from "./reader.ts";
 import type { Requests } from "./request.ts";
 
@@ -84,6 +85,7 @@ export interface Desk {
   readonly find: Find;
   readonly agents: KnownAgents;
   readonly pictures: Pictures;
+  readonly refused: Refused;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;

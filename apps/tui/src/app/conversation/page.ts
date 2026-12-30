@@ -12,11 +12,12 @@ import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
 import { createFacts, threadOptions } from "./facts.ts";
 import { createFind } from "./find.ts";
-import { actsOf } from "./marked.ts";
+import { actsOf, editQueued } from "./marked.ts";
 import { firstNew, leaving, type News, newAnswer } from "./news.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
+import { createRefused } from "./refused.ts";
 import { createReader } from "./reader.ts";
 import { type Asked, createRequests, type Decision } from "./request.ts";
 import { createSending } from "./sending.ts";
@@ -33,6 +34,7 @@ import { createView } from "./view.ts";
 
 const LOADING_AFTER_MS = 300;
 const AWAY_MS = 60_000;
+const JUST_NOW_MS = 60_000;
 const ANSWERING = "Sending your answer";
 
 const SAID: Partial<Record<Decision["id"], string>> = {
@@ -88,6 +90,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       dataCame();
     },
   });
+  const lastTurn = () => handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
+  const refused = createRefused(clock.now, lastTurn);
   const find = createFind(handle, {
     search: (query) => {
       view.sync(reader, shown());
@@ -113,11 +117,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       away()
         ? `${host()?.label ?? "The machine"} is not connected. This can be answered when it is back.`
         : null,
-    decide: (request, decision) =>
-      app.act(() => handle.decide(request.id, decision.id), {
+    decide: async (request, decision) => {
+      const done = await app.act(() => handle.decide(request.id, decision.id), {
         say: saidAs(decision),
         busy: ANSWERING,
-      }),
+      });
+      if (done && decision.id === "decline") refused.add(request, "");
+      return done;
+    },
     answer: (request, answers) =>
       app.act(() => handle.answer(request.id, answers), { say: "Answered.", busy: ANSWERING }),
     dismiss: (request) =>
@@ -130,13 +137,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return started.ok;
     },
   });
-  const view = createView({ app, handle, opens, agents, pictures, ref });
+  const view = createView({ app, handle, opens, agents, pictures, refused, ref });
 
   const go = (next: Where) => {
-    if (next === "request") {
-      requests.focus();
-      begunBefore = false;
-    }
+    if (next === "request") begunBefore = false;
     where = next;
     redraw();
   };
@@ -151,6 +155,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     find,
     agents,
     pictures,
+    refused,
     where: () => where,
     go,
     row,
@@ -222,7 +227,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       }
       // What was saved here comes first and may lack the news, so the server's state is looked at once too.
       if (looksFor === undefined)
-        looksFor = thread.seenAt === null ? null : { since: thread.seenAt, known: null };
+        // A thread that began just now was started here, and nobody has left it.
+        looksFor =
+          thread.seenAt === null || thread.entries[0]!.at > opened - JUST_NOW_MS
+            ? null
+            : { since: thread.seenAt, known: null };
       if (looksFor !== null && !options.find) {
         const isLive = thread.freshness === "live" && thread.upTo > 0;
         if (news !== looksFor) showNews(looksFor);
@@ -453,7 +462,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         } else if (moved) suggesting.follow();
       },
     }),
-    dock: () => suggesting.dock() ?? requests.dock(where, !box.isEmpty()),
+    dock: () =>
+      suggesting.dock() ??
+      requests.dock(
+        where === "request" && app.page() === page && app.isFree(),
+        where === "write" && !box.isEmpty(),
+      ),
     before: (event) => before(event),
     event: (event) => {
       if (event.type !== "paste") return false;
@@ -517,7 +531,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         // Another turn may have begun meanwhile, and nobody asked to stop that one.
         still: () => handle.get().running && handle.get().runningSince === runningSince,
         run: () => {
-          const runId = handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
+          const runId = lastTurn();
           void app
             .act(() => handle.interrupt(), { say: "Stopped." })
             .then((done) => {
@@ -569,13 +583,30 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       find.go(event.key === "up" ? "older" : "newer");
       return true;
     }
+    if (event.key === "up" && !event.shift && !event.ctrl) {
+      const mode = box.mode();
+      const waiting = handle.get().entries.filter((entry) => entry.kind === "queued");
+      // Up goes through what still waits first, then through what was sent.
+      if (mode === null && box.isEmpty() && waiting.length > 0) {
+        editQueued(desk, waiting.at(-1)!, "write");
+        return true;
+      }
+      if (mode?.kind === "queued" && mode.back === "write" && box.isUnchanged()) {
+        const older = waiting[waiting.findIndex(({ key }) => key === mode.key) - 1];
+        box.leave();
+        if (older) {
+          editQueued(desk, older, "write");
+          return true;
+        }
+      }
+    }
     if (event.key === "up" && box.mode() === null)
       box.offerSent(
         handle
           .get()
           .entries.flatMap((entry) =>
-            (entry.kind === "message" && entry.from === "you") || waits(entry)
-              ? [(entry as { readonly text: string }).text]
+            (entry.kind === "message" && entry.from === "you") || entry.kind === "unconfirmed"
+              ? [entry.text]
               : [],
           ),
       );
