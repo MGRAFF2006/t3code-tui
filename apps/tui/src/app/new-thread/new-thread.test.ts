@@ -369,6 +369,18 @@ it("brings back what was written for a project on another machine, or says where
   // A text that goes along does not write over the one that waits there.
   await test.play("Second", "<ctrl+o>project laptop<enter>");
   expect(test.screen.text()).toMatch(/❯ Look at the backups\n.*│ +Second/u);
+  expect(test.screen.text()).toContain(
+    "What you wrote here before stands above it. ^Z parts them.",
+  );
+  // Parted, each of them stays: one is sent, the other one waits for the next thread.
+  await test.play("<ctrl+z>");
+  expect(test.screen.text()).toContain("❯ Second");
+  await test.play("<enter>");
+  await test.pass(500);
+  expect(test.app.target()?.title).toContain("Second");
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toContain("❯ Look at the backups");
+  expect(test.screen.text()).not.toMatch(/│ +Second/u);
 });
 
 it("finds projects by their machine, and begins with the machine one comes from", async () => {
