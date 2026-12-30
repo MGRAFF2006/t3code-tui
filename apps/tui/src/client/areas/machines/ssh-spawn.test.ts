@@ -16,6 +16,7 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { LOCAL_SCOPES } from "../../scopes.ts";
 import { FIND_SCRIPT, pairScript } from "../known/remote.ts";
+import { layerReady } from "./ssh-ready.ts";
 import { Allowed, layerAllowed, taskOf } from "./ssh-spawn.ts";
 
 const RUNNER = { archiveVersion: "0.1.18" };
@@ -80,10 +81,20 @@ const use = Effect.fn("use")(function* (start: string | null, shared: boolean) {
     net,
     SshPasswordPrompt.disabledLayer,
     SshEnvironmentManager.layer({ resolveCliRunner: Effect.succeed(RUNNER) }),
-    Layer.succeed(
-      HttpClient.HttpClient,
-      HttpClient.make((request) =>
-        Effect.succeed(HttpClientResponse.fromWeb(request, new Response("{}"))),
+    // A T3 Code without the web app has nothing at `/`.
+    layerReady.pipe(
+      Layer.provide(
+        Layer.succeed(
+          HttpClient.HttpClient,
+          HttpClient.make((request, { pathname }) =>
+            Effect.succeed(
+              HttpClientResponse.fromWeb(
+                request,
+                new Response("{}", { status: pathname === "/" ? 503 : 200 }),
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   ).pipe(Layer.provideMerge(NodeServices.layer));

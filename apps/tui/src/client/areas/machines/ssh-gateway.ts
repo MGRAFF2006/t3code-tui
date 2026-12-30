@@ -39,6 +39,7 @@ import serverPackage from "../../../../../server/package.json" with { type: "jso
 import { readText, writeText } from "../../files.ts";
 import { readRemote, type Remote } from "../known/remote.ts";
 import { SshFinder, type SshQuestions } from "./ssh.ts";
+import { layerReady } from "./ssh-ready.ts";
 import { Allowed, layerAllowed } from "./ssh-spawn.ts";
 import { layerTied } from "./tied.ts";
 
@@ -292,6 +293,7 @@ export const layerGateway = (folder: string, questions: SshQuestions) =>
     ),
     Layer.provide(Layer.succeed(SshPasswordPrompt, questions.service)),
     Layer.provide(Net.layer),
+    Layer.provide(layerReady),
     Layer.provide(layerAllowed),
     Layer.provide(layerTied),
     Layer.provide(NodeServices.layer),
