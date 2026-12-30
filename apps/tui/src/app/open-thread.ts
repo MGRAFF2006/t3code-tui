@@ -1,5 +1,6 @@
 /** Opens what was named on the command line, a thread, a link or a folder, as soon as it is known. */
 import type { Overview } from "../client/types.ts";
+import { pair } from "./connect/paired.ts";
 import { createNewThread } from "./new-thread/page.ts";
 import { projectOfFolder } from "./new-thread/project.ts";
 import { addFolder } from "./projects/add.ts";
@@ -61,10 +62,7 @@ const askToPair = (app: App, address: string) =>
       {
         key: "y",
         label: "Connect",
-        run: () =>
-          void app.act(() => app.busy("Pairing", app.client.pair(address)), {
-            say: "Paired. This machine is remembered.",
-          }),
+        run: () => void app.act(() => app.busy("Pairing", pair(app, address))),
       },
       { key: "n", label: "Leave it", run: () => {} },
     ],

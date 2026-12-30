@@ -209,3 +209,45 @@ it("asks about plain http by itself in a calm moment, and only once", async () =
   await test.pass(60_000);
   expect(test.app.isFree()).toBe(true);
 });
+
+it("^K “connect” leads to connecting another machine while one is connected", async () => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<ctrl+k>connect");
+  expect(test.screen.text()).toMatch(/▎ +Connect a machine/u);
+  expect(test.screen.text()).not.toMatch(/ Connect  /u);
+  await test.play("<enter>");
+  expect(test.screen.text()).not.toContain("No machine is connected yet");
+});
+
+it("says which machine is there after pairing", async () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const [first, second] = all.hosts;
+  const overview = createSignal({ ...all, hosts: [{ ...first!, phase: "connected" as const }] });
+  const test = createTestApp({ client: { ...client, overview }, size: [100, 24] });
+  await test.play("<ctrl+k>pair with a machine<enter>", "https://pad.example/pair#token=x<enter>");
+  await test.pass(500);
+  overview.set({
+    ...overview.get(),
+    hosts: [...overview.get().hosts, { ...second!, phase: "connected" }],
+  });
+  await test.pass(3_500);
+  expect(test.screen.row(23)).toContain(`${second!.label} is connected.`);
+});
+
+it.each([
+  ["artifact", "Artifacts"],
+  ["snoozed", "Snoozed threads"],
+])("^K “%s” finds %s first", async (typed, name) => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play(`<ctrl+k>${typed}`);
+  expect(test.screen.text()).toMatch(new RegExp(`▎ +${name}`, "u"));
+});
+
+it("a machine gets a name from its menu", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter>", "<ctrl+k>rename machine");
+  expect(test.screen.text()).toMatch(/▎ +Rename machine/u);
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("Name of the machine");
+});

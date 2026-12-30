@@ -5,7 +5,7 @@ import type { Action, App } from "../types.ts";
 import { handOffActions } from "./hand-off.ts";
 import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
-import { addRoute, forget, openDiagnosis, turn } from "./machine.ts";
+import { addRoute, forget, openDiagnosis, rename, turn } from "./machine.ts";
 import { update } from "./update.ts";
 import { openAnyPorts, openPorts } from "./ports.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
@@ -71,6 +71,14 @@ export const environmentActions: ReadonlyArray<Action> = needing(
         machineOf(app)?.phase === "connected" ||
         (machineOf(app) !== null && "It is not connected."),
       run: withMachine(update),
+    },
+    {
+      id: "environment.rename",
+      name: "Rename machine",
+      terms: ["name", "label", "title", "environment"],
+      on: "machine",
+      when: connected,
+      run: withMachine((app, _list, machine) => rename(app, machine)),
     },
     {
       id: "environment.route",

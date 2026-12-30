@@ -471,7 +471,7 @@ export function createApp(options: AppOptions): RunningApp {
         onCorner: () => app.table.run("app.next"),
         onMachine: () => {
           const lost = app.overview().hosts.some((host) => host.phase !== "connected");
-          app.table.run(lost ? "app.goOn" : "connect.open");
+          app.table.run(lost ? "app.goOn" : "connect.machine");
         },
         onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
         busy: options.active ? busyWords() : null,

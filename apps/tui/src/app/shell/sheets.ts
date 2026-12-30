@@ -34,6 +34,8 @@ export interface OpenSheet {
   problem: string | null;
   /** What was typed is on its way. The line takes nothing meanwhile, but Esc leaves. */
   waits: boolean;
+  /** When it was last looked at the rows were still those for the words before. */
+  loose: boolean;
   /** Enter came before the rows for this text. */
   enterFor: string | null;
 }
@@ -62,6 +64,7 @@ export const openSheet = (sheet: Sheet): OpenSheet => ({
     : null,
   problem: null,
   waits: false,
+  loose: false,
   enterFor: null,
 });
 
@@ -81,6 +84,7 @@ const textOf = ({ line }: OpenSheet) => (line === null ? "" : lineText(line).tri
 /** The rows as they are now, with the mark still on its own. */
 export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
   const rows = rowsOf(open);
+  open.loose = open.sheet.kind === "pick" && open.sheet.waits?.(textOf(open)) === true;
   // Who types asks for the best of what fits, also when that arrives later. Moving the bar chooses another row.
   if (
     open.sheet.kind === "pick" &&
@@ -121,6 +125,11 @@ export function takeLineStep(open: OpenSheet, step: LineStep, host: SheetHost): 
   if (before !== lineText(step.state)) open.pick = restartPick(open.pick);
 }
 
+const placeOf = (rows: ReadonlyArray<SheetRow>, key: SheetRow["key"]): number | null => {
+  const at = rows.findIndex((row) => row.key === key);
+  return at < 0 ? null : at;
+};
+
 const canRun = (row: SheetRow): row is PickRow => row.gap !== true;
 
 function choose(open: OpenSheet, index: number, host: SheetHost): void {
@@ -149,8 +158,9 @@ export const wheelRows = (open: OpenSheet, by: number) => {
 function submit(open: OpenSheet, host: SheetHost): void {
   const { sheet, line } = open;
   if (sheet.kind !== "ask") {
-    const meant = open.pick.key;
-    markedRows(open);
+    // Of rows for the words before nobody meant one.
+    const meant = open.loose ? undefined : open.pick.key;
+    const rows = markedRows(open);
     const text = textOf(open);
     // What stands there is still for the words before. The first row for these is what they mean.
     if (sheet.kind === "pick" && text !== "" && !open.pick.moved && sheet.waits?.(text)) {
@@ -158,8 +168,10 @@ function submit(open: OpenSheet, host: SheetHost): void {
       return;
     }
     const { mark, key } = open.pick;
-    // The row can have gone since the last frame. What has the mark now is not what they saw.
-    if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
+    // More can have come since the last frame, and another row has the mark now. They mean the one they saw, or none
+    // when that is gone.
+    const seen = meant === undefined || meant === key ? mark : placeOf(rows, meant);
+    if (seen !== null) choose(open, seen, host);
     else if (mark === null && sheet.kind === "choose" && sheet.enter !== undefined) {
       const usual = open.answers.findIndex((answer) => answer.key === sheet.enter);
       if (usual >= 0) choose(open, usual, host);

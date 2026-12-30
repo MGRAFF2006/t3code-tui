@@ -2,12 +2,12 @@
 import type { App } from "../types.ts";
 import { lookFor, notFound } from "./looking.ts";
 import { createConnectPage } from "./page.ts";
+import { pair } from "./paired.ts";
 
 export async function connectAtStart(app: App, pairingLink: string | null): Promise<void> {
   if (pairingLink !== null) {
-    const paired = await app.busy("Pairing", app.client.pair(pairingLink));
-    if (paired.ok) app.say("Paired. This machine is remembered.");
-    else app.push(createConnectPage(app, paired.message));
+    const paired = await app.busy("Pairing", pair(app, pairingLink));
+    if (!paired.ok) app.push(createConnectPage(app, paired.message));
     return;
   }
   await lookFor(app, async () => {

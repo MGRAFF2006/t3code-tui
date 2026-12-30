@@ -134,6 +134,29 @@ export const linkActions: ReadonlyArray<Action> = [
       ),
   },
   {
+    // Its own page has the real one. Elsewhere it says where they are, so that nobody ends in a setting about cleanup.
+    id: "thread.artifacts",
+    name: "Artifacts",
+    terms: ["artifact", "report", "preview", "files"],
+    when: (app) => {
+      const own = app.table.find("pull.artifacts");
+      return own === undefined || app.table.possible(own) === false;
+    },
+    run: (app) => {
+      const page = app
+        .page()
+        .places()
+        .some((place) => /^(?:pull|review):/u.test(place));
+      if (page) app.say("This pull request has no artifacts that can be read here.");
+      else if (pullsOf(app).length === 0)
+        app.say("Artifacts belong to a pull request, and none is linked here.");
+      else {
+        app.table.run("thread.pull");
+        app.say("Its artifacts are in m on the page of the pull request.");
+      }
+    },
+  },
+  {
     id: "thread.watchPull",
     name: (app) => {
       const [only, ...others] = pullsOf(app);

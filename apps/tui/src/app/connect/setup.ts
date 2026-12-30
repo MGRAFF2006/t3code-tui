@@ -1,5 +1,4 @@
 /** Connecting a machine from the first step to its threads in the list, or to what else can be tried. */
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   KnownMachine,
   KnownWay,
@@ -7,11 +6,10 @@ import type {
   SetupFailure,
   SetupQuestion,
 } from "../../client/areas/known/types.ts";
-import { waiting } from "../threads/state.ts";
-import { isWorking } from "../threads/working.ts";
 import type { Action, App } from "../types.ts";
 import { knownIn, leaveOut, missing, noteWork } from "./known.ts";
 import { askForLink } from "./page.ts";
+import { welcome } from "./paired.ts";
 
 interface Running {
   readonly name: string;
@@ -25,9 +23,6 @@ const runningIn = (app: App): Set<Running> => {
   return known;
 };
 export const connecting = (app: App): ReadonlyArray<Running> => [...runningIn(app)];
-
-/** So long the threads of a machine that just connected are waited for, to say what is there. */
-const THREADS_MS = 3_000;
 
 const LATER = "It goes on running there, and starts again when this program connects later.";
 /** Nothing is started or installed on another machine without this yes. */
@@ -64,37 +59,6 @@ interface Goal {
   readonly begin: () => Setup;
 }
 
-/** Its threads come a moment after the machine itself. */
-const arrived = (app: App, id: EnvironmentId | null) =>
-  new Promise<void>((resolve) => {
-    const isThere = () =>
-      app.overview().threads.some(({ ref }) => ref.environmentId === id) || id === null;
-    if (isThere()) {
-      resolve();
-      return;
-    }
-    const end = () => {
-      stop();
-      cancel();
-      resolve();
-    };
-    const stop = app.client.overview.subscribe(() => isThere() && end());
-    const cancel = app.clock.later(THREADS_MS, end);
-  });
-
-function welcome(app: App, name: string, id: EnvironmentId | null): void {
-  const overview = app.overview();
-  const isIts = ({ ref }: { readonly ref: { readonly environmentId: EnvironmentId } }) =>
-    ref.environmentId === id;
-  const works = overview.threads.filter((row) => isIts(row) && isWorking(row, overview)).length;
-  const needs = waiting(overview).filter(isIts).length;
-  const there = [
-    ...(works > 0 ? [`${works} working`] : []),
-    ...(needs > 0 ? [`${needs} ${needs === 1 ? "needs" : "need"} you`] : []),
-  ];
-  app.say(`${name} is connected.${there.length > 0 ? ` ${there.join(", ")}.` : ""}`);
-}
-
 function start(app: App, goal: Goal): void {
   const { name, begin } = goal;
   const isHere = app.here();
@@ -128,8 +92,7 @@ function start(app: App, goal: Goal): void {
     setup.close();
     if (state === "done") {
       noteWork(app);
-      await arrived(app, environmentId);
-      welcome(app, name, environmentId);
+      await welcome(app, name, environmentId);
     } else if (missed)
       app.whenQuiet(`T3 Code does not run on ${name}. Connect it again to start it.`);
     else if (state === "cancelled") app.say(`Stopped connecting to ${name}.`);

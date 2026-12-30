@@ -3,6 +3,7 @@ import type { Result } from "../../client/types.ts";
 import { onceFree } from "../once-free.ts";
 import { type Choice, createChoices } from "../shell/choices.ts";
 import type { App, Page } from "../types.ts";
+import { pair } from "./paired.ts";
 import { openConnect } from "./sheet.ts";
 
 export function askForLink(app: App, done: () => void, typed = ""): void {
@@ -18,10 +19,7 @@ export function askForLink(app: App, done: () => void, typed = ""): void {
       const link = text.trim();
       if (!URL.canParse(link)) return "This is not a link. It starts with https:// or http://";
       return app
-        .enter(() => app.client.pair(link), {
-          busy: "Pairing",
-          say: "Paired. This machine is remembered.",
-        })
+        .enter(() => pair(app, link), { busy: "Pairing" })
         .then((refused) => {
           if (refused === null) onceFree(app, done);
           return refused;

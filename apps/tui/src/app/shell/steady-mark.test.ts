@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
+import { createSignal } from "../../client/signal.ts";
+import type { ThreadRow } from "../../client/types.ts";
 import {
   dangerLast,
   followPick,
@@ -157,12 +159,13 @@ describe("the words of a pick decide what Enter takes", () => {
       return { ...found, set: (...words) => void waiting.push(() => found.set(...words)) };
     };
     const test = createTestApp({ client });
+    const now = () => waiting.splice(0).forEach((each) => each());
     const answer = async () => {
-      for (const each of waiting.splice(0)) each();
+      now();
       await test.pass(0);
     };
     const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
-    return { test, answer, marked };
+    return { test, now, answer, marked };
   };
   const paste = (text: string) => ({ type: "paste", text }) as const;
 
@@ -187,6 +190,35 @@ describe("the words of a pick decide what Enter takes", () => {
     await answer();
     expect(test.app.page().title().text).toBe("Watch the restore run");
     expect(test.app.overview().threads.map(({ shelf }) => shelf)).toEqual(before);
+  });
+
+  it("Enter is never lost when the rows for the words came since the last frame", async () => {
+    const { test, now } = slow();
+    await test.play("<ctrl+k>", "watch");
+    now();
+    test.screen.send(key("enter"));
+    await test.pass(0);
+    expect(test.app.page().title().text).toBe("Watch the restore run");
+  });
+
+  it("Enter takes the row that was seen when a better one came since the last frame", async () => {
+    const client = createFakeClient();
+    const { search } = client;
+    const [seen, better] = client.overview.get().threads;
+    const hit = (row: ThreadRow) => ({
+      row,
+      place: "title" as const,
+      snippet: null,
+      messageId: null,
+    });
+    const state = createSignal({ ...search(null).get(), query: "xyz", hits: [hit(seen!)] });
+    client.search = (...given) => ({ ...search(...given), ...state, set: () => {} });
+    const test = createTestApp({ client });
+    await test.play("<ctrl+k>", "xyz");
+    state.set({ ...state.get(), hits: [hit(better!), hit(seen!)] });
+    test.screen.send(key("enter"));
+    await test.pass(0);
+    expect(test.app.page().title().text).toBe(seen!.title);
   });
 
   it("another key takes the waiting Enter back, and rows for older words are never taken", async () => {

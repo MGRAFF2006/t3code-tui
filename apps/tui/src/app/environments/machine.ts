@@ -120,7 +120,7 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
   });
 }
 
-function rename(app: App, { environmentId, label }: Machine): void {
+export function rename(app: App, { environmentId, label }: Machine): void {
   app.open({
     kind: "ask",
     title: "Name of the machine",

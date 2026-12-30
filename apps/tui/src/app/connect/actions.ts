@@ -18,6 +18,8 @@ export const connectActions: ReadonlyArray<Action> = [
     id: "connect.open",
     name: "Connect",
     terms: ["sign in", "machine", "environment", "server"],
+    // Its page says that no machine is connected.
+    when: (app) => app.overview().hosts.every(({ phase }) => phase !== "connected"),
     run: (app) => app.push(createConnectPage(app, null)),
   },
   {
