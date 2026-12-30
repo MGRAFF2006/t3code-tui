@@ -11,7 +11,7 @@ export const NAME = COMMAND.slice(0, 1).toUpperCase() + COMMAND.slice(1);
 export const UNOFFICIAL =
   "Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.";
 
-/** For people. A repository can be renamed, so programs ask by its number. */
+/** GitHub leads on from an old name, and the number stays the same for ever. */
 export const REPOSITORY = "MGRAFF2006/t3code-tui";
 export const REPOSITORY_NUMBER = 1420824850;
 

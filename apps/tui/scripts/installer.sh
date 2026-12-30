@@ -7,8 +7,9 @@
 set -eu
 
 name=noname
-# The number of the repository on GitHub. Its name can change.
-repository=1420824850
+repository=MGRAFF2006/t3code-tui
+# The same repository on GitHub, also when somebody gives it another name.
+number=1420824850
 temporary=
 why=
 
@@ -77,7 +78,30 @@ platform() {
   esac
 }
 
-# The names of the releases, newest first, are all we need from GitHub's answer.
+# Sets $version and $from, where its files lie. The branch `published` stands on the newest release, and reading a file there
+# is not counted. GitHub's API is only the second way: it answers 60 questions an hour for everybody behind one address.
+find_newest() {
+  version=
+  if fetch "$raw/$repository/published/apps/tui/package.json" "$temporary/package"; then
+    version=$(sed -n 's/^  "version": "\([0-9][0-9A-Za-z.-]*\)",\{0,1\}$/\1/p' "$temporary/package" | head -n 1)
+    from=$web/$repository/releases/download/tui-v$version
+  fi
+  [ -z "$version" ] || return 0
+  fetch "$api/repositories/$number/releases?per_page=30" "$temporary/releases" || fail "$why" "Nothing was changed."
+  tag=$(newest "$temporary/releases")
+  [ -n "$tag" ] || fail "there is no release yet."
+  version=${tag#tui-v}
+  from=$(place "$temporary/releases" "$tag")
+  [ -n "$from" ] || fail "the release $tag has no files." "Nothing was changed."
+  from=$web$from
+}
+
+# later ONE OTHER: whether ONE comes after OTHER. 0.3.0-beta.2 comes before 0.3.0.
+later() {
+  [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | tr - '~' | sort -V | tail -n 1 | tr '~' -)" = "$1" ]
+}
+
+# The names of the releases, newest first.
 newest() {
   tr ',{' '\n\n' <"$1" |
     sed -n 's/^[[:space:]]*"tag_name"[[:space:]]*:[[:space:]]*"\(tui-v[0-9A-Za-z.-]*\)".*/\1/p' | head -n 1
@@ -140,6 +164,7 @@ main() {
   server=${NONAME_SERVER:-${T3_TUI_SERVER-}}
   api=${server:-https://api.github.com}
   web=${server:-https://github.com}
+  raw=${server:-https://raw.githubusercontent.com}
 
   has curl || has wget || fail "it needs curl or wget."
   for tool in gzip sha256sum mktemp; do has "$tool" || fail "it needs $tool."; done
@@ -154,20 +179,16 @@ main() {
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
 
-  fetch "$api/repositories/$repository/releases?per_page=30" "$temporary/releases" ||
-    fail "$why" "Nothing was changed."
-  tag=$(newest "$temporary/releases")
-  [ -n "$tag" ] || fail "there is no release yet."
-  version=${tag#tui-v}
-  from=$(place "$temporary/releases" "$tag")
-  [ -n "$from" ] || fail "the release $tag has no files." "Nothing was changed."
-  from=$web$from
+  find_newest
 
   old=
   if [ -x "$target" ]; then old=$("$target" --version 2>/dev/null </dev/null) || old=; fi
   old=${old%%+*}
   if [ "$old" = "$version" ] && [ -z "${NONAME_FORCE-}" ]; then
     say "$name $version is already the newest."
+  elif [ -n "$old" ] && later "$old" "$version" && [ -z "${NONAME_FORCE-}" ]; then
+    # Some minutes after a release GitHub can still name the one before.
+    say "$name $old stays. GitHub names $version as the newest."
   else
     say "Getting $name $version for $system"
     fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" || fail "its checksums could not be loaded. $why" "Nothing was changed."

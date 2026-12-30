@@ -83,13 +83,15 @@ NOTES
 
 case $mode in
   --try)
-    # 0.2 asks by the name it knows, later versions by the number.
+    # 0.2 asks the API by the name it knows. Later versions read `published`, and ask the API by the number after that.
     before=MGRAFF2006/t3code-tui
     mkdir -p "$2/repos/$before" "$2/repositories/$number" "$2/$repository/releases/download/$tag" "$2/$before/releases/download"
     cp "$files"/* "$2/$repository/releases/download/$tag/"
     [ "$repository" = "$before" ] || ln -sfn "$(realpath "$2/$repository/releases/download/$tag")" "$2/$before/releases/download/$tag"
     printf '[{"tag_name": "%s", "assets": [{"browser_download_url": "https://github.com/%s/releases/download/%s/SHA256SUMS"}]}]\n' \
       "$tag" "$repository" "$tag" | tee "$2/repos/$before/releases" >"$2/repositories/$number/releases"
+    mkdir -p "$2/$repository/published/apps/tui"
+    cp "$app/package.json" "$2/$repository/published/apps/tui/"
     echo "Laid out $tag in $2"
     ;;
   --publish)
@@ -100,10 +102,11 @@ case $mode in
     # From here on the public line brings this one. GitHub goes on serving the old file for some minutes.
     gh api -X PATCH "repos/$repository/git/refs/heads/published" -f sha="$commit" -F force=false --silent ||
       fail "$tag is out, but the branch \`published\` did not move, so the public line still brings the one before."
-    for _ in $(seq 20); do
-      curl -fsSL "https://raw.githubusercontent.com/$repository/published/apps/tui/scripts/installer.sh" 2>/dev/null |
-        cmp -s - "$here/installer.sh" && break
-      sleep 30
+    for file in package.json scripts/installer.sh; do
+      for _ in $(seq 20); do
+        curl -fsSL "https://raw.githubusercontent.com/$repository/published/apps/tui/$file" 2>/dev/null | cmp -s - "$app/$file" && break
+        sleep 30
+      done
     done
     "$here/public-line" || fail "$tag is out, but the public line does not install it. Repair that now."
     ;;

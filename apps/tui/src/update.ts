@@ -7,7 +7,7 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { installer, version } from "./about.ts";
 import { clientFolders, readText, removeFile, writeText } from "./client/files.ts";
-import { COMMAND, OLD_COMMAND, REPOSITORY_NUMBER, variable } from "./name.ts";
+import { COMMAND, OLD_COMMAND, REPOSITORY, REPOSITORY_NUMBER, variable } from "./name.ts";
 
 /**
  * What was started: usually the small parent that puts the terminal back after a crash (scripts/parent), with this program in
@@ -30,6 +30,9 @@ const installed = () => {
 export const installedCommand = () => (installer === null ? null : installed().command);
 const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), `.${COMMAND}`);
 
+/** The branch `published` stands on the newest release. Reading a file there does not count against the limit of GitHub's API. */
+const PUBLISHED = `/${REPOSITORY}/published/apps/tui/package.json`;
+/** Only the second way: the API answers 60 questions an hour for everybody behind one address. */
 const RELEASES = `/repositories/${REPOSITORY_NUMBER}/releases?per_page=30`;
 const DAY = 24 * 60 * 60 * 1_000;
 
@@ -173,22 +176,36 @@ async function check(file: string): Promise<string | null> {
   if (age >= 0 && age < DAY) return saved.newest;
   // Written first, so that several running clients and a machine without a network do not keep asking.
   writeText(file, JSON.stringify({ ...saved, checked: Date.now() }));
-  const server = variable("SERVER") || "https://api.github.com";
-  const response = await fetch(`${server}${RELEASES}`, {
-    headers: { accept: "application/vnd.github+json", "user-agent": COMMAND },
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) return saved.newest;
-  const releases: unknown = await response.json();
-  const newest = Array.isArray(releases)
-    ? releases
-        .map((release: { readonly tag_name?: unknown }) => String(release?.tag_name))
-        .find((tag) => tag.startsWith("tui-v"))
-        ?.slice("tui-v".length)
-    : undefined;
-  if (newest === undefined) return saved.newest;
+  const newest = await newestVersion();
+  if (newest === null) return saved.newest;
   writeText(file, JSON.stringify({ checked: Date.now(), newest }));
   return newest;
+}
+
+/** What GitHub has published last, or null when it does not say. The same two ways as in the installer. */
+export async function newestVersion(): Promise<string | null> {
+  const server = variable("SERVER");
+  const published = await askGitHub(`${server || "https://raw.githubusercontent.com"}${PUBLISHED}`);
+  const { version: found } = (published ?? {}) as { readonly version?: unknown };
+  if (typeof found === "string") return found;
+  const releases = await askGitHub(`${server || "https://api.github.com"}${RELEASES}`);
+  if (!Array.isArray(releases)) return null;
+  const tag = releases
+    .map((release: { readonly tag_name?: unknown }) => String(release?.tag_name))
+    .find((name) => name.startsWith("tui-v"));
+  return tag?.slice("tui-v".length) ?? null;
+}
+
+async function askGitHub(address: string): Promise<unknown> {
+  try {
+    const response = await fetch(address, {
+      headers: { "user-agent": COMMAND },
+      signal: AbortSignal.timeout(10_000),
+    });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 function lastCheck(file: string): { readonly checked: number; readonly newest: string | null } {
