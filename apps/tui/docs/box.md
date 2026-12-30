@@ -36,6 +36,8 @@ host name `tuibox`.
   servers and `~/.t3/userdata` stay untouched, your servers have their own base folder and port, and short, cheap turns
   with a real Claude or Codex are allowed since 2026-12-30: on a small test server of your own, the cheapest models, one after the
   other, no tokens in logs, everything removed afterwards. Say in the report how many it were.
+- **On homelab-dev** the small program in front needs `clang`: put `/usr/lib/llvm-19/bin` on PATH. The tests need Node 24.22 or newer,
+  otherwise five about emoji fail.
 - **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
   lead puts repairs there, by cherry-pick. So keep every repair in a commit of its own and say its hash.
 - **Nothing is copied back from the box by hand, by rsync or by a script of your own.** That silently undid other people's work
