@@ -86,11 +86,13 @@ export function createTerminalList(app: App): Page {
         );
         return { above: 0, below: 0 };
       }
-      const above = drawList(surface, {
+      const { above } = drawList(surface, {
         list,
         state,
         columns: [{ width: 28 }, { width: 24 }, {}],
         focused: view.active,
+        // A shell waits for nobody.
+        callingWords: () => "",
         onClick: (key) => {
           app.focusPage();
           state = markKey(state, list, height, key);
