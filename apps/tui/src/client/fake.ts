@@ -15,6 +15,7 @@ import { fakeGit } from "./areas/git/fake.ts";
 import { fakeAttachments } from "./areas/attachments/fake.ts";
 import { startFakeSetup } from "./areas/setup/fake.ts";
 import { fakeClones } from "./areas/clone/fake.ts";
+import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -425,6 +426,16 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       },
     ),
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
+    ...fakeWorktrees(simulation, {
+      threads: () => overview.get().threads,
+      working: ({ environmentId, threadId }) =>
+        entries.get(`${environmentId}:${threadId}`)?.thread.run !== undefined,
+      move: ({ environmentId, threadId }, to) => {
+        const entry = entries.get(`${environmentId}:${threadId}`);
+        if (entry) update(entry, to);
+        return entry !== undefined;
+      },
+    }),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
       const { scoreboard } = fakeProjects;

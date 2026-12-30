@@ -6,7 +6,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { ofKind, replay, report, start, until } from "./probe-tools.ts";
+import { ofKind, pause, replay, report, start, until } from "./probe-tools.ts";
 import type { T3Client } from "./types.ts";
 
 const ROOT = NodePath.join(NodeOS.homedir(), "t/data-places");
@@ -292,4 +292,97 @@ async function clone(client: T3Client) {
   NodeFS.rmSync(ROOT, { recursive: true, force: true });
 }
 
-export const places = { clone, projects, setup };
+async function worktreeList(client: T3Client) {
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+  const path = repository("baum");
+  const { environmentId } = client.overview.get().projects[0]!;
+  const added = await client.addProject(environmentId, path);
+  if (!added.ok) return report("add", false, added.message);
+  const { projectId } = added;
+  const make = (name: string) => {
+    git(path, "worktree", "add", "-q", "-b", name, NodePath.join(ROOT, `wt-${name}`), "main");
+    return NodePath.join(ROOT, `wt-${name}`);
+  };
+  const clean = make("sauber");
+  NodeFS.writeFileSync(NodePath.join(make("offen"), "neu.md"), "x\n");
+  const list = async () => {
+    const read = await client.worktrees(environmentId, projectId);
+    return read.ok ? read.worktrees : [];
+  };
+  const first = await list();
+  report(
+    "worktrees and why they stay",
+    first[0]?.branch === "sauber" &&
+      first[0].keptBecause === null &&
+      first.find(({ branch }) => branch === "offen")?.changed === true,
+    first,
+  );
+  const started = await client.startThread({
+    environmentId,
+    projectId,
+    text: "Wander.",
+    model: replay("multi-turn"),
+    workspace: { kind: "project" },
+  });
+  if (!started.ok) return report("start", false, started.message);
+  const thread = client.open(started.ref);
+  await until(thread, (value) => !value.running && ofKind(value, "message").length > 1);
+  const row = () =>
+    client.overview.get().threads.find(({ ref }) => ref.threadId === started.ref.threadId);
+  const settled = async (to: Parameters<T3Client["moveThread"]>[1]) => {
+    let moved = await client.moveThread(started.ref, to);
+    for (
+      let tries = 0;
+      !moved.ok && moved.message.includes("checkpoint") && tries < 10;
+      tries += 1
+    ) {
+      await pause(500);
+      moved = await client.moveThread(started.ref, to);
+    }
+    return moved;
+  };
+  const there = await settled({ kind: "existing", path: clean, branch: "sauber" });
+  report(
+    "move into a worktree",
+    there.ok &&
+      (await until(client.overview, () => row()?.worktree === clean && row()?.branch === "sauber")),
+    there.ok ? row() : there,
+  );
+  report("now it is used", (await list()).find(({ path: at }) => at === clean)?.threads === 1);
+  const refused = await client.removeWorktree(environmentId, projectId, clean);
+  report("so it is not removed", !refused.ok, said(refused));
+  const own = await settled({ kind: "worktree", base: null, fromOrigin: false });
+  report(
+    "move into a new one",
+    own.ok && (await until(client.overview, () => row()?.branch?.startsWith("t3/") === true)),
+    own.ok ? row() : own,
+  );
+  await thread.send("Go on here.", "send");
+  report(
+    "it works there",
+    await until(thread, (value) => !value.running && ofKind(value, "message").length > 3),
+  );
+  const home = await settled({ kind: "project" });
+  report(
+    "and back",
+    home.ok && (await until(client.overview, () => row()?.worktree === null)),
+    home.ok ? row() : home,
+  );
+  const gone = await client.removeWorktree(environmentId, projectId, clean);
+  report("an unused one goes", gone.ok && !NodeFS.existsSync(clean), said(gone));
+  const forced = await client.removeWorktree(environmentId, projectId, `${ROOT}/wt-offen`, {
+    force: true,
+  });
+  report(
+    "one with changes only on purpose",
+    forced.ok && !NodeFS.existsSync(`${ROOT}/wt-offen`),
+    said(forced),
+  );
+  for (const left of await list())
+    await client.removeWorktree(environmentId, projectId, left.path, { force: true });
+  thread.close();
+  await client.removeProject(environmentId, projectId, { threads: "delete" });
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+}
+
+export const places = { worktreeList, clone, projects, setup };
