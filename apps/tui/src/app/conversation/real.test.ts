@@ -378,3 +378,35 @@ it("keeps a group together around what became of an approval", async () => {
   expect(test.screen.row(y + 2)).toContain("uname");
   expect(test.screen.row(y + 3)).toContain("sleep 20");
 });
+
+it("says where a thread went, opens it there and sends nothing here", async () => {
+  const scene = createScene([you, entry("message", "20:51", { text: "Done." })]);
+  const there = scene.client.overview.get().threads[1]!.ref;
+  scene.change({ handOff: { state: "moved", machine: "nas", ref: there, problem: null } });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  expect(test.screen.text()).toContain("This thread is on nas now");
+  expect(test.screen.row(23)).toContain("Enter open on nas");
+  await test.play("go on", "<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("Nothing was sent, because this thread is on nas now.");
+  expect(test.screen.text()).toContain("❯ go on");
+  await test.play("<ctrl+s>", "<ctrl+u>", "<enter>");
+  await test.pass(100);
+  expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
+  expect(test.app.page().thread!()).toEqual(there);
+});
+
+it("says how to reach a machine that this terminal does not know", async () => {
+  const scene = createScene([you]);
+  const ref = {
+    ...scene.client.overview.get().threads[1]!.ref,
+    environmentId: "elsewhere" as never,
+  };
+  scene.change({ handOff: { state: "moved", machine: "laptop", ref, problem: null } });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "go on", "<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("“Pair with a machine” connects it.");
+  expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
+});

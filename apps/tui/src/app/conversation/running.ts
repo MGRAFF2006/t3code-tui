@@ -3,6 +3,7 @@ import type { Agents } from "../../client/areas/agents/types.ts";
 import { count } from "../format.ts";
 import type { Page } from "../types.ts";
 import { type ArrangeOptions, waits } from "./arrange.ts";
+import { goneFrom } from "./moved.ts";
 import type { Desk } from "./types.ts";
 
 export interface Running {
@@ -71,6 +72,8 @@ export function createRunning(desk: Desk): Running {
       const machine = desk.host();
       if (machine && desk.away() && !machine.signIn)
         return { words: "try now", run: () => app.client.retry(machine.environmentId) };
+      const gone = goneFrom(desk);
+      if (gone !== null) return gone.open && { words: `open on ${gone.machine}`, run: gone.open };
       const failed = desk.box.failedUploads();
       if (failed !== null) return { words: "upload again", run: failed.retry };
       const { resumable, setup, canRetryTurn } = handle.get();

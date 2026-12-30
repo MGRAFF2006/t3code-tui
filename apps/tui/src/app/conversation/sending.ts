@@ -3,6 +3,7 @@ import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
+import { goneFrom } from "./moved.ts";
 import { removeQueued } from "./marked.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
@@ -197,7 +198,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     declines,
     canSendQueued,
     canOther: () => {
-      if (box.mode() !== null) return false;
+      if (box.mode() !== null || goneFrom(desk) !== null) return false;
       if (canSendQueued() || holds()) return true;
       return (
         handle.get().running &&
@@ -207,6 +208,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     },
     submit: (how) => {
       const mode = box.mode();
+      const gone = mode?.kind === "find" ? null : goneFrom(desk);
+      if (gone !== null) {
+        if (box.isEmpty() && gone.open !== null) gone.open();
+        else gone.refuse();
+        return;
+      }
       if (mode !== null) {
         if (how === "other") return;
         if (mode.kind === "answer") {
@@ -308,6 +315,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     },
     words: (how) => {
       const mode = box.mode();
+      const gone = mode?.kind === "find" ? null : goneFrom(desk);
+      if (gone !== null)
+        return box.isEmpty() && gone.open ? `open on ${gone.machine}` : "sends nothing";
       if (mode !== null)
         return mode.kind === "queued"
           ? box.text().trim() === "" && box.files().length === 0
@@ -338,6 +348,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     },
     meaning: (width) => {
       const mode = box.mode();
+      if (goneFrom(desk) !== null) return null;
       if (mode?.kind === "queued") return "Edit the queued message";
       if (mode?.kind === "answer") return "Enter answers with these words";
       if (mode?.kind === "from") {

@@ -9,6 +9,7 @@ import type { HintEntry, Page, Status } from "../types.ts";
 import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
 import { shareWords } from "./share.ts";
+import { goneFrom, moveWords } from "./moved.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
@@ -78,6 +79,9 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
   const left = (): ReadonlyArray<Span> => {
     const failed = box.failedUploads();
     if (failed !== null) return [inked(failed.why, "woke")];
+    const moves = moveWords(thread.handOff);
+    if (moves !== null)
+      return [inked(moves, thread.handOff?.state === "failed" ? "failed" : "woke")];
     if (thread.problem) return [inked(thread.problem, "woke")];
     if (backAt !== null && now - backAt < BACK_MS) return [inked("Back", "done")];
     const asks = requests.current();
@@ -134,6 +138,8 @@ export function placeholderOf(desk: Desk): string {
   if (mode !== null) return "";
   const request = requests.current();
   const machine = desk.host();
+  const gone = goneFrom(desk);
+  if (gone !== null) return gone.advice;
   if (handle.get().parent?.readOnly) return "Write to the parent thread, Esc goes there";
   if (machine && desk.away())
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
@@ -181,7 +187,9 @@ function answersFor({ box, requests }: Desk): ReadonlyArray<HintEntry> {
 }
 
 /** `^R` has something to do here. */
-function goesOn({ handle, away }: Desk): boolean {
+function goesOn(desk: Desk): boolean {
+  const { handle, away } = desk;
+  if (goneFrom(desk) !== null) return goneFrom(desk)?.open != null;
   const { resumable, setup, canRetryTurn } = handle.get();
   return away() || resumable !== null || setup?.canRetry === true || canRetryTurn;
 }
