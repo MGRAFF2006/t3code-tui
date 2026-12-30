@@ -1,6 +1,7 @@
 /** One machine as a form: the ways to it, T3 Code there, and whether this terminal uses it. */
 import type { Machine, MachineList, MachineRoute } from "../../client/areas/machines/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
+import { openLinks } from "./links.ts";
 import type { App, PickRow } from "../types.ts";
 
 export const PHASES: Readonly<Record<Machine["phase"], string>> = {
@@ -216,6 +217,14 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
                 connect.problem ?? `Enter copies \`${connect.command}\``,
               ),
               run: () => app.copy(connect.command, "Command for that machine"),
+            },
+          ]
+        : []),
+      ...(machine.phase === "connected"
+        ? [
+            {
+              ...formRow("links", "Its agents", "also work on other machines"),
+              run: () => openLinks(app, machine),
             },
           ]
         : []),

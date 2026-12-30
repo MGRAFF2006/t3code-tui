@@ -1,5 +1,7 @@
 import type { Machine } from "../../client/areas/machines/types.ts";
 import type { Action, App } from "../types.ts";
+import { handOffActions } from "./hand-off.ts";
+import { openLinks } from "./links.ts";
 import { addRoute, forget, turn, update } from "./machine.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
 import { openSsh } from "./ssh.ts";
@@ -62,6 +64,17 @@ export const environmentActions: ReadonlyArray<Action> = [
     run: withMachine(addRoute),
   },
   {
+    id: "environment.links",
+    name: "Link it with other machines",
+    terms: ["agents", "peer", "access"],
+    on: "machine",
+    when: (app) => {
+      const machine = machineOf(app);
+      return machine !== null && (machine.phase === "connected" || "It is not connected.");
+    },
+    run: withMachine((app, _list, machine) => openLinks(app, machine)),
+  },
+  {
     id: "environment.turn",
     name: (app) => (machineOf(app)?.on === false ? "Use it here again" : "Do not use it here"),
     terms: ["disable", "enable", "off", "on"],
@@ -80,4 +93,5 @@ export const environmentActions: ReadonlyArray<Action> = [
     when: (app) => machineOf(app) !== null,
     run: withMachine((app, _list, machine) => forget(app, machine)),
   },
+  ...handOffActions,
 ];

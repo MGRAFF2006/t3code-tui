@@ -27,3 +27,16 @@ it("puts a way first, updates T3 Code after asking", async () => {
   await test.play("<ctrl+k>environments<enter>");
   expect(test.screen.text()).toMatch(/homelab-dev +\d+ threads +0\.1\.18 +Connected/u);
 });
+
+it("links a machine with the access that was chosen, and moves a thread to a linked one", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>environments<enter>m", "link<enter>", "homelab<enter>1");
+  expect(test.screen.text()).toContain("Read only");
+  await test.play("5");
+  expect(test.screen.text()).toContain("may work on homelab now: Full access.");
+  await test.play("<escape><ctrl+k>member<enter>", "<ctrl+k>another environment<enter>");
+  expect(test.screen.text()).toMatch(/nas +No project there/u);
+  await test.play("homelab<enter>y");
+  await test.play("<ctrl+k>open the thread on");
+  expect(test.screen.text()).toContain("Open the thread on homelab");
+});
