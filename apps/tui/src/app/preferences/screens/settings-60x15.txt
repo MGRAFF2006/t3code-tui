@@ -10,9 +10,9 @@
    Progress in the tab                                   on
 
    Asking
-   Ask before                                        2 of 4
-   ↓ 8 more
- 1 changed ───────────────────────────────────── ↑ 23 lines
+   ↓ 9 more
+ ▸ Decided elsewhere
+ 1 changed ───────────────────────────────────── ↑ 24 lines
  Usually off.  A sound or a mark at the tab, as your termi…
  ↑↓ move   Enter change   x default   Esc back   ? all keys
 ------------------------------------------------------------
@@ -26,8 +26,8 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
    cccccc
-
    cccccccc
+ ccccccccccccccccccc
  ccccccccc ggggggggggggggggggggggggggggggggggggg cccccccccc
  cccccccccccccc
  aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc

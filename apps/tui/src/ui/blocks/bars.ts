@@ -10,7 +10,8 @@ export interface Column {
   readonly width: number;
 }
 
-const WIDEST = 108;
+/** Longer lines are hard to follow back to the next one. */
+export const WIDEST = 108;
 
 export function columnOf(width: number): Column {
   const used = Math.min(width, WIDEST);

@@ -33,6 +33,8 @@ export interface DrawPage {
   readonly busy: string | null;
   /** The list keeps the rule under its title at every size. */
   readonly ruled: boolean;
+  /** Text takes all the width there is. */
+  readonly wide: boolean;
   readonly copy: (text: string) => void;
   readonly closeSheets: () => void;
 }
@@ -180,7 +182,9 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   const { page, active, sheet, small, screen, ruled } = options;
   const { width, height } = surface;
   const column: Column =
-    page.place === "wide" || page.place === "full" ? { x: 0, width } : columnOf(width);
+    options.wide || page.place === "wide" || page.place === "full"
+      ? { x: 0, width }
+      : columnOf(width);
   const inColumn = (y: number, rows: number) =>
     surface.sub({ x: column.x, y, width: column.width, height: rows });
 

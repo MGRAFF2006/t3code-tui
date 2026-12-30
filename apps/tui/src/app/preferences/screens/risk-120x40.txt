@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Settings   homelab-dev                                        2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 53 lines
    Größere Anzeige für 日本語 names…   1h │   Delete settled worktrees                                              off
  ! Add keyboard control for penalti…  11m │   Delete unchanged worktrees                                            off
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │   Keep usage data                                                   92 days
  ○ Refactor the alert rules            1d │
                                           │   Privacy & telemetry
- ▸ 1 snoozed   ▸ 61 settled               │   Telemetry                                                         Minimal
+   Working 0                              │   Telemetry                                                         Minimal
                                           │
-                                          │   OpenTelemetry export
+ ▸ Snoozed 1   ▸ Settled 61               │   OpenTelemetry export
                                           │   Traces endpoint                                                       off
                                           │   Metrics endpoint                                                      off
                                           │   Logs endpoint                                                         off
@@ -37,55 +37,55 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 64 settings
+─────────────────────────────── 9 threads │ 2 changed ───────────────────────────────────────────────────── 64 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaa   ddddddddddd                                        eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- f ddddddddddddddddddddd               dd c
- f ddddddddddddddddddddddddddddddddd  ddd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- f dddddddddddddddddddddddddddddd      dd c   ddddd
-   ddddddddddddddddddddddddddddddddd   dd c
- f dddddddddddddddddddddddd            dd c
-                                          c   ddddddddddddddddddd
- ddddddddddd   dddddddddddd               c
-                                          c
-                                          c   dddddddddddddddddddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   dddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   dddddddd
-                                          c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccc
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   aaa
-                                          c   aaa
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
-           dddddddd                       c
- aaaddddddd   aaaddddd                                                                                       addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbb                                        eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ f bbbbbbbbbbbbbbbbbbbbb               bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d   bbbbbbbbbbbbbbbbbbb
+   bbbbbbbbb                              d
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   bbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   bbbbbbbb
+                                          d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddd
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   aaa
+                                          d   aaa
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+           bbbbbbbb                       d
+ aaabbbbbbb   aaabbbbb                                                                                       abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  quiet bold
 g  done bold

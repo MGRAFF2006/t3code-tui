@@ -1,7 +1,7 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Settings   This terminal                                         2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 23 lines
+──────────────────────────────────────────────────────────────────── ↑ 24 lines
    Alerts while the terminal is not in front
 ▎  Bell                                                                      on
    Notifications                                                            off
@@ -19,9 +19,9 @@
    New terminals begin                                   where the thread works
 
    Files
-   Editor for “Open in editor”                                             asks
-   ↓ 2 more
- 1 changed ──────────────────────────────────────────────────────── 31 settings
+   ↓ 3 more
+ ▸ Decided elsewhere
+ 1 changed ──────────────────────────────────────────────────────── 44 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
@@ -44,8 +44,8 @@ effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
 
    bbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbb                                             bbbb
    bbbbbbbb
+ bbbbbbbbbbbbbbbbbbb
  bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
  bbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbbbb   aaabbbbb          abbbbbbbbb

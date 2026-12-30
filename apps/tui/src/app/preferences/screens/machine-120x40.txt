@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Settings   homelab-dev                                        2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   New threads
  ! Add keyboard control for penalti…  11m │▎  Default model                                                   Automatic
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │   Worktree location                                                   empty
  ○ Refactor the alert rules            1d │
                                           │   Threads
- ▸ 1 snoozed   ▸ 61 settled               │   Auto-settle merged threads                                             on
+   Working 0                              │   Auto-settle merged threads                                             on
                                           │   Auto-settle inactive threads                                       7 days
-                                          │   Keep threads with a PR                                                off
+ ▸ Snoozed 1   ▸ Settled 61               │   Keep threads with a PR                                                off
                                           │   Snooze times                         [object Object],[object Object],[ob…
                                           │   Snooze until limits reset                                             off
                                           │   Resume after usage limits                                             off
@@ -37,55 +37,55 @@
                                           │   Branch prefix                                                          t3
                                           │   Branch naming instructions                                          empty
                                           │   ↓ 46 more
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 64 settings
+─────────────────────────────── 9 threads │ 2 changed ───────────────────────────────────────────────────── 64 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaa   ddddddddddd                                        eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddddd   dd c   ddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- h ddddddddddddddddddddd               dd c
- h ddddddddddddddddddddddddddddddddd  ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- h dddddddddddddddddddddddddddddd      dd c
-   ddddddddddddddddddddddddddddddddd   dd c
- h dddddddddddddddddddddddd            dd c
-                                          c   ddddddd
- ddddddddddd   dddddddddddd               c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   ddddddddddddddd
-                                          c
-                                          c
-                                          c
-                                          c   ddddddddddddddddddddddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c   ddddddddd
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
-           dddddddd                       c
- aaddddd   aaaaaddddddd   addddddddd   addddddd   aaaddddd                                                   addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbb                                        eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ h bbbbbbbbbbbbbbbbbbbbb               bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d   bbbbbbb
+   bbbbbbbbb                              d
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   bbbbbbbbbbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d   bbbbbbbbbbbbbbbbbbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d   bbbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+           bbbbbbbb                       d
+ aabbbbb   aaaaabbbbbbb   abbbbbbbbb   abbbbbbb   aaabbbbb                                                   abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  accent on marked
 g  text on marked

@@ -33,7 +33,7 @@ it("changes a value with Enter and brings the default back with x", async () => 
   expect(test.settings().bell).toBe(true);
   await test.play("<ctrl+z>");
   expect(test.settings().bell).toBe(false);
-  await test.play("<escape>f", "width", "<enter>", "12<enter>");
+  await test.play("<escape>f", "width of the thread", "<enter>", "12<enter>");
   expect(test.screen.text()).toContain("Write a whole number from 20 on.");
   await test.play("<ctrl+u>", "48<enter>");
   expect(test.settings().listWidth).toBe(48);
@@ -157,4 +157,12 @@ it("leads from a thread that cannot be shared to the setting of its machine", as
   await test.play("<ctrl+k>member<enter>", "<ctrl+k>share with guest<enter>", "1");
   expect(test.screen.text()).toContain("Settings   homelab-dev");
   expect(test.screen.text()).toMatch(/▎ +Guest links/u);
+});
+
+it("says why something of the desktop app is not a setting here, and lets the text take all the width", async () => {
+  const test = createTestApp({ size: [200, 30] });
+  await test.play(OPEN, "ffont<enter>");
+  expect(test.screen.text()).toContain("A terminal program cannot choose them.");
+  await test.play("<escape>", "fwidth of the text<enter>");
+  expect(test.settings().textWidth).toBe("all");
 });

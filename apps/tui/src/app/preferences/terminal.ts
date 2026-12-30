@@ -1,7 +1,9 @@
 /** The settings of this terminal client. They are kept on this machine and no other client reads them. */
+import { WIDEST } from "../../ui/blocks/bars.ts";
 import type { App } from "../types.ts";
 import { askingSettings } from "./asking.ts";
 import { backgroundUpdates, enterInBox, formulas, openAt, toolCalls } from "./chat.ts";
+import { DECIDED } from "./decided.ts";
 import { listSettings } from "./list.ts";
 import { BACK, one, put } from "./own.ts";
 import type { Setting, Source } from "./types.ts";
@@ -150,6 +152,20 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         name: "Light or dark",
         terms: ["theme", "colors", "appearance"],
         about: "The colours themselves come from your terminal.",
+      },
+    ),
+    one(
+      app,
+      "textWidth",
+      [
+        ["good", `${WIDEST} columns`, "in the middle of a wider window"],
+        ["all", "all there is"],
+      ],
+      {
+        group: "Look",
+        name: "Width of the text",
+        terms: ["columns", "wide", "conversation", "full width", "maximum"],
+        about: "Diffs and shells always take all of it.",
       },
     ),
     listWidth(app),
@@ -316,6 +332,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "Asks GitHub and sends nothing about you. `t3-tui update` works in any case.",
       },
     ),
+    ...DECIDED,
   ];
 }
 

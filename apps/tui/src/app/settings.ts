@@ -20,6 +20,8 @@ export interface Settings {
   readonly askBefore: ReadonlyArray<Asks>;
   /** How often its key has to be pressed. */
   readonly quits: "once" | "twice";
+  /** Reading stops at a width that is good to read, or takes all there is. */
+  readonly textWidth: "good" | "all";
   readonly listColumns: ReadonlyArray<ListColumn>;
   /** Pinned ones keep their own order. `created`: the newest first. */
   readonly listOrder: "changed" | "created";
@@ -76,6 +78,7 @@ export const DEFAULTS: Settings = {
   keysRest: false,
   askBefore: ["delete", "closeTerminal"],
   quits: "once",
+  textWidth: "good",
   listColumns: ["state", "project", "machine", "age"],
   listOrder: "changed",
   listParts: "working",
@@ -135,6 +138,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
       ? ASKS.filter((what) => (raw.askBefore as ReadonlyArray<unknown>).includes(what))
       : DEFAULTS.askBefore,
     quits: oneOf(raw.quits, ["once", "twice"], "once"),
+    textWidth: oneOf(raw.textWidth, ["good", "all"], "good"),
     listColumns: Array.isArray(raw.listColumns)
       ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
       : DEFAULTS.listColumns,

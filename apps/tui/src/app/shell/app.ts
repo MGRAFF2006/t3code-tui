@@ -417,6 +417,7 @@ export function createApp(options: AppOptions): RunningApp {
         onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
         busy: options.active ? busyWords() : null,
         ruled: page === list,
+        wide: settings.textWidth === "all",
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,
       });

@@ -60,6 +60,8 @@ export function createSettingsPage(
   let height = 10;
   let filter: LineState | null = null;
   let typing = false;
+  /** The words of the filter are new. */
+  let isAsked = false;
   let key = start;
   /** To mark as soon as it is listed. */
   let wanted = first;
@@ -273,6 +275,15 @@ export function createSettingsPage(
       const problem = scope().problem?.() ?? null;
       list = arrange(problem === null ? items() : []);
       state = reconcile(state, list, height);
+      // Other words find a setting too, but Enter should mean the one that is called that.
+      if (isAsked && list.body.length > 0) {
+        const words = query().split(/\s+/u);
+        const best = shown().find(({ name }) =>
+          words.every((word) => name.toLowerCase().includes(word)),
+        );
+        if (best) state = markKey(state, list, height, best.id);
+        isAsked = false;
+      }
       if (wanted !== null) {
         const folded = shown().find(({ id, folded }) => id === wanted && folded === true);
         if (folded && !isOpen(folded)) {
@@ -335,7 +346,10 @@ export function createSettingsPage(
             change: (next) => {
               const before = query();
               filter = next;
-              if (query() !== before) state = LIST_START;
+              if (query() !== before) {
+                state = LIST_START;
+                isAsked = true;
+              }
             },
           }
         : null,
