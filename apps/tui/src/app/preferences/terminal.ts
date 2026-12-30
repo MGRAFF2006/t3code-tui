@@ -192,6 +192,20 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "Lines where only blanks changed.",
       },
     ),
+    one(
+      app,
+      "diffColours",
+      [
+        ["red-green", "red and green"],
+        ["blue-orange", "blue and orange"],
+      ],
+      {
+        group: "Changes",
+        name: "Colours of changes",
+        terms: ["diff", "colors", "blind", "orange"],
+        about: "For what was added and removed, also in counts.",
+      },
+    ),
     one(app, "bell", ON_OFF, {
       group: alerts,
       name: "Bell",

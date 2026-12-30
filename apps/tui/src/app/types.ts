@@ -13,17 +13,20 @@ import type { Line, Span, Surface } from "../ui/types.ts";
 import type { Overview, Project, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
 import type { Kept } from "./kept.ts";
 import type { Settings } from "./settings.ts";
+
 /** Time from outside, so that tests decide when it passes. */
 export interface Clock {
   /** Milliseconds since 1970. */
   now(): number;
   later(milliseconds: number, run: () => void): () => void;
 }
+
 /**
  * Whether an action can run now. False: it has nothing to do here and is not shown. A sentence: it is shown dim with
  * this reason, and its key says it too.
  */
 export type Possible = boolean | string;
+
 export interface Action {
   /** Such as `thread.settle`. */
   readonly id: string;
@@ -50,8 +53,10 @@ export interface Action {
   /** It can be done with several ticked rows at once. */
   readonly many?: boolean;
 }
+
 /** One hint: an action by its id, with other words where they say more, or something of the page's own. */
 export type HintEntry = string | { readonly id: string; readonly label: string } | Hint;
+
 /**
  * What the common keys do on a page. The keys themselves are in the action table, once for all pages. What is left out
  * does not exist there.
@@ -73,10 +78,12 @@ export interface Moves {
   /** `^F` */
   readonly find?: () => void;
 }
+
 export interface Status {
   readonly left: ReadonlyArray<Span>;
   readonly right: ReadonlyArray<Span>;
 }
+
 /** The line of a page. Its text and cursor live in the page. */
 export interface PageLine {
   readonly state: LineState;
@@ -87,6 +94,7 @@ export interface PageLine {
   /** Somebody clicked into it. */
   readonly focus: () => void;
 }
+
 /** Something that asks and stands above the line but does not take the keys by itself: an approval, suggestions. */
 export interface Dock {
   readonly title: ReadonlyArray<Span>;
@@ -95,6 +103,7 @@ export interface Dock {
   height(width: number, most: number): number;
   draw(surface: Surface): void;
 }
+
 export interface PageView {
   /** The keys go to this page and no sheet is open. */
   readonly active: boolean;
@@ -103,6 +112,7 @@ export interface PageView {
   /** Under 20 rows: no empty rows to set things apart. */
   readonly small: boolean;
 }
+
 /** One place on the screen, from the title line to the hints. Everything is asked again for each frame. */
 export interface Page {
   /** The same page opened again has the same key. */
@@ -182,6 +192,7 @@ export interface Page {
   readonly hidden?: () => void;
   readonly close?: () => void;
 }
+
 export interface OptionGroup {
   readonly name: string;
   readonly values: ReadonlyArray<{
@@ -202,11 +213,13 @@ export interface OptionSource {
   readonly subject?: string;
   readonly groups: () => ReadonlyArray<OptionGroup>;
 }
+
 interface SheetBase {
   readonly title: string | ReadonlyArray<Span>;
   readonly hints?: ReadonlyArray<Hint>;
   readonly closed?: () => void;
 }
+
 /** Rows with a key in front, for up to nine fixed answers. No cursor. */
 export interface ChooseSheet extends SheetBase {
   readonly kind: "choose";
@@ -223,6 +236,7 @@ export interface ChooseSheet extends SheetBase {
     readonly run: () => void;
   }>;
 }
+
 export interface PickRow extends SheetRow {
   readonly run: () => void;
   /** What Enter does here when it is not what it does on the other rows. */
@@ -230,6 +244,7 @@ export interface PickRow extends SheetRow {
   /** Stays open after Enter, for switches. */
   readonly keep?: boolean;
 }
+
 /** A line with a cursor; what is typed filters the rows. */
 export interface PickSheet extends SheetBase {
   readonly kind: "pick";
@@ -247,6 +262,7 @@ export interface PickSheet extends SheetBase {
   readonly right?: Hint | undefined;
   readonly enter?: string;
 }
+
 /** Only the line, with a label that says what the text will do. */
 export interface AskSheet extends SheetBase {
   readonly kind: "ask";
@@ -264,11 +280,13 @@ export interface AskSheet extends SheetBase {
   /** Returns a sentence when the text cannot be used. */
   readonly run: (text: string) => string | null;
 }
+
 /** Rows of name and value. The rows open other sheets or act. */
 export interface FormSheet extends SheetBase {
   readonly kind: "form";
   readonly rows: () => ReadonlyArray<PickRow>;
 }
+
 /** Something to read. The arrows scroll it, Esc closes it. */
 export interface TextSheet extends SheetBase {
   readonly kind: "text";
@@ -283,13 +301,16 @@ export interface TextSheet extends SheetBase {
   /** Stands where the line is. */
   readonly foot: (width: number) => string;
 }
+
 export type Sheet = ChooseSheet | PickSheet | AskSheet | FormSheet | TextSheet;
+
 export interface OpenOptions {
   /** On top of the page that is open, as for a subagent. `Esc` returns to it. */
   readonly over?: boolean;
   /** Something to look for there, from a search. */
   readonly find?: { readonly text: string; readonly messageId: MessageId | null };
 }
+
 /** The running program as pages and actions see it. */
 export interface App {
   readonly client: T3Client;
@@ -308,6 +329,7 @@ export interface App {
   readonly rowOf: (ref: ThreadRef) => ThreadRow | null;
   /** The key of the thread that is open, also while the keys are in the list. */
   readonly openKey: () => string | null;
+
   readonly openThread: (ref: ThreadRef, options?: OpenOptions) => void;
   readonly push: (page: Page) => void;
   /** One place back: out of the page, or to the list. */
@@ -316,10 +338,12 @@ export interface App {
   readonly focusPage: () => void;
   /** Closes a page wherever it is in the stack. */
   readonly leave: (page: Page) => void;
+
   readonly open: (sheet: Sheet) => void;
   readonly closeSheets: () => void;
   /** No sheet is open. */
   readonly isFree: () => boolean;
+
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
   /** Said once nothing else stands there and nobody is in the middle of something. */
@@ -348,6 +372,7 @@ export interface App {
   readonly suspend: <A>(run: () => Promise<A>) => Promise<A>;
   readonly redraw: (reason?: "input" | "data") => void;
   readonly quit: () => void;
+
   /** The table, for sheets that are made from it. */
   readonly table: ActionTable;
   readonly history: ThreadHistory;
@@ -363,6 +388,7 @@ export interface App {
   /** The failure on the screen can be tried again. */
   readonly retry: () => (() => void) | null;
 }
+
 export interface ActionTable {
   readonly all: ReadonlyArray<Action>;
   /** Commands that come and go with the place. They have no keys. */
@@ -373,10 +399,12 @@ export interface ActionTable {
   readonly possible: (action: Action) => Possible;
   readonly run: (id: string) => void;
 }
+
 /** The threads opened here, newest first. */
 export interface ThreadHistory {
   readonly keys: () => ReadonlyArray<string>;
 }
+
 export interface Area {
   readonly actions: ReadonlyArray<Action>;
   /** Commands for Ctrl+K that only exist here and now, such as those of the project. */
