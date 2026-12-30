@@ -161,6 +161,11 @@ function work(app: App, text: string): void {
       project: { environmentId, projectId },
       text,
       workspace: async () => {
+        // Git has a branch in one folder only. Is it the project's own, the work goes on there.
+        const found = await app.client.branches(environmentId, projectId);
+        const current = found.ok && found.branches.find((branch) => branch.current);
+        if (current && current.name === known.branch)
+          return { ok: true, workspace: { kind: "project" } };
         const out = await pull.checkOut();
         if (!out.ok) return out;
         if (!out.current)
