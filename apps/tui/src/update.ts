@@ -17,7 +17,9 @@ delete process.env.T3_TUI_PARENT;
 const installed = () => {
   const own = NodeFS.realpathSync(process.execPath);
   const isInside = parent !== undefined && NodePath.dirname(own) === folderOf(parent);
-  return isInside ? { command: parent, inside: NodePath.dirname(own) } : { command: own, inside: null };
+  return isInside
+    ? { command: parent, inside: NodePath.dirname(own) }
+    : { command: own, inside: null };
 };
 const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), ".t3-tui");
 
