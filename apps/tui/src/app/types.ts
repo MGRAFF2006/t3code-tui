@@ -338,6 +338,8 @@ export interface App {
     },
   ) => Promise<boolean>;
   readonly copy: (text: string, what: string) => void;
+  /** Gives the screen to another program, such as `$EDITOR`, and draws everything again once it is back. */
+  readonly suspend: <A>(run: () => Promise<A>) => Promise<A>;
   readonly redraw: (reason?: "input" | "data") => void;
   readonly quit: () => void;
 

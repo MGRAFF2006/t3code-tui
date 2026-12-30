@@ -186,6 +186,17 @@ export function createApp(options: AppOptions): RunningApp {
         else app.say(`${what} copied.`);
       });
     },
+    suspend: async (run) => {
+      // Whoever looks at another program does not read the thread behind it.
+      watched = false;
+      show([]);
+      try {
+        return await terminal.suspend(run);
+      } finally {
+        watched = true;
+        redraw();
+      }
+    },
     redraw,
     quit: options.quit,
     table: createTable(
