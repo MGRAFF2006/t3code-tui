@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+ ❯ Push the image to the registry.                                        20:55
+
+   I need to sign in first.
+
+ ? Report to the T3 team  The preview tab does not open ────────────────────────
+   Expected: A tab with the page
+   Actual: An error after a second
+   Workaround: curl
+
+   1 turn
+   You
+   Open the display page and look at it.
+
+   1  Send to the T3 team
+▎  2  Send with the conversation shows it first
+   n  Do not send
+
+ Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
+ ❯ Tab to write to the agent instead
+ 1 2 n answer   Enter choose   Tab write instead   Esc read          ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                        bbbbb
+
+
+
+ ccccccccccccccccccccccc                                dddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+   aaa
+effgggggggggggggggggggggggggggggfhhhhhhhhhhhhhhfffffffffffffffffffffffffffffffff
+   aaa
+
+ iiiiiiiiiiiiiiiiiii dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaabbbbb          abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  quiet on marked
+i  needs

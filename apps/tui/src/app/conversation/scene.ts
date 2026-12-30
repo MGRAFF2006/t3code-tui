@@ -168,6 +168,9 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    answerSecret: (_id, values) => done(`secret for ${Object.keys(values).join(",")}`),
+    declineSecret: () => done("decline secret"),
+    answerFeedback: (_id, answer) => done(`feedback ${answer}`),
     cancelSetup: () => done("cancel setup"),
     retrySetup: () => done("retry setup"),
     implementPlan: async (_id, where) => {

@@ -58,6 +58,19 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
       ...(typed === "" ? [] : paragraph(typed, width, { symbol: icon("done") })),
     ];
   }
+  if (request.kind === "secret")
+    return [
+      ...paragraph(request.reason, width),
+      ...(request.url && !request.reason.includes(request.url)
+        ? paragraph(request.url, width)
+        : []),
+      ...paragraph(request.note, width, { style: QUIET }),
+    ];
+  if (request.kind === "feedback") {
+    const withConversation = view.choices[view.mark ?? -1]?.answer === "send with conversation";
+    const text = (withConversation ? request.conversation : null) ?? request.text;
+    return paragraph(text, width);
+  }
   const { detail, reason, loading, title } = request;
   const dim = view.typing;
   if (loading)
@@ -145,6 +158,10 @@ function titleOf({ request, step, others }: RequestView): ReadonlyArray<Span> {
   if (request.kind === "plan") return name("plan", "Plan Ready");
   if (request.kind === "approval")
     return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }, ...more];
+  if (request.kind === "secret")
+    return [...name("input", "Secret Needed"), { text: `  ${request.label}` }, ...more];
+  if (request.kind === "feedback")
+    return [...name("input", "Report to the T3 team"), { text: `  ${request.title}` }, ...more];
   const { length } = request.questions;
   return [
     ...name("input", "Awaiting Input"),

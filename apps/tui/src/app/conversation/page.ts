@@ -3,6 +3,7 @@ import type { OpenThread } from "../../client/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
+import { fromText } from "../../ui/editor/document.ts";
 import { type ArrangeOptions, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
 import { browse } from "../browse.ts";
@@ -21,7 +22,7 @@ import { createRefused } from "./refused.ts";
 import { createReader } from "./reader.ts";
 import { type Asked, createRequests, type Decision } from "./request.ts";
 import { createSending } from "./sending.ts";
-import { hintsOf, placeholderOf, statusOf } from "./status.ts";
+import { hintsOf, placeholderOf, statusOf, suggested } from "./status.ts";
 import { createSuggesting } from "./suggestions.ts";
 import {
   type Conversation,
@@ -139,6 +140,22 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     answer: (request, answers) =>
       app.act(() => handle.answer(request.id, answers), { say: "Answered.", busy: ANSWERING }),
+    secret: (request, values) =>
+      app.act(
+        () =>
+          values === null
+            ? handle.declineSecret(request.id)
+            : handle.answerSecret(request.id, values),
+        {
+          say: values === null ? "Declined." : "Sent. It is stored nowhere here.",
+          busy: ANSWERING,
+        },
+      ),
+    report: (request, answer) =>
+      app.act(() => handle.answerFeedback(request.id, answer), {
+        say: answer === "decline" ? "Nothing was sent." : "Sent to the T3 team.",
+        busy: ANSWERING,
+      }),
     dismiss: (request) =>
       app.act(() => handle.dismiss(request.id), { say: "Dismissed.", busy: ANSWERING }),
     implement: async (plan, at) => {
@@ -271,7 +288,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       .requests.flatMap((request) =>
         request.kind === "question"
           ? request.questions.map(({ text }) => text)
-          : [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean),
+          : request.kind === "approval"
+            ? [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean)
+            : [],
       );
 
   const shown = () => ({ news, asked: requestTexts(), awaySince: awaySince(), stopped });
@@ -463,20 +482,24 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (entriesBefore !== searched) clock.later(0, find.update);
       return seen;
     },
-    line: () => ({
-      state: box.line(),
-      placeholder: placeholderOf(desk),
-      focused: where === "write",
-      focus: () => go("write"),
-      change: (next) => {
-        const moved = next !== box.line();
-        const before = box.text();
-        box.change(next);
-        if (box.mode()?.kind === "find") {
-          if (box.text() !== before) find.set(box.text());
-        } else if (moved) suggesting.follow();
-      },
-    }),
+    line: () => {
+      const secret = where === "request" ? requests.line() : null;
+      if (secret !== null) return { ...secret, focused: true, focus: redraw };
+      return {
+        state: box.line(),
+        placeholder: placeholderOf(desk),
+        focused: where === "write",
+        focus: () => go("write"),
+        change: (next) => {
+          const moved = next !== box.line();
+          const before = box.text();
+          box.change(next);
+          if (box.mode()?.kind === "find") {
+            if (box.text() !== before) find.set(box.text());
+          } else if (moved) suggesting.follow();
+        },
+      };
+    },
     dock: () =>
       suggesting.dock() ??
       requests.dock(
@@ -486,6 +509,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     before: (event) => before(event),
     event: (event) => {
       if (event.type !== "paste") return false;
+      if (where === "request" && requests.paste(event)) return true;
       go("write");
       box.paste(event.text);
       return true;
@@ -567,11 +591,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         return { words: "try now", run: () => client.retry(machine.environmentId) };
       const failed = box.failedUploads();
       if (failed !== null) return { words: "upload again", run: failed.retry };
-      const { resumable, setup } = handle.get();
+      const { resumable, setup, canRetryTurn } = handle.get();
       if (setup?.canRetry)
         return {
           words: "set up again",
           run: () => void app.act(handle.retrySetup, { say: "Setting up again." }),
+        };
+      if (resumable === null && canRetryTurn)
+        return {
+          words: "try again",
+          run: () => void app.act(handle.retryTurn, { say: "Sent once more." }),
         };
       if (resumable === null) return null;
       return {
@@ -598,7 +627,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
 
   const before = (event: TerminalEvent): boolean => {
     arrive();
-    if (where === "request") return event.type === "key" && requests.key(event);
+    if (where === "request")
+      return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;
     if (event.type === "paste") {
       if (box.mode()?.kind === "find") return false;
@@ -610,6 +640,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
       find.go(event.key === "up" ? "older" : "newer");
       return true;
+    }
+    const next = suggested(desk);
+    if (next !== null && !event.ctrl && !event.alt) {
+      if (event.key === "right") {
+        box.put(fromText(next));
+        return true;
+      }
+      if (event.key === "backspace") {
+        handle.dismissSuggestedPrompt();
+        return true;
+      }
     }
     if (event.key === "up" && !event.shift && !event.ctrl) {
       const mode = box.mode();

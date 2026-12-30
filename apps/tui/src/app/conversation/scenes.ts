@@ -515,3 +515,48 @@ export const setup = (state: "running" | "failed" = "running"): Scene => {
     { thread: { setup: own } },
   );
 };
+
+const asking = (request: Request): Scene =>
+  createScene(
+    [
+      you("20:55", "Push the image to the registry.", "1"),
+      entry("message", "20:56", { text: "I need to sign in first.", run: "1" }),
+    ],
+    {
+      thread: { running: true, runningSince: at("20:55"), requests: [request] },
+      row: { status: "input", updatedAt: at("20:56") },
+    },
+  );
+
+export const secret = (): Scene =>
+  asking({
+    kind: "secret",
+    id: RuntimeRequestId.make("secret"),
+    label: "Sign in to the registry",
+    reason: "To push the image. A token comes from https://registry.example.org/tokens.",
+    url: "https://registry.example.org/tokens",
+    note: "Kept out of chat, in a private file this agent's commands can read for 24 hours.",
+    blocked: null,
+    fields: [
+      { name: "user", label: "User name", placeholder: null, secret: false, optional: false },
+      { name: "token", label: "Token", placeholder: "rt_…", secret: true, optional: false },
+      {
+        name: "note",
+        label: "Name of this machine",
+        placeholder: null,
+        secret: false,
+        optional: true,
+      },
+    ],
+  });
+
+export const report = (): Scene =>
+  asking({
+    kind: "feedback",
+    id: RuntimeRequestId.make("report"),
+    title: "The preview tab does not open",
+    text: "Expected: A tab with the page\nActual: An error after a second\nWorkaround: curl",
+    conversation:
+      "Expected: A tab with the page\nActual: An error after a second\nWorkaround: curl\n\n1 turn\nYou\nOpen the display page and look at it.",
+    blocked: null,
+  });

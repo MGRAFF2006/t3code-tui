@@ -12,7 +12,6 @@ import {
   isEmpty,
   join,
   ofPiece,
-  plainText,
   type Piece,
 } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
@@ -20,6 +19,7 @@ import { changePiece } from "../../ui/editor/state.ts";
 import type { Upload } from "../../client/areas/attachments/types.ts";
 import { pastedImage } from "./attach.ts";
 import { withComments } from "./comments.ts";
+import { textOf, withContexts } from "./contexts.ts";
 
 /** Reads links to files and skills back into pieces. It loads T3's packages, so it comes after the first screen. */
 type Rich = typeof import("../../ui/editor/convert.ts");
@@ -107,7 +107,8 @@ export function createBox(
   let sentTexts: ReadonlyArray<string> = [];
 
   const plainOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
-  const documentOf = (text: string): Document => withComments(text, plainOf);
+  const documentOf = (text: string): Document =>
+    withContexts(text, (part) => withComments(part, plainOf));
   const inText = (state: LineState) =>
     new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
 
@@ -179,7 +180,7 @@ export function createBox(
       for (const file of draft.attachments.get())
         if (now.has(file.id)) removed.delete(file.id);
         else removed.add(file.id);
-      const text = plainText(next.document);
+      const text = textOf(next.document);
       store(text);
       host.typed(text);
     }
@@ -190,7 +191,7 @@ export function createBox(
     draft.subscribe(() => {
       if (quiet) return;
       const own = aside ?? line;
-      if (draft.get() !== plainText(own.document)) {
+      if (draft.get() !== textOf(own.document)) {
         const next = createLine({ multiline: true });
         const filled = insert(next, documentOf(draft.get()));
         if (aside === null) line = filled;
@@ -210,7 +211,7 @@ export function createBox(
     rich = loaded;
     // Links in a kept draft become readable, unless somebody already works on it.
     if (mode === null && line.undo === null && line.document.pieces.length === 0) {
-      const document = documentOf(plainText(line.document));
+      const document = documentOf(textOf(line.document));
       if (document.pieces.length > 0) {
         line = { ...insert(createLine({ multiline: true }), document), undo: null };
         host.changed();
@@ -220,7 +221,7 @@ export function createBox(
 
   return {
     line: () => line,
-    text: () => plainText(line.document),
+    text: () => textOf(line.document),
     isEmpty: () => isEmpty(line.document),
     isUnchanged: () => line.document === began,
     mode: () => mode,
@@ -258,7 +259,7 @@ export function createBox(
     change,
     take: () => {
       dropRemoved();
-      const sent = { line, text: plainText(line.document).trimEnd().replace(/^ +/u, "") };
+      const sent = { line, text: textOf(line.document).trimEnd().replace(/^ +/u, "") };
       line = cleared(line);
       store(sent.text);
       return sent;
@@ -266,7 +267,7 @@ export function createBox(
     putBack: (sent) => {
       if (!isEmpty(line.document)) return;
       line = sent.line;
-      store(plainText(line.document));
+      store(textOf(line.document));
       host.changed();
     },
     replace: (text) => {

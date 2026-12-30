@@ -1,8 +1,11 @@
-/** What the agent waits for: an approval, questions, or a finished plan. State and keys; `request-sheet.ts` draws it. */
+/** What the agent waits for: an approval, questions, a secret, a report or a finished plan. State and keys; `request-sheet.ts` draws it. */
 import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
 import type { Answer, Request } from "../../client/types.ts";
-import type { Dock } from "../types.ts";
+import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
+import type { TerminalEvent } from "../../term/types.ts";
+import type { Dock, PageLine } from "../types.ts";
+import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Keys that arrive this soon were meant for something else. */
@@ -37,6 +40,7 @@ export interface Choice {
   readonly warning?: boolean;
   /** Set where more than one can be chosen. */
   readonly chosen?: boolean | undefined;
+  readonly answer?: "send" | "send with conversation" | "decline";
 }
 
 export interface RequestHost {
@@ -50,6 +54,14 @@ export interface RequestHost {
   ) => Promise<boolean>;
   readonly dismiss: (request: Question) => Promise<boolean>;
   readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
+  readonly secret: (
+    request: SecretRequest,
+    values: Readonly<Record<string, string>> | null,
+  ) => Promise<boolean>;
+  readonly report: (
+    request: FeedbackRequest,
+    answer: "send" | "send with conversation" | "decline",
+  ) => Promise<boolean>;
   /** Why nothing can be answered now, such as a machine that is away. */
   readonly closed: () => string | null;
   readonly fail: (reason: string) => void;
@@ -69,6 +81,9 @@ export interface Requests {
   /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */
   readonly dock: (active: boolean, typing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;
+  /** Where a secret is typed, while the keys are at the request. */
+  readonly line: () => Pick<PageLine, "state" | "placeholder" | "change"> | null;
+  readonly paste: (event: TerminalEvent) => boolean;
   /** `y a n`, for the hints. */
   readonly shortKeys: () => string;
   /** What Enter does while the keys are here, or null when it does nothing. */
@@ -94,6 +109,7 @@ export function createRequests(host: RequestHost): Requests {
   let lockedUntil = 0;
   /** The one whose answer is on its way. */
   let sending: string | null = null;
+  const fields = createSecretFields();
   const scroll: Scroll = { top: 0, most: 0, page: 1, choices: 0 };
 
   const current = () => all[0] ?? null;
@@ -129,6 +145,29 @@ export function createRequests(host: RequestHost): Requests {
         { key: "1", label: "Implement" },
         { key: "2", label: "Implement in a new thread" },
       ];
+    if (request?.kind === "feedback")
+      return [
+        { key: "1", label: "Send to the T3 team", answer: "send" as const },
+        ...(request.conversation === null
+          ? []
+          : [
+              {
+                key: "2",
+                label: "Send with the conversation",
+                note: "shows it first",
+                answer: "send with conversation" as const,
+              },
+            ]),
+        { key: "n", label: "Do not send", answer: "decline" as const },
+      ];
+    if (request?.kind === "secret")
+      return request.fields.length < 2
+        ? []
+        : request.fields.map(({ label }, index) => ({
+            key: "",
+            label,
+            note: fields.shown(index) || undefined,
+          }));
     const now = asked();
     if (!now || request?.kind !== "question") return [];
     const chosen = answers[now.id]?.selected ?? [];
@@ -206,6 +245,16 @@ export function createRequests(host: RequestHost): Requests {
       void send(request.id, () => host.implement(request, index === 0 ? "here" : "new thread"));
       return;
     }
+    if (request.kind === "secret") {
+      fields.goTo(index);
+      host.redraw();
+      return;
+    }
+    if (request.kind === "feedback") {
+      const answer = choices()[index]?.answer;
+      if (answer) void send(request.id, () => host.report(request, answer));
+      return;
+    }
     const now = asked();
     const option = now?.options[index];
     if (!now || !option) return;
@@ -221,6 +270,24 @@ export function createRequests(host: RequestHost): Requests {
       mark = index;
       host.redraw();
     } else advance();
+  };
+
+  /** Everything that is text belongs to the field. Up, down and Enter go through the fields. */
+  const secretKey = (request: SecretRequest, event: KeyEvent): boolean => {
+    if (host.now() < readyAt) return true;
+    if (event.key === "up" || event.key === "down")
+      fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
+    else if (event.key === "x" && event.ctrl) {
+      if (open()) void send(request.id, () => host.secret(request, null));
+    } else if (event.key === "enter") {
+      if (!fields.isLast()) fields.goTo(fields.at() + 1);
+      else if (fields.missing() >= 0) {
+        fields.goTo(fields.missing());
+        host.fail(`${request.fields[fields.at()]!.label} is still empty.`);
+      } else if (open()) void send(request.id, () => host.secret(request, fields.values()));
+    } else if (!fields.type(event)) return false;
+    host.redraw();
+    return true;
   };
 
   const enter = () => {
@@ -251,6 +318,7 @@ export function createRequests(host: RequestHost): Requests {
       sending = null;
       step = 0;
       answers = {};
+      fields.start(now?.kind === "secret" ? now : null);
       restart();
       guard();
     },
@@ -261,7 +329,8 @@ export function createRequests(host: RequestHost): Requests {
     },
     numbered: (text) => {
       const request = current();
-      if (request === null || request.kind === "approval" || asked()?.multiple) return null;
+      if (request === null || asked()?.multiple) return null;
+      if (request.kind !== "plan" && request.kind !== "question") return null;
       const index = choices().findIndex(({ key }) => key !== "" && key === text.trim());
       const choice = choices()[index];
       return choice ? { label: choice.label, choose: () => choose(index) } : null;
@@ -279,6 +348,7 @@ export function createRequests(host: RequestHost): Requests {
     enterWords: () => {
       const request = current();
       const now = asked();
+      if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
       if (!answered(now) && now.required) return mark === null ? null : "choose";
       return step + 1 < request.questions.length ? (answered(now) ? "next" : "skip") : "send";
@@ -295,6 +365,7 @@ export function createRequests(host: RequestHost): Requests {
     },
     steps: () => {
       const request = current();
+      if (request?.kind === "secret") return { at: fields.at(), of: request.fields.length };
       return { at: step, of: request?.kind === "question" ? request.questions.length : 1 };
     },
     isMultiple: () => asked()?.multiple === true,
@@ -303,7 +374,16 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       return request?.kind === "question" && request.dismissible;
     },
+    line: () => fields.line(),
+    paste: (event) => {
+      const typed = current()?.kind === "secret" && fields.type(event);
+      if (typed) host.redraw();
+      return typed;
+    },
     key: (event) => {
+      const asks = current();
+      if (asks?.kind === "secret" && event.key !== "escape" && event.key !== "tab")
+        return secretKey(asks, event);
       if (event.ctrl || event.alt || event.key === "escape" || event.key === "tab") return false;
       const request = current();
       if (request === null) return false;
@@ -353,7 +433,11 @@ export function createRequests(host: RequestHost): Requests {
         return true;
       }
       // What lasts longer than this once is marked first, and Enter confirms it.
-      if (request.kind === "approval" && (event.key === "a" || event.key === "p")) {
+      const isMarked =
+        (request.kind === "approval" && (event.key === "a" || event.key === "p")) ||
+        // What goes out with the conversation is shown before it does.
+        (request.kind === "feedback" && event.key === "2" && mark !== index);
+      if (isMarked) {
         mark = index;
         host.redraw();
         return true;
@@ -370,7 +454,7 @@ export function createRequests(host: RequestHost): Requests {
         step,
         choices: choices(),
         typed: asked() ? (answers[asked()!.id]?.text ?? "") : "",
-        mark: focused ? mark : null,
+        mark: !focused ? null : request.kind === "secret" ? fields.at() : mark,
         focused,
         typing,
         sending: sending === request.id,

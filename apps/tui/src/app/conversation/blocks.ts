@@ -9,7 +9,7 @@ import { createMarkdown, type MarkdownBlock } from "../../ui/text/markdown.ts";
 import type { Block, Line, Span, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
-import { readableComments } from "./comments.ts";
+import { readable } from "./contexts.ts";
 import { isLong, LONG } from "./long.ts";
 import { setupBlock } from "./setup.ts";
 import { FEW, type Opens } from "./opens.ts";
@@ -164,7 +164,7 @@ function message(
     breaks: true,
     ...(yours && { style: { bold: true } }),
   });
-  text.update(readableComments(entry.text));
+  text.update(readable(entry.text));
   return opens.level(entry) > 0 ? text : shortened(text, isLong(entry.text));
 }
 
@@ -191,7 +191,7 @@ function unconfirmed(entry: EntryOf<"unconfirmed">, { machine }: BlockContext): 
           style: { bold: true },
           breaks: true,
         });
-  if ("update" in text) (text as MarkdownBlock).update(readableComments(entry.text));
+  if ("update" in text) (text as MarkdownBlock).update(readable(entry.text));
   return withRows(shortened(text, false), (width) =>
     why === null ? [] : paragraph(why, width, { style: QUIET }),
   );
@@ -647,7 +647,7 @@ function entryBlock(
     case "queued":
       return shortened(
         block(key, (width) =>
-          paragraph(readableComments(entry.text).trimEnd(), width, {
+          paragraph(readable(entry.text).trimEnd(), width, {
             symbol: icon("prompt", DIM),
             style: QUIET,
             right: [quiet("queued")],

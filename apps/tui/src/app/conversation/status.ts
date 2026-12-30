@@ -1,13 +1,17 @@
 /** The words around the conversation: the rule above the box, its hint, and the keys. */
 import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
+import { measure } from "../../ui/text/cells.ts";
 import type { Span } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import { choiceFor, optionWords, PERMISSIONS } from "../options/groups.ts";
 import type { HintEntry, Status } from "../types.ts";
+import { goalWords } from "./goal.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
+const widthOf = (spans: ReadonlyArray<Span>) =>
+  spans.reduce((sum, { text }) => sum + measure(text), 0);
 const BACK_MS = 4_000;
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
 
@@ -73,6 +77,14 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     if (failed !== null) return [inked(failed.why, "woke")];
     if (thread.problem) return [inked(thread.problem, "woke")];
     if (backAt !== null && now - backAt < BACK_MS) return [inked("Back", "done")];
+    const asks = requests.current();
+    if (asks?.kind === "secret" && desk.where() === "request") {
+      const { at, of } = requests.steps();
+      const { label, secret, optional } = asks.fields[at]!;
+      const words = [of > 1 ? label : "", secret ? "hidden" : "", optional ? "optional" : ""];
+      const said = words.filter(Boolean).join(", ");
+      return [inked(said.slice(0, 1).toUpperCase() + said.slice(1), "needs")];
+    }
     if (requests.current()?.kind === "plan") return [inked("Waiting for you", "needs")];
     if (requests.current()) return [inked(`Waiting for you, ${age(desk.askedAt(), now)}`, "needs")];
     const queued = thread.entries.filter((entry) => entry.kind === "queued").length;
@@ -98,7 +110,14 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     const agents = thread.entries.findLast((entry) => entry.kind === "fold")?.agents?.active ?? 0;
     return agents > 0 ? [icon("waiting"), quiet(` Waiting for ${count(agents, "subagent")}`)] : [];
   };
-  return { left: left(), right: settings() };
+  const says = left();
+  const right = settings();
+  const room = width - 8 - widthOf(says) - widthOf(right);
+  const goal = goalWords(thread.goal, room);
+  return {
+    left: [...says, ...(says.length > 0 && goal.length > 0 ? [{ text: "  " }] : []), ...goal],
+    right,
+  };
 }
 
 export function placeholderOf(desk: Desk): string {
@@ -125,7 +144,19 @@ export function placeholderOf(desk: Desk): string {
   const { queuePaused, entries } = handle.get();
   if (queuePaused && entries.some((entry) => entry.kind === "queued"))
     return "A new message starts the queue again too";
-  return PLACEHOLDER;
+  return suggested(desk) ?? PLACEHOLDER;
+}
+
+/** What the agent expects to be asked next. It stands in the empty box, and → takes it. */
+export const suggested = ({ handle, box, requests }: Desk): string | null =>
+  box.mode() === null && box.isEmpty() && requests.current() === null && !handle.get().running
+    ? handle.get().suggestedPrompt
+    : null;
+
+/** `^R` has something to do here. */
+function goesOn({ handle, away }: Desk): boolean {
+  const { resumable, setup, canRetryTurn } = handle.get();
+  return away() || resumable !== null || setup?.canRetry === true || canRetryTurn;
 }
 
 export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): ReadonlyArray<HintEntry> {
@@ -151,6 +182,14 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     if (requests.isLocked()) return [{ id: "page.other", label: "writes" }];
     const enter = requests.enterWords();
     const { of } = requests.steps();
+    if (request.kind === "secret")
+      return [
+        { keys: "Enter", label: enter ?? "send" },
+        ...(of > 1 ? [{ keys: "↑↓", label: "fields" }] : []),
+        { keys: "^X", label: "decline" },
+        { id: "page.other", label: "write instead" },
+        { id: "page.back", label: "read" },
+      ];
     return [
       {
         keys: requests.shortKeys(),
@@ -173,11 +212,10 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     ];
   }
   if (where === "read") {
-    const { resumable } = handle.get();
     return [
       // Somebody waits for an answer, so the way to it comes first.
       ...(request ? [{ id: "page.other", label: "answer" }] : []),
-      ...(resumable !== null || handle.get().setup?.canRetry || desk.away() ? ["app.goOn"] : []),
+      ...(goesOn(desk) ? ["app.goOn"] : []),
       ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
       ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
       "message.edit",
@@ -195,15 +233,15 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
   const needsNewLine =
     !desk.app.capabilities().fullKeyboard && !box.isEmpty() && !box.text().includes("\n");
   return [
-    "box.send",
+    ...(suggested(desk) === null
+      ? ["box.send"]
+      : [
+          { keys: "→", label: "take it" },
+          { keys: "⌫", label: "drop it" },
+        ]),
     ...(needsNewLine && !request ? ["box.newLine"] : []),
     "box.other",
-    ...(desk.away() ||
-    handle.get().resumable !== null ||
-    handle.get().setup?.canRetry === true ||
-    box.failedUploads() !== null
-      ? ["app.goOn"]
-      : []),
+    ...(goesOn(desk) || box.failedUploads() !== null ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request
       ? [{ id: "page.other", label: box.isEmpty() ? "answer" : "back to the request" }, "app.stop"]

@@ -5,6 +5,8 @@ import type { AgentRow } from "../../client/areas/agents/types.ts";
 import type { Action, App, PickRow } from "../types.ts";
 import { pickFile } from "./attach-file.ts";
 import type { Conversation, Desk } from "./types.ts";
+import { openGoal } from "./goal.ts";
+import { attachOutput, hasTerminals } from "./terminal-output.ts";
 import { AGENT_SYMBOL } from "./blocks.ts";
 import { running } from "../format.ts";
 
@@ -134,6 +136,21 @@ export const moreActions: ReadonlyArray<Action> = [
     },
   },
   {
+    id: "box.terminal",
+    name: "Attach terminal output",
+    terms: ["shell", "log", "context", "add"],
+    where: ["conversation"],
+    when: (app) => {
+      const desk = deskOf(app);
+      if (!desk || !hasTerminals(desk)) return false;
+      return desk.away() ? "The output is on the machine, which is not connected." : true;
+    },
+    run: (app) => {
+      const desk = deskOf(app);
+      if (desk) attachOutput(desk);
+    },
+  },
+  {
     id: "message.quote",
     name: "Quote in your message",
     terms: ["reply", "cite"],
@@ -203,6 +220,17 @@ export const moreActions: ReadonlyArray<Action> = [
     run: (app) => {
       const desk = deskOf(app);
       if (desk) openAgents(app, desk);
+    },
+  },
+  {
+    id: "thread.goal",
+    name: "Goal",
+    terms: ["objective", "target", "resume", "clear"],
+    where: ["conversation"],
+    when: (app) => deskOf(app)?.handle.get().goal != null,
+    run: (app) => {
+      const desk = deskOf(app);
+      if (desk) openGoal(desk);
     },
   },
   {

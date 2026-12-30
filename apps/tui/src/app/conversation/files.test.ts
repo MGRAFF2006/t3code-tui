@@ -6,6 +6,7 @@ import * as NodePath from "node:path";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import type { Attachment } from "../../client/types.ts";
+import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { createScene, entry } from "./scene.ts";
 import * as scenes from "./scenes.ts";
@@ -63,6 +64,20 @@ it("carries out a plan here or in a new thread, or asks for changes", async () =
     await test.play(keys);
     expect(scene.calls).toContain(call);
   }
+});
+
+it("takes the output of a terminal along, in the form every client reads", async () => {
+  const stop = serveEmulator();
+  const test = createTestApp();
+  await test.play("<ctrl+k>golden<enter>", "why ", "<ctrl+k>attach terminal<enter>");
+  await vi.waitFor(async () => {
+    await test.pass(0);
+    expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\]/u);
+  });
+  await test.play(" so slow?<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\] so slow\?/u);
+  stop();
 });
 
 describe("files", () => {
