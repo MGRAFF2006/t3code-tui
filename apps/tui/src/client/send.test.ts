@@ -37,7 +37,7 @@ type Answer = "lost" | "ok" | "refused";
 
 /** A server that notes every command and answers in the given order, then always `ok`. */
 function fakeServer(...answers: Array<Answer>) {
-  const received: Array<{ readonly commandId: string; readonly text: string }> = [];
+  const received: Array<{ commandId: string; text: string; freshContext?: boolean }> = [];
   const phase = Atom.make<string>("connected").pipe(Atom.keepAlive);
   const atoms = {
     presentations: { connectionPhaseAtom: () => phase },
@@ -49,10 +49,17 @@ function fakeServer(...answers: Array<Answer>) {
         label: "start-turn",
         run: (
           _registry: unknown,
-          { input }: { input: { commandId: string; message: { text: string } } },
+          {
+            input,
+          }: { input: { commandId: string; message: { text: string }; freshContext?: boolean } },
         ) =>
           Effect.suspend(() => {
-            received.push({ commandId: input.commandId, text: input.message.text });
+            const { commandId, freshContext } = input;
+            received.push({
+              commandId,
+              text: input.message.text,
+              ...(freshContext === undefined ? {} : { freshContext }),
+            });
             const answer = answers.shift() ?? "ok";
             if (answer === "refused")
               return Effect.fail({ _tag: "OrchestrationDispatchCommandError", message: "No." });
@@ -103,7 +110,9 @@ it("sends a message again under the same command id after a lost answer and a re
   const draft = before.drafts.open("env:thread");
   draft.set("once");
   before.drafts.flush();
-  expect(await before.sender.send(message("once"))).toMatchObject({ state: "waiting" });
+  expect(await before.sender.send({ ...message("once"), fresh: true })).toMatchObject({
+    state: "waiting",
+  });
   expect(draft.get()).toBe("");
   // It may have arrived, which the page tells apart from a message that never left.
   expect(before.outbox.get()).toMatchObject([{ attempted: true, claimed: false }]);
@@ -115,6 +124,7 @@ it("sends a message again under the same command id after a lost answer and a re
   after.close();
   expect(received).toHaveLength(2);
   expect(received[1]).toEqual(received[0]);
+  expect(received[1]).toMatchObject({ freshContext: true });
 });
 
 it("keeps a refused message and tries it again under a new command id", async () => {

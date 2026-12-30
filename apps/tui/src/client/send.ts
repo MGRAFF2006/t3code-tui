@@ -44,6 +44,7 @@ export interface NewMessage {
   readonly attachments: OutboxMessage["attachments"];
   readonly sourcePlan: OutboxMessage["sourcePlan"];
   readonly start: OutboxMessage["start"];
+  readonly fresh?: boolean;
   /** The box the text came from, if it was typed. */
   readonly draftKey: string | null;
 }
@@ -156,6 +157,7 @@ export function createSender(input: {
           runtimeMode,
           interactionMode,
           createdAt: entry.createdAt,
+          ...(entry.fresh ? { freshContext: true } : {}),
           ...(start === null
             ? { dispatchMode: entry.delivery === "send" ? "auto" : entry.delivery }
             : {

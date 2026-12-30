@@ -44,6 +44,8 @@ export interface OutboxMessage {
   readonly attachments: ReadonlyArray<StoredAttachment>;
   /** The plan this message tells the agent to carry out. */
   readonly sourcePlan: { readonly threadId: string; readonly planId: string } | null;
+  /** The agent begins anew with it and sees nothing from before. Missing in entries of older versions. */
+  readonly fresh?: boolean;
   /** Set when this message starts a thread. */
   readonly start: StartPlan | null;
 }
