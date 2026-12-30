@@ -194,3 +194,14 @@ it.each([
   expect(transcribe).not.toHaveBeenCalled();
   expect(NodeFS.statSync(file!).size).toBe(size);
 });
+
+it("shows the line reversed over the whole width where there are no colours", async () => {
+  microphone(SOUND);
+  const { file } = open();
+  const test = createTestApp({ file, screen: { capabilities: { colors: "none" } } });
+  await begin(test);
+  await test.play("<enter>");
+  await expect.poll(text(test)).toMatch(/● Recording 0:0\d/u);
+  const { y } = test.screen.find("● Recording")!;
+  for (const x of [1, 40, 79]) expect(test.screen.cell(x, y).paper).toBe("marked");
+});

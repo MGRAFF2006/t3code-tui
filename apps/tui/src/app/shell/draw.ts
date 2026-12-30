@@ -234,9 +234,10 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     });
   }
   if (raised) {
-    drawRule(surface, bottom, column, raised.title, raised.right);
-    if (sheet?.sheet.kind === "choose" && sheet.sheet.loud === true)
+    if (sheet?.sheet.kind === "choose" && sheet.sheet.loud === true) {
       surface.paint({ x: 0, y: bottom, width, height: 1 }, { paper: "marked" });
+      surface.text(column.x + 1, bottom, raised.title);
+    } else drawRule(surface, bottom, column, raised.title, raised.right);
     raised.draw(inColumn(bottom + 1, sheetRows));
   }
   if (bare) return;
