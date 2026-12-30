@@ -14,7 +14,7 @@ export function goalWords(goal: Goal | null, room: number): ReadonlyArray<Span> 
   return [quiet(`${name}: ${shorten(goal.text.replace(/\s+/gu, " "), room - name.length - 2)}`)];
 }
 
-export function openGoal({ app, handle, reader }: Desk): void {
+export function openGoal({ app, box, handle, reader }: Desk): void {
   const { goal } = handle.get();
   if (goal === null) return;
   const tell = (words: "resume" | "clear", label: string) => ({
@@ -22,6 +22,8 @@ export function openGoal({ app, handle, reader }: Desk): void {
     label,
     run: () => {
       app.closeSheets();
+      // A message takes the files of the box along.
+      if (box.files().length > 0) return app.fail("Send or remove the files in the box first.");
       reader.toEnd();
       void app.act(() => handle.send(`/goal ${words}`, "send"));
     },

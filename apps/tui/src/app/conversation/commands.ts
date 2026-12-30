@@ -54,6 +54,7 @@ export interface Commands {
   readonly own: (text: string) => { readonly words: string; readonly run: () => void } | null;
   /** The word after `/` that this agent does not know. null also while that is being looked up. */
   readonly unknown: (text: string) => string | null;
+  readonly knows: (command: string) => boolean | null;
   readonly close: () => void;
 }
 
@@ -97,6 +98,21 @@ export function createCommands(host: {
     handle.close();
   };
 
+  const knows = (command: string): boolean | null => {
+    if (suggester === null) {
+      suggester = host.start();
+      stop = suggester.subscribe(host.changed);
+    }
+    if (suggester.get().text !== command) suggester.update(command, command.length);
+    const { text: of, pending, problem, items } = suggester.get();
+    if (of !== command || pending || problem !== null) return null;
+    const name = command
+      .slice(1)
+      .replace(/^skill:/u, "")
+      .toLowerCase();
+    return items.some(({ label }) => label.slice(1).toLowerCase() === name);
+  };
+
   return {
     own: (text) => {
       const [all, word] = WORD.exec(text.trim()) ?? [];
@@ -118,20 +134,11 @@ export function createCommands(host: {
         ? { words: rest === "" ? `run /${name}` : name === "side" ? "ask aside" : name, run }
         : null;
     },
+    knows,
     unknown: (text) => {
       const word = WORD.exec(text.trim())?.[1];
       if (word === undefined || host.isChoosing()) return null;
-      if (suggester === null) {
-        suggester = host.start();
-        stop = suggester.subscribe(host.changed);
-      }
-      const asked = `/${word}`;
-      if (suggester.get().text !== asked) suggester.update(asked, asked.length);
-      const { text: of, pending, problem, items } = suggester.get();
-      if (of !== asked || pending || problem !== null) return null;
-      const isIt = ({ label }: Suggestion) =>
-        label.slice(1).toLowerCase() === word.replace(/^skill:/u, "").toLowerCase();
-      return items.some(isIt) ? null : asked;
+      return knows(`/${word}`) === false ? `/${word}` : null;
     },
     close: () => {
       stop();

@@ -10,6 +10,8 @@ export interface Settings {
   /** Columns of the thread list at the side. null: by the width of the terminal. */
   readonly listWidth: number | null;
   readonly listHidden: boolean;
+  /** Makes large pictures smaller before they are sent. */
+  readonly shrinkImages: boolean;
   /** null until the person was asked once. */
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
@@ -39,6 +41,7 @@ export const DEFAULTS: Settings = {
   enterWhileWorking: "queue",
   listWidth: null,
   listHidden: false,
+  shrinkImages: true,
   symbols: null,
   colours: "terminal",
   bell: false,
@@ -74,6 +77,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
         ? listWidth
         : null,
     listHidden: raw.listHidden === true,
+    shrinkImages: raw.shrinkImages !== false,
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
     bell: raw.bell === true,

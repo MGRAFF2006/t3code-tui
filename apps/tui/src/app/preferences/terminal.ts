@@ -121,6 +121,21 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
     ),
     one(
       app,
+      "shrinkImages",
+      [
+        [true, "smaller", "2,000 pixels at most, which every agent takes"],
+        [false, "as they are", "some agents refuse large ones"],
+      ],
+      {
+        group: "Conversation",
+        name: "Large pictures are sent",
+        terms: ["resize", "shrink", "image", "attachment", "original"],
+        about:
+          "Whether a picture is made smaller before it goes to the agent. Only PNG pictures can be.",
+      },
+    ),
+    one(
+      app,
       "symbols",
       [
         ["plain", "plain", "● ✓ ✗ ◷ work with every font"],

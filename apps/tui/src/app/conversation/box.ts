@@ -36,9 +36,6 @@ export interface Mode {
   readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
 
-/** As in T3's other clients, so that every agent takes it. */
-const LARGEST = 2_000;
-
 /** What was in the box when it was sent, to put it back if that fails. */
 export interface Sent {
   readonly line: LineState;
@@ -93,12 +90,18 @@ export function createBox(
   host: {
     readonly changed: () => void;
     readonly fail: (reason: string) => void;
+    /** The longest side of a picture in pixels. null: they stay as they are. */
+    readonly largest: () => number | null;
     /** Files belong to the answer that is being written, not to the next message. */
     readonly beforeFiles: () => void;
     /** The text of the draft changed by a key, not by sending. */
     readonly typed: (text: string) => void;
   },
 ): Box {
+  const smaller = () => {
+    const largest = host.largest();
+    return largest === null ? {} : { largest };
+  };
   let rich: Rich | null = null;
   let mode: Mode | null = null;
   let aside: LineState | null = null;
@@ -324,7 +327,7 @@ export function createBox(
       if (path === null) plain();
       else
         void takesFiles()!
-          .attach({ path, largest: LARGEST })
+          .attach({ path, ...smaller() })
           .then((result) => {
             // Not a file after all, so it was meant as text.
             if (!result.ok) plain();
@@ -337,7 +340,7 @@ export function createBox(
         host.fail("Files can be added once this is sent or left with Esc.");
         return false;
       }
-      const result = await to.attach({ ...source, largest: LARGEST });
+      const result = await to.attach({ ...source, ...smaller() });
       if (!result.ok) host.fail(result.message);
       return result.ok;
     },

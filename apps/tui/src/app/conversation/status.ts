@@ -315,6 +315,7 @@ export function kindsOf(
 ): ReadonlyArray<string> {
   const item = where() === "read" ? reader.marked() : null;
   const isMessage =
-    item?.kind === "attachment" || (item?.kind === "entry" && item.entry.kind === "message");
+    item?.kind === "attachment" ||
+    (item?.kind === "entry" && (item.entry.kind === "message" || item.entry.kind === "tool"));
   return edit || remove || isMessage ? ["message", "thread"] : ["thread"];
 }

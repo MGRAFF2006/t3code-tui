@@ -3,10 +3,9 @@ import type { Entry, Result } from "../../client/types.ts";
 import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
 import { clockTime, count } from "../format.ts";
-import { matching } from "../matching.ts";
 import type { App } from "../types.ts";
 import type { EntryOf, Item } from "./arrange.ts";
-import { threadsNamed } from "./references.ts";
+import { chooseNamed, namedThings } from "./named-things.ts";
 import { openableOf } from "./opens.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 import { readDetail, wordsOf } from "./words.ts";
@@ -141,28 +140,13 @@ export function actsOf(
         return { words: "open", run: () => app.openThread(thread, { over: true }) };
       }
     }
-    const threads =
-      item.kind === "entry" && item.entry.kind === "message" ? threadsNamed(item.entry.text) : [];
-    const [named] = threads;
-    if (named && openableOf(item, opens) === null)
+    const text = item.kind === "entry" && item.entry.kind === "message" ? item.entry.text : "";
+    const named = openableOf(item, opens) === null ? namedThings(desk, text) : [];
+    const [only] = named;
+    if (only)
       return {
-        words: threads.length === 1 ? "open the thread" : "open a thread",
-        run: () => {
-          if (threads.length === 1) app.openThread(named.thread, { over: true });
-          else
-            app.open({
-              kind: "pick",
-              title: "Open a thread",
-              placeholder: "Type to filter",
-              enter: "open",
-              rows: (query) =>
-                matching(threads, query, ({ label }) => [label]).map(({ thread, label }) => ({
-                  key: `${thread.environmentId}:${thread.threadId}`,
-                  title: app.rowOf(thread)?.title ?? label,
-                  run: () => app.openThread(thread, { over: true }),
-                })),
-            });
-        },
+        words: named.length === 1 ? `open the ${only.kind}` : "open what it names",
+        run: () => (named.length === 1 ? only.open() : chooseNamed(app, named)),
       };
     const openable = openableOf(item, opens);
     const files = openable === null && item.kind === "entry" ? filesIn(item.entry) : [];

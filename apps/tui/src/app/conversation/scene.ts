@@ -168,6 +168,11 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    setModel: ({ model }) => done(`model ${model}`),
+    retryTurn: async () => {
+      calls.push("retry turn");
+      return { ok: true, id: "again", state: "delivered", delivery: "send" };
+    },
     dismiss: () => done("dismiss"),
     sendGuest: () => done("send guest"),
     dismissGuest: () => done("dismiss guest"),

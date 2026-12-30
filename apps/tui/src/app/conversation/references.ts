@@ -38,3 +38,11 @@ export const readableReferences = (text: string): string =>
 
 export const threadsNamed = (text: string) =>
   namedIn(text).flatMap(({ thread, label }) => (thread === null ? [] : [{ thread, label }]));
+
+const PULL =
+  /^https?:\/\/[^/]+\/(.+?)\/(?:-\/)?(?:pull|pulls|merge_requests|pull-requests)\/(\d+)/u;
+export const pullsNamed = (text: string) =>
+  namedIn(text).flatMap(({ kind, url, label }) => {
+    const [, repository, number] = (kind === "pull request" && url && PULL.exec(url)) || [];
+    return url && repository && number ? [{ url, repository, number: Number(number), label }] : [];
+  });

@@ -35,6 +35,8 @@ import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
 
+/** As in T3's other clients, so that every agent takes it. */
+const LARGEST_IMAGE = 2_000;
 const OPENING_MS = 2_000;
 const LOADING_AFTER_MS = 300;
 export const createConversation: CreateConversation = (app, ref, options) => {
@@ -88,6 +90,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const box = createBox(handle.draft, {
     changed: redraw,
     fail: app.fail,
+    largest: () => (app.settings().shrinkImages ? LARGEST_IMAGE : null),
     beforeFiles: () => {
       const question = requests.question();
       if (box.mode() !== null || question === null || !requests.takesWords() || begunBefore) return;
@@ -154,6 +157,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const now = requests.current();
       return now && children.of(now.id);
     },
+    knows: (command) => commands.knows(command),
     holdsBack: () => requests.current()?.kind === "secret" && where === "write",
     where: () => where,
     go,

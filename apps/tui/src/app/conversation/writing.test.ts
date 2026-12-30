@@ -1,0 +1,138 @@
+/** What the box can do beside plain text: Markdown, files out of long pastes, quotes of output, and going on elsewhere. */
+import { describe, expect, it, vi } from "vite-plus/test";
+import type { AttachmentSource } from "../../client/types.ts";
+import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { fromText } from "../../ui/editor/document.ts";
+import { insert } from "../../ui/editor/paste.ts";
+import { createTestApp } from "../testing.ts";
+import { FORMATS } from "./format-text.ts";
+import { at, createScene, entry } from "./scene.ts";
+
+const lineWith = (text: string, anchor: number, caret: number): LineState => ({
+  ...insert(createLine({ multiline: true }), fromText(text)),
+  caret: { at: caret, anchor, rowEnd: false },
+});
+
+describe("formatting", () => {
+  it.each([
+    ["Bold", "make it bold", 8, 12, "make it **bold**"],
+    ["Bold", "make it bold", 10, 10, "make it **bold**"],
+    ["Bold", "make it **bold**", 10, 14, "make it bold"],
+    ["Code", "", 0, 0, "``"],
+    ["List", "one\ntwo", 0, 7, "- one\n- two"],
+    ["List", "- one\n- two", 0, 11, "one\ntwo"],
+    ["Numbered list", "one\ntwo", 5, 5, "one\n1. two"],
+    ["Numbered list", "one\ntwo", 0, 7, "1. one\n2. two"],
+    ["Heading", "# Title", 3, 3, "Title"],
+    ["Code block", "a = 1", 0, 5, "```\na = 1\n```"],
+  ])("%s in %j from %i to %i", (name, text, anchor, caret, expected) => {
+    const { change } = FORMATS.find((each) => each.name === name)!;
+    expect(lineText(change(lineWith(text, anchor, caret)))).toBe(expected);
+  });
+
+  it("is chosen from the commands and can be undone", async () => {
+    const test = createTestApp();
+    await test.play(
+      "<ctrl+k>member<enter>",
+      "one",
+      "<ctrl+k>format the text<enter>",
+      "to-do<enter>",
+    );
+    expect(test.screen.text()).toContain("❯ - [ ] one");
+    await test.play("<ctrl+z>");
+    expect(test.screen.text()).toContain("❯ one");
+  });
+});
+
+it("asks for a file, a thread or a model from the commands", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "see", "<ctrl+k>mention a file<enter>");
+  await test.pass(400);
+  expect(test.screen.text()).toContain("❯ see @");
+  expect(test.screen.text()).toContain("Files, threads, projects and models");
+});
+
+it("makes a file of a long paste, in its place", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "look at ");
+  const text = Array.from({ length: 30 }, (_, index) => `line ${index}`).join("\n");
+  await test.send({ type: "paste", text });
+  expect(test.screen.text()).toContain("[Text 1: 30 lines]");
+  await test.play("<ctrl+k>attach the pasted<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toMatch(/❯ look at \[File 1: pasted-text\.txt/u);
+  expect(test.screen.text()).not.toContain("[Text 1");
+});
+
+it("quotes what a tool brought back", async () => {
+  const scene = createScene(
+    [
+      entry("message", "20:50", { from: "you", text: "Go" }),
+      entry("tool", "20:51", { label: "npm test", startedAt: at("20:51"), endedAt: at("20:52") }),
+    ],
+    { details: { "npm test": "$ npm test\n\n1 failed\n```\nodd" } },
+  );
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<escape>", "<ctrl+k>quote in your<enter>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("[Output: npm test, 5 lines]");
+  await test.play("why?<enter>");
+  // The fence is longer than any in the output, so nothing breaks out of it.
+  expect(scene.calls.find((call) => call.startsWith("send"))).toContain("````\n$ npm test");
+});
+
+it("goes on with another model after a failed turn", async () => {
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })], {
+    thread: { canRetryTurn: true },
+  });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<ctrl+k>go on with another<enter>", "sonnet<enter>");
+  await test.pass(100);
+  expect(scene.calls.filter((call) => !call.startsWith("seen"))).toEqual([
+    expect.stringMatching(/^model \S*sonnet/u),
+    "retry turn",
+  ]);
+});
+
+it("compacts the conversation, but does not take files of the box along", async () => {
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<ctrl+k>compact the<enter>");
+  await test.pass(100);
+  expect(scene.calls).toContain("send /compact send");
+  await test.send({ type: "paste", text: "/tmp/foto.png" });
+  await test.pass(100);
+  await test.play("<ctrl+k>compact the");
+  expect(test.screen.text()).toContain("Send or remove the files in the box first.");
+});
+
+it("leaves large pictures as they are when the person wants that", async () => {
+  for (const shrinkImages of [true, false]) {
+    const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })]);
+    const { draft } = scene.client.open(scene.client.overview.get().threads[0]!.ref);
+    const attach = vi.spyOn(draft, "attach");
+    const test = createTestApp({ client: scene.client, settings: { shrinkImages } });
+    await test.play(scene.keys);
+    await test.send({ type: "paste", text: "/tmp/foto.png" });
+    await test.pass(100);
+    const source: AttachmentSource = attach.mock.calls[0]![0];
+    expect(source.largest).toBe(shrinkImages ? 2_000 : undefined);
+  }
+});
+
+it("opens a pull request that a message names", async () => {
+  const scene = createScene([
+    entry("message", "20:50", { from: "you", text: "Go" }),
+    entry("message", "20:51", {
+      text: "It is [#41](https://github.com/humunkulud/scoreboard/pull/41).",
+    }),
+  ]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<escape>");
+  expect(test.screen.row(23)).toContain("Enter open the pull request");
+  await test.play("<enter>");
+  await vi.waitFor(async () => {
+    await test.pass(0);
+    expect(test.screen.row(0)).toContain("41");
+  });
+});

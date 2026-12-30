@@ -311,7 +311,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       const delivery = deliver(how);
-      go((text) => handle.send(text, delivery));
+      go(async (text) => {
+        const sent = await handle.send(text, delivery);
+        if (sent.ok && delivery === "steer" && sent.delivery === "queue")
+          app.say("Queued, because the agent takes nothing in the middle of this.");
+        return sent;
+      });
     },
     words: (how) => {
       const mode = box.mode();

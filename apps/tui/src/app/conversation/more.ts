@@ -8,7 +8,7 @@ import type { Conversation, Desk } from "./types.ts";
 import { openGoal } from "./goal.ts";
 import { attachOutput, hasTerminals } from "./terminal-output.ts";
 import { AGENT_SYMBOL } from "./blocks.ts";
-import { running } from "../format.ts";
+import { count, running } from "../format.ts";
 
 const deskOf = (app: App): Desk | null => {
   const page = app.page();
@@ -45,11 +45,43 @@ function quotable(app: App): string | null {
     : null;
 }
 const QUOTED = 28;
+/** What a tool brought back, with everything it said. */
+const marksCall = (app: App) => {
+  const item = itemOf(app);
+  return item?.kind === "entry" && item.entry.kind === "tool" && item.entry.more
+    ? item.entry
+    : null;
+};
+async function quoteCall(app: App): Promise<void> {
+  const entry = marksCall(app);
+  const desk = deskOf(app);
+  if (!entry || !desk) return;
+  const text = desk.opens.detail(entry.key)?.full ?? (await desk.handle.detail(entry.key));
+  if (!text) return app.fail("T3 has kept no more about this.");
+  const longest = Math.max(2, ...(text.match(/`+/gu) ?? []).map(({ length }) => length));
+  const fence = "`".repeat(longest + 1);
+  const lines = text.trimEnd().split("\n").length;
+  desk.go("write");
+  desk.box.put(
+    join(
+      ofPiece({
+        id: `output:${app.clock.now()}`,
+        kind: "quote",
+        label: `[Output: ${shortOf(entry.label)}, ${count(lines, "line")}]`,
+        text: `\n${fence}\n${text.trimEnd()}\n${fence}\n`,
+      }),
+      fromText(" "),
+    ),
+  );
+}
+const shortOf = (text: string) => {
+  const start = text.replace(/\s+/gu, " ");
+  return start.length > QUOTED ? `${start.slice(0, QUOTED).trimEnd()}…` : start;
+};
 function quote(app: App, text: string) {
   const desk = deskOf(app);
   if (!desk) return;
-  const start = text.replace(/\s+/gu, " ");
-  const short = start.length > QUOTED ? `${start.slice(0, QUOTED).trimEnd()}…` : start;
+  const short = shortOf(text);
   desk.go("write");
   desk.box.put(
     join(
@@ -156,10 +188,11 @@ export const moreActions: ReadonlyArray<Action> = [
     terms: ["reply", "cite"],
     where: READ,
     on: "message",
-    when: (app) => quotable(app) !== null,
+    when: (app) => quotable(app) !== null || marksCall(app) !== null,
     run: (app) => {
       const text = quotable(app);
       if (text !== null) quote(app, text);
+      else void quoteCall(app);
     },
   },
   {

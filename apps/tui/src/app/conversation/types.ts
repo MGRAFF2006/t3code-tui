@@ -91,6 +91,8 @@ export interface Desk {
   readonly askedBy: () => Child | null;
   /** A secret is open and the cursor is in the box, where everybody could read it. Enter sends nothing then. */
   readonly holdsBack: () => boolean;
+  /** Whether the agent has this command, `/compact`. null while that is not known yet. */
+  readonly knows: (command: string) => boolean | null;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;
