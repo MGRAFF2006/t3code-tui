@@ -453,6 +453,9 @@ export function fakePulls(
         simulation.act("pulls.stack", ref.environmentId, () => ({
           ok: true as const,
           stack: ref.number === 43 ? STACK : null,
+          along: rows
+            .filter((each) => ref.number === 43 && each.ref.number === 41)
+            .map((each) => ({ number: 41, details: details(each) })),
         })),
       artifacts: () =>
         simulation.act("pulls.artifacts", ref.environmentId, () => ({

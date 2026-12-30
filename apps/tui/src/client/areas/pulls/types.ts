@@ -274,8 +274,19 @@ export interface PullRequest extends Signal<PullRequestState> {
       }
     | Failure
   >;
-  /** The stack it is in as the forge has it now, or null. */
-  stack(): Promise<{ readonly ok: true; readonly stack: Stack | null } | Failure>;
+  /** The stack it is in as the forge has it now, or null, and what is known of those a merge takes along with it. */
+  stack(): Promise<
+    | {
+        readonly ok: true;
+        readonly stack: Stack | null;
+        readonly along: ReadonlyArray<{
+          readonly number: number;
+          /** null: it could not be read. */
+          readonly details: PullRequestDetails | null;
+        }>;
+      }
+    | Failure
+  >;
   /** For the newest commit, a few at a time from page 1. */
   artifacts(
     page: number,

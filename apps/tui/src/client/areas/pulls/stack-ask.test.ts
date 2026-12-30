@@ -29,8 +29,9 @@ describe("a pull request on its own", () => {
           asked += 1;
           return { ok: false, message: "There is no such thing here." };
         },
+        layer: async () => null,
       });
-      expect(await stack.now()).toEqual({ ok: true, stack: null });
+      expect(await stack.now()).toEqual({ ok: true, stack: null, along: [] });
       expect(await stack.other(null)).toBeNull();
       expect(asked).toBe(0);
     },
@@ -45,10 +46,12 @@ describe("where a plain merge takes along what is below", () => {
       can: () => ({ stacks: true, stackActions: false }),
       read: async () =>
         typeof answer === "string" ? { ok: false, message: answer } : { ok: true, value: answer },
+      layer: async () => null,
     });
     const seen = await stack.now();
     if (!seen.ok) throw new Error(seen.message);
     expect(seen.stack?.merges).toEqual([3, 4]);
+    expect(seen.along).toEqual([{ number: 3, details: null }]);
     expect(await stack.other(seen.stack)).toBeNull();
     // Without having seen it.
     expect(await stack.other(null)).toMatchObject({ ok: false });

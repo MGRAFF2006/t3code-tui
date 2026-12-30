@@ -26,19 +26,24 @@ export function mergeable(details: PullRequestDetails): Possible {
   return "The forge does not allow a merge now.";
 }
 
-function warnings({ checks, behind, base, review }: PullRequestDetails): string {
+/** What speaks against a merge, although the forge may allow it. */
+function against(details: PullRequestDetails): ReadonlyArray<string> {
+  const { checks, behind, base, review, mergeable } = details;
   const { loud } = sortChecks(checks);
   const failed = loud.filter(({ status }) => status === "failure").length;
   const running = loud.filter(({ status }) => status === "pending").length;
   return [
-    failed > 0 ? `${count(failed, "check")} failed.` : "",
-    running > 0 ? `${count(running, "check")} ${running === 1 ? "is" : "are"} still running.` : "",
-    review === "changes-requested" ? "Changes were requested." : "",
-    behind !== null && behind > 0 ? `It is ${count(behind, "commit")} behind ${base}.` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    failed > 0 ? `${count(failed, "check")} failed` : "",
+    running > 0 ? `${count(running, "check")} ${running === 1 ? "is" : "are"} still running` : "",
+    review === "changes-requested" ? "changes were requested" : "",
+    mergeable === "conflicting" ? `it conflicts with ${base}` : "",
+    behind !== null && behind > 0 ? `it is ${count(behind, "commit")} behind ${base}` : "",
+  ].filter(Boolean);
 }
+const warnings = (details: PullRequestDetails): string =>
+  against(details)
+    .map((words) => `${words.charAt(0).toUpperCase()}${words.slice(1)}.`)
+    .join(" ");
 
 export async function openMerge(
   app: App,
@@ -50,6 +55,8 @@ export async function openMerge(
   const { branch, commits, can } = details;
   const as = asWhom(app, ref);
   let stack: Stack | null = null;
+  /** What a merge takes along, with what is known of it. */
+  const layers = new Map<number, PullRequestDetails | null>([[ref.number, details]]);
   if (can.stacks) {
     const found = await app.busy("Looking what goes with it", pull.stack());
     if (!found.ok) {
@@ -57,6 +64,7 @@ export async function openMerge(
       return;
     }
     stack = found.stack;
+    for (const layer of found.along) layers.set(layer.number, layer.details);
   }
   if (stack?.blocked != null) {
     app.fail(stack.blocked);
@@ -83,6 +91,12 @@ export async function openMerge(
     stack !== null && stack.merges.length > 1
       ? `It stands on others, so these are merged together: ${stack.merges.map((number) => `#${number}`).join(", ")}.`
       : own;
+  const layerLine = (number: number): ReadonlyArray<string> => {
+    const known = layers.get(number);
+    if (!known) return [`#${number}  its state is not known here`];
+    const words = against(known);
+    return words.length === 0 ? [] : [`#${number}  ${words.join(", ")}`];
+  };
   app.open({
     kind: "choose",
     title:
@@ -90,7 +104,10 @@ export async function openMerge(
         ? `Merge #${ref.number} into ${base}?`
         : `Merge #${ref.number} into ${base} once everything passed?`,
     // The account can come in while the question is open.
-    text: () => [what, warnings(details), as.sentence()].filter(Boolean).join(" "),
+    text: () =>
+      stack !== null && stack.merges.length > 1
+        ? [what, ...stack.merges.flatMap(layerLine), as.sentence()].filter(Boolean).join("\n")
+        : [what, warnings(details), as.sentence()].filter(Boolean).join(" "),
     answers: [
       ...(others.length === 0
         ? [{ key: "y", label: METHODS[only], run: () => run(only) }]

@@ -249,6 +249,9 @@ describe("what goes with a pull request", () => {
     await test.play("mmerge<enter>");
     await test.pass(0);
     expect(test.screen.text()).toContain("these are merged together: #41, #43.");
+    // Who merges the upper one merges what somebody asked to change below it.
+    expect(test.screen.text()).toContain("#41  changes were requested");
+    expect(test.screen.text()).toContain("#43  1 check is still running");
     await test.play("<escape>", "<enter>");
     await test.pass(0);
     expect(test.screen.row(0)).toContain("#41 fix(timer)");
