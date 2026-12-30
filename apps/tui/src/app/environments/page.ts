@@ -87,7 +87,7 @@ export function createEnvironments(app: App): EnvironmentPage {
     hints: () => [
       "page.step",
       { id: "page.enter", label: marked() ? "open" : "add one" },
-      ...(marked() ? ["app.menu"] : []),
+      ...(marked() ? ["environment.forget", "app.menu"] : []),
       "page.back",
     ],
     status: () => {
@@ -114,7 +114,7 @@ export function createEnvironments(app: App): EnvironmentPage {
       const { above } = drawList(surface, {
         list,
         state,
-        columns: [{ width: 11 }, { width: 16 }, { width: 12 }],
+        columns: [{}, {}, {}],
         focused: view.active,
         callingWords: () => "",
         onClick: (key) => {

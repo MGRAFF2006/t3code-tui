@@ -39,3 +39,14 @@ it("archives instead of deleting threads, and takes that back", async () => {
   await test.play("<escape><escape><ctrl+z>");
   expect(projects(test)).toContain("scoreboard");
 });
+
+it("keeps the filter with Tab, and says what can be done with the row", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>projects<enter>");
+  expect(test.screen.row(23)).toContain("m actions");
+  await test.play("fjudo<tab>");
+  expect(test.screen.row(23)).toContain("m actions");
+  expect(test.screen.text()).toMatch(/Filter judo .*1 of 3/u);
+  await test.play("<escape>");
+  expect(test.screen.text()).not.toContain("Filter");
+});

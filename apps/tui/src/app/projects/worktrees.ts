@@ -144,7 +144,7 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
       const { above } = drawList(surface, {
         list,
         state,
-        columns: [{ width: 10 }, { width: 12 }],
+        columns: [{}, {}],
         focused: view.active,
         callingWords: () => "",
         onClick: (key) => {

@@ -121,6 +121,7 @@ export const environmentActions: ReadonlyArray<Action> = [
     keys: ["x"],
     where: ["environments"],
     on: "machine",
+    hint: "remove",
     help: "remove the machine",
     when: (app) => machineOf(app) !== null,
     run: withMachine(forget),

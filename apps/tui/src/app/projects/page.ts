@@ -15,6 +15,7 @@ import {
   scroll,
 } from "../../ui/blocks/list.ts";
 import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import { count } from "../format.ts";
 import { shortFolder } from "../terminal/list.ts";
 import type { ThreadList } from "../threads/page.ts";
@@ -22,6 +23,8 @@ import type { App } from "../types.ts";
 import { folderHint } from "./names.ts";
 import { keyOf, type ProjectPage } from "./target.ts";
 
+/** Cells for the name of a machine, as in the list of threads. */
+const MACHINE = 20;
 const ARCHIVED = "fold:archived";
 const ADD = "add";
 const EMPTY: Arranged = { body: [], pinned: [] };
@@ -61,7 +64,7 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
     columns: [
       quiet(project.pinned ? "Pinned" : ""),
       quiet(project.threads === 0 ? "" : count(project.threads, "thread")),
-      quiet(app.overview().hosts.length > 1 ? machineOf(project) : ""),
+      quiet(app.overview().hosts.length > 1 ? shorten(machineOf(project), MACHINE) : ""),
     ],
   });
   const enter = () => {
@@ -95,16 +98,17 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
         ? [
             { id: "page.enter", label: "its threads" },
             { keys: "↑↓", label: "move" },
+            { id: "page.other", label: "keep the filter" },
             { id: "page.back", label: "clear" },
           ]
         : [
             "page.step",
             ...(marked() ? [{ id: "page.enter", label: "its threads" }] : []),
             ...(state.mark === ADD ? [{ id: "page.enter", label: "add one" }] : []),
-            "app.new",
+            "page.filter",
             "app.menu",
             "page.back",
-            "page.filter",
+            "app.new",
           ],
     status: () => {
       const own = all().filter((project) => !project.archived);
@@ -180,7 +184,7 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
       const { above } = drawList(surface, {
         list,
         state,
-        columns: [{ width: 8 }, { width: 12 }, { width: 16 }],
+        columns: [{}, {}, {}],
         focused: view.active,
         callingWords: () => "",
         onClick: (key) => {
@@ -214,6 +218,10 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
       turn: (by) => set(turnList(state, list, height, by)),
       edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
       enter,
+      other: () => {
+        typing = !typing && filter !== null;
+        app.redraw();
+      },
       filter: () => {
         filter ??= createLine();
         typing = true;

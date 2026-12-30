@@ -14,9 +14,12 @@ import {
   scroll,
 } from "../../ui/blocks/list.ts";
 import { paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import { age, count } from "../format.ts";
 import type { Action, App, Page } from "../types.ts";
 
+/** Cells for the project and its machine. */
+const PROJECT = 32;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 interface ArchivedPage extends Page {
@@ -68,6 +71,7 @@ function createArchived(app: App): ArchivedPage {
         ? [
             { id: "page.enter", label: "bring back" },
             { keys: "↑↓", label: "move" },
+            { id: "page.other", label: "keep the filter" },
             { id: "page.back", label: "clear" },
           ]
         : [
@@ -112,7 +116,12 @@ function createArchived(app: App): ArchivedPage {
           title: thread.title || "Untitled",
           tone: "quiet" as const,
           columns: [
-            quiet(several ? `${thread.projectTitle} @${thread.hostLabel}` : thread.projectTitle),
+            quiet(
+              shorten(
+                several ? `${thread.projectTitle} @${thread.hostLabel}` : thread.projectTitle,
+                PROJECT,
+              ),
+            ),
             quiet(age(thread.archivedAt, now)),
           ],
         })),
@@ -134,7 +143,7 @@ function createArchived(app: App): ArchivedPage {
       const { above } = drawList(surface, {
         list,
         state,
-        columns: [{ width: 22 }, {}],
+        columns: [{}, {}],
         focused: view.active,
         callingWords: () => "",
         onClick: (key) => {
@@ -156,6 +165,10 @@ function createArchived(app: App): ArchivedPage {
       turn: (by) => set(turnList(state, list, height, by)),
       edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
       enter,
+      other: () => {
+        typing = !typing && filter !== null;
+        app.redraw();
+      },
       filter: () => {
         filter ??= createLine();
         typing = true;
