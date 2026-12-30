@@ -3,6 +3,7 @@ import type { Conversation } from "../conversation/types.ts";
 import type { Action, App } from "../types.ts";
 import { isReading, readAloud, stopReading } from "./aloud.ts";
 import { dictate, isWriting } from "./dictate.ts";
+import { openVoiceSettings } from "./settings.ts";
 
 const OPERATE = "orchestration:operate";
 const conversationOf = (app: App) => {
@@ -60,6 +61,18 @@ export const voiceActions: ReadonlyArray<Action> = [
     run: (app) => {
       const target = app.page().dictation?.();
       if (target) dictate(app, target);
+    },
+  },
+  {
+    id: "voice.settings",
+    name: "Speech settings",
+    terms: ["voice", "dictate", "read aloud", "language", "dictionary", "microphone", "key"],
+    run: (app) => {
+      const id = app.page().dictation?.()?.environmentId;
+      openVoiceSettings(
+        app,
+        app.overview().hosts.find((host) => host.environmentId === id) ?? null,
+      );
     },
   },
 ];

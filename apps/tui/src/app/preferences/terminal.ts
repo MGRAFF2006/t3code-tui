@@ -1,6 +1,7 @@
 /** The settings of this terminal client. They are kept on this machine and no other client reads them. */
 import { WIDEST } from "../../ui/blocks/bars.ts";
 import type { App } from "../types.ts";
+import { openVoiceSettings } from "../voice/settings.ts";
 import { askingSettings } from "./asking.ts";
 import { backgroundUpdates, enterInBox, formulas, openAt, toolCalls } from "./chat.ts";
 import { DECIDED } from "./decided.ts";
@@ -288,6 +289,20 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       idle: screen.progress ? null : "This terminal does not show progress.",
     }),
     ...askingSettings(app),
+    {
+      id: "voice",
+      group: "Speech",
+      name: "Dictating and reading aloud",
+      terms: ["voice", "microphone", "speech", "language", "dictionary", "speak"],
+      value: "",
+      about:
+        "Where voice and text go, language, your words, the voice that reads, keys of services.",
+      changed: false,
+      usual: "",
+      enter: "open",
+      change: { kind: "open", run: () => openVoiceSettings(app, null) },
+      reset: () => {},
+    },
     terminalShell(app),
     one(
       app,

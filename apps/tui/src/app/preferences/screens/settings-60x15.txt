@@ -10,7 +10,7 @@
    Progress in the tab                                   on
 
    Asking
-   ↓ 9 more
+   ↓ 11 more
  ▸ Decided elsewhere
  1 changed ───────────────────────────────────── ↑ 24 lines
  Usually off.  A sound or a mark at the tab, as your termi…
@@ -26,7 +26,7 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
    cccccc
-   cccccccc
+   ccccccccc
  ccccccccccccccccccc
  ccccccccc ggggggggggggggggggggggggggggggggggggg cccccccccc
  cccccccccccccc

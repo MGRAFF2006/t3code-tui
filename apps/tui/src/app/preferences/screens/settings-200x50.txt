@@ -1,23 +1,20 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Settings   This terminal                                                                     2 need you ^G
-────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 6 lines ──────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    While the agent works, Enter                                                                      queues
- ! Add keyboard control for penal…  scoreboard      11m │                    Large pictures are sent                                                                          smaller
- ? Which date format for the trai…  judo-club-site  19m │
- ○ Watch the restore run            homelab          5m │                    Thread list
- ○ Nightly backup check fails on…   homelab         43m │                    Columns                                                                                           4 of 7
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Order                                                                                     by last change
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    Parts                                                                                      working apart
-   Move member list to server ren…  judo-club-site   2h │                    Hidden tags                                                                                         none
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Look
-   Working, nothing known of laptop                     │                    Symbols                                                                                            plain
-                                                        │                    Light or dark                                                                          like the terminal
- ▸ Snoozed 1   ▸ Settled 61                             │                    Width of the text                                                                            108 columns
-                                                        │                    Width of the thread list                                                                   by the window
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 8 lines ──────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Thread list
+ ! Add keyboard control for penal…  scoreboard      11m │                    Columns                                                                                           4 of 7
+ ? Which date format for the trai…  judo-club-site  19m │                    Order                                                                                     by last change
+ ○ Watch the restore run            homelab          5m │                    Parts                                                                                      working apart
+ ○ Nightly backup check fails on…   homelab         43m │                    Hidden tags                                                                                         none
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Look
+   Move member list to server ren…  judo-club-site   2h │                    Symbols                                                                                            plain
+ ○ Refactor the alert rules         homelab          1d │                    Light or dark                                                                          like the terminal
+                                                        │                    Width of the text                                                                            108 columns
+   Working, nothing known of laptop                     │                    Width of the thread list                                                                   by the window
                                                         │                    Thread list beside a page                                                                          shown
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │                    Changes
                                                         │                    Old and new side by side                                                              when there is room
                                                         │                    Files open at the start                                                                   the first ones
@@ -36,6 +33,9 @@
                                                         │                    Ask before                                                                                        2 of 4
                                                         │                    ^Q quits                                                                                         at once
                                                         │
+                                                        │                    Speech
+                                                        │                    Dictating and reading aloud
+                                                        │
                                                         │                    Terminals
                                                         │                    Shell                                                                                that of the machine
                                                         │                    New terminals begin                                                               where the thread works
@@ -47,28 +47,25 @@
                                                         │                    Look for new versions                                                                         once a day
                                                         │
                                                         │                  ▸ Decided elsewhere
-───────────────────────────────────────────── 9 threads │───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 44 settings ──────────────────
+───────────────────────────────────────────── 9 threads │───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 45 settings ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaa   bbbbbbbbbbbbb                                                                     eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                    bbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
- f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                    bbbb
+                                                        d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d                    bbbbbbb
                                                         d
                                                         d
@@ -85,6 +82,9 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
                                                         d                    bbbbbb
                                                         d
+                                                        d
+                                                        d
+                                                        d                    bbbbbb
                                                         d
                                                         d
                                                         d                    bbbbbbbbb

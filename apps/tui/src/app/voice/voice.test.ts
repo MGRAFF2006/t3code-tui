@@ -8,6 +8,7 @@ import { createFakeClient } from "../../client/fake.ts";
 import { settingsFile } from "../settings.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { clearRecordings } from "./recorder.ts";
+import { readWords } from "./settings.ts";
 
 const path = process.env.PATH;
 /** It is the first that is asked, on every system. */
@@ -127,4 +128,20 @@ it("reads an answer aloud after the question where it goes, and ^C stops that be
   await test.play("<ctrl+c>");
   await expect.poll(text(test)).not.toContain("Reading aloud");
   expect(test.screen.text()).not.toContain("^C again");
+});
+
+it("says in the settings what it said before the first time, and keeps one's own words", async () => {
+  const { test, file } = open();
+  await test.play("<enter>", "<ctrl+k>speech settings<enter>");
+  await test.pass(0);
+  expect(test.screen.text()).toMatch(/What you say goes +asked before the first time/u);
+  await test.play("<enter>", "openai<enter>");
+  expect(test.screen.text()).toMatch(/What you say goes +to OpenAI in the cloud/u);
+  await test.play("<down><down><enter>", "Wazaari: was sari, wasari<enter>");
+  expect(test.screen.text()).toMatch(/Your words +1 word/u);
+  expect(file.kept.read("voice")).toContain('"aliases":["was sari","wasari"]');
+  expect(readWords("Ippon\n\n : x\nJCH: J C H")).toEqual([
+    { term: "Ippon", aliases: [] },
+    { term: "JCH", aliases: ["J C H"] },
+  ]);
 });
