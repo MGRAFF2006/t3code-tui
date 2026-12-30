@@ -12,7 +12,10 @@ type Kind =
   | "punctuation"
   | "fraction"
   | "root"
-  | "name";
+  | "name"
+  /** From `\text`: a value, while a `name` such as `sin` waits for one. */
+  | "word"
+  | "space";
 interface Token {
   readonly text: string;
   readonly kind: Kind;
@@ -59,14 +62,19 @@ const COMMANDS: ReadonlyMap<string, Token> = new Map([
   ...table("close", `}:} rangle:⟩ rfloor:⌋ rceil:⌉`),
   ...table("atom", `|:‖`),
 ]);
-/** They only say how large something is, or how far apart. */
+/** They only say how large something is. */
 const LAYOUT = new Set([
   ..."left right big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr displaystyle textstyle limits nolimits".split(
     " ",
   ),
-  ..."!,:;> ".split(""),
-  "quad",
-  "qquad",
+  "!",
+]);
+/** Between two statements. It becomes two spaces when single ones have been counted. */
+const GAP = "\0";
+const SPACES: ReadonlyMap<string, string> = new Map([
+  ...[...",:;> "].map((name) => [name, " "] as const),
+  ["quad", GAP],
+  ["qquad", GAP],
 ]);
 const PLAIN = new Set(["text", "mathrm", "textrm", "operatorname", "mathit"]);
 const DOUBLE: Readonly<Record<string, string>> = {
@@ -115,6 +123,10 @@ const LONGEST = 400;
 /** Thrown by any part that has no exact form. */
 const NO_FORM = new Error("no exact form");
 
+/** A script or a prime behind these would belong to the last sign only, and the brackets are not in the source. */
+const TAKES_NONE = /^[√∛∜½⅓⅔¼¾⅕⅙⅛]/u;
+const RAISED = new RegExp(`[${[...UP.values()].join("")}′°]`, "u");
+
 /** Nothing around it can be read as a part of it. */
 const isWhole = (tokens: ReadonlyArray<Token>, text: string) =>
   tokens.length === 1 && (/^\d+(?:\.\d+)?$/u.test(text) || tokens[0]!.kind === "atom");
@@ -148,17 +160,22 @@ function read(tex: string): ReadonlyArray<Token> {
   const tokens: Array<Token> = [];
   const add = (text: string, kind: Kind) => tokens.push({ text, kind });
 
+  /** What a script or a prime goes to. */
+  const base = (): Token => {
+    const before = tokens.pop();
+    if (!before || before.kind === "space" || before.kind === "fraction") throw NO_FORM;
+    if (TAKES_NONE.test(before.text)) throw NO_FORM;
+    return before;
+  };
   const script = (map: ReadonlyMap<string, string>, isUp: boolean) => {
     const inside = read(group());
     const text = inside.map((token) => token.text).join("");
-    const before = tokens.pop();
-    if (!before || inside.length === 0) throw NO_FORM;
+    if (inside.length === 0) throw NO_FORM;
+    const before = base();
     if (isUp && (text === "∘" || text === "°")) return add(`${before.text}°`, before.kind);
     if (isUp && /^′+$/u.test(text)) return add(before.text + text, before.kind);
     const small = [...text].map((letter) => map.get(letter));
-    // A script on a fraction or a root needs brackets, which are not in the source.
-    if (small.includes(undefined) || before.kind === "fraction" || before.kind === "root")
-      throw NO_FORM;
+    if (small.includes(undefined)) throw NO_FORM;
     add(before.text + small.join(""), before.kind);
   };
   const command = (name: string) => {
@@ -170,10 +187,18 @@ function read(tex: string): ReadonlyArray<Token> {
       }
       return;
     }
+    const space = SPACES.get(name);
+    if (space !== undefined) {
+      add(space, "space");
+      return;
+    }
     if (PLAIN.has(name)) {
       const words = group();
       if (/[\\{}$^_]/u.test(words)) throw NO_FORM;
-      add(name === "text" || name === "textrm" ? words : words.trim(), "name");
+      add(
+        name === "text" || name === "textrm" ? words : words.trim(),
+        name === "operatorname" ? "name" : "word",
+      );
       return;
     }
     if (name === "mathbb") {
@@ -210,7 +235,8 @@ function read(tex: string): ReadonlyArray<Token> {
       if (sign === undefined) throw NO_FORM;
       const inside = read(group());
       const text = join(inside);
-      if (isWhole(inside, text)) add(sign + text, "root");
+      // `√x²` would be the square of the root.
+      if (isWhole(inside, text) && !RAISED.test(text)) add(sign + text, "root");
       else add(`${sign}(${text})`, "atom");
       return;
     }
@@ -258,8 +284,7 @@ function read(tex: string): ReadonlyArray<Token> {
       else if (")]".includes(letter)) add(letter, "close");
       else if (",;:!".includes(letter)) add(letter, letter === "!" ? "close" : "punctuation");
       else if (letter === "'") {
-        const before = tokens.pop();
-        if (!before) throw NO_FORM;
+        const before = base();
         add(`${before.text}′`, before.kind);
       } else if ("/|.".includes(letter)) add(letter, "atom");
       else throw NO_FORM;
@@ -269,17 +294,40 @@ function read(tex: string): ReadonlyArray<Token> {
 }
 
 const isPart = (token: Token | undefined) =>
-  token !== undefined && ["atom", "fraction", "root", "name", "open"].includes(token.kind);
+  token !== undefined && ["atom", "fraction", "root", "name", "word", "open"].includes(token.kind);
+const isRatherCode = (before: Token | undefined, token: Token) =>
+  "=<>".includes(token.text) &&
+  before !== undefined &&
+  (before.kind === "operator" || before.kind === "relation" || ":!".includes(before.text));
+
+const isNamed = (token: Token | undefined) => token?.kind === "name" || token?.kind === "word";
 
 function join(tokens: ReadonlyArray<Token>): string {
   let text = "";
+  let bars = 0;
+  const near = (from: number, by: 1 | -1): Token | undefined => {
+    let at = from + by;
+    while (tokens[at]?.text === " ") at += by;
+    return tokens[at];
+  };
   tokens.forEach((token, index) => {
-    const before = tokens[index - 1];
-    const next = tokens[index + 1];
+    const before = near(index, -1);
+    const next = near(index, 1);
+    // `->`, `==`, `!=`, `:=` and `+=` are no TeX, and with room between them they would say something else.
+    if (isRatherCode(before, token)) throw NO_FORM;
+    if (token.kind === "space") {
+      text += token.text;
+      return;
+    }
+    const isBar = token.text === "|" || token.text === "‖";
+    const isBehindBar = (before?.text === "|" || before?.text === "‖") && bars % 2 === 1;
+    if (isBar) bars += 1;
     // A sign in front of something belongs to it.
     const isSign =
       token.kind === "operator" &&
-      (before === undefined || !["atom", "close", "fraction", "root"].includes(before.kind));
+      (before === undefined ||
+        isBehindBar ||
+        !["atom", "close", "fraction", "root", "word"].includes(before.kind));
     if (token.kind === "relation" || (token.kind === "operator" && !isSign)) {
       text = `${text.trimEnd()} ${token.text} `;
       return;
@@ -292,24 +340,54 @@ function join(tokens: ReadonlyArray<Token>): string {
       (token.kind === "fraction" || token.kind === "root") &&
       (isPart(next) ||
         (before !== undefined &&
-          (isPart(before) || before.kind === "close") &&
+          (isPart(before) || before.kind === "close" || before.text === "÷") &&
           before.kind !== "open"));
+    // Without brackets the factorial would be a part of it.
+    const isTaken =
+      (token.kind === "fraction" || /^[√∛∜]/u.test(token.text)) &&
+      (next?.text === "!" || (token.kind === "atom" && next?.kind === "open"));
     // `sin x`, but `sin(x)` and `xᵢ`.
     const isApart =
       text !== "" &&
-      !/\s$/u.test(text) &&
-      ((before?.kind === "name" && token.kind !== "open" && token.kind !== "close") ||
-        (token.kind === "name" && (before?.kind === "atom" || before?.kind === "close")));
-    text += `${isApart ? " " : ""}${isLoose ? `(${token.text})` : token.text}`;
+      !/[\s\0]$/u.test(text) &&
+      ((isNamed(before) && token.kind !== "open" && token.kind !== "close") ||
+        (isNamed(token) && (before?.kind === "atom" || before?.kind === "close")));
+    text += `${isApart ? " " : ""}${isLoose || isTaken ? `(${token.text})` : token.text}`;
   });
   return text.trim();
+}
+
+/** `$a/$` in a sentence is the end of one shell variable and the beginning of the next. */
+function isUnfinished(tokens: ReadonlyArray<Token>): boolean {
+  const first = tokens[0];
+  const last = tokens.at(-1);
+  if (tokens.every(({ kind }) => ["punctuation", "open", "close", "space"].includes(kind)))
+    return true;
+  if (!first || !last || tokens.length === 1)
+    return first !== undefined && "/|.".includes(first.text);
+  // `$5 (4$)`: the bracket goes on in the sentence.
+  const countOf = (kind: Kind) =>
+    tokens.filter((token) => token.kind === kind && token.text !== "!").length;
+  if (countOf("open") !== countOf("close")) return true;
+  const bars = tokens.filter(({ text }) => text === "|").length;
+  return (
+    ["operator", "relation", "open", "punctuation"].includes(last.kind) ||
+    first.kind === "punctuation" ||
+    [first.text, last.text].includes("/") ||
+    ([first.text, last.text].includes("|") && bars % 2 === 1)
+  );
 }
 
 export function formula(tex: string): string | null {
   if (tex.length > LONGEST) return null;
   try {
-    const text = join(read(tex));
-    return text === "" ? null : text.replace(/ {2,}/gu, " ");
+    const tokens = read(tex);
+    if (isUnfinished(tokens)) return null;
+    const text = join(tokens)
+      .replace(/ {2,}/gu, " ")
+      .replace(/ *\0[ \0]*/gu, "  ")
+      .trim();
+    return text === "" ? null : text;
   } catch (error) {
     if (error === NO_FORM) return null;
     throw error;

@@ -24,6 +24,18 @@ it.each([
   ["O(n \\log n)", "O(n log n)"],
   ["\\{ x \\mid x > 0 \\}", "{x ∣ x > 0}"],
   ["\\text{Kosten} = 3", "Kosten = 3"],
+  ["x=1\\quad y=2", "x = 1  y = 2"],
+  ["x > 0 \\quad\\Rightarrow\\quad y > 0", "x > 0  ⇒  y > 0"],
+  ["1\\ 2", "1 2"],
+  ["\\frac{a}{b}\\,x", "(a/b) x"],
+  ["\\frac{a}{b}!", "(a/b)!"],
+  ["\\sqrt{2}!", "(√2)!"],
+  ["\\sqrt{x+1}!", "(√(x + 1))!"],
+  ["\\sqrt{x^2}", "√(x²)"],
+  ["a \\div \\frac{b}{c}", "a ÷ (b/c)"],
+  ["\\text{revenue}-\\text{cost}", "revenue − cost"],
+  ["\\sin -x", "sin −x"],
+  ["|-x| - 1", "|−x| − 1"],
 ])("%s", (tex, shown) => {
   expect(formula(tex)).toBe(shown);
 });
@@ -38,6 +50,19 @@ it.each([
   "\\mathbf{v}",
   "\\unknown{x}",
   "\\frac{a}{b}^2",
+  "\\frac{a}{b}'",
+  "\\sqrt{x+1}^2",
+  "\\sqrt{2}^\\circ",
+  // The rest of `$a/$b`, and signs of a programming language.
+  "a/",
+  "5,",
+  "5 (4",
+  ".",
+  "x=",
+  "a != b",
+  "a -> b",
+  "a == b",
+  "|x",
   "x^{2^n}",
   "{x",
   "",
@@ -78,6 +103,24 @@ describe("in Markdown", () => {
       "`$x^2$` is code",
     ])
       expect(draw(text, { formula })).toBe(text);
+  });
+
+  it("keeps every dollar sign of what may be something else", () => {
+    for (const text of [
+      "Copy $a/$b to there.",
+      "set $x=$y",
+      "echo $x$y",
+      "echo $x-$y, $a.$(date) and ${a}/${b}",
+      "ends with (a|b)$|c$ here",
+      "for each $x$th",
+      "$x and\n$y$z",
+      "$5 for the link of $a://b$",
+    ])
+      expect(draw(text, { formula })).toBe(text.replace("\n", " "));
+    expect(draw("Copy $a*b/$c*d", { formula })).toBe("Copy $a*b/$c*d");
+    expect(draw("(See $x$, $\\{x\\}$-like, 当$x$时.)", { formula })).toBe(
+      "(See x, {x}-like, 当x时.)",
+    );
   });
 
   it("does not take a formula for one before its end is there", () => {

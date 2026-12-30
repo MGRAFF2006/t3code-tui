@@ -62,8 +62,13 @@ const SHAPING = new Set(
 const DESTINATION =
   /\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
 const SPECIAL = /[\\`*_~[\]!&<\n$]|https?:\/\/|www\./gi;
-/** `$5 or $10` is none: no space inside the signs, and no digit behind them. */
-const FORMULA = /(\${1,2})(?![\s$])((?:\\.|[^\\$\n]|\n(?!\n))*?[^\s\\$])\1(?![\d$])/sy;
+/** Where T3's web client reads a formula: no space inside the signs, no digit behind them, no code in it. */
+const FORMULA =
+  /(?:\$\$(?![\s$])((?:\\[^\n]|[^\\$`\n]|\n(?!\n))*?(?:\\\S|[^\s\\$`]))\$\$|\$(?![\s,$])((?:\\[^\n]|[^\\$`\n])*?(?:\\\S|[^\s\\$`]))\$)(?![\d$])/y;
+/** What may stand around one. In `$a/$b`, `x$|y$` and `${a}` the signs are not those of a formula. */
+const BEFORE_FORMULA = /[\s([*"'\u{201c}\u{201e}\u{ab}\u{2018}\u{201a}\u{2013}\u{2014}-]/u;
+const BEHIND_FORMULA =
+  /[\s)\].,;:!?*"'\u{201d}\u{201c}\u{bb}\u{2019}\u{2018}\u{2026}\u{2013}\u{2014}-]/u;
 
 const at = (pattern: RegExp, text: string, index: number) => {
   pattern.lastIndex = index;
@@ -103,6 +108,34 @@ function closingBracket(text: string, from: number): number {
   return -1;
 }
 
+/** The formula at a dollar sign. `tex` is null where it may be something else, and then it stays as it was written. */
+function formulaAt(
+  text: string,
+  start: number,
+  open: boolean,
+): { readonly source: string; readonly tex: string | null } | null {
+  if (text[start - 1] === "$" && text[start - 2] !== "\\") return null;
+  const found = at(FORMULA, text, start);
+  if (!found) return null;
+  const [source] = found;
+  const tex = found[1] ?? found[2]!;
+  if (tex.includes("://")) return null;
+  const end = start + source.length;
+  // `[routes/$id](address)` behind a price is a link.
+  if (found[2] !== undefined && tex.includes("[") !== tex.includes("]"))
+    if (text.indexOf("](", start) >= 0) return null;
+  if (found[2] !== undefined && /^[^[]*\]\(/u.test(tex)) return null;
+  const before = text[start - 1] ?? " ";
+  const behind = text[end] ?? " ";
+  const isSure =
+    (BEFORE_FORMULA.test(before) || CJK.test(before)) &&
+    (BEHIND_FORMULA.test(behind) || CJK.test(behind)) &&
+    // While text still arrives, a letter can follow.
+    !(open && end === text.length) &&
+    !/^\{\w|\]\(/u.test(tex);
+  return { source, tex: isSure ? tex : null };
+}
+
 const isWeb = (address: string) => /^(?:https?|mailto|ftp):/i.test(address);
 
 const imageOf = (name: string) => ({
@@ -130,11 +163,11 @@ function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piec
     i = found.index;
     const char = text[i]!;
     if (char === "$") {
-      const found = at(FORMULA, text, i);
+      const found = formulaAt(text, i, options.open === true);
+      const shown = found?.tex == null ? null : options.formula?.(found.tex);
       // As it was written, or its stars and lines would be taken for Markdown.
-      const shown = found && (options.formula?.(found[2]!) ?? found[0].replaceAll("\n", " "));
-      push({ text: shown ?? char });
-      i += found?.[0].length ?? 1;
+      push({ text: shown ?? found?.source.replaceAll("\n", " ") ?? char });
+      i += found?.source.length ?? 1;
     } else if (char === "\\") {
       const next = text[i + 1];
       if (next === "\n") push({ text: "\n" });
