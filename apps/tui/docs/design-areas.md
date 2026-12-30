@@ -158,10 +158,10 @@ thread that hits a limit shows `▲`.
 
 **Several environments.** One list of threads for all of them. The project column adds the machine, `scoreboard
 @laptop`, only when more than one is connected. An unreachable one keeps its rows, all dim with `○` and "Offline",
-because their last state may no longer be true; for the first 5 seconds the rows stay as they are. With one connected
-machine its name is not shown at all; it appears when there are several or when something is wrong, cut to 20
-characters. `^K` "Environments" is a list: symbol, name, threads, version, state; its last rows connect over SSH or by
-a link. Enter opens a form (ways to it, who may use it, ports, name); update, links, diagnostics and storage are in
+because their last state may no longer be true; for the first 5 seconds the rows stay as they are. The title
+of the list always names the machine, and a known one that is not connected has a line of its own: see "Which machine,
+what works, and where the rest is". `^K` "Environments" is a list: symbol, name, threads, version, state; its last row connects
+another one. Enter opens a form (ways to it, who may use it, ports, name); update, links, diagnostics and storage are in
 `m`. New threads choose the machine with `^O`. `m` on a thread has "Continue on another environment", which leaves a
 line with a link on both sides.
 
@@ -248,7 +248,7 @@ All of these belong to this terminal. The first value is the usual one.
 | Formulas | as written, in Unicode | Only if the whole formula can be drawn, otherwise as written. `c` copies the source. |
 | **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. The pull request is the one T3's own apps show for the thread, not always the newest link, so that both say the same. |
 | Order | last change, age | "By hand" is no value: by last change `Shift+↑↓` moves a thread. By age it does not, because a place by hand means nothing in an order by age; the key says so and names this setting. Pinned ones keep their own order in both. |
-| Parts | none, working apart, by project | One setting for both. Flat is the usual form. |
+| Parts | working apart, none, by project | One setting for both. Apart is the usual form, as in T3's own apps. |
 | Hidden tags | ticks | They leave the list for a fold, `▸ 4 with hidden tags`. One that needs you is shown all the same. |
 | **Look:** Colours | from the terminal, ours, a T3 theme | See Themes. |
 | Quiet text | normal, stronger | The desktop's contrast. |
@@ -813,3 +813,278 @@ there are, `▸ 2 text generators`.
   the address changes and says why.
 - `v` turns off and on, `x` removes and asks. The question for a text generator says what writes the texts from then
   on.
+
+## Which machine, what works, and where the rest is
+
+Decided on 2026-12-30, after somebody whose threads all run on another machine opened the program at home, saw "61
+settled" and no way on. It replaces two older rules: that the name of a single machine is not shown, and that a flat
+list is the usual form.
+
+```text
+ Threads   laptop                                                 2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ○ homelab-dev is not connected                                    a connect it
+
+▎! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+   Move member list to server rendering                     judo-club-site   2h
+
+ ▾ Working 3
+ $ Watch the restore run                  Running command   homelab          5m
+ ● Refactor the alert rules               Working           homelab         12m
+ ● Read the bracket from the PDF          Working           scoreboard      26m
+
+ ▸ Snoozed 1   ▸ Settled 61
+
+
+
+
+
+
+ 3 working ────────────────────────────────────────────────────────── 7 threads
+ scoreboard  Pending Approval  Opus 5.5  feat/penalty-keys
+ ↑↓ move   Enter open   f filter   s settle   a connect   ^Q quit    ? all keys
+```
+
+### The machine
+
+- **The title of the list always names what it shows:** `Threads laptop`, with two `homelab-dev, laptop`, from three
+  on `3 machines`. Cut to 20 characters each. The project column says `@laptop` only when several are connected, as
+  before.
+- **A machine that is known but not connected gets one line** above the rows, `○ homelab-dev is not connected a
+  connect it`. Several: `○ homelab-dev and 2 more are not connected a connect`. It is quiet, never yellow, because
+  nothing is broken, and it is no row: the mark does not stop there. While it connects the line says `○ homelab-dev is
+  connecting, 4s`.
+- **Known** means: this program was connected to it once and has no access any more, or a connected T3 has a link to
+  it. The hosts of the SSH settings do not count here, they may be anything.
+- **It goes away** when all of them are connected, or for one machine by `^K` "Leave homelab-dev out", which
+  "Environments" takes back. Somebody with one machine has no known second one and never sees the line.
+- A machine with rows in the list that is away for the moment has no line. It keeps `laptop offline` at the right of
+  the title.
+
+### What works
+
+- **"Working" is a part of its own, as in T3's own apps, and that is the usual form.** Above it, without a heading,
+  stands what is yours: pinned, waiting for you, failed, done, read. Below come the snoozed and settled ones. No
+  heading "Needs you": the symbols, the bold titles and `2 need you ^G` say it, and a heading would move a row again
+  each time you read one.
+- It is a fold that is open, `▾ Working 3`, so Enter closes it where room is short, and it stays closed. The other
+  folds get the same form and the words of the desktop: `▸ Snoozed 1 ▸ Settled 61`. The word Working and its count are
+  cyan, but not bold.
+- **With none it says `Working 0`,** quiet and without a triangle, as long as any thread is open. That no agent works
+  is an answer, a missing part is a question.
+- **The status rule counts at one fixed place,** `3 working` at the left, `7 threads` at the right, also when the part
+  is closed or out of sight, and with every setting of "Parts". It is not at the top: there stands only what wants
+  something from you. Its threads are in the order in which you wrote to them, so a running answer never moves one.
+- **A row changes its place at two moments only:** when its agent begins, and when it stops or asks. The mark stays on
+  its thread and goes along, so a key always meets the thread you see marked. While you move or type a filter the list
+  keeps its order; it catches up one second after the last key.
+- `n` `p` go to the next and previous part. "Parts" in the settings has `working apart` first. Whoever chose another
+  value keeps it. Pinned threads stay on top while they work, and a project's part keeps its working threads.
+
+At 60x15 the empty rows go, and the line about the other machine stays. At 120x40 the list is 42 wide; the words for
+the state go, the parts stay.
+
+```text
+ Threads   laptop                             2 need you ^G
+ ○ homelab-dev is not connected                a connect it
+▎! Add keyboard control for penalt…  Pending Approval   11m
+ ? Which date format for the train…  Awaiting Input     19m
+ ✓ Golden score timer drifts after…  Done               30m
+   Move member list to server rend…                      2h
+ ▾ Working 3
+ $ Watch the restore run             Running command     5m
+ ● Refactor the alert rules          Working            12m
+ ● Read the bracket from the PDF     Working            26m
+ ▸ Snoozed 1   ▸ Settled 61
+
+ 3 working ────────────────────────────────────── 7 threads
+ scoreboard  Pending Approval  Opus 5.5
+ ↑↓ move   Enter open   f filter   s settle      ? all keys
+```
+
+```text
+ Threads   homelab-dev, laptop            │                                                               2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+▎! Add keyboard control for penalt…   11m │
+ ? Which date format for the train…   19m │
+ ✓ Golden score timer drifts after…   30m │
+   Move member list to server rende…   2h │
+                                          │
+ ▾ Working 3                              │
+ $ Watch the restore run               5m │
+ ● Refactor the alert rules           12m │
+ ● Read the bracket from the PDF      26m │
+                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │   Enter opens the marked thread
+                                          │   ^N    starts a new one
+                                          │   ^K    finds threads and commands
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+ 3 working ──────────────────── 7 threads │─────────────────────────────────────────────────────────────────────────────
+ scoreboard @homelab-dev  Pending Approval│
+ ↑↓ move   Enter open   f filter   s settle   z snooze   ^Q quit                                             ? all keys
+```
+
+### The first screen, when nothing is open
+
+```text
+ Threads   laptop
+────────────────────────────────────────────────────────────────────────────────
+
+   Nothing is open here. This is laptop, the computer you are at.
+
+   Is your work on another machine?
+▎  homelab-dev                                                  laptop knows it
+   judo-pi                                                 in your SSH settings
+   Another machine                                        over SSH or by a link
+   New thread                                                         on laptop
+
+ ▸ Settled 61
+
+
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────── no open threads
+ Enter connects it and shows what is open there.
+ ↑↓ move   Enter connect   ^K commands   ^Q quit                     ? all keys
+```
+
+```text
+ Threads   laptop
+   Nothing is open here. This is laptop, your computer.
+
+   Is your work on another machine?
+▎  homelab-dev                              laptop knows it
+   judo-pi                             in your SSH settings
+   Another machine                    over SSH or by a link
+   New thread                                     on laptop
+
+ ▸ Settled 61
+
+
+─────────────────────────────────────────── no open threads
+ Enter connects it and shows what is open there.
+ ↑↓ move   Enter connect   ^Q quit               ? all keys
+```
+
+- It is the list itself, with rows, not a page before it. It stands there while nothing is open on the connected
+  machines, and the first open thread replaces it. The question and its machines are only asked until a second machine
+  was connected or a thread was opened in this program once. After that an empty list says `Nothing is open on
+  laptop.` with `New thread` below it, and a known machine has its line as always. The mark is on the first known
+  machine; with none it is on `New thread`.
+- The first sentence says what is here and which computer this is, the question says what may be wrong, the first row
+  is the answer. **Enter alone leads to your work.**
+- Here the hosts of the SSH settings do stand, three at most, after the known ones. `Another machine` opens the sheet
+  with all of them. Without any, only `Another machine` and `New thread` are there.
+- If there are no threads at all the page for a first project keeps its rows and gets `Another machine` as one more.
+- The question about symbols waits until the first thread was opened. Nothing may cover this screen.
+- If a machine is found but refuses, the row says why: `homelab-dev needs new access`, and Enter does the same.
+
+### Connect a machine
+
+`a` in the list, `^K` "Connect a machine", also found as add, pair, SSH and environment. The two rows at the end of
+"Environments" become one that opens it.
+
+```text
+ Threads   laptop                                                 2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ○ homelab-dev is not connected                                    a connect it
+
+ ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+   Move member list to server rendering                     judo-club-site   2h
+
+
+
+
+
+
+
+ Connect a machine ─────────────────────────────────────────────────────────────
+▎  homelab-dev                                                  laptop knows it
+   judo-pi            pi@192.0.2.14                        in your SSH settings
+   homelab            root@192.0.2.10                      in your SSH settings
+   By a link          `t3 pair` prints it there
+
+──────────────────────────────────────────────────────────────────────── 4 of 4
+ ❯ A name, or user@host
+ Enter connect   ↑↓ move   Esc back                             ^K all commands
+```
+
+- Known machines by name first, then the hosts of the SSH settings, `By a link` last. One that is in both is one row,
+  with the way through T3. What is connected already is not there. Typing filters; `user@host` that nothing matches
+  becomes a row.
+- **Enter does everything.** Known by a T3: that T3 gets a one-time access for this program, the address is tried from
+  this computer, and it is kept. By SSH: it looks for a T3 that runs there. The status rule says the step in words,
+  `Asking laptop for access`, `Trying homelab-dev`, and `^C^C` stops it. The end is the list with the new rows and
+  `homelab-dev is connected. 3 working, 2 need you.`
+- **It goes on by itself only where nothing is changed over there.** If one address fails it tries the others. It
+  never goes from T3 to SSH without asking, because SSH may want a password.
+- **Nothing is installed or started unasked.** T3 is there but does not run: `Start T3 on judo-pi?` with the command,
+  that it keeps running, `n` first. It is not there: `Install T3 on judo-pi?` with the command and the folder. A T3
+  that runs is used as it is, and never updated on the way.
+- **A failure says what worked, what did not, and the ways left,** the best first. No way is offered that cannot work.
+
+```text
+ Threads   laptop                                                 2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ○ homelab-dev is not connected                                    a connect it
+
+ ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+ ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
+   Move member list to server rendering                     judo-club-site   2h
+
+
+
+
+
+ homelab-dev could not be connected ────────────────────────────────────────────
+   laptop got access for you, but http://homelab-dev:3773 does not answer from
+   this computer.
+
+   1  Go through SSH      it is in your SSH settings too
+   2  By a link           `t3 pair` on homelab-dev prints it
+   3  Try again
+
+────────────────────────────────────────────────────────────────────────────────
+ Your threads on laptop are not touched.
+ 1 2 3 choose   ↑↓ move   Esc back                                   ? all keys
+```
+
+| What happened | What it says | First way |
+| --- | --- | --- |
+| The T3 in between may not give access | `Your access to laptop does not include giving access to others.` | SSH, if it is known there, otherwise a link |
+| Its link is broken or ran out | `laptop is not linked to homelab-dev any more.` | the same |
+| The address does not answer here | `laptop got access for you, but ADDRESS does not answer from this computer.` | SSH, then a link |
+| Something else answers there | `At ADDRESS is judo-pi, not homelab-dev.` | a link |
+| Versions do not fit | which side is older, and how to update it | none, only `Esc` |
+| SSH fails | the last line that `ssh` wrote | try again |
