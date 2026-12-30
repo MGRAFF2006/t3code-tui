@@ -91,9 +91,9 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 
 - **A review guide written by a real model.** On GitHub a stand-in for Codex wrote one: asking for it, reading by it, its excerpts,
   notes and questions, and a push after it all work. What a real model writes, and how long it takes, nobody has seen.
-- **A stack of pull requests, and artifacts.** The page lists the layers, and a merge names all that go with it. Tried against the
-  made-up GitHub, once merging as one like GitHub and once with a plain merge that takes those below along, like TanStack Source.
-  Neither a real stack on GitHub nor a real TanStack Source was there. Artifacts need a newer server than the one that was tried.
+- **A stack on TanStack Source, and artifacts.** A real stack on GitHub was merged on 2026-12-30: the question named both layers.
+  TanStack Source takes those below along with a plain merge. That was only tried with a server told to behave like it, against the
+  made-up GitHub. Artifacts need a newer server than the one that was tried.
 - **Signing in to an MCP server.** Adding, editing with a kept secret, turning off and removing one are proven, and so is a server
   that wants no sign-in. None that wants one was there to try.
 - **A secret out of 1Password.** Adding, changing and removing a source is proven, and that a wrong reference and a store nobody
@@ -119,7 +119,7 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.
 - **Pull requests, the part one account alone cannot show.** Creating, reading, commenting, conflicts and merging were tried
-  against the real GitHub on 2026-12-30. Open are the logs of a check of GitHub Actions, a review by a second person with approval or a request for
+  against the real GitHub on 2026-12-30. Open are a review by a second person with approval or a request for
   changes, asking a reviewer, merging by itself once everything passed, and a pull request from a fork.
 - **Watching a pull request, when somebody says something.** A check that failed made the agent go on. A comment by the own account
   did not within 90 seconds, and no other account was there.
@@ -138,6 +138,8 @@ for a call of the client, `[page]` has the call and no page.
 
 ## Limits of pull requests
 
+- T3 gives the log of a check only to agents. Here `b` on a check goes to its page, with GitHub Actions to exactly that job, and
+  “Ask an agent about it” hands the address over.
 - T3 has no way to create one as a draft or into another base. It can be made a draft right after, and the page of the forge, which
   opens for one in your own words, has both.
 - The order of the list, newest or oldest first, is of what is loaded. Forges only know the last change.

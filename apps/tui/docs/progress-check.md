@@ -84,8 +84,8 @@ Git writes targeted only the disposable scoreboard checkout and its local bare r
 | forge.account | not testable here | Fake GitHub had a preconfigured account and token. No real forge account or browser sign-in was available for switching or token lifecycle. |
 | forge.tracker | not testable here | Fake GitHub preconnected its tracker. No separate issue-tracker account or browser sign-in was available for connecting and binding one. |
 | pr.list | works | On GitHub with #11 to #13: a word, a part of a word (`lim`), `is:draft`, oldest first and back. The fake host ignores words, which is why it left 5 of 5. Saved view as before. |
-| pr.detail | partly | On GitHub #1 to #13: description, base and head, checks, commits and the changes of one commit, discussion. A stack shows in tests only: the test repository has none that GitHub made, and #13 on top of #11 is no stack for it. |
-| pr.checks | partly | On GitHub #12: running, then failed, without a key. b copies the address of the check, and the whole log is there. Artifacts show in tests only: the installed server is too old for them. |
+| pr.detail | works | On GitHub #1 to #18: description, base and head, checks, commits and the changes of one commit, discussion. #18 on top of #17, linked on GitHub as a stack, shows both layers. |
+| pr.checks | partly | On GitHub #12: running, then failed, without a key. On #14, a check of GitHub Actions that failed: b goes to exactly the page of that job with its log. T3 gives logs only to agents, and one that is asked about a check gets that address. Artifacts show in tests only: the installed server is too old for them. |
 | pr.create | partly | On GitHub: #1, #4, #6 and #11 with generated texts. #2 in own words: the address of the page was right, the last step was done with `gh` instead of its button. Title and text can be changed and it can become a draft afterwards. T3 takes no base and no draft when it creates one, so another base is chosen on the page of the forge. |
 | pr.metadata | works | Renamed #1, changed its description, added timer label and reviewer jo, marked draft then ready. Verified rendered changes and returned with Esc. |
 | pr.link | works | Work on it in a new thread opened a linked thread. Returning to #1 showed that thread. Copied the exact fake PR URL and unlinked with Ctrl+K. |
@@ -95,10 +95,10 @@ Git writes targeted only the disposable scoreboard checkout and its local bare r
 | pr.review-submit | works | i drafted an inline comment on src/module2.ts line 2. Submit review → Comment cleared the draft and the submitted comment appeared at that line in the PR discussion. Esc returned. |
 | pr.discuss | works | On GitHub #1: comment, reply, edit, reaction and resolve. On #11: resolve, open again and ^Z. |
 | pr.ask | works | From a line of the changes: the message has the file, “removed line 2” and that line. A question of a review guide goes along word for word. |
-| pr.merge | works | Closed and reopened #1 on the fake forge. Merge named main and the selected squash method, then reported merged. Reopened details in the Merged view. |
+| pr.merge | works | Closed and reopened #1 on the fake forge. Merge named main and the selected squash method, then reported merged. Reopened details in the Merged view. On GitHub, #18 of the stack #17, #18: the question named both, and both were merged. |
 | issue.list | works | Issues → Open listed #12 and #19. Opened #12 and read its discussion. Changed to Closed view after closing it and saw it there. Esc returned. |
 | issue.manage | works | As before, and on GitHub #10 out of a template with its title, text and label. |
-| issue.discuss | partly | On GitHub #5: a comment. A reaction on an issue still needs proof: the fake host does not know it, and on GitHub only one on a pull request was tried (#1). |
+| issue.discuss | works | On GitHub #16: a comment, 👍 on the issue and taken back, 🚀 on the comment. Each checked there. |
 | issue.thread | works | Linked #12 to a fixture thread and saw the thread line, started work from the project folder, and unlinked the created work thread. On #102, Ask an agent → triage opened a new “Look into issue” thread. |
 | issue.workflows | works | On the fake host with a real run of a real server: the run about #12 and the one about pull request #1 stand on their pages with their question, and Enter opens them. |
 
