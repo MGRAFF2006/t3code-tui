@@ -527,6 +527,7 @@ export function createFakeClient(
         cutOff: false,
         createdAt: FAKE_NOW,
         pullRequest: null,
+        unsent: false,
         ...PLAIN,
         hasDraft: false,
         branch:

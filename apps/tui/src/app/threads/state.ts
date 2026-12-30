@@ -45,11 +45,15 @@ const WORKING = state("working", "Working", "working");
 const WAITING = state("waiting", "Waiting", "quiet");
 const PAUSED = state("waiting", "Paused", "quiet");
 const CUT_OFF = state("waiting", "Interrupted", "woke", true);
+const UNSENT = state("draft", "Not sent yet", "woke", true);
+const REFUSED = state("failed", "Not sent", "failed", true);
 const DRAFT = state("draft", "Draft", "quiet");
 
 const AWAY = state("offline", "Offline", "quiet");
 
 export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
+  // It is only here, so it says the same whether its machine is there or not.
+  if (row.unsent) return row.status === "failed" ? REFUSED : UNSENT;
   if (isAway(overview, row)) return AWAY;
   // What is put away asks for nothing, also when nobody looked at how it ended.
   if (row.shelf === "settled") return READ;

@@ -2,6 +2,7 @@
 import type { Search, SearchHit } from "../../client/areas/search/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
 import { matching, ranking } from "../matching.ts";
+import { matches } from "../threads/rows.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
 import { OPEN_ALREADY } from "../open-already.ts";
@@ -181,7 +182,14 @@ export function openPalette(app: App, text = ""): void {
       : simply(query, threads, picked);
     // The first row is what Enter takes, so it has to be one that can be taken.
     const isLast = ({ disabled }: PickRow) => Number(disabled != null && disabled !== OPEN_ALREADY);
-    const sorted = rows.toSorted((a, b) => isLast(a) - isLast(b));
+    // The machines do not know threads that wait here, so they do not find them.
+    const unsent = onlyCommands
+      ? []
+      : app
+          .overview()
+          .threads.filter((row) => row.unsent && matches(row, query, app.overview()))
+          .map((row) => threadRow(app, { row, snippet: null, messageId: null }, query, () => {}));
+    const sorted = [...unsent, ...rows].toSorted((a, b) => isLast(a) - isLast(b));
     known = { query: typed, rows: sorted };
     return sorted;
   };

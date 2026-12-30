@@ -171,6 +171,7 @@ function entry(
       cutOff: false,
       createdAt: FAKE_NOW - minutesAgo * MINUTE,
       pullRequest: null,
+      unsent: false,
       hasDraft: false,
       branch: null,
       worktree: null,

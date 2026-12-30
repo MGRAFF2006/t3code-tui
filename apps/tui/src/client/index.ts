@@ -78,6 +78,7 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
         cutOff: row.cutOff ?? false,
         createdAt: row.createdAt ?? 0,
         pullRequest: row.pullRequest ?? null,
+        unsent: row.unsent ?? false,
       })),
     };
   } catch {
