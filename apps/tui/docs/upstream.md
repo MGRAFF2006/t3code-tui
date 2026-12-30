@@ -1,12 +1,48 @@
-# Upstream files this fork changes
+# Taking a new upstream
+
+`origin` is pingdotgg/t3code. We only ever fetch from it. The test box has to be up, and everything of ours committed.
+
+```sh
+git fetch origin main
+apps/tui/scripts/upstream-news          # what is new and may concern the client
+apps/tui/scripts/upstream-prove         # merge, checks, tests, program and both servers, on the test box; 6 to 10 minutes
+```
+
+`upstream-prove` works on a copy and changes nothing here. It ends with "All good" or names what failed. Then, while nobody
+commits:
+
+```sh
+git merge --no-edit origin/main         # uncommitted work in apps/tui may stay, upstream never touches it
+vp i                                    # and commit pnpm-lock.yaml if this changed it
+git log -1 --format=%H origin/main      # goes into the line "Upstream:" of PROGRESS.md once the news are looked through
+```
+
+To take it back before anything was built on it: `git revert -m 1 MERGE`.
+
+**With conflicts** `upstream-prove` lists the files. Resolve them beside this checkout, prove that, then merge the result:
+
+```sh
+git worktree add -b tui/upstream ../tui-upstream && cd ../tui-upstream && git merge origin/main
+# resolve by the table below, commit
+apps/tui/scripts/upstream-prove         # proves this worktree
+cd - && git merge tui/upstream && git worktree remove ../tui-upstream && git branch -d tui/upstream
+```
+
+**When something broke:** types and tests first, they name the place. A failed probe against the new server alone means the
+server behaves differently; against the release alone, that we use something it does not have yet, so ask for it and leave
+it out where it is missing. The release is the one Mathis runs: `upstream-prove 0.1.18` once that changes. `access` is not
+probed there, because it needs the command line of the source. What a pull request, an issue or a real agent does is not
+part of it either.
+
+## Files of upstream this fork changes
 
 | File | Why |
 | --- | --- |
-| `pnpm-lock.yaml` | the entry for `apps/tui`. On conflict take upstream's file and run `vp i`. |
+| `pnpm-lock.yaml` | the entry for `apps/tui`. On conflict take upstream's file and run `vp i --no-frozen-lockfile`. |
 
 Everything else lives in `apps/tui`.
 
-# Licences of what the program contains
+## Licences of what the program contains
 
 `scripts/build` collects them, `t3-tui --licenses` prints them, and every release has them as `LICENSES.txt`.
 

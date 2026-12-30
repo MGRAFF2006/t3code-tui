@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# upstream-prove [RELEASE]: merges the fetched origin/main into a copy of this branch on the test box and proves it there:
+# install, types and lint, all tests of apps/tui, the program, and the probe against a server of the new upstream and
+# against that release of T3 Code (0.1.17). Takes what is committed. Changes nothing here and sends nothing to upstream.
+set -euo pipefail
+release=${1:-0.1.17}
+root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+box=(ssh -F ~/.cache/tui-box/ssh_config tuibox)
+tip=$(git -C "$root" rev-parse origin/main) base=$(git -C "$root" merge-base HEAD origin/main)
+bundle=$(mktemp); trap 'rm -f "$bundle"' EXIT
+git -C "$root" bundle create -q "$bundle" "$base..HEAD"
+"${box[@]}" 'mkdir -p ~/t/up-out && rm -rf ~/t/up-out/* && cat > ~/t/up-out/bundle' < "$bundle"
+"${box[@]}" "bash -s -- $tip $release" <<'BOX'
+set -uo pipefail
+tip=$1 release=$2 out=~/t/up-out; exec </dev/null
+export PATH=$HOME/.local/share/vite-plus/bin:$HOME/.bun/bin:$PATH NO_COLOR=1
+export T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0 T3CODE_NO_BROWSER=1
+failed=0
+step() {
+  local name=$1 from=$SECONDS; shift
+  if "$@" > $out/"$name".txt 2>&1; then echo "ok    $name, $((SECONDS - from)) s"; else
+    failed=1; echo "FAIL  $name, $((SECONDS - from)) s, all of it in ~/t/up-out/$name.txt on the box"
+    grep -aE '×|FAIL|^error|error TS|failed' $out/"$name".txt | cut -c1-160 | head -20
+  fi
+}
+
+cd ~/w/repo
+git cat-file -e "$tip" 2>/dev/null || git fetch -q upstream main || exit 1
+git worktree remove --force ~/t/up 2>/dev/null; git worktree prune
+git fetch -q $out/bundle +HEAD:refs/up/ours && git worktree add -q --detach ~/t/up refs/up/ours || exit 1
+cd ~/t/up
+if ! git -c user.name=tui -c user.email=tui@localhost merge -q --no-edit "$tip" > $out/merge.txt 2>&1; then
+  echo "Conflicts. Resolve them in a worktree of your own (docs/upstream.md) and run its copy of this script:"
+  git diff --name-only --diff-filter=U; exit 1
+fi
+echo "ok    merge, $(git rev-list --count refs/up/ours.."$tip") commits"
+step install vp i --no-frozen-lockfile
+git diff --quiet -- pnpm-lock.yaml || echo "note  the install changes pnpm-lock.yaml: run vp i after the real merge and commit it"
+step types-and-lint node_modules/.bin/effect-tsgo vp check --no-fmt apps/tui/src apps/tui/scripts
+step tests vp test run apps/tui
+step program apps/tui/scripts/build
+step starts apps/tui/dist/t3-tui --version
+
+# A disposable server NAME on PORT, run by the command that follows. `--fresh` first empties it.
+cat > $out/serve <<'SERVE'
+fresh=; [ "$1" = --fresh ] && { fresh=1; shift; }
+name=$1 port=$2; shift 2
+home=~/srv/up-$name project=~/t/up-out/project-$name; export T3CODE_HOME=$home
+tmux kill-session -t "up-$name" 2>/dev/null
+while ss -Hltn "sport = :$port" | grep -q .; do sleep 0.3; done
+if [ -n "$fresh" ]; then
+  rm -rf "$home" "$project"; mkdir -p "$home/userdata" "$project/src"
+  node -e 'const agent = process.env.HOME + "/t/up/apps/server/scripts/dev-replay-agent.ts";
+    console.log(JSON.stringify({ promptSuggestionsEnabled: true, providerInstances: { devReplay: { driver: "acpRegistry",
+      displayName: "Replay (dev)", config: { source: "local", commandPath: process.execPath, commandArgs: [agent] } } } }))' > "$home/userdata/settings.json"
+  cd "$project"; git init -q -b main; echo "# Probe" > README.md; echo "export const one = 1;" > src/one.ts
+  git add .; git -c user.name=t -c user.email=t@localhost commit -qm init
+  cd ~/t/up/apps/server; "$@" project add "$project" --base-dir "$home"
+fi
+rm -f "$home/userdata/server-runtime.json"; cd ~/t/up/apps/server
+tmux new-session -d -s "up-$name" "PATH=$PATH T3CODE_HOME=$home T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0 T3CODE_NO_BROWSER=1 $* serve --base-dir $home --port $port --host 127.0.0.1 > ~/t/up-out/server-$name.txt 2>&1"
+for _ in $(seq 180); do [ -f "$home/userdata/server-runtime.json" ] && curl -s -o /dev/null "127.0.0.1:$port" && break; sleep 1; done
+[ -z "$fresh" ] || "$@" thread start "$project" "Say hello." --title First --provider devReplay --model multi-turn --base-dir "$home"
+sleep 3
+SERVE
+probe() {
+  # `access` ends sessions with the command line of the source, which must not touch the database of an older release.
+  local name=$1 port=$2 source=; [ "$1" = new ] && source=~/t/up/apps/server; shift 2
+  bash $out/serve --fresh "$name" "$port" "$@" || return 1
+  PROBE_ONLY=basics,requests,organizing,messageDuringApproval,access,restarts,lostSends,workerDeath \
+    timeout 900 node apps/tui/src/client/probe.ts $out/client-"$name" ~/srv/up-"$name" "bash $out/serve $name $port $*" $source
+}
+step probe-new-upstream probe new 7690 node src/bin.ts
+tmux kill-session -t up-new 2>/dev/null
+mkdir -p ~/t/up-release && (cd ~/t/up-release && npm i --silent --no-save --prefix . "t3@$release") || exit 1
+step "probe-release-$release" probe release 7691 node ~/t/up-release/node_modules/t3/bin/t3.mjs
+tmux kill-session -t up-release 2>/dev/null
+# Only what one looks at after a failure stays.
+cd ~/w/repo; [ $failed = 1 ] || git worktree remove --force ~/t/up
+rm -rf ~/srv/up-new ~/srv/up-release ~/t/up-release $out/client-* $out/project-* $out/bundle
+[ $failed = 0 ] && echo "All good. The merge can be made." || exit 1
+BOX
