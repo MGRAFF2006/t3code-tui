@@ -5,7 +5,8 @@
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createSignal, type Source } from "./signal.ts";
-import { ownedByOther, type Store, transaction } from "./store.ts";
+import { type LeftBehind, leaveBehind, leftBehind } from "./drafts-left.ts";
+import { ownedByOther, patiently, type Store, transaction } from "./store.ts";
 import type { UploadStates } from "./areas/attachments/types.ts";
 import type { WantedFile } from "./worker/protocol.ts";
 import { storedStash } from "./areas/stash/store.ts";
@@ -13,9 +14,17 @@ import type { StashArea } from "./areas/stash/types.ts";
 import type { Attachment, AttachmentSource, Draft, Failure, Result, Signal } from "./types.ts";
 
 const TAKEN = "It is not put aside any more.";
-const NOT_SAVED = "This could not be saved on this machine. Check the free disk space.";
+const NOT_SAVED =
+  "This could not be saved right now. Try again, and check the free disk space if that does not help.";
+const UNSAVED =
+  "Drafts cannot be saved right now. They stay in this window and are saved as soon as it works again.";
 const failure = (message: string): Failure => ({ ok: false, message });
 const WRITE_EVERY_MS = 200;
+const AGAIN_MS = 250;
+/** Another window may hold the file for a moment. Only when it takes longer the person has to know. */
+const TELL_AFTER_MS = 10_000;
+/** How long quitting waits for the file, before the drafts go into one of their own. */
+const LEAVING_MS = 2_000;
 export const threadDraft = (environmentId: string, threadId: string) =>
   `${environmentId}:${threadId}`;
 export const queuedDraft = (environmentId: string, runId: string) =>
@@ -51,7 +60,14 @@ export interface Drafts extends Omit<StashArea, "dropStash"> {
   /** Empties a box whose text and files went elsewhere. */
   readonly end: (key: string) => void;
   readonly forget: (environmentId: string) => void;
+  /** Drafts of a machine, those of other windows too, as `forget` would remove them. */
+  readonly of: (environmentId: string) => ReadonlyArray<{ key: string; text: string }>;
+  /** Never fails: what cannot be written now is kept and tried again. */
   readonly flush: () => void;
+  /** One sentence while drafts have not reached the disk for some time. */
+  readonly problem: Signal<string | null>;
+  /** The last try, for the end of the program. Nothing is written after it. */
+  readonly leave: () => void;
 }
 
 interface OpenDraft {
@@ -90,6 +106,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     "SELECT client, text, attachments FROM drafts WHERE key = ? ORDER BY updated_at DESC",
   );
   const all = database.prepare("SELECT key, client, attachments FROM drafts");
+  const texts = database.prepare("SELECT key, text FROM drafts ORDER BY updated_at");
   const stash = storedStash(store);
   const open = new Map<string, OpenDraft>();
   /** The box behind what the interface holds. */
@@ -97,24 +114,39 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
   const unsaved = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
 
+  /** Machines whose drafts still have to go from the disk. */
+  const forgotten = new Set<string>();
+  /** Drafts of clients that are gone and are shown here already, by their old owner. */
+  const taken = new Map<string, string>();
+  /** What a client could only leave in a file of its own. */
+  let left: ReadonlyArray<LeftBehind> = leftBehind(store.folder);
+  const problem = createSignal<string | null>(null);
+  const keys = createSignal<ReadonlySet<string>>(new Set());
+  let failingSince: number | null = null;
+  let gone = false;
+
   const isEmpty = ({ text, attachments }: OpenDraft) =>
     text.get() === "" && attachments.get().length === 0;
   const readKeys = () => {
     const found = new Set<string>();
     for (const row of all.all()) {
       const key = String(row.key);
-      if (!open.has(key) && !ownedByOther(store, row.client)) found.add(key);
+      if (open.has(key) || forgotten.has(environmentOf(key))) continue;
+      if (!ownedByOther(store, row.client)) found.add(key);
     }
     for (const [key, draft] of open) if (!isEmpty(draft)) found.add(key);
     return found;
   };
-  const keys = createSignal<ReadonlySet<string>>(readKeys());
   const publishKeys = () => {
-    const next = readKeys();
+    let next: ReadonlySet<string>;
+    try {
+      next = readKeys();
+    } catch {
+      return;
+    }
     const now = keys.get();
     if (next.size !== now.size || [...next].some((key) => !now.has(key))) keys.set(next);
   };
-  store.revision.subscribe(publishKeys);
   const want = () =>
     files.want(
       [...open].flatMap(([key, { attachments }]) =>
@@ -124,41 +156,103 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       ),
     );
 
-  const flush = () => {
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
-    if (unsaved.size === 0) return;
+  /** Everything that is still to be written, as one step. Returns the files that nothing needs any more. */
+  const writeAll = () =>
     transaction(database, () => {
+      const loose: Array<Attachment> = [];
+      const put = (key: string, owner: string, text: string, files_: ReadonlyArray<Attachment>) =>
+        text === "" && files_.length === 0
+          ? remove.run(key, owner)
+          : write.run(key, owner, text, JSON.stringify(files_), Date.now());
+      for (const { forgotten: machines } of left)
+        for (const machine of machines) forgotten.add(machine);
+      if (forgotten.size > 0)
+        for (const row of all.all()) {
+          if (!forgotten.has(environmentOf(String(row.key)))) continue;
+          loose.push(...attachmentsOf(row));
+          remove.run(String(row.key), String(row.client));
+        }
+      for (const { drafts } of left)
+        for (const draft of drafts) put(draft.key, draft.client, draft.text, draft.attachments);
+      for (const [key, owner] of taken) remove.run(key, owner);
       for (const key of unsaved) {
         const draft = open.get(key);
-        if (draft === undefined || isEmpty(draft)) remove.run(key, client);
-        else
-          write.run(
-            key,
-            client,
-            draft.text.get(),
-            JSON.stringify(draft.attachments.get()),
-            Date.now(),
-          );
+        put(key, client, draft?.text.get() ?? "", draft?.attachments.get() ?? NONE);
       }
+      return loose;
     });
-    unsaved.clear();
+  const pending = () => unsaved.size > 0 || forgotten.size > 0 || taken.size > 0 || left.length > 0;
+
+  /** Writes what is pending, or tries again shortly. The keyboard waits for `patience` at most. */
+  const save = (patience: number): boolean => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    if (gone || !pending()) return true;
+    let loose: ReadonlyArray<Attachment>;
+    try {
+      loose = patiently(store, patience, writeAll);
+    } catch {
+      failingSince ??= performance.now();
+      if (performance.now() - failingSince >= TELL_AFTER_MS) problem.set(UNSAVED);
+      timer = setTimeout(() => save(0), AGAIN_MS);
+      return false;
+    }
+    const imported = left;
+    left = [];
+    for (const { remove: removeFile } of imported) removeFile();
+    for (const set of [unsaved, forgotten, taken]) set.clear();
+    failingSince = null;
+    problem.set(null);
+    if (loose.length > 0) files.drop(loose);
+    if (imported.length > 0) publishKeys();
+    return true;
   };
+  /** While another client is known to hold the file, asking again must not cost the keyboard anything. */
+  const patience = () => (failingSince === null ? store.patience : 0);
+  const flush = () => void save(patience());
 
   /** Takes over the newest draft without a running owner; older ones wait behind it. */
-  const adopt = (key: string): OpenDraft =>
-    transaction(database, () => {
-      const left = candidates.all(key).find((row) => !ownedByOther(store, row.client));
-      if (left === undefined) return { text: createSignal(""), attachments: createSignal(NONE) };
-      if (left.client !== client) {
-        remove.run(key, String(left.client));
-        write.run(key, client, String(left.text), String(left.attachments), Date.now());
+  const adopt = (key: string): OpenDraft => {
+    const find = () => candidates.all(key).find((row) => !ownedByOther(store, row.client));
+    const shown = (row: Record<string, unknown> | undefined): OpenDraft =>
+      row === undefined
+        ? { text: createSignal(""), attachments: createSignal(NONE) }
+        : {
+            text: createSignal(String(row.text)),
+            attachments: createSignal(attachmentsOf(row)),
+          };
+    try {
+      // Most boxes have no draft, and then nothing is written.
+      if (find() === undefined) return shown(undefined);
+      return patiently(store, patience(), () =>
+        transaction(database, () => {
+          const row = find();
+          if (row !== undefined && row.client !== client) {
+            remove.run(key, String(row.client));
+            write.run(key, client, String(row.text), String(row.attachments), Date.now());
+          }
+          return shown(row);
+        }),
+      );
+    } catch {
+      // Reading works while another client writes, so the draft is there at once and changes its owner later.
+      try {
+        const row = find();
+        if (row !== undefined && row.client !== client) {
+          taken.set(key, String(row.client));
+          unsaved.add(key);
+          timer ??= setTimeout(() => save(0), AGAIN_MS);
+        }
+        return shown(row);
+      } catch {
+        return shown(undefined);
       }
-      return {
-        text: createSignal(String(left.text)),
-        attachments: createSignal(attachmentsOf(left)),
-      };
-    });
+    }
+  };
+
+  save(store.patience);
+  publishKeys();
+  store.revision.subscribe(publishKeys);
 
   /** Writes a box to the disk together with what `also` does, or changes nothing. */
   const replace = (
@@ -219,7 +313,12 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       return { ok: true };
     },
     dropStash: (id) => {
-      const entry = transaction(database, () => stash.take(id));
+      let entry: ReturnType<typeof stash.take>;
+      try {
+        entry = transaction(database, () => stash.take(id));
+      } catch {
+        return failure(NOT_SAVED);
+      }
       if (entry === null) return failure(TAKEN);
       files.drop(entry.attachments);
       store.changed();
@@ -275,9 +374,10 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     sent: (key, text) => {
       const draft = open.get(key);
       if (draft?.text.get() !== text) return;
-      unsaved.delete(key);
       draft.text.set("");
       draft.attachments.set(NONE);
+      // An older state of it can still be on the disk when the last one never got there.
+      if (unsaved.has(key)) timer ??= setTimeout(flush, WRITE_EVERY_MS);
       publishKeys();
       want();
     },
@@ -292,26 +392,62 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       want();
     },
     forget: (environmentId) => {
-      const belongs = (key: string) =>
-        key.startsWith(`${environmentId}:`) ||
-        key.startsWith(`new:${environmentId}:`) ||
-        key.startsWith(`queued:${environmentId}:`) ||
-        key.startsWith(`answer:${environmentId}:`);
-      transaction(database, () => {
-        for (const row of all.all()) {
-          if (!belongs(String(row.key))) continue;
-          files.drop(attachmentsOf(row));
-          remove.run(String(row.key), String(row.client));
-        }
-      });
+      forgotten.add(environmentId);
       for (const [key, draft] of open) {
-        if (!belongs(key)) continue;
+        if (environmentOf(key) !== environmentId) continue;
         unsaved.delete(key);
+        taken.delete(key);
         draft.text.set("");
         draft.attachments.set(NONE);
       }
+      flush();
       publishKeys();
       want();
+    },
+    of: (environmentId) => {
+      const found = new Map<string, string>();
+      try {
+        for (const row of texts.all())
+          if (environmentOf(String(row.key)) === environmentId)
+            found.set(String(row.key), String(row.text));
+      } catch {
+        // What is open here is known all the same.
+      }
+      for (const [key, draft] of open)
+        if (environmentOf(key) === environmentId)
+          if (isEmpty(draft)) found.delete(key);
+          else found.set(key, draft.text.get());
+      return Array.from(found, ([key, text]) => ({ key, text }));
+    },
+    problem,
+    leave: () => {
+      if (gone) return;
+      if (!save(LEAVING_MS)) {
+        if (timer !== null) clearTimeout(timer);
+        leaveBehind(store.folder, client, {
+          forgotten: [...forgotten],
+          drafts: [
+            ...left.flatMap(({ drafts }) => drafts),
+            ...Array.from(taken, ([key, owner]) => ({
+              key,
+              client: owner,
+              text: "",
+              attachments: NONE,
+            })),
+            ...[...unsaved].map((key) => {
+              const draft = open.get(key);
+              return {
+                key,
+                client,
+                text: draft?.text.get() ?? "",
+                attachments: draft?.attachments.get() ?? NONE,
+              };
+            }),
+          ],
+        });
+        for (const { remove: removeFile } of left) removeFile();
+      }
+      gone = true;
     },
   };
 }

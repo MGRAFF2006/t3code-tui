@@ -580,6 +580,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       (environmentId) => on(environmentId)[0]?.row.ref ?? null,
     ),
     attend: async () => {},
+    draftsOf: (environmentId) => {
+      const titles = [...entries.values()]
+        .filter(({ row }) => row.ref.environmentId === environmentId && row.hasDraft)
+        .map(({ row }) => row.title);
+      return { count: titles.length, titles };
+    },
     webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
     ...fakeSchedule(simulation, {
       now: FAKE_NOW,

@@ -71,6 +71,7 @@ export interface LiveClient extends Omit<
   T3Client,
   // The interface keeps the order of the projects; see `project-order.ts`.
   | "webPage"
+  | "draftsOf"
   | "moveProject"
   | keyof StashArea
   | "overview"

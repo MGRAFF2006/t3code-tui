@@ -44,7 +44,7 @@ import { createAttention } from "./attention.ts";
 import { cacheOf } from "./cache.ts";
 import { storedDrafts } from "./drafts.ts";
 import { nameThreads } from "./errors.ts";
-import { removeFile } from "./files.ts";
+import { removeFile, thisClient } from "./files.ts";
 import { createAttachmentFiles, dropStrayFiles } from "./attachments.ts";
 import { createMachines } from "./machines.ts";
 import { defaultModel, modelChoices } from "./models.ts";
@@ -58,7 +58,7 @@ import { startThread } from "./start.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
 import { createTriage } from "./triage.ts";
 import { createUploads } from "./uploads.ts";
-import { openStore } from "./store.ts";
+import { eventually, openStore, WORKER_PATIENCE_MS } from "./store.ts";
 import type { ModelChoice } from "./types.ts";
 import type { FromWorker, LiveClient, LiveThread, WorkerInput } from "./worker/protocol.ts";
 
@@ -66,7 +66,7 @@ export function startLive(
   { folders, t3Home: home, overview: shown }: WorkerInput,
   post: (message: FromWorker) => void,
 ): LiveClient {
-  const store = openStore(folders.state);
+  const store = openStore(folders.state, thisClient, WORKER_PATIENCE_MS);
   const drafts = storedDrafts(store);
   const outbox = createOutbox(store);
   const files = createAttachmentFiles(folders.state);
@@ -293,7 +293,7 @@ export function startLive(
       if (!forgotten.ok) return forgotten;
       for (const entry of outbox.get())
         if (entry.environmentId === environmentId) files.drop(entry.attachments);
-      outbox.forget(environmentId);
+      eventually(() => outbox.forget(environmentId));
       removeFile(cacheOf(folders.cache, environmentId));
       return forgotten;
     },

@@ -9,7 +9,7 @@ import * as Effect from "effect/Effect";
 import { createAttachmentFiles } from "./attachments.ts";
 import { createDrafts } from "./drafts.ts";
 import * as Storage from "./storage.ts";
-import { openStore } from "./store.ts";
+import { openDatabase, openStore } from "./store.ts";
 import { createSignal } from "./signal.ts";
 
 const noUploads = { uploads: createSignal({}), want: () => {}, retry: () => {} };
@@ -72,4 +72,31 @@ it("gives a killed client's draft to the next one, but never a running client's"
   expect(beside.get()).toBe("");
   beside.set("mine");
   expect(next.open("env:thread").get()).toBe("half a thought");
+});
+
+it("keeps what is typed, forgotten and cleared while another client holds the file", async () => {
+  const state = folder();
+  const files = { ...createAttachmentFiles(state), ...noUploads };
+  const drafts = createDrafts(openStore(state, "1-0", 10), files);
+  drafts.open("gone:thread").set("on a removed machine");
+  drafts.open("env:other").set("half of it");
+  drafts.flush();
+  const holder = openDatabase(NodePath.join(state, "client.sqlite"));
+  holder.exec("BEGIN IMMEDIATE");
+  const box = drafts.open("env:thread");
+  box.set("typed under the lock");
+  drafts.open("env:other").set("sent meanwhile");
+  drafts.forget("gone");
+  drafts.sent("env:other", "sent meanwhile");
+  drafts.flush();
+  expect(box.get()).toBe("typed under the lock");
+  expect([...drafts.keys.get()]).toEqual(["env:thread"]);
+  // The program ends before the other one lets go.
+  drafts.leave();
+  const next = createDrafts(openStore(state, "1-1", 10), files);
+  holder.exec("COMMIT");
+  await expect.poll(() => next.keys.get().has("env:thread")).toBe(true);
+  expect(next.open("env:thread").get()).toBe("typed under the lock");
+  expect(next.of("gone")).toEqual([]);
+  expect(next.of("env")).toEqual([{ key: "env:thread", text: "typed under the lock" }]);
 });

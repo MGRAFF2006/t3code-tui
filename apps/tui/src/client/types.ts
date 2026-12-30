@@ -517,6 +517,14 @@ export interface T3Client
    * leave off what they only do for a person: fetching to see how branches stand, limits, pull requests, dev servers.
    */
   attend(active: boolean): Promise<void>;
+  /**
+   * Drafts of a machine, which `forget` deletes, also those of other windows. By the title of their thread, or by their
+   * first line when the thread is not listed, as for a machine that is switched off.
+   */
+  draftsOf(environmentId: EnvironmentId): {
+    readonly count: number;
+    readonly titles: ReadonlyArray<string>;
+  };
   /** A page of that machine's T3 for the browser: "/settings/devices", "/wrapped". null while its address is unknown. */
   webPage(environmentId: EnvironmentId, path: string): string | null;
   startThread(input: {

@@ -12,9 +12,9 @@ import { machineBoxes } from "./machine-boxes.ts";
 import { forgeAreas } from "./forge-boxes.ts";
 import { createProjectOrder } from "./project-order.ts";
 import { draftUploads } from "./draft-uploads.ts";
-import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
+import { clientFolders, dropFiles, readText, thisClient, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
-import { openStore } from "./store.ts";
+import { KEYBOARD_PATIENCE_MS, openStore } from "./store.ts";
 import type { Overview, T3Client, ThreadRow } from "./types.ts";
 import { createBridge, type StartWorker } from "./worker/bridge.ts";
 
@@ -30,6 +30,8 @@ export interface ClientOptions {
 const SAVE_OVERVIEW_MS = 2_000;
 /** How long the sentence about a restarted worker stays after everything is back. */
 const RESTARTED_MS = 5_000;
+/** Of a draft that is named by what it says. */
+const TITLE_LENGTH = 60;
 const OVERVIEW_VERSION = 6;
 const EMPTY: Overview = {
   problem: null,
@@ -85,7 +87,7 @@ const crashText = (cause: unknown) =>
 
 export function createClient(options: ClientOptions = {}): T3Client {
   const folders = clientFolders(options.folder);
-  const store = openStore(folders.state);
+  const store = openStore(folders.state, thisClient, KEYBOARD_PATIENCE_MS);
   const drafts = createDrafts(store, {
     add: (source) => bridge.call("attach", [source]),
     drop: dropFiles(folders.state),
@@ -137,13 +139,14 @@ export function createClient(options: ClientOptions = {}): T3Client {
     overview.set({
       ...now,
       projects: sorted(now.projects),
-      problem: bridge.problem.get() ?? now.problem,
+      problem: bridge.problem.get() ?? drafts.problem.get() ?? now.problem,
       threads: now.threads.map(withDraft),
     });
   };
   const stops = [
     watched.subscribe(show),
     bridge.problem.subscribe(show),
+    drafts.problem.subscribe(show),
     drafts.keys.subscribe(() => {
       // A mark is right or wrong for a row until the drafts change.
       rows = new WeakMap();
@@ -175,6 +178,8 @@ export function createClient(options: ClientOptions = {}): T3Client {
   );
 
   let closed = false;
+  // Whatever ends the program, a signal or an error: what was typed last goes to the disk first.
+  process.once("exit", drafts.leave);
   return {
     ...watchedAreas(bridge),
     webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
@@ -207,6 +212,19 @@ export function createClient(options: ClientOptions = {}): T3Client {
     stashDraft: drafts.stashDraft,
     unstash: drafts.unstash,
     dropStash: async (id) => drafts.dropStash(id),
+    draftsOf: (environmentId) => {
+      const found = drafts.of(environmentId);
+      const titles = new Map(overview.get().threads.map(({ key, title }) => [key, title]));
+      return {
+        count: found.length,
+        titles: found.map(
+          ({ key, text }) =>
+            titles.get(key) ??
+            (text.trim().split("\n", 1)[0]!.slice(0, TITLE_LENGTH).trim() ||
+              "Files without a text"),
+        ),
+      };
+    },
     moveProject: async (environmentId, projectId, before) => {
       try {
         order.move(overview.get().projects, environmentId, projectId, before);
@@ -230,7 +248,8 @@ export function createClient(options: ClientOptions = {}): T3Client {
       closed = true;
       for (const stop of stops) stop();
       if (forgetting !== null) clearTimeout(forgetting);
-      drafts.flush();
+      drafts.leave();
+      process.off("exit", drafts.leave);
       save();
       await bridge.close();
       store.close();

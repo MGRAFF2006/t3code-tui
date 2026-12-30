@@ -119,7 +119,13 @@ export function createSender(input: {
     const uploaded = await attachments.upload(environmentId, entry.attachments);
     if (uploaded === "later") return "later";
     if ("refused" in uploaded) return uploaded;
-    if (!outbox.leaving(entry.id)) return "gone";
+    let leaves: boolean;
+    try {
+      leaves = outbox.leaving(entry.id);
+    } catch {
+      return "later";
+    }
+    if (!leaves) return "gone";
     const result = await runAtomCommand(
       registry,
       atoms.commands.startTurn,
@@ -239,6 +245,9 @@ export function createSender(input: {
           settle(entry, outcome);
         }
       }
+    } catch {
+      // The disk did not take a note of it. Sending again is safe, because the server knows the command id.
+      again(thread, BUSY_RETRY_MS);
     } finally {
       working.delete(key);
       for (const entry of outbox.get()) if (keyOf(entry) === key) settle(entry, "waiting");

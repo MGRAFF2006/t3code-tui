@@ -13,6 +13,11 @@ import type { Signal } from "./types.ts";
 /** What other clients change is noticed this often. */
 const WATCH_MS = 1_000;
 const BUSY_MS = 2_000;
+const SCHEMA_VERSION = 1;
+/** How long the worker waits for another client. Nobody notices it there. */
+export const WORKER_PATIENCE_MS = 10_000;
+/** The interface waits this long and no longer, because the keyboard waits with it. */
+export const KEYBOARD_PATIENCE_MS = 100;
 
 /** Node 22 prints a warning for its built-in SQLite, which would land on the screen. */
 function sqlite(): typeof NodeSqlite {
@@ -53,9 +58,30 @@ export function transaction<A>(database: NodeSqlite.DatabaseSync, change: () => 
   }
 }
 
+/** Runs `work` with another patience for the locks of other clients than the store has otherwise. */
+export function patiently<A>({ database, patience }: Store, ms: number, work: () => A): A {
+  database.exec(`PRAGMA busy_timeout = ${ms}`);
+  try {
+    return work();
+  } finally {
+    database.exec(`PRAGMA busy_timeout = ${patience}`);
+  }
+}
+
+/** Runs `work` until the disk takes it. For what nobody waits for and must happen all the same. */
+export function eventually(work: () => void): void {
+  try {
+    work();
+  } catch {
+    setTimeout(() => eventually(work), WATCH_MS);
+  }
+}
+
 export interface Store {
   readonly database: NodeSqlite.DatabaseSync;
   readonly client: string;
+  readonly folder: string;
+  readonly patience: number;
   /** Counts up when this or another client changed something. */
   readonly revision: Signal<number>;
   /** Call after a change of one's own. */
@@ -90,14 +116,17 @@ const SCHEMA = `
     attachments TEXT NOT NULL,
     at INTEGER NOT NULL
   );
-  PRAGMA user_version = 1;
+  PRAGMA user_version = ${SCHEMA_VERSION};
 `;
 
-export function openStore(stateFolder: string, client = thisClient): Store {
+export function openStore(stateFolder: string, client = thisClient, patience = BUSY_MS): Store {
   const path = NodePath.join(stateFolder, "client.sqlite");
   const open = () => {
     const database = openDatabase(path);
-    database.exec(SCHEMA);
+    // Only the first start writes here, so a later one also works while another client holds the lock.
+    if (database.prepare("PRAGMA user_version").get()?.user_version !== SCHEMA_VERSION)
+      database.exec(SCHEMA);
+    database.exec(`PRAGMA busy_timeout = ${patience}`);
     return database;
   };
   let database: NodeSqlite.DatabaseSync;
@@ -113,18 +142,31 @@ export function openStore(stateFolder: string, client = thisClient): Store {
   const revision = createSignal(0);
   const versionOf = database.prepare("PRAGMA data_version");
   const version = () => versionOf.get()?.data_version;
-  let seen = version();
-  const changed = () => revision.set(revision.get() + 1);
+  let seen: unknown = version();
+  // Whoever listens reads the file again. When that does not work now, the timer tries it once more.
+  const changed = () => {
+    try {
+      revision.set(revision.get() + 1);
+    } catch {
+      seen = undefined;
+    }
+  };
   const timer = setInterval(() => {
-    const now = version();
-    if (now === seen) return;
-    seen = now;
+    try {
+      const now = version();
+      if (now === seen) return;
+      seen = now;
+    } catch {
+      return;
+    }
     changed();
   }, WATCH_MS);
   timer.unref?.();
   return {
     database,
     client,
+    folder: stateFolder,
+    patience,
     revision,
     changed,
     close: () => {
