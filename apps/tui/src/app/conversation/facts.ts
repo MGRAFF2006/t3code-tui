@@ -17,6 +17,8 @@ export function createFacts(
   host: {
     readonly current: () => { readonly id: string } | null;
     readonly updatedAt: () => number | undefined;
+    /** When it came, if that was while the thread was open. */
+    readonly cameAt: (id: string) => number | null;
     readonly changed: () => void;
   },
 ): Facts {
@@ -26,7 +28,8 @@ export function createFacts(
     askedAt: () => {
       const id = host.current()?.id;
       if (id === undefined) return app.clock.now();
-      if (waits?.id !== id) waits = { id, at: host.updatedAt() ?? app.clock.now() };
+      if (waits?.id !== id)
+        waits = { id, at: host.cameAt(id) ?? host.updatedAt() ?? app.clock.now() };
       return waits.at;
     },
     canGoBack: ({ key, id }) => {

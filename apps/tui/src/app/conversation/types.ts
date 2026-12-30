@@ -98,6 +98,8 @@ export interface Desk {
   readonly away: () => boolean;
   /** The text was there before the request, so Enter keeps what it meant. */
   readonly begunBefore: () => boolean;
+  /** When this request came on the screen here. */
+  readonly appearedAt: (id: string) => number;
   /** Since when the request waits. */
   readonly askedAt: () => number;
   readonly canGoBack: (entry: { readonly key: string; readonly id: MessageId }) => boolean;

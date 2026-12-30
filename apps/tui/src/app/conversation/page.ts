@@ -1,4 +1,5 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
+import type { Agents } from "../../client/areas/agents/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
@@ -63,6 +64,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   let wentAway = false;
   let touched = false;
+  /** When each request came on the screen. `live`: the thread was already open. */
+  const arrivals = new Map<string, { readonly at: number; readonly live: boolean }>();
+  /** Knows how to stop this thread when it is an agent the provider runs by itself. */
+  let siblings: Agents | null = null;
   const statusAtOpen = app.rowOf(ref)?.status;
   const waitedAtOpen = statusAtOpen === "approval" || statusAtOpen === "input";
   /** Tab left the field of a secret for the box, so an empty box is meant. */
@@ -105,7 +110,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
   });
   const lastTurn = () => handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
-  const refused = createRefused(clock.now, lastTurn);
+  const refused = createRefused(lastTurn);
   const find = createFind(handle, {
     search: (query) => {
       view.sync(reader, shown());
@@ -154,6 +159,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       ? { ok: false, message: "Already answered in another window." }
       : result;
   };
+  const appearedAt = (id: string) => arrivals.get(id)?.at ?? clock.now();
   const requests = createRequests({
     from: ({ id }) => children.of(id)?.label ?? null,
     now: clock.now,
@@ -173,7 +179,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           busy: ANSWERING,
         },
       );
-      if (done && decision.id === "decline" && !isChild) refused.add(request, "");
+      if (done && decision.id === "decline" && !isChild)
+        refused.add(request, "", appearedAt(request.id));
       return done;
     },
     answer: (request, answers) =>
@@ -246,6 +253,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     agents,
     pictures,
     refused,
+    appearedAt,
     askedBy: () => {
       const now = requests.current();
       return now && children.of(now.id);
@@ -260,6 +268,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     ...createFacts(app, handle, {
       current: requests.current,
       updatedAt: () => row()?.updatedAt,
+      cameAt: (id) => {
+        const came = arrivals.get(id);
+        return came?.live ? came.at : null;
+      },
       changed: dataCame,
     }),
   };
@@ -330,12 +342,20 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       agents.all(),
       thread.requests.length === 0 && (status === "approval" || status === "input"),
     );
-    requests.update(asked());
+    const all = asked();
+    for (const { id } of all)
+      if (!arrivals.has(id)) arrivals.set(id, { at: clock.now(), live: known });
+    requests.update(all);
     const now = requests.current();
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
       if (!known) {
         known = true;
+        if (thread.parent?.readOnly) {
+          siblings = client.agents(thread.parent.ref);
+          // It takes no messages, so there is nothing to write here.
+          if (box.isEmpty() && where === "write") where = "read";
+        }
         // Opened while something waits: that is what the keys are for. Later it never takes them.
         if (now !== null && box.isEmpty() && where === "write") go("request");
       } else if (
@@ -668,6 +688,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           still: () => !handle.get().running && handle.get().background.length > 0,
           run: () => void app.act(() => handle.interrupt(), { say: "Stopped." }),
         };
+      const self = siblings
+        ?.get()
+        .agents.find(({ thread, canStop }) => canStop && thread?.threadId === ref.threadId);
+      if (self)
+        return {
+          name: "Stop this agent",
+          still: () =>
+            siblings?.get().agents.some(({ key, canStop }) => canStop && key === self.key) === true,
+          run: () => void app.act(async () => siblings!.stop(self.key), { say: "Stopped." }),
+        };
       if (!running) return null;
       return {
         name: "Stop this turn",
@@ -721,6 +751,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       suggesting.close();
       agents.close();
       children.close();
+      siblings?.close();
       commands.close();
       box.close();
       handle.close();

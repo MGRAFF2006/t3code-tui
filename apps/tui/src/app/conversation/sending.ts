@@ -258,7 +258,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         const shown = approvals().map(({ id }) => id);
         const words = box.text().trim();
         for (const request of approvals())
-          if (request.kind === "approval") desk.refused.add(request, words);
+          if (request.kind === "approval")
+            desk.refused.add(request, words, desk.appearedAt(request.id));
         go(async (text) => {
           const sent = await handle.redirect(text, shown);
           if (sent.ok && sent.delivery === "queue")

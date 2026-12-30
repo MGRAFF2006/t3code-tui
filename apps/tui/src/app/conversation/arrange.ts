@@ -94,13 +94,18 @@ function endsOf(entries: ReadonlyArray<Entry>): ReadonlyMap<Entry["runId"], numb
   return ends;
 }
 
-const repeats = (text: string, asked: ReadonlyArray<string>) => {
-  const start = text.replace(/…$/u, "");
-  return start !== "" && asked.some((each) => each.startsWith(start) || start.startsWith(each));
-};
+const repeats = (text: string, asked: ReadonlyArray<string>) =>
+  asked.some((each) => isSameCall(each, text));
+
+/** The agent's own names for asking and planning. What they do has its own place in the conversation. */
+const UNSAID: ReadonlySet<string> = new Set([
+  "AskUserQuestion",
+  "request_user_input",
+  "ExitPlanMode",
+]);
 
 /** T3's notices about an answered approval: `Declined: rm -rf build`. */
-const DECIDED = /^(?:Approved|Declined|Not answered): /u;
+const DECIDED = /^(?:Approved[^:]*|Declined|Not answered): /u;
 const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
   entries.findLast(
     (entry) =>
@@ -241,6 +246,8 @@ export function arrange(
         if (
           entry.text.startsWith("Approval requested") ||
           isAsked(entry.text, index) ||
+          // That it was allowed is plain once it runs.
+          entry.text.startsWith("Approved") ||
           (DECIDED.test(entry.text) && callFor(entries, entry) !== null)
         )
           break;
@@ -255,6 +262,7 @@ export function arrange(
         items.push({ kind: "entry", key, entry, tight: entries[index - 1]?.kind === "queued" });
         break;
       default:
+        if (entry.kind === "tool" && UNSAID.has(entry.label)) break;
         if (entry.kind === "tool" && entry.endedAt === null && isAsked(entry.label, index)) break;
         items.push({
           kind: "entry",

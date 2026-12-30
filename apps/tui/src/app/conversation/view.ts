@@ -83,7 +83,9 @@ export function createView(input: {
   };
 
   const items = ({ news, asked, stopped }: Shown) => {
-    const { entries, running, loadingEarlier, canRetryTurn } = handle.get();
+    const { entries, loadingEarlier, canRetryTurn, parent } = handle.get();
+    // T3 does not call an agent running that the provider runs by itself.
+    const running = handle.get().running || (parent?.readOnly === true && entries.some(isRunning));
     const failed = canRetryTurn || (!running && app.rowOf(ref)?.status === "failed");
     if (!loadingEarlier) loadingSince = null;
     else if (loadingSince === null) {

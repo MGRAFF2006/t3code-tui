@@ -7,11 +7,13 @@ import { age, clockTime, count, running } from "../format.ts";
 import { choiceFor, optionWords, PERMISSIONS } from "../options/groups.ts";
 import type { HintEntry, Status } from "../types.ts";
 import { goalWords } from "./goal.ts";
+import type { Entry } from "../../client/types.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
 const widthOf = (spans: ReadonlyArray<Span>) =>
   spans.reduce((sum, { text }) => sum + measure(text), 0);
+const isUnfinished = (entry: Entry) => "endedAt" in entry && entry.endedAt === null;
 const BACK_MS = 4_000;
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
 
@@ -100,6 +102,8 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
         icon("working"),
         inked(` Setting up ${running(thread.setup.startedAt, now)}`, "working"),
       ];
+    if (!thread.running && thread.parent?.readOnly && thread.entries.some(isUnfinished))
+      return [icon("working"), inked(" Working", "working")];
     if (thread.running) {
       const since = thread.runningSince;
       return [

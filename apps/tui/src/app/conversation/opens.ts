@@ -42,13 +42,18 @@ export function createOpens(
   changed: () => void,
 ): Opens {
   const levels = new Map<string, Level>();
-  const details = new Map<string, { readonly revision: number; readonly detail: Detail | null }>();
+  const details = new Map<string, { readonly revision: string; readonly detail: Detail | null }>();
   const loading = new Set<string>();
   const versions = new Map<string, number>();
   const agents = new Map<string, boolean>();
   /** Groups the page opened by itself, and those the person closed. */
   const opened = new Set<string>();
   const refused = new Set<string>();
+  /** Folds this page opened to show the agents in them. */
+  const openedFolds = new Set<string>();
+  /** Answers change what a notice holds, but T3 does not say so. */
+  let answered = 0;
+  let waiting = 0;
   const lastEnds = new Map<string, number | null>();
   /** Asked for and not there yet, so nothing is asked for twice. */
   const asked = new Map<string, boolean>();
@@ -86,7 +91,8 @@ export function createOpens(
       return known === undefined ? undefined : known.detail;
     },
     want: (entry) => {
-      const { key, revision } = entry;
+      const { key } = entry;
+      const revision = `${entry.revision}:${entry.kind === "notice" ? answered : ""}`;
       if (loading.has(key) || details.get(key)?.revision === revision) return;
       loading.add(key);
       void handle.detail(key).then((raw) => {
@@ -116,6 +122,7 @@ export function createOpens(
         else refused.delete(id);
       }
       turn = null;
+      openedFolds.delete(key);
       asked.delete(key);
       handle.toggle(key);
     },
@@ -139,6 +146,11 @@ export function createOpens(
     },
     tend: (thread, reading) => {
       const { entries, running, requests } = thread;
+      if (requests.length < waiting) {
+        answered += 1;
+        changes += 1;
+      }
+      waiting = requests.length;
       const live = liveFold(entries, running);
       const had = new Map(before.map((entry) => [entry.key, entry]));
       for (const [index, entry] of entries.entries()) {
@@ -156,7 +168,14 @@ export function createOpens(
         if (entry.kind === "fold") {
           if (entry === live) {
             // T3 shows subagents of a running turn only behind this fold.
-            if (entry.agents && !entry.open) ask(entry.key, true);
+            if (entry.agents && !entry.open) {
+              openedFolds.add(entry.key);
+              ask(entry.key, true);
+            }
+            continue;
+          }
+          if (openedFolds.delete(entry.key) && entry.open && reading?.runId !== entry.runId) {
+            ask(entry.key, false);
             continue;
           }
           const was = had.get(entry.key);

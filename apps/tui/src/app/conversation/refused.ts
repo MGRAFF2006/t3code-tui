@@ -10,7 +10,8 @@ interface Refusal {
 }
 
 export interface Refused {
-  readonly add: (request: Approval, words: string) => void;
+  /** `at`: when it was asked, which tells the calls it belongs to. */
+  readonly add: (request: Approval, words: string, at: number) => void;
   /** null when it was not declined here. */
   readonly wordsFor: (runId: Entry["runId"], label: string) => string | null;
   /** How many between these moments of a turn, or in all of it. */
@@ -21,22 +22,33 @@ export interface Refused {
   readonly version: () => number;
 }
 
-const plain = (text: string) => text.replace(/\s+/gu, " ").replace(/…$/u, "").trim();
-/** A command is cut where it stands in a row, so its beginning has to do. */
+/** Codex names the shell around a command and the folder it runs in, but only while it asks. */
+const plain = (text: string) =>
+  text
+    .replace(/\s+/gu, " ")
+    .replace(/^(?:\/\S*\/)?(?:ba|z|da)?sh -l?c /u, "")
+    .replace(/ cwd \/\S*$/u, "")
+    .replace(/["'\\]/gu, "")
+    .replace(/…$/u, "")
+    .trim();
+const isPath = (text: string) => /^\S+$/u.test(text);
+/** A command is cut where it stands in a row, so its beginning has to do. A file is named from the project or in full. */
 export const isSameCall = (one: string, other: string) => {
   const [a, b] = [plain(one), plain(other)];
-  return a !== "" && b !== "" && (a.startsWith(b) || b.startsWith(a));
+  if (a === "" || b === "") return false;
+  if (isPath(a) && isPath(b) && (a.endsWith(`/${b}`) || b.endsWith(`/${a}`))) return true;
+  return a.startsWith(b) || b.startsWith(a);
 };
 
 /** Both clocks are close, but not the same. */
 const SLACK_MS = 2_000;
 
-export function createRefused(now: () => number, turn: () => Entry["runId"]): Refused {
+export function createRefused(turn: () => Entry["runId"]): Refused {
   const all: Array<Refusal> = [];
   const summaries = new Map<string, string>();
   return {
-    add: ({ detail }, words) =>
-      void all.push({ detail: detail ?? "", words, runId: turn(), at: now() }),
+    add: ({ detail }, words, at) =>
+      void all.push({ detail: detail ?? "", words, runId: turn(), at }),
     wordsFor: (runId, label) =>
       all.findLast((each) => each.runId === runId && isSameCall(each.detail, label))?.words ?? null,
     count: (runId, from = 0, to = null) =>

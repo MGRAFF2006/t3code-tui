@@ -251,7 +251,9 @@ export function columnsOf(item: Item, folder: string | null): Neighbours {
           call.kind === "tool"
             ? callOf(call, folder).verb
             : call.kind === "thought"
-              ? "Thought"
+              ? call.live
+                ? "Thinking"
+                : "Thought"
               : "",
         ),
       ),
