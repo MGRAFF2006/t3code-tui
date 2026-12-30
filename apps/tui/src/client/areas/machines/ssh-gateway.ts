@@ -39,6 +39,7 @@ import serverPackage from "../../../../../server/package.json" with { type: "jso
 import { readText, writeText } from "../../files.ts";
 import { readRemote, type Remote } from "../known/remote.ts";
 import { SshFinder, type SshQuestions } from "./ssh.ts";
+import { startProblem } from "./ssh-reason.ts";
 import { layerReady } from "./ssh-ready.ts";
 import { Allowed, layerAllowed } from "./ssh-spawn.ts";
 import { layerTied } from "./tied.ts";
@@ -158,7 +159,11 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
     if (version === null) return yield* doesNotRun(target);
     const started = yield* attempt(remote.idleVersion ?? version);
     if (started._tag === "Success") return started.success;
-    return yield* cannotPrepare(started.failure);
+    const said = started.failure instanceof Error ? started.failure.message : "";
+    const why = startProblem(said, target.alias || target.hostname, remote.idleVersion ?? version);
+    return why === null
+      ? yield* cannotPrepare(started.failure)
+      : yield* new ConnectionTransientError({ reason: "remote-unavailable", detail: why });
   });
 
   const identify = Effect.fn("TuiSsh.identify")(function* (
