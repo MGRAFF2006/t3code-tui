@@ -3,6 +3,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { SYMBOLS } from "../../ui/icons.ts";
 import { withMachine } from "../projects/add.ts";
 import type { Action, App, PickRow } from "../types.ts";
+import { createTicks } from "./ticks.ts";
 
 const tick = (on: boolean) => [{ text: on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } }];
 const clean = (text: string) => text.trim().replace(/^#/u, "");
@@ -11,18 +12,24 @@ function openTags(app: App): void {
   const start = app.target();
   if (!start) return;
   const { ref, title } = start;
-  const now = () => app.rowOf(ref)?.tags ?? [];
+  const ticks = createTicks(
+    () => app.rowOf(ref)?.tags ?? [],
+    async (all) => {
+      const done = await app.act(() => app.client.setTags(ref, all));
+      app.redraw();
+      return done;
+    },
+  );
   const known = () =>
     [
       ...new Set(
         app
           .overview()
           .threads.filter((row) => row.ref.environmentId === ref.environmentId)
-          .flatMap(({ tags }) => tags),
+          .flatMap(({ tags }) => tags)
+          .concat(ticks.now()),
       ),
     ].toSorted();
-  const put = (tags: ReadonlyArray<string>) =>
-    void app.act(() => app.client.setTags(ref, tags)).then(() => app.redraw());
   app.open({
     kind: "pick",
     title: `Tags of ${title}`,
@@ -32,7 +39,7 @@ function openTags(app: App): void {
     rows: (query): ReadonlyArray<PickRow> => {
       const typed = clean(query);
       const all = known();
-      const own = now();
+      const own = ticks.now();
       return [
         ...all
           .filter((tag) => tag.toLowerCase().includes(typed.toLowerCase()))
@@ -44,7 +51,7 @@ function openTags(app: App): void {
               title: tag,
               bold: on,
               keep: true,
-              run: () => put(on ? own.filter((each) => each !== tag) : [...own, tag]),
+              run: () => ticks.turn(tag, !on),
             };
           }),
         ...(typed === "" || all.includes(typed)
@@ -55,7 +62,7 @@ function openTags(app: App): void {
                 before: tick(false),
                 title: `New tag ${typed}`,
                 keep: true,
-                run: () => put([...own, typed]),
+                run: () => ticks.turn(typed, true),
               },
             ]),
       ];
@@ -66,15 +73,21 @@ function openTags(app: App): void {
 function openFilter(app: App, environmentId: EnvironmentId, label: string): void {
   const filter = app.client.tagFilter(environmentId);
   const stop = filter.subscribe(() => app.redraw("data"));
-  const change = (next: { readonly on?: boolean; readonly hidden?: ReadonlyArray<string> }) =>
-    void app.act(() => app.client.setTagFilter(environmentId, next));
+  const change = (next: Parameters<App["client"]["setTagFilter"]>[1]) =>
+    app.act(() => app.client.setTagFilter(environmentId, next));
+  // Whoever picks a tag wants it hidden now, not only once something else is switched on.
+  const ticks = createTicks(
+    () => filter.get().hidden,
+    (hidden, isPicked) => change({ hidden, ...(isPicked && { on: true }) }),
+  );
   app.open({
     kind: "pick",
     title: `Hide threads by tag on ${label}`,
     placeholder: "Type to filter",
     enter: "change",
     rows: (query): ReadonlyArray<PickRow> => {
-      const { on, hidden, known } = filter.get();
+      const { on, known } = filter.get();
+      const hidden = ticks.now();
       const typed = clean(query).toLowerCase();
       return [
         {
@@ -82,7 +95,7 @@ function openFilter(app: App, environmentId: EnvironmentId, label: string): void
           title: on ? "Threads with these tags are hidden" : "No thread is hidden",
           note: "in every app of this machine",
           keep: true,
-          run: () => change({ on: !on }),
+          run: () => void change({ on: !on }),
         },
         ...known
           .filter((tag) => tag.toLowerCase().includes(typed))
@@ -94,13 +107,7 @@ function openFilter(app: App, environmentId: EnvironmentId, label: string): void
               title: tag,
               bold: isHidden && on,
               keep: true,
-              // Whoever picks a tag wants it hidden now, not only once something else is switched on.
-              run: () =>
-                change(
-                  isHidden
-                    ? { hidden: hidden.filter((each) => each !== tag) }
-                    : { on: true, hidden: [...hidden, tag] },
-                ),
+              run: () => ticks.turn(tag, !isHidden),
             };
           }),
       ];
