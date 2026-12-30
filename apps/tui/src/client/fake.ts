@@ -1,7 +1,7 @@
 /** A T3Client without a server: fixed data, no clock, no network. Screens and their tests run on it. */
 // oxlint-disable effecttsgo/global-timers -- a plain fake outside any Effect runtime
 import {
-  type EnvironmentId,
+  EnvironmentId,
   type RuntimeRequestId,
   ProjectId,
   ThreadId,
@@ -47,6 +47,7 @@ import {
   type FakeDefinitions,
   fakeWorkflowDefinitions,
 } from "./areas/workflows/definitions-fake.ts";
+import { fakeKnown, type KnownControls } from "./areas/known/fake.ts";
 import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakePrompts } from "./areas/prompts/fake.ts";
@@ -65,6 +66,7 @@ import {
   FAKE_NOW,
   fakeEntries,
   fakeHosts,
+  fakeLaptop,
   fakeModels,
   fakeOlderEntries,
   fakeProjects,
@@ -99,7 +101,13 @@ import { threadControls } from "./view.ts";
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 
 export interface FakeControls
-  extends SimulationControls, ProviderControls, MachineControls, LinkControls, GuestControls {
+  extends
+    SimulationControls,
+    ProviderControls,
+    MachineControls,
+    KnownControls,
+    LinkControls,
+    GuestControls {
   /**
    * Every working thread gets one more word group. After the last one the turn ends, in plan mode with a plan. A message
    * that speaks of a "picture" lets the agent open one first.
@@ -152,7 +160,11 @@ const SECTIONS = ["pinned", "active", "snoozed", "settled"];
 const section = (row: ThreadRow) =>
   SECTIONS.indexOf(row.shelf === "active" ? (row.pinned ? "pinned" : "active") : row.shelf);
 
-export function createFakeClient(options: { readonly cached?: boolean } = {}): FakeClient {
+/** `away`: the program runs on a laptop with nothing open. All the work is on homelab-dev, which only the laptop knows. */
+export function createFakeClient(
+  options: { readonly cached?: boolean; readonly away?: "answers" | "silent" } = {},
+): FakeClient {
+  const away = options.away ?? null;
   const entries = new Map<string, Entry>();
   const newDrafts = new Map<string, FakeDraft>();
   const simulation = createSimulation(
@@ -201,14 +213,23 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
 
   let hosts: ReadonlyArray<Host> = options.cached
     ? fakeHosts.map((host) => ({ ...host, phase: "connecting" as const, problem: null }))
-    : fakeHosts;
+    : away !== null
+      ? [fakeLaptop.host]
+      : fakeHosts;
   let freshness: Overview["freshness"] = options.cached ? "cached" : "live";
   let sequence = 0;
   for (const entry of fakeEntries()) adopt(entry);
+  if (away !== null) for (const entry of fakeLaptop.entries()) adopt(entry);
 
   const rows = () => {
     const placed = arrange(
-      [...entries.values()].map((entry) => entry.row).toSorted((a, b) => section(a) - section(b)),
+      [...entries.values()]
+        .map((entry) => entry.row)
+        .filter(
+          ({ ref }) =>
+            away === null || hosts.some((host) => host.environmentId === ref.environmentId),
+        )
+        .toSorted((a, b) => section(a) - section(b)),
     );
     for (const row of placed) entries.get(row.key)!.row = row;
     return placed;
@@ -217,7 +238,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     problem: null,
     freshness,
     hosts,
-    projects: Object.values(fakeProjects),
+    projects: away === null ? Object.values(fakeProjects) : [fakeLaptop.project],
     threads: rows(),
   });
   const counted = (projects: Overview["projects"]) => {
@@ -528,7 +549,21 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     return sent.ok ? { ...sent, ref } : sent;
   };
   const beforeSettled = new Map<string, ThreadRow>();
-  const held = fakeOlderEntries();
+  const held = fakeOlderEntries(away === null ? undefined : fakeLaptop.project);
+  const known = fakeKnown(simulation, away, {
+    hosts: () => overview.get().hosts,
+    arrive: (name) => {
+      const host = fakeHosts.find(({ label }) => label === name);
+      if (!host) return EnvironmentId.make(`fake-${name}`);
+      hosts = [...hosts, { ...host, local: false }];
+      overview.set({
+        ...overview.get(),
+        projects: [...Object.values(fakeProjects), ...overview.get().projects],
+      });
+      publish();
+      return host.environmentId;
+    },
+  });
   const {
     print: printInTerminal,
     endAll: endTerminalsOf,
@@ -630,6 +665,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
     ...machines.area,
+    ...known.area,
     ...between.area,
     ...guests.area,
     ...fakeAccess(simulation, FAKE_NOW, (environmentId, label) => {
@@ -830,6 +866,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...simulation.controls,
       ...providers.controls,
       ...machines.controls,
+      ...known.controls,
       ...between.controls,
       ...guests.controls,
       changeFileBehind: changeBehind,

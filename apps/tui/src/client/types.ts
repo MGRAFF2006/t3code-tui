@@ -57,6 +57,7 @@ import type { ServiceArea } from "./areas/services/types.ts";
 import type { EarlierArea } from "./areas/earlier/types.ts";
 import type { WorkflowDefinitionArea } from "./areas/workflows/definitions.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
+import type { KnownArea } from "./areas/known/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
@@ -545,6 +546,7 @@ export interface T3Client
     CloneArea,
     SettingsArea,
     MachinesArea,
+    KnownArea,
     LinkArea,
     ManageArea,
     ScheduleArea,

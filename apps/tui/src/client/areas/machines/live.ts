@@ -26,7 +26,6 @@ import { serverUpdateSkipReason, updatableMachine } from "@t3tools/client-runtim
 import { AuthEnvironmentMaintainScope, sessionGrantsScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ExecutionEnvironmentPlatform } from "@t3tools/contracts/environment";
-import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
 import { type CliReleaseChannel, cliReleaseChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Effect from "effect/Effect";
@@ -39,15 +38,7 @@ import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { newestRelease } from "./releases.ts";
 import type { SshQuestions } from "./ssh.ts";
-import { parseSshTarget } from "./target.ts";
-import type {
-  Machine,
-  MachineList,
-  MachinesArea,
-  MachinesState,
-  MachineUpdate,
-  SshSetupState,
-} from "./types.ts";
+import type { Machine, MachineList, MachinesArea, MachinesState, MachineUpdate } from "./types.ts";
 
 const QUIET = { reportFailure: false } as const;
 const GONE = "This machine is not saved here any more.";
@@ -63,7 +54,11 @@ const systemOf = ({ os, arch }: ExecutionEnvironmentPlatform) => {
   return name === null ? null : arch === "other" ? name : `${name} ${arch}`;
 };
 
-export function createMachineList(services: Asker, questions: SshQuestions): MachinesArea {
+export function createMachineList(
+  services: Asker,
+  questions: SshQuestions,
+  connectSsh: MachinesArea["addSsh"],
+): MachinesArea {
   const { atoms, registry, hostLabel } = services;
   const onboarding = ConnectionOnboarding.ConnectionOnboarding;
   const pair = createRuntimeCommand(atoms.runtime, {
@@ -75,23 +70,6 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
     label: "tui:change-address",
     execute: (input: ConnectionOnboarding.BearerConnectionUpdateInput) =>
       onboarding.pipe(Effect.flatMap((service) => service.updateBearer(input))),
-  });
-  const register = createRuntimeCommand(atoms.runtime, {
-    label: "tui:add-ssh",
-    execute: Effect.fn("TuiSsh.add")(function* (typed: DesktopSshEnvironmentTarget) {
-      const service = yield* onboarding;
-      // `ssh` knows the user and the port of an alias. What was typed wins.
-      const known = yield* Effect.promise(() => import("./ssh-hosts.ts")).pipe(
-        Effect.flatMap(({ resolveHost }) => resolveHost(typed.alias)),
-      );
-      return yield* service.registerSsh({
-        target: {
-          ...known,
-          username: typed.username ?? known.username,
-          port: typed.port ?? known.port,
-        },
-      });
-    }),
   });
   const describeOutdated = createOutdatedServerDescriptionCommand(atoms.runtime);
   const updateOutdated = createOutdatedServerUpdateCommand(atoms.runtime);
@@ -424,40 +402,7 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         ? failure("Your SSH configuration could not be read.")
         : { ok: true, hosts };
     },
-    addSsh: (host) => {
-      const state = createSignal<SshSetupState>({
-        state: "running",
-        problem: null,
-        environmentId: null,
-      });
-      const stopped = new AbortController();
-      const target = parseSshTarget(host);
-      const run = async () => {
-        if (typeof target === "string")
-          return state.set({ ...state.get(), state: "failed", problem: target });
-        const result = await runAtomCommand(registry, register, target, {
-          ...QUIET,
-          signal: stopped.signal,
-        });
-        if (result._tag === "Success")
-          return state.set({ state: "done", problem: null, environmentId: result.value });
-        const failed = commandResult(result, target.hostname, "The machine could not be set up.");
-        state.set({
-          state: stopped.signal.aborted ? "cancelled" : "failed",
-          problem: stopped.signal.aborted || failed.ok ? null : failed.message,
-          environmentId: null,
-        });
-      };
-      queueMicrotask(() => void run());
-      return {
-        get: state.get,
-        subscribe: state.subscribe,
-        cancel: () => stopped.abort(),
-        close: () => {
-          if (state.get().state === "running") stopped.abort();
-        },
-      };
-    },
+    addSsh: connectSsh,
     sshQuestions: questions.signal,
     answerSsh: questions.answer,
   };

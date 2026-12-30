@@ -2,7 +2,9 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { Host } from "../../types.ts";
-import type { Machine, MachinesArea, MachinesState, SshQuestion, SshSetupState } from "./types.ts";
+import { fakeSetup, fakeSshSteps } from "../known/fake.ts";
+import type { SetupFailure } from "../known/types.ts";
+import type { Machine, MachinesArea, MachinesState, SshQuestion } from "./types.ts";
 
 const SSH_HOSTS = [
   { name: "homelab", address: "192.168.178.20", from: "config" },
@@ -209,25 +211,19 @@ export function fakeMachines(
       sshHosts: () =>
         simulation.act("sshHosts", null, () => ({ ok: true as const, hosts: SSH_HOSTS })),
       addSsh: (host) => {
-        const setup = createSignal<SshSetupState>({
-          state: "running",
-          problem: null,
-          environmentId: null,
-        });
-        const running = () => setup.get().state === "running";
-        const end = (state: SshSetupState["state"], problem: string | null) => {
-          if (running()) setup.set({ ...setup.get(), state, problem });
-        };
-        const run = async () => {
+        const setup = fakeSetup(simulation, async (steps) => {
+          const failed = (kind: SetupFailure["kind"], text: string) =>
+            steps.fail({ kind, text, addresses: [], older: null, left: ["by link"] });
           for (let attempt = 1; asks; attempt += 1) {
             const answer = await ask(host, attempt);
-            if (answer === null) return end("failed", `Signing in to ${host} was cancelled.`);
+            if (answer === null) return failed("ssh", `Signing in to ${host} was cancelled.`);
             asks = answer === "wrong";
           }
-          const id = EnvironmentId.make(`fake-ssh-${host}`);
+          if (!(await fakeSshSteps(host, steps))) return;
           const result = await simulation.act("addSsh", null, () => null);
-          if (result !== null) return end("failed", result.message);
-          if (!running()) return;
+          if (result !== null) return failed("ssh", result.message);
+          if (!steps.running()) return;
+          const id = EnvironmentId.make(`fake-ssh-${host}`);
           const now = list().get();
           list().set({
             ...now,
@@ -254,17 +250,14 @@ export function fakeMachines(
               },
             ],
           });
-          setup.set({ state: "done", problem: null, environmentId: id });
-        };
-        void run();
+          steps.done(id);
+        });
         return {
-          get: setup.get,
-          subscribe: setup.subscribe,
+          ...setup,
           cancel: () => {
-            end("cancelled", null);
+            setup.cancel();
             questions.set({ questions: [] });
           },
-          close: () => {},
         };
       },
       sshQuestions: questions,

@@ -58,6 +58,8 @@ const OPEN: {
   limitSources: (client, environmentId) => client.limitSources(environmentId),
   agentSettings: (client, environmentId, id) => client.agentSettings(environmentId, id),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
+  knownMachines: (client) => client.knownMachines(),
+  connectKnown: (client, id, way) => client.connectKnown(id, way),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,
   providers: (client, environmentId) => client.providers(environmentId),

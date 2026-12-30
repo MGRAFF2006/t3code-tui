@@ -1,6 +1,7 @@
 /** The machines this client knows: the ways to reach each one, setting one up over SSH, and updating T3 Code there. */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Failure, Host, Result, Signal } from "../../types.ts";
+import type { Setup } from "../known/types.ts";
 
 export interface MachineRoute {
   readonly id: string;
@@ -114,17 +115,6 @@ export interface SshHost {
   readonly from: "config" | "known hosts";
 }
 
-export interface SshSetupState {
-  readonly state: "running" | "done" | "failed" | "cancelled";
-  readonly problem: string | null;
-  readonly environmentId: EnvironmentId | null;
-}
-
-export interface SshSetup extends Signal<SshSetupState> {
-  readonly cancel: () => void;
-  readonly close: () => void;
-}
-
 /** `ssh` needs a password or the passphrase of a key. */
 export interface SshQuestion {
   readonly id: string;
@@ -145,10 +135,10 @@ export interface MachinesArea {
     { readonly ok: true; readonly hosts: ReadonlyArray<SshHost> } | Failure
   >;
   /**
-   * Finds or starts T3 Code on `host` (an alias, `user@host`, `host:port` or `ssh://…`), installs it when it is missing,
-   * and saves the machine. A first install takes minutes.
+   * Finds T3 Code on `host` (an alias, `user@host`, `host:port` or `ssh://…`) and saves the machine. When it does not run
+   * there it asks before it starts or installs it. A first install takes minutes.
    */
-  readonly addSsh: (host: string) => SshSetup;
+  readonly addSsh: (host: string) => Setup;
   /** Open for a new machine, and whenever a saved one connects again. Oldest first. */
   readonly sshQuestions: Signal<{ readonly questions: ReadonlyArray<SshQuestion> }>;
   /** The answer goes to `ssh` and is not kept. null stops the connection. */

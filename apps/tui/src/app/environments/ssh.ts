@@ -1,36 +1,69 @@
 /** T3 Code on a machine that only SSH reaches: found or started there, and installed when it is missing. */
-import type { SshHost, SshSetup } from "../../client/areas/machines/types.ts";
+import type { Setup, SetupQuestion } from "../../client/areas/known/types.ts";
+import type { SshHost } from "../../client/areas/machines/types.ts";
 import type { Action, App } from "../types.ts";
 
-const running = new WeakMap<App["client"], Map<string, SshSetup>>();
+const running = new WeakMap<App["client"], Map<string, Setup>>();
 const setups = (app: App) => {
-  const known = running.get(app.client) ?? new Map<string, SshSetup>();
+  const known = running.get(app.client) ?? new Map<string, Setup>();
   running.set(app.client, known);
   return known;
 };
+
+const LATER = "It goes on running there, and is started again when this program connects later.";
+/** Nothing is started or installed on another machine without this yes. */
+function askSetup(app: App, setup: Setup, question: SetupQuestion): void {
+  const { kind, machine, command, version, folder } = question;
+  const starts = kind === "start";
+  let yes = false;
+  app.open({
+    kind: "choose",
+    title: starts ? `Start T3 on ${machine}?` : `Install T3 on ${machine}?`,
+    text: starts
+      ? `T3 Code ${version} is there and does not run. This runs there: ${command}. ${LATER}`
+      : `T3 Code is not there. Version ${version} is downloaded into ${folder ?? "its folder"}, and this runs there then: ${command}. ${LATER}`,
+    answers: [
+      {
+        key: "y",
+        label: starts ? "Start it" : "Install and start it",
+        run: () => {
+          yes = true;
+          setup.answer(true);
+        },
+      },
+      { key: "n", label: "Not now", run: () => {} },
+    ],
+    // Esc is a no as well. The sheet is closed before its answer runs.
+    closed: () => queueMicrotask(() => !yes && setup.answer(false)),
+  });
+}
 
 function connect(app: App, host: string): void {
   const setup = app.client.addSsh(host);
   setups(app).set(host, setup);
   let stop = () => {};
+  let asked = false;
   const ended = new Promise<void>((resolve) => {
     const look = () => {
-      if (setup.get().state !== "running") resolve();
+      const { state, question } = setup.get();
+      if (state === "asks" && question && !asked) {
+        asked = true;
+        askSetup(app, setup, question);
+      }
+      if (state === "done" || state === "failed" || state === "cancelled") resolve();
     };
     stop = setup.subscribe(look);
     look();
   });
-  void app
-    .busy(`Setting up T3 Code on ${host}. The first time takes some minutes`, ended)
-    .then(() => {
-      stop();
-      setups(app).delete(host);
-      const { state, problem } = setup.get();
-      setup.close();
-      if (state === "done") app.say(`${host} is connected and remembered.`);
-      else if (state === "cancelled") app.say(`Stopped connecting to ${host}.`);
-      else app.fail(problem ?? `${host} could not be connected.`, () => connect(app, host));
-    });
+  void app.busy(`Connecting to ${host} over SSH`, ended).then(() => {
+    stop();
+    setups(app).delete(host);
+    const { state, failure } = setup.get();
+    setup.close();
+    if (state === "done") app.say(`${host} is connected and remembered.`);
+    else if (state === "cancelled") app.say(`Stopped connecting to ${host}.`);
+    else app.fail(failure?.text ?? `${host} could not be connected.`, () => connect(app, host));
+  });
 }
 
 export function openSsh(app: App): void {

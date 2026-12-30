@@ -16,7 +16,13 @@ const TITLES = [
 ];
 
 export function demoClient(demo: Demo): { readonly client: T3Client; readonly clock: Clock } {
-  const client: FakeClient = createFakeClient({ cached: demo === "cached" || demo === "slow" });
+  const client: FakeClient = createFakeClient({
+    cached: demo === "cached" || demo === "slow",
+    // A laptop with nothing open, and the machine with the work is known through it.
+    ...(demo === "away" && { away: "answers" }),
+    ...(demo === "silent" && { away: "silent" }),
+  });
+  if (demo === "away" || demo === "silent") client.fake.latency(700);
   const { fake } = client;
   const [home, away] = client.overview.get().hosts.map((host) => host.environmentId);
   fake.play(STEP_MS);
