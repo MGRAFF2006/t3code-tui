@@ -2,9 +2,11 @@
 import type { ThreadRow } from "../../client/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { Action, App } from "../types.ts";
+import { moment } from "../format.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
 import type { ThreadList } from "./page.ts";
 import { nextForYou } from "./state.ts";
+import { readWhen } from "./when.ts";
 
 const BOTH = ["list", "read"];
 /** Letters of a title in what is said about it. */
@@ -42,7 +44,23 @@ const undoSettle = (app: App, { ref, shelf, snoozedUntil }: ThreadRow, settled: 
       ? app.client.snooze(ref, snoozedUntil)
       : app.client.undoSettle(ref);
 
+/** The turn is over, but a subagent or something in the background goes on. T3 would settle it without a word. */
 function settle(app: App, row: ThreadRow) {
+  if (row.shelf === "settled" || row.status !== "waiting") {
+    settleNow(app, row);
+    return;
+  }
+  app.open({
+    kind: "choose",
+    title: "Something still works here",
+    text: "A subagent or work in the background has not finished. It goes on out of sight once the thread is settled.",
+    answers: [
+      { key: "n", label: "Leave it in the list", run: () => {} },
+      { key: "y", label: "Settle it all the same", run: () => settleNow(app, row) },
+    ],
+  });
+}
+function settleNow(app: App, row: ThreadRow) {
   const { shelf, ref } = row;
   const settled = shelf === "settled";
   void app
@@ -61,7 +79,10 @@ function settleAll(app: App, rows: ReadonlyArray<ThreadRow>) {
   const settled = rows.every(({ shelf }) => shelf === "settled");
   const meant = rows.filter(({ shelf }) => settled || shelf !== "settled");
   void withAll(app, meant, {
-    can: (row) => canSettle(app, row),
+    can: (row) =>
+      row.status === "waiting" && !settled
+        ? "Something still works here. Settle it on its own."
+        : canSettle(app, row),
     run: ({ ref }) => app.client.settle(ref, !settled),
     undo: (row) => undoSettle(app, row, settled),
     words: settled ? "reopened" : "settled",
@@ -72,6 +93,22 @@ const undoSnooze = (app: App, { ref, shelf, snoozedUntil }: ThreadRow) =>
   shelf === "settled"
     ? app.client.settle(ref, true)
     : app.client.snooze(ref, shelf === "snoozed" ? snoozedUntil : null);
+
+function askWhen(app: App, title: string, use: (until: number | null, words: string) => void) {
+  app.open({
+    kind: "ask",
+    title: `${title} until`,
+    placeholder: "3h, 2 days, 18:00, tomorrow 9:00, friday, 2027-01-05 09:00",
+    enter: "snooze",
+    run: (text) => {
+      const now = app.clock.now();
+      const read = readWhen(text, now);
+      if (!read.ok) return read.message;
+      use(read.at, moment(read.at, now));
+      return null;
+    },
+  });
+}
 
 function chooseSnooze(
   app: App,
@@ -84,12 +121,15 @@ function chooseSnooze(
     app.open({
       kind: "choose",
       title,
-      answers: choices.slice(0, 9).map(({ label, when, until }, index) => ({
-        key: String(index + 1),
-        label: label.padEnd(names),
-        note: when,
-        run: () => use(until, [label, when].filter(Boolean).join(", ")),
-      })),
+      answers: [
+        ...choices.slice(0, 8).map(({ label, when, until }, index) => ({
+          key: String(index + 1),
+          label: label.padEnd(names),
+          note: when,
+          run: () => use(until, [label, when].filter(Boolean).join(", ")),
+        })),
+        { key: "c", label: "Another time", run: () => askWhen(app, title, use) },
+      ],
     });
   });
 }

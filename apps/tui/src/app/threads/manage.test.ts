@@ -1,4 +1,6 @@
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
+import { createSignal } from "../../client/signal.ts";
 import { createTestApp } from "../testing.ts";
 import { asMarkdown } from "./export.ts";
 
@@ -51,4 +53,30 @@ it("writes a conversation as Markdown, from its first message on", async () => {
   const text = asMarkdown(thread, test.client.open(thread.ref).get().entries);
   expect(text).toMatch(/^# Move member list to server rendering\n/u);
   expect(text).toMatch(/## You, 20\d\d-[\s\S]+Render the member list[\s\S]+## Agent/u);
+});
+
+it("asks before it settles a thread whose subagent still works", async () => {
+  const client = createFakeClient();
+  const overview = createSignal({
+    ...client.overview.get(),
+    threads: client.overview
+      .get()
+      .threads.map((each) =>
+        each.title.startsWith("Move member") ? { ...each, status: "waiting" as const } : each,
+      ),
+  });
+  const settle = vi.spyOn(client, "settle");
+  const test = createTestApp({ client: { ...client, overview } });
+  await test.play("<ctrl+k>member<enter><escape>s");
+  expect(test.screen.text()).toContain("Something still works here");
+  await test.play("n");
+  expect(settle).not.toHaveBeenCalled();
+});
+
+it("snoozes until a time that was typed", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter><escape>z", "c", "bald<enter>");
+  expect(test.screen.text()).toContain("Write it like 3h");
+  await test.play("<ctrl+u>2 days<enter>");
+  expect(row(test, "Move member")?.shelf).toBe("snoozed");
 });

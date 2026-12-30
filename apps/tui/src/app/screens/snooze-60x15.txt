@@ -4,33 +4,33 @@
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
- ? Which date format for the training…  judo-club-site  19m
-   ↓ 6 more
+   ↓ 7 more, 1 needs you
  ▸ 1 snoozed   ▸ 61 settled
  Snooze ────────────────────────────────────────────────────
    1  In 1 hour     22:00
    2  In 3 hours    00:00
    3  Tomorrow      09:00
    4  Indefinitely
+   c  Another time
 ────────────────────────────────────────────────────────────
  scoreboard  Pinned
- 1 2 3 4 choose   Esc back                       ? all keys
+ 1 2 3 4 c choose   Esc back                     ? all keys
 ------------------------------------------------------------
  aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
-   dddddddd
+   ddddddddddccccccccccc
  ddddddddddd   dddddddddddd
  aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaa            ddddddd
    aaa            ddddddd
    aaa            ddddddd
    aaa
+   aaa
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
            dddddddd
- aaaaaaaddddddd   aaaddddd                       addddddddd
+ aaaaaaaaaddddddd   aaaddddd                     addddddddd
 ------------------------------------------------------------
 a  text bold
 b  woke
