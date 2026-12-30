@@ -78,8 +78,7 @@ export function createSoon(
             ] as const
           ).find(([key]) => before[key] !== null && before[key] !== now[key]);
           if (other === undefined) start();
-          else
-            app.fail(`Not started. ${other[1]} now. Enter starts it so.`);
+          else app.fail(`Not started. ${other[1]} now. Enter starts it so.`);
         }
       };
       if (!page.isFinding() && isGone()) {

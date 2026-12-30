@@ -90,5 +90,5 @@ it("opens tabs with a profile of one's own, and removes it with what it holds", 
   await test.play("<escape>", "m", "browser profiles<enter>", "work<enter>", "3");
   expect(tabsOf(test).some((tab) => tab.profile === profile)).toBe(false);
   await test.play("m", "browser profiles<enter>");
-  expect(test.screen.text()).not.toContain("Work");
+  expect(test.screen.text()).not.toMatch(/Work(?!ing)/u);
 });

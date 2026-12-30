@@ -7,7 +7,7 @@ it("adds a machine over SSH, asks for its password without showing it, and again
   const test = createTestApp();
   answerSshQuestions(test.app);
   test.client.fake.sshAsks();
-  await test.play("<ctrl+k>connect over ssh<enter>", "mathis@neu<enter>");
+  await test.play("<ctrl+k>connect a machine<enter>", "mathis@neu<enter>");
   expect(test.screen.text()).toContain("Password for mathis@neu");
   await test.play("wrong");
   expect(test.screen.text()).not.toContain("wrong");

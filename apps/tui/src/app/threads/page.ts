@@ -17,12 +17,16 @@ import {
 } from "../../ui/blocks/list.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
+import { knownIn, missing, noteWork } from "../connect/known.ts";
+import { connecting, stopConnecting } from "../connect/setup.ts";
+import { aboutFirst, enterFirst, firstItems, firstMark, isEmpty, isFirstRow } from "./first.ts";
 import { waiting } from "./state.ts";
 import { HOLD_MS, isWorking, place, type Placed, WORKING } from "./working.ts";
 import { isAway } from "./steady.ts";
@@ -41,6 +45,8 @@ const OPENED_ROWS = 5;
 /** Cells for the name of a machine beside the title. */
 const NAME = 20;
 const needWords = (threads: number) => `${threads} ${threads === 1 ? "needs" : "need"} you`;
+/** So long the bar still goes to a thread that waits, after a machine connected. */
+const ARRIVE_MS = 3_000;
 const CLOSED = "closed-groups";
 const MOST_CLOSED = 100;
 const EMPTY: Arranged = { body: [], pinned: [] };
@@ -100,6 +106,22 @@ export function createThreadList(app: App): ThreadList {
   };
   /** Where "Working" is, when none of it is in sight. */
   let working: "above" | "below" | null = null;
+  let wasFirst = false;
+  let led: string | null = null;
+  let arrivesUntil = -Infinity;
+
+  const known = knownIn(app);
+  known.subscribe(() => app.redraw("data"));
+  const absent = () => missing(app, known.get().machines);
+  /** Nothing is open, so the rows lead to where something may be. */
+  const isFirst = () => query().trim() === "" && !typing && isEmpty(app);
+  /** Those that are at least there. One that lost its access and has no threads here stands in a line of its own. */
+  const present = () => {
+    const names = new Set(absent().map(({ name }) => name));
+    return app
+      .overview()
+      .hosts.filter(({ label, phase }) => phase === "connected" || !names.has(label));
+  };
 
   const query = () => (filter ? lineText(filter) : "");
   const marked = (): ThreadRow | null =>
@@ -111,6 +133,8 @@ export function createThreadList(app: App): ThreadList {
   const set = (next: ListState) => {
     // Whoever moves the mark does not want it back at the open thread.
     followed = app.openKey();
+    led = null;
+    arrivesUntil = -Infinity;
     state = next;
     app.redraw();
   };
@@ -165,11 +189,13 @@ export function createThreadList(app: App): ThreadList {
     const row = marked();
     typing = false;
     if (row) app.openThread(row.ref);
+    else if (state.mark !== null && isFirstRow(state.mark))
+      enterFirst(app, known.get().machines, state.mark);
     else if (state.mark !== null) toggle(state.mark);
   };
 
   const machine = (): ReadonlyArray<Span> => {
-    const { hosts } = app.overview();
+    const hosts = present();
     const lost = hosts.filter((host) => host.phase !== "connected");
     const name = (host: Host) => shorten(host.label, NAME);
     const first = lost[0];
@@ -190,10 +216,30 @@ export function createThreadList(app: App): ThreadList {
 
   /** Whose threads these are. */
   const machines = (): string => {
-    const names = app.overview().hosts.map(({ label }) => shorten(label, NAME));
+    const names = present().map(({ label }) => shorten(label, NAME));
     return names.length < 3
       ? names.toSorted((a, b) => a.localeCompare(b)).join(", ")
       : count(names.length, "machine");
+  };
+
+  /** `homelab-dev is not connected`, in a line above the rows that nobody has to pass. */
+  const absence = (width: number) => {
+    const all = absent();
+    const [first, ...others] = all;
+    if (!first || isFirst()) return null;
+    const running = connecting(app).find(({ name }) => all.some((each) => each.name === name));
+    const name = shorten(first.name, NAME);
+    const seconds = running ? Math.floor((app.clock.now() - running.since) / 1_000) : 0;
+    const words = running
+      ? `${shorten(running.name, NAME)} is connecting, ${seconds}s`
+      : others.length === 0
+        ? `${name} is not connected`
+        : `${name} and ${others.length} more are not connected`;
+    const key = running ? "" : app.table.keyOf(app.table.find("connect.machine")!);
+    const label = others.length === 0 ? " connect it" : " connect";
+    const cells =
+      key === "" || width < words.length + label.length + 8 ? 0 : key.length + label.length;
+    return { words, key, label, cells };
   };
 
   const nothingHere = (): string => {
@@ -279,7 +325,7 @@ export function createThreadList(app: App): ThreadList {
     title: () => ({ text: "Threads", where: machines(), always: true }),
     places: () => ["list"],
     hints: () =>
-      app.overview().threads.length === 0
+      app.overview().threads.length === 0 && !isFirstRow(state.mark)
         ? ["app.new", "app.quit"]
         : typing
           ? [
@@ -296,44 +342,93 @@ export function createThreadList(app: App): ThreadList {
                 "app.menu",
                 { keys: "Esc", label: "none", run: () => app.back() },
               ]
-            : [
-                "page.step",
-                "page.enter",
-                ...(markedAway() ? ["app.goOn"] : []),
-                "page.filter",
-                "thread.settle",
-                "app.quit",
-                "thread.snooze",
-                "app.new",
-                "app.next",
-              ],
+            : isFirstRow(state.mark)
+              ? [
+                  "page.step",
+                  { id: "page.enter", label: aboutFirst(state.mark!).enter },
+                  "app.commands",
+                  "app.quit",
+                ]
+              : [
+                  "page.step",
+                  "page.enter",
+                  ...(markedAway() ? ["app.goOn"] : []),
+                  "page.filter",
+                  "thread.settle",
+                  ...(absent().length > 0 ? ["connect.machine"] : []),
+                  "app.quit",
+                  "thread.snooze",
+                  "app.new",
+                  "app.next",
+                ],
     beside: machine,
+    stop: () => stopConnecting(app),
+    ticking: () => connecting(app).length > 0,
     marked: () => (marked() || ticked().length > 0 ? ["thread"] : markedGroup() ? ["group"] : []),
     thread: () => marked()?.ref ?? null,
-    body: (surface, view) => {
+    body: (whole, view) => {
       const overview = app.overview();
-      const { width } = surface;
+      const { width } = whole;
+      const line = absence(width);
+      const above = line === null ? 0 : view.small ? 1 : 2;
+      if (line) {
+        whole.text(1, 0, [icon("offline", QUIET), quiet(` ${line.words}`)], undefined, width - 2);
+        if (line.cells > 0)
+          whole.text(width - 1 - line.cells, 0, [
+            { text: line.key, style: { bold: true } },
+            quiet(line.label),
+          ]);
+        whole.hit({ x: 0, y: 0, width, height: 1 }, (event) => {
+          if (event.action !== "press" || event.button !== "left") return false;
+          app.table.run("connect.machine");
+          return true;
+        });
+      }
+      const surface = whole.sub({ x: 0, y: above, width, height: whole.height - above });
       height = surface.height;
+      const first = isFirst();
+      const usual = threadColumns(overview, width, app.settings());
+      // The last one says how a machine is known, whatever it is for threads.
+      const columns = first ? [...usual.slice(0, -1), {}] : usual;
       placed = place(overview, app.settings(), app.clock.now() < heldUntil ? placed : null);
       list = arrange(
-        threadItems(overview, {
-          placed,
-          query: query(),
-          open,
-          older: olderNow(),
-          ticked: ticks,
-          closed,
-          width,
-          now: app.clock.now(),
-          look: app.settings(),
-        }),
+        [
+          ...(first ? firstItems(app, known.get().machines, width, columns.length) : []),
+          ...threadItems(overview, {
+            placed,
+            query: query(),
+            open,
+            older: olderNow(),
+            ticked: ticks,
+            closed,
+            width,
+            now: app.clock.now(),
+            look: app.settings(),
+          }),
+        ],
         view.small,
       );
+      // The row it leads to can go while its machine connects.
+      const isLed = led !== null && state.mark === led;
       state = reconcile(state, list, height);
       if (!begun && list.body.length > 0) {
         begun = true;
         wanted ??= waiting(overview)[0]?.key ?? null;
       }
+      // The bar is where Enter leads to the work, also when that is known a moment later, until the person moves it.
+      if (first && (!wasFirst || isLed)) wanted = led = firstMark(app, known.get().machines);
+      // The work is there: it begins as the list always does.
+      if (!first && wasFirst) {
+        state = reconcile(LIST_START, list, height);
+        arrivesUntil = app.clock.now() + ARRIVE_MS;
+      }
+      // The threads of a machine come one after the other, and the first that waits may not be the first.
+      const waits = app.clock.now() < arrivesUntil ? waiting(overview)[0] : undefined;
+      if (waits) {
+        wanted = waits.key;
+        arrivesUntil = -Infinity;
+      }
+      wasFirst = first;
       if (opened !== null) {
         const at = list.body.findIndex((item) => item?.kind === "fold" && item.key === opened);
         opened = null;
@@ -370,7 +465,7 @@ export function createThreadList(app: App): ThreadList {
         callingWords: needWords,
         list,
         state,
-        columns: threadColumns(overview, width, app.settings()),
+        columns,
         focused: view.active,
         open: app.openKey(),
         onClick: (key) => {
@@ -409,7 +504,12 @@ export function createThreadList(app: App): ThreadList {
             : running > 0
               ? [inked(`${running} working`, "working"), { text: key, style: { bold: true } }]
               : [],
-          right: active.length > 0 ? [quiet(count(active.length, "thread"))] : [],
+          right:
+            active.length > 0
+              ? [quiet(count(active.length, "thread"))]
+              : isEmpty(app)
+                ? [quiet("no open threads")]
+                : [],
           ...(key !== "" && { run: () => toPart(by, WORKING) }),
         };
       }
@@ -446,6 +546,7 @@ export function createThreadList(app: App): ThreadList {
         : marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
       if (isBehind) return [];
+      if (isFirstRow(state.mark)) return [quiet(aboutFirst(state.mark!).foot)];
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
     moves: {
@@ -490,5 +591,9 @@ export function createThreadList(app: App): ThreadList {
     },
   };
   app.client.older.subscribe(() => app.redraw("data"));
+  // With a second machine the work is found, however it came.
+  app.client.overview.subscribe(() => {
+    if (app.overview().hosts.filter(({ phase }) => phase === "connected").length > 1) noteWork(app);
+  });
   return page;
 }

@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Code and issues   homelab-dev                                 2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Code and issues   homelab-dev                                 2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   For judo-club/scoreboard
  ! Add keyboard control for penalti…  11m │▎  Comments, reviews and merges                                    judo-club
@@ -12,11 +12,9 @@
    Move member list to server rende…   2h │ ? GitLab  git.club.lan                                              refused
  ○ Refactor the alert rules            1d │
                                           │   Issue trackers
- ▸ 1 snoozed   ▸ 61 settled               │ ✓ Linear judo-club  1 project                                       Someone
+   Working 0                              │ ✓ Linear judo-club  1 project                                       Someone
                                           │
-                                          │ ▸ Connect Jira or Bitbucket
-                                          │
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │ ▸ Connect Jira or Bitbucket
                                           │
                                           │
                                           │
@@ -37,55 +35,57 @@
                                           │
                                           │
                                           │
-──────────────────────────────────────────│ 1 to look at ─────────────────────────────────────────────────── 3 accounts
+                                          │
+                                          │
+─────────────────────────────── 9 threads │ 1 to look at ─────────────────────────────────────────────────── 3 accounts
  scoreboard  Pinned                       │ The exception for judo-club says so.
  ↑↓ move   Enter go to it   o project, machine   Esc back                                                    ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaa   ddddddddddd                                 eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddddd   dd c   dddddddddddddddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- i ddddddddddddddddddddd               dd c
- i ddddddddddddddddddddddddddddddddd  ddd c
- j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   dddddddd
- i dddddddddddddddddddddddddddddd      dd c k       ddddddddddddddddddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c l       dddddddddddddd                                              bbbbbbb
- i dddddddddddddddddddddddd            dd c
-                                          c   dddddddddddddd
- ddddddddddd   dddddddddddd               c k                 ddddddddddd
-                                          c
-                                          c ddddddddddddddddddddddddddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc dddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
-           dddddddd                       c
- aaddddd   aaaaaddddddddd   addddddddddddddddd   aaaddddd                                                    addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ i bbbbbbbbbbbbbbbbbbbbb               bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d k       bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d l       bbbbbbbbbbbbbb                                              ccccccc
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d   bbbbbbbbbbbbbb
+   bbbbbbbbb                              d k                 bbbbbbbbbbb
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d bbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+           bbbbbbbb                       d
+ aabbbbb   aaaaabbbbbbbbb   abbbbbbbbbbbbbbbbb   aaabbbbb                                                    abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  accent on marked
 g  text on marked

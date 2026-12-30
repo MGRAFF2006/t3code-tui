@@ -10,7 +10,7 @@ import { deviceActions } from "./devices/actions.ts";
 import { diffActions } from "./diff/actions.ts";
 import { earlierActions } from "./earlier/actions.ts";
 import { environmentActions } from "./environments/actions.ts";
-import { sshCommands } from "./environments/ssh.ts";
+import { connectCommands } from "./connect/setup.ts";
 import { fileActions } from "./files/actions.ts";
 import { gitActions } from "./git/actions.ts";
 import { keysActions } from "./keys/sheet.ts";
@@ -68,7 +68,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: projectActions, more: cloneCommands },
   { actions: scriptActions },
   { actions: connectActions },
-  { actions: environmentActions, more: sshCommands },
+  { actions: environmentActions, more: connectCommands },
   { actions: settingsActions, more: settingCommands },
   { actions: scheduleActions(() => folder) },
   { actions: workflowActions },

@@ -77,9 +77,11 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
     [
       "Project",
       project?.title ?? none[0],
-      project === null ? none[1] : [project && why !== project.path ? folderHint(app, project) : null, why]
-        .filter(Boolean)
-        .join(", "),
+      project === null
+        ? none[1]
+        : [project && why !== project.path ? folderHint(app, project) : null, why]
+            .filter(Boolean)
+            .join(", "),
     ],
     ...(project?.scratch ? [] : [["Workspace", ...workspace] as const]),
     ...(group === null ? [] : [["Group", group, ""] as const]),

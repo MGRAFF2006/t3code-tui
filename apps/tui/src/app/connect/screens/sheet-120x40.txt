@@ -1,0 +1,92 @@
+120x40, cursor 46,38
+------------------------------------------------------------------------------------------------------------------------
+ Threads   laptop                         │
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Nothing is open here. This is laptop,… │
+                                          │
+   Is your work on another machine?       │
+   homelab-dev            laptop knows it │
+   judo-pi           in your SSH settings │
+   homelab           in your SSH settings │
+   Another machine  over SSH or by a link │
+   New thread                   on laptop │
+                                          │
+ ▸ Settled 61                             │
+                                          │
+                                          │
+                                          │
+                                          │   Enter opens the marked thread
+                                          │   ^N    starts a new one
+                                          │   ^K    finds threads and commands
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ Connect a machine ──────────────────────────────────────────────────────────
+                                          │▎  homelab-dev                                               laptop knows it
+                                          │   judo-pi  pi@192.0.2.14                               in your SSH settings
+                                          │   homelab  root@192.0.2.10                             in your SSH settings
+                                          │   By a link  `t3 pair` prints it there
+                                          │
+───────────────────────── no open threads │───────────────────────────────────────────────────────────────────── 4 of 4
+ Enter connects it and shows what is ope… │ ❯ A name, or user@host
+ Enter connect   ↑↓ move   Esc back                                                                     ^K all commands
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb                         c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c
+                                          c
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       c
+                          bbbbbbbbbbbbbbb c
+                     bbbbbbbbbbbbbbbbbbbb c
+                     bbbbbbbbbbbbbbbbbbbb c
+                    bbbbbbbbbbbbbbbbbbbbb c
+                                bbbbbbbbb c
+                                          c
+ bbbbbbbbbbbb                             c
+                                          c
+                                          c
+                                          c
+                                          c   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   aabbbbbbbbbbbbbbbbbbbb
+                                          c   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          cdeefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggggggggge
+                                          c          bbbbbbbbbbbbbbb                               bbbbbbbbbbbbbbbbbbbb
+                                          c          bbbbbbbbbbbbbbbbb                             bbbbbbbbbbbbbbbbbbbb
+                                          c            bbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c
+ccccccccccccccccccccccccc bbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c h bbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbbb   aabbbbb   aaabbbbb                                                                     aabbbbbbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  accent on marked
+e  text on marked
+f  text bold on marked
+g  quiet on marked
+h  accent bold

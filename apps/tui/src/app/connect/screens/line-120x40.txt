@@ -1,0 +1,92 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads   laptop                         │ Look around   notes
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ○ homelab-dev is not connected           │
+                                          │
+ ▾ Working 1                              │
+▎● Look around                        now │
+                                          │
+ ▸ Settled 61                             │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ ❯ Look around                                                         21:00
+                                          │
+                                          │   Starting
+                                          │
+ 1 working ───────────────────── 1 thread │ ● Working 2s ──────────────────────────────────────── Opus 5.5, Full access
+ notes  Working                           │ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   f filter   s settle   a connect   ^Q quit   z snooze   ^N new thread   ^G next       ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb                         c aaaaaaaaaaa   bbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb           c
+                                          c
+ bdddddddddd                              c
+efgggggggggggggggggggggggggggggggggggghhhgc
+                                          c
+ bbbbbbbbbbbb                             c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c a aaaaaaaaaaa                                                         bbbbb
+                                          c
+                                          c   bbbbbbbb
+                                          c
+ ddddddddd ccccccccccccccccccccc bbbbbbbb c dddddddddddd cccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbb
+      ddddddddd                           c c bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   abbbbbbbb   aabbbbb   abbbbbbb   aabbbbbbbbbbb   aabbbbb       abbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  working
+e  accent on marked
+f  working bold on marked
+g  text on marked
+h  quiet on marked

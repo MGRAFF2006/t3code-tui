@@ -5,13 +5,7 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import {
-  choiceFor,
-  fullName,
-  modeGroup,
-  modelGroups,
-  permissionGroup,
-} from "../options/groups.ts";
+import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
 import { mayNot } from "../rights.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
@@ -36,7 +30,7 @@ import { FROM_FOLDER, startingProject } from "./project.ts";
 import { projectGroup } from "./project-group.ts";
 import { pickModels } from "./several.ts";
 import { createSoon } from "./soon.ts";
-import { isFinding, keepUnplaced, noProject, unplaced } from "./unplaced.ts";
+import { isFinding, keepUnplaced, unplaced } from "./unplaced.ts";
 import { drawValues } from "./values.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
@@ -175,10 +169,12 @@ export function createNewThread(
     stopModels();
     models = app.client.modelsFor(next.environmentId, next.id);
     defaults = app.client.newThreadDefaults(next.environmentId, next.id);
-    const stops = [models, defaults].map((each) => each.subscribe(() => {
+    const stops = [models, defaults].map((each) =>
+      each.subscribe(() => {
         app.redraw("data");
         soon.look();
-      }));
+      }),
+    );
     stopModels = () => {
       for (const stop of stops) stop();
     };

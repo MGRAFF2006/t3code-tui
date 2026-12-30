@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads                   laptop offline │ Providers   homelab-dev                                       2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Providers   homelab-dev                                       2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │ ✓ Codex                                    v0.92.0  Signed in · ChatGPT Pro
  ! Add keyboard control for penalti…  11m │▎✓ Claude                                    v3.1.2   Signed in · Claude Max
@@ -12,9 +12,9 @@
    Move member list to server rende…   2h │ ▸ 2 text generators
  ○ Refactor the alert rules            1d │
                                           │ ▾ Usage sources
- ▸ 1 snoozed   ▸ 61 settled               │ ✓ Club hub                                                         Key kept
+   Working 0                              │ ✓ Club hub                                                         Key kept
                                           │ ✗ quota.lan                                               Could not be read
-                                          │   Add usage source
+ ▸ Snoozed 1   ▸ Settled 61               │   Add usage source
                                           │
                                           │
                                           │
@@ -37,55 +37,55 @@
                                           │
                                           │
                                           │
-──────────────────────────────────────────│ 2 to look at, 1 failed ──────────────────────────────────────── 5 providers
+─────────────────────────────── 9 threads │ 2 to look at, 1 failed ──────────────────────────────────────── 5 providers
  scoreboard  Pinned                       │ Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaa   ddddddddddd                                       eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddddd   dd c f                                          ddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c k aaaaaa                                    dddddd
- l ddddddddddddddddddddd               dd c   dd
- l ddddddddddddddddddddddddddddddddd  ddd c   dddddddd                                  dddddd
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   dddddddddddddddddddddddd
- l dddddddddddddddddddddddddddddd      dd c
-   ddddddddddddddddddddddddddddddddd   dd c ddddddddddddddddddd
- l dddddddddddddddddddddddd            dd c
-                                          c ddddddddddddddd
- ddddddddddd   dddddddddddd               c f
-                                          c n                                                         nnnnnnnnnnnnnnnnn
-                                          c   dddddddddddddddd
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-ccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddd cccccccccccccccccccccccccccccccccccccccc ddddddddddd
-           dddddddd                       c
- aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                               addddddddd
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f                                          bbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d k aaaaaa                                    bbbbbb
+ l bbbbbbbbbbbbbbbbbbbbb               bb d   bb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbb                                  bbbbbb
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d bbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d bbbbbbbbbbbbbbb
+   bbbbbbbbb                              d f
+                                          d n                                                         nnnnnnnnnnnnnnnnn
+ bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbb
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+                                          d
+ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+           bbbbbbbb                       d
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb                                                               abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  done
 g  accent on marked

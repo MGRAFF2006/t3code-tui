@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Threads   laptop
+────────────────────────────────────────────────────────────────────────────────
+ ○ homelab-dev is not connected                                    a connect it
+
+ ▾ Working 1
+▎● Look around                            Working           notes           now
+
+ ▸ Settled 61
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 working ─────────────────────────────────────────────────────────── 1 thread
+ notes  Working  Opus 5.5
+ ↑↓ move   Enter open   f filter   s settle   a connect   ^Q quit    ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                    abbbbbbbbbbb
+
+ bdddddddddd
+efgggggggggggggggggggggggggggggggggggggggghhhhhhhgggggggggggiiiiigggggggggggiiig
+
+ bbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbb
+      dddddddddbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   abbbbbbbb   aabbbbb    abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  working
+e  accent on marked
+f  working bold on marked
+g  text on marked
+h  working on marked
+i  quiet on marked

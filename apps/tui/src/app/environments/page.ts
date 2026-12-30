@@ -15,12 +15,13 @@ import {
 } from "../../ui/blocks/list.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
+import { leaveOut, leftOut } from "../connect/known.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { openMachine, PHASES } from "./machine.ts";
 
-const ADD_SSH = "add:ssh";
-const ADD_LINK = "add:link";
+const ADD = "add";
+const BACK = "back:";
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface EnvironmentPage extends Page {
@@ -43,8 +44,8 @@ export function createEnvironments(app: App): EnvironmentPage {
   const enter = () => {
     const machine = marked();
     if (machine) openMachine(app, machines, machine.environmentId);
-    else if (state.mark === ADD_SSH) app.table.run("environment.ssh");
-    else if (state.mark === ADD_LINK) app.table.run("connect.pair");
+    else if (state.mark === ADD) app.table.run("connect.machine");
+    else if (state.mark?.startsWith(BACK)) leaveOut(app, state.mark.slice(BACK.length), false);
   };
   const rowOf = ({ environmentId, label, phase, version, update, on }: Machine): Item => {
     const threads = app
@@ -107,8 +108,8 @@ export function createEnvironments(app: App): EnvironmentPage {
       }
       list = arrange([
         ...all.map(rowOf),
-        add(ADD_SSH, "Connect over SSH"),
-        add(ADD_LINK, "Pair with a link"),
+        ...leftOut(app).map((name) => add(`${BACK}${name}`, `Name ${name} again`)),
+        add(ADD, "Connect a machine"),
       ]);
       state = reconcile(state, list, height);
       const { above } = drawList(surface, {
@@ -131,9 +132,9 @@ export function createEnvironments(app: App): EnvironmentPage {
       if (!machine)
         return [
           quiet(
-            state.mark === ADD_SSH
-              ? "Finds T3 Code there, or installs it"
-              : "For a machine where `t3 pair` printed one",
+            state.mark === ADD
+              ? "One that is known, over SSH, or by a link"
+              : "It is known and not connected, and the list leaves it out",
           ),
         ];
       const { problem, system, routes } = machine;

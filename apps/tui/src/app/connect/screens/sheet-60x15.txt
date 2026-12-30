@@ -1,0 +1,42 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Threads   laptop
+────────────────────────────────────────────────────────────
+   Nothing is open here. This is laptop, your computer.
+   Is your work on another machine?
+   homelab-dev                              laptop knows it
+   ↓ 4 more
+ ▸ Settled 61
+ Connect a machine ─────────────────────────────────────────
+▎  homelab-dev                              laptop knows it
+   judo-pi  pi@192.0.2.14              in your SSH settings
+   homelab  root@192.0.2.10            in your SSH settings
+   By a link  `t3 pair` prints it there
+──────────────────────────────────────────────────── 4 of 4
+ ❯ A name, or user@host
+ Enter connect   ↑↓ move   Esc back
+------------------------------------------------------------
+ aaaaaaa   bbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                            bbbbbbbbbbbbbbb
+   bbbbbbbb
+ bbbbbbbbbbbb
+ aaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccc
+deefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggggggggge
+          bbbbbbbbbbbbbbb              bbbbbbbbbbbbbbbbbbbb
+          bbbbbbbbbbbbbbbbb            bbbbbbbbbbbbbbbbbbbb
+            bbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+ h bbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbbb   aabbbbb   aaabbbbb
+------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  accent on marked
+e  text on marked
+f  text bold on marked
+g  quiet on marked
+h  accent bold

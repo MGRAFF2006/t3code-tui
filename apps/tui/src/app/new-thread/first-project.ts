@@ -11,6 +11,7 @@ import { scratchProject } from "./project.ts";
 export function createFirstProject(app: App, folder: string | null): Page {
   let stop = () => {};
   let isDone = false;
+  const before = new Set(app.overview().hosts.map(({ environmentId }) => environmentId));
   const connected = () => app.overview().hosts.filter(({ phase }) => phase === "connected");
   /** On to the thread itself. A project can also come from another app meanwhile. */
   const goOn = (project: Project) => {
@@ -51,6 +52,11 @@ export function createFirstProject(app: App, folder: string | null): Page {
             (project) => project && goOn(project),
           ),
       },
+      {
+        label: "Another machine",
+        note: "if your work is there",
+        run: () => app.table.run("connect.machine"),
+      },
     ];
   };
 
@@ -77,7 +83,9 @@ export function createFirstProject(app: App, folder: string | null): Page {
   };
   stop = app.client.overview.subscribe(() => {
     const project = app.overview().projects.find(({ scratch, archived }) => !scratch && !archived);
-    if (project && app.isFree()) goOn(project);
+    // Whoever connected another machine from here has their work in the list.
+    if (project && !before.has(project.environmentId)) app.leave(page);
+    else if (project && app.isFree()) goOn(project);
     else app.redraw("data");
   });
   return page;

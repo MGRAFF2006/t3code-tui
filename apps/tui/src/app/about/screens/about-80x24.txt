@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Threads                                         laptop offline   2 need you ^G
+ Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
@@ -11,8 +11,8 @@
  ○ Plan the switch to ZFS mirrors         Offline           homelab          2d
    Move member list to server rendering                     judo-club-site   2h
  ○ Refactor the alert rules               Offline           homelab          1d
-
- ▸ 1 snoozed   ▸ 61 settled
+   ↓ 1 more
+ ▸ Snoozed 1   ▸ Settled 61
  About ─────────────────────────────────────────────────────────────────────────
    T3 Code in the terminal
    It works with the T3 Code of your machines.
@@ -25,35 +25,35 @@
  ❯ Not made by the T3 Code team.
  l licences   c copy for a report   b its page   Esc back
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    dddddddddddddd  ddd
- g ddddddddddddddddddddd                  ddddddd           ddddddd          dd
- g ddddddddddddddddddddddddddddddddddddd  ddddddd           ddddddd         ddd
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              dddddddddd      ddd
- g dddddddddddddddddddddddddddddd         ddddddd           ddddddd          dd
-   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
- g dddddddddddddddddddddddd               ddddddd           ddddddd          dd
-
- ddddddddddd   dddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    bbbbbbbbbbbbbb  bbb
+ g bbbbbbbbbbbbbbbbbbbbb                  bbbbbbb           bbbbbbb          bb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbbbbbb         bbb
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              bbbbbbbbbb      bbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb           bbbbbbb          bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
+ g bbbbbbbbbbbbbbbbbbbbbbbb               bbbbbbb           bbbbbbb          bb
+   bbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaaaaaaaaaaaaaaaaaaa
-   ddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-   ddddddddddddd
-   ddddddddddddd
-   ddddddddddddd
+   bbbbbbbbbbbbb
+   bbbbbbbbbbbbb
+   bbbbbbbbbbbbb
 
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- e ddddddddddddddddddddddddddddd
- addddddddd   adddddddddddddddddd   addddddddd   aaaddddd
+ e bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  needs
 g  quiet bold

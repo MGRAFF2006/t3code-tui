@@ -17,8 +17,8 @@
 
    ^O changes any of these
 
-
-
+   You worked with an agent here before? ^K “Take over earlier sessions”
+   brings those conversations in.
 
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -42,8 +42,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
    aaccccccccccccccccccccc
 
-
-
+   ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccc
 
 
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
