@@ -1,4 +1,5 @@
 /** Which project a new thread belongs to when nobody said so. */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Project, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
@@ -36,4 +37,33 @@ export function startingProject(
   const last = threads[0] && ofThread(threads[0]);
   if (last) return { project: last, why: "used last" };
   return own[0] ? { project: own[0], why: own[0].path } : null;
+}
+
+/** The folder T3 keeps for threads without a project. null after a failure, which was said. */
+export async function scratchProject(
+  app: App,
+  environmentId: EnvironmentId,
+): Promise<Project | null> {
+  const made = await app.busy("Preparing", app.client.scratch(environmentId));
+  if (!made.ok) {
+    app.fail(made.message);
+    return null;
+  }
+  return (
+    app
+      .overview()
+      .projects.find(
+        (each) => each.id === made.projectId && each.environmentId === environmentId,
+      ) ?? {
+      environmentId,
+      id: made.projectId,
+      title: "No project",
+      path: "",
+      scratch: true,
+      pinned: false,
+      archived: false,
+      threads: 0,
+      repository: false,
+    }
+  );
 }

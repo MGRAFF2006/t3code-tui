@@ -46,6 +46,26 @@ type Goal =
   /** Only a folder that is there. */
   | { readonly kind: "folder"; readonly title: string; readonly use: (path: string) => void };
 
+/** A project that was just made can arrive a moment after the answer. */
+function whenListed(
+  app: App,
+  environmentId: EnvironmentId,
+  id: Project["id"],
+  made: (project: Project) => void,
+): void {
+  let stop = () => {};
+  const look = () => {
+    const project = app
+      .overview()
+      .projects.find((each) => each.id === id && each.environmentId === environmentId);
+    if (!project) return;
+    stop();
+    made(project);
+  };
+  stop = app.client.overview.subscribe(look);
+  look();
+}
+
 function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
   const { client } = app;
   const onlyFolders = goal.kind === "folder";
@@ -90,20 +110,7 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
     return { state: "asked" };
   };
 
-  const use = (id: Project["id"]) => {
-    const look = () => own().find((project) => project.id === id);
-    const project = look();
-    if (project) {
-      made(project);
-      return;
-    }
-    const stop = client.overview.subscribe(() => {
-      const now = look();
-      if (!now) return;
-      stop();
-      made(now);
-    });
-  };
+  const use = (id: Project["id"]) => whenListed(app, environmentId, id, made);
   const make = (words: string, work: Promise<ProjectMade>) =>
     void app.busy(words, work).then((done) => {
       if (done.ok) use(done.projectId);
@@ -264,6 +271,19 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
     });
   };
   show("");
+}
+
+/** Adds one folder without asking for it. */
+export function addFolder(
+  app: App,
+  environmentId: EnvironmentId,
+  path: string,
+  made: (project: Project) => void,
+): void {
+  void app.busy("Adding the project", app.client.addProject(environmentId, path)).then((done) => {
+    if (done.ok) whenListed(app, environmentId, done.projectId, made);
+    else app.fail(done.message);
+  });
 }
 
 export const openAdd = (app: App, made: (project: Project) => void): void =>

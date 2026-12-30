@@ -1,5 +1,6 @@
 import { projectPage } from "../projects/target.ts";
 import type { Action, App } from "../types.ts";
+import { createFirstProject } from "./first-project.ts";
 import { createNewThread, type NewThreadPage } from "./page.ts";
 import { projectOf } from "./project.ts";
 
@@ -17,10 +18,15 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     when: (app) =>
       app.overview().hosts.length > 0 || "Connect to a machine first. ^K “Connect” does it.",
     run: (app) => {
-      if (app.page().key !== "new-thread")
-        app.push(
-          createNewThread(app, { folder: folder(), project: projectPage(app)?.project() ?? null }),
-        );
+      if (["new-thread", "first-project"].includes(app.page().key)) return;
+      const hasProject = app
+        .overview()
+        .projects.some(({ scratch, archived }) => !scratch && !archived);
+      app.push(
+        hasProject
+          ? createNewThread(app, { folder: folder(), project: projectPage(app)?.project() ?? null })
+          : createFirstProject(app, folder()),
+      );
     },
   },
   {

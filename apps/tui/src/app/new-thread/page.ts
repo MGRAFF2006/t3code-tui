@@ -30,7 +30,7 @@ import {
   together,
 } from "./flight.ts";
 import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
-import { startingProject } from "./project.ts";
+import { scratchProject, startingProject } from "./project.ts";
 import { pickModels } from "./several.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
@@ -53,6 +53,8 @@ export function createNewThread(
     readonly folder: string | null;
     readonly project?: Project | null;
     readonly workspace?: Workspace | null;
+    /** The new thread joins it once it is started. */
+    readonly group?: { readonly id: string; readonly name: string } | null;
   },
 ): NewThreadPage {
   recoverFlight(app);
@@ -304,13 +306,21 @@ export function createNewThread(
     forgetBegun(app, from);
     keepFlight(app, flight);
     const again = () => start(stay);
+    const join = async (started: Awaited<ReturnType<App["client"]["startThread"]>>) => {
+      const { group } = options;
+      if (!started.ok || !group) return started;
+      const joined = await app.client.setGroup([started.ref], { id: group.id });
+      // The thread runs all the same, so this must not look like a start that failed.
+      if (!joined.ok) app.whenQuiet(`It is not in ${group.name}. ${joined.message}`);
+      return started;
+    };
 
     const launch = () => {
       const count = inputs.length;
       void app
         .busy(
           count === 1 ? "Starting" : `Starting ${count} threads`,
-          Promise.all(inputs.map((input) => app.client.startThread(input))),
+          Promise.all(inputs.map((input) => app.client.startThread(input).then(join))),
         )
         .then((all) => {
           const failed = all.find((each) => !each.ok);
@@ -388,31 +398,8 @@ export function createNewThread(
             terms: "scratch",
             on: project?.scratch === true && project.environmentId === host.environmentId,
             set: () =>
-              void app.busy("Preparing", app.client.scratch(host.environmentId)).then((made) => {
-                if (!made.ok) {
-                  app.fail(made.message);
-                  return;
-                }
-                const found = app
-                  .overview()
-                  .projects.find(
-                    (each) =>
-                      each.id === made.projectId && each.environmentId === host.environmentId,
-                  );
-                useProject(
-                  found ?? {
-                    environmentId: host.environmentId,
-                    id: made.projectId,
-                    title: "No project",
-                    path: "",
-                    scratch: true,
-                    pinned: false,
-                    archived: false,
-                    threads: 0,
-                    repository: false,
-                  },
-                  "a folder of its own",
-                );
+              void scratchProject(app, host.environmentId).then((found) => {
+                if (found) useProject(found, "a folder of its own");
               }),
           })),
         {
@@ -439,10 +426,17 @@ export function createNewThread(
           },
         ];
 
+  /** What only the machine knows. Without it nothing is on its way, so "Loading" would never end. */
+  const unknown = (): readonly [string, string] => {
+    const host = app.overview().hosts.find((each) => each.environmentId === project?.environmentId);
+    return host?.phase === "connected"
+      ? ["Loading", ""]
+      : ["not known", `until ${host?.label ?? "its machine"} is connected`];
+  };
   const permissionWords = (picked: ModelChoice | null): readonly [string, string] => {
     const from = defaults?.get();
     const wanted = permissions ?? from?.runtimeMode;
-    if (wanted === undefined) return ["Loading", ""];
+    if (wanted === undefined) return unknown();
     const now = permissionOf(picked);
     if (now === null) return [PERMISSIONS[wanted], "this model does not have it, ^O"];
     if (now !== wanted)
@@ -539,6 +533,7 @@ export function createNewThread(
       const rows: ReadonlyArray<readonly [string, string, string]> = [
         ["Project", project?.title ?? "none yet", why],
         ...(project?.scratch ? [] : [["Workspace", place, note] as const]),
+        ...(options.group ? [["Group", options.group.name, ""] as const] : []),
         several.length > 1
           ? [
               "Models",
@@ -547,12 +542,12 @@ export function createNewThread(
             ]
           : [
               "Model",
-              lost() ?? (picked ? fullName(picked) : models ? "Loading" : ""),
+              lost() ?? (picked ? fullName(picked) : unknown()[0]),
               lost() !== null
                 ? "is not there any more, ^O chooses another"
                 : picked
                   ? optionWords(picked, model)
-                  : "",
+                  : unknown()[1],
             ],
         ["Permissions", ...permissionWords(picked)],
         ...(mode === "plan" ? [["Mode", "Plan", "it only plans until you say go"] as const] : []),

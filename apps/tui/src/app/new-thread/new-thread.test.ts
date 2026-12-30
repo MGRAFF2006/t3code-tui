@@ -1,4 +1,7 @@
+import * as NodeOS from "node:os";
 import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
+import { firstThread } from "../connect/start.ts";
 import { createTestApp } from "../testing.ts";
 import { keepBegun } from "./kept.ts";
 
@@ -61,4 +64,31 @@ it("says what the project's permission is", async () => {
   const test = createTestApp();
   await test.play("<ctrl+n>");
   expect(test.screen.text()).toMatch(/Permissions +Full access +from the project/u);
+});
+
+it("leads to a first project, beginning with the folder the program was started in", async () => {
+  const client = createFakeClient();
+  for (const { environmentId, id } of client.overview.get().projects)
+    await client.removeProject(environmentId, id, { threads: "delete" });
+  const test = createTestApp({ client, folder: "/home/mathis/Projects/homelab" });
+  firstThread(test.app);
+  await test.pass(0);
+  const text = test.screen.text();
+  expect(text).toContain("Add a project first");
+  expect(text).toMatch(/1 +Use .*homelab +the folder you started in/u);
+  expect(text).not.toContain("Loading");
+  await test.play("<enter>");
+  expect(test.screen.text()).toMatch(/Project +homelab/u);
+  await test.play("Look around<enter>");
+  expect(test.app.page().places()).toContain("conversation");
+});
+
+it("offers no whole home folder as a project", async () => {
+  const client = createFakeClient();
+  for (const { environmentId, id } of client.overview.get().projects)
+    await client.removeProject(environmentId, id, { threads: "delete" });
+  const test = createTestApp({ client, folder: NodeOS.homedir() });
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toContain("Add another one");
+  expect(test.screen.text()).not.toContain("the folder you started in");
 });
