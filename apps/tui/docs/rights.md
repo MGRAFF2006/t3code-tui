@@ -61,6 +61,9 @@ Source: `RPC_REQUIRED_SCOPES` and `requiredScopesForRpcCall` in
 | stop a dev server | `terminal:operate` |
 | see devices | `orchestration:read` |
 | open, close or switch off one | `orchestration:operate` |
+| turn devices on, change where they come from | `settings:write` |
+| dictate, read aloud | `orchestration:operate` |
+| models, shared words and keys for speech | `settings:write` |
 
 ## Machine
 

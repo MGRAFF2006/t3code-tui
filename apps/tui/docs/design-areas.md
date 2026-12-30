@@ -223,6 +223,17 @@ control. It opens the thread in the web app at that tab or device. The line unde
 waits in the box **there**, so you send it from there. Defaults such as profile, viewport and what agents may use are
 ordinary settings and need no browser.
 
+**Speech.** `^K` "Dictate" writes into the message of the open thread and never sends it. Before the first time, and per
+machine, one chooses where the voice goes; nothing is chosen beforehand, and the same sentence ("To HOST, turned into text
+there", "To PROVIDER in the cloud") stands in the question, under the line while it records and in the settings. When a
+place fails, no other one steps in.
+The red line is a sheet, so nobody can leave it behind, and the title of the window says it too. A recording that nobody can
+see ends: a small window, a question above it, a machine that goes away. It then waits and is not sent by itself. Enter and
+Esc write, only `x` throws away. The program that records writes into a pipe and never to a file of its own, so it ends with
+this client, also after `kill -9`. The file is private and gone after success, `x` or the next start.
+`m` "Read aloud" on an answer asks where in the same way. T3 decides what is read of code and tables. `^C` ends it before
+anything else that `^C` does. Record and play programs get fixed arguments, and no address with a key is among them.
+
 **Guest links.** `m` on a thread, "Share with guest", is a confirm: the guest sees everything in the thread, command
 output too, for 24 hours. `y` makes the link and copies it. The status rule then says `Shared until Thursday 14:02`,
 and `m` has "Stop sharing". What a guest writes comes as a request, `? Guest Request` with name, full text and files:

@@ -244,7 +244,7 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
 | settings.rate-limit | works | Independently toggled Snooze until limits reset and Resume after usage limits, observed both values change and reset them. Esc returned. |
 | settings.worktree | works | Changed location, tracked checkout source, recursive submodules, semantic branch naming and local-change retention. Reset them. Declined the separate destructive cleanup change after its confirmation. |
-| settings.scripts | partly | Changed Automatically pull and reset it. Project action creation and setup/settlement hook editing still need proof. |
+| settings.scripts | works | ccf2e368d42: a script was written here with “In new worktrees” and “When settled”, and T3 kept both in its settings for this project. Scripts of a t3.json were taken over one by one after reading them, and one was run from `^K`. |
 | settings.git | partly | Selected squash merge and edited writing instructions, then reset them. Saw writing styles and the agent-credit option. Dedicated code-review guide instructions still need proof. |
 | settings.tools | no | Ctrl+K MCP servers and Skills had no management matches. No project/provider enablement or sign-in UI found. |
 | settings.tool-approval | no | Tool approvals returned no results. No saved approval controls found in the accessible settings. |
@@ -353,9 +353,9 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 | share.guest-input | not testable here | The private server has no T3 Connect account. Guest reading, sending and the owner's decision require a second authorized guest session. The demo link had no guest input. |
 | share.prompt | no | Ctrl+K Open prompt link found no match from a thread. Thread actions exposed guest and browser links but no prompt-link creation or open action. |
 | share.visual | partly | The thread's browser-view action copied the exact conversation URL. Opening a visual reply or interacting with an embedded MCP app in context needs a working authenticated web frontend and such a reply. |
-| voice.dictate | not testable here | Ctrl+K Dictate found no match. The SSH fixture had no microphone or phone available to record, review and insert speech. |
-| voice.configure | no | Ctrl+K Voice settings found no match. No terminal sheet exposed microphone, shortcut, model, language or cleanup settings. |
-| voice.listen | no | Ctrl+K Read aloud found no match from a conversation. No speech or playback controls appeared. |
+| voice.dictate | works | 54cd5304472, ceb45903143: PipeWire with a made-up microphone and a small model of T3 itself. 11 s of a recorded speech came back as the right text in the box, and nothing was sent. `kill -9`, a closed terminal, `^Q` and a window too small to draw the line each ended the recording program. No service in the cloud, no macOS and no real microphone was tried. |
+| voice.configure | works | aff896e15cb: place, model, language, one's own and shared words, voice, speed, code and keys stand in one form per machine. A model was downloaded for each direction. Keys were tried with made-up data only. The microphone is the one the system has chosen, there is no choice of it here. |
+| voice.listen | works | 54cd5304472: an answer was read by a model of T3 itself, 24.5 s of sound came out of `ffplay`, and that sound turned back into text gave the answer, without its code. `^C` stopped it. mpv and mpg123, services in the cloud and macOS were not tried. |
 | os.capture | not testable here | Ctrl+K Capture only found the browser-view handoff. Desktop SnapShot, an OS window picker and its feedback controls require a supported desktop session. |
 | os.widget | not testable here | Ctrl+K Open on phone found no match. Placing, using and removing a widget require a phone. |
 | os.shortcuts | partly | Launched a known thread from another shell using the terminal client in slice 11 and returned to the session. Native chat, agent and scheduled-task shortcuts need a supported phone. |

@@ -37,6 +37,7 @@ Settings are in `Ctrl+K`, "Settings", and in `~/.config/t3-tui/settings.json`.
 ## Good to know
 
 - `pdftotext` (from poppler) and `ffmpeg` are optional: with them the words of a PDF and pictures other than PNG show in here.
+- Dictating needs `parecord`, `pw-record` or `arecord`, reading aloud `mpv`, `ffplay` or `mpg123`. On macOS sox or ffmpeg records.
 - Inside tmux with Alacritty or kitty, Shift+Enter arrives as Enter. Use `Ctrl+J` for a new line.
 - The terminal client sends no usage statistics and no device id. On its own it contacts only your T3 servers and GitHub, to
   look for new versions. What a T3 server reports about its use, including that a terminal client was connected, is decided by
