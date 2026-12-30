@@ -159,6 +159,7 @@ export function createTestScreen(
     encode: createEncoder(
       () => capabilities,
       (sequence) => sequence,
+      () => {},
     ),
     onEvent: (listener) => {
       listeners.add(listener);
@@ -188,6 +189,7 @@ export function createTestScreen(
   };
 
   const renderer = createRenderer(terminal, {
+    force: {},
     ...options,
     clock: {
       now: () => now,

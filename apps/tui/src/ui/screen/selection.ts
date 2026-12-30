@@ -5,7 +5,7 @@
 import type { MouseEvent } from "../../term/types.ts";
 import type { Rect } from "../types.ts";
 import { type Grid, glyphText, REST } from "./grid.ts";
-import { PAPER, styleNumber } from "./style.ts";
+import { selectedStyle } from "./style.ts";
 
 /** What `Surface.line` knows about a row and its cells do not show. Columns of the screen. */
 export interface RowInfo {
@@ -39,7 +39,6 @@ interface Range {
   readonly to: Point;
 }
 
-const SELECTED = styleNumber({ paper: "selected" });
 /** Double click takes everything between these, so that paths and addresses stay whole. */
 const SEPARATOR = /[\s"'`()[\]{}<>|│,;:]/u;
 
@@ -116,7 +115,7 @@ export class Selection {
       if (columns === null) continue;
       const at = (area.y + y) * grid.width + area.x;
       for (let x = columns.from; x < columns.to; x++)
-        grid.styles[at + x] = (grid.styles[at + x]! & ~PAPER) | SELECTED;
+        grid.styles[at + x] = selectedStyle(grid.styles[at + x]!);
     }
     return true;
   }

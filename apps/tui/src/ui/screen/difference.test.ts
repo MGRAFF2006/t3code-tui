@@ -46,6 +46,9 @@ function scribble(grid: Grid, random: ReturnType<typeof randomFrom>): void {
     ink: random.pick(INKS),
     ...(random.below(3) === 0 && { bold: true }),
     ...(random.below(4) === 0 && { paper: random.pick(PAPERS) }),
+    ...(random.below(6) === 0 && {
+      exact: { fg: random.pick([null, 1, [9, 8, 7]] as const), bg: null },
+    }),
     ...(random.below(9) === 0 && { link: random.pick(["https://t3.gg", "https://a.example"]) }),
   });
   if (random.below(6) === 0) grid.clear();
@@ -71,23 +74,25 @@ const gridText = (grid: Grid) =>
       .trimEnd(),
   ).join("\n");
 
-const lookFor = (more: Partial<Capabilities> = {}) => {
+const lookFor = (more: Partial<Capabilities> = {}, painted = false) => {
   const capabilities = { ...TEST_CAPABILITIES, ...more };
   return createLook(
     createEncoder(
       () => capabilities,
       (sequence) => sequence,
+      () => {},
     ),
-    createTheme(capabilities),
+    createTheme(capabilities, painted),
     capabilities,
+    painted,
   );
 };
 
 describe("difference", () => {
-  it("turns any screen into any other one", () => {
+  it.each([false, true])("turns any screen into any other one, painted: %s", (painted) => {
     const random = randomFrom(20261230);
-    const look = lookFor();
-    for (let run = 0; run < 60; run++) {
+    const look = lookFor({}, painted);
+    for (let run = 0; run < 40; run++) {
       const width = 2 + random.below(40);
       const height = 1 + random.below(6);
       const terminal = new VirtualTerminal(width, height);

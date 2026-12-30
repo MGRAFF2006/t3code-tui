@@ -37,14 +37,22 @@ export interface Look {
   readonly style: (number: number) => CellStyle;
   readonly unicode: boolean;
   readonly graphemes: boolean;
+  /** Style 0 has a background of ours. */
+  readonly painted: boolean;
 }
 
-export function createLook(encoder: FrameEncoder, theme: Theme, capabilities: Capabilities): Look {
+export function createLook(
+  encoder: FrameEncoder,
+  theme: Theme,
+  capabilities: Capabilities,
+  painted = false,
+): Look {
   const known = new Map<number, CellStyle>();
   return {
     encoder,
     unicode: capabilities.unicode,
     graphemes: capabilities.graphemeWidths,
+    painted,
     style: (number) => {
       let style = known.get(number);
       if (style === undefined) known.set(number, (style = theme(number)));
@@ -60,7 +68,7 @@ export function difference(front: Grid | null, back: Grid, look: Look): string {
   const before = front?.glyphs;
   const beforeStyles = front?.styles;
   let out = front ? "" : encoder.clear();
-  let current = 0;
+  let current = look.painted ? -1 : 0;
   let shown: CellStyle | null = null;
 
   const same = (i: number) =>
@@ -70,10 +78,15 @@ export function difference(front: Grid | null, back: Grid, look: Look): string {
   const use = (style: number) => {
     if (style === current) return;
     current = style;
-    const next = style === 0 ? null : look.style(style);
+    const next = style === 0 && !look.painted ? null : look.style(style);
     out += encoder.style(next, shown);
     shown = next;
   };
+
+  if (front === null && look.painted) {
+    use(0);
+    for (let y = 0; y < height; y++) out += encoder.moveTo(0, y) + encoder.clearLine();
+  }
 
   for (let y = 0; y < height; y++) {
     const row = y * width;
@@ -120,8 +133,7 @@ export function difference(front: Grid | null, back: Grid, look: Look): string {
       if (wide) x++;
     }
   }
-  use(0);
-  return out;
+  return shown === null ? out : out + encoder.style(null, shown);
 
   function written(glyph: number, cells: number): string {
     if (glyph < 0x7f) return String.fromCharCode(glyph);

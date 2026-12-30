@@ -2,7 +2,7 @@
  * Drawing. Screens describe what is there; the renderer finds the difference. Nothing here knows T3 or escape codes.
  * Colours are named by meaning (docs/design.md, "The look"), so theme, 16 colours and no colours are solved once.
  */
-import type { MouseEvent } from "../term/types.ts";
+import type { MouseEvent, Rgb } from "../term/types.ts";
 
 export type Ink =
   | "text"
@@ -37,6 +37,12 @@ export interface Style {
   readonly link?: string;
   /** The text is one of our symbols (icons.ts), which a Nerd Font may replace. */
   readonly icon?: boolean;
+  /** Colours of another program, shown as they are. null is the terminal's own. Takes the place of ink and paper. */
+  readonly exact?: {
+    readonly fg: Rgb | number | null;
+    readonly bg: Rgb | number | null;
+    readonly reverse?: boolean;
+  };
 }
 
 export interface Span {
@@ -60,6 +66,8 @@ export interface Line {
   readonly padding?: number;
   /** Two texts side by side, such as old and new: where the second begins, its gutter, and the end of the first. */
   readonly second?: { readonly at: number; readonly gutter: number; readonly firstEnd: number };
+  /** Also uses the last cell. Only for the screens of other programs. */
+  readonly full?: boolean;
   /** Whole-row background. */
   readonly paper?: Paper;
 }

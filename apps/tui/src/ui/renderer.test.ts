@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { forcedFrom } from "./adapt.ts";
+import { icon } from "./icons.ts";
 import { createTestScreen, mouse } from "./testing.ts";
 
 describe("renderer", () => {
@@ -56,6 +58,35 @@ describe("renderer", () => {
     expect(drawn).toBe(2);
     screen.block(false);
     expect(screen.text()).toBe("count 50");
+  });
+
+  it("paints a ground only against that of the terminal", () => {
+    const screen = createTestScreen({ columns: 10, rows: 2, theme: { assume: "dark" } });
+    screen.renderer.setView((surface) => {
+      surface.text(0, 0, "text");
+    });
+    expect(screen.cell(9, 1).sequence).toBe("0");
+    screen.renderer.configure({ theme: { assume: "light" } });
+    expect(screen.cell(9, 1).sequence).toContain("48;2;252;252;253");
+    expect(screen.cell(0, 0).sequence).toBe("0;38;2;32;33;39;48;2;252;252;253");
+    screen.renderer.configure({ theme: {} });
+    expect(screen.cell(9, 1).sequence).toBe("0");
+  });
+
+  it("shows every form in any terminal", () => {
+    const sequences = (["true", "256", "16", "none"] as const).map((colors) => {
+      const screen = createTestScreen({ columns: 10, rows: 1, force: { colors, ascii: true } });
+      screen.renderer.setView((surface) => {
+        surface.text(0, 0, [icon("working")]);
+      });
+      expect(screen.text()).toBe("*");
+      return screen.cell(0, 0).sequence;
+    });
+    expect(sequences).toEqual(["0;38;2;92;196;221", "0;38;5;74", "0;36", "0"]);
+    expect(forcedFrom({ T3_TUI_COLORS: "16", T3_TUI_ASCII: "1" })).toEqual({
+      colors: "16",
+      ascii: true,
+    });
   });
 
   it("fills a resized terminal completely", () => {

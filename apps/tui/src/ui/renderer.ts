@@ -1,11 +1,14 @@
-import type { MouseEvent, Terminal } from "../term/types.ts";
+import { createEncoder } from "../term/encoder.ts";
+import type { Capabilities, FrameEncoder, MouseEvent, Terminal } from "../term/types.ts";
+import { adapt, type Forced, forcedFrom, type ThemeOptions } from "./adapt.ts";
 import { Images } from "./image/images.ts";
 import { createLook, difference, type Look } from "./screen/difference.ts";
 import { Grid } from "./screen/grid.ts";
+import { exactGeneration } from "./screen/style.ts";
 import { MouseRouter } from "./screen/mouse.ts";
 import { contains, Selection } from "./screen/selection.ts";
 import { createFrame, type Frame, GridSurface } from "./screen/surface.ts";
-import { createTheme, type ThemeOptions } from "./theme.ts";
+import { createTheme } from "./theme.ts";
 import type { Renderer, Surface } from "./types.ts";
 
 /** Time as the renderer needs it, so that tests decide when it passes. */
@@ -32,6 +35,8 @@ const SCROLL_INTERVAL = 50;
 export interface RendererOptions {
   readonly theme?: ThemeOptions;
   readonly nerdFont?: boolean;
+  /** Pretends that the terminal can do less or more. By default what the environment says, see adapt.ts. */
+  readonly force?: Forced;
   /** Milliseconds between frames that only show new data. */
   readonly dataInterval?: number;
   readonly clock?: Clock;
@@ -42,6 +47,8 @@ export interface RendererOptions {
 export interface OwnRenderer extends Renderer {
   /** The cells on screen, for tests and selection. */
   readonly screen: Grid;
+  /** What is drawn for: the terminal's capabilities after theme and `force`. */
+  readonly capabilities: Capabilities;
   configure(options: { readonly theme?: ThemeOptions; readonly nerdFont?: boolean }): void;
 }
 
@@ -51,6 +58,9 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   const mouse = new MouseRouter();
   const images = new Images();
   let { theme = {}, nerdFont = false } = options;
+  const force = options.force ?? forcedFrom(process.env);
+  let capabilities = terminal.capabilities;
+  let encode: FrameEncoder = terminal.encode;
   let look: Look = makeLook();
   let view: ((surface: Surface) => void) | null = null;
   let front = new Grid(terminal.columns, terminal.rows);
@@ -72,8 +82,25 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   let stopped = false;
 
   function makeLook(): Look {
-    const { capabilities } = terminal;
-    return createLook(terminal.encode, createTheme(capabilities, theme), capabilities);
+    const adapted = adapt(terminal.capabilities, theme, force);
+    ({ capabilities } = adapted);
+    encode = terminal.encode;
+    if (force.colors !== undefined) {
+      const own = createEncoder(
+        () => adapted.capabilities,
+        (sequence) => sequence,
+        () => {},
+      );
+      encode = { ...own, image: terminal.encode.image };
+    }
+    const styles = createTheme(capabilities, adapted.painted);
+    return createLook(encode, styles, capabilities, adapted.painted);
+  }
+
+  function paint(on: (surface: Surface) => void): void {
+    spare.clear();
+    frame = createFrame(spare, nerdFont, (png) => images.canShow(png, capabilities));
+    on(GridSurface.whole(frame));
   }
 
   function draw(): void {
@@ -90,10 +117,13 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       unknown = true;
     }
     lastFrame = clock.now();
-    spare.clear();
-    const { capabilities, encode } = terminal;
-    frame = createFrame(spare, nerdFont, (png) => images.canShow(png, capabilities));
-    view(GridSurface.whole(frame));
+    const generation = exactGeneration;
+    paint(view);
+    if (generation !== exactGeneration) {
+      look = makeLook();
+      unknown = true;
+      paint(view);
+    }
     if (selection?.apply(spare, frame.rows, frame.selectable) === false) dropSelection();
     const known = unknown ? null : front;
     const changes =
@@ -221,6 +251,9 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   return {
     get screen() {
       return front;
+    },
+    get capabilities() {
+      return capabilities;
     },
     request,
     setView(next) {

@@ -7,7 +7,7 @@ import type { Line, Rect, Span, Style, Surface } from "../types.ts";
 import type { PlacedImage } from "../image/images.ts";
 import { type Grid, imageGlyph } from "./grid.ts";
 import type { RowInfo } from "./selection.ts";
-import { ICON, styleNumber } from "./style.ts";
+import { styleNumber } from "./style.ts";
 
 export interface HitArea {
   /** The visible part, in cells of the screen. */
@@ -106,7 +106,7 @@ export class GridSurface implements Surface {
     for (const span of spans) {
       const number = styleNumber(span.style, base);
       const text =
-        this.frame.nerd && (number & ICON) !== 0 ? nerdIcon(span.text) : clean(span.text);
+        this.frame.nerd && span.style?.icon === true ? nerdIcon(span.text) : clean(span.text);
       const width = measure(text);
       if (width > left || (total > room && width === left)) {
         const cut = total > room ? `${take(text, left).trimEnd()}…` : take(text, left);
@@ -122,7 +122,7 @@ export class GridSurface implements Surface {
     if (line.paper !== undefined)
       this.paint({ x: 0, y, width: this.width, height: 1 }, { paper: line.paper });
     const right = line.right ?? NONE;
-    const edge = this.width - 1;
+    const edge = line.full ? this.width : this.width - 1;
     const width = right.length === 0 ? 0 : widthOf(right);
     const used = this.text(0, y, line.spans, undefined, width === 0 ? edge : edge - width - 1);
     if (width > 0) this.text(Math.max(0, edge - width), y, right, undefined, Math.min(width, edge));

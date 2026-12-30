@@ -3,13 +3,8 @@
  * terminal's palette if it still means the same there and is as easy to see, otherwise it is ours.
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
-import { meaningOf, type Meaning } from "./screen/style.ts";
+import { exactOf, meaningOf, type Meaning } from "./screen/style.ts";
 import type { Ink, Paper } from "./types.ts";
-
-export interface ThemeOptions {
-  /** Used when the terminal does not say its colours. */
-  readonly assume?: "dark" | "light";
-}
 
 /** What a style becomes for the terminal at hand. */
 export type Theme = (style: number) => CellStyle;
@@ -162,16 +157,22 @@ function plainTheme(colored: boolean): Theme {
   };
 }
 
-const ASSUMED = {
-  dark: { text: [228, 230, 235], ground: [16, 17, 20] },
-  light: { text: [32, 33, 39], ground: [252, 252, 253] },
-} as const satisfies Record<string, { text: Rgb; ground: Rgb }>;
+/** Black and white of the palette, for a ground we paint ourselves. */
+const PLAIN_GROUND = { dark: { fg: 15, bg: 0 }, light: { fg: 0, bg: 15 } } as const;
 
-export function createTheme(capabilities: Capabilities, options: ThemeOptions = {}): Theme {
-  if (capabilities.colors === "none") return plainTheme(false);
-  if (capabilities.colors === "16") return plainTheme(true);
-  const assumed = options.assume && ASSUMED[options.assume];
-  const text = capabilities.foreground ?? assumed?.text;
-  const ground = capabilities.background ?? assumed?.ground;
-  return text && ground ? mixedTheme(text, ground, capabilities) : plainTheme(true);
+/** `painted`: everything without a background gets that of the capabilities, see adapt.ts. */
+export function createTheme(capabilities: Capabilities, painted = false): Theme {
+  const { background, colors, dark, foreground } = capabilities;
+  const mixed =
+    (colors === "true" || colors === "256") && foreground !== null && background !== null;
+  const byMeaning = mixed
+    ? mixedTheme(foreground, background, capabilities)
+    : plainTheme(colors !== "none");
+  const theme: Theme = (style) => exactOf(style) ?? byMeaning(style);
+  if (!painted) return theme;
+  const ground = mixed ? { fg: foreground, bg: background } : PLAIN_GROUND[dark ? "dark" : "light"];
+  return (style) => {
+    const found = theme(style);
+    return { ...found, fg: found.fg ?? ground.fg, bg: found.bg ?? ground.bg };
+  };
 }

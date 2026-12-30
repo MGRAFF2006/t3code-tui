@@ -1,4 +1,5 @@
 /** Styles as single numbers, so that cells compare and copy fast. The meaning stays; colours come later. */
+import type { CellStyle } from "../../term/types.ts";
 import type { Ink, Paper, Style } from "../types.ts";
 
 export const INKS = [
@@ -45,7 +46,10 @@ const UNDERLINE = 0x800;
 /** Only while drawing: the text is one of our symbols and may be swapped. Never stored in a cell. */
 export const ICON = 0x1000;
 const LINK_SHIFT = 13;
-const LINKS_MAX = 0x7ffff;
+const LINKS_MAX = 0x3ffff;
+/** A style with exact colours: the rest of the number is its place in a table. */
+const EXACT = 0x80000000;
+const EXACT_MAX = 50_000;
 
 const links: Array<string> = [""];
 const linkNumbers = new Map<string, number>();
@@ -58,9 +62,65 @@ function linkNumber(link: string): number {
   return links.length - 1;
 }
 
+let exact: Array<CellStyle> = [];
+const exactNumbers = new Map<string, number>();
+const exactKnown = new WeakMap<Style, { readonly from: number; readonly number: number }>();
+/** Goes up when the table was emptied. Numbers from before mean nothing then, and the screen has to be drawn again. */
+export let exactGeneration = 0;
+
+function exactNumber(cell: CellStyle): number {
+  const key = JSON.stringify(cell);
+  const known = exactNumbers.get(key);
+  if (known !== undefined) return known;
+  if (exact.length >= EXACT_MAX) {
+    exact = [];
+    exactNumbers.clear();
+    exactGeneration++;
+  }
+  const number = (EXACT | exact.length) >>> 0;
+  exact.push(cell);
+  exactNumbers.set(key, number);
+  return number;
+}
+
+function exactStyle(
+  style: Style,
+  { fg, bg, reverse = false }: NonNullable<Style["exact"]>,
+): number {
+  const known = exactKnown.get(style);
+  if (known?.from === exactGeneration) return known.number;
+  const number = exactNumber({
+    fg,
+    bg,
+    bold: style.bold === true,
+    dim: false,
+    italic: style.italic === true,
+    reverse,
+    strike: style.strike === true,
+    underline: style.underline === true ? "single" : "none",
+    link: style.link ?? null,
+  });
+  exactKnown.set(style, { from: exactGeneration, number });
+  return number;
+}
+
+export const isExact = (value: number) => value >= EXACT;
+export const exactOf = (value: number): CellStyle | undefined =>
+  value >= EXACT ? exact[value - EXACT] : undefined;
+
+const SELECTED = PAPER_NUMBER.selected;
+
+/** The same text, selected. Exact colours are swapped instead. */
+export function selectedStyle(value: number): number {
+  const cell = exactOf(value);
+  if (cell === undefined) return (value & ~PAPER) | SELECTED;
+  return exactNumber({ ...cell, reverse: !cell.reverse });
+}
+
 /** `style` on top of `base`: what it does not say, the base decides. */
 export function styleNumber(style: Style | undefined, base = 0): number {
   if (style === undefined) return base;
+  if (style.exact !== undefined) return exactStyle(style, style.exact);
   let value = base;
   if (style.ink !== undefined) value = (value & ~INK) | INK_NUMBER[style.ink];
   if (style.paper !== undefined) value = (value & ~PAPER) | PAPER_NUMBER[style.paper];
@@ -85,12 +145,27 @@ export interface Meaning {
   readonly link: string | null;
 }
 
-export const meaningOf = (value: number): Meaning => ({
-  ink: INKS[value & INK]!,
-  paper: PAPERS[(value & PAPER) >> 5]!,
-  bold: (value & BOLD) !== 0,
-  italic: (value & ITALIC) !== 0,
-  strike: (value & STRIKE) !== 0,
-  underline: (value & UNDERLINE) !== 0,
-  link: links[value >>> LINK_SHIFT] || null,
-});
+export function meaningOf(value: number): Meaning {
+  const cell = exactOf(value);
+  if (cell !== undefined) {
+    const { bold, italic, strike, underline, link } = cell;
+    return {
+      ink: "text",
+      paper: null,
+      bold,
+      italic,
+      strike,
+      underline: underline !== "none",
+      link,
+    };
+  }
+  return {
+    ink: INKS[value & INK]!,
+    paper: PAPERS[(value & PAPER) >> 5]!,
+    bold: (value & BOLD) !== 0,
+    italic: (value & ITALIC) !== 0,
+    strike: (value & STRIKE) !== 0,
+    underline: (value & UNDERLINE) !== 0,
+    link: links[value >>> LINK_SHIFT] || null,
+  };
+}
