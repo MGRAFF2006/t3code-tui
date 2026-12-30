@@ -11,6 +11,8 @@ export interface Notice {
   readonly run: (() => void) | null;
   /** What counts as the second press. */
   readonly key: string;
+  /** What `^R` does after a failure. */
+  readonly does: string;
   /** Whether what was announced is still there to be done. */
   readonly still: () => boolean;
 }
@@ -37,6 +39,7 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
       current = {
         run: null,
         key: "ctrl+c",
+        does: "tries again",
         still: () => true,
         ...notice,
         text: withoutNumbers(notice.text),

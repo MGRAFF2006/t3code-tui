@@ -367,12 +367,17 @@ export interface App {
   /** Each time the last sheet is gone. Returns how to stop. */
   readonly whenFree: (run: () => void) => () => void;
 
+  /** Since when nobody pressed a key and nothing was said, asked or on its way, in milliseconds. */
+  readonly calmFor: () => number;
+  /** Since the last key, click or paste. */
+  readonly idleFor: () => number;
+
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
   /** Said once nothing else stands there and nobody is in the middle of something. */
   readonly whenQuiet: (text: string) => void;
   /** A failure stays until a key is pressed. `retry` is what Ctrl+R does. */
-  readonly fail: (text: string, retry?: () => void) => void;
+  readonly fail: (text: string, retry?: () => void, does?: string) => void;
   /** Work that takes time. Words that change are asked again each second. Shown in the status rule until it is done. */
   readonly busy: <A>(words: string | (() => string), work: Promise<A>) => Promise<A>;
   /** The words of `busy` while something takes time. */

@@ -16,7 +16,7 @@ export function noticeRows(notice: Notice, width: number): Rows {
   if (!notice) return [[]];
   const again =
     notice.kind === "failed" && notice.run !== null
-      ? [{ text: "   " }, bold("^R"), quiet(" tries again")]
+      ? [{ text: "   " }, bold("^R"), quiet(` ${notice.does}`)]
       : [];
   const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
   if (notice.kind !== "failed") return [[text]];

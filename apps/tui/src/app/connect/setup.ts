@@ -126,7 +126,7 @@ function start(app: App, goal: Goal): void {
       await arrived(app, environmentId);
       welcome(app, name, environmentId);
     } else if (state === "cancelled") app.say(`Stopped connecting to ${name}.`);
-    else explain(app, goal, failure);
+    else explain(app, goal, failure, own.since);
   });
 }
 
@@ -134,15 +134,10 @@ function start(app: App, goal: Goal): void {
 const HOPELESS: ReadonlySet<string> = new Set(["no right", "not linked", "narrow link"]);
 
 /** What worked, what did not, and the ways that are left. */
-function explain(app: App, goal: Goal, failure: SetupFailure | null): void {
+function explain(app: App, goal: Goal, failure: SetupFailure | null, since: number): void {
   const { name, machine } = goal;
   const text = failure?.text ?? `${name} could not be connected.`;
   const again = () => start(app, goal);
-  // Somebody who went on to something else is not asked in the middle of it.
-  if (!app.isFree() || !["threads", "environments", "first-project"].includes(app.page().key)) {
-    app.fail(text, again);
-    return;
-  }
   const through = machine?.ways.find((way) => way.kind === "link");
   const ways = (failure?.left ?? []).flatMap((way) => {
     if (way === "by link")
@@ -178,6 +173,15 @@ function explain(app: App, goal: Goal, failure: SetupFailure | null): void {
         : HOPELESS.has(kind)
           ? ways
           : [...ways, retry];
+  // Whoever pressed a key since went on to something else, and a question would take the next ones.
+  if (!app.isFree() || app.idleFor() < app.clock.now() - since) {
+    app.fail(
+      `${name} could not be connected.`,
+      () => explain(app, goal, failure, app.clock.now()),
+      "says why and what else there is",
+    );
+    return;
+  }
   app.open({
     kind: "choose",
     title: `${name} could not be connected`,

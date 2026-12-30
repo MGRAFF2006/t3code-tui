@@ -233,17 +233,17 @@ export function createThreadList(app: App): ThreadList {
   const absence = (width: number) => {
     const all = absent();
     const [first, ...others] = all;
-    if (!first || isFirst()) return null;
-    const running = connecting(app).find(({ name }) => all.some((each) => each.name === name));
-    const name = shorten(first.name, NAME);
+    const running = connecting(app).at(-1);
+    if (!running && (!first || isFirst())) return null;
+    const name = shorten(first?.name ?? "", NAME);
     const seconds = running ? Math.floor((app.clock.now() - running.since) / 1_000) : 0;
     const words = running
       ? `${shorten(running.name, NAME)} is connecting, ${seconds}s`
       : others.length === 0
         ? `${name} is not connected`
         : `${name} and ${others.length} more are not connected`;
-    const key = running ? "" : app.table.keyOf(app.table.find("connect.machine")!);
-    const label = others.length === 0 ? " connect it" : " connect";
+    const key = running ? "Esc" : app.table.keyOf(app.table.find("connect.machine")!);
+    const label = running ? " stops it" : others.length === 0 ? " connect it" : " connect";
     const cells =
       key === "" || width < words.length + label.length + 8 ? 0 : key.length + label.length;
     return { words, key, label, cells };
@@ -387,7 +387,9 @@ export function createThreadList(app: App): ThreadList {
           ]);
         whole.hit({ x: 0, y: 0, width, height: 1 }, (event) => {
           if (event.action !== "press" || event.button !== "left") return false;
-          app.table.run("connect.machine");
+          const running = connecting(app).at(-1);
+          if (running) running.setup.cancel();
+          else app.table.run("connect.machine");
           return true;
         });
       }
@@ -615,7 +617,11 @@ export function createThreadList(app: App): ThreadList {
         ticks = new Set();
         return true;
       }
-      if (filter === null) return false;
+      if (filter === null) {
+        const running = connecting(app).at(-1);
+        running?.setup.cancel();
+        return running !== undefined;
+      }
       filter = null;
       typing = false;
       return true;
