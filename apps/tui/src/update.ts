@@ -148,7 +148,7 @@ export function isNewer(candidate: string, than: string): boolean {
 
 /**
  * Says once a day whether there is a newer version. It asks nobody but GitHub, sends nothing about the person or the
- * machine, never holds up the start and never complains. `ZWIRN_NO_UPDATE_CHECK=1` or `enabled: false` turns it off.
+ * machine, never holds up the start and never complains. `NONAME_NO_UPDATE_CHECK=1` or `enabled: false` turns it off.
  * `onNewer` is called at most once, with the version that `update` would bring.
  */
 export function watchForUpdate(options: {

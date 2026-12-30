@@ -12,7 +12,7 @@
    ↓ 6 more
  ▸ Snoozed 1   ▸ Settled 61
  About ─────────────────────────────────────────────────────────────────────────
-   Zwirn
+   Noname
    Your T3 Code threads in the terminal.
 
    Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
@@ -37,7 +37,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   aaaaa
+   aaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 

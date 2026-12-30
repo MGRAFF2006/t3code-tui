@@ -1,12 +1,12 @@
 #!/bin/sh
-# Installs or updates Zwirn, your T3 Code threads in the terminal, as ~/.local/bin/zwirn, for this user only:
+# Installs or updates Noname, your T3 Code threads in the terminal, as ~/.local/bin/noname, for this user only:
 # scripts/install.sh, which is what people run, starts the one of the newest release.
 # Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
-# ZWIRN_BIN=/some/folder installs elsewhere. `zwirn update` runs this same script.
-# ZWIRN_SERVER=http://localhost:8000 takes the files from a copy of the releases, for trying them out.
+# NONAME_BIN=/some/folder installs elsewhere. `noname update` runs this same script.
+# NONAME_SERVER=http://localhost:8000 takes the files from a copy of the releases, for trying them out.
 set -eu
 
-name=zwirn
+name=noname
 # The number of the repository on GitHub. Its name can change.
 repository=1420824850
 temporary=
@@ -134,10 +134,10 @@ in_front() {
 main() {
   [ -n "${HOME-}" ] || fail "HOME is not set."
   SHELL=${SHELL-}
-  bin=${ZWIRN_BIN:-${T3_TUI_BIN:-"$HOME/.local/bin"}}
+  bin=${NONAME_BIN:-${T3_TUI_BIN:-"$HOME/.local/bin"}}
   target=$bin/$name
   inside=$bin/.$name
-  server=${ZWIRN_SERVER:-${T3_TUI_SERVER-}}
+  server=${NONAME_SERVER:-${T3_TUI_SERVER-}}
   api=${server:-https://api.github.com}
   web=${server:-https://github.com}
 
@@ -166,7 +166,7 @@ main() {
   old=
   if [ -x "$target" ]; then old=$("$target" --version 2>/dev/null </dev/null) || old=; fi
   old=${old%%+*}
-  if [ "$old" = "$version" ] && [ -z "${ZWIRN_FORCE-}" ]; then
+  if [ "$old" = "$version" ] && [ -z "${NONAME_FORCE-}" ]; then
     say "$name $version is already the newest."
   else
     say "Getting $name $version for $system"
@@ -187,7 +187,7 @@ main() {
     if [ -n "$old" ]; then say "Updated $target from $old to $version."; else say "Installed $target, version $version."; fi
   fi
 
-  [ -z "${ZWIRN_UPDATE-}" ] || return 0
+  [ -z "${NONAME_UPDATE-}" ] || return 0
   say "Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc."
   case ":$PATH:" in
     *":$bin:"*)

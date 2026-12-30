@@ -109,7 +109,7 @@ What we do meanwhile: after removing such an agent the client says that the down
 
 ## Licences of what the program contains
 
-`scripts/build` collects them, `zwirn --licenses` prints them, and every release has them as `LICENSES.txt`.
+`scripts/build` collects them, `noname --licenses` prints them, and every release has them as `LICENSES.txt`.
 
 - A package without a licence text gets one from `scripts/licenses/`, so far `remark-math`: the standard MIT text with the
   authors from its `package.json`. The build names every package that still has none.

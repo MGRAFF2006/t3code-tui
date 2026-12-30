@@ -30,7 +30,7 @@ export interface Adapted {
 
 const DEPTHS = ["true", "256", "16", "none"] as const;
 
-/** `ZWIRN_COLORS=true|256|16|none` and `ZWIRN_ASCII=1`, with the name of the program. */
+/** `NONAME_COLORS=true|256|16|none` and `NONAME_ASCII=1`, with the name of the program. */
 export function forcedFrom(env: Readonly<Record<string, string | undefined>>): Forced {
   const colors = DEPTHS.find((depth) => depth === variable("COLORS", env));
   const ascii = variable("ASCII", env) === "1";

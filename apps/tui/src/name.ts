@@ -5,7 +5,7 @@
  *
  * "T3 Code" stands only for T3's own server and apps. Its TRADEMARK.md asks for a name of our own and for the sentence below.
  */
-export const COMMAND = "zwirn";
+export const COMMAND = "noname";
 /** In titles and at the beginning of a sentence. */
 export const NAME = COMMAND.slice(0, 1).toUpperCase() + COMMAND.slice(1);
 export const UNOFFICIAL =
@@ -18,6 +18,6 @@ export const REPOSITORY_NUMBER = 1420824850;
 /** What it was called until 0.2.3. That name still leads here, and who had it keeps the folders of that name. */
 export const OLD_COMMAND = "t3-tui";
 
-/** A setting from the environment, such as ZWIRN_ASCII. The names from before still count. */
+/** A setting from the environment, such as NONAME_ASCII. The names from before still count. */
 export const variable = (name: string, from: NodeJS.ProcessEnv = process.env) =>
   from[`${COMMAND.toUpperCase()}_${name}`] ?? from[`T3_TUI_${name}`];

@@ -2,7 +2,7 @@
 # release [--try FOLDER | --publish]: a pre-release of the terminal client on our fork.
 #   Without an option it builds, checks and says what it would publish.
 #   --try FOLDER lays the files out as GitHub serves them: python3 -m http.server -d FOLDER 8000, then run the
-#   installer with ZWIRN_SERVER=http://localhost:8000.
+#   installer with NONAME_SERVER=http://localhost:8000.
 #   --publish creates the pre-release, moves the branch `published` there and tries the public line. Only when the person in charge has said so.
 # Builds on the test box (docs/box.md), in its worktree ~/t/release. The version is the one in package.json.
 set -euo pipefail
