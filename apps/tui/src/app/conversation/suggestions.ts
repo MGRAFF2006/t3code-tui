@@ -43,6 +43,8 @@ const LATER: ReadonlySet<string> = new Set(
 const OTHERS: ReadonlySet<Suggestion["kind"]> = new Set(["thread", "project", "model"]);
 type Sign = keyof typeof TITLES;
 const STARTS = /(?:^|\s)[@$/#]/u;
+/** The cursor is at the end of a word that asks for something. */
+const ASKS = /(?:^|\s)[@$/#]\S*$/u;
 
 /** `@` means a file first of all, if one is called like that. Those that only match somehow come last. */
 function filesFirst(items: ReadonlyArray<Suggestion>, query: string): ReadonlyArray<Suggestion> {
@@ -82,7 +84,8 @@ export function createSuggesting(host: {
   /** Esc closed the sheet for the word that starts here. */
   let refused: number | null = null;
   /** Enter came before the suggestions for this text. */
-  let waiting: { readonly text: string; readonly cursor: number } | null = null;
+  let waiting: { readonly text: string; readonly cursor: number; readonly sends: boolean } | null =
+    null;
 
   const where = () => ({ text: box.line().document.text, cursor: box.line().caret.at });
   const matches = (state: { readonly text: string; readonly cursor: number }) => {
@@ -126,6 +129,16 @@ export function createSuggesting(host: {
       : null;
   };
 
+  /** What the word at the cursor stands for is still being looked up. The first answer may not even be under way. */
+  const isEarly = () => {
+    const state = suggesterState();
+    if (state === null || box.mode() !== null || hasSelection(box.line())) return false;
+    if (matches(state)) return state.at !== null && state.at.start !== refused && state.pending;
+    const { text, cursor } = where();
+    const word = ASKS.exec(text.slice(0, cursor));
+    return word !== null && word.index + word[0].search(/\S/u) !== refused;
+  };
+
   const insertion = (line: LineState, { kind, insert, id, label }: Suggestion) => {
     const rich = box.rich();
     if (rich === null || kind === "command") return fromText(insert);
@@ -162,9 +175,11 @@ export function createSuggesting(host: {
   const arrived = () => {
     const state = suggesterState()!;
     if (waiting !== null && matches(state) && !state.pending) {
+      const { sends } = waiting;
       waiting = null;
-      if (state.at !== null && state.items.length > 0) take(0);
-      else host.submit();
+      const asked = asking();
+      if (asked !== null && asked.items.length > 0 && !isTyped(asked)) take(0);
+      else if (sends) host.submit();
     }
     host.redraw();
   };
@@ -215,7 +230,14 @@ export function createSuggesting(host: {
       return state !== null && isTyped(state) ? "run it" : "take";
     },
     key: (event) => {
+      // Whatever comes after Enter takes it back.
+      waiting = null;
       if (event.ctrl || event.alt || event.shift) return false;
+      if ((event.key === "enter" || event.key === "tab") && isEarly()) {
+        // Neither the wrong one goes in nor half a word goes out.
+        waiting = { ...where(), sends: event.key === "enter" };
+        return true;
+      }
       const state = asking();
       if (state === null) return false;
       const count = state.items.length;
@@ -223,7 +245,6 @@ export function createSuggesting(host: {
         case "escape":
           if (count === 0) return false;
           refused = state.at.start;
-          waiting = null;
           host.redraw();
           return true;
         case "up":
@@ -234,15 +255,10 @@ export function createSuggesting(host: {
           return true;
         case "tab":
         case "enter":
-          if (matches(state) && !state.pending) {
-            if (count === 0) return false;
-            // Typed in full, a command of ours needs no second Enter.
-            if (event.key === "enter" && isTyped(state)) return false;
-            take(pick.mark ?? 0);
-            return true;
-          }
-          // Neither the wrong one goes in nor half a word goes out.
-          waiting = where();
+          if (count === 0) return false;
+          // Typed in full, a command of ours needs no second Enter.
+          if (event.key === "enter" && isTyped(state)) return false;
+          take(pick.mark ?? 0);
           return true;
       }
       return false;
