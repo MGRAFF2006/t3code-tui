@@ -103,6 +103,18 @@ export function createForwards(
           const listener = await forwardPort({
             port,
             tunnel: () => tunnelOf(environmentId),
+            onTooSlow: () =>
+              mine.set(
+                mine.get().map((forward) =>
+                  forward.port === port
+                    ? {
+                        ...forward,
+                        problem:
+                          "A connection ended, because the program here read too slowly what came.",
+                      }
+                    : forward,
+                ),
+              ),
             onResult: (reached) =>
               mine.set(
                 mine.get().map((forward) =>

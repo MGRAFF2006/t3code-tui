@@ -15,7 +15,10 @@ export function openPorts(app: App, { environmentId, label }: Machine): void {
     app.open({
       kind: "choose",
       title: `Port ${port} of ${label}`,
-      text: [`Here it is ${address}, for you alone and until this program ends.`, problem]
+      text: [
+        `Here it is ${address}, until this program ends. Every program of yours on this computer can use it, also a page in the browser.`,
+        problem,
+      ]
         .filter(Boolean)
         .join(" "),
       answers: [

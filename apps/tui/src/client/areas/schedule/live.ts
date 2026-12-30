@@ -75,6 +75,19 @@ const deliveryOf = (delivery: ScheduledTaskWebhookDeliverySummary): WebhookDeliv
   problem: delivery.error,
 });
 
+/** What a server says can be no address at all. The task is still there then, only without one. */
+function addressOf(
+  { url, path }: { readonly url?: string | null | undefined; readonly path: string },
+  base: string | null,
+): URL | null {
+  try {
+    const address = new URL(url ?? path, base ?? undefined);
+    return /^https?:$/u.test(address.protocol) ? address : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createSchedule(services: Asker): ScheduleArea {
   const { atoms, registry, hostLabel } = services;
   return {
@@ -86,10 +99,7 @@ export function createSchedule(services: Asker): ScheduleArea {
         const base = Option.getOrNull(get(connectionAtom))?.httpBaseUrl ?? null;
         const thread = task.threadId === null ? null : { environmentId, threadId: task.threadId };
         const mode = scheduledTaskThreadMode(task);
-        const address =
-          task.webhook === undefined
-            ? null
-            : (task.webhook.url ?? (base === null ? null : new URL(task.webhook.path, base).href));
+        const address = task.webhook === undefined ? null : addressOf(task.webhook, base);
         return {
           id: task.id,
           environmentId,
@@ -127,8 +137,8 @@ export function createSchedule(services: Asker): ScheduleArea {
             task.webhook === undefined || address === null
               ? null
               : {
-                  address,
-                  localOnly: isLocalLoopbackHost(new URL(address).hostname),
+                  address: address.href,
+                  localOnly: isLocalLoopbackHost(address.hostname),
                   signed: task.webhook.hasSecret,
                 },
           madeBy: task.createdFrom

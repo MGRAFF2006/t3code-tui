@@ -1,24 +1,9 @@
 /** The diagnostics as text that may stand in a public bug report. Pure. */
 // oxlint-disable effecttsgo/global-date -- plain text from plain numbers
+import { plainly, withoutSecrets } from "../../secrets.ts";
 import type { DiagnosticsState } from "./types.ts";
 
-const HOME = /(?:\/home|\/Users|[A-Za-z]:\\Users)[\\/][^\\/\s"'`:]+/gu;
-/** Keys, tokens and passwords, by their name, their usual prefixes, or because they stand in an address. */
-const SECRETS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\b(\w+:\/\/)[^\s/@]+@/gu, "$1…@"],
-  [
-    /\b((?:[\w-]*(?:token|secret|password|passwd|api[_-]?key|authorization|credential)[\w-]*)["']?\s*[=:]\s*["']?)(?:bearer\s+)?[^\s"'&,;]+/giu,
-    "$1…",
-  ],
-  [/\bbearer\s+[\w.~+/-]+=*/giu, "Bearer …"],
-  [/\b(?:sk|pk|rk|ghp|gho|ghs|ghu|github_pat|glpat|xox[abprs]|npm|AKIA)[-_]?[\w-]{12,}/gu, "…"],
-  [/\beyJ[\w-]+\.[\w-]+\.[\w-]*/gu, "…"],
-  [/[?&#][^\s"'`]*/gu, ""],
-];
-
-export const withoutSecrets = (text: string): string =>
-  SECRETS.reduce((left, [pattern, by]) => left.replace(pattern, by), text.replace(HOME, "~"));
-
+const safe = (text: string) => plainly(withoutSecrets(text));
 const gigabytes = (bytes: number) => (bytes / 1024 ** 3).toFixed(1);
 const time = (at: number) => new Date(at).toISOString().slice(0, 19).replace("T", " ");
 
@@ -40,12 +25,12 @@ export function reportOf(
       "Failures",
       failures.map(
         ({ name, cause, count, lastAt }) =>
-          `${count}× ${name}: ${withoutSecrets(cause)} (last ${time(lastAt)})`,
+          `${count}× ${name}: ${safe(cause)} (last ${time(lastAt)})`,
       ),
     ),
     ...part(
       "Warnings",
-      warnings.map(({ level, message, at }) => `${time(at)} ${level}: ${withoutSecrets(message)}`),
+      warnings.map(({ level, message, at }) => `${time(at)} ${level}: ${safe(message)}`),
     ),
     ...part(
       "Slowest",

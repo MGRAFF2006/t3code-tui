@@ -15,6 +15,7 @@ import { type Asker, ask } from "../../ask.ts";
 import type { AttachmentFiles } from "../../attachments.ts";
 import { failure } from "../../errors.ts";
 import type { Failure } from "../../types.ts";
+import { boundedBytes, MOST_BYTES } from "./download.ts";
 import type { AttachmentArea, ToolImage, ToolImages } from "./types.ts";
 
 const DOWNLOAD_MS = 60_000;
@@ -39,9 +40,14 @@ export async function downloadAsset(
       redirect: "error",
       signal: AbortSignal.timeout(DOWNLOAD_MS),
     });
-    return response.ok
-      ? { ok: true, bytes: new Uint8Array(await response.arrayBuffer()) }
-      : failure(lost);
+    if (!response.ok) {
+      await response.body?.cancel();
+      return failure(lost);
+    }
+    const bytes = await boundedBytes(response);
+    return bytes === null
+      ? failure(`${lost} It is larger than ${Math.round(MOST_BYTES / 1024 ** 2)} MB.`)
+      : { ok: true, bytes };
   } catch {
     return failure(lost);
   }

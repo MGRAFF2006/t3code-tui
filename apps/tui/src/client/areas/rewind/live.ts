@@ -19,6 +19,7 @@ import {
   type OrchestrationV2ThreadProjection,
 } from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
+import { boundedBytes } from "../attachments/download.ts";
 import { act, arrived, ask } from "../../ask.ts";
 import { done, errorSentence, failure, notConnected } from "../../errors.ts";
 import type { ThreadCore } from "../../thread-actions.ts";
@@ -161,7 +162,7 @@ export function historyActions(
           : await globalThis
               .fetch(url, { redirect: "error", signal: AbortSignal.timeout(DOWNLOAD_MS) })
               .catch(() => null);
-      const bytes = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
+      const bytes = response?.ok ? await boundedBytes(response).catch(() => null) : null;
       if (bytes === null) return failure(lost);
       files.push({ name, bytes: new Uint8Array(bytes) });
     }

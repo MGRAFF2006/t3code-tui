@@ -12,6 +12,13 @@ const MOST_CONNECTIONS = 64;
 const OPEN_MS = 10_000;
 const PROBE_MS = 3_000;
 const WAITING_BYTES = 1024 * 1024;
+/**
+ * What may wait here for a program that reads slowly. A WebSocket cannot be told to stop, so beyond this the
+ * connection ends, and long before that when all of them together hold too much.
+ */
+const MOST_UNREAD_BYTES = 64 * 1024 * 1024;
+const MOST_UNREAD_IN_ALL = 256 * 1024 * 1024;
+const unread = new Set<NodeNet.Socket>();
 
 const plain = (address: string) => address.replace(/^::ffff:/iu, "");
 
@@ -55,7 +62,10 @@ const ownsOnMac = (client: string, clientPort: number): Promise<boolean> =>
     ),
   );
 
-/** A port has no password. So only programs of this user may use it, and a connection nobody can be named for is refused. */
+/**
+ * A port has no password. So only programs of this user may use it, and a connection nobody can be named for is refused.
+ * The browser is such a program, and with it a page it shows.
+ */
 async function isOwn(socket: NodeNet.Socket): Promise<boolean> {
   const { remoteAddress, remotePort, localAddress, localPort } = socket;
   if (!remoteAddress || !remotePort || !localAddress || !localPort) return false;
@@ -65,7 +75,12 @@ async function isOwn(socket: NodeNet.Socket): Promise<boolean> {
 }
 
 /** Joins a connection here with a port there. Answers when the machine has opened it, or could not. */
-function join(socket: NodeNet.Socket, tunnel: string, port: number): Promise<boolean> {
+function join(
+  socket: NodeNet.Socket,
+  tunnel: string,
+  port: number,
+  tooSlow: () => void,
+): Promise<boolean> {
   const url = new URL(tunnel);
   url.searchParams.set("port", String(port));
   const web = new WebSocket(url);
@@ -74,6 +89,7 @@ function join(socket: NodeNet.Socket, tunnel: string, port: number): Promise<boo
     let opened = false;
     const end = () => {
       clearTimeout(limit);
+      unread.delete(socket);
       socket.destroy();
       web.close();
       resolve(opened);
@@ -88,7 +104,14 @@ function join(socket: NodeNet.Socket, tunnel: string, port: number): Promise<boo
       end();
     });
     web.addEventListener("message", ({ data }) => {
+      if (socket.destroyed) return;
       socket.write(new Uint8Array(data as ArrayBuffer));
+      unread.add(socket);
+      if (socket.writableLength <= WAITING_BYTES) return;
+      const all = [...unread].reduce((sum, one) => sum + one.writableLength, 0);
+      if (socket.writableLength <= MOST_UNREAD_BYTES && all <= MOST_UNREAD_IN_ALL) return;
+      tooSlow();
+      end();
     });
     web.addEventListener("open", () => {
       opened = true;
@@ -125,6 +148,8 @@ export async function forwardPort(input: {
   /** The address of the tunnel with a fresh ticket. null while the machine is out of reach. */
   readonly tunnel: () => Promise<string | null>;
   readonly onResult: (reached: boolean) => void;
+  /** A connection ended because the program here did not read what came. */
+  readonly onTooSlow: () => void;
 }): Promise<Listener | null> {
   const open = new Set<NodeNet.Socket>();
   const serve = async (socket: NodeNet.Socket) => {
@@ -139,7 +164,7 @@ export async function forwardPort(input: {
       input.onResult(false);
       return socket.destroy();
     }
-    input.onResult(await join(socket, tunnel, input.port));
+    input.onResult(await join(socket, tunnel, input.port, input.onTooSlow));
   };
   const make = () => NodeNet.createServer({ pauseOnConnect: true }, (socket) => void serve(socket));
   let server = make();

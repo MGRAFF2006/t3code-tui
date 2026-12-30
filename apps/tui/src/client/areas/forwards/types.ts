@@ -26,7 +26,7 @@ export interface ForwardsState {
 }
 
 export interface Forwards extends Signal<ForwardsState> {
-  /** Only this user of this computer can use it. It ends with this client. */
+  /** Every program of this user on this computer can use it, also a page in the browser. It ends with this client. */
   readonly start: (
     port: number,
   ) => Promise<{ readonly ok: true; readonly localAddress: string } | Failure>;
