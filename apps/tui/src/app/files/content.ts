@@ -6,6 +6,7 @@ import type { Line } from "../../ui/types.ts";
 import type { Comment } from "../diff/comments.ts";
 import type { App } from "../types.ts";
 import { loadBytes } from "./bytes.ts";
+import { asPng, helperFor, wordsOfPdf } from "./helpers.ts";
 import { isFormatted, isPng, markdownOf } from "./kinds.ts";
 import { hasWords, readWords } from "./office.ts";
 import type { Target } from "./page.ts";
@@ -51,7 +52,8 @@ const NOT_WORDS = { document: null, canFormat: false } as const;
 
 /** Bytes that are here already, such as those of a file in an archive. */
 async function fromBytes(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<Loaded> {
-  const isText = !bytes.subarray(0, 8_000).includes(0);
+  // A small PDF can be without a zero byte too.
+  const isText = helperFor(path) === null && !bytes.subarray(0, 8_000).includes(0);
   const text = isText ? new TextDecoder().decode(bytes) : null;
   const file: WorkspaceFile = {
     path,
@@ -65,10 +67,19 @@ async function fromBytes(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<
   return {
     file,
     bytes,
-    png: text === null && isPng(path) && bytes.length <= LARGEST_PICTURE ? bytes : null,
+    png:
+      text !== null
+        ? null
+        : isPng(path)
+          ? bytes.length <= LARGEST_PICTURE
+            ? bytes
+            : null
+          : await asPng(path, bytes),
     ...(text === null && hasWords(path)
       ? { document: await readWords(path, bytes), canFormat: false }
-      : { ...NOT_WORDS, canFormat: text !== null && text !== "" && isFormatted(path) }),
+      : text === null && helperFor(path) === "pdftotext"
+        ? { document: await wordsOfPdf(bytes), canFormat: false }
+        : { ...NOT_WORDS, canFormat: text !== null && text !== "" && isFormatted(path) }),
   };
 }
 
@@ -107,7 +118,11 @@ export async function loadFile(app: App, ref: ThreadRef, target: Target): Promis
         canFormat: file.text !== "" && isFormatted(file.path),
       },
     };
-  const most = isPng(file.path) ? LARGEST_PICTURE : hasWords(file.path) ? LARGEST_DOCUMENT : 0;
+  const most = isPng(file.path)
+    ? LARGEST_PICTURE
+    : hasWords(file.path) || helperFor(file.path) !== null
+      ? LARGEST_DOCUMENT
+      : 0;
   const loaded = most > 0 ? await loadBytes(app, ref, file.path, most) : null;
   if (!loaded?.ok) return { ok: true, loaded: { file, bytes: null, png: null, ...NOT_WORDS } };
   const known = await fromBytes(file.path, loaded.bytes);

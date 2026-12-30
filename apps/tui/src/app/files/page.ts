@@ -327,6 +327,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     writing: comments.line() ? comments.words() : null,
     finding: find.line() ? find.words() : null,
     onComment: comment() !== null,
+    isDocument: loaded?.document != null,
     unsaved: editing.waiting(path),
     range: isText() ? range() : null,
     lines: isText() ? lines().length : 0,

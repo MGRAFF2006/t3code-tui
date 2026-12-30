@@ -12,6 +12,8 @@ export interface Situation {
   /** `2 of 7`, while something is looked for. */
   readonly finding: string | null;
   readonly onComment: boolean;
+  /** Only its words are shown, not its pages. */
+  readonly isDocument: boolean;
   readonly unsaved: boolean;
   readonly range: readonly [from: number, to: number] | null;
   readonly lines: number;
@@ -48,7 +50,11 @@ export function hintsOf(now: Situation): ReadonlyArray<HintEntry> {
     ];
   return [
     ...(now.content === "formatted"
-      ? [{ id: "page.turn", label: "page" }, "file.formatted", "file.edit"]
+      ? [
+          { id: "page.turn", label: "page" },
+          "file.formatted",
+          ...(now.isDocument ? ["file.browser"] : ["file.edit"]),
+        ]
       : [{ id: "page.enter", label: "open" }, "file.browser"]),
     { id: "page.copy", label: now.content === "formatted" ? "copy" : "copy path" },
     "page.back",
@@ -79,6 +85,7 @@ export function statusOf(now: Situation, columns: number): Status {
       ),
     );
   if (now.comments > 0) left.push(inked(`   ${count(now.comments, "comment")}`, "woke"));
+  if (now.isDocument) left.push(quiet("Only its words"));
   const note =
     now.note === "old"
       ? inked("not up to date", "woke")

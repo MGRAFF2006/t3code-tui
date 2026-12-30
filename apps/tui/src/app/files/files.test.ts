@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { readComments } from "../diff/comments.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
+import { asPng, wordsOfPdf } from "./helpers.ts";
 import { merge } from "./merge.ts";
 import { filesNamed } from "./references.ts";
 import { settingsFile, settingsInMemory } from "../settings.ts";
@@ -320,4 +321,30 @@ it("finds the files a text names", () => {
     { path: "src/useClock.ts", line: 7 },
     { path: "/home/m/x.ts", line: 3 },
   ]);
+});
+
+describe("programs of this computer", () => {
+  const path = process.env.PATH;
+  const program = (name: string, script: string) => {
+    const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-helper-"));
+    NodeFS.writeFileSync(NodePath.join(folder, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+    process.env.PATH = `${folder}:${path}`;
+  };
+  afterEach(() => {
+    process.env.PATH = path;
+  });
+
+  it("read a PDF, and what they print is text and no Markdown", async () => {
+    program("pdftotext", "cat; printf '\\n# two *stars*\\f\\f'");
+    expect(await wordsOfPdf(Buffer.from("one"))).toBe("one\n\\# two \\*stars\\*");
+    program("pdftotext", "echo half; exit 1");
+    expect(await wordsOfPdf(Buffer.from("one"))).toBeNull();
+  });
+
+  it("get no way to open anything but the picture", async () => {
+    program("ffmpeg", 'cat > /dev/null; echo "$@"');
+    const options = Buffer.from((await asPng("a.jpg", Buffer.from("x")))!).toString();
+    expect(options).toContain("-protocol_whitelist pipe -f jpeg_pipe -i pipe:0");
+    expect(await asPng("a.mp4", Buffer.from("x"))).toBeNull();
+  });
 });

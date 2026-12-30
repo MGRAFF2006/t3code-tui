@@ -28,7 +28,7 @@ const find = (node: XmlNode, name: string): XmlNode | null => {
 const all = (node: XmlNode, name: string): ReadonlyArray<XmlNode> =>
   node.children.flatMap((child) => (localOf(child.name) === name ? [child] : all(child, name)));
 
-const plain = (text: string) => text.replace(/([\\`*_[\]<|])/gu, "\\$1");
+export const plain = (text: string) => text.replace(/([\\`*_[\]<|])/gu, "\\$1");
 const heading = (level: number, text: string) =>
   `${"#".repeat(Math.max(1, Math.min(6, level)))} ${text}`;
 
@@ -105,7 +105,9 @@ function wordDocument(root: XmlNode): string {
       (style && attribute(style, "val")) ?? "",
     );
     if (level) return [heading(Number(level[1] || 1), plain(text))];
-    return [find(node, "numPr") ? `- ${plain(text)}` : plain(text)];
+    // A list by the style of its paragraphs, or by numbers of its own.
+    const isItem = /^list(?!paragraph)/iu.test((style && attribute(style, "val")) ?? "");
+    return [isItem || find(node, "numPr") ? `- ${plain(text)}` : plain(text)];
   };
   return joined(body.children.flatMap(block));
 }
@@ -235,7 +237,11 @@ function sheetRows(
               ? value === "1"
                 ? "TRUE"
                 : "FALSE"
-              : value,
+              : // A program that wrote the file may have left the sum to whoever opens it.
+                value ||
+                inside(cell, "f")
+                  .map((each) => `=${words(each)}`)
+                  .join(""),
       );
     }
     return cells;
