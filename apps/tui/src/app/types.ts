@@ -343,6 +343,8 @@ export interface App {
   readonly closeSheets: () => void;
   /** No sheet is open. */
   readonly isFree: () => boolean;
+  /** Each time the last sheet is gone. Returns how to stop. */
+  readonly whenFree: (run: () => void) => () => void;
 
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;

@@ -81,12 +81,20 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
       void client.close().finally(() => process.exit(0));
     },
   });
-  const [{ connectAtStart, firstThread }, { loadMatching }, { askWhenListed }] = await Promise.all([
+  const [
+    { connectAtStart, firstThread },
+    { loadMatching },
+    { askWhenListed },
+    { answerSshQuestions },
+  ] = await Promise.all([
     import("./app/connect/start.ts"),
     import("./app/matching.ts"),
     import("./app/preferences/symbols.ts"),
+    import("./app/environments/ssh.ts"),
   ]);
   if (thread !== null) (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
+  // Saved machines connect right away, and SSH may ask for a password then.
+  answerSshQuestions(app);
   await connectAtStart(app, pair);
   if (thread === null) firstThread(app);
   askWhenListed(app);

@@ -4,6 +4,8 @@ import { checkpointActions } from "./checkpoints/actions.ts";
 import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
 import { diffActions } from "./diff/actions.ts";
+import { environmentActions } from "./environments/actions.ts";
+import { sshCommands } from "./environments/ssh.ts";
 import { fileActions } from "./files/actions.ts";
 import { gitActions } from "./git/actions.ts";
 import { keysActions } from "./keys/sheet.ts";
@@ -43,6 +45,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: newThreadActions(() => folder) },
   { actions: projectActions, more: cloneCommands },
   { actions: connectActions },
+  { actions: environmentActions, more: sshCommands },
   { actions: settingsActions, more: settingCommands },
   { actions: providerActions },
   { actions: usageActions },

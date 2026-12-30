@@ -79,6 +79,8 @@ export function createApp(options: AppOptions): RunningApp {
 
   /** News that can wait until the hint line is free. */
   const quiets: Array<string> = [];
+  const waitingForFree = new Set<() => void>();
+  let wasFree = true;
 
   const steady = createSteady({
     source: client.overview.get,
@@ -170,6 +172,10 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     isFree: () => sheets.length === 0,
+    whenFree: (run) => {
+      waitingForFree.add(run);
+      return () => waitingForFree.delete(run);
+    },
     whenQuiet: (text) => {
       quiets.push(text);
       redraw();
@@ -382,6 +388,9 @@ export function createApp(options: AppOptions): RunningApp {
     const open = top?.thread?.();
     alerts.working(open != null && app.rowOf(open)?.runningSince != null);
     schedule(drawn);
+    const isFree = sheets.length === 0;
+    if (isFree && !wasFree) for (const run of waitingForFree) queueMicrotask(run);
+    wasFree = isFree;
     if (quiets.length > 0 && feedback.notice() === null && sheets.length === 0)
       app.say(quiets.shift()!);
   }
