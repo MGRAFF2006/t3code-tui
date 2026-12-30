@@ -173,7 +173,7 @@ Used `ca0535bd2ef` after the rebuild. Sampled the composer and attachment chip a
 
 | ID | Result | Action and limits |
 | --- | --- | --- |
-| attach.add | partly | Attach file added a local text chip, and selecting and deleting the chip removed it. A 51 MB fixture was refused with a size error. Still need proof of retrying a failed eligible upload with visible progress. |
+| attach.add | works | 321bb23bac: a picture attached while the machine was away went up by itself with its message once the machine was back. A chip can be selected and deleted, and a file of 51 MB was refused with a size error. An upload that T3 itself refuses was not tried. |
 | attach.paste | works | Populated an isolated X clipboard with PNG bytes. Ctrl+K Paste an image created clipboard.png in the real thread draft. A separate 20,820-character paste appeared as one compact Text chip. Exited with the draft retained and removed the test chips afterward. |
 | attach.folder | works | Attach file → folder → Mention without uploading put the exact folder path into the box. Sending showed it as text without an attachment. Esc returned. |
 | attach.resize | works | 755df0bc4c, 80x24, also ASCII without colours: a picture of 4200x3000 arrived at T3 as 2000x1429, and whole after the setting was changed, also after a restart. |
@@ -205,7 +205,7 @@ Used live Replay and harmless synthetic request content. Subagents and the runni
 | composer.recall | works | Up restored the previous prompt. Ctrl+S stashed a new draft and Ctrl+S → Enter restored it. Quote in your message added the selected source answer as a quote chip. |
 | composer.suggest | works | Replay suggested Commit it. Right took it as editable text. Backspace on a later suggestion dismissed it without sending. |
 | composer.commands | works | 225ded13e6: /compact ran. $ and / offered a skill of the stand-in for Codex, Enter took it, and the message carried it. What a real agent does with a skill was not tried. |
-| composer.context | partly | /compact produced Context compacted and /clear opened a new thread with the previous one retained. Restarting a provider session in the existing thread still needs proof. |
+| composer.context | works | 321bb23bac: /clear and a message began a second session of the agent in the same thread; what was said before stands above “The agent began anew here”. /compact produced Context compacted. |
 | composer.secret | works | Responded to one-field and username/token requests with disposable strings. Secret fields showed bullets and the finished conversation showed only that they were saved privately. Esc left. |
 | composer.feedback | not testable here | Replay has no feedback request fixture and sending actual provider feedback would contact an external service. No authorized test feedback endpoint was available. |
 
