@@ -186,6 +186,15 @@ it("takes y or nein and Enter in the box for what they mean", async () => {
   }
 });
 
+it("takes the number of an answer from the box as well", async () => {
+  const scene = scenes.plan();
+  const test = await open(scene);
+  await test.play("<tab>", "1");
+  expect(test.screen.text()).toContain("Enter answers: Implement");
+  await test.play("<enter>");
+  expect(scene.calls).toContain("implement here");
+});
+
 it("shows a declined command as declined, with the words", async () => {
   const scene = scenes.approval();
   const test = await open(scene);

@@ -62,6 +62,10 @@ export interface Requests {
   /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
   readonly decisionFor: (letter: "y" | "n") => Decision | null;
   readonly answerWith: (letter: "y" | "n") => void;
+  /** The one choice of a question or a plan that has this number, if a number answers it at once. */
+  readonly numbered: (
+    text: string,
+  ) => { readonly label: string; readonly choose: () => void } | null;
   /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */
   readonly dock: (active: boolean, typing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;
@@ -254,6 +258,13 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       if (request?.kind !== "approval") return null;
       return request.decisions.find((each) => letterOf(each) === letter) ?? null;
+    },
+    numbered: (text) => {
+      const request = current();
+      if (request === null || request.kind === "approval" || asked()?.multiple) return null;
+      const index = choices().findIndex(({ key }) => key !== "" && key === text.trim());
+      const choice = choices()[index];
+      return choice ? { label: choice.label, choose: () => choose(index) } : null;
     },
     answerWith: (letter) => {
       const request = current();

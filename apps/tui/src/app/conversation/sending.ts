@@ -32,6 +32,8 @@ export function createSending(desk: Desk): Sending {
     const word = box.text().trim().toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
+  /** The same habit with the number of an answer. */
+  const numbered = () => (desk.begunBefore() ? null : requests.numbered(box.text()));
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
   const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
@@ -185,6 +187,13 @@ export function createSending(desk: Desk): Sending {
           void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
         return;
       }
+      const number = how === "enter" ? numbered() : null;
+      if (number !== null) {
+        box.clear();
+        number.choose();
+        if (requests.current() !== null) desk.go("request");
+        return;
+      }
       if (how === "enter" && answers()) {
         const text = box.text().trim();
         box.clear();
@@ -211,8 +220,9 @@ export function createSending(desk: Desk): Sending {
           return;
         }
         const shown = approvals().map(({ id }) => id);
-        const refused = requests.current();
-        if (refused?.kind === "approval") desk.refused.add(refused, box.text().trim());
+        const words = box.text().trim();
+        for (const request of approvals())
+          if (request.kind === "approval") desk.refused.add(request, words);
         go((text) => handle.redirect(text, shown));
         return;
       }
@@ -228,6 +238,7 @@ export function createSending(desk: Desk): Sending {
       if (mode !== null)
         return mode.kind === "queued" ? "save" : mode.kind === "from" ? "send from here" : "older";
       if (how === "other" && canSendQueued()) return "send queued";
+      if (how === "enter" && numbered() !== null) return "answer";
       if (how === "enter" && answers()) {
         const { at, of } = requests.steps();
         return at + 1 < of ? "next" : "answer";
@@ -247,6 +258,8 @@ export function createSending(desk: Desk): Sending {
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
       }
       if (box.isEmpty()) return null;
+      const chosen = numbered();
+      if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
       if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
       const number = declines();
