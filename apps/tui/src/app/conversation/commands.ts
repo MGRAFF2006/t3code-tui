@@ -1,0 +1,123 @@
+/** `/plan`, `/model` and the others that T3 answers itself, and whether the agent knows the rest. */
+import type { Suggester, Suggestion } from "../../client/areas/suggest/types.ts";
+import type { App } from "../types.ts";
+import type { Desk } from "./types.ts";
+
+interface Command {
+  readonly name: string;
+  readonly about: string;
+  /** Text can follow it. */
+  readonly takesText?: boolean;
+  readonly also?: ReadonlyArray<string>;
+}
+const COMMANDS: ReadonlyArray<Command> = [
+  { name: "plan", about: "Plans first, changes nothing", takesText: true },
+  { name: "build", about: "Leaves the plan mode", takesText: true, also: ["default"] },
+  { name: "model", about: "Another model or its options" },
+  { name: "clear", about: "Starts a new thread, this one stays", also: ["new"] },
+  { name: "fork", about: "Goes on in a copy of this thread" },
+  { name: "side", about: "Opens a side chat", takesText: true, also: ["btw"] },
+  { name: "usage", about: "Limits and what was used" },
+];
+const WORD = /^\/([\w:-]+)(?=\s|$)[^\S\n]*/u;
+
+const find = (word: string) =>
+  COMMANDS.find(({ name, also }) => name === word || also?.includes(word) === true);
+
+export const ownCommands = (query: string): ReadonlyArray<Suggestion> =>
+  COMMANDS.filter(({ name }) => name.startsWith(query.toLowerCase())).map(({ name, about }) => ({
+    id: `own:${name}`,
+    kind: "command",
+    label: `/${name}`,
+    description: about,
+    insert: `/${name} `,
+  }));
+
+export interface Commands {
+  /** What Enter does with this text when it is one of ours: words for the hint, and the deed. */
+  readonly own: (text: string) => { readonly words: string; readonly run: () => void } | null;
+  /** The word after `/` that this agent does not know. null also while that is being looked up. */
+  readonly unknown: (text: string) => string | null;
+  readonly close: () => void;
+}
+
+export function createCommands(host: {
+  readonly app: App;
+  readonly desk: () => Desk;
+  readonly start: () => Suggester;
+  readonly changed: () => void;
+}): Commands {
+  const { app } = host;
+  let suggester: Suggester | null = null;
+  let stop = () => {};
+
+  const mode = async (to: "plan" | "default", rest: string) => {
+    const { handle, box, reader } = host.desk();
+    const done = await app.act(() => handle.setInteractionMode(to), {
+      say: to === "plan" ? "Plan mode. Nothing is changed." : "Build mode.",
+    });
+    if (!done || rest === "") return;
+    box.replace(rest);
+    const sent = box.take();
+    reader.toEnd();
+    const result = await handle.send(sent.text, "send");
+    if (result.ok) return;
+    box.putBack(sent);
+    app.fail(result.message);
+  };
+
+  const aside = async (text: string) => {
+    const made = await app.busy("Opening a side chat", app.client.sideChat(host.desk().ref));
+    if (!made.ok) return app.fail(made.message);
+    app.openThread(made.ref, { over: true });
+    const handle = app.client.open(made.ref);
+    const sent = await handle.send(text, "send");
+    if (!sent.ok) {
+      handle.draft.set(text);
+      app.fail(sent.message);
+    }
+    handle.close();
+  };
+
+  return {
+    own: (text) => {
+      const [all, word] = WORD.exec(text.trim()) ?? [];
+      const command = word === undefined ? undefined : find(word.toLowerCase());
+      if (!command || all === undefined) return null;
+      const rest = text.trim().slice(all.length).trim();
+      if (rest !== "" && !command.takesText) return null;
+      const { name } = command;
+      const run = {
+        plan: () => void mode("plan", rest),
+        build: () => void mode("default", rest),
+        model: () => app.table.run("app.options"),
+        clear: () => app.table.run("app.new"),
+        fork: () => app.table.run("thread.fork"),
+        side: () => (rest === "" ? app.table.run("thread.sideChat") : void aside(rest)),
+        usage: () => app.table.run("usage.open"),
+      }[name];
+      return run
+        ? { words: rest === "" ? `run /${name}` : name === "side" ? "ask aside" : name, run }
+        : null;
+    },
+    unknown: (text) => {
+      const word = WORD.exec(text.trim())?.[1];
+      if (word === undefined) return null;
+      if (suggester === null) {
+        suggester = host.start();
+        stop = suggester.subscribe(host.changed);
+      }
+      const asked = `/${word}`;
+      if (suggester.get().text !== asked) suggester.update(asked, asked.length);
+      const { text: of, pending, problem, items } = suggester.get();
+      if (of !== asked || pending || problem !== null) return null;
+      const isIt = ({ label }: Suggestion) =>
+        label.slice(1).toLowerCase() === word.replace(/^skill:/u, "").toLowerCase();
+      return items.some(isIt) ? null : asked;
+    },
+    close: () => {
+      stop();
+      suggester?.close();
+    },
+  };
+}

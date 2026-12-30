@@ -130,6 +130,11 @@ export function placeholderOf(desk: Desk): string {
   if (handle.get().parent?.readOnly) return "Write to the parent thread, Esc goes there";
   if (machine && desk.away())
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
+  const child = desk.askedBy();
+  if (request && child !== null && !requests.takesWords())
+    return desk.where() === "write"
+      ? `Write to this thread. Tab answers ${child.label}`
+      : "Tab to write to this thread";
   if (request?.kind === "approval")
     return desk.where() === "write"
       ? "Say what to do instead. Enter declines and sends it"

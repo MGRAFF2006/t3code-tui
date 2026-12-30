@@ -18,6 +18,8 @@ export interface Scroll {
 
 export interface RequestView {
   readonly request: Asked;
+  /** The subagent that asks. */
+  readonly from: string | null;
   /** How many more wait behind it. */
   readonly others: number;
   readonly step: number;
@@ -149,10 +151,11 @@ function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
   });
 }
 
-function titleOf({ request, step, others }: RequestView): ReadonlyArray<Span> {
+function titleOf({ request, step, others, from }: RequestView): ReadonlyArray<Span> {
   const name = (symbol: SymbolName, words: string) => [
     icon(symbol, { bold: true }),
     inked(` ${words}`, "needs", { bold: true }),
+    ...(from === null ? [] : [{ text: `  ${from}`, style: { bold: true } }]),
   ];
   const more = others > 0 ? [quiet(`  ${others} more after this`)] : [];
   if (request.kind === "plan") return name("plan", "Plan Ready");

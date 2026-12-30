@@ -2,6 +2,7 @@
 import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
+import type { Commands } from "./commands.ts";
 import { removeQueued } from "./marked.ts";
 import type { Desk } from "./types.ts";
 
@@ -19,22 +20,26 @@ export interface Sending {
   readonly declines: () => number;
 }
 
-export function createSending(desk: Desk): Sending {
+export function createSending(desk: Desk, commands: Commands): Sending {
   const { app, handle, box, requests, reader } = desk;
 
   const approvals = () => handle.get().requests.filter(({ kind }) => kind === "approval");
-  const declines = () =>
-    requests.current()?.kind === "approval" && !desk.begunBefore() ? approvals().length : 0;
+  const isApproval = () => requests.current()?.kind === "approval" && !desk.begunBefore();
+  /** Words for a subagent would go to this thread, so they decline nothing there. */
+  const isOwnApproval = () => isApproval() && desk.askedBy() === null;
+  const declines = () => (isOwnApproval() ? approvals().length : 0);
   const answers = () =>
     requests.current()?.kind === "question" && requests.takesWords() && !desk.begunBefore();
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
   const plainAnswer = (): "y" | "n" | null => {
-    if (declines() === 0) return null;
+    if (!isApproval()) return null;
     const word = box.text().trim().toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
   /** The same habit with the number of an answer. */
   const numbered = () => (desk.begunBefore() ? null : requests.numbered(box.text()));
+  /** With files it is a message. */
+  const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
   const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
@@ -199,6 +204,12 @@ export function createSending(desk: Desk): Sending {
           void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
         return;
       }
+      const own = how === "enter" ? ownCommand() : null;
+      if (own !== null) {
+        box.clear();
+        own.run();
+        return;
+      }
       const number = how === "enter" ? numbered() : null;
       if (number !== null) {
         box.clear();
@@ -258,6 +269,8 @@ export function createSending(desk: Desk): Sending {
               ? "send from here"
               : "older";
       if (how === "other" && canSendQueued()) return "send queued";
+      const own = how === "enter" ? ownCommand() : null;
+      if (own !== null) return own.words;
       if (how === "enter" && numbered() !== null) return "answer";
       if (how === "enter" && answers()) {
         const { at, of } = requests.steps();
@@ -279,6 +292,7 @@ export function createSending(desk: Desk): Sending {
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
       }
       if (box.isEmpty()) return null;
+      if (ownCommand() !== null) return null;
       const chosen = numbered();
       if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
@@ -291,7 +305,13 @@ export function createSending(desk: Desk): Sending {
           ? `Enter declines all ${number} and sends your message`
           : "Enter declines this and sends your message";
       }
-      return answers() ? "Enter sends this as your answer" : null;
+      if (answers()) return "Enter sends this as your answer";
+      const unknown = commands.unknown(box.text());
+      return unknown === null
+        ? null
+        : width < 70
+          ? `The agent does not know ${unknown}`
+          : `The agent does not know ${unknown}, Enter sends it as text`;
     },
   };
 }

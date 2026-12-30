@@ -60,10 +60,19 @@ export function callOf(entry: Tool, folder: string | null): Call {
 }
 
 /** The calls of a group in words, `Changed 2 files, running 1 command`. T3 only names the last one while it works. */
-export function groupWords(calls: ReadonlyArray<Entry>): string {
+export function groupWords(
+  calls: ReadonlyArray<Entry>,
+  isDeclined: (call: Tool) => boolean = ({ state }) => state === "declined",
+): string {
   const counts = new Map<string, number>();
+  let stopped = 0;
+  let declined = 0;
   for (const call of calls) {
     if (call.kind !== "tool") continue;
+    // Only what really ran counts as done.
+    if (isDeclined(call)) declined += 1;
+    else if (call.state === "stopped") stopped += 1;
+    if (isDeclined(call) || call.state === "stopped") continue;
     const live = call.state === "running";
     const kind = `${call.action}${live ? ":now" : ""}`;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -91,6 +100,8 @@ export function groupWords(calls: ReadonlyArray<Entry>): string {
           : `used ${count(number, "tool")}`;
     }
   });
+  if (stopped > 0) words.push(`${stopped} stopped`);
+  if (declined > 0) words.push(`${declined} declined`);
   const text = words.join(", ");
   return text === "" ? "Thinking" : text[0]!.toUpperCase() + text.slice(1);
 }

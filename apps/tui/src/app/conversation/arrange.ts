@@ -150,6 +150,7 @@ export function arrange(
   const items: Array<Item> = [];
   if (options.loadingEarlier) items.push({ kind: "earlier", key: "earlier" });
   let groupKey: string | null = null;
+  const grouped = new Set<Entry["runId"]>();
 
   const agentsOf = (own: ReadonlyArray<Subagent>, counts: EntryOf<"fold">["agents"]) => {
     const key = `agents:${own[0]?.key ?? live?.key}`;
@@ -212,15 +213,12 @@ export function arrange(
         break;
       }
       case "subagent": {
-        const own: Array<Subagent> = [entry];
-        for (;;) {
-          const next = entries[index + 1];
-          if (next?.kind !== "subagent" && next?.kind !== "subagents") break;
-          if (next.kind === "subagent") own.push(next);
-          index += 1;
-        }
-        if (own.slice(1).some((each) => each.key === marker))
-          items.push({ kind: "new", key: "new", since: news!.since });
+        // One turn has one group, wherever it started them.
+        if (grouped.has(entry.runId)) break;
+        grouped.add(entry.runId);
+        const own = entries.filter(
+          (each): each is Subagent => each.kind === "subagent" && each.runId === entry.runId,
+        );
         agentsOf(own, folds.get(entry.runId)?.agents ?? null);
         break;
       }

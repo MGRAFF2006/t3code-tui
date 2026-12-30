@@ -10,6 +10,8 @@ import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
+import { createChildren } from "./children.ts";
+import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
 import { openHit } from "./hit.ts";
 import { createFind } from "./find.ts";
@@ -33,6 +35,7 @@ import {
 import { createView } from "./view.ts";
 import { createVisits } from "./visits.ts";
 
+const OPENING_MS = 5_000;
 const LOADING_AFTER_MS = 300;
 const ANSWERING = "Sending your answer";
 
@@ -59,6 +62,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let goneAt: number | null = null;
   let known = false;
   let wentAway = false;
+  let touched = false;
   let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
 
@@ -85,7 +89,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   });
   const visits = createVisits({ client, ref, now: clock.now, reader });
   const opens = createOpens(handle, dataCame);
-  const agents = createAgents(client, ref, dataCame);
+  const agents = createAgents(client, ref, () => look());
   const pictures = createPictures(app, ref.environmentId, {
     webUrl: () => handle.get().webUrl,
     images: handle.images,
@@ -116,7 +120,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         kind: "answer",
         key: `${question.request}:${question.id}`,
         text: box.text(),
-        files: { own: [], draft: handle.answerBox(question.request, question.id) },
+        files: {
+          own: [],
+          draft: handleOf({ id: question.request }).answerBox(question.request, question.id),
+        },
       });
       go("write");
     },
@@ -124,7 +131,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (text === "") begunBefore = false;
     },
   });
+  const children = createChildren(client, () => look());
+  const handleOf = (request: { readonly id: string }) => children.of(request.id)?.handle ?? handle;
   const requests = createRequests({
+    from: ({ id }) => children.of(id)?.label ?? null,
     now: clock.now,
     later: clock.later,
     redraw,
@@ -134,35 +144,51 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         ? `${host()?.label ?? "The machine"} is not connected. This can be answered when it is back.`
         : null,
     decide: async (request, decision) => {
-      const done = await app.act(() => handle.decide(request.id, decision.id), {
+      const isChild = children.of(request.id) !== null;
+      const done = await app.act(() => handleOf(request).decide(request.id, decision.id), {
         say: saidAs(decision),
         busy: ANSWERING,
       });
-      if (done && decision.id === "decline") refused.add(request, "");
+      if (done && decision.id === "decline" && !isChild) refused.add(request, "");
       return done;
     },
     answer: (request, answers) =>
-      app.act(() => handle.answer(request.id, answers), { say: "Answered.", busy: ANSWERING }),
+      app.act(() => handleOf(request).answer(request.id, answers), {
+        say: "Answered.",
+        busy: ANSWERING,
+      }),
     secret: (request, values) =>
       app.act(
         () =>
           values === null
-            ? handle.declineSecret(request.id)
-            : handle.answerSecret(request.id, values),
+            ? handleOf(request).declineSecret(request.id)
+            : handleOf(request).answerSecret(request.id, values),
         {
           say: values === null ? "Declined." : "Sent. It is stored nowhere here.",
           busy: ANSWERING,
         },
       ),
     report: (request, answer) =>
-      app.act(() => handle.answerFeedback(request.id, answer), {
+      app.act(() => handleOf(request).answerFeedback(request.id, answer), {
         say: answer === "decline" ? "Nothing was sent." : "Sent to the T3 team.",
         busy: ANSWERING,
       }),
     dismiss: (request) =>
-      app.act(() => handle.dismiss(request.id), { say: "Dismissed.", busy: ANSWERING }),
+      app.act(() => handleOf(request).dismiss(request.id), { say: "Dismissed.", busy: ANSWERING }),
     implement: async (plan, at) => {
-      const started = await app.busy("Starting", handle.implementPlan(plan.planId, at));
+      const before = handle.get().settings.interactionMode;
+      const work = async () => {
+        // Otherwise the thread would plan again instead of doing it.
+        if (at === "here" && before === "plan") {
+          const built = await handle.setInteractionMode("default");
+          if (!built.ok) return built;
+        }
+        const started = await handle.implementPlan(plan.planId, at);
+        if (!started.ok && at === "here" && before === "plan")
+          await handle.setInteractionMode("plan");
+        return started;
+      };
+      const started = await app.busy("Starting", work());
       if (!started.ok) app.fail(started.message);
       else if (at === "new thread") app.openThread(started.ref);
       else reader.toEnd();
@@ -188,6 +214,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     agents,
     pictures,
     refused,
+    askedBy: () => {
+      const now = requests.current();
+      return now && children.of(now.id);
+    },
     where: () => where,
     go,
     row,
@@ -200,7 +230,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       changed: dataCame,
     }),
   };
-  const sending = createSending(desk);
+  const commands = createCommands({
+    app,
+    desk: () => desk,
+    start: () => client.suggest(ref),
+    changed: redraw,
+  });
+  const sending = createSending(desk, commands);
   const suggesting = createSuggesting({
     box,
     start: () => client.suggest(ref),
@@ -217,8 +253,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
 
   const asked = (): ReadonlyArray<Asked> => {
     const thread = handle.get();
-    if (thread.requests.length > 0 || thread.running || row()?.planReady !== true)
-      return thread.requests;
+    const all = [...thread.requests, ...children.requests()];
+    if (all.length > 0 || thread.running || row()?.planReady !== true) return all;
     const plan = thread.entries.findLast((entry) => entry.kind === "plan");
     return plan?.kind === "plan"
       ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }]
@@ -246,6 +282,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const look = () => {
     const thread = handle.get();
     const before = requests.current();
+    if (
+      thread.entries.some(
+        ({ kind, ...entry }) =>
+          kind === "subagent" || (kind === "fold" && "agents" in entry && entry.agents !== null),
+      )
+    )
+      agents.want();
+    children.follow(agents.all());
     requests.update(asked());
     const now = requests.current();
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
@@ -254,7 +298,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         known = true;
         // Opened while something waits: that is what the keys are for. Later it never takes them.
         if (now !== null && box.isEmpty() && where === "write") go("request");
-      }
+      } else if (
+        // What a subagent asks comes a moment after the thread. Until a key was pressed that is still the opening.
+        before === null &&
+        now !== null &&
+        !touched &&
+        children.of(now.id) !== null &&
+        clock.now() - opened < OPENING_MS &&
+        box.isEmpty() &&
+        where === "write"
+      )
+        go("request");
       if (!options.find) visits.look(thread);
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
@@ -610,6 +664,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       stopHit();
       suggesting.close();
       agents.close();
+      children.close();
+      commands.close();
       box.close();
       handle.close();
     },
@@ -619,6 +675,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     arrive();
     // From now on somebody is here, and nothing moves under their hands.
     visits.isHere();
+    touched = true;
     if (where === "request")
       return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;

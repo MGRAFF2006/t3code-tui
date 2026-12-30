@@ -4,6 +4,7 @@ import type { Host, ThreadHandle, ThreadRef, ThreadRow } from "../../client/type
 import type { App, Page } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
 import type { Box } from "./box.ts";
+import type { Child } from "./children.ts";
 import type { Find } from "./find.ts";
 import type { Item } from "./arrange.ts";
 import type { Opens } from "./opens.ts";
@@ -86,6 +87,8 @@ export interface Desk {
   readonly agents: KnownAgents;
   readonly pictures: Pictures;
   readonly refused: Refused;
+  /** The subagent whose request stands above the box. null when the thread itself asks. */
+  readonly askedBy: () => Child | null;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;

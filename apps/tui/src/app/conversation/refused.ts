@@ -15,6 +15,9 @@ export interface Refused {
   readonly wordsFor: (runId: Entry["runId"], label: string) => string | null;
   /** How many between these moments of a turn, or in all of it. */
   readonly count: (runId: Entry["runId"], from?: number, to?: number | null) => number;
+  /** What a group really did, once its calls were seen. T3 counts those that never ran too. */
+  readonly summary: (group: string) => string | undefined;
+  readonly learn: (group: string, words: string) => void;
   readonly version: () => number;
 }
 
@@ -30,6 +33,7 @@ const SLACK_MS = 2_000;
 
 export function createRefused(now: () => number, turn: () => Entry["runId"]): Refused {
   const all: Array<Refusal> = [];
+  const summaries = new Map<string, string>();
   return {
     add: ({ detail }, words) =>
       void all.push({ detail: detail ?? "", words, runId: turn(), at: now() }),
@@ -42,6 +46,8 @@ export function createRefused(now: () => number, turn: () => Entry["runId"]): Re
           each.at >= from - SLACK_MS &&
           each.at <= (to ?? Infinity) + SLACK_MS,
       ).length,
+    summary: (group) => summaries.get(group),
+    learn: (group, words) => void summaries.set(group, words),
     version: () => all.length,
   };
 }

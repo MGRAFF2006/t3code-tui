@@ -6,7 +6,7 @@ import { measure, shorten } from "../../ui/text/cells.ts";
 import { createMarkdown } from "../../ui/text/markdown.ts";
 import type { Block, Line, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
-import type { EntryOf, Item, Subagent } from "./arrange.ts";
+import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { readable } from "./contexts.ts";
 import { setupBlock } from "./setup.ts";
 import type { BlockContext } from "./block-context.ts";
@@ -306,8 +306,22 @@ export const makeBlock = (
       const last = context.opens.lastEnd(entry);
       // A group stays the current one after its last call, and then its time stands still.
       const until = endedAt ?? last ?? (last === undefined && context.waiting ? undefined : null);
-      const declined = context.refused.count(entry.runId, startedAt, endedAt);
-      const words = `${live && open && calls.length > 0 ? groupWords(calls) : withoutUpdates(entry.label)}${declined > 0 ? `, ${declined} declined` : ""}`;
+      const { refused } = context;
+      const group = `${entry.runId}:${startedAt}`;
+      const isDeclined = (call: Tool) =>
+        call.state === "declined" ||
+        (call.state === "failed" && refused.wordsFor(call.runId, call.label) !== null);
+      const notRun = calls.some(
+        (call) => call.kind === "tool" && (call.state === "stopped" || isDeclined(call)),
+      );
+      if (notRun) refused.learn(group, groupWords(calls, isDeclined));
+      const known = refused.summary(group);
+      const declined = known === undefined ? refused.count(entry.runId, startedAt, endedAt) : 0;
+      const words =
+        live && open && calls.length > 0
+          ? groupWords(calls, isDeclined)
+          : (known ??
+            `${withoutUpdates(entry.label)}${declined > 0 ? `, ${declined} declined` : ""}`);
       return block(key, (width) => [
         header(
           folded(open),

@@ -54,6 +54,8 @@ export interface RequestHost {
   ) => Promise<boolean>;
   readonly dismiss: (request: Question) => Promise<boolean>;
   readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
+  /** The subagent that asks. null for the thread itself. */
+  readonly from: (request: Asked) => string | null;
   readonly secret: (
     request: SecretRequest,
     values: Readonly<Record<string, string>> | null,
@@ -322,7 +324,9 @@ export function createRequests(host: RequestHost): Requests {
     current,
     update: (next) => {
       const before = current()?.id;
-      all = next;
+      // Another request must not take the place of the one somebody is answering.
+      const same = next.find(({ id }) => id === before);
+      all = same ? [same, ...next.filter((each) => each !== same)] : next;
       const now = current();
       if (now?.id === before) return;
       sending = null;
@@ -468,6 +472,7 @@ export function createRequests(host: RequestHost): Requests {
       if (request === null) return null;
       return drawRequest({
         request,
+        from: host.from(request),
         others: all.length - 1,
         step,
         choices: choices(),

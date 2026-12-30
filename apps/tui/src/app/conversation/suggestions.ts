@@ -19,6 +19,7 @@ import {
 import { bold, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Dock } from "../types.ts";
 import type { Box } from "./box.ts";
+import { ownCommands } from "./commands.ts";
 import { withReferences } from "./references.ts";
 
 const MOST_ROWS = 8;
@@ -69,11 +70,24 @@ export function createSuggesting(host: {
     const now = where();
     return state.text === now.text && state.cursor === now.cursor;
   };
+  /** With the commands that T3 answers itself. */
+  const suggesterState = () => {
+    if (suggester === null) return null;
+    const state = suggester.get();
+    const isStart =
+      state.at !== null &&
+      state.text[state.at.start] === "/" &&
+      state.text.slice(0, state.at.start).trim() === "";
+    if (!isStart || state.at === null) return state;
+    const own = ownCommands(state.at.query);
+    const others = state.items.filter(({ label }) => !own.some((each) => each.label === label));
+    return { ...state, items: [...others, ...own] };
+  };
   /** The state of the suggestions while the cursor is at a word that asks for some. */
   const asking = () => {
     if (suggester === null || box.mode() !== null || hasSelection(box.line())) return null;
-    const state = suggester.get();
-    if (state.at === null || state.at.start === refused) return null;
+    const state = suggesterState();
+    if (state === null || state.at === null || state.at.start === refused) return null;
     const { text, cursor } = where();
     // Older ones may stay on the screen while the next are looked up, but only for the same word.
     return state.at.start < cursor && text[state.at.start] === state.text[state.at.start]
@@ -104,7 +118,7 @@ export function createSuggesting(host: {
   };
 
   const arrived = () => {
-    const state = suggester!.get();
+    const state = suggesterState()!;
     if (waiting !== null && matches(state) && !state.pending) {
       waiting = null;
       if (state.at !== null && state.items.length > 0) take(0);
@@ -176,6 +190,11 @@ export function createSuggesting(host: {
         case "enter":
           if (matches(state) && !state.pending) {
             if (count === 0) return false;
+            // Typed in full, a command of ours needs no second Enter.
+            const typed = state.text.slice(state.at.start, state.cursor);
+            const marked = state.items[pick.mark ?? 0]!;
+            if (event.key === "enter" && marked.id.startsWith("own:") && marked.label === typed)
+              return false;
             take(pick.mark ?? 0);
             return true;
           }
