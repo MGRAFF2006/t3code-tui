@@ -11,7 +11,6 @@ const PIECE_SELECTED: Style = { underline: true, paper: "selected" };
 
 const PLAIN_TEXT = /^[\x20-\x7e]+$/;
 
-
 /** `focused` puts the one real cursor here. The surface is `state.width` wide and at least `height(state)` high. */
 export function draw(state: EditorState, surface: Surface, focused: boolean): void {
   const { document, options, caret, top } = state;
