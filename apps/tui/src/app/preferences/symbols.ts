@@ -27,21 +27,42 @@ export function askForSymbols(app: App): void {
   });
 }
 
-/** Waits until a thread was opened once: before that the list is there to find the work. Whoever is already doing something is not disturbed. */
+/** So long nobody typed and nothing was said. */
+const CALM_MS = 5_000;
+
+/**
+ * Waits until a thread was opened once, because before that the list is there to find the work, and then for a calm moment
+ * in the list: it hides a part of it, and a key meant for something else must not answer it.
+ */
 export function askWhenListed(app: App): void {
   let stop = () => {};
+  let isTimed = false;
+  /** Since when every machine is there. */
+  let whole: number | null = null;
   const look = () => {
-    // It hides a part of the list, so it waits until nobody else does.
-    if (
-      !hasOpened(app) ||
-      app.overview().threads.length === 0 ||
-      waiting(app.overview()).length > 0
-    )
+    if (app.settings().symbols !== null) {
+      stop();
       return;
-    stop();
-    // Keys typed while the program started belong to the list, not to this question.
-    app.clock.later(300, () => {
-      if (app.page().key === "threads" && app.isFree()) askForSymbols(app);
+    }
+    const { hosts, threads, freshness } = app.overview();
+    const isWhole = freshness === "live" && hosts.every(({ phase }) => phase === "connected");
+    whole = isWhole ? (whole ?? app.clock.now()) : null;
+    if (!hasOpened(app) || isTimed) return;
+    const calm = whole === null ? 0 : Math.min(app.calmFor(), app.clock.now() - whole);
+    if (
+      calm >= CALM_MS &&
+      app.page().key === "threads" &&
+      threads.length > 0 &&
+      waiting(app.overview()).length === 0
+    ) {
+      stop();
+      askForSymbols(app);
+      return;
+    }
+    isTimed = true;
+    app.clock.later(Math.max(1_000, CALM_MS - calm), () => {
+      isTimed = false;
+      look();
     });
   };
   stop = app.client.overview.subscribe(look);
