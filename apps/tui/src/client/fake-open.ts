@@ -2,6 +2,8 @@
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { fakeHistory } from "./areas/rewind/fake.ts";
 import { fakePicture, fakeUploads, keepFakeBytes } from "./areas/attachments/fake.ts";
+import { failedMessage } from "./areas/next/live.ts";
+import type { Goal } from "./areas/next/types.ts";
 import { cancelFakeSetup, startFakeSetup, stepFakeSetup } from "./areas/setup/fake.ts";
 import type { Setup } from "./areas/setup/types.ts";
 import type { LinkedIssue } from "./areas/issues/types.ts";
@@ -10,7 +12,7 @@ import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.t
 import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
 import { detailText } from "./detail.ts";
-import { createEntries } from "./entries.ts";
+import { attachmentsOf, createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { createSignal, type Source } from "./signal.ts";
 import type {
@@ -28,7 +30,7 @@ import type {
   ThreadRef,
   UnconfirmedState,
 } from "./types.ts";
-import { threadControls } from "./view.ts";
+import { liveRunsOf, threadControls } from "./view.ts";
 
 export interface Pending {
   readonly id: string;
@@ -48,6 +50,8 @@ export interface Entry extends FakeEntry {
   issues?: ReadonlyArray<LinkedIssue>;
   mergeWaiting?: boolean;
   setup?: Setup | null;
+  suggestedPrompt?: string | null;
+  goal?: Goal | null;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -150,6 +154,7 @@ function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   const { id, text, delivery, attachments } = message;
   thread.now = Math.max(thread.now, FAKE_NOW) + 1_000;
   entry.mergeWaiting = false;
+  entry.suggestedPrompt = null;
   const busy = thread.run !== undefined;
   if (busy && delivery === "queue") {
     thread.ask(text, { queued: true, messageId: id, attachments });
@@ -277,6 +282,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
           hasEarlier: earlier > 0,
         }),
         groupTime: feed.groupTime,
+        liveRuns: liveRunsOf(thread.projection),
         setup: entry.setup
           ? { runId: thread.projection.runs.at(-1)?.id ?? null, setup: entry.setup }
           : null,
@@ -312,6 +318,9 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       issues: entry.issues ?? NO_LINKS,
       parent: entry.parent ?? null,
       setup: entry.setup ?? null,
+      canRetryTurn: failedMessage(thread.projection) !== null && !controls.running,
+      suggestedPrompt: controls.running ? null : (entry.suggestedPrompt ?? null),
+      goal: entry.goal ?? null,
       mergeTarget:
         !controls.running && thread.projection.runs.length > 0 ? entry.row.forkedFrom : null,
       mergeWaiting: entry.mergeWaiting === true,
@@ -520,6 +529,44 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       act("unlinkIssue", () => {
         entry.issues = (entry.issues ?? []).filter((link) => link.key !== key);
       }),
+    answerSecret: (id, values) =>
+      act("answerSecret", () => {
+        const asked = requests().find((request) => request.id === id);
+        if (asked?.kind !== "secret") return fail("This is already answered.");
+        if (asked.fields.some(({ name, optional }) => !optional && !values[name]?.trim()))
+          return fail("Fill in every field first.");
+        thread.endRequest(id, "saved").say("Thanks, that worked.").say("", { streaming: true });
+      }),
+    declineSecret: (id) =>
+      act("declineSecret", () => {
+        if (requests().find((request) => request.id === id)?.kind !== "secret")
+          return fail("This is already answered.");
+        thread
+          .endRequest(id, "declined")
+          .say("Then I leave that out.")
+          .say("", { streaming: true });
+      }),
+    answerFeedback: (id, answer) =>
+      act("answerFeedback", () => {
+        if (requests().find((request) => request.id === id)?.kind !== "feedback")
+          return fail("This is already answered.");
+        thread.endRequest(id, answer === "decline" ? "declined" : "sent");
+      }),
+    retryTurn: async () => {
+      const last = failedMessage(thread.projection);
+      if (last === null || thread.run) return fail("There is no failed turn to try again.");
+      return sendFake(world, entry, {
+        id: world.nextId(),
+        text: last.text,
+        attachments: attachmentsOf(last.attachments ?? []),
+        delivery: "send",
+        problem: null,
+      });
+    },
+    dismissSuggestedPrompt: () => {
+      entry.suggestedPrompt = null;
+      refresh();
+    },
     cancelSetup: () =>
       act("cancelSetup", () => {
         if (!entry.setup?.canCancel) return fail("The setup is over already.");

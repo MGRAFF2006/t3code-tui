@@ -140,6 +140,7 @@ export function startLive(
     outbox,
     sender,
     uploads,
+    keepFile: files.add,
     discardDraft: (key, text) => {
       drafts.consume(key, text);
       post({ type: "stored", id: "", draft: { key, text } });

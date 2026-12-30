@@ -20,13 +20,24 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
 import type { LinkActions } from "./areas/pulls/types.ts";
+import type { AskActions } from "./areas/asks/types.ts";
+import { downloadAsset } from "./areas/attachments/live.ts";
+import { failedMessage } from "./areas/next/live.ts";
 import type { SetupActions } from "./areas/setup/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import { threadDraft } from "./drafts.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { observedDelivery, resolveDelivery } from "./send.ts";
 import type { ThreadServices } from "./thread.ts";
-import type { Delivery, OpenThread, Result, SendResult, Signal, ThreadRef } from "./types.ts";
+import type {
+  Attachment,
+  Delivery,
+  OpenThread,
+  Result,
+  SendResult,
+  Signal,
+  ThreadRef,
+} from "./types.ts";
 import { threadControls } from "./view.ts";
 import type { LiveThread, MessageInput } from "./worker/protocol.ts";
 
@@ -53,6 +64,8 @@ type Actions = Omit<
   | keyof HistoryActions
   | keyof LinkActions
   | keyof SetupActions
+  | keyof AskActions
+  | "dismissSuggestedPrompt"
   | "get"
   | "subscribe"
   | "seen"
@@ -111,6 +124,7 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
   const post = async (
     { id, text, attachments }: MessageInput,
     delivery: Delivery,
+    draftKey: string | null = threadDraft(environmentId, threadId),
   ): Promise<SendResult> => {
     const { running, settings } = state.get();
     if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
@@ -127,7 +141,7 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       attachments,
       sourcePlan: null,
       start: null,
-      draftKey: threadDraft(environmentId, threadId),
+      draftKey,
     });
     if (!result.ok) return result;
     if (core.pickedModel() === model) core.pickModel(null);
@@ -178,6 +192,29 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       }
       if (!(await declinePendingApprovals(approvals, answer))) return failure(NOT_DECLINED);
       return unseen() ? failure(ANOTHER_APPROVAL) : post(message, "send");
+    },
+    retryTurn: async () => {
+      const message = failedMessage(projection());
+      if (message === null || !state.get().canRetryTurn)
+        return failure("There is no failed turn to try again.");
+      const attachments: Array<Attachment> = [];
+      const drop = () => services.uploads.drop(attachments);
+      for (const { id, name } of message.attachments ?? []) {
+        const file = await downloadAsset(
+          services,
+          environmentId,
+          { _tag: "attachment", attachmentId: id },
+          `${name} could not be fetched again, so nothing was sent.`,
+        );
+        const kept = file.ok ? await services.keepFile({ name, bytes: file.bytes }) : file;
+        if ("ok" in kept) {
+          drop();
+          return kept;
+        }
+        attachments.push(kept);
+      }
+      // oxlint-disable-next-line effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
+      return post({ id: crypto.randomUUID(), text: message.text, attachments }, "send", null);
     },
     retryUnconfirmed: sender.retry,
     discardUnconfirmed: async (id) => sender.discard(id),

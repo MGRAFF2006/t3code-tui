@@ -32,6 +32,8 @@ import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
 import type { Setup, SetupActions } from "./areas/setup/types.ts";
+import type { AskActions, FeedbackRequest, SecretRequest } from "./areas/asks/types.ts";
+import type { Goal, NextActions } from "./areas/next/types.ts";
 import type { SettledArea } from "./areas/settled/types.ts";
 import type { SuggestArea } from "./areas/suggest/types.ts";
 
@@ -127,6 +129,8 @@ export interface Overview {
 }
 
 export type Request =
+  | SecretRequest
+  | FeedbackRequest
   | {
       readonly kind: "approval";
       readonly id: RuntimeRequestId;
@@ -228,6 +232,12 @@ export interface OpenThread {
   /** The thread this one belongs to. null for one of its own. */
   readonly parent: ParentThread | null;
   readonly setup: Setup | null;
+  /** The last turn failed, and `retryTurn` can send its message again. */
+  readonly canRetryTurn: boolean;
+  /** What the agent expects to be asked next, for an empty box. */
+  readonly suggestedPrompt: string | null;
+  /** What the agent works towards over several turns. It is set by sending `/goal …`. */
+  readonly goal: Goal | null;
   /** Where `mergeBack` can bring this fork right now. null for other threads and while it works. */
   readonly mergeTarget: ThreadRef | null;
   /** A fork was brought back, and the next message here tells the agent about it. */
@@ -309,7 +319,7 @@ export type SendResult =
   | Failure;
 
 export interface ThreadHandle
-  extends Signal<OpenThread>, HistoryActions, LinkActions, SetupActions {
+  extends Signal<OpenThread>, HistoryActions, LinkActions, SetupActions, AskActions, NextActions {
   /**
    * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
    * up to there are no longer new. What arrived since then stays unread.

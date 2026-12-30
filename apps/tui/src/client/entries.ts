@@ -10,6 +10,8 @@ import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSche
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { OrchestrationV2RuntimeRequest } from "@t3tools/contracts/orchestrationV2";
 import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-history-merge";
+import { feedbackRequestDisplay } from "@t3tools/client-runtime/feedback-request";
+import { secretRequestDisplay } from "@t3tools/client-runtime/secret-request";
 import type { Setup } from "./areas/setup/types.ts";
 import { keep } from "./signal.ts";
 import type { Attachment, Entry, Task, ThreadRef, UnconfirmedState, WorkState } from "./types.ts";
@@ -39,6 +41,8 @@ export interface EntrySource {
   ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
   /** How approvals were answered, by request. */
   readonly answers: ReadonlyMap<string, Answered>;
+  /** Turns that are not over. */
+  readonly liveRuns: ReadonlySet<string>;
   readonly setup: { readonly runId: RunId | null; readonly setup: Setup } | null;
   readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
@@ -85,10 +89,8 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "home-widget": "a widget",
   "mcp-app": "an app",
   "viewed-images": "images",
-  secret_request: "a request for a secret",
   link_request: "a request to link an account",
   handoff_request: "an offer to move this thread",
-  feedback_request: "feedback for the T3 team",
 };
 
 const firstLine = (text: string | null | undefined): string => {
@@ -172,7 +174,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
   const activity = (
     entry: ThreadFeedActivity,
     grouped: boolean,
-    answers: EntrySource["answers"],
+    { answers, liveRuns }: Pick<EntrySource, "answers" | "liveRuns">,
   ): Body => {
     const { item } = entry.projectedItem;
     const base = { key: entry.id, at: Date.parse(entry.createdAt), runId: entry.runId };
@@ -206,8 +208,26 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
           kind: "plan",
           planId: item.planId,
           title: planTitle(item.markdown),
-          live: item.streaming,
+          // Some agents never say that a plan is finished; it is when their turn is.
+          live: item.streaming && entry.runId !== null && liveRuns.has(entry.runId),
         };
+      case "secret_request":
+      case "feedback_request": {
+        const display =
+          item.type === "secret_request"
+            ? secretRequestDisplay(item, entry.projectedItem.visibility)
+            : feedbackRequestDisplay(item, entry.projectedItem.visibility);
+        const what =
+          item.type === "secret_request" ? item.label : `Feedback for T3: ${item.preview.subject}`;
+        return {
+          ...base,
+          kind: "notice",
+          text: `${what} · ${"label" in display ? display.label : "Waiting for you"}`,
+          level: "info",
+          thread: null,
+          more: false,
+        };
+      }
       case "subagent":
         return {
           ...base,
@@ -363,7 +383,7 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         ];
       case "activity-group": {
         const grouped = row.id.startsWith("work-details:");
-        const entries = row.activities.map((entry) => activity(entry, grouped, source.answers));
+        const entries = row.activities.map((entry) => activity(entry, grouped, source));
         if (row.agentToggle)
           entries.push({
             key: `subagents:${row.agentToggle.groupId}`,
@@ -386,10 +406,12 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
     let bodies = converted.get(row);
     if (bodies === undefined) {
       bodies = convert(row, source);
-      // The answer to an approval can come without a change of the row.
+      // The answer to an approval and the end of a turn can come without a change of the row.
       const asks =
         row.type === "activity-group" &&
-        row.activities.some(({ projectedItem }) => projectedItem.item.type === "approval_request");
+        row.activities.some(({ projectedItem }) =>
+          ["approval_request", "proposed_plan"].includes(projectedItem.item.type),
+        );
       if (!asks) converted.set(row, bodies);
     }
     return bodies;

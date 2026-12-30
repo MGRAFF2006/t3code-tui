@@ -273,6 +273,87 @@ export class FakeThread {
     });
   }
 
+  /** `fields` asks for a user name and a token at once. */
+  requestSecret(fields: boolean): this {
+    return this.item("secret_request", {
+      type: "secret_request",
+      label: fields ? "Sign in to the registry" : "Password of the NAS",
+      reason: fields
+        ? "To push the image. A token comes from https://registry.example.org/tokens."
+        : "To read its disk health over SSH.",
+      delivery: "file",
+      secretStatus: "pending",
+      status: "waiting",
+      ...(fields
+        ? {
+            fields: [
+              { name: "user", label: "User name", secret: false },
+              { name: "token", label: "Token", placeholder: "rt_…" },
+              { name: "note", label: "Name of this machine", secret: false, optional: true },
+            ],
+          }
+        : { placeholder: "admin@nas" }),
+    });
+  }
+
+  requestFeedback(): this {
+    const entries = [
+      { turn: 1, type: "user" as const, length: 41 },
+      {
+        turn: 1,
+        type: "tool" as const,
+        tool: "preview_open",
+        outcome: "error" as const,
+        durationMs: 1_240,
+      },
+      { turn: 1, type: "assistant" as const, length: 63 },
+    ];
+    const texts = [
+      "Open the display page and look at it.",
+      null,
+      "The preview does not open; I used curl instead.",
+    ];
+    const trace = { turns: 1, textTurns: 0, truncated: false, entries };
+    return this.item("feedback_request", {
+      type: "feedback_request",
+      feedbackStatus: "pending",
+      status: "waiting",
+      preview: {
+        kind: "bug",
+        subject: "The preview tab does not open",
+        expected: "A tab with the page",
+        actual: "An error after a second",
+        workaround: "curl",
+        trace,
+      },
+      conversationTrace: {
+        ...trace,
+        textTurns: 1,
+        entries: entries.map((entry, index) => ({
+          ...entry,
+          ...(texts[index] ? { text: texts[index] } : {}),
+        })),
+      },
+    });
+  }
+
+  /** Never takes what was typed: the conversation only learns how it ended. */
+  endRequest(id: string, status: "saved" | "declined" | "sent"): this {
+    this.patchItems(
+      (item) => item.id === id,
+      (item) =>
+        ({
+          ...item,
+          status: "completed",
+          completedAt: at(this.now),
+          ...(item.type === "secret_request"
+            ? { secretStatus: status }
+            : { feedbackStatus: status }),
+        }) as OrchestrationV2TurnItem,
+    );
+    return this;
+  }
+
   requestAnswer(questions: ReadonlyArray<OrchestrationV2UserInputQuestion>): this {
     const requestId = this.request("user_input");
     return this.item("user_input_request", {
@@ -342,6 +423,15 @@ export class FakeThread {
   }
 
   /** Ends the current run and starts the next queued message unless the person stopped it. */
+  fail(message: string): this {
+    this.item("error", {
+      type: "error",
+      status: "failed",
+      failure: { class: "transport_error", message, code: null, retryable: true },
+    } as never);
+    return this.finish("failed");
+  }
+
   finish(status: "completed" | "failed" | "interrupted" = "completed"): this {
     const current = this.run;
     if (!current) return this;

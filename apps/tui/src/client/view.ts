@@ -33,6 +33,7 @@ import type {
   ProviderApprovalDecision,
   ProviderRequestKind,
 } from "@t3tools/contracts/providerPolicy";
+import { askedFor } from "./areas/asks/view.ts";
 import { attachmentsOf, type EntrySource, type TaskList, type TurnChanges } from "./entries.ts";
 import type { Delivery, Request } from "./types.ts";
 
@@ -168,6 +169,9 @@ function currentTasks({ plans, runs }: OrchestrationV2ThreadProjection): TaskLis
   };
 }
 
+export const liveRunsOf = ({ runs }: Pick<OrchestrationV2ThreadProjection, "runs">) =>
+  new Set<string>(runs.flatMap(({ id, status }) => (LIVE_RUNS.has(status) ? [id] : [])));
+
 function changesOf(projection: OrchestrationV2ThreadProjection): ReadonlyArray<TurnChanges> {
   return deriveThreadCheckpointSummaries(projection).flatMap((turn) => {
     if (!turnHasChanges(turn)) return [];
@@ -221,6 +225,7 @@ export function threadControls(
         ),
       ),
       ...pending.userInputs.map(question),
+      ...askedFor(projection),
     ],
     queued: workflow.queuedRuns.map(({ run, text, attachments }) => ({
       id: run.id,

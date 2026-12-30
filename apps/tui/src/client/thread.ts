@@ -27,6 +27,9 @@ import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { toolImages } from "./areas/attachments/live.ts";
+import { askActions } from "./areas/asks/live.ts";
+import { failedMessage, watchNext } from "./areas/next/live.ts";
+import type { AttachmentFiles } from "./attachments.ts";
 import { watchSetup } from "./areas/setup/live.ts";
 import { detailText } from "./detail.ts";
 import { commandResult, done, failure } from "./errors.ts";
@@ -40,7 +43,7 @@ import type { Sender } from "./send.ts";
 import type { Uploads } from "./uploads.ts";
 import { createSignal, keep } from "./signal.ts";
 import type { ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
-import { threadControls } from "./view.ts";
+import { liveRunsOf, threadControls } from "./view.ts";
 import type { LiveThread } from "./worker/protocol.ts";
 
 const FRAME_MS = 33;
@@ -58,6 +61,8 @@ export interface ThreadServices {
   readonly outbox: Outbox;
   readonly sender: Sender;
   readonly uploads: Uploads;
+  /** A file for a message, copied here. */
+  readonly keepFile: AttachmentFiles["add"];
   readonly hostLabel: (environmentId: EnvironmentId) => string;
   readonly models: (
     ref: ThreadRef,
@@ -148,6 +153,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const connected = () => registry.get(phaseAtom) === "connected";
 
   const setup = watchSetup(services, ref, projection, () => changed());
+  const ahead = watchNext(services, ref, () => changed());
 
   const read = (previous?: OpenThread): OpenThread => {
     const state = threadState();
@@ -203,6 +209,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
           ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
           : [],
         groupTime: feed.groupTime,
+        liveRuns: liveRunsOf(data ?? { runs: [] }),
         setup: preparing,
         answers: new Map(data?.runtimeRequests.map((request) => [request.id, request])),
         tasks,
@@ -247,6 +254,10 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       background: backgroundOf(data, shell, environmentId),
       parent: parentOf(services, ref, data?.thread ?? shell?.source ?? null),
       setup: preparing?.setup ?? null,
+      canRetryTurn:
+        !controls.running && failedMessage(data) !== null && preparing?.setup.canRetry !== true,
+      suggestedPrompt: ahead.suggestedPrompt(data),
+      goal: ahead.goal(controls.running),
       mergeTarget: mergeTargetOf(data, environmentId),
       mergeWaiting: hasPendingMergeBack(threadId, data?.contextTransfers),
     };
@@ -286,6 +297,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     if (closed) return;
     emittedAt = performance.now();
     setup.follow();
+    ahead.follow();
     const before = state.get();
     state.set(read(before));
     if (state.get().settings.model !== before.settings.model) models.refresh();
@@ -429,6 +441,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       return (activity && item && detailText(activity, item)) || null;
     },
     ...setup.actions,
+    ...askActions(services, ref, projection),
+    dismissSuggestedPrompt: () => ahead.dismiss(projection()),
     ...threadActions(services, core),
     ...historyActions(services, core),
     ...linkActions(services, ref, () =>
@@ -442,6 +456,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       stopState?.();
       models.close();
       setup.close();
+      ahead.close();
       for (const stop of stops) stop();
     },
   };

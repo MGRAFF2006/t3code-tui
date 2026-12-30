@@ -13,6 +13,7 @@ import { fakeDiffs } from "./areas/diffs/fake.ts";
 import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
 import { fakeAttachments } from "./areas/attachments/fake.ts";
+import type { Goal } from "./areas/next/types.ts";
 import { startFakeSetup } from "./areas/setup/fake.ts";
 import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
@@ -64,6 +65,12 @@ export interface FakeControls extends SimulationControls {
    * you switch to `show` and retry.
    */
   readonly setups: (mode: "skip" | "show" | "fail") => void;
+  /** The agent of this thread asks for something in the turn that runs, or in a new one. */
+  readonly ask: (ref: ThreadRef, what: "secret" | "several secrets" | "feedback") => void;
+  /** Ends the turn that runs, or a new one, with an error of the provider. */
+  readonly failTurn: (ref: ThreadRef) => void;
+  readonly suggestPrompt: (ref: ThreadRef, text: string | null) => void;
+  readonly setGoal: (ref: ThreadRef, goal: Goal | null) => void;
   readonly printInTerminal: FakeTerminals["print"];
   /** Steps on a timer until the returned function is called. */
   readonly play: (everyMs: number) => () => void;
@@ -246,6 +253,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       });
       return sent.ok ? { ...sent, ref: entry.row.ref } : sent;
     },
+  };
+  const during = ({ environmentId, threadId }: ThreadRef, change: (entry: Entry) => void) => {
+    const entry = entries.get(`${environmentId}:${threadId}`);
+    if (!entry) throw new Error(`The fake has no thread ${threadId}.`);
+    change(entry);
+    update(entry);
   };
   const on = (environmentId: EnvironmentId) =>
     [...entries.values()].filter((entry) => entry.row.ref.environmentId === environmentId);
@@ -543,6 +556,25 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...simulation.controls,
       changeFileBehind: changeBehind,
       printInTerminal,
+      ask: (ref, what) =>
+        during(ref, (entry) => {
+          if (!entry.thread.run) entry.thread.ask("Go on.");
+          if (what === "feedback") entry.thread.requestFeedback();
+          else entry.thread.requestSecret(what === "several secrets");
+        }),
+      failTurn: (ref) =>
+        during(ref, (entry) => {
+          if (!entry.thread.run) entry.thread.ask("Look at the backup.");
+          entry.thread.fail("The connection to the model was lost.");
+        }),
+      suggestPrompt: (ref, text) =>
+        during(ref, (entry) => {
+          entry.suggestedPrompt = text;
+        }),
+      setGoal: (ref, goal) =>
+        during(ref, (entry) => {
+          entry.goal = goal;
+        }),
       setups: (mode) => {
         setups = mode;
       },
