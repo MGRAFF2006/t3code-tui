@@ -70,7 +70,14 @@ export type LiveThread = Omit<
 export interface LiveClient extends Omit<
   T3Client,
   // The interface keeps the order of the projects; see `project-order.ts`.
-  "moveProject" | keyof StashArea | "overview" | "newDraft" | "open" | "startThread" | "terminal"
+  | "webPage"
+  | "moveProject"
+  | keyof StashArea
+  | "overview"
+  | "newDraft"
+  | "open"
+  | "startThread"
+  | "terminal"
 > {
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): LiveThread;

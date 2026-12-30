@@ -80,6 +80,8 @@ export interface Host {
   readonly lastContact: number | null;
   /** Worth saying once per run of the client, but nothing is wrong: this machine's T3 is newer than this client. */
   readonly notice: string | null;
+  /** Where its T3 opens in a browser on this computer. `webPage` makes the address of a page of it. */
+  readonly web?: string | null;
 }
 
 export interface Project {
@@ -485,6 +487,8 @@ export interface T3Client
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;
+  /** A page of that machine's T3 for the browser: "/settings/devices", "/wrapped". null while its address is unknown. */
+  webPage(environmentId: EnvironmentId, path: string): string | null;
   startThread(input: {
     readonly environmentId: EnvironmentId;
     readonly projectId: ProjectId;

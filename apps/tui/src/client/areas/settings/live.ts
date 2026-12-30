@@ -44,6 +44,12 @@ function valueOf(settings: ServerSettings, { key, field }: Definition): SettingV
   ) as SettingValue;
 }
 
+/** Older servers would drop these without a word. */
+const isKept = ({ environment, observability }: ServerConfig, { key, needs }: Definition) =>
+  (needs === undefined || environment.capabilities[needs] === true) &&
+  (key !== "storageCleanup" || environment.capabilities.storageCleanup === true) &&
+  (key !== "telemetryTier" || observability.telemetry !== undefined);
+
 const problemWith = ({ kind }: Definition, value: SettingValue): string | null => {
   const no = "This value does not fit here.";
   switch (kind.type) {
@@ -104,6 +110,7 @@ export function createSettings(services: Asker): SettingsArea {
         const standard = valueOf(DEFAULT_SERVER_SETTINGS, definition);
         const source = projectId ? of.sources[key] : undefined;
         const { managedPolicy } = config;
+        const lock = key === "telemetryTier" ? config.observability.telemetry : undefined;
         return {
           id: idOf(definition),
           label: definition.label,
@@ -124,9 +131,13 @@ export function createSettings(services: Asker): SettingsArea {
             ? "This client may only look at the settings. Pair it again with more access."
             : managedPolicy && isManagedSettingPath(managedPolicy, key)
               ? `Managed by ${managedPolicy.organization}.`
-              : projectId && !PER_PROJECT.has(key)
-                ? "This one is the same for every project of the machine."
-                : null,
+              : key === "enablePreviewTunnel" && managedPolicy?.limits?.previewTunnel === false
+                ? `Managed by ${managedPolicy.organization}.`
+                : lock?.lockedBy
+                  ? `Set to ${words(config, definition, lock.effectiveTier)} by ${lock.lockDetail ?? (lock.lockedBy === "environment" ? "the environment T3 was started in" : "a managed policy")}.`
+                  : projectId && !PER_PROJECT.has(key)
+                    ? "This one is the same for every project of the machine."
+                    : null,
         };
       };
       const state = createSignal<SettingsState>({ loading: true, problem: null, settings: [] });
@@ -140,7 +151,9 @@ export function createSettings(services: Asker): SettingsArea {
         const session = AsyncResult.getOrElse(registry.get(sessionAtom), () => null);
         const mayWrite = session !== null && sessionGrantsScope(session, AuthSettingsWriteScope);
         const of = resolved(config.settings) as Parameters<typeof row>[3];
-        const settings = CATALOGUE.map((definition) => row(config, mayWrite, definition, of));
+        const settings = CATALOGUE.filter((definition) => isKept(config, definition)).map(
+          (definition) => row(config, mayWrite, definition, of),
+        );
         const before = state.get();
         state.set(
           keep(before, {
@@ -167,6 +180,15 @@ export function createSettings(services: Asker): SettingsArea {
         if (setting.locked !== null) return failure(setting.locked);
         const made = patch(config.settings, definition);
         if ("ok" in made) return made as Result;
+        // T3 keeps it apart from the rest, because a lock can decide it and lowering it has to stop what still waits.
+        if ("telemetryTier" in made && made.telemetryTier !== undefined)
+          return act(
+            services,
+            atoms.server.setTelemetryTier,
+            environmentId,
+            { tier: made.telemetryTier, raise: true },
+            "The setting could not be saved.",
+          );
         return act(
           services,
           atoms.server.updateSettings,

@@ -196,6 +196,9 @@ export function createOverviewAtom(input: {
           version !== undefined && compareSemverVersions(version, t3Package.version) > 0
             ? `T3 on ${label} is newer than this client. Some entries may be missing.`
             : null,
+        web:
+          Option.getOrNull(get(atoms.session.preparedConnectionValueAtom(environmentId)))
+            ?.httpBaseUrl ?? null,
       };
     });
     const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));
@@ -245,13 +248,7 @@ export function createOverviewAtom(input: {
         }),
       ]),
     );
-    const addresses = new Map(
-      hosts.map(({ environmentId }) => [
-        environmentId,
-        Option.getOrNull(get(atoms.session.preparedConnectionValueAtom(environmentId)))
-          ?.httpBaseUrl ?? null,
-      ]),
-    );
+    const addresses = new Map(hosts.map(({ environmentId, web }) => [environmentId, web ?? null]));
 
     const row = (
       thread: EnvironmentThreadShell,

@@ -18,6 +18,8 @@ export interface Definition {
   readonly group: string;
   readonly kind: SettingKind;
   readonly explanation?: string;
+  /** Older servers would not keep it. */
+  readonly needs?: "previewTunnelSetting" | "settledWorktreeCleanup";
 }
 
 const SWITCH: SettingKind = { type: "switch" };
@@ -32,6 +34,13 @@ const text = (placeholder: string, lines = false): SettingKind => ({
   type: "text",
   lines,
   placeholder,
+});
+const days = (least: number): SettingKind => ({
+  type: "number",
+  least,
+  most: 3650,
+  unit: "days",
+  off: "Off",
 });
 const model = (off: string | null): SettingKind => ({ type: "model", off });
 
@@ -319,6 +328,92 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
       key: "requireConnectDeviceApproval",
       label: "Require approval for new devices",
       kind: SWITCH,
+    },
+    {
+      key: "enablePreviewTunnel",
+      label: "Preview tunnel",
+      kind: SWITCH,
+      explanation:
+        "Lets other devices open this machine's local servers: browser tabs loaded on the device and port forwarding. Off: browser tabs stream from this machine.",
+      needs: "previewTunnelSetting",
+    },
+  ]),
+  ...inGroup("Storage", [
+    {
+      key: "storageCleanup",
+      field: "worktreeOnDelete",
+      label: "Delete worktrees with deleted threads",
+      kind: SWITCH,
+      explanation:
+        "Remove unused worktrees when active or archived threads are deleted. Worktrees with local changes are kept.",
+    },
+    {
+      key: "storageCleanup",
+      field: "worktreeOnMerge",
+      label: "Delete merged worktrees",
+      kind: SWITCH,
+      explanation:
+        "Remove worktrees whose pull request is merged and whose commits are included in the default branch.",
+    },
+    {
+      key: "storageCleanup",
+      field: "worktreeAfterDays",
+      label: "Delete inactive worktrees",
+      kind: days(1),
+      explanation:
+        "Remove worktrees after their threads have been inactive for this many days. Branches and thread history are kept.",
+    },
+    {
+      key: "storageCleanup",
+      field: "worktreeSettledAfterDays",
+      label: "Delete settled worktrees",
+      kind: days(0),
+      explanation:
+        "Remove worktrees this many days after their thread settles. Set 0 days to remove them at the next cleanup. Branches and thread history are kept.",
+      needs: "settledWorktreeCleanup",
+    },
+    {
+      key: "storageCleanup",
+      field: "worktreeUnchanged",
+      label: "Delete unchanged worktrees",
+      kind: SWITCH,
+      explanation: "Remove worktrees with no commits beyond the default branch.",
+    },
+    {
+      key: "storageCleanup",
+      field: "worktreeKeepWhen",
+      label: "Keep worktrees with local changes",
+      kind: choice({
+        "any-local-files": "Any local files",
+        "uncommitted-changes": "Uncommitted changes",
+        "tracked-changes": "Edited tracked files",
+      }),
+      explanation:
+        "What the rules above leave alone. Except with Any local files, ignored files such as .env are deleted with the worktree.",
+    },
+    {
+      key: "storageCleanup",
+      field: "browserArtifactsAfterDays",
+      label: "Delete old browser artifacts",
+      kind: days(1),
+      explanation:
+        "Delete saved browser captures after this many days. Older capture links will no longer open.",
+    },
+    {
+      key: "storageCleanup",
+      field: "logsAfterDays",
+      label: "Delete old rotated logs",
+      kind: days(1),
+      explanation: "Delete inactive rotated log files after this many days. Current logs are kept.",
+    },
+  ]),
+  ...inGroup("Privacy & telemetry", [
+    {
+      key: "telemetryTier",
+      label: "Telemetry",
+      kind: choice({ off: "Off", minimal: "Minimal", full: "Full" }),
+      explanation:
+        "Minimal sends basic usage data, such as the providers and models you use. Full also sends error reports, performance data and custom model names.",
     },
   ]),
   ...inGroup("Beta", [

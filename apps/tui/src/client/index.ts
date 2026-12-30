@@ -7,6 +7,7 @@ import * as NodePath from "node:path";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
+import { webPageOf } from "./web-page.ts";
 import { machineBoxes } from "./machine-boxes.ts";
 import { forgeAreas } from "./forge-boxes.ts";
 import { createProjectOrder } from "./project-order.ts";
@@ -176,6 +177,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
   let closed = false;
   return {
     ...watchedAreas(bridge),
+    webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
     ...forgeAreas(bridge),
     ...machineBoxes(bridge),
     overview,

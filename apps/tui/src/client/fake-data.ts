@@ -24,6 +24,7 @@ export const fakeHosts: ReadonlyArray<Host> = [
     notice: null,
     retryAt: null,
     lastContact: null,
+    web: "http://127.0.0.1:3773",
   },
   {
     environmentId: LAPTOP,

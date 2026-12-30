@@ -22,6 +22,14 @@ import { fakeStash } from "./areas/stash/fake.ts";
 import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
+import { fakeDevices } from "./areas/devices/fake.ts";
+import type { DeviceArea } from "./areas/devices/types.ts";
+import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
+import type { DiagnosticsArea } from "./areas/diagnostics/types.ts";
+import { fakePreviews } from "./areas/previews/fake.ts";
+import type { PreviewArea } from "./areas/previews/types.ts";
+import { fakeStorage } from "./areas/storage/fake.ts";
+import type { StorageArea } from "./areas/storage/types.ts";
 import { fakeForwards } from "./areas/forwards/fake.ts";
 import { fakeSchedule } from "./areas/schedule/fake.ts";
 import { fakeWorkflows } from "./areas/workflows/fake.ts";
@@ -58,6 +66,7 @@ import {
 import { createSimulation, fail, type SimulationControls } from "./fake-simulate.ts";
 import { FakeThread } from "./fake-thread.ts";
 import { createSignal } from "./signal.ts";
+import { webPageOf } from "./web-page.ts";
 import type {
   ChildRequest,
   NewThreadDefaults,
@@ -107,7 +116,9 @@ export interface FakeControls
   readonly withholdDetails: (id: RuntimeRequestId) => { readonly arrive: () => void };
 }
 
-export interface FakeClient extends T3Client {
+/** These still lack their live side. */
+export interface FakeClient
+  extends T3Client, DiagnosticsArea, StorageArea, PreviewArea, DeviceArea {
   readonly fake: FakeControls;
 }
 
@@ -543,6 +554,15 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       if (label !== "") setHost(environmentId, { label });
     }),
     ...fakeForwards(simulation, () => overview.get().hosts),
+    ...fakeDiagnostics(simulation, FAKE_NOW),
+    ...fakeStorage(simulation, FAKE_NOW, () => overview.get().hosts),
+    ...fakePreviews(simulation),
+    ...fakeDevices(
+      simulation,
+      () => overview.get().hosts,
+      (environmentId) => on(environmentId)[0]?.row.ref ?? null,
+    ),
+    webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
     ...fakeSchedule(simulation, {
       now: FAKE_NOW,
       projects: () => overview.get().projects,
