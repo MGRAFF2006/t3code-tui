@@ -146,7 +146,9 @@ export function createGit(services: Asker): GitArea {
       };
       /** T3 shows the branch of a thread from the thread itself, so a change of ours has to reach it. */
       const tellThread = async (branch: string | null, expectedBranch?: string | null) => {
-        if (!("threadId" in place) || branch === null) return done;
+        // The thread shows the branch of its own folder only.
+        if (!("threadId" in place) || place.repository !== undefined || branch === null)
+          return done;
         const told = await runAtomCommand(
           registry,
           atoms.commands.updateMetadata,

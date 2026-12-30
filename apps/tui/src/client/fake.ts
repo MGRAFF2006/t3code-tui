@@ -16,6 +16,7 @@ import { fakeAttachments } from "./areas/attachments/fake.ts";
 import { startFakeSetup } from "./areas/setup/fake.ts";
 import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
+import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -436,6 +437,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         return entry !== undefined;
       },
     }),
+    ...fakeRepositories(
+      simulation,
+      (threadId) =>
+        [...entries.values()].find(({ row }) => row.ref.threadId === threadId)?.row.projectId ??
+        null,
+    ),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
       const { scoreboard } = fakeProjects;

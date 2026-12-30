@@ -20,6 +20,8 @@ export function repository(name: string) {
   const path = NodePath.join(ROOT, name);
   NodeFS.mkdirSync(path, { recursive: true });
   git(path, "init", "-q", "-b", "main");
+  git(path, "config", "user.name", "probe");
+  git(path, "config", "user.email", "probe@example.org");
   NodeFS.writeFileSync(NodePath.join(path, "README.md"), `# ${name}\n`);
   git(path, "add", ".");
   git(path, "commit", "-qm", "init");
@@ -385,4 +387,96 @@ async function worktreeList(client: T3Client) {
   NodeFS.rmSync(ROOT, { recursive: true, force: true });
 }
 
-export const places = { worktreeList, clone, projects, setup };
+async function repositories(client: T3Client) {
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+  const path = repository("haupt");
+  const beside = repository("neben");
+  const { environmentId } = client.overview.get().projects[0]!;
+  const added = await client.addProject(environmentId, path);
+  if (!added.ok) return report("add", false, added.message);
+  const { projectId } = added;
+  const tracked = await client.addRepository(environmentId, projectId, `${beside}/`);
+  const read = await client.repositories({ environmentId, projectId });
+  report(
+    "a second repository",
+    tracked.ok &&
+      read.ok &&
+      read.repositories[0]?.path === beside &&
+      read.repositories[0].state === "repository",
+    read,
+  );
+  const started = await client.startThread({
+    environmentId,
+    projectId,
+    text: "Both.",
+    model: replay("multi-turn"),
+    workspace: { kind: "worktree", base: null, fromOrigin: false },
+  });
+  if (!started.ok) return report("start", false, started.message);
+  const { ref } = started;
+  const thread = client.open(ref);
+  await until(thread, (value) => !value.running && ofKind(value, "message").length > 1, 30_000);
+  const own = await client.repositories(ref);
+  const folder = own.ok ? own.repositories[0]?.folder : undefined;
+  report("the thread has its own copy of it", folder !== undefined && folder !== beside, own);
+  if (folder === undefined) return thread.close();
+  NodeFS.writeFileSync(NodePath.join(folder, "neu.md"), "neu\n");
+  const diff = client.diff(ref, { kind: "working", repository: folder });
+  report("its changes", await until(diff, ({ files }) => files[0]?.path === "neu.md"), diff.get());
+  diff.close();
+  const branch = () =>
+    client.overview.get().threads.find((row) => row.ref.threadId === ref.threadId)?.branch;
+  const before = branch();
+  const repo = client.git({ ...ref, repository: folder });
+  report("its Git", await until(repo, ({ files }) => files.length === 1), repo.get());
+  const committed = await repo.run("commit", { message: "docs: neu" });
+  report(
+    "commit there",
+    committed.ok && git(folder, "log", "-1", "--format=%s").trim() === "docs: neu",
+    said(committed),
+  );
+  await repo.createBranch("anders");
+  report(
+    "its branch is not the thread's",
+    (await until(repo, (value) => value.branch === "anders")) && branch() === before,
+    branch() ?? "none",
+  );
+  repo.close();
+  const history = await client.commits({ ...ref, repository: folder });
+  report("its commits", history.ok && history.commits[0]?.subject === "docs: neu", history);
+  thread.close();
+
+  NodeFS.writeFileSync(
+    NodePath.join(path, "t3.json"),
+    JSON.stringify({ worktreeLayout: { create: "echo hello && exit 3" } }),
+  );
+  const asked = await client.layoutCommands(environmentId, projectId);
+  report("a command to approve", asked.ok && asked.commands[0]?.approved === false, asked);
+  if (asked.ok) {
+    const other = await client.approveLayoutCommands(environmentId, projectId, [
+      { kind: "create", command: "echo else" },
+    ]);
+    report(
+      "not another text",
+      !other.ok ||
+        !(await client
+          .layoutCommands(environmentId, projectId)
+          .then((now) => now.ok && now.commands[0]?.approved)),
+      said(other),
+    );
+    const yes = await client.approveLayoutCommands(environmentId, projectId, asked.commands);
+    const now = await client.layoutCommands(environmentId, projectId);
+    report(
+      "approve what was shown",
+      yes.ok && now.ok && now.commands[0]?.approved === true,
+      said(yes),
+    );
+  }
+  const out = await client.removeRepository(environmentId, projectId, beside);
+  const left = await client.repositories({ environmentId, projectId });
+  report("take it out again", out.ok && left.ok && left.repositories.length === 0, said(out));
+  await client.removeProject(environmentId, projectId, { threads: "delete" });
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+}
+
+export const places = { repositories, worktreeList, clone, projects, setup };

@@ -12,13 +12,13 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { type Answer, type Asker, ask } from "../../ask.ts";
 import { failure } from "../../errors.ts";
+import { folderOf, NO_FOLDER } from "../../place.ts";
 import type { ThreadRef } from "../../types.ts";
 import { createDiff, type Loaded } from "./handle.ts";
 import { splitPatch } from "./patch.ts";
 import type { Diff, DiffArea, DiffFile, DiffSource } from "./types.ts";
 
 const UNREADABLE = "The changes could not be read.";
-const NO_FOLDER = "This thread has no folder on that machine any more.";
 const MISSING = "T3 has no snapshot of this turn, so its changes are unknown.";
 
 const CHANGES: Readonly<Record<ReviewDiffChangeType, DiffFile["change"]>> = {
@@ -57,17 +57,6 @@ function fromSnapshot(result: OrchestrationGetTurnDiffResult): Loaded {
 
 export function createDiffs(services: Asker): DiffArea {
   const { atoms, registry } = services;
-
-  const folder = ({ environmentId, threadId }: ThreadRef): string | null => {
-    const shell = registry.get(atoms.threadShells.threadShellAtom({ environmentId, threadId }));
-    if (shell === null) return null;
-    return (
-      shell.worktreePath ??
-      registry.get(atoms.projects.projectAtom({ environmentId, projectId: shell.projectId }))
-        ?.workspaceRoot ??
-      null
-    );
-  };
 
   const snapshots = async (
     ref: ThreadRef,
@@ -108,8 +97,8 @@ export function createDiffs(services: Asker): DiffArea {
     source: Extract<DiffSource, { kind: "working" | "branch" | "commit" }>,
     ignoreWhitespace: boolean,
   ): Promise<Answer<Loaded>> => {
-    const cwd = folder(ref);
-    if (cwd === null) return failure(NO_FOLDER);
+    const cwd = source.repository ?? folderOf(services, ref)?.cwd;
+    if (cwd === undefined) return failure(NO_FOLDER);
     const kind =
       source.kind === "working"
         ? "working-tree"
@@ -234,8 +223,8 @@ export function createDiffs(services: Asker): DiffArea {
       );
     },
     commits: async (ref, base) => {
-      const cwd = folder(ref);
-      if (cwd === null) return failure(NO_FOLDER);
+      const cwd = folderOf(services, ref)?.cwd;
+      if (cwd === undefined) return failure(NO_FOLDER);
       const result = await ask(
         services,
         atoms.branchCommits,

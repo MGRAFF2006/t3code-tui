@@ -1,16 +1,18 @@
 import type { RunId } from "@t3tools/contracts/baseSchemas";
+import type { Place } from "../../place.ts";
 import type { Failure, Signal, ThreadRef } from "../../types.ts";
 
+/** `repository` is `Repository.folder` of one the thread works in besides its own folder. */
 export type DiffSource =
   /** What one turn changed. */
   | { readonly kind: "turn"; readonly runId: RunId }
   /** Everything the thread changed so far. */
   | { readonly kind: "thread" }
   /** What is not committed yet. */
-  | { readonly kind: "working" }
+  | { readonly kind: "working"; readonly repository?: string }
   /** The branch against another one, or against the one it came from. */
-  | { readonly kind: "branch"; readonly base: string | null }
-  | { readonly kind: "commit"; readonly sha: string }
+  | { readonly kind: "branch"; readonly base: string | null; readonly repository?: string }
+  | { readonly kind: "commit"; readonly sha: string; readonly repository?: string }
   /** Only from `pullRequestDiff`. */
   | { readonly kind: "pull request"; readonly number: number };
 
@@ -56,7 +58,7 @@ export interface DiffArea {
   diff(ref: ThreadRef, source: DiffSource, options?: { readonly ignoreWhitespace?: boolean }): Diff;
   /** The commits of the thread's branch, newest first. */
   commits(
-    ref: ThreadRef,
+    ref: Place,
     base?: string,
   ): Promise<{ readonly ok: true; readonly commits: ReadonlyArray<Commit> } | Failure>;
 }

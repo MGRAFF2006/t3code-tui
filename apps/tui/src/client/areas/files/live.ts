@@ -202,7 +202,7 @@ export function createFiles(services: Asker): FileArea {
       // A page finds the files beside it only as a file of the workspace.
       const isPage = purpose === "look" && !path.startsWith("/") && /\.html?$/iu.test(path);
       const resource: AssetCreateUrlInput["resource"] =
-        "threadId" in place
+        "threadId" in place && place.repository === undefined
           ? isPage
             ? { _tag: "workspace-file", threadId: place.threadId, path }
             : { _tag: "media-file", threadId: place.threadId, path, ...keep }

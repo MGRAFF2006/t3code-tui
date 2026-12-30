@@ -4,9 +4,13 @@ import type { Asker } from "./ask.ts";
 import type { ThreadRef } from "./types.ts";
 
 /** A thread's own folder (its worktree, else the project's), or a project's folder. */
-export type Place =
+export type Place = (
   | ThreadRef
-  | { readonly environmentId: EnvironmentId; readonly projectId: ProjectId };
+  | { readonly environmentId: EnvironmentId; readonly projectId: ProjectId }
+) & {
+  /** Another repository it works in: `Repository.folder` of `repositories(place)`. */
+  readonly repository?: string;
+};
 
 export const NO_FOLDER = "This folder is not on that machine any more.";
 
@@ -30,7 +34,7 @@ export function folderOf({ atoms, registry }: Pick<Asker, "atoms" | "registry">,
   return {
     environmentId,
     projectId: project.id,
-    cwd: shell?.worktreePath ?? project.workspaceRoot,
+    cwd: place.repository ?? shell?.worktreePath ?? project.workspaceRoot,
     worktree: shell?.worktreePath ?? null,
     projectRoot: project.workspaceRoot,
   } satisfies Folder;

@@ -31,6 +31,22 @@ export const createRequests = <R, E>(
     label: "tui:lookup-repository",
     tag: WS_METHODS.sourceControlLookupRepository,
   }),
+  listFolders: createEnvironmentRpcCommand(runtime, {
+    label: "tui:list-folders",
+    tag: WS_METHODS.workspaceListFolders,
+  }),
+  taskFolder: createEnvironmentRpcCommand(runtime, {
+    label: "tui:task-folder",
+    tag: WS_METHODS.workspaceTaskFolder,
+  }),
+  layoutCommands: createEnvironmentRpcCommand(runtime, {
+    label: "tui:layout-commands",
+    tag: WS_METHODS.workspaceLayoutCommands,
+  }),
+  approveLayoutCommands: createEnvironmentRpcCommand(runtime, {
+    label: "tui:approve-layout-commands",
+    tag: WS_METHODS.workspaceApproveLayoutCommands,
+  }),
   browse: createEnvironmentRpcCommand(runtime, {
     label: "tui:browse",
     tag: WS_METHODS.filesystemBrowse,

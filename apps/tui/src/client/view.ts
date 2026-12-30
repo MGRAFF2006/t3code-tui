@@ -5,6 +5,7 @@ import {
   keptProviderTurns,
   latestProviderTurnTokenUsage,
 } from "@t3tools/client-runtime/state/context-window";
+import { turnChanges, turnHasChanges } from "@t3tools/client-runtime/state/thread-repositories";
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import {
   canResumeThread,
@@ -167,19 +168,12 @@ function currentTasks({ plans, runs }: OrchestrationV2ThreadProjection): TaskLis
   };
 }
 
-function turnChanges(projection: OrchestrationV2ThreadProjection): ReadonlyArray<TurnChanges> {
-  return deriveThreadCheckpointSummaries(projection).flatMap(({ runId, files, filesTotal }) => {
-    if (files.length === 0) return [];
-    const sum = (key: "additions" | "deletions") =>
-      filesTotal?.[key] ?? files.reduce((total, file) => total + file[key], 0);
-    return [
-      {
-        runId,
-        files: filesTotal?.count ?? files.length,
-        additions: sum("additions"),
-        deletions: sum("deletions"),
-      },
-    ];
+function changesOf(projection: OrchestrationV2ThreadProjection): ReadonlyArray<TurnChanges> {
+  return deriveThreadCheckpointSummaries(projection).flatMap((turn) => {
+    if (!turnHasChanges(turn)) return [];
+    // Those of every repository the thread works in.
+    const { count, additions, deletions } = turnChanges(turn).totals;
+    return [{ runId: turn.runId, files: count, additions, deletions }];
   });
 }
 
@@ -212,7 +206,7 @@ export function threadControls(
     running,
     runningSince: Number.isNaN(since) ? null : since,
     tasks: currentTasks(projection),
-    changes: turnChanges(projection),
+    changes: changesOf(projection),
     interruptibleRunId: threadRuntimeHasInterruptibleRun(runtime)
       ? (runtime?.activeRunId ?? null)
       : null,
