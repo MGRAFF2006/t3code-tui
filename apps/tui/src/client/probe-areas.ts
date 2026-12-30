@@ -151,6 +151,40 @@ async function attachments(client: T3Client) {
   thread.close();
 }
 
+async function fork(client: T3Client) {
+  const thread = await start(client, "multi-turn", "Fork me.");
+  await idle(thread);
+  const early = await thread.send("Second turn.", "send");
+  await until(thread, (value) => !value.running && replies(value).length > 1);
+  const first = ofKind(thread.get(), "message").find(({ text }) => text === "Fork me.");
+  const made = first ? await thread.fork(first.id) : { ok: false as const, message: "no message" };
+  report("fork after the first turn", early.ok && made.ok, made);
+  if (!made.ok) return;
+  const { threadId } = made.ref;
+  const row = () => client.overview.get().threads.find(({ ref }) => ref.threadId === threadId);
+  report(
+    "the list knows where it comes from",
+    row()?.forkedFrom?.threadId === thread.get().ref.threadId,
+    row(),
+  );
+  const copy = client.open(made.ref);
+  await until(copy, (value) => !value.loading && messages(value, "Fork me.") === 1);
+  report("it ends with that turn", messages(copy.get(), "Second turn.") === 0);
+  await copy.send("Another way.", "send");
+  report(
+    "after an answer it can go back",
+    await until(copy, (value) => !value.running && value.mergeTarget !== null, 20_000),
+    copy.get().mergeTarget,
+  );
+  const merged = await copy.mergeBack();
+  report("bring it back", merged.ok, merged);
+  report("its thread says so", await until(thread, ({ mergeWaiting }) => mergeWaiting, 10_000));
+  const latest = await thread.fork(null);
+  report("fork the latest answer", latest.ok, latest);
+  copy.close();
+  thread.close();
+}
+
 async function rewind(client: T3Client) {
   for (const kind of ["project", "worktree"] as const) await rewindIn(client, kind);
 }
@@ -405,6 +439,7 @@ export const areas = {
   suggest,
   attachments,
   rewind,
+  fork,
   worktrees,
   scratch,
   memory,

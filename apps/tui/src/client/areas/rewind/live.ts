@@ -3,11 +3,20 @@
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
-import { CommandId, type EnvironmentId, type MessageId } from "@t3tools/contracts/baseSchemas";
+import {
+  canForkFromRun,
+  resolveLatestMergeBackRun,
+} from "@t3tools/client-runtime/state/thread-workflows";
+import {
+  CommandId,
+  ThreadId,
+  type EnvironmentId,
+  type MessageId,
+} from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
-import { ask } from "../../ask.ts";
+import { act, arrived, ask } from "../../ask.ts";
 import { done, errorSentence, failure, notConnected } from "../../errors.ts";
 import type { ThreadCore } from "../../thread-actions.ts";
 import type { ThreadServices } from "../../thread.ts";
@@ -234,6 +243,62 @@ export function historyActions(
         waiting.stop();
       }
       return { ok: true, text: message.text, files };
+    },
+    fork: async (messageId) => {
+      const data = projection();
+      const finished = (runId: string) => {
+        const run = data?.runs.find(({ id }) => id === runId);
+        // An inherited message belongs to a turn of another thread, which only the server knows.
+        return run === undefined || canForkFromRun(run);
+      };
+      const shown = data?.visibleTurnItems.findLast(({ item }) =>
+        messageId === null
+          ? item.type === "assistant_message" &&
+            item.status === "completed" &&
+            item.runId !== null &&
+            finished(item.runId)
+          : (item.type === "assistant_message" || item.type === "user_message") &&
+            item.messageId === messageId,
+      );
+      const runId = shown?.item.runId;
+      if (!data || !shown || !runId)
+        return failure(
+          messageId === null
+            ? "There is no finished answer to fork from yet."
+            : "This thread cannot be forked from that message.",
+        );
+      if (!finished(runId)) return failure("This turn is not finished. Wait for its answer first.");
+      const targetThreadId = ThreadId.make(crypto.randomUUID());
+      const made = await act(
+        services,
+        atoms.commands.forkFromRun,
+        environmentId,
+        {
+          sourceThreadId: shown.sourceThreadId,
+          runId,
+          targetThreadId,
+          title: `${data.thread.title} fork`,
+        },
+        "The thread could not be forked.",
+      );
+      if (!made.ok) return made;
+      const fork = { environmentId, threadId: targetThreadId };
+      await arrived(services, fork);
+      return { ok: true, ref: fork };
+    },
+    mergeBack: async () => {
+      const goal = state.get().mergeTarget;
+      const run = resolveLatestMergeBackRun(projection() ?? { runs: [] });
+      if (goal === null || run === null)
+        return failure("Only a fork with a finished answer can go back to its thread.");
+      const merged = await act(
+        services,
+        atoms.commands.mergeBack,
+        environmentId,
+        { sourceThreadId: threadId, targetThreadId: goal.threadId, runId: run.id },
+        "The fork could not be brought back.",
+      );
+      return merged.ok ? { ok: true, ref: goal } : merged;
     },
     implementPlan: async (planId, where, ids) => {
       const data = projection();

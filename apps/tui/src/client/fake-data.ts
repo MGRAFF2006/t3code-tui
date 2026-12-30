@@ -156,6 +156,8 @@ function entry(
       terminalRunning: false,
       hasDraft: false,
       branch: null,
+      worktree: null,
+      forkedFrom: null,
       model: selection,
       modelLabel: labelOf(selection),
       updatedAt: thread.now,

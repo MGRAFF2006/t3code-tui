@@ -19,13 +19,12 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as DateTime from "effect/DateTime";
-import type { Asker } from "../../ask.ts";
+import { arrived, type Asker } from "../../ask.ts";
 import { commandResult, failure, notConnected } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { AgentArea, AgentRow, Agents, AgentState } from "./types.ts";
 
 const QUIET = { reportFailure: false } as const;
-const ARRIVAL_MS = 10_000;
 
 const STATES: Readonly<Record<OrchestrationV2TurnItemStatus, AgentRow["state"]>> = {
   idle: "idle",
@@ -143,7 +142,7 @@ export function createAgents(services: Asker): AgentArea {
         },
       };
     },
-    // oxlint-disable effecttsgo/crypto-random-uuid, effecttsgo/global-timers -- the edge between atoms and the interface
+    // oxlint-disable effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
     sideChat: async ({ environmentId, threadId: sourceThreadId }) => {
       const host = hostLabel(environmentId);
       if (registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
@@ -161,20 +160,8 @@ export function createAgents(services: Asker): AgentArea {
       );
       if (!made.ok) return made;
       const ref = { environmentId, threadId: targetThreadId };
-      const shellAtom = atoms.threadShells.threadShellAtom(ref);
-      return new Promise((resolve) => {
-        const finish = () => {
-          clearTimeout(limit);
-          stop();
-          resolve({ ok: true, ref });
-        };
-        // It exists by now. Opening it works either way, only its title may come later.
-        const limit = setTimeout(finish, ARRIVAL_MS);
-        const stop = registry.subscribe(shellAtom, (shell) => {
-          if (shell !== null) queueMicrotask(finish);
-        });
-        if (registry.get(shellAtom) !== null) finish();
-      });
+      await arrived(services, ref);
+      return { ok: true, ref };
     },
   };
 }

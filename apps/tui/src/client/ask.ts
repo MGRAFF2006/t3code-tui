@@ -12,7 +12,7 @@ import type * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Atoms } from "./atoms.ts";
 import { done, errorSentence, failure, notConnected } from "./errors.ts";
-import type { Failure, Result } from "./types.ts";
+import type { Failure, Result, ThreadRef } from "./types.ts";
 
 export interface Asker {
   readonly atoms: Atoms;
@@ -72,3 +72,22 @@ export async function act<Input, A, E>(
   const answer = await ask(...question);
   return answer.ok ? done : answer;
 }
+
+const ARRIVAL_MS = 10_000;
+
+/** Waits until a new thread is in the list. It exists by then; opening it works either way, only its title may come later. */
+export const arrived = ({ atoms, registry }: Asker, ref: ThreadRef) =>
+  new Promise<void>((resolve) => {
+    const shellAtom = atoms.threadShells.threadShellAtom(ref);
+    const finish = () => {
+      clearTimeout(limit);
+      stop();
+      resolve();
+    };
+    // oxlint-disable-next-line effecttsgo/global-timers -- the edge between atoms and the interface
+    const limit = setTimeout(finish, ARRIVAL_MS);
+    const stop = registry.subscribe(shellAtom, (shell) => {
+      if (shell !== null) queueMicrotask(finish);
+    });
+    if (registry.get(shellAtom) !== null) finish();
+  });

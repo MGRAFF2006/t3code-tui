@@ -65,6 +65,8 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   pullRequests: [],
   issues: [],
   parent: null,
+  mergeTarget: null,
+  mergeWaiting: false,
   deliveries: ["send"],
   settings: {
     model: { instanceId: "", model: "" } as unknown as OpenThread["settings"]["model"],
@@ -153,6 +155,8 @@ export function openThread(
     unlinkIssue: (key) => act("unlinkIssue", key),
     reveal: (id) => act("reveal", id),
     canRewind: (id) => watch.call("canRewind", [id], { otherwise: null }),
+    fork: (id) => watch.call("fork", [id]),
+    mergeBack: () => watch.call("mergeBack", []),
     rewind: async (id, options) => {
       if (!isEmpty()) return { ok: false, message: NOT_EMPTY };
       const back = await watch.call<Rewound>("rewind", [id, options]);

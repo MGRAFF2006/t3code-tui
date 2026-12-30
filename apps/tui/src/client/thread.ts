@@ -1,6 +1,7 @@
 /** One open thread: a live subscription while it is open, turned into plain values at most 30 times a second. */
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date -- the edge between atoms and the interface
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
 import { executeAtomQuery, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
@@ -32,7 +33,7 @@ import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
-import { backgroundOf, parentOf } from "./relatives.ts";
+import { backgroundOf, mergeTargetOf, parentOf } from "./relatives.ts";
 import { wokeAt } from "./rows.ts";
 import type { Sender } from "./send.ts";
 import type { Uploads } from "./uploads.ts";
@@ -240,6 +241,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       issues: linkedIssues(linksOf(shell, data).issues, environmentId),
       background: backgroundOf(data, shell, environmentId),
       parent: parentOf(services, ref, data?.thread ?? shell?.source ?? null),
+      mergeTarget: mergeTargetOf(data, environmentId),
+      mergeWaiting: hasPendingMergeBack(threadId, data?.contextTransfers),
     };
     if (previous === undefined) return next;
     // Entries keep their own identity; comparing them again would only cost time.

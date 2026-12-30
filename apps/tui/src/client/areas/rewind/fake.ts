@@ -52,6 +52,43 @@ export function fakeHistory(
         world.update(entry);
         return { ok: true as const };
       }),
+    fork: (messageId) =>
+      act("fork", ref.environmentId, () => {
+        const { projection } = thread;
+        const last =
+          messageId === null
+            ? projection.runs.findLast(({ completedAt }) => completedAt !== null)
+            : projection.runs.find(
+                ({ id }) =>
+                  id ===
+                  projection.turnItems.find(
+                    (item) => "messageId" in item && item.messageId === messageId,
+                  )?.runId,
+              );
+        if (!last) return fail("There is no finished answer to fork from yet.");
+        if (last.completedAt === null)
+          return fail("This turn is not finished. Wait for its answer first.");
+        const kept = new Set<string | null>(
+          projection.runs.filter(({ ordinal }) => ordinal <= last.ordinal).map(({ id }) => id),
+        );
+        const fork = world.fork(entry, {
+          ...projection,
+          runs: projection.runs.filter(({ id }) => kept.has(id)),
+          messages: projection.messages.filter(({ runId }) => kept.has(runId)),
+          turnItems: projection.turnItems.filter(({ runId }) => kept.has(runId)),
+          visibleTurnItems: projection.visibleTurnItems.filter(({ item }) => kept.has(item.runId)),
+        });
+        return { ok: true as const, ref: fork };
+      }),
+    mergeBack: () =>
+      act("mergeBack", ref.environmentId, () => {
+        const goal = entry.row.forkedFrom;
+        if (goal === null || thread.run)
+          return fail("Only a fork with a finished answer can go back to its thread.");
+        return world.mergeInto(goal)
+          ? { ok: true as const, ref: goal }
+          : fail("This thread was deleted.");
+      }),
     implementPlan: async (planId, where) => {
       const plan = thread.projection.turnItems.find(
         (item) => item.type === "proposed_plan" && item.planId === planId,

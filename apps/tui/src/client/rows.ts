@@ -27,6 +27,7 @@ import {
   AuthTerminalReadScope,
   sessionGrantsScope,
 } from "@t3tools/contracts/auth";
+import { forkedFrom } from "./relatives.ts";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -237,6 +238,8 @@ export function createOverviewAtom(input: {
         // The interface knows its boxes and fills this in.
         hasDraft: false,
         branch: thread.branch,
+        worktree: thread.worktreePath,
+        forkedFrom: forkedFrom(thread.environmentId, thread.source),
         model: thread.modelSelection,
         modelLabel: modelLabel(
           get(atoms.server.providersValueAtom(thread.environmentId)) ?? [],

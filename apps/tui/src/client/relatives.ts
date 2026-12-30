@@ -1,5 +1,7 @@
 /** What belongs to a thread but is not part of its conversation. Pure except for the parent's title. */
 import { sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
+import { resolveMergeBackTargetThreadId } from "@t3tools/client-runtime/state/thread-relationships";
+import { resolveLatestMergeBackRun } from "@t3tools/client-runtime/state/thread-workflows";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import {
   deriveThreadPendingBackgroundTasks,
@@ -27,6 +29,22 @@ export function backgroundOf(
     })) ?? NOTHING
   );
 }
+
+type Forkable = NonNullable<Parameters<typeof resolveMergeBackTargetThreadId>[0]>["thread"];
+
+export function forkedFrom(environmentId: EnvironmentId, thread: Forkable): ThreadRef | null {
+  const threadId = resolveMergeBackTargetThreadId({ thread });
+  return threadId && { environmentId, threadId };
+}
+
+/** Where a fork can go back to, once it has a finished turn and nothing newer runs. */
+export const mergeTargetOf = (
+  projection: OrchestrationV2ThreadProjection | null,
+  environmentId: EnvironmentId,
+) =>
+  projection && resolveLatestMergeBackRun(projection)
+    ? forkedFrom(environmentId, projection.thread)
+    : null;
 
 export function parentOf(
   { atoms, registry }: ThreadServices,

@@ -93,6 +93,9 @@ export interface ThreadRow {
   readonly terminalRunning: boolean;
   readonly hasDraft: boolean;
   readonly branch: string | null;
+  /** The path of its own worktree. null in the folder of the project. */
+  readonly worktree: string | null;
+  readonly forkedFrom: ThreadRef | null;
   /** What its next turn runs with. */
   readonly model: ModelSelection;
   readonly modelLabel: string;
@@ -213,6 +216,10 @@ export interface OpenThread {
   readonly issues: ReadonlyArray<LinkedIssue>;
   /** The thread this one belongs to. null for one of its own. */
   readonly parent: ParentThread | null;
+  /** Where `mergeBack` can bring this fork right now. null for other threads and while it works. */
+  readonly mergeTarget: ThreadRef | null;
+  /** A fork was brought back, and the next message here tells the agent about it. */
+  readonly mergeWaiting: boolean;
   /** What `send` accepts right now. Idle threads only take `send`. */
   readonly deliveries: ReadonlyArray<Delivery>;
   readonly settings: ThreadSettings;

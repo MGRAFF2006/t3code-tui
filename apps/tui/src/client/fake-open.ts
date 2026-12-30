@@ -23,6 +23,7 @@ import type {
   SendResult,
   ThreadHandle,
   ThreadRow,
+  ThreadRef,
   UnconfirmedState,
 } from "./types.ts";
 import { threadControls } from "./view.ts";
@@ -43,6 +44,7 @@ export interface FakeDraft extends Draft {
 export interface Entry extends FakeEntry {
   pullRequests?: ReadonlyArray<LinkedPullRequest>;
   issues?: ReadonlyArray<LinkedIssue>;
+  mergeWaiting?: boolean;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -126,6 +128,9 @@ export interface FakeWorld {
     readonly linkIssue: (url: string) => LinkedIssue | null;
   };
   /** Sends a plan's text to the thread, or to a new one in the same project. */
+  /** Adopts a new thread that begins with this conversation. */
+  readonly fork: (entry: Entry, projection: FakeThread["projection"]) => ThreadRef;
+  readonly mergeInto: (ref: ThreadRef) => boolean;
   readonly implement: (
     entry: Entry,
     text: string,
@@ -140,6 +145,7 @@ function deliver(world: FakeWorld, entry: Entry, message: Pending): Delivery {
   const { thread } = entry;
   const { id, text, delivery, attachments } = message;
   thread.now = Math.max(thread.now, FAKE_NOW) + 1_000;
+  entry.mergeWaiting = false;
   const busy = thread.run !== undefined;
   if (busy && delivery === "queue") {
     thread.ask(text, { queued: true, messageId: id, attachments });
@@ -291,6 +297,9 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       pullRequests: entry.pullRequests ?? NO_LINKS,
       issues: entry.issues ?? NO_LINKS,
       parent: entry.parent ?? null,
+      mergeTarget:
+        !controls.running && thread.projection.runs.length > 0 ? entry.row.forkedFrom : null,
+      mergeWaiting: entry.mergeWaiting === true,
       webUrl: `http://127.0.0.1:3773/${environmentId}/${entry.row.ref.threadId}`,
     };
   };

@@ -153,6 +153,51 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       sequence += 1;
       return `fake-message-${sequence}`;
     },
+    fork: (entry, projection) => {
+      const { ref, title } = entry.row;
+      const threadId = ThreadId.make(world.nextId().replace("message", "fork"));
+      const fork = { environmentId: ref.environmentId, threadId };
+      const { thread } = projection;
+      const copy = new FakeThread(
+        threadId,
+        thread.projectId,
+        `${title} fork`,
+        thread.modelSelection,
+        FAKE_NOW,
+      );
+      copy.projection = {
+        ...projection,
+        thread: { ...copy.projection.thread, runtimeMode: thread.runtimeMode },
+      };
+      adopt({
+        thread: copy,
+        earlier: 0,
+        row: {
+          ...entry.row,
+          ref: fork,
+          key: `${fork.environmentId}:${threadId}`,
+          title: `${title} fork`,
+          status: "ready",
+          planReady: false,
+          unread: false,
+          pinned: false,
+          shelf: "active",
+          hasDraft: false,
+          forkedFrom: ref,
+          updatedAt: FAKE_NOW,
+          runningSince: null,
+        },
+      });
+      publish();
+      return fork;
+    },
+    mergeInto: ({ environmentId, threadId }) => {
+      const goal = entries.get(`${environmentId}:${threadId}`);
+      if (!goal) return false;
+      goal.mergeWaiting = true;
+      update(goal);
+      return true;
+    },
     implement: async (entry, text, here) => {
       const { environmentId } = entry.row.ref;
       const { projectId, modelSelection } = entry.thread.projection.thread;
@@ -265,6 +310,13 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
             : workspace.kind === "existing"
               ? workspace.branch
               : null,
+        worktree:
+          workspace.kind === "worktree"
+            ? "/home/mathis/.t3/worktrees/scoreboard/new-work"
+            : workspace.kind === "existing"
+              ? workspace.path
+              : null,
+        forkedFrom: null,
         updatedAt: FAKE_NOW,
         runningSince: FAKE_NOW,
       },
