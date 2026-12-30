@@ -1,7 +1,7 @@
 /** How one agent of a machine is set up: its name, its program, keys and variables, and its models. And adding another one. */
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { Failure, Result, Signal } from "../../types.ts";
+import type { Failure, ForgetResult, Result, Signal } from "../../types.ts";
 
 /** What a secret is now. Its value never comes here. `source` is one of `client.secrets`. */
 export type KeptSecret =
@@ -112,7 +112,8 @@ export interface AgentSettings extends Signal<AgentSettingsState> {
   removeModel(model: string): Promise<Result>;
   /** null does as the machine says again. */
   setInProject(projectId: ProjectId, on: boolean | null): Promise<Result>;
-  remove(): Promise<Result>;
+  /** `note`: what is left on that machine. */
+  remove(): Promise<ForgetResult>;
   close(): void;
 }
 

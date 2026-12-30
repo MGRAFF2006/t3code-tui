@@ -70,12 +70,12 @@ import * as Equal from "effect/Equal";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { mSource } from "gt-i18n";
-import { act, type Asker } from "../../ask.ts";
+import { act, ask, type Asker } from "../../ask.ts";
 import { commandResult, done, failure, notConnected, onlyRead } from "../../errors.ts";
 import { grantedOn } from "../../granted.ts";
 import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
-import type { Result } from "../../types.ts";
+import type { ForgetResult, Result } from "../../types.ts";
 import type { AgentKind, AgentSettings, AgentSettingsArea, AgentSettingsState } from "./types.ts";
 import { argumentsOf, draftOf, fieldsOf, USAGE, variablesOf } from "./view.ts";
 
@@ -211,7 +211,8 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
           loading: false,
           problem: null,
           name,
-          program: definition?.label ?? row.driver,
+          // Of the registry it is only known what this one is called.
+          program: row.driver === "acpRegistry" ? name : (definition?.label ?? row.driver),
           fields: fieldsOf(description),
           arguments: argumentsOf(description),
           variables: variablesOf(description),
@@ -251,8 +252,8 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
       );
 
       const writes = createWrites(services, environmentId, NOT_SAVED);
-      const inOrder = (
-        work: (config: ServerConfig, is: ProviderInstanceDescription) => Promise<Result>,
+      const inOrder = <A extends Result>(
+        work: (config: ServerConfig, is: ProviderInstanceDescription) => Promise<A>,
       ) =>
         writes.inOrder(
           (config) => {
@@ -542,7 +543,7 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
             return saved;
           }),
         remove: () =>
-          inOrder(async (_config, { removalDenial, row }) => {
+          inOrder(async ({ settings }, { removalDenial, row }): Promise<ForgetResult> => {
             if (removalDenial !== undefined) return failure(removalDenial);
             if (row.explicitInstance === undefined)
               return failure("It has no settings of its own.");
@@ -552,20 +553,27 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
               "The agent could not be removed.",
             );
             const agentId = removedInstanceManagedAgent(row.explicitInstance);
-            if (!removed.ok || agentId === null) return removed;
-            // T3 keeps the files while another one of its providers uses them.
-            const cleaned = await act(
+            if (!removed.ok) return removed;
+            // The files of one that is used twice have to stay.
+            const isUsed = Object.entries(settings.providerInstances).some(
+              ([id, other]) => id !== instanceId && removedInstanceManagedAgent(other) === agentId,
+            );
+            if (agentId === null || isUsed) return { ok: true, note: null };
+            const cleaned = await ask(
               services,
               atoms.server.uninstallAcpRegistryManagedBinary,
               environmentId,
               { agentId },
               "",
             );
-            return cleaned.ok
-              ? removed
-              : failure(
-                  `It is removed, but what was downloaded for it stays on ${hostLabel(environmentId)}.`,
-                );
+            // T3 deletes programs it unpacked itself, and not what came over npm. Then it says that nothing was removed.
+            return {
+              ok: true,
+              note:
+                cleaned.ok && cleaned.value.removed
+                  ? null
+                  : `What T3 downloaded for it can still lie on ${hostLabel(environmentId)}, in tools/${agentId} of its T3 Code.`,
+            };
           }),
         close: stop,
       };

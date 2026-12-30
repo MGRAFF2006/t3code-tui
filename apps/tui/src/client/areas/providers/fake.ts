@@ -39,9 +39,10 @@ const agent = (
   account: {
     signedIn: true,
     line: "Signed in.",
+    known: true,
     canSignIn: true,
     canSignOut: true,
-    signOutQuestion: `Sign out of ${program}? This stops running threads that share this sign-in. Thread history is kept.`,
+    signOutQuestion: `This stops running threads that share this sign-in. Thread history is kept.`,
     help: null,
     ...rest.account,
   },
@@ -175,6 +176,7 @@ export function fakeProviders(
             version: like?.version ?? null,
             account: {
               signedIn: false,
+              known: true,
               line: "Sign in to use it here.",
               canSignIn: true,
               canSignOut: false,

@@ -64,10 +64,11 @@ export function providerInfo(provider: ServerProvider, host: string): ProviderIn
         blocked === null
           ? providerAccountStatus(provider, null, { discovering: false, environment: host })
           : mSource(blocked),
+      known: signedIn || provider.auth.status !== "unknown",
       canSignIn: manageable && provider.enabled && provider.installed,
       canSignOut: manageable && signedIn && blocked === null && provider.auth.canLogout !== false,
       // These words only exist in apps/web.
-      signOutQuestion: `Sign out of ${name} on ${host}? This stops running threads that share this sign-in. Thread history is kept.${note === null ? "" : ` ${mSource(note)}`}`,
+      signOutQuestion: `This stops running threads that share this sign-in. Thread history is kept.${note === null ? "" : ` ${mSource(note)}`}`,
       help: provider.setup?.documentationUrl ?? null,
     },
     keepsSessions: provider.enabled && provider.nativeSessions?.canList === true,

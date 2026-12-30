@@ -182,7 +182,9 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
       terms: ["login", "sign out", "account"],
       value: account.signedIn
         ? [info.email, plan].filter(Boolean).join(", ") || "signed in"
-        : "not signed in",
+        : account.known
+          ? "not signed in"
+          : "T3 cannot tell",
       about: account.signedIn ? "" : account.line,
       enter: account.signedIn && account.canSignOut ? "sign out" : "sign in",
       changed: false,
@@ -355,12 +357,16 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
                   () => {
                     const page = app.page();
                     void app
-                      .act(() => live.remove(), {
-                        say: onlyResets ? `${name} is as it was at first.` : `${name} is removed.`,
-                        busy: onlyResets ? `Setting ${name} back` : `Removing ${name}`,
-                      })
-                      .then((ok) => {
-                        if (!ok || onlyResets) return;
+                      .busy(onlyResets ? `Setting ${name} back` : `Removing ${name}`, live.remove())
+                      .then((done) => {
+                        if (!done.ok) return app.fail(done.message);
+                        const said = onlyResets
+                          ? `${name} is as it was at first.`
+                          : `${name} is removed.`;
+                        // Where something is left has to stay until it was read.
+                        if (done.note === null) app.say(said);
+                        else app.fail(`${said} ${done.note}`);
+                        if (onlyResets) return;
                         forgetAgent(app, agent);
                         app.leave(page);
                       });

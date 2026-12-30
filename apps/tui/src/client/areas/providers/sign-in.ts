@@ -1,6 +1,10 @@
 /** Signing an agent in on its machine, from here. */
 import { providerInstallStep, vendorInstallerNote } from "@t3tools/client-runtime/provider-install";
-import { plaintextStorageQuestion, providerNames } from "@t3tools/client-runtime/provider-sign-in";
+import {
+  isDiscoveringSignInMethods,
+  plaintextStorageQuestion,
+  providerNames,
+} from "@t3tools/client-runtime/provider-sign-in";
 import type {
   ProviderAuthResponse,
   ProviderAuthState,
@@ -132,7 +136,11 @@ export function createSignIn(services: Asker): ProvidersArea["signInAgent"] {
       }
       state.set(
         keep(before, {
-          loading: false,
+          // An agent of the registry is asked for its ways first. Without one of them it can only fail.
+          loading:
+            now.phase !== "failed" &&
+            provider !== undefined &&
+            isDiscoveringSignInMethods(provider, now),
           phase: PHASE[now.phase],
           message: now.message,
           methods: (now.methods ?? []).map(({ id, name, description, accountEmail }) => ({

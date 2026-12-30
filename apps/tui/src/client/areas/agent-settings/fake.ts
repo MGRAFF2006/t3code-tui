@@ -306,7 +306,7 @@ export function fakeAgentSettings(simulation: Simulation, roster: FakeRoster): A
                   },
             );
             if (removal?.onlyResets !== true) roster.remove(environmentId, id);
-            return ok;
+            return { ok: true as const, note: null };
           }),
         close: () => {},
       };

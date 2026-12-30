@@ -42,9 +42,11 @@ export interface ProviderInfo {
     readonly signedIn: boolean;
     /** What to do about the account, in a sentence. */
     readonly line: string;
+    /** Whether T3 can tell. Not for every agent it can. */
+    readonly known: boolean;
     readonly canSignIn: boolean;
     readonly canSignOut: boolean;
-    /** To ask before signing out, with what else it reaches. */
+    /** What else signing out reaches, to say before it. */
     readonly signOutQuestion: string;
     readonly help: string | null;
   };

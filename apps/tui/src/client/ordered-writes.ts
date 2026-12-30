@@ -7,7 +7,7 @@ import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
 import * as Equal from "effect/Equal";
 import { ask, type Asker } from "./ask.ts";
 import { done, failure } from "./errors.ts";
-import type { Result } from "./types.ts";
+import type { Failure, Result } from "./types.ts";
 
 const CATCH_UP_MS = 3_000;
 
@@ -35,12 +35,12 @@ export function createWrites(services: Asker, environmentId: EnvironmentId, fall
   let last: Promise<unknown> = Promise.resolve();
   return {
     caughtUp,
-    inOrder: (
+    inOrder: <A extends Result>(
       /** Why it cannot be done now. */
       blocked: (config: ServerConfig) => string | null,
-      work: (config: ServerConfig) => Promise<Result>,
-    ): Promise<Result> => {
-      const next = last.then(async (): Promise<Result> => {
+      work: (config: ServerConfig) => Promise<A>,
+    ): Promise<A | Failure> => {
+      const next = last.then(async (): Promise<A | Failure> => {
         const config = registry.get(configAtom);
         if (config === null) return failure(`${hostLabel(environmentId)} is still loading.`);
         const why = blocked(config);
