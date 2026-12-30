@@ -165,7 +165,8 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     if (folder !== "" || path === "") for (const entry of here) add(entryRow(entry, line));
     if (path !== "")
       for (const entry of named.answer?.entries ?? [])
-        if (answered === path || fits(entry.path)) add(entryRow(entry, line));
+        if (`${entry.path}/` !== folder && (answered === path || fits(entry.path)))
+          add(entryRow(entry, line));
     if (path !== "" && folder === "") for (const entry of here) add(entryRow(entry, line));
     if (ignored.length > 0 && (folder !== "" || path === ""))
       add({
