@@ -43,6 +43,7 @@ import {
   matches,
   OLDER,
   SETTLED,
+  SNOOZED,
   threadColumns,
   threadItems,
 } from "./rows.ts";
@@ -66,6 +67,10 @@ export interface ThreadList extends Page {
   readonly group: () => (ThreadGroupMark & { readonly rows: ReadonlyArray<ThreadRow> }) | null;
   readonly untick: (rows: ReadonlyArray<ThreadRow>) => void;
   readonly mark: (key: string) => void;
+  /** The bar goes to a thread that was opened, at once: the next keys can come before the next frame. */
+  readonly along: (key: string) => void;
+  /** Goes to a part that is usually closed, and opens it. */
+  readonly show: (part: string) => void;
   readonly listed: () => ReadonlyArray<ThreadRow>;
 }
 
@@ -363,6 +368,15 @@ export function createThreadList(app: App): ThreadList {
     set(withPart(markKey(state, list, height, next.key), next.part, Infinity));
   };
 
+  /** The closed part a thread is in. The bar on that heading is no other thread's. */
+  const behind = (key: string): string | null => {
+    const row = app.overview().threads.find((each) => each.key === key);
+    if (!row) return null;
+    if (row.shelf === "active") return foldBefore(row, app.settings(), placed, closed);
+    const part = row.shelf === "snoozed" ? SNOOZED : SETTLED;
+    return open.has(part) ? null : part;
+  };
+
   const page: ThreadList = {
     ticked,
     group: markedGroup,
@@ -404,9 +418,22 @@ export function createThreadList(app: App): ThreadList {
       // The person moved it, so it goes there at once.
       hold.end();
     },
+    along: (key) => {
+      fit();
+      const at = behind(key) ?? key;
+      const next = markKey(state, list, height, at);
+      if (next.mark !== at) return;
+      state = next;
+      arrival.went();
+    },
+    show: (part) => {
+      if (!open.has(part)) toggle(part);
+      fit();
+      set(markKey(state, list, height, part));
+    },
     key: "threads",
     title: () => ({ text: "Threads", ...machines(), always: true }),
-    places: () => ["list"],
+    places: () => (ticked().length > 0 ? ["list:ticking", "list"] : ["list"]),
     hints: () =>
       app.overview().threads.length === 0 && !isFirstRow(state.mark)
         ? ["app.new", "app.quit"]
@@ -517,10 +544,7 @@ export function createThreadList(app: App): ThreadList {
         height,
         isLed,
         first: first ? () => firstMark(app, known.get().machines) : null,
-        behind: (key) => {
-          const row = app.overview().threads.find((each) => each.key === key);
-          return row?.shelf === "active" ? foldBefore(row, app.settings(), placed, closed) : null;
-        },
+        behind,
       });
       if (list.body.length + list.pinned.length === 0) {
         for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())

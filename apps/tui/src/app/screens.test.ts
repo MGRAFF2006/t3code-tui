@@ -32,7 +32,9 @@ const PAGES: Readonly<Record<string, ReadonlyArray<string>>> = {
 
 const stored = async (test: TestApp, name: string) => {
   // Every new command would change how many there are.
-  const screen = test.screen.snapshot().replace(/─+ \d+ of \d+/gu, "─ n of m");
+  const screen = test.screen
+    .snapshot()
+    .replace(/[─━] \d+ of \d{3}/gu, (found) => found.replace(/\d/gu, "n"));
   await expect(screen).toMatchFileSnapshot(`./screens/${name}.txt`);
 };
 

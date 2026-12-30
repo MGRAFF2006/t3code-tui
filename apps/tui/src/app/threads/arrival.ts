@@ -18,6 +18,8 @@ export interface Arrival {
   readonly follow: () => void;
   /** Marks this row as soon as it is there. */
   readonly want: (key: string) => void;
+  /** The bar was put on the thread that was just opened. */
+  readonly went: () => void;
   /** Asked before the rows are fitted: whether the bar stands where the first rows led it. */
   readonly isLed: (mark: string | null) => boolean;
   /** The thread beside the list has no row yet, and the bar is still at the one before. */
@@ -53,6 +55,11 @@ export function createArrival(app: App): Arrival {
       led = null;
       // Before there was a thread nobody can have meant one.
       if (until !== null) until = -Infinity;
+    },
+    went: () => {
+      wanted = null;
+      led = null;
+      until = -Infinity;
     },
     want: (key) => {
       wanted = key;

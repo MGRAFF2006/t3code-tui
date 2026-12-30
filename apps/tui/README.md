@@ -90,7 +90,7 @@ Shift+Enter makes a new line in most terminals, `Ctrl+J` in all of them. [What e
 - **A browser or a phone the agent uses** can be steered and photographed here. To watch it live or to touch it, `Ctrl+K` “Open
   this in T3 Code's browser view” leads to T3 Code in the browser.
 - **Films, sound and pages an agent has drawn** open in the browser. Over SSH the link is copied instead.
-- **Themes of your own** are made and shared in T3 Code in the browser. Those T3 Code brings along are in the settings, “Colours”.
+- **Colours of your own** are made and shared in T3 Code in the browser. Those T3 Code brings along are in the settings, “Colours”.
 - **It speaks English only.**
 - **Notifications on your phone** come from T3 Code's own app.
 

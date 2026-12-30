@@ -62,6 +62,8 @@ export function createMoving(host: {
   readonly app: () => App;
   /** The list of threads, below all pages. */
   readonly list: () => Page;
+  /** The bar of the list goes to this thread. */
+  readonly along: (key: string) => void;
   readonly settings: () => Settings;
   readonly columns: () => number;
   readonly redraw: (reason?: "input" | "data") => void;
@@ -105,6 +107,14 @@ export function createMoving(host: {
     redraw();
   };
 
+  /** The bar of the list goes along with the open thread, also when it is left again before anything was drawn. */
+  const following = (change: () => void) => {
+    const before = ways.openKey();
+    change();
+    const now = ways.openKey();
+    // The one that was open already counts too, once the keys are in it.
+    if (now !== null && (now !== before || stack.focus() !== "list")) host.along(now);
+  };
   const goTo = (ref: ThreadRef, { over = false, aside = false, find }: OpenOptions): void => {
     const app = host.app();
     close();
@@ -144,7 +154,7 @@ export function createMoving(host: {
         late(title, () => ways.openThread(ref, options));
         return;
       }
-      works.step(() => goTo(ref, options));
+      works.step(() => following(() => goTo(ref, options)));
     },
     push: (page) => {
       if (!works.may()) {
@@ -154,7 +164,7 @@ export function createMoving(host: {
       works.step(() => {
         close();
         been.opened(page);
-        stack.push(page);
+        following(() => stack.push(page));
       });
       redraw();
     },
@@ -174,7 +184,7 @@ export function createMoving(host: {
     },
     back: () => {
       works.step(() => {
-        if (!active().back?.()) stack.back();
+        if (!active().back?.()) following(stack.back);
       });
       redraw();
     },
@@ -183,11 +193,11 @@ export function createMoving(host: {
       redraw();
     },
     focusPage: () => {
-      works.step(() => void stack.toPage());
+      works.step(() => following(() => void stack.toPage()));
       redraw();
     },
     leave: (page) => {
-      works.step(() => stack.leave(page));
+      works.step(() => following(() => stack.leave(page)));
       redraw();
     },
     open: (sheet: Sheet) => {

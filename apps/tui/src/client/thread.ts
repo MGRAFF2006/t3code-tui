@@ -55,6 +55,7 @@ import { createSignal, keep } from "./signal.ts";
 import type { ChildRequest, ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
 import { liveRunsOf, threadControls } from "./view.ts";
 import type { LiveThread } from "./worker/protocol.ts";
+import { readableTitle } from "./title.ts";
 
 /**
  * Older pages stay in memory until five minutes after the thread closes; client-runtime has no way to let go of them
@@ -248,7 +249,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     const known = new Set(data?.messages.map((message) => message.id as string));
     const next: OpenThread = {
       ref,
-      title: source?.title ?? starting?.start?.title ?? previous?.title ?? "",
+      title: readableTitle(source?.title ?? starting?.start?.title ?? previous?.title ?? ""),
       freshness: live ? "live" : "cached",
       loading: data === null && Option.isNone(state.error) && state.status !== "deleted",
       problem:

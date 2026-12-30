@@ -23,7 +23,7 @@
     1 + # Zeitmessung
  Comment on line 13 of timer.ts   ↓ 9 more ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ❯ Second one
- It goes with your next message. Here you can write more.       ^K all commands
+ Enter keep   Esc leave it   ^J new line                        ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
@@ -48,7 +48,7 @@ bbbbbbbb
 bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb ooooooooooooooooooooooooooooooooooooo
  o
-                                                                aabbbbbbbbbbbbb
+ aaaaabbbbb   aaabbbbbbbbb   aabbbbbbbbb                        aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

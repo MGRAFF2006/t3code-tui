@@ -199,8 +199,17 @@ export function openPalette(app: App, text = ""): void {
               : threadRow(app, each.hit, query, picked(each.hit)),
           )
       : simply(query, threads, picked);
-    // The first row is what Enter takes, so it has to be one that can be taken.
-    const isLast = ({ disabled }: PickRow) => Number(disabled != null && disabled !== OPEN_ALREADY);
+    // The first row is what Enter takes, so it has to be one that can be taken. Only what does the same to something
+    // bigger does not go before the one that was meant: Enter then says why that is not possible.
+    const verb = ({ title }: PickRow) => title.split(" ", 1)[0]!;
+    const possible = rows.findIndex(({ disabled }) => disabled == null);
+    const meant = new Set(
+      rows
+        .slice(0, Math.max(0, possible))
+        .filter((row) => rows[possible]!.title.startsWith(verb(row))),
+    );
+    const isLast = (row: PickRow) =>
+      Number(row.disabled != null && row.disabled !== OPEN_ALREADY && !meant.has(row));
     // The machines do not know threads that wait here, so they do not find them.
     const unsent = onlyCommands
       ? []
@@ -208,7 +217,9 @@ export function openPalette(app: App, text = ""): void {
           .overview()
           .threads.filter((row) => row.unsent && matches(row, query, app.overview()))
           .map((row) => threadRow(app, { row, snippet: null, messageId: null }, query, () => {}));
-    const sorted = [...unsent, ...rows].toSorted((a, b) => isLast(a) - isLast(b));
+    const sorted = [...unsent, ...rows]
+      .toSorted((a, b) => isLast(a) - isLast(b))
+      .map((row) => (meant.has(row) ? { ...row, meant: true } : row));
     known = { query: typed, rows: sorted };
     return sorted;
   };

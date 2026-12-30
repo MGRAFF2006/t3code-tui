@@ -14,7 +14,7 @@
    Two people can press pause in the same moment.
  Stop 2 of 3   ↓ 48 more ─────────────────────── ↑ 10 lines
  Comments go on lines of code. n goes on.
- Review guide: o                                 ? all keys
+ ↑↓ line   n p stop, file   Esc back             ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbccc
 d  ccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -30,7 +30,7 @@ d  ffffffffffffffffff
 
  ccccccccccccccccccccccc ggggggggggggggggggggggg cccccccccc
  cccccccccccccccccccccccccccccccccccccccc
-                                                 accccccccc
+ aaccccc   aaaccccccccccc   aaaccccc             accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

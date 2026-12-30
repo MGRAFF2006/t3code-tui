@@ -12,7 +12,7 @@
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    Finished task 1  scoreboard                          19d
    ↓ 39 more
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43 of 263
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ nn of nnn
  ❯ score
  Enter open   ↑↓ move   Esc back
 ------------------------------------------------------------

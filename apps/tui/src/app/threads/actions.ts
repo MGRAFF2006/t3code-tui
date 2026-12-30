@@ -4,6 +4,7 @@ import { needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 import { moment, named } from "../format.ts";
 import { anyCan, canChange, listOf, ticked, withAll } from "./many.ts";
+import { SETTLED, SNOOZED } from "./rows.ts";
 import { nextForYou } from "./state.ts";
 import { readWhen } from "./when.ts";
 
@@ -293,13 +294,44 @@ export const threadActions: ReadonlyArray<Action> = needing(
     },
     {
       id: "thread.tick",
+      name: "Tick several threads",
+      terms: ["select", "mark", "settle all", "snooze all", "archive all", "many", "multiple"],
       keys: ["v"],
       where: ["list"],
       hint: "tick",
       help: "tick several threads",
       when: (app) => app.target() !== null,
+      run: (app) => {
+        app.toList();
+        listOf(app)?.tick();
+      },
+    },
+    {
+      id: "thread.tickNext",
+      keys: ["space"],
+      where: ["list:ticking"],
+      help: "tick, once one is",
+      when: (app) => app.target() !== null,
       run: (app) => listOf(app)?.tick(),
     },
+    ...(
+      [
+        ["snoozed", "Snoozed threads", SNOOZED, ["later", "asleep"]],
+        ["settled", "Settled threads", SETTLED, ["done", "finished", "old"]],
+      ] as const
+    ).map(([shelf, name, part, terms]): Action => ({
+      id: `threads.${shelf}`,
+      name,
+      terms,
+      when: (app) =>
+        app.overview().threads.some((row) => row.shelf === shelf) ||
+        (shelf === "settled" && app.client.older.get().count > 0) ||
+        `No thread is ${shelf}.`,
+      run: (app) => {
+        app.toList();
+        listOf(app)?.show(part);
+      },
+    })),
     {
       id: "thread.rename",
       name: "Rename thread",

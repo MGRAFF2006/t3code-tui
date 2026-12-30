@@ -11,7 +11,7 @@ import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
-import { nameOf } from "../keys.ts";
+import { nameOf, types } from "../keys.ts";
 import { hide } from "../hiding.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { Action, App, Clock, Page } from "../types.ts";
@@ -68,6 +68,7 @@ export function createApp(options: AppOptions): RunningApp {
     client,
     app: () => app,
     list: () => list,
+    along: (key) => list.along(key),
     settings: () => settings,
     columns: () => look.columns(),
     redraw: (reason) => redraw(reason),
@@ -302,9 +303,13 @@ export function createApp(options: AppOptions): RunningApp {
     run: (event) => {
       const page = active();
       const notice = feedback.notice();
+      const isWriting = page.line?.()?.focused === true;
       route(host, event);
-      const isDone = event.type === "key" && event.key === "enter";
-      // A result belongs to the place it was said in, and goes with the next thing that is done.
+      // A result covers the hints, so it goes with the next key. What it offers stays, except when something is done.
+      // Whoever writes has not read yet what came meanwhile.
+      const isDone =
+        event.type === "key" &&
+        (event.key === "enter" || (notice?.run === null && !(isWriting && types(event))));
       if ((active() !== page || isDone) && notice?.kind === "said" && feedback.notice() === notice)
         feedback.clear();
     },

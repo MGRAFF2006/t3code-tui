@@ -169,7 +169,9 @@ export function createWords(host: {
       if (held === null) return false;
       const isMeant = types(event)
         ? !held.asks &&
-          (name === held.name || MOVES.has(name) || (held.name === "v" && name === "k"))
+          (name === held.name ||
+            MOVES.has(name) ||
+            (held.name === "v" && (name === "k" || name === "space")))
         : !(held.asks && name === "enter");
       if (isMeant) {
         settle();

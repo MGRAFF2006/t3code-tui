@@ -46,6 +46,7 @@ import type { Atoms } from "./atoms.ts";
 import { errorSentence, hostProblem } from "./errors.ts";
 import { keep, keepRows } from "./signal.ts";
 import type { Host, Overview, Project, ThreadRow } from "./types.ts";
+import { readableTitle } from "./title.ts";
 
 const time = (iso: string | null | undefined): number | null => {
   const ms = Date.parse(iso ?? "");
@@ -285,7 +286,7 @@ export function createOverviewAtom(input: {
       return {
         ref: { environmentId: thread.environmentId, threadId: thread.id },
         key,
-        title: thread.title,
+        title: readableTitle(thread.title),
         projectId: thread.projectId,
         projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
         hostLabel: labels.get(thread.environmentId) ?? "",
@@ -371,7 +372,7 @@ export function createOverviewAtom(input: {
       const row: ThreadRow = {
         ref: { environmentId, threadId: entry.threadId as ThreadRow["ref"]["threadId"] },
         key,
-        title: start.title,
+        title: readableTitle(start.title),
         projectId: start.projectId as ThreadRow["projectId"],
         projectTitle: projectTitles.get(`${environmentId}:${start.projectId}`) ?? "",
         hostLabel: labels.get(environmentId) ?? "",

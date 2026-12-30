@@ -23,7 +23,7 @@
    13 +   timer.deadline = now + timer.left;
  Stop 2 of 3   ↓ 36 more ───────────────────────────────────────────────────────
  Comments go on lines of code. n goes on.
- Review guide: o                                                     ? all keys
+ ↑↓ line   n p stop, file   o by file   m submit   Esc back          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd              eeeeeeeeeebbb
 fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbb
@@ -48,7 +48,7 @@ bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
  bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffff
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                                                     abbbbbbbbb
+ aabbbbb   aaabbbbbbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb          abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -144,6 +144,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "Icons need a Nerd Font. Without one they are boxes.",
       },
     ),
+    paletteSetting(app),
     one(
       app,
       "colours",
@@ -155,11 +156,10 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       {
         group: "Look",
         name: "Light or dark",
-        terms: ["appearance"],
+        terms: ["appearance", "dark theme", "light theme", "dark mode"],
         about: "Against the background of your terminal one is painted.",
       },
     ),
-    paletteSetting(app),
     one(
       app,
       "textWidth",

@@ -43,7 +43,7 @@ const ALL: ReadonlyArray<Decided> = [
   ],
   [
     "themes",
-    "Themes of your own",
+    "Colours of your own",
     "not yet",
     "“Colours” has those T3 brings along. T3 in the browser makes, imports and shares them.",
     ["theme", "import", "share", "palette"],

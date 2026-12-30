@@ -39,7 +39,7 @@
     2 - export const start = () => setInterval(() => {}, TICK);
  Stop 2 of 3   ↓ 15 more ───────────────────────────────────────────────────────────────────────────────────────────────
  Comments go on lines of code. n goes on.
- Review guide: o                                                                                             ? all keys
+ ↑↓ line   n p stop, file   o by file   m submit   Esc back                                                  ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd                                                      eeeeeeeeeebbb
 fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbb
@@ -80,7 +80,7 @@ bbbbbbkkllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
  bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                                                                                             abbbbbbbbb
+ aabbbbb   aaabbbbbbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb                                                  abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet
