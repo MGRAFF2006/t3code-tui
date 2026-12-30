@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import { askWhenListed } from "../preferences/symbols.ts";
@@ -76,6 +76,27 @@ it("starts or installs nothing on another machine without a yes", async () => {
   await test.play("y");
   await settled();
   expect(text()).toContain("is connected.");
+});
+
+it("Esc ends the search for a machine, and its failure takes no keys from somebody who went on", async () => {
+  const { test, client, text, settled } = away("silent");
+  client.fake.latency(20);
+  await test.play("<enter>");
+  expect(text()).toMatch(/○ homelab-dev is connecting, 0s +Esc stops it/u);
+  await test.play("<escape>");
+  await test.pass(0);
+  expect(text()).toContain("Stopped connecting to homelab-dev.");
+  await test.play("a<enter>");
+  await test.pass(500);
+  await test.play("<down>");
+  await vi.waitFor(async () => {
+    await settled();
+    expect(text()).toContain("could not be connected");
+  });
+  expect(test.app.isFree()).toBe(true);
+  expect(text()).toContain("homelab-dev could not be connected.   ^R says why");
+  await test.play("<ctrl+r>");
+  expect(text()).toMatch(/1 +Go through SSH/u);
 });
 
 it("keeps the bar on the best machine when that is known a moment after the others", async () => {

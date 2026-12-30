@@ -75,6 +75,9 @@ export function createApp(options: AppOptions): RunningApp {
   renderer.onMistake(guard.broke);
   let sheets: ReadonlyArray<OpenSheet> = [];
   let busy: string | (() => string) | null = null;
+  let usedAt = clock.now();
+  /** When something was last said or on its way. */
+  let stirredAt = clock.now();
   const busyWords = () => (typeof busy === "function" ? busy() : busy);
   let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
@@ -278,7 +281,13 @@ export function createApp(options: AppOptions): RunningApp {
       if (text.includes("^Z")) undo.name(text);
       feedback.show({ text, kind: "said" });
     },
-    fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
+    fail: (text, retry, does = "tries again") =>
+      feedback.show({ text, kind: "failed", run: retry ?? null, does }),
+    idleFor: () => clock.now() - usedAt,
+    calmFor: () =>
+      sheets.length > 0 || feedback.notice() !== null || busyWords() !== null
+        ? 0
+        : clock.now() - Math.max(usedAt, stirredAt),
     arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
     retry: () => {
       const notice = feedback.notice();
@@ -542,6 +551,7 @@ export function createApp(options: AppOptions): RunningApp {
     for (const x of layout.dividers)
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
     drawBottom(surface, sheet, bottom);
+    if (feedback.notice() !== null || busyWords() !== null) stirredAt = clock.now();
     steadyMark.drawn(place(), takeMark());
     show(drawn);
     const open = top?.thread?.();
@@ -560,7 +570,7 @@ export function createApp(options: AppOptions): RunningApp {
     if (!notice) return [[]];
     const again =
       notice.kind === "failed" && notice.run !== null
-        ? [{ text: "   " }, bold("^R"), quiet(" tries again")]
+        ? [{ text: "   " }, bold("^R"), quiet(` ${notice.does}`)]
         : [];
     const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
     if (notice.kind !== "failed") return [[text]];
@@ -649,6 +659,12 @@ export function createApp(options: AppOptions): RunningApp {
   });
   const onEvent = (event: TerminalEvent) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
+    if (
+      event.type === "key" ||
+      event.type === "paste" ||
+      (event.type === "mouse" && event.action !== "move")
+    )
+      usedAt = clock.now();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
     if (event.type === "notification") {
