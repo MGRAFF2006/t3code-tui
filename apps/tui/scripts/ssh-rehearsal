@@ -65,8 +65,12 @@ function clean() {
   const quietly = (...args) => spawnSync("sudo", ["-n", ...args], { stdio: "ignore" });
   if (fs.existsSync(inHome("sshd.pid"))) quietly("kill", fs.readFileSync(inHome("sshd.pid"), "utf8").trim());
   quietly("pkill", "-KILL", "-u", person);
-  quietly("umount", source);
-  quietly("rmdir", source);
+  // A program that was just ended can hold it for a moment.
+  for (let tries = 0; tries < 40 && fs.existsSync(source); tries += 1) {
+    quietly("umount", source);
+    quietly("rmdir", source);
+    if (fs.existsSync(source)) Bun.sleepSync(250);
+  }
   quietly("sed", "-i", `/ ${name}$/d`, "/etc/hosts");
   // Its last program may still be ending.
   for (let tries = 0; tries < 20 && quietly("userdel", "-r", person).status === 8; tries += 1) Bun.sleepSync(250);
