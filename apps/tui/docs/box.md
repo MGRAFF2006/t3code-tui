@@ -26,8 +26,9 @@ host name `tuibox`.
 - **Where things run (since 2026-12-30, 15:00).** Boat hours are scarce. `tui-critic` runs only while a critic works: nobody else
   uses it. Builds, tests and disposable servers run on `tui-build` or on homelab-dev, there every big job (whole test runs,
   builds, smoke) through `~/.local/bin/heavy COMMAND`, in a folder of your own that you remove afterwards. Mathis's running T3
-  servers and `~/.t3/userdata` stay untouched, your servers have their own base folder and port, and tries with a real Claude or
-  Codex still need the lead's word each time.
+  servers and `~/.t3/userdata` stay untouched, your servers have their own base folder and port, and short, cheap turns
+  with a real Claude or Codex are allowed since 2026-12-30: on a small test server of your own, the cheapest models, one after the
+  other, no tokens in logs, everything removed afterwards. Say in the report how many it were.
 - **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
   lead puts repairs there, by cherry-pick. So keep every repair in a commit of its own and say its hash.
 - **Nothing is copied back from the box by hand, by rsync or by a script of your own.** That silently undid other people's work
