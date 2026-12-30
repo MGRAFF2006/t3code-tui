@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# box-fmt NAME FILE...: formats and lints your own files on the test box and brings them back.
+# A file comes back only if nobody changed it here meanwhile. This is the only allowed way back from the box.
+set -euo pipefail
+name=$1; shift
+[ $# -gt 0 ] || { echo "box-fmt NAME FILE..." >&2; exit 2; }
+root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); cd "$root"
+cfg=~/.cache/tui-box/ssh_config; work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+files=()
+for file in "$@"; do
+  file=$(realpath --relative-to="$root" "$file")
+  [[ $file == apps/tui/* && -f $file ]] || { echo "not a file of apps/tui: $file" >&2; exit 2; }
+  mkdir -p "$work/before/$(dirname "$file")"; cp "$file" "$work/before/$file"; files+=("$file")
+done
+rsync -aR -e "ssh -F $cfg" "$work/before/./${files[0]%%/*}" "tuibox:t/$name/"
+status=0
+ssh -F "$cfg" tuibox "cd ~/t/$name && node_modules/.bin/effect-tsgo vp check --fix ${files[*]@Q} 2>&1 | tail -15; exit \${PIPESTATUS[0]}" || status=$?
+for file in "${files[@]}"; do
+  mkdir -p "$work/after/$(dirname "$file")"
+  scp -q -F "$cfg" "tuibox:t/$name/$file" "$work/after/$file"
+  cmp -s "$work/before/$file" "$work/after/$file" && continue
+  if cmp -s "$work/before/$file" "$file"; then cp "$work/after/$file" "$file"; echo "formatted $file"
+  else echo "NOT brought back, somebody changed it here meanwhile: $file" >&2; status=1; fi
+done
+exit $status
