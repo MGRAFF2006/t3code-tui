@@ -11,7 +11,6 @@ import { paletteActions } from "./palette/actions.ts";
 import { settingsActions } from "./preferences/actions.ts";
 import { shellActions } from "./shell/actions.ts";
 import { moveActions } from "./shell/moves.ts";
-import { terminalActions, terminalCommands } from "./terminal/actions.ts";
 import { threadActions } from "./threads/actions.ts";
 
 export interface Surroundings {
@@ -28,7 +27,6 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: conversationActions },
   { actions: optionActions },
   { actions: gitActions },
-  { actions: terminalActions, more: terminalCommands },
   { actions: diffActions },
   { actions: newThreadActions(() => folder) },
   { actions: connectActions },
