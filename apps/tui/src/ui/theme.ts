@@ -4,12 +4,18 @@
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
 import { exactOf, meaningOf, type Meaning, styleNumber } from "./screen/style.ts";
-import type { ChangeColors, Ink, Paper } from "./types.ts";
+import type { ChangeColors, Ink, Paper, QuietText } from "./types.ts";
 
 /** What a style becomes for the terminal at hand. */
 export type Theme = (style: number) => CellStyle;
 
 const READABLE = 4.6;
+/** Quiet text starts at `share` of the way to plain text and goes up to `most` until it has the contrast. */
+const QUIETNESS = {
+  normal: { share: 0.42, most: 1, readable: READABLE },
+  // Not all the way: on a pale terminal it would no longer differ from plain text.
+  stronger: { share: 0.62, most: 0.82, readable: 7 },
+} as const satisfies Record<QuietText, unknown>;
 /** What a colour of the terminal needs to stand for a state. Pastels pass, the greyish defaults of Alacritty do not. */
 const THEIRS_READABLE = 4.5;
 const THEIRS_VIVID = 0.36;
@@ -106,6 +112,7 @@ function mixedTheme(
   ground: Rgb,
   capabilities: Capabilities,
   changes: ChangeColors,
+  quietness: QuietText,
 ): Theme {
   const readable = (from: Rgb): Rgb => {
     let color = from;
@@ -130,7 +137,11 @@ function mixedTheme(
   const colors = Object.fromEntries(
     (Object.keys(HUES) as Array<Hue>).map((name) => [name, hue(name)]),
   ) as Record<Hue, Rgb>;
-  const quiet = readable(mix(ground, text, 0.42));
+  const wanted = QUIETNESS[quietness];
+  let { share }: { share: number } = wanted;
+  while (share < wanted.most && contrast(mix(ground, text, share), ground) < wanted.readable)
+    share = Math.min(share + 0.02, wanted.most);
+  const quiet = readable(mix(ground, text, share));
   const rule = mix(ground, text, 0.24);
   const papers: Record<Paper, Rgb> = {
     marked: mix(ground, text, 0.12),
@@ -155,7 +166,7 @@ function mixedTheme(
 }
 
 /** The palette as it is: faint for secondary text, reversed for the marked row, coloured text for changed lines. */
-function plainTheme(colored: boolean, changes: ChangeColors): Theme {
+function plainTheme(colored: boolean, changes: ChangeColors, quietness: QuietText): Theme {
   return (style) => {
     const meaning = meaningOf(style);
     if (meaning.paper === "marked" || meaning.paper === "selected")
@@ -163,7 +174,8 @@ function plainTheme(colored: boolean, changes: ChangeColors): Theme {
     const name = hueOfInk(meaning.paper ?? meaning.ink, changes);
     const slot = name && HUES[name].slot;
     if (colored && slot !== undefined) return cell(meaning, { fg: slot });
-    return cell(meaning, { dim: QUIET.has(meaning.ink) || meaning.ink === "rule" });
+    const dim = quietness === "normal" && QUIET.has(meaning.ink);
+    return cell(meaning, { dim: dim || meaning.ink === "rule" });
   };
 }
 
@@ -175,13 +187,14 @@ export function createTheme(
   capabilities: Capabilities,
   painted = false,
   changes: ChangeColors = "red-green",
+  quietness: QuietText = "normal",
 ): Theme {
   const { background, colors, dark, foreground } = capabilities;
   const mixed =
     (colors === "true" || colors === "256") && foreground !== null && background !== null;
   const byMeaning = mixed
-    ? mixedTheme(foreground, background, capabilities, changes)
-    : plainTheme(colors !== "none", changes);
+    ? mixedTheme(foreground, background, capabilities, changes, quietness)
+    : plainTheme(colors !== "none", changes, quietness);
   const theme: Theme = (style) => {
     const own = exactOf(style);
     if (own === undefined) return byMeaning(style);

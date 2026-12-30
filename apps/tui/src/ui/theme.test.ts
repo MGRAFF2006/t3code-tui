@@ -64,6 +64,23 @@ describe("theme", () => {
     expect([of(plain, "text", "added").fg, of(plain, "text", "removed").fg]).toEqual([4, 3]);
   });
 
+  it("brings quiet text closer to plain text on request, and nothing else", () => {
+    const stronger = (capabilities: Capabilities, ink: Ink) =>
+      createTheme(capabilities, false, "red-green", "stronger")(styleNumber({ ink }));
+    for (const capabilities of [ALACRITTY, NORDIC, LIGHT]) {
+      const ground = capabilities.background!;
+      const quiet = contrast(stronger(capabilities, "quiet").fg as Rgb, ground);
+      expect(quiet).toBeGreaterThan(contrast(color(capabilities, "quiet").fg as Rgb, ground));
+      expect(quiet).toBeGreaterThanOrEqual(6.2);
+      expect(quiet).toBeLessThan(contrast(capabilities.foreground!, ground) * 0.8);
+      for (const ink of ["needs", "failed", "done", "rule", "text"] as const)
+        expect(stronger(capabilities, ink)).toEqual(color(capabilities, ink));
+    }
+    const plain = { ...ALACRITTY, colors: "16" } as const;
+    expect(stronger(plain, "quiet")).toEqual(color(plain, "text"));
+    expect(stronger(plain, "rule").dim).toBe(true);
+  });
+
   it("reverses the marked row in 16 colours and without colours", () => {
     for (const colors of ["16", "none"] as const) {
       const plain = { ...ALACRITTY, colors };

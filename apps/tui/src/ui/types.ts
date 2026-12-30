@@ -29,6 +29,8 @@ export type Paper = "marked" | "selected" | "added" | "removed";
 
 /** Colours for added and removed. The names and shades are those of the desktop app's setting `diffColorScheme`. */
 export type ChangeColors = "red-green" | "blue-orange";
+/** How far secondary text stands back from the rest. */
+export type QuietText = "normal" | "stronger";
 
 export interface Style {
   readonly ink?: Ink;
