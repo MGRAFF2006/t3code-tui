@@ -63,13 +63,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   };
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
   const plainAnswer = (): "y" | "n" | null => {
-    if (!isApproval()) return null;
+    if (requests.current()?.kind !== "approval") return null;
     const word = once(box.text()).toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
   /** The same habit with any other key of the list above the box. */
-  const offered = () =>
-    desk.begunBefore() || box.files().length > 0 ? null : requests.offered(once(box.text()));
+  const offered = () => (box.files().length > 0 ? null : requests.offered(once(box.text())));
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
@@ -256,6 +255,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
         if (how === "enter" && answers() && !requests.justAsked()) requests.skip()?.();
+        return;
+      }
+      if (how === "enter" && desk.justMoved()) {
+        app.say("Nothing was sent. Enter again sends this.");
         return;
       }
       if (how === "enter" && requests.justAsked() && desk.where() === "write") {

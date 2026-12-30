@@ -284,7 +284,10 @@ export function createRequests(host: RequestHost): Requests {
       // What goes out with the conversation is shown before it does.
       const isShown = choice.answer === "send with conversation";
       return {
-        label: choice.label,
+        label:
+          request.kind === "question" && choice.note
+            ? `${choice.label}, ${choice.note}`
+            : choice.label,
         choose: () => {
           if (isShown) mark = index;
           else choose(index);
@@ -457,8 +460,8 @@ export function createRequests(host: RequestHost): Requests {
       }
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
       if (index < 0) {
-        // `?` still shows the keys and `/` still finds. Any other letter begins a word, and words are for the box.
-        if (!isLetter || event.key === "?" || event.key === "/") return false;
+        // `?` still shows the keys. Any other letter begins a word, and words are for the box, also `/side`.
+        if (!isLetter || event.key === "?") return false;
         if (request.kind === "approval" && request.loading && "yap".includes(event.key)) {
           letter = { text, at: now };
           host.fail(NOT_YET);

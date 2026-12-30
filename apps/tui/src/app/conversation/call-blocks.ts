@@ -83,6 +83,12 @@ function callWith(entry: Tool, { folder, opens }: BlockContext) {
   return command ? { ...call, what: command } : call;
 }
 
+/** `the edit of src/math.ts`, or the command. */
+function declinedWhat(entry: Tool, context: BlockContext): string {
+  const { what } = callWith(entry, context);
+  return entry.action === "edit" ? `the edit of ${what.replace(/^edit /u, "")}` : what;
+}
+
 export function tool(
   entry: Tool,
   context: BlockContext,
@@ -96,8 +102,9 @@ export function tool(
       : null;
   const refused = isRefused || said !== null || entry.state === "declined";
   const words = said ?? "";
+  const by = isRefused || said !== null ? "You declined" : "Declined";
   const call = refused
-    ? { ...callWith(entry, context), verb: "Declined" }
+    ? { verb: by, what: declinedWhat(entry, context), isPath: false }
     : callWith(entry, context);
   // `$` means a command, everything else that runs has the sign of work.
   const symbol =
@@ -107,12 +114,12 @@ export function tool(
   const duration = took(entry.startedAt, entry.endedAt ?? now);
   return block(entry.key, (width) => [
     callRow(call, width, {
-      column: refused ? Math.max(column, 9) : column,
+      column: refused ? by.length + 1 : column,
       symbol: refused ? null : symbol,
       right: entry.grouped ? [quiet(duration)] : timed(entry.startedAt, duration),
       alone:
         refused && !entry.grouped
-          ? icon("failed", QUIET)
+          ? { text: " " }
           : entry.grouped
             ? undefined
             : symbol

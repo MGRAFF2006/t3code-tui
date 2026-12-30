@@ -81,6 +81,8 @@ export function createSuggesting(host: {
   let suggester: Suggester | null = null;
   let stop = () => {};
   let pick: PickState = PICK_START;
+  /** Somebody chose a row with an arrow, so that one is meant and not what was typed. */
+  let isChosen = false;
   /** Esc closed the sheet for the word that starts here. */
   let refused: number | null = null;
   /** Enter came before the suggestions for this text. */
@@ -161,17 +163,26 @@ export function createSuggesting(host: {
       marked?.kind === "command" && marked.label === state.text.slice(state.at.start, state.cursor)
     );
   };
-  /** The marked one is typed in full and is the only one called like that, so nothing is left to choose. */
+  /**
+   * The marked one is typed in full and nothing else begins like that, so a sentence can end with it. A folder is only
+   * the beginning of what is in it.
+   */
   const isNamed = (state: NonNullable<ReturnType<typeof asking>>) => {
-    const word = state.text.slice(state.at.start, state.cursor);
-    const isIt = ({ id, label }: Suggestion) =>
-      label === word || label === word.slice(1) || id === `file:${word.slice(1)}`;
+    const word = state.text.slice(state.at.start, state.cursor).toLowerCase();
+    // The ID of a file is its path, any other says nothing to people.
+    const names = ({ id, label, kind }: Suggestion) =>
+      [label, ...(kind === "file" || kind === "folder" ? [id.replace(/^[^:]*:/u, "")] : [])].map(
+        (name) => name.replace(/^[@$#]/u, "").toLowerCase(),
+      );
+    const typed = word.slice(1);
     const marked = state.items[pick.mark ?? 0];
     return (
+      !isChosen &&
       marked !== undefined &&
       marked.kind !== "command" &&
-      isIt(marked) &&
-      state.items.filter(isIt).length === 1
+      marked.kind !== "folder" &&
+      names(marked).includes(typed) &&
+      state.items.filter((item) => names(item).some((name) => name.startsWith(typed))).length === 1
     );
   };
   const take = (index: number) => {
@@ -209,7 +220,10 @@ export function createSuggesting(host: {
     }
     const before = suggester.get();
     if (matches(before)) return;
-    if (before.text !== text) pick = restartPick(pick);
+    if (before.text !== text) {
+      pick = restartPick(pick);
+      isChosen = false;
+    }
     suggester.update(text, cursor);
     const now = suggester.get();
     if (now.at === null || (refused !== null && now.at.start !== refused)) refused = null;
@@ -267,6 +281,7 @@ export function createSuggesting(host: {
         case "down":
           if (count === 0) return false;
           pick = movePick(pick, count, event.key === "up" ? -1 : 1);
+          isChosen = true;
           host.redraw();
           return true;
         case "tab":

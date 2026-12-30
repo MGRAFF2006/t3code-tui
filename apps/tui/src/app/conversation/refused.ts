@@ -1,6 +1,7 @@
 /** What was declined from this page, with the words for it. T3 only tells once a turn is open, and never the words. */
 import type { Entry } from "../../client/types.ts";
 import type { Approval } from "./request-types.ts";
+import { FAILED } from "./words.ts";
 
 interface Refusal {
   readonly detail: string;
@@ -45,8 +46,13 @@ export function createRefused(turn: () => Entry["runId"]): Refused {
   return {
     add: ({ detail }, words, at) =>
       void all.push({ detail: detail ?? "", words, runId: turn(), at }),
-    wordsFor: (runId, label) =>
-      all.findLast((each) => each.runId === runId && isSameCall(each.detail, label))?.words ?? null,
+    wordsFor: (runId, label) => {
+      // A change that was declined comes back as `Failed to edit src/math.ts`.
+      const what = FAILED.exec(label)?.[2] ?? label;
+      return (
+        all.findLast((each) => each.runId === runId && isSameCall(each.detail, what))?.words ?? null
+      );
+    },
     count: (runId, from = 0, to = null) =>
       all.filter(
         (each) =>

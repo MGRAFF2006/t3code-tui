@@ -226,8 +226,32 @@ it("shows a declined command as declined, with the words", async () => {
   await test.pass(0);
   expect(test.screen.text()).toContain("Worked for 9s, 1 declined");
   await test.play("<escape><up><enter>");
-  expect(test.screen.text()).toMatch(/✗ Declined ssh backup/u);
+  expect(test.screen.text()).toMatch(/^ {3}You declined ssh backup/mu);
   expect(test.screen.text()).toContain("❯ Use the copy");
+});
+
+it("shows a declined change as declined and not as a fault", async () => {
+  const scene = asks.approval();
+  const [request] = scene.client.open(scene.client.overview.get().threads[0]!.ref).get().requests;
+  scene.change({
+    requests: [{ ...request, detail: "/home/user/scoreboard/src/math.ts" } as typeof request & {}],
+  });
+  const test = await open(scene);
+  await test.play("n");
+  await test.pass(1_500);
+  scene.change({ requests: [], running: false }, [
+    entry("tool", "20:59", {
+      label: "Failed to edit src/math.ts",
+      action: "edit",
+      state: "failed",
+      startedAt: at("20:59"),
+      endedAt: at("21:00"),
+      run: "1",
+    }),
+  ]);
+  await test.pass(0);
+  expect(test.screen.text()).toContain("You declined the edit of src/math.ts");
+  expect(test.screen.text()).not.toContain("✗");
 });
 
 it("goes up through the queue before the sent messages", async () => {

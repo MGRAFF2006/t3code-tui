@@ -308,6 +308,45 @@ describe("a key of the list, typed alone into the box", () => {
   });
 });
 
+describe("words typed at a request", () => {
+  it("do nothing with an Enter that comes with them, and a second one sends them", async () => {
+    const { scene, client, ask, answers } = stage("the thread", true);
+    ask([asks.approvalRequest()]);
+    const test = createTestApp({ client });
+    await test.play(scene.keys);
+    await test.pass(1_500);
+    await test.play("now it works<enter>");
+    await test.pass(100);
+    expect(test.screen.text()).toContain("Nothing was sent. Enter again sends this.");
+    expect(test.screen.text()).toContain("❯ now it works");
+    expect(scene.calls.filter((call) => call.startsWith("redirect"))).toEqual([]);
+    expect(answers()).toEqual([]);
+    await test.play("<enter>");
+    expect(scene.calls.filter((call) => call.startsWith("redirect"))).toHaveLength(1);
+  });
+
+  it("can begin with /", async () => {
+    const { scene, client, ask } = stage("the thread", true);
+    ask([asks.approvalRequest()]);
+    const test = createTestApp({ client });
+    await test.play(scene.keys);
+    await test.pass(1_500);
+    await test.play("/side Why?");
+    expect(test.screen.text()).toContain("❯ /side Why?");
+  });
+});
+
+it("takes a lone answer that was in the box before its request, and says so", async () => {
+  const { scene, client, ask, answers } = stage("the thread", false);
+  const test = createTestApp({ client });
+  await test.play(scene.keys, "y");
+  ask([asks.approvalRequest()]);
+  await test.pass(1_500);
+  expect(test.screen.text()).toContain("Enter allows this once");
+  await test.play("<enter>");
+  expect(answers()).toHaveLength(1);
+});
+
 describe("a number at a question", () => {
   const ask = async (multiple = false) => {
     const scene = asks.question();
@@ -448,28 +487,52 @@ it.each(["@m3", "#41", "$re"])(
     await test.pass(0);
     expect(sent()).toEqual([]);
     expect(test.screen.text()).toMatch(/❯ \S*m3\.ts/u);
-    // A name that is typed in full needs no second one.
+    const whole = { ...row, label: word.slice(1), insert: "[whole](src/m3.ts) " };
+    const early = async (...items: Suggestions["items"]) => {
+      await test.play("<ctrl+u>");
+      state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
+      await test.play(`${word}<enter>`);
+      answer(items);
+      await test.pass(0);
+    };
+    // The message may go on behind a folder, or this is only the beginning of a name.
+    await early({ ...whole, id: "folder:src/m3", kind: "folder" });
+    await early(whole, { ...whole, id: "file:src/m3x.ts", label: `${word.slice(1)}x.ts` });
+    expect(sent()).toEqual([]);
+    // Such a row on the screen says what Enter does.
     await test.play("<ctrl+u>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
-    await test.play(`${word}<enter>`);
-    answer([{ ...row, label: word.slice(1), insert: "[whole](src/m3.ts) " }]);
+    await test.play(word);
+    answer([{ ...whole, id: "folder:src/m3", kind: "folder" }]);
     await test.pass(0);
+    expect(test.screen.text()).toContain("Enter take");
+    // Whoever chooses a row means that one.
+    await test.play("<ctrl+u>", word);
+    answer([whole]);
+    await test.pass(0);
+    expect(test.screen.text()).toContain("Enter send");
+    await test.play("<down>");
+    expect(test.screen.text()).toContain("Enter take");
+    await test.play("<enter>");
+    expect(sent()).toEqual([]);
+    // A sentence can end with a name that is typed in full.
+    await early(whole);
     expect(sent()).toEqual(["send [whole](src/m3.ts) send"]);
-    const whole = sent().length;
+    const before = sent().length;
     // Another key takes Enter back.
     await test.play("<ctrl+u>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
     await test.play(`${word}<enter><escape>`);
     answer([]);
     await test.pass(0);
-    expect(sent()).toHaveLength(whole);
+    expect(sent()).toHaveLength(before);
     // Without a row the text goes as it stands.
     await test.play("<tab>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
     await test.play("<enter>");
     answer([]);
     await test.pass(0);
-    expect(sent().slice(whole)).toEqual([`send ${word} send`]);
+    expect(sent().slice(before)).toEqual([`send ${word} send`]);
   },
 );
 

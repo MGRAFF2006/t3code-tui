@@ -5,6 +5,8 @@ export interface Place {
   where: Where;
   /** The text in the box was there before the request, so Enter keeps what it meant. */
   begunBefore: boolean;
+  /** When words typed at a request came into the box by themselves. */
+  movedAt: number;
   /** The thread has been seen with its entries. */
   hasEntries: boolean;
   wentAway: boolean;
@@ -21,6 +23,7 @@ export interface Place {
 export const createPlace = (): Place => ({
   where: "write",
   begunBefore: false,
+  movedAt: -Infinity,
   hasEntries: false,
   wentAway: false,
   touched: false,

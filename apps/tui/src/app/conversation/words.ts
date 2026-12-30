@@ -12,7 +12,7 @@ export function took(from: number, to: number): string {
 }
 
 /** T3 says this instead of a path when a call failed. */
-const FAILED = /^Failed to (\w+) (\S.*)$/su;
+export const FAILED = /^Failed to (\w+) (\S.*)$/su;
 
 export interface Call {
   readonly verb: string;

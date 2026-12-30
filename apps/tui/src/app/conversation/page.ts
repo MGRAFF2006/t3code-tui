@@ -48,6 +48,8 @@ import { createVisits } from "./visits.ts";
 /** As in T3's other clients, so that every agent takes it. */
 const LARGEST_IMAGE = 2_000;
 const OPENING_MS = 2_000;
+/** Words typed at a request end with Enter, and whoever typed them may not have seen where they went. */
+const MOVED_MS = 1_000;
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
@@ -139,6 +141,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     desk: () => desk,
     write: (text) => {
       go("write");
+      place.movedAt = clock.now();
       box.put(fromText(text));
       suggesting.follow();
     },
@@ -191,6 +194,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     host,
     away,
     begunBefore: () => place.begunBefore,
+    justMoved: () => {
+      const isJust = clock.now() - place.movedAt < MOVED_MS;
+      place.movedAt = -Infinity;
+      return isJust;
+    },
     ...createFacts(app, handle, {
       current: requests.current,
       updatedAt: () => row()?.updatedAt,

@@ -35,7 +35,7 @@ it("knows the command of Codex again without its shell and folder", async () => 
     entry("notice", "20:52", { text: `Declined: ${asked.replace("\n", " ")}` }),
   ]);
   await test.pass(100);
-  expect(test.screen.text()).toContain("✗ Declined sed -n");
+  expect(test.screen.text()).toContain("You declined sed -n");
   expect(test.screen.text()).not.toContain("Declined: ");
 });
 

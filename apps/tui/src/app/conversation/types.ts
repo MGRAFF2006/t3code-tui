@@ -113,6 +113,8 @@ export interface Desk {
   readonly away: () => boolean;
   /** The text was there before the request, so Enter keeps what it meant. */
   readonly begunBefore: () => boolean;
+  /** Words typed at a request came into the box by themselves just now, and Enter may still belong to them. */
+  readonly justMoved: () => boolean;
   /** When this request came on the screen here. */
   readonly appearedAt: (id: string) => number;
   /** Since when the request waits. */
