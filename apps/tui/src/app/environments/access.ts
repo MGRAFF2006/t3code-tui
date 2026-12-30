@@ -10,6 +10,7 @@ import type { Machine } from "../../client/areas/machines/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { age, until } from "../format.ts";
 import { copyKey, createPeek } from "../masked.ts";
+import { awayWords, isHostAway } from "../place-name.ts";
 import type { App, PickRow } from "../types.ts";
 
 /** Everything that opens a further sheet runs after this one is gone, so what is watched has to outlive it. */
@@ -40,6 +41,7 @@ export function openAccess(app: App, { environmentId, label }: Machine): void {
     enter: "choose",
     get empty() {
       const { loading, unavailable } = access.get();
+      if (isHostAway(app, environmentId)) return awayWords({ label });
       return unavailable ?? (loading ? "Loading" : "Nothing matches.");
     },
     rows: (query) => {

@@ -2,6 +2,7 @@
 import type { LinkAccess, LinkTarget, MachineLink } from "../../client/areas/links/types.ts";
 import type { Machine } from "../../client/areas/machines/types.ts";
 import { PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
+import { awayWords, isHostAway } from "../place-name.ts";
 import type { App, PickRow } from "../types.ts";
 
 /** From the least to the most. */
@@ -122,6 +123,7 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
     enter: "choose",
     get empty() {
       const { loading, unavailable, problem } = links.get();
+      if (isHostAway(app, environmentId)) return awayWords({ label });
       return unavailable ?? problem ?? (loading ? "Loading" : "Nothing matches.");
     },
     rows: (query): ReadonlyArray<PickRow> => {

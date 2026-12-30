@@ -147,11 +147,7 @@ function openThisComputer(app: App): void {
             : isOurs
               ? "open here"
               : links.name,
-        isOurs
-          ? other === null
-            ? "t3code://"
-            : `t3code://, before that in ${other}`
-          : "t3code://",
+        isOurs ? (other === null ? "t3code://" : `before that in ${other}`) : "t3code://",
       ),
       enter: isOurs ? "give them back" : "change",
       run: () => {
@@ -181,9 +177,7 @@ function openThisComputer(app: App): void {
     if (command === undefined)
       return [{ ...formRow("t3", "Command t3", "Looking"), run: () => {} }];
     if (command === null)
-      return [
-        copyRow("t3", "Command t3", "not on the PATH", INSTALL, "Enter copies its installer"),
-      ];
+      return [copyRow("t3", "Command t3", "not found", INSTALL, "Enter copies its installer")];
     if (command.version === null)
       return [
         copyRow(

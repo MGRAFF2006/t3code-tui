@@ -156,7 +156,8 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
     },
     take,
     lookAgain: read,
-    canSwitch: () => connectedHosts(app).length > 1,
+    canSwitch: () =>
+      connectedHosts(app).some(({ environmentId }) => environmentId !== host.environmentId),
     switchHost: () =>
       app.open({
         kind: "pick",

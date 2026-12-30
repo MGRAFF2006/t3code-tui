@@ -45,6 +45,16 @@ async function everywhere(
   );
   return failed.length === 0 ? { ok: true } : { ok: false, message: failed.join(" ") };
 }
+/** Each machine counts what was used there, so one that is away goes on with the price it has. */
+const missedBy = (app: App): string => {
+  const away = app
+    .overview()
+    .hosts.filter(({ phase }) => phase !== "connected")
+    .map(({ label }) => label);
+  return away.length === 0
+    ? ""
+    : ` ${away.join(" and ")} ${away.length === 1 ? "is away and does" : "are away and do"} not know it.`;
+};
 const put = (app: App, model: string, own: OwnPrice | undefined): Promise<Result> =>
   everywhere(app, (prices) => {
     if (own?.price != null) return prices.set(model, own.price);
@@ -56,7 +66,7 @@ export function clearPrice(app: App, model: string, changed: () => void): void {
   const before = ownPrices(app).get(model);
   void app
     .act(() => put(app, model, undefined), {
-      say: `${model} has the usual price again. ^Z undoes`,
+      say: `${model} has the usual price again.${missedBy(app)} ^Z undoes`,
       undo: () => put(app, model, before),
     })
     .then((ok) => {
@@ -145,7 +155,7 @@ export function openPrice(
     } else next = { model, price: { input, output, cacheRead, cacheWrite }, countsAs: null };
     const isHere = app.here();
     const done = await app.act(() => put(app, model, next), {
-      say: `${model} ${countsAs === null ? "has its price" : `counts as ${countsAs}`}. The costs follow.`,
+      say: `${model} ${countsAs === null ? "has its price" : `counts as ${countsAs}`}. The costs follow.${missedBy(app)}`,
       undo: () => put(app, model, before),
       busy: "Keeping the price",
       inForm: true,

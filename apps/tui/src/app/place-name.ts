@@ -16,15 +16,19 @@ export function placeName(app: App, row: ThreadRow | null): string {
   return [where, machine].filter(Boolean).join(" on ");
 }
 
+/** It was removed, or was never there: that is not away. */
+export function isHostAway(app: App, environmentId: Host["environmentId"]): boolean {
+  const phase = app.overview().hosts.find((host) => host.environmentId === environmentId)?.phase;
+  return phase === "reconnecting" || phase === "offline" || phase === "blocked";
+}
+
+/** What stands in place of a list that only the machine has. */
+export const awayWords = ({ label }: Pick<Host, "label">): string =>
+  `${label} is away. Ctrl+R tries it now.`;
+
 /** For the title of a page about one machine: `homelab`, or `homelab, away`. `place` stands for more than its name. */
-export function hostPlace(
+export const hostPlace = (
   app: App,
   host: Pick<Host, "environmentId" | "label">,
-  place = host.label,
-) {
-  const phase = app
-    .overview()
-    .hosts.find(({ environmentId }) => environmentId === host.environmentId)?.phase;
-  const isAway = phase === "reconnecting" || phase === "offline" || phase === "blocked";
-  return isAway ? `${place}, away` : place;
-}
+  place: string = host.label,
+): string => (isHostAway(app, host.environmentId) ? `${place}, away` : place);

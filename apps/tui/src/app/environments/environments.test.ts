@@ -178,3 +178,12 @@ it("tries the machine first when something is tried again that failed because it
   await test.pass(100);
   expect(test.screen.text()).toContain("It went through.");
 });
+
+it("says that the machine is away where only it could list something", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter>m", "who may<enter>");
+  const { environmentId } = test.client.overview.get().hosts[0]!;
+  test.client.fake.disconnect(environmentId);
+  await test.play("nobody");
+  expect(test.screen.text()).toContain("homelab-dev is away. Ctrl+R tries it now.");
+});
