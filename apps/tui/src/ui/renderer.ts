@@ -93,7 +93,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       );
       encode = { ...own, image: terminal.encode.image };
     }
-    const styles = createTheme(capabilities, adapted.painted);
+    const styles = createTheme(capabilities, adapted.painted, theme.changes);
     return createLook(encode, styles, capabilities, adapted.painted);
   }
 

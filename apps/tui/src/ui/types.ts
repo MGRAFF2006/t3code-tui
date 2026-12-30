@@ -27,6 +27,9 @@ export type Ink =
 
 export type Paper = "marked" | "selected" | "added" | "removed";
 
+/** Colours for added and removed. The names and shades are those of the desktop app's setting `diffColorScheme`. */
+export type ChangeColors = "red-green" | "blue-orange";
+
 export interface Style {
   readonly ink?: Ink;
   readonly paper?: Paper;

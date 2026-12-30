@@ -50,6 +50,20 @@ describe("theme", () => {
       ).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("shows changes in blue and orange for those who cannot tell red from green", () => {
+    const of = (capabilities: Capabilities, ink: Ink, paper?: Paper) =>
+      createTheme(
+        capabilities,
+        false,
+        "blue-orange",
+      )(styleNumber({ ink, ...(paper && { paper }) }));
+    expect(of(NORDIC, "added").fg).toEqual([81, 162, 255]);
+    expect(of(NORDIC, "removed").fg).toEqual([255, 137, 4]);
+    expect(of(NORDIC, "done")).toEqual(color(NORDIC, "done"));
+    const plain = { ...NORDIC, colors: "16" } as const;
+    expect([of(plain, "text", "added").fg, of(plain, "text", "removed").fg]).toEqual([4, 3]);
+  });
+
   it("reverses the marked row in 16 colours and without colours", () => {
     for (const colors of ["16", "none"] as const) {
       const plain = { ...ALACRITTY, colors };

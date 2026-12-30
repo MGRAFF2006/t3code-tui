@@ -1,10 +1,13 @@
 /** What the terminal can do, after the person's wishes: another ground, fewer colours, plain characters. */
 import { isDark } from "../term/capabilities.ts";
 import type { Capabilities, Rgb } from "../term/types.ts";
+import type { ChangeColors } from "./types.ts";
 
 export interface ThemeOptions {
   /** Light or dark, whatever the terminal is. Against its own background we paint one, or nothing could be read. */
   readonly assume?: "dark" | "light";
+  /** `red-green` if left out. */
+  readonly changes?: ChangeColors;
 }
 
 /** For testers: every form in any terminal. */

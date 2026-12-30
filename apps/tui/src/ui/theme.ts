@@ -4,7 +4,7 @@
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
 import { exactOf, meaningOf, type Meaning, styleNumber } from "./screen/style.ts";
-import type { Ink, Paper } from "./types.ts";
+import type { ChangeColors, Ink, Paper } from "./types.ts";
 
 /** What a style becomes for the terminal at hand. */
 export type Theme = (style: number) => CellStyle;
@@ -55,7 +55,7 @@ function hueOf([red, green, blue]: Rgb): number | null {
   return (sixth * 60 + 360) % 360;
 }
 
-type Hue = "accent" | "working" | "done" | "needs" | "woke" | "failed";
+type Hue = "accent" | "working" | "done" | "needs" | "woke" | "failed" | "blue" | "orange";
 
 /** The range in which people still call a colour by its name, and T3's own shade of it. */
 const HUES: Record<Hue, { slot: number; from: number; to: number; onDark: Rgb; onLight: Rgb }> = {
@@ -65,7 +65,14 @@ const HUES: Record<Hue, { slot: number; from: number; to: number; onDark: Rgb; o
   needs: { slot: 5, from: 255, to: 325, onDark: [199, 146, 245], onLight: [138, 59, 214] },
   woke: { slot: 3, from: 38, to: 65, onDark: [236, 201, 92], onLight: [152, 102, 0] },
   failed: { slot: 1, from: 340, to: 380, onDark: [242, 119, 122], onLight: [204, 47, 53] },
+  // The desktop app's own for changes. Always ours: a palette has no orange.
+  blue: { slot: 4, from: 0, to: -1, onDark: [81, 162, 255], onLight: [21, 93, 252] },
+  orange: { slot: 3, from: 0, to: -1, onDark: [255, 137, 4], onLight: [245, 73, 0] },
 };
+const CHANGES = {
+  "red-green": { added: "done", removed: "failed" },
+  "blue-orange": { added: "blue", removed: "orange" },
+} as const satisfies Record<ChangeColors, Record<"added" | "removed", Hue>>;
 
 /** Inks that share a colour with a state. Everything not named here is plain text. */
 const HUE_OF: Partial<Record<Ink, Hue>> = {
@@ -76,9 +83,9 @@ const HUE_OF: Partial<Record<Ink, Hue>> = {
   done: "done",
   working: "working",
   running: "failed",
-  added: "done",
-  removed: "failed",
 };
+const hueOfInk = (ink: Ink, changes: ChangeColors) =>
+  ink === "added" || ink === "removed" ? CHANGES[changes][ink] : HUE_OF[ink];
 const QUIET: ReadonlySet<Ink> = new Set(["quiet", "keyword", "comment"]);
 
 const cell = (meaning: Meaning, colors: Partial<CellStyle>): CellStyle => ({
@@ -94,7 +101,12 @@ const cell = (meaning: Meaning, colors: Partial<CellStyle>): CellStyle => ({
   ...colors,
 });
 
-function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
+function mixedTheme(
+  text: Rgb,
+  ground: Rgb,
+  capabilities: Capabilities,
+  changes: ChangeColors,
+): Theme {
   const readable = (from: Rgb): Rgb => {
     let color = from;
     for (let share = 0.04; contrast(color, ground) < READABLE && share <= 1; share += 0.04)
@@ -123,11 +135,11 @@ function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
   const papers: Record<Paper, Rgb> = {
     marked: mix(ground, text, 0.12),
     selected: mix(ground, text, 0.28),
-    added: mix(ground, colors.done, 0.16),
-    removed: mix(ground, colors.failed, 0.16),
+    added: mix(ground, colors[CHANGES[changes].added], 0.16),
+    removed: mix(ground, colors[CHANGES[changes].removed], 0.16),
   };
   const inkOf = (ink: Ink): Rgb | null => {
-    const name = HUE_OF[ink];
+    const name = hueOfInk(ink, changes);
     if (name !== undefined) return colors[name];
     if (QUIET.has(ink)) return quiet;
     return ink === "rule" ? rule : null;
@@ -143,15 +155,13 @@ function mixedTheme(text: Rgb, ground: Rgb, capabilities: Capabilities): Theme {
 }
 
 /** The palette as it is: faint for secondary text, reversed for the marked row, coloured text for changed lines. */
-function plainTheme(colored: boolean): Theme {
+function plainTheme(colored: boolean, changes: ChangeColors): Theme {
   return (style) => {
     const meaning = meaningOf(style);
     if (meaning.paper === "marked" || meaning.paper === "selected")
       return cell(meaning, { reverse: true });
-    const changed =
-      meaning.paper === "added" ? HUES.done : meaning.paper === "removed" ? HUES.failed : undefined;
-    const name = HUE_OF[meaning.ink];
-    const slot = (changed ?? (name && HUES[name]))?.slot;
+    const name = hueOfInk(meaning.paper ?? meaning.ink, changes);
+    const slot = name && HUES[name].slot;
     if (colored && slot !== undefined) return cell(meaning, { fg: slot });
     return cell(meaning, { dim: QUIET.has(meaning.ink) || meaning.ink === "rule" });
   };
@@ -161,13 +171,17 @@ function plainTheme(colored: boolean): Theme {
 const PLAIN_GROUND = { dark: { fg: 15, bg: 0 }, light: { fg: 0, bg: 15 } } as const;
 
 /** `painted`: everything without a background gets that of the capabilities, see adapt.ts. */
-export function createTheme(capabilities: Capabilities, painted = false): Theme {
+export function createTheme(
+  capabilities: Capabilities,
+  painted = false,
+  changes: ChangeColors = "red-green",
+): Theme {
   const { background, colors, dark, foreground } = capabilities;
   const mixed =
     (colors === "true" || colors === "256") && foreground !== null && background !== null;
   const byMeaning = mixed
-    ? mixedTheme(foreground, background, capabilities)
-    : plainTheme(colors !== "none");
+    ? mixedTheme(foreground, background, capabilities, changes)
+    : plainTheme(colors !== "none", changes);
   const theme: Theme = (style) => {
     const own = exactOf(style);
     if (own === undefined) return byMeaning(style);
