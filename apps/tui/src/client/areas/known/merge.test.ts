@@ -46,6 +46,20 @@ it("leaves out what works here already, by its name or by one of its addresses",
   expect(known.map(({ name }) => name)).toEqual(["pi"]);
 });
 
+it("does not take machines behind one address for the same", () => {
+  const all = [host("dev", "203.0.113.7"), host("pi", "203.0.113.7"), host("vm", "127.0.0.1")];
+  const known = knownFrom([], all, [saved(false, ["dev", "203.0.113.7", "127.0.0.1"])]);
+  expect(known.map(({ name }) => name)).toEqual(["pi", "vm"]);
+});
+
+it("knows which machine answered behind a name for ssh the last time", () => {
+  const seen = { box: homelab };
+  expect(knownFrom([], [host("box", "127.0.0.1")], [saved(false)], seen)).toEqual([]);
+  expect(knownFrom([link], [host("box", "127.0.0.1")], [], seen)).toMatchObject([
+    { name: "homelab-dev", ways: [{ kind: "link" }, { kind: "ssh", host: "box" }] },
+  ]);
+});
+
 it("keeps one that refuses this client, also when nothing else knows it", () => {
   expect(knownFrom([], [], [saved(true)])).toEqual([
     { id: "link:homelab", name: "homelab-dev", before: true, ways: [] },
