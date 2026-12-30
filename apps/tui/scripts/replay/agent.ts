@@ -268,14 +268,6 @@ async function answer(method: string, params: Readonly<Record<string, unknown>>)
       return {
         ...(isNew && { sessionId }),
         models: models(model),
-        // Without these T3 offers no plan mode, and only plans made in it wait for the person.
-        modes: {
-          currentModeId: "build",
-          availableModes: [
-            { id: "build", name: "Build" },
-            { id: "plan", name: "Plan" },
-          ],
-        },
       };
     }
     case "session/set_model": {

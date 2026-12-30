@@ -9,6 +9,7 @@ one is a list of steps there. `/compact` works in all of them.
     scripts/replay/seed ~/srv/NAME ~/proj/homelab ~/w/next/apps/server   # one thread for each, while it runs
 
 - `add` keeps what is in the settings of the server. It sets new threads to Supervised, or nothing would ask.
+- A plan waits for an answer only when the thread is in the mode Plan. In the terminal client that is `^O`, then Mode.
 - "Agents that can be stopped" starts two real subagents of T3. One works for ten minutes, the other one asks.
 - The secret goes to T3 as with a real agent. Type anything, but never a real one.
 - There is no scenario for feedback to the T3 team, because sending it there would really send it.
