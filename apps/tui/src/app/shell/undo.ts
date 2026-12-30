@@ -12,7 +12,13 @@ export interface Step {
   readonly undoes: string | undefined;
   /** What was said when it was done. */
   readonly said: string | null;
-  readonly page: { readonly key: string; readonly title: string; readonly isFile: boolean };
+  readonly page: {
+    readonly key: string;
+    readonly title: string;
+    readonly isFile: boolean;
+    /** What was changed there is changed from many places, so it is taken back from everywhere, while it is the last. */
+    readonly isSetting: boolean;
+  };
   /** Counts how often somebody went to another page, so that it shows whether they stayed. */
   readonly visit: number;
 }
@@ -31,6 +37,7 @@ export const pageOf = (page: Page): Step["page"] => ({
   key: isIn(page, "list") ? "list" : page.key,
   title: page.title().text,
   isFile: isIn(page, "file"),
+  isSetting: isIn(page, "settings"),
 });
 
 export function createUndo(): Undo {
@@ -45,6 +52,8 @@ export function createUndo(): Undo {
     },
     next: (page) => {
       const { key } = pageOf(page);
+      const last = steps.at(-1);
+      if (last?.page.isSetting) return last;
       const takesThreads = key === "list" || isIn(page, "conversation");
       return (
         steps.findLast((step) =>
