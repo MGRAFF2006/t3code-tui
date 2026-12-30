@@ -90,7 +90,8 @@ it("keeps the bar on the best machine when that is known a moment after the othe
   });
   const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
   await test.pass(0);
-  expect(marked()).toContain("New thread");
+  // With only SSH hosts known, the first of them is where the work may be.
+  expect(marked()).toContain("judo-pi");
   await test.play("a");
   expect(marked()).toContain("judo-pi");
   state.set({ loading: false, machines: [...machines] });
