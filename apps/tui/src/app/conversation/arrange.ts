@@ -129,11 +129,11 @@ const UNSAID: ReadonlySet<string> = new Set([
   "ExitPlanMode",
 ]);
 
-/** T3's notices about an answered approval: `Declined: rm -rf build`. */
 /** T3 ends a turn that waits for an answer when its server starts again, and says so in a notice. */
 const RESTARTED = /^Cancelled because the server (?:restarted|shut down)/u;
 export const isRestart = (entry: Entry | undefined) =>
   entry?.kind === "notice" && RESTARTED.test(entry.text);
+/** T3's notices about an answered approval: `Declined: rm -rf build`. */
 const DECIDED = /^(?:Approved[^:]*|Declined|Not answered): /u;
 const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
   entries.findLast(

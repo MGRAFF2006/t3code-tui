@@ -46,3 +46,29 @@ it("notices a pasted key and turns it into a secret, which Ctrl+Z does not bring
   await test.play("<ctrl+z>");
   expect(draft()).not.toContain(KEY);
 });
+
+it("takes every pasted key out, also of a folded paste and where it stands twice", async () => {
+  const { test, draft } = await golden();
+  const OTHER = `ghp_ZY9xW8vU7tS6rQ5pO4nM3lK2jI1hG0fE9dC8`;
+  const rows = Array.from({ length: 14 }, (_, index) => `NAME_${index}=${index}`);
+  await test.send({
+    type: "paste",
+    text: [...rows, `GITHUB_TOKEN=${KEY}`, `OTHER_TOKEN=${OTHER}`, `AGAIN=${KEY}`].join("\n"),
+  });
+  for (const key of [KEY, OTHER]) {
+    await vi.waitFor(async () => {
+      await test.pass(10);
+      expect(test.screen.text()).toContain("This looks like a key.");
+    });
+    expect(draft()).toContain(key);
+    await test.play("<ctrl+k>", "<enter>", "<enter>");
+    await vi.waitFor(async () => {
+      await test.pass(10);
+      expect(draft()).not.toContain(key);
+    });
+  }
+  expect(draft()).toContain("NAME_13=13");
+  expect(test.screen.text()).not.toContain("This looks like a key.");
+  await test.play("<ctrl+z>");
+  expect(draft()).not.toMatch(/ghp_/u);
+});

@@ -24,6 +24,10 @@ describe("formatting", () => {
     ["Numbered list", "one\ntwo", 5, 5, "one\n1. two"],
     ["Numbered list", "one\ntwo", 0, 7, "1. one\n2. two"],
     ["Heading", "# Title", 3, 3, "Title"],
+    ["List", "\nb", 0, 0, "- \nb"],
+    ["List", "- [ ] x", 0, 0, "- x"],
+    ["To-do list", "- x\n1. y", 0, 8, "- [ ] x\n- [ ] y"],
+    ["Quote", "- x", 0, 0, "> - x"],
     ["Code block", "a = 1", 0, 5, "```\na = 1\n```"],
   ])("%s in %j from %i to %i", (name, text, anchor, caret, expected) => {
     const { change } = FORMATS.find((each) => each.name === name)!;
@@ -135,6 +139,31 @@ it("opens a pull request that a message names", async () => {
     await test.pass(0);
     expect(test.screen.row(0)).toContain("41");
   });
+});
+
+it("puts words behind /clear that were refused in one place only", async () => {
+  for (const stays of [true, false]) {
+    const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })]);
+    const { ref } = scene.client.overview.get().threads[0]!;
+    const send = async (text: string) => {
+      // What stands in the conversation is no draft any more.
+      if (stays) scene.client.open(ref).draft.set("");
+      if (stays)
+        scene.change({}, [
+          entry("message", "20:50", { from: "you", text: "Go" }),
+          entry("unconfirmed", "20:51", { text, state: "refused", problem: "No." } as never),
+        ]);
+      return { ok: false as const, message: "T3 did not take it." };
+    };
+    const test = createTestApp({
+      client: { ...scene.client, open: (at) => ({ ...scene.client.open(at), send }) },
+    });
+    await test.play(scene.keys, "/clear Look at the clock<enter>");
+    await test.pass(100);
+    expect(test.screen.text()).toContain("T3 did not take it.");
+    expect(scene.client.open(ref).draft.get()).toBe(stays ? "" : "Look at the clock");
+    expect(test.screen.text().match(/Look at the clock/gu)).toHaveLength(1);
+  }
 });
 
 describe("/clear", () => {

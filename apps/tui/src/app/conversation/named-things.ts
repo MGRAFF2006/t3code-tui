@@ -40,7 +40,7 @@ export function namedThings({ app, ref, row }: Desk, text: string): ReadonlyArra
     ...[...text.matchAll(PROMPT)].map(([link]) => ({
       key: link,
       kind: "prompt link" as const,
-      title: new URL(link).searchParams.get("prompt")?.split("\n", 1)[0] ?? link,
+      title: new URL(link).searchParams.get("prompt")?.split("\n", 1)[0] || link,
       open: () => void openPromptLink(app, link),
     })),
   ];

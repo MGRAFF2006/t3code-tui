@@ -24,6 +24,7 @@ export interface Sending {
   readonly submit: (how: "enter" | "other") => void;
   readonly words: (how: "enter" | "other") => string;
   readonly canOther: () => boolean;
+  readonly failed: (sent: Sent, message: string) => "back" | "kept";
   /** Sends the first message that waits. null when there is none. */
   readonly sendQueued: () => (() => void) | null;
   /** The rule above the box says so while the text means something else than a message. */
@@ -100,7 +101,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     // T3 never puts such a message into a turn that runs.
     handle.get().running && (declines() > 0 || isFresh(desk)) ? "queue" : deliveryOf(desk, how);
 
-  const failed = (sent: Sent, message: string) => {
+  const failed: Sending["failed"] = (sent, message) => {
     // A refused message stands in the conversation with its reason. Everything else goes back into the box.
     const kept = handle
       .get()
@@ -114,6 +115,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
             if (!again.ok) app.fail(again.message);
           })),
     );
+    return kept ? "kept" : "back";
   };
   /** T3 says that it took the words, not that they only wait. That shows a moment later. */
   const sayIfQueued = (before: string, text: string) => {
@@ -202,6 +204,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
 
   return {
     declines,
+    failed,
     sendQueued,
     canOther: () => {
       if (box.mode() !== null || goneFrom(desk) !== null) return false;

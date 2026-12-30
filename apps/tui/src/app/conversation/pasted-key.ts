@@ -13,26 +13,31 @@ export interface PastedKey {
 }
 export interface KeyWatch {
   readonly look: (pasted: string) => void;
-  /** null once it is no longer in the box. */
+  /** The first that is still in the box. */
   readonly found: () => PastedKey | null;
 }
 
 export function createKeyWatch(box: Box, changed: () => void): KeyWatch {
-  let key: PastedKey | null = null;
+  let keys: ReadonlyArray<PastedKey> = [];
   return {
     look: (pasted) => {
       if (pasted.trim().length < SHORTEST) return;
       // T3's rules load a good part of T3, so only when there is something to look at.
       void import("@t3tools/client-runtime/secret-request").then(({ detectPastedSecrets }) => {
-        const [first] = detectPastedSecrets(pasted)?.secrets ?? [];
-        if (!first) return;
-        key = { text: first.text.trim(), value: first.value, name: first.name };
+        const found = detectPastedSecrets(pasted)?.secrets ?? [];
+        if (found.length === 0) return;
+        keys = [
+          ...keys,
+          ...found.map(({ text, value, name }) => ({ text: text.trim(), value, name })),
+        ];
         changed();
       });
     },
     found: () => {
-      if (key !== null && !box.text().includes(key.text)) key = null;
-      return key;
+      if (keys.length === 0) return null;
+      const text = box.text();
+      keys = keys.filter((key) => text.includes(key.value));
+      return keys[0] ?? null;
     },
   };
 }

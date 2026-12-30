@@ -4,6 +4,7 @@ import type { App } from "../types.ts";
 import { setFresh, toggleFresh } from "./fresh.ts";
 import { goalOrder } from "./goal.ts";
 import { deliveryOf } from "./sending.ts";
+import type { Sent } from "./box.ts";
 import type { Desk } from "./types.ts";
 
 interface Command {
@@ -69,6 +70,8 @@ export function createCommands(host: {
   /** Suggestions stand above the box, so Enter takes one and sends nothing. */
   readonly isChoosing: () => boolean;
   readonly changed: () => void;
+  /** Says why it was not sent. "back": the text is in the box again, and not in the conversation. */
+  readonly failed: (sent: Sent, message: string) => "back" | "kept";
 }): Commands {
   const { app } = host;
   let suggester: Suggester | null = null;
@@ -85,20 +88,18 @@ export function createCommands(host: {
     reader.toEnd();
     // Like any message: while the agent works it waits or steers, as Enter is set.
     const result = await handle.send(sent.text, deliveryOf(host.desk(), "enter"));
-    if (result.ok) return;
-    box.putBack(sent);
-    app.fail(result.message);
+    if (!result.ok) host.failed(sent, result.message);
   };
 
   const anew = async (text: string) => {
-    const { handle, reader } = host.desk();
+    const { handle, box, reader } = host.desk();
+    box.replace(text);
+    const sent = box.take();
     reader.toEnd();
     const { running } = handle.get();
-    const result = await handle.send(text, running ? "queue" : "send", { fresh: true });
-    if (result.ok) return setFresh(host.desk(), false);
-    host.desk().box.replace(text);
-    setFresh(host.desk(), true);
-    app.fail(result.message);
+    const result = await handle.send(sent.text, running ? "queue" : "send", { fresh: true });
+    if (result.ok) setFresh(host.desk(), false);
+    else if (host.failed(sent, result.message) === "back") setFresh(host.desk(), true);
   };
 
   const aside = async (text: string) => {

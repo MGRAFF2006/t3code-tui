@@ -1,6 +1,8 @@
 /** A secret for the agent that nobody finds in the conversation: only its name and where it lies go into the message. */
 import type { NewSecret } from "../../client/areas/agent-settings/types.ts";
-import { fromText, join, ofPiece } from "../../ui/editor/document.ts";
+import type { LineState } from "../../ui/blocks/line.ts";
+import { PIECE } from "../../ui/editor/cells.ts";
+import { type Document, fromText, join, ofPiece } from "../../ui/editor/document.ts";
 import { edit } from "../../ui/editor/state.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { askSecret, secretsOf } from "../secrets/ask.ts";
@@ -8,6 +10,7 @@ import type { Action, App } from "../types.ts";
 import type { PastedKey } from "./pasted-key.ts";
 import type { Conversation, Desk } from "./types.ts";
 
+const PIECES = new RegExp(PIECE, "gu");
 const KEPT = "The agent can read it for a day, in a private file.";
 const deskOf = (app: App): Desk | null => {
   const page = app.page();
@@ -17,6 +20,25 @@ const canStore = (desk: Desk) => {
   const { storesTyped, storesReferences } = secretsOf(desk.app, desk.ref.environmentId).get();
   return { storesTyped, storesReferences };
 };
+
+/** Everywhere it stands, also inside of a long paste that is folded into one piece. */
+export function withoutKey(line: LineState, key: string, piece: Document): LineState {
+  let next = line;
+  for (;;) {
+    const { text, pieces } = next.document;
+    const at = text.indexOf(key);
+    if (at >= 0) {
+      next = edit(next, { start: at, end: at + key.length }, piece);
+      continue;
+    }
+    const index = pieces.findIndex((each) => each.kind === "text" && each.text.includes(key));
+    if (index < 0) break;
+    const start = [...text.matchAll(PIECES)][index]!.index;
+    next = edit(next, { start, end: start + 1 }, { text: pieces[index]!.text, pieces: [] });
+  }
+  // The way back would bring the key into the box again.
+  return { ...next, undo: null, redo: null, copied: null };
+}
 
 /** Puts it where the cursor is, or where the pasted key was. Comes back with why it was refused. */
 async function store(
@@ -34,22 +56,21 @@ async function store(
     label: `[${name}, secret]`,
     text: stored.text,
   });
-  const line = box.line();
-  const at = instead === null ? -1 : line.document.text.indexOf(instead.text);
-  if (instead !== null && at >= 0)
-    box.change({
-      ...edit(line, { start: at, end: at + instead.text.length }, piece),
-      // The way back would bring the key into the box again.
-      undo: null,
-      redo: null,
-    });
-  else {
+  if (instead === null) {
+    const line = box.line();
     const before = line.document.text.slice(0, line.caret.at);
     const gap = before === "" || /\s$/u.test(before) ? "" : " ";
     box.change(insert(line, join(fromText(gap), piece, fromText(" "))));
+  } else if (box.mode() === null) {
+    // It can stand there once more under another name.
+    const rest = withoutKey(box.line(), instead.text, piece);
+    box.change(withoutKey(rest, instead.value, piece));
   }
   desk.go("write");
-  app.say(KEPT);
+  // Whoever has read that it is kept sends the message.
+  if (instead !== null && `${box.text()}${handle.draft.get()}`.includes(instead.value))
+    app.fail("It is kept, but it still stands in the box as text. Take it out before you send.");
+  else app.say(KEPT);
   return null;
 }
 

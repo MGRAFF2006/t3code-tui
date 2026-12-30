@@ -56,12 +56,12 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     return [quiet(words.filter(Boolean).join(", "))];
   };
 
-  if (desk.where() === "write" && box.mode() === null && desk.pastedKey.found() !== null)
-    return {
-      left: [inked("This looks like a key. ^K keeps it as a secret", "woke")],
-      right: [],
-    };
   const meaning = desk.where() === "write" ? sending.meaning(width) : null;
+  if (desk.where() === "write" && box.mode() === null && desk.pastedKey.found() !== null)
+    return meaning !== null && requests.current() !== null
+      ? // What Enter does with a request comes first.
+        { left: [inked(meaning, "needs")], right: [inked("Looks like a key", "woke")] }
+      : { left: [inked("This looks like a key. ^K keeps it as a secret", "woke")], right: [] };
   if (meaning !== null)
     return {
       left: [box.mode() === null ? inked(meaning, "needs") : bold(meaning)],

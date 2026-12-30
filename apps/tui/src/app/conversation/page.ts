@@ -209,6 +209,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     start: () => client.suggest(ref),
     isChoosing: () => suggesting.open(),
     changed: redraw,
+    failed: (sent, message) => sending.failed(sent, message),
   });
   const sending = createSending(desk, commands);
   const suggesting = createSuggesting({

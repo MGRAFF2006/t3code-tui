@@ -29,13 +29,16 @@ const around =
     return { ...next, caret: { at, anchor: at, rowEnd: false } };
   };
 
+/** What a row can begin with. One takes the place of the other. */
+const SIGNS = /^(?:- \[[ x]\] |[-*] |\d+\. |#{1,6} |> )/u;
+
 /** Every line of the selection, or the one with the cursor. `sign` gets the number of the line. */
 const before =
-  (sign: (index: number) => string, is: RegExp): Change =>
+  (sign: (index: number) => string, is: RegExp, replaces = SIGNS): Change =>
   (line) => {
     const { document } = line;
     const marked = selection(line);
-    const start = document.text.lastIndexOf("\n", marked.start - 1) + 1;
+    const start = marked.start === 0 ? 0 : document.text.lastIndexOf("\n", marked.start - 1) + 1;
     const found = document.text.indexOf("\n", marked.end);
     const end = found < 0 ? document.text.length : found;
     const rows: Array<Document> = [];
@@ -46,7 +49,7 @@ const before =
     }
     const isAll = rows.every(({ text }) => is.test(text));
     const changed = rows.map((row, index) => {
-      const old = is.exec(row.text)?.[0].length ?? 0;
+      const old = (isAll ? is : replaces).exec(row.text)?.[0].length ?? 0;
       const rest = slice(row, old, row.text.length);
       return isAll ? rest : join(fromText(sign(index)), rest);
     });
@@ -86,7 +89,7 @@ export const FORMATS: ReadonlyArray<{
     change: before((index) => `${index + 1}. `, /^\d+\. /u),
   },
   { name: "To-do list", looks: "- [ ] item", change: before(() => "- [ ] ", /^- \[[ x]\] /u) },
-  { name: "Quote", looks: "> words", change: before(() => "> ", /^> /u) },
+  { name: "Quote", looks: "> words", change: before(() => "> ", /^> /u, /^> /u) },
 ];
 
 export function chooseFormat({ app, box, go }: Desk): void {
