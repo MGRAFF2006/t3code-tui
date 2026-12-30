@@ -64,6 +64,14 @@ export function reveal(items: Heights, top: Top, index: number, room: number): T
   return scrollBy(items, { index, skip: 0 }, -Math.floor(room / 3), room);
 }
 
+/** For a jump: what was out of sight comes with a third of the screen before it, so it is clear where it stands. */
+export function jumpTo(items: Heights, top: Top, index: number, room: number): Top {
+  const seen = visible(items, top, room).some(
+    (each) => each.index === index && each.y >= 0 && each.y + items.height(index) <= room,
+  );
+  return seen ? top : scrollBy(items, { index, skip: 0 }, -Math.floor(room / 3), room);
+}
+
 /** Things on the screen, with the row each begins at. */
 export function visible(
   items: Heights,

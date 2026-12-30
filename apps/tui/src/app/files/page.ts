@@ -2,28 +2,39 @@
 import type { WorkspaceFile } from "../../client/areas/files/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
-import { bold, inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
-import { imageCells } from "../../ui/image/images.ts";
-import type { Span, Surface } from "../../ui/types.ts";
+import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import type { Comment } from "../diff/comments.ts";
 import { marked as withMarks } from "../diff/find.ts";
 import { count } from "../format.ts";
 import { openRepository } from "../git/repository.ts";
-import type { App, HintEntry, Page, PageView, Status } from "../types.ts";
+import type { App, Page, PageView } from "../types.ts";
 import { type Content, contentOf, type Loaded, loadFile } from "./content.ts";
 import { cannotEdit, createEditing } from "./edit.ts";
 import { createFind } from "./find.ts";
-import { kindName, sizeOf } from "./kinds.ts";
 import { wasRead } from "./known.ts";
-import { clamp, type Heights, reveal, scrollBy, START, type Top, visible } from "./scroll.ts";
+import {
+  clamp,
+  type Heights,
+  jumpTo,
+  reveal,
+  scrollBy,
+  START,
+  type Top,
+  visible,
+} from "./scroll.ts";
+import { hintsOf, type Situation, statusOf } from "./status.ts";
+import { drawStill, drawWords } from "./still.ts";
 import { follow } from "./text.ts";
 import { createComments } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
 const LOADING_AFTER_MS = 300;
 const NEWS_MS = 5_000;
+const LOOK_AGAIN_MS = 5_000;
+const SMALL_BYTES = 50_000;
 const EMPTY_LINE = createLine();
 
 export interface Target {
@@ -76,6 +87,9 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
   let closed = false;
   let wantsFormatted = target.line === null && target.find === undefined;
   let news: number | null = null;
+  /** The next change is one that was made here. */
+  let mine = false;
+  let stopLooking = () => {};
   let mark: Mark = { line: Math.max(0, (target.line ?? 1) - 1), comment: null, from: null };
   let top: Top = START;
   let width = 80;
@@ -110,6 +124,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     const before = loaded;
     if (before?.file.text !== undefined && before.file.text === next.file.text && !next.png) {
       loaded = next;
+      mine = false;
       return;
     }
     const oldLines = isText() ? lines() : null;
@@ -121,7 +136,8 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     show();
     wasRead(ref, path);
     if (before === null) return;
-    news = clock.now();
+    news = mine ? null : clock.now();
+    mine = false;
     clock.later(NEWS_MS, () => app.redraw("data"));
     if (oldLines === null || !isText()) return;
     // What somebody reads stays where it is on the screen.
@@ -156,7 +172,20 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     if (target.find !== undefined) find.begin(target.find, mark.line);
     app.redraw("data");
   });
-  const editing = createEditing(app, ref, () => void read());
+  const editing = createEditing(app, ref, () => {
+    mine = true;
+    void read();
+  });
+
+  /** Somebody else may change it too, in a shell or an editor. Nobody tells us, so it is read again now and then. */
+  const lookAgain = () => {
+    stopLooking();
+    const small = (loaded?.file.bytes ?? 0) < SMALL_BYTES;
+    stopLooking = clock.later(small ? LOOK_AGAIN_MS : 6 * LOOK_AGAIN_MS, () => {
+      if (loaded?.file.text != null) void read();
+      lookAgain();
+    });
+  };
 
   // The agent may have changed the file whenever it did something.
   let seen = handle.get().entries;
@@ -264,136 +293,46 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     }
   };
 
-  const hints = (): ReadonlyArray<HintEntry> => {
-    if (comments.line())
-      return [
-        { id: "page.enter", label: "keep" },
-        { id: "page.back", label: "leave it" },
-        "box.newLine",
-      ];
-    if (find.line())
-      return [
-        { id: "page.enter", label: "next" },
-        { keys: "↑↓", label: "previous, next" },
-        { id: "page.back", label: "back" },
-        { id: "page.other", label: "read from here" },
-      ];
-    if (content === null) return ["file.open", "page.back"];
-    if (content.kind === "text")
-      return [
-        { id: "page.step", label: "line" },
-        ...(comment() ? ["file.editComment", "file.removeComment"] : ["file.comment"]),
-        "page.copy",
-        ...(comment() ? [] : ["file.edit"]),
-        "page.back",
-        "page.find",
-        "file.formatted",
-        "file.open",
-      ];
-    return [
-      ...(content.kind === "formatted"
-        ? [{ id: "page.turn", label: "page" }, "file.formatted", "file.edit"]
-        : ["file.browser"]),
-      "page.copy",
-      "page.back",
-      "app.menu",
-      "file.open",
-    ];
-  };
-
-  const status = (columns: number): Status => {
-    if (comments.line())
-      return {
-        left: [bold(comments.words())],
-        right: columns > 80 ? [quiet("goes with your next message")] : [],
-      };
-    if (find.line()) return { left: [bold("Find"), quiet(find.words())], right: [] };
-    const file = loaded?.file;
-    const left: Array<Span> = [];
-    if (editing.waiting(path)) left.push(inked("Your edit is not saved   ", "woke"));
-    if (isText()) {
-      const [from, to] = range();
-      left.push(
-        quiet(
-          `${from === to ? `Line ${to + 1}` : `Lines ${from + 1} to ${to + 1}`} of ${lines().length}`,
-        ),
-      );
-    }
-    if (file?.truncated)
-      left.push(
-        inked(
-          `   only the first ${columns < 70 ? "part" : "part, m “Save a copy” has it all"}`,
-          "woke",
-        ),
-      );
-    const waiting = [...(isText() ? comments.at(lines()).values() : [])].flat().length;
-    if (waiting > 0) left.push(inked(`   ${count(waiting, "comment")}`, "woke"));
-    const isNew = news !== null && clock.now() - news < NEWS_MS;
-    const right =
+  const situation = (): Situation => ({
+    content: content?.kind ?? null,
+    writing: comments.line() ? comments.words() : null,
+    finding: find.line() ? find.words() : null,
+    onComment: comment() !== null,
+    unsaved: editing.waiting(path),
+    range: isText() ? range() : null,
+    lines: isText() ? lines().length : 0,
+    comments: isText() ? [...comments.at(lines()).values()].flat().length : 0,
+    truncated: loaded?.file.truncated === true,
+    note:
       problem !== null && loaded !== null
-        ? inked("not up to date", "woke")
-        : isNew
-          ? inked("just changed", "woke")
-          : quiet(
-              file?.readOnly && file.text !== null && !file.truncated
-                ? "read only"
-                : known === ""
-                  ? ""
-                  : "not committed",
-            );
-    return { left, right: right.text === "" ? [] : [right] };
-  };
-
-  const words = (surface: Surface, rows: ReadonlyArray<string | null>) =>
-    rows.forEach(
-      (row, y) => row && surface.text(3, y + 1, row, y === 0 ? {} : QUIET, surface.width - 4),
-    );
+        ? "old"
+        : news !== null && clock.now() - news < NEWS_MS
+          ? "new"
+          : loaded?.file.readOnly && loaded.file.text !== null && !loaded.file.truncated
+            ? "read only"
+            : known === ""
+              ? null
+              : "not committed",
+  });
 
   const body = (surface: Surface, view: PageView) => {
     ({ width, height } = surface);
     if (loaded === null || content === null) {
-      if (problem !== null) words(surface, [problem, "^P finds other files."]);
+      if (problem !== null) drawWords(surface, [problem, "^P finds other files."]);
       else if (clock.now() - opened >= LOADING_AFTER_MS) surface.text(3, 1, "Loading", QUIET);
       return { above: 0, below: 0 };
     }
-    const { file, png } = loaded;
-    if (content.kind === "picture" && png) {
-      const cells = imageCells(
-        png,
-        { width: Math.max(1, width - 4), height: Math.max(1, height - 3) },
-        app.capabilities().cellPixels,
-      );
-      const shown =
-        cells && surface.image({ x: 3, y: 1, ...cells }, { id: `${path}:${png.length}`, png });
-      if (shown)
-        surface.text(
-          3,
-          cells.height + 2,
-          `${sizeOf(png.length)}, b opens it in the browser`,
-          QUIET,
-        );
-      else
-        words(surface, [
-          `A picture of ${sizeOf(png.length)}.`,
-          "This terminal cannot show it. b opens it in the browser.",
-        ]);
-      return { above: 0, below: 0 };
-    }
-    if (content.kind === "other" || content.kind === "picture") {
-      const kind = kindName(path);
-      words(surface, [
-        `${kind ?? "Not a text file"}${file.bytes > 0 ? `, ${sizeOf(file.bytes)}` : ""}.`,
-        kind ? "b opens it in the browser. m has “Save a copy”." : "m has “Save a copy”.",
-      ]);
+    if (content.kind === "picture" || content.kind === "other") {
+      drawStill(surface, loaded, app.capabilities());
       return { above: 0, below: 0 };
     }
     const all = lines();
-    if (file.text === "") words(surface, ["This file is empty."]);
+    if (loaded.file.text === "") drawWords(surface, ["This file is empty."]);
     const query = find.look(all);
     if (mark.line >= all.length) mark = { ...mark, line: Math.max(0, all.length - 1), from: null };
     if (comment() === null) mark = { ...mark, comment: null };
     const list = items();
-    if (toShow) top = reveal(list, top, mark.line, height);
+    if (toShow) top = jumpTo(list, top, mark.line, height);
     toShow = false;
     top = clamp(list, top, height);
 
@@ -492,8 +431,8 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     },
     places: () => (typing() ? ["file:write", "file", "write"] : ["file:read", "file"]),
     marked: () => (comment() ? ["fileComment", "file:any"] : ["file:any"]),
-    hints,
-    status,
+    hints: () => hintsOf(situation()),
+    status: (columns) => statusOf(situation(), columns),
     body,
     line: () => ({
       state: typing() ?? EMPTY_LINE,
@@ -578,9 +517,12 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     },
     shown: () => {
       if (loaded !== null) void read();
+      lookAgain();
     },
+    hidden: () => stopLooking(),
     close: () => {
       closed = true;
+      stopLooking();
       for (const stop of stops) stop();
       repository.close();
       handle.close();
