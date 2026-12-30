@@ -40,7 +40,7 @@ export function createGit(services: Asker): GitArea {
   return {
     git: (place: Place): Git => {
       const { environmentId } = place;
-      const state = createSignal(gitState(null, null, null));
+      const state = createSignal(gitState(null, null, null, false));
       let folder: Folder | null = null;
       let closed = false;
       let stops: Array<() => void> = [];
@@ -49,7 +49,8 @@ export function createGit(services: Asker): GitArea {
         vcs.status({ environmentId, input: { cwd, omitWorkingTreeFiles: false } });
       const show = () => {
         if (closed) return;
-        if (folder === null) return state.set(keep(state.get(), gitState(null, null, NO_FOLDER)));
+        if (folder === null)
+          return state.set(keep(state.get(), gitState(null, null, NO_FOLDER, false)));
         const result = registry.get(statusAtom(folder.cwd));
         state.set(
           keep(
@@ -64,11 +65,14 @@ export function createGit(services: Asker): GitArea {
                     "The state of this repository could not be read.",
                   )
                 : null,
+              asked > 0,
             ),
           ),
         );
       };
+      let asked = 0;
       const readRemote = async (at: Folder): Promise<Result> => {
+        asked += 1;
         const read = await ask(
           services,
           vcs.refreshStatus,
@@ -76,6 +80,8 @@ export function createGit(services: Asker): GitArea {
           { cwd: at.cwd, omitResult: true },
           "The remote could not be asked.",
         );
+        asked -= 1;
+        show();
         return read.ok ? done : read;
       };
       /** A thread can move into a worktree while its page is open. */
@@ -306,7 +312,10 @@ export function createGit(services: Asker): GitArea {
               ),
             `Git could not switch to ${branch}. It may not exist, or local changes are in the way.`,
           );
-          return switched.ok ? tellThread(switched.value.refName) : switched;
+          if (!switched.ok) return switched;
+          if (folder !== null) void readRemote(folder);
+          show();
+          return tellThread(switched.value.refName);
         },
         createBranch: async (name) => {
           const refName = sanitizeNewRefName(name);
@@ -323,7 +332,10 @@ export function createGit(services: Asker): GitArea {
               ),
             `Git could not create ${refName}. The name may not be allowed.`,
           );
-          return created.ok ? tellThread(created.value.refName) : created;
+          if (!created.ok) return created;
+          if (folder !== null) void readRemote(folder);
+          show();
+          return tellThread(created.value.refName);
         },
         init: async () => {
           const made = await step("init", "Creating a repository", ({ cwd }) =>

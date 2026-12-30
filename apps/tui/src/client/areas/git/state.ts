@@ -43,6 +43,7 @@ export function gitState(
   status: VcsStatusResult | null,
   action: VcsActionState | null,
   problem: string | null,
+  asking: boolean,
 ): GitState {
   const busy = action?.isRunning === true;
   const running: GitState["running"] = busy
@@ -62,6 +63,7 @@ export function gitState(
       branch: null,
       onDefaultBranch: false,
       tracked: false,
+      asking,
       remote: false,
       ...NO_COUNTS,
       files: [],
@@ -80,6 +82,7 @@ export function gitState(
     branch: status.refName,
     onDefaultBranch: isDefaultRef,
     tracked: status.hasUpstream,
+    asking,
     remote: hasOriginRemote,
     ahead: status.aheadCount,
     behind: status.behindCount,

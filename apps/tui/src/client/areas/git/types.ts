@@ -34,6 +34,8 @@ export interface GitState {
   readonly onDefaultBranch: boolean;
   /** The branch has a counterpart on the remote. */
   readonly tracked: boolean;
+  /** The remote has not answered yet, so `tracked`, `ahead`, `behind` and `pullRequest` may be those of before. */
+  readonly asking: boolean;
   readonly remote: boolean;
   readonly ahead: number;
   readonly behind: number;
