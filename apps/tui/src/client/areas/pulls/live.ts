@@ -73,6 +73,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
       details: null,
       threads: [],
     });
+    let read: string | null = null;
     const show = () => {
       const { detail, activity, threads, failed, silent, waiting } = registry.get(detailNow);
       state.set(
@@ -99,7 +100,23 @@ export function createPullRequests(services: Asker): PullRequestArea {
         }),
       );
     };
-    const stop = registry.subscribe(detailNow, () => queueMicrotask(show), { immediate: true });
+    /** Nothing asks for the discussion again by itself. A newer date means somebody wrote or pushed. */
+    const follow = () => {
+      const now = registry.get(detailNow);
+      const date = now.detail?.updatedAt ?? null;
+      if (date === null || date === read || now.waiting) return;
+      if (read !== null) registry.refresh(activityAtom);
+      read = date;
+    };
+    const stop = registry.subscribe(
+      detailNow,
+      () =>
+        queueMicrotask(() => {
+          show();
+          follow();
+        }),
+      { immediate: true },
+    );
     show();
     // Running checks end without a word from the forge.
     let timer: ReturnType<typeof setTimeout>;

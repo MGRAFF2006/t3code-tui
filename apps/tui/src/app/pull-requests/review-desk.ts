@@ -172,14 +172,30 @@ export function createReviewDesk(
     };
   };
 
-  const stop = pull.subscribe(() => app.redraw("data"));
-  if (commit === undefined)
+  const readViewed = () => {
+    if (commit !== undefined) return;
     void pull.viewed().then((found) => {
       if (!found.ok) return;
+      viewed.clear();
       for (const path of found.paths) viewed.add(path);
       readBefore = new Set(found.paths);
       changed();
     });
+  };
+  readViewed();
+  let head = pull.get().details?.headSha ?? null;
+  const stop = pull.subscribe(() => {
+    const now = pull.get().details?.headSha ?? null;
+    // One commit stays what it was. All changes together do not when somebody pushes.
+    if (commit === undefined && head !== null && now !== null && now !== head) {
+      files.refresh();
+      // A file that changed since is not viewed any more.
+      readViewed();
+      app.whenQuiet("New commits came in. These are the changes with them.");
+    }
+    head = now ?? head;
+    app.redraw("data");
+  });
 
   return {
     app,
