@@ -213,6 +213,59 @@ it("says at once what a letter is about to do, and lets it be confirmed or taken
   expect(answers()).toHaveLength(1);
 });
 
+describe("a number at a question", () => {
+  const ask = async (multiple = false) => {
+    const scene = asks.question();
+    const [request] = scene.client.open(scene.client.overview.get().threads[0]!.ref).get().requests;
+    if (request?.kind !== "question") throw new Error("No question.");
+    scene.change({
+      requests: [
+        {
+          ...request,
+          questions: request.questions.slice(0, 1).map((each) => ({ ...each, multiple })),
+        },
+      ],
+    });
+    const test = createTestApp({ client: scene.client });
+    await test.play(scene.keys);
+    await test.pass(400);
+    const answers = () => scene.calls.filter((call) => call.startsWith("answer"));
+    return { test, answers };
+  };
+
+  it.each(["2 Sachen fehlen noch", "1. zuerst", "2x bitte", "12 Dateien", "11 Dateien"])(
+    "begins the sentence %s, however slowly it comes",
+    async (words) => {
+      for (const multiple of [false, true])
+        for (const pace of [90, 200, 400, 600]) {
+          const { test, answers } = await ask(multiple);
+          await type(test, words, pace);
+          await test.pass(1_500);
+          expect(answers()).toEqual([]);
+          expect(test.screen.text()).toContain(`❯ ${words}`);
+          expect(test.screen.text()).not.toMatch(/\d {2}✓/u);
+        }
+    },
+  );
+
+  it("answers after a rest, says so before, and at once with Enter", async () => {
+    for (const enter of [false, true]) {
+      const { test, answers } = await ask();
+      await test.play("2");
+      expect(test.screen.text()).toMatch(/2 {2}Answers: /u);
+      expect(answers()).toEqual([]);
+      if (enter) await test.play("<enter>");
+      else await test.pass(750);
+      expect(answers()).toHaveLength(1);
+    }
+    const { test, answers } = await ask(true);
+    await test.play("1", "2");
+    await test.pass(1_000);
+    expect(test.screen.text().match(/\d {2}✓/gu)).toHaveLength(2);
+    expect(answers()).toEqual([]);
+  });
+});
+
 it("begins at what waits, also when that comes a moment after the thread", async () => {
   const { scene, client, ask, answers } = stage("the thread", true);
   const test = createTestApp({ client });
