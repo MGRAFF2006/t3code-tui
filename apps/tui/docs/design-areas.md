@@ -249,7 +249,7 @@ All of these belong to this terminal. The first value is the usual one.
 | **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. The pull request is the one T3's own apps show for the thread, not always the newest link, so that both say the same. |
 | Order | last change, age | "By hand" is no value: by last change `Shift+↑↓` moves a thread. By age it does not, because a place by hand means nothing in an order by age; the key says so and names this setting. Pinned ones keep their own order in both. |
 | Parts | working apart, none, by project | One setting for both. Apart is the usual form, as in T3's own apps. |
-| Hidden tags | ticks | They leave the list for a fold, `▸ 4 with hidden tags`. One that needs you is shown all the same. |
+| Hidden tags | ticks | They leave the list for a fold, `▸ Hidden by tags 4`. One that needs you is shown all the same. |
 | **Look:** Colours | from the terminal, ours, a T3 theme | See Themes. |
 | Quiet text | normal, stronger | The desktop's contrast. |
 | Clock | 24 hours, 12 hours | |

@@ -1,5 +1,5 @@
 /** The list page: rows to move through. Pure state; `list-draw.ts` draws it. */
-import type { Span } from "../types.ts";
+import type { Ink, Span } from "../types.ts";
 
 export interface Row {
   readonly kind: "row";
@@ -27,6 +27,8 @@ export interface Fold {
   readonly key: string;
   readonly label: string;
   readonly open: boolean;
+  /** Quiet without one. */
+  readonly ink?: Ink;
 }
 export type Item = Row | Heading | Fold;
 
@@ -44,9 +46,11 @@ export interface Arranged {
   readonly body: ReadonlyArray<Item | null>;
   /** Closed folds at the end stay in sight below the rows. */
   readonly pinned: ReadonlyArray<Fold>;
+  /** In a low window there are no empty rows. */
+  readonly tight?: boolean;
 }
 
-export function arrange(items: ReadonlyArray<Item>): Arranged {
+export function arrange(items: ReadonlyArray<Item>, tight = false): Arranged {
   let end = items.length;
   const pinned: Array<Fold> = [];
   while (end > 0) {
@@ -57,17 +61,23 @@ export function arrange(items: ReadonlyArray<Item>): Arranged {
   }
   const body: Array<Item | null> = [];
   for (const item of items.slice(0, end)) {
-    if ((item.kind !== "row" || item.apart === true) && body.length > 0) body.push(null);
+    if (!tight && (item.kind !== "row" || item.apart === true) && body.length > 0) body.push(null);
+    // It only stands for an empty row.
+    if (tight && item.kind === "heading" && item.text === "") continue;
     body.push(item);
   }
-  return { body, pinned };
+  return { body, pinned, tight };
 }
 
-export const pinnedHeight = ({ pinned }: Arranged) => (pinned.length > 0 ? 2 : 0);
+/** The row above them says what is hidden below the body, so it can only go where nothing is. */
+export function pinnedHeight({ body, pinned, tight }: Arranged, height: number): number {
+  if (pinned.length === 0) return 0;
+  return tight === true && body.length < height ? 1 : 2;
+}
 
 /** Body lines in sight. One row says how many more there are, unless the row above the pinned folds does. */
 export function visibleRows(list: Arranged, height: number): number {
-  const room = height - pinnedHeight(list);
+  const room = height - pinnedHeight(list, height);
   return Math.max(1, list.pinned.length > 0 || list.body.length <= room ? room : room - 1);
 }
 

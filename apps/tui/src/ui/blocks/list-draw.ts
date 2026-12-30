@@ -109,7 +109,7 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
     if (marked) surface.text(x, y, [icon("bar")]);
     surface.text(x + 1, y, [
       icon(fold.open ? "open" : "closed"),
-      { text: ` ${fold.label}`, style: marked ? {} : QUIET },
+      { text: ` ${fold.label}`, style: fold.ink ? { ink: fold.ink } : marked ? {} : QUIET },
     ]);
     clickable(fold.key, x, y, cells);
   };
@@ -146,11 +146,12 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
   const below = count(list.body.slice(state.top + visible));
   if (below.lines > 0)
     surface.text(INDENT, shown.length, [quiet(`↓ ${below.lines} more`), ...calls(below.calling)]);
-  if (pinnedHeight(list) > 0) {
+  const pinned = pinnedHeight(list, height);
+  if (pinned > 0) {
     let x = 0;
     for (const fold of list.pinned) {
       const cells = INDENT + measure(fold.label) + 1;
-      drawFold(fold, x, shown.length + 1, cells);
+      drawFold(fold, x, shown.length + pinned - 1, cells);
       x += cells + 1;
     }
   }

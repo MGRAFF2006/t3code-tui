@@ -78,7 +78,7 @@ export const DEFAULTS: Settings = {
   quits: "once",
   listColumns: ["state", "project", "machine", "age"],
   listOrder: "changed",
-  listParts: "none",
+  listParts: "working",
   hiddenTags: [],
   toolCalls: "all",
   backgroundUpdates: "shown",
@@ -139,7 +139,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
       ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
       : DEFAULTS.listColumns,
     listOrder: oneOf(raw.listOrder, ["changed", "created"], "changed"),
-    listParts: oneOf(raw.listParts, ["none", "working", "project"], "none"),
+    listParts: oneOf(raw.listParts, ["working", "none", "project"], "working"),
     hiddenTags: Array.isArray(raw.hiddenTags)
       ? raw.hiddenTags.filter((tag): tag is string => typeof tag === "string")
       : [],

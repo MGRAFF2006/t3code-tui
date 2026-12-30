@@ -50,8 +50,8 @@ export const listSettings = (app: App): ReadonlyArray<Setting> => [
     app,
     "listParts",
     [
+      ["working", "working apart", "below the others, as in T3's own apps"],
       ["none", "none", "one list in T3's order"],
-      ["working", "working apart", "below the others"],
       ["project", "by project"],
     ],
     {

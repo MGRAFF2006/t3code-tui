@@ -1,6 +1,6 @@
 60x15, cursor 38,13
 ------------------------------------------------------------
- Threads                     laptop offline   2 need you ^G
+ Threads   homelab-dev, l…   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
  ! Add keyboard control for penalties   scoreboard      11m
@@ -10,32 +10,32 @@
  ✓ Golden score timer drifts after a…   scoreboard      30m
  ○ Plan the switch to ZFS mirrors       homelab          2d
    Move member list to server renderi…  judo-club-site   2h
-   ↓ 1 more
- ▸ 1 snoozed   ▸ 61 settled
+   ↓ 2 more
+ ▸ Snoozed 1   ▸ Settled 61
  Rename thread ─────────────────────────────────────────────
  ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
+ aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
- f ddddddddddddddddddddd                ddddddd          dd
- f ddddddddddddddddddddddddddddddddddd  ddddddd         ddd
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
- f dddddddddddddddddddddddddddddd       ddddddd          dd
-   ddddddddddddddddddddddddddddddddddd  dddddddddddddd   dd
-   dddddddd
- ddddddddddd   dddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb      bbb
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb
+ f bbbbbbbbbbbbbbbbbbbbb                bbbbbbb          bb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb         bbb
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb      bbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       bbbbbbb          bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb
+   bbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  h
- aaaaaddddddd   aaaddddd
+ aaaaabbbbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
-b  woke
-c  needs bold
-d  quiet
+b  quiet
+c  woke
+d  needs bold
 e  rule
 f  quiet bold
 g  done bold

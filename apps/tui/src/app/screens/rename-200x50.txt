@@ -1,6 +1,6 @@
 200x50, cursor 112,48
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads                                 laptop offline │                                                                                                               2 need you ^G
+ Threads   homelab-dev, laptop           laptop offline │                                                                                                               2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
  ! Add keyboard control for penal…  scoreboard      11m │
@@ -12,9 +12,9 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
- ▸ 1 snoozed   ▸ 61 settled                             │
+   Working 0                                            │
                                                         │
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
                                                         │
                                                         │
@@ -47,66 +47,66 @@
                                                         │
                                                         │
                                                         │
-────────────────────────────────────────────────────────│───────────────── Rename thread ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+───────────────────────────────────────────── 9 threads │───────────────── Rename thread ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
  scoreboard  Pinned                                     │                  ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back                                                                                                                                                                ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                                                                                                               ddddddddddeee
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeee       ee c
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee  eee c
- f eeeeeeeeeeeeeeeeeeeee            eeeeeee          ee c
- f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee         eee c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeee      eee c
- f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee          ee c
-   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
- f eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
-                                                        c
- eeeeeeeeeee   eeeeeeeeeeee                             c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
-                                                        c                    aaeeeeeeeeeeeeeeeeeeee
-                                                        c                    aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc aaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-           eeeeeeee                                     c                  h
- aaaaaeeeeeee   aaaeeeee                                                                                                                                                                aaeeeeeeeeeeeee
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                                                                                                               eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
+                                                        d
+   bbbbbbbbb                                            d
+                                                        d
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d                    aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d                    aabbbbbbbbbbbbbbbbbbbb
+                                                        d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd aaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+           bbbbbbbb                                     d                  h
+ aaaaabbbbbbb   aaabbbbb                                                                                                                                                                aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  needs bold
-e  quiet
+b  quiet
+c  woke
+d  rule
+e  needs bold
 f  quiet bold
 g  done bold
 h  accent bold

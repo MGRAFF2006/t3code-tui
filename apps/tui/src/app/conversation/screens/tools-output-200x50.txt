@@ -1,6 +1,6 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+ Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ▎  Golden score timer drifts afte…  scoreboard      now │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
    Größere Anzeige für 日本語 nam…  scoreboard       1h │                    fix it.
@@ -12,9 +12,9 @@
    Move member list to server ren…  judo-club-site   2h │                      Read    src/clock/useMatchClock.ts                                                                0.1s
  ○ Refactor the alert rules         homelab          1d │                      Read    src/clock/useMatchClock.test.ts and 4 more                                                0.4s
                                                         │                 ▎  ✗ Ran     vp test run src/clock                                                                      21s
- ▸ 1 snoozed   ▸ 61 settled                             │                 ▎            FAIL  useMatchClock > keeps time over a pause
+   Working 0                                            │                 ▎            FAIL  useMatchClock > keeps time over a pause
                                                         │                 ▎            expected 175000 to be 175412
-                                                        │                 ▎                at clock.ts:1:7
+ ▸ Snoozed 1   ▸ Settled 61                             │                 ▎                at clock.ts:1:7
                                                         │                 ▎                at clock.ts:2:7
                                                         │                 ▎                at clock.ts:3:7
                                                         │                 ▎                at clock.ts:4:7
@@ -47,65 +47,65 @@
                                                         │                 ▎                at clock.ts:31:7
                                                         │                 ▎                at clock.ts:32:7
                                                         │
-────────────────────────────────────────────────────────│───────────────── ↓ 15 more, End for latest ────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
+───────────────────────────────────────────── 9 threads │───────────────── ↓ 15 more, End for latest ────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                        ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-d                                   dddddddddd      ddd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
-   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                    aaaaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  d ddddddddddddddddd                                                                                  ddddd
- f ddddddddddddddddddddd            ddddddd          dd c
- f dddddddddddddddddddddddddddddd   ddddddd         ddd c                  d dddddddddddddddddddddddddddd                                                               ddddddddddddd
- f dddddddddddddddddddddddddddddd   ddddddd          dd c                      dddddddd                                                                                          dddd
-   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                      dddddddd                                                                                          dddd
- f dddddddddddddddddddddddd         ddddddd          dd c                      dddddddd                                                                                          dddd
-                                                        c                 g  h dddddddd                                                                                           ddd
- ddddddddddd   dddddddddddd                             c                 g            ddddddddddddddddddddddddddddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            ddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c                 g            dddddddddddddddddddd
-                                                        c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
-           dddddddddddddddddd                           c                  c ddddddddddddddddddddddddddddddddddddddddddd
- aaddddd   aaaaadddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                                                                                        addddddddd
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+b                                   bbbbbbbbbb      bbb d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                    aaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  b bbbbbbbbbbbbbbbbb                                                                                  bbbbb
+ f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                               bbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                      bbbbbbbb                                                                                          bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
+                                                        d                 g  h bbbbbbbb                                                                                           bbb
+   bbbbbbbbb                                            d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbbb
+                                                        d
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
+           bbbbbbbbbbbbbbbbbb                           d                  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb   abbbbbbbbb   aaabbbbbbbbbbbbbb                                                                                        abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  quiet bold
 g  accent

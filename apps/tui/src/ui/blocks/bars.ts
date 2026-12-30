@@ -36,6 +36,8 @@ export interface Title {
   readonly where?: string;
   /** Behind that, in colours of its own: `+42 −11`. */
   readonly more?: ReadonlyArray<Span>;
+  /** `where` also stands in a narrow window. */
+  readonly always?: boolean;
 }
 
 /** Below this there is only room for the title itself. */
@@ -60,11 +62,14 @@ export function drawTitle(
   if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
   let left = room - used;
   const where: ReadonlyArray<Span> =
-    width >= WHERE_FROM && (title.where || title.more)
+    (width >= WHERE_FROM || title.always === true) && (title.where || title.more)
       ? [quiet(title.where ?? ""), ...(title.more ?? [])]
       : [];
-  if (where.length > 0 && left - 3 >= LEAST)
-    left -= 3 + surface.text(x + 1 + used + 3, y, where, undefined, left - 3);
+  // A name that always stands there leaves room for what is wrong.
+  const kept = title.always === true && soft.length > 0 ? spansWidth(soft) + 3 : 0;
+  const most = left - 3 - kept;
+  if (where.length > 0 && most >= LEAST)
+    left -= 3 + surface.text(x + 1 + used + 3, y, where, undefined, most);
   const softWidth = Math.min(spansWidth(soft), left - 3);
   if (softWidth >= LEAST) surface.text(x + 1 + room - softWidth, y, soft, undefined, softWidth);
 }

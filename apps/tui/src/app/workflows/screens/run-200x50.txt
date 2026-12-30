@@ -1,6 +1,6 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads                                 laptop offline │                  Timer drifts after a pause   issue-to-pr                                                     2 need you ^G
+ Threads   homelab-dev, laptop           laptop offline │                  Timer drifts after a pause   issue-to-pr                                                     2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Waits for you: Which way?                                                                  since 20m 00s
  ! Add keyboard control for penal…  scoreboard      11m │                 ▎  About Timer drifts after a pause
@@ -12,9 +12,9 @@
    Move member list to server ren…  judo-club-site   2h │                    Steps
  ○ Refactor the alert rules         homelab          1d │                  ✓ Read the issue                                                                                    3m 00s
                                                         │                    The timer starts again on every resume.
- ▸ 1 snoozed   ▸ 61 settled                             │                  ✓ Plan                                                                                              3m 00s
+   Working 0                                            │                  ✓ Plan                                                                                              3m 00s
                                                         │                  ✓ Write the change                                                                          thread  3m 00s
-                                                        │                  ● Test                                                                                             11m 00s
+ ▸ Snoozed 1   ▸ Settled 61                             │                  ● Test                                                                                             11m 00s
                                                         │
                                                         │                    What it touched
                                                         │                    Timer drifts after a pause                                                                          open
@@ -47,65 +47,65 @@
                                                         │
                                                         │
                                                         │
-────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────────────────────── 3 steps done ──────────────────
+───────────────────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────────────────────────────────────────────────── 3 steps done ──────────────────
  scoreboard  Pinned                                     │
  ↑↓ move   Enter open   i answer   m actions   Esc back                                                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddd                                                     eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fg                                                                                            ddddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                 f  dddddddddddddddddddddddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
- h ddddddddddddddddddddd            ddddddd          dd c                  g aaaaaaaaaa                                                                                            dd
- h dddddddddddddddddddddddddddddd   ddddddd         ddd c                                                     aaaaaaaa
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    jjjjjjjjj
- h dddddddddddddddddddddddddddddd   ddddddd          dd c
-   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    aaaaa
- h dddddddddddddddddddddddd         ddddddd          dd c                  k                                                                                                   dddddd
-                                                        c                    ddddddddddddddddddddddddddddddddddddddd
- ddddddddddd   dddddddddddd                             c                  k                                                                                                   dddddd
-                                                        c                  k                                                                                           dddddddddddddd
-                                                        c                  l                                                                                                  ddddddd
-                                                        c
-                                                        c                    aaaaaaaaaaaaaaa
-                                                        c                                                                                                                        dddd
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddd cccccccccccccccccc
-           dddddddd                                     c
- aaddddd   aaaaaddddd   addddddd   adddddddd   aaaddddd                                                                                                                                      addddddddd
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb                                                     eeeeeeeeeebbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fg                                                                                            bbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 f  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ h bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                  g aaaaaaaaaa                                                                                            bb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                                                     aaaaaaaa
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    jjjjjjjjj
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    aaaaa
+ h bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                  k                                                                                                   bbbbbb
+                                                        d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbb                                            d                  k                                                                                                   bbbbbb
+                                                        d                  k                                                                                           bbbbbbbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                  l                                                                                                  bbbbbbb
+                                                        d
+                                                        d                    aaaaaaaaaaaaaaa
+                                                        d                                                                                                                        bbbb
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+                                                        d
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbb dddddddddddddddddd
+           bbbbbbbb                                     d
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb                                                                                                                                      abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  woke
-c  rule
-d  quiet
+b  quiet
+c  woke
+d  rule
 e  needs bold
 f  accent
 g  needs

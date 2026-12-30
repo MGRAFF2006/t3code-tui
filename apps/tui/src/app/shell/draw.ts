@@ -137,6 +137,8 @@ interface StatusRow {
   /** Behind that: how much is hidden below. */
   readonly more?: ReadonlyArray<Span>;
   readonly right: ReadonlyArray<Span>;
+  /** What a click on the left words does. */
+  readonly run?: () => void;
 }
 
 function statusOf(options: DrawPage, width: number, below: number): StatusRow {
@@ -258,7 +260,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   if (sheet === null && active) {
     const cells = spansWidth(status.left);
     // Tab goes to what waits and back, and so does a click on the words about it.
-    if (dock) press(column.x + 1, foot, cells, page.moves?.other);
+    press(column.x + 1, foot, cells, dock ? page.moves?.other : status.run);
     const edgeOf = page.moves?.edge;
     if (edgeOf) press(column.x + 1 + cells, foot, spansWidth(more), () => edgeOf("end"));
   }
