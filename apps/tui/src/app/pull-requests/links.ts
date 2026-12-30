@@ -3,9 +3,10 @@ import type { LinkedIssue } from "../../client/areas/issues/types.ts";
 import type { LinkedPullRequest } from "../../client/areas/pulls/types.ts";
 import type { ThreadHandle } from "../../client/types.ts";
 import type { Conversation } from "../conversation/types.ts";
+import type { DiffPage } from "../diff/page.ts";
 import type { Action, App } from "../types.ts";
 import { openIssue } from "./issue-page.ts";
-import { openPull } from "./pull-page.ts";
+import { openPull, openPullAt } from "./pull-page.ts";
 
 const threadOf = (app: App): ThreadHandle | null => {
   const page = app.page();
@@ -13,6 +14,24 @@ const threadOf = (app: App): ThreadHandle | null => {
 };
 const pullsOf = (app: App) => threadOf(app)?.get().pullRequests ?? [];
 const issuesOf = (app: App) => threadOf(app)?.get().issues ?? [];
+
+/** The pull request of the branch whose changes are open. */
+function branchPull(app: App) {
+  const page = app.page();
+  const pull = page.places().includes("diff")
+    ? (page as DiffPage).repository.state().pullRequest
+    : null;
+  const thread = page.thread?.();
+  const projectId = thread && app.rowOf(thread)?.projectId;
+  // `/owner/name/pull/4`, `/group/name/-/merge_requests/4`
+  const repository =
+    pull && URL.canParse(pull.url)
+      ? /^\/(.+?)\/(?:-\/)?[^/]+\/\d+\/?$/u.exec(new URL(pull.url).pathname)?.[1]
+      : undefined;
+  return pull && projectId && repository !== undefined
+    ? { from: { environmentId: thread.environmentId, projectId }, pull: { ...pull, repository } }
+    : null;
+}
 
 function choose<A extends { readonly key: string; readonly title: string }>(
   app: App,
@@ -80,6 +99,17 @@ export function watch(app: App, handle: ThreadHandle, pull: LinkedPullRequest): 
 }
 
 export const linkActions: ReadonlyArray<Action> = [
+  {
+    id: "diff.pull",
+    name: (app) => `Open pull request #${branchPull(app)?.pull.number}`,
+    terms: ["pr", "review", "merge"],
+    on: "diff",
+    when: (app) => branchPull(app) !== null,
+    run: (app) => {
+      const found = branchPull(app);
+      if (found) openPullAt(app, found.from, found.pull);
+    },
+  },
   {
     id: "thread.pull",
     name: (app) =>
