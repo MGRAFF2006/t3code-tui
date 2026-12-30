@@ -37,6 +37,7 @@ import { createSender } from "./send.ts";
 import { watchNewThreadDefaults } from "./new-thread-defaults.ts";
 import { createSignal, keepRows } from "./signal.ts";
 import { startThread } from "./start.ts";
+import { createPace } from "./pace.ts";
 import { createPicks } from "./picks.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
 import { createTriage } from "./triage.ts";
@@ -66,6 +67,7 @@ export function startLive(
   const overview = createSignal(shown);
   const sshQuestions = createSshQuestions();
   const attention = createAttention();
+  const pace = createPace();
   const atoms = createAtoms(folders, sshQuestions, attention);
   const registry = AtomRegistry.make();
   const stops: Array<() => void> = [];
@@ -160,6 +162,7 @@ export function startLive(
     registry,
     outbox,
     picks,
+    pace,
     sender,
     uploads,
     keepFile: files.add,
@@ -209,6 +212,7 @@ export function startLive(
   const client: EarlyClient = {
     overview,
     attend: async (active) => attention.set(active),
+    watched: async (isWatched) => pace.set(isWatched),
     attach: files.add,
     uploads: uploads.states,
     wantUploads: uploads.want,

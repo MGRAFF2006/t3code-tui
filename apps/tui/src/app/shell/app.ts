@@ -108,6 +108,7 @@ export function createApp(options: AppOptions): RunningApp {
   let titleMark: string | null = null;
   /** While somebody else has the screen nothing on it counts as read. */
   let watched = true;
+  let wasFront = true;
   /** What the machines were told. In `$EDITOR` somebody is still there, so that changes nothing. */
   let attends = true;
   const attend = (isHere: boolean) => {
@@ -341,7 +342,12 @@ export function createApp(options: AppOptions): RunningApp {
 
   /** Pages learn when they come on screen and when they leave it. */
   const show = (pages: ReadonlyArray<Page>) => {
-    const next = watched && alerts.isFront() ? pages : [];
+    const isFront = watched && alerts.isFront();
+    if (isFront !== wasFront) {
+      wasFront = isFront;
+      void client.watched(isFront);
+    }
+    const next = isFront ? pages : [];
     for (const page of onScreen) if (!next.includes(page)) page.hidden?.();
     for (const page of next) if (!onScreen.includes(page)) page.shown?.();
     onScreen = next;
@@ -349,10 +355,11 @@ export function createApp(options: AppOptions): RunningApp {
   };
 
   const schedule = (pages: ReadonlyArray<Page>) => {
-    const every =
-      typeof running.at(-1)?.words === "function" || pages.some((page) => page.ticking?.())
-        ? SECOND
-        : MINUTE;
+    // Nobody reads seconds in a window they do not see. What the threads do is still drawn as it comes.
+    const isCounting =
+      wasFront &&
+      (typeof running.at(-1)?.words === "function" || pages.some((page) => page.ticking?.()));
+    const every = isCounting ? SECOND : MINUTE;
     if (stopTick !== null && tickEvery === every) return;
     stopTick?.();
     tickEvery = every;

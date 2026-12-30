@@ -268,6 +268,7 @@ const PASSED_ON = [
   "renameMachine",
   "setMachineIcon",
   "attend",
+  "watched",
   "canShare",
   "shareThread",
   "stopSharing",

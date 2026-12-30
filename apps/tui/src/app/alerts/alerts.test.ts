@@ -1,5 +1,5 @@
 /** What reaches somebody who does not look at the terminal. */
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 const AWAY = { type: "focus", focused: false } as const;
@@ -53,8 +53,13 @@ it("a terminal that never says whether it is in front counts as left after two m
     settings: { notifications: true },
     screen: { capabilities: { focusEvents: false } },
   });
+  const watched = vi.spyOn(test.client, "watched");
   await begin(test);
   await test.pass(3 * 60_000);
+  // Open threads change less often then.
+  expect(watched).toHaveBeenLastCalledWith(false);
   await finish(test);
   expect(news(test)[0]).toMatch(/^Thread completed: /u);
+  await test.play("<down>");
+  expect(watched).toHaveBeenLastCalledWith(true);
 });

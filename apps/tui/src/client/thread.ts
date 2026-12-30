@@ -44,6 +44,7 @@ import { createFeed } from "./feed.ts";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import { chosenModel } from "./chosen-model.ts";
 import { modelLabel } from "./models.ts";
+import type { Pace } from "./pace.ts";
 import type { Picks } from "./picks.ts";
 import type { Outbox } from "./outbox.ts";
 import { backgroundOf, mergeTargetOf, parentOf } from "./relatives.ts";
@@ -55,7 +56,6 @@ import type { ChildRequest, ModelChoice, OpenThread, Signal, ThreadRef } from ".
 import { liveRunsOf, threadControls } from "./view.ts";
 import type { LiveThread } from "./worker/protocol.ts";
 
-const FRAME_MS = 33;
 /**
  * Older pages stay in memory until five minutes after the thread closes; client-runtime has no way to let go of them
  * earlier. An entry takes about 7 kB with short messages, so this is some 35 MB.
@@ -69,6 +69,7 @@ export interface ThreadServices {
   readonly discardDraft: (key: string, text: string) => void;
   readonly outbox: Outbox;
   readonly picks: Picks;
+  readonly pace: Pace;
   readonly sender: Sender;
   readonly uploads: Uploads;
   /** A file for a message, copied here. */
@@ -370,8 +371,13 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   };
   const changed = () => {
     if (closed || timer !== null) return;
-    timer = setTimeout(emit, Math.max(0, FRAME_MS - (performance.now() - emittedAt)));
+    timer = setTimeout(emit, Math.max(0, services.pace.every() - (performance.now() - emittedAt)));
   };
+  stops.push(
+    services.pace.onWatched(() => {
+      if (timer !== null) emit();
+    }),
+  );
   const attach = () => {
     if (stopState !== null || notCreated()) return;
     stopState = registry.subscribe(stateAtom, changed);

@@ -708,6 +708,7 @@ export function createFakeClient(
       (environmentId) => on(environmentId)[0]?.row.ref ?? null,
     ),
     attend: async () => {},
+    watched: async () => {},
     draftsOf: (environmentId) => {
       const titles = [...entries.values()]
         .filter(({ row }) => row.ref.environmentId === environmentId && row.hasDraft)

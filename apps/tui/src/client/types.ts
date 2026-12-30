@@ -608,6 +608,8 @@ export interface T3Client
    * leave off what they only do for a person: fetching to see how branches stand, limits, pull requests, dev servers.
    */
   attend(active: boolean): Promise<void>;
+  /** Whether somebody can see this window, as far as the terminal tells. If not, open threads change less often. */
+  watched(isWatched: boolean): Promise<void>;
   /**
    * Drafts of a machine, which `forget` deletes, also those of other windows. By the title of their thread, or by their
    * first line when the thread is not listed, as for a machine that is switched off.

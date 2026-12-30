@@ -150,6 +150,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });
 
   let isLeft = false;
+  /** What the machine was told that somebody has seen. */
+  let seenUpTo = 0;
   const go = (next: Where) => {
     if (next === "request") place.begunBefore = false;
     place.where = next;
@@ -454,6 +456,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const { upTo, loading } = handle.get();
       if (!place.hasEntries || loading || upTo === 0 || !view.endWasDrawn()) return;
       visits.drawn(handle.get());
+      // A thread at work is drawn every second. The same news needs saying once.
+      if (upTo === seenUpTo) return;
+      seenUpTo = upTo;
       handle.seen(upTo);
     },
     opened: () => {
@@ -472,6 +477,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     hidden: () => {
       visits.leave();
       if (isElsewhere()) place.wentAway = true;
+      seenUpTo = 0;
       handle.hidden();
     },
     line: () => {
