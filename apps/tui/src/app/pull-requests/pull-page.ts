@@ -57,11 +57,12 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     changes += 1;
   };
   const pieces = () => {
-    const { details, threads } = pull.get();
+    const { details, threads, stack } = pull.get();
     if (!details) return [];
     const by = [
       details,
       threads,
+      stack,
       guide.get(),
       runs.get(),
       changes,
@@ -75,6 +76,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
           threads,
           guide: guide.get(),
           runs: runs.get(),
+          number: ref.number,
+          stack,
           now: app.clock.now(),
           isOpen,
         }),
@@ -147,7 +150,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
         return isOpen(about.key, about.key === "checks" && opensAtStart()) ? "close" : "open";
       const long = longOf(about);
       if (long) return isOpen(long, false) ? "close" : "open";
-      if (about.kind === "changes" || ["commit", "link", "run"].includes(about.kind)) return "open";
+      if (about.kind === "changes" || ["commit", "link", "run", "layer"].includes(about.kind))
+        return "open";
       if (about.kind === "guide")
         return guide.get().guide ? "open" : guide.get().writingSince === null ? "write one" : null;
       return about.kind === "check" && about.check.url !== null ? "see its log" : null;
@@ -159,6 +163,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
       else if (about.kind === "changes") openReview(app, ref);
       else if (about.kind === "commit") openReview(app, ref, { commit: about });
       else if (about.kind === "run") openRun(app, about.run);
+      else if (about.kind === "layer" && about.number !== ref.number)
+        openPull(app, { ...ref, number: about.number });
       else if (about.kind === "guide") {
         if (guide.get().guide) openReview(app, ref, { byGuide: true });
         else if (guide.get().writingSince === null) askToWrite(app, guide, ref.number);

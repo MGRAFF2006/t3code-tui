@@ -29,6 +29,7 @@ export type PullAbout =
   | { readonly kind: "commit"; readonly sha: string; readonly subject: string }
   | { readonly kind: "link"; readonly index: number }
   | { readonly kind: "run"; readonly run: AboutRun }
+  | { readonly kind: "layer"; readonly number: number }
   | { readonly kind: "remark"; readonly remark: Remark }
   | { readonly kind: "thread"; readonly thread: DiscussedThread };
 
@@ -37,6 +38,8 @@ export interface PullParts {
   readonly threads: PullRequestState["threads"];
   readonly guide: ReviewGuideState;
   readonly runs: ReadonlyArray<AboutRun>;
+  readonly number: number;
+  readonly stack: PullRequestState["stack"];
   readonly now: number;
   readonly isOpen: (key: string, otherwise: boolean) => boolean;
 }
@@ -306,6 +309,27 @@ function discussionPieces({ details, now, isOpen }: PullParts): ReadonlyArray<Pi
     : pieces;
 }
 
+/** The pull requests it builds on and those that build on it, the lowest first. */
+function stackPieces({ stack, number }: PullParts): ReadonlyArray<Piece<PullAbout>> {
+  if (stack === null || stack.layers.length < 2) return [];
+  return stack.layers.map((layer, index) => ({
+    about: { kind: "layer", number: layer.number },
+    part: {
+      tight: index > 0,
+      block: block(`layer:${layer.number}`, (width) => {
+        const isThis = layer.number === number;
+        const state = layer.draft && layer.state === "open" ? "draft" : layer.state;
+        const right = [quiet(isThis ? "this one" : state)];
+        const name = `${index === 0 ? "Stack" : "     "}  `;
+        const at = `#${layer.number}  `;
+        const room = width - INDENT - name.length - at.length - 2 - spansWidth(right);
+        const title = shorten(layer.title ?? "", Math.max(8, room));
+        return [row(null, [quiet(`${name}${at}`), isThis ? bold(title) : { text: title }], right)];
+      }),
+    },
+  }));
+}
+
 /** One row: the guide there is, the one that is written, or why the last try gave none. */
 function guidePieces({ guide: state, now }: PullParts): ReadonlyArray<Piece<PullAbout>> {
   const { guide, writingSince, failed } = state;
@@ -379,6 +403,7 @@ export function pullPieces(input: PullParts): ReadonlyArray<Piece<PullAbout>> {
       },
     },
     ...guidePieces(input),
+    ...stackPieces(input),
     ...threadPieces(threads, (index): PullAbout => ({ kind: "link", index })),
     ...runPieces(input.runs, now, (run): PullAbout => ({ kind: "run", run })).map((piece) =>
       threads.length > 0 ? { ...piece, part: { ...piece.part, tight: true } } : piece,

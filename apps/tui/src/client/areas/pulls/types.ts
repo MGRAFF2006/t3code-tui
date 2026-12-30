@@ -39,6 +39,7 @@ export interface PullRequestRow {
   /** Your review was asked for. */
   readonly forYou: boolean;
   readonly mine: boolean;
+  readonly createdAt: number;
   readonly updatedAt: number;
 }
 
@@ -47,11 +48,13 @@ export interface PullRequestSearch {
   readonly involvement: PullRequestInvolvement;
   /** Words, and GitHub's qualifiers such as `label:bug author:kim draft:true`. */
   readonly query: string;
+  /** Of what is loaded: the forge itself only knows the last change. */
+  readonly sort: "updated" | "newest" | "oldest";
 }
 
 export interface PullRequestListView {
   readonly search: PullRequestSearch;
-  /** Of all machines, newest first. The same one on two machines is listed once. */
+  /** Of all machines. The same one on two machines is listed once. */
   readonly rows: ReadonlyArray<PullRequestRow>;
   readonly loading: boolean;
   readonly more: boolean;
@@ -156,7 +159,35 @@ export interface PullRequestDetails {
     readonly reviewers: boolean;
     readonly react: boolean;
     readonly markViewed: boolean;
+    readonly artifacts: boolean;
   };
+}
+
+/** Pull requests that build on each other, from the one on `base` upwards. */
+export interface Stack {
+  readonly number: number;
+  readonly base: string;
+  readonly layers: ReadonlyArray<{
+    readonly number: number;
+    readonly title: string | null;
+    readonly state: "open" | "closed" | "merged";
+    readonly draft: boolean;
+    readonly headSha: string | null;
+  }>;
+  /** The forge merges a layer together with the open ones below it: their numbers. null: it cannot do that. */
+  readonly merges: ReadonlyArray<number> | null;
+  /** Why these cannot be merged now. */
+  readonly blocked: string | null;
+}
+
+/** Something an agent or a workflow put beside a pull request, such as a report. */
+export interface Artifact {
+  readonly name: string;
+  readonly author: string | null;
+  readonly sha: string | null;
+  /** Markdown. null: only the browser shows it. */
+  readonly text: string | null;
+  readonly url: string | null;
 }
 
 export interface PullRequestState {
@@ -170,6 +201,8 @@ export interface PullRequestState {
     readonly title: string;
     readonly settled: boolean;
   }>;
+  /** null: it is in none, or that is not known yet. */
+  readonly stack: Stack | null;
 }
 
 /** Something that can be switched on or off, such as a label or a reviewer. */
@@ -197,6 +230,8 @@ export interface PullRequest extends Signal<PullRequestState> {
       readonly updateMethod?: PullRequestUpdateMethod;
       /** The commit the person decided on. Left out: the newest one this client knows. */
       readonly headSha?: string | null;
+      /** For a merge: the stack the person saw. Without it one that belongs to a stack is not merged. */
+      readonly stack?: Stack | null;
     },
   ): Promise<Result>;
   edit(change: { readonly title?: string; readonly text?: string }): Promise<Result>;
@@ -233,6 +268,13 @@ export interface PullRequest extends Signal<PullRequestState> {
         /** false when own commits or edits there kept it from the newest state. */
         readonly current: boolean;
       }
+    | Failure
+  >;
+  /** For the newest commit, a few at a time from page 1. */
+  artifacts(
+    page: number,
+  ): Promise<
+    | { readonly ok: true; readonly artifacts: ReadonlyArray<Artifact>; readonly more: boolean }
     | Failure
   >;
   refresh(): void;

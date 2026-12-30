@@ -3,7 +3,10 @@ import { createProviderWorkspaceSnapshotRefreshAtomFamily } from "@t3tools/clien
 import { createEnvironmentCatalogAtoms } from "@t3tools/client-runtime/state/connections";
 import { createIssueTrackerEnvironmentAtoms } from "@t3tools/client-runtime/state/issue-trackers";
 import { createIssueEnvironmentAtoms } from "@t3tools/client-runtime/state/issues";
-import { createPullRequestEnvironmentAtoms } from "@t3tools/client-runtime/state/pull-requests";
+import {
+  createPullRequestEnvironmentAtoms,
+  createPullRequestStackAtomFamily,
+} from "@t3tools/client-runtime/state/pull-requests";
 import { createOrchestrationEnvironmentAtoms } from "@t3tools/client-runtime/state/orchestration";
 import { createEnvironmentPresentationAtoms } from "@t3tools/client-runtime/state/presentation";
 import {
@@ -67,6 +70,7 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
     catalogValueAtom: catalog.catalogValueAtom,
     snapshotAtom: commands.snapshotAtom,
   });
+  const pullRequests = createPullRequestEnvironmentAtoms(runtime);
   return {
     runtime,
     /** Runs an effect with the services of this client. */
@@ -98,7 +102,8 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
     vcs: createVcsEnvironmentAtoms(runtime),
     vcsActions: createVcsActionManager(runtime),
     sourceControl: createSourceControlEnvironmentAtoms(runtime),
-    pullRequests: createPullRequestEnvironmentAtoms(runtime),
+    pullRequests,
+    pullRequestStack: createPullRequestStackAtomFamily(runtime, pullRequests.refreshes),
     issues: createIssueEnvironmentAtoms(runtime),
     issueTrackers: createIssueTrackerEnvironmentAtoms(runtime),
     requests: createRequests(runtime),

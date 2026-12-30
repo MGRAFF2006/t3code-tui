@@ -93,7 +93,13 @@ export function aboutPull(pull: PullRequestRow): ReadonlyArray<Span> {
 const search = (
   state: PullRequestSearch["state"],
   involvement: PullRequestSearch["involvement"] = "all",
-): PullRequestSearch => ({ state, involvement, query: "" });
+): PullRequestSearch => ({ state, involvement, query: "", sort: "updated" });
+
+const ORDERS: ReadonlyArray<{ readonly sort: PullRequestSearch["sort"]; readonly name: string }> = [
+  { sort: "updated", name: "Last changed first" },
+  { sort: "newest", name: "Newest first, not last changed" },
+  { sort: "oldest", name: "Oldest first" },
+];
 
 export const PULL_VIEWS = {
   id: "pulls",
@@ -106,7 +112,12 @@ export const PULL_VIEWS = {
     { name: "Closed without merging", search: search("closed") },
     { name: "All", search: search("all") },
   ],
+  switches: (now: PullRequestSearch) =>
+    ORDERS.filter(({ sort }) => sort !== now.sort).map(({ sort, name }) => ({
+      name,
+      search: { ...now, sort },
+    })),
 };
 const INVOLVED = { all: "", reviewing: ", for your review", authored: ", yours" } as const;
-export const pullSearchWords = ({ state, involvement }: PullRequestSearch) =>
-  `${state === "all" ? "open and done" : state}${INVOLVED[involvement]}`;
+export const pullSearchWords = ({ state, involvement, sort }: PullRequestSearch) =>
+  `${state === "all" ? "open and done" : state}${INVOLVED[involvement]}${sort === "updated" ? "" : `, ${sort} first`}`;

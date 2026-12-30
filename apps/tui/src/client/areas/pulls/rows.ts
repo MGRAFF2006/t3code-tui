@@ -70,6 +70,7 @@ export function pullRequestRow(
     conflicts: entry.mergeability === "conflicting",
     forYou: entry.viewerReviewRequested,
     mine: same(viewer, entry.author?.login),
+    createdAt: Date.parse(entry.createdAt),
     updatedAt: Date.parse(entry.updatedAt),
   };
 }
@@ -181,6 +182,7 @@ export function pullRequestDetails(
       reviewers: capabilities.reviewers.request && may.requestReviewers,
       react: capabilities.reactions === true,
       markViewed: capabilities.viewedFiles !== undefined,
+      artifacts: capabilities.artifacts === true,
     },
   };
 }

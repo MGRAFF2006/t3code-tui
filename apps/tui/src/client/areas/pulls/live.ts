@@ -18,10 +18,18 @@ import { createSignal, keep } from "../../signal.ts";
 import { createDiff, type Loaded } from "../diffs/handle.ts";
 import { splitPatch } from "../diffs/patch.ts";
 import type { DiffFile } from "../diffs/types.ts";
+import type { Failure } from "../../types.ts";
 import { openLists } from "../paged-list.ts";
 import { openPullRequestList } from "./list.ts";
 import { pullRequestDetails } from "./rows.ts";
-import type { PullRequest, PullRequestArea, PullRequestRef, PullRequestState } from "./types.ts";
+import { headsOf, stackOf } from "./stack.ts";
+import type {
+  PullRequest,
+  PullRequestArea,
+  PullRequestRef,
+  PullRequestState,
+  Stack,
+} from "./types.ts";
 
 const UNREADABLE = "This pull request could not be read.";
 const NOT_DONE = "The forge did not do this.";
@@ -64,14 +72,21 @@ export function createPullRequests(services: Asker): PullRequestArea {
     const activityAtom = pullRequests.activity(target);
     const checksAtom = pullRequests.checks(target);
     const threadsAtom = pullRequests.linkedThreads(target);
+    const stackAtom = atoms.pullRequestStack(target);
 
     const detailNow = Atom.make((get) => {
       const detail = get(detailAtom);
       const checks = get(checksAtom);
       const activity = get(activityAtom);
+      const known = Option.getOrNull(AsyncResult.value(detail));
       return {
+        // A forge without stacks is not asked for one.
+        stack:
+          known?.capabilities.stacks === true
+            ? Option.getOrNull(AsyncResult.value(get(stackAtom)))
+            : null,
         detail: resolvePullRequestDetailChecks(
-          Option.getOrNull(AsyncResult.value(detail)),
+          known,
           Option.getOrNull(AsyncResult.value(checks)),
           true,
         ),
@@ -88,10 +103,11 @@ export function createPullRequests(services: Asker): PullRequestArea {
       problem: null,
       details: null,
       threads: [],
+      stack: null,
     });
     let read: string | null = null;
     const show = () => {
-      const { detail, activity, threads, failed, silent, waiting } = registry.get(detailNow);
+      const { detail, activity, threads, stack, failed, silent, waiting } = registry.get(detailNow);
       state.set(
         keep(state.get(), {
           ref,
@@ -113,6 +129,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
               title,
               settled: settled === true,
             })),
+          stack: stack && stackOf(stack, ref.number, detail?.capabilities.stackActions === true),
         }),
       );
     };
@@ -154,6 +171,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
       registry.refresh(activityAtom);
       registry.refresh(checksAtom);
       registry.refresh(threadsAtom);
+      if (registry.get(detailNow).detail?.capabilities.stacks) registry.refresh(stackAtom);
     };
     /** Runs a change and reads again what it touched. */
     const change = async (work: ReturnType<typeof act>) => {
@@ -168,11 +186,29 @@ export function createPullRequests(services: Asker): PullRequestArea {
       return result;
     };
     const headSha = () => registry.get(detailNow).detail?.headSha;
+    /** A plain merge of a layer also merges those below it, so nobody does that without having seen them. */
+    const unseenStack = async (seen: Stack | null | undefined): Promise<Failure | null> => {
+      if (seen || registry.get(detailNow).detail?.capabilities.stackActions !== true) return null;
+      const answered = atoms.pullRequestStack.answered(target);
+      if (!registry.get(answered)) registry.refresh(stackAtom);
+      const found = await askQuery(services, stackAtom, environmentId, NOT_DONE);
+      if (!found.ok) return found;
+      if (found.value !== null)
+        return failure("It belongs to a stack. Look at the stack on its page, then merge again.");
+      return registry.get(answered)
+        ? null
+        : failure("T3 still asks whether it belongs to a stack. Try again in a moment.");
+    };
 
     return {
       get: state.get,
       subscribe: state.subscribe,
-      act: (action, { headSha: decided, ...options } = {}) => {
+      act: async (action, { headSha: decided, stack, ...options } = {}) => {
+        const isMerge = action === "merge" || action === "enable-auto-merge";
+        const unseen = isMerge ? await unseenStack(stack) : null;
+        if (unseen) return unseen;
+        const inStack =
+          stack && stack.merges !== null && (isMerge || action === "disable-auto-merge");
         const sha = decided ?? headSha();
         const acted = changeRow(
           act(
@@ -183,6 +219,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
               ...reference,
               action,
               ...options,
+              ...(inStack ? { stackNumber: stack.number, expectedStackHeads: headsOf(stack) } : {}),
               // Nobody merges what they have not seen.
               ...(action === "merge" && sha !== undefined ? { expectedHeadSha: sha } : {}),
             },
@@ -431,6 +468,33 @@ export function createPullRequests(services: Asker): PullRequestArea {
           branch,
           path: worktreePath ?? project.workspaceRoot,
           current: isOnPullRequestHead,
+        };
+      },
+      artifacts: async (page) => {
+        const sha = headSha();
+        const found = await askQuery(
+          services,
+          pullRequests.artifacts({
+            environmentId,
+            input: { ...reference, page, ...(sha === undefined ? {} : { headSha: sha }) },
+          }),
+          environmentId,
+          "The artifacts could not be read.",
+        );
+        if (!found.ok) return found;
+        const { items, hasNextPage } = found.value;
+        const url = registry.get(detailNow).detail?.url ?? "";
+        return {
+          ok: true,
+          more: hasNextPage,
+          artifacts: items.map(({ number, name, author, commitSha, markdown }) => ({
+            name,
+            author,
+            sha: commitSha,
+            text: markdown,
+            // Only GitHub itself has a page for one.
+            url: url.startsWith("https://github.com/") ? `${url}/artifacts/${number}` : null,
+          })),
         };
       },
       refresh: () => void forget(ref).then(refresh),

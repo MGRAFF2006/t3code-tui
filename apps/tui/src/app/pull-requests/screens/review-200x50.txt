@@ -21,14 +21,14 @@
                                       │ ▸ 2 commits                                                              │   19   }
                                       │ ± Changed 4 files  +7 −4                                         ^D diff │   20
                                       │                                                                          │
-                                      │ ❯ kanako                                                              4h │ ▾ docs/Zeitmessung.md                                                     new  +3 −0
-                                      │   Does this also hold when the clock of the machine jumps?               │    1 + # Zeitmessung
+                                      │   Stack  #41  fix(timer): keep the exact rest                       open │ ▾ docs/Zeitmessung.md                                                     new  +3 −0
+                                      │          #43  feat(display): names in 日本語 and Umlaute        this one │    1 + # Zeitmessung
                                       │                                                                          │    2 +
-                                      │ ❯ kanako  src/timer/timer.ts, line 14                                 3h │    3 + Der Timer speichert das Ende, nicht den Rest.
-                                      │   Please say in the name that this is a point in time.                   │
+                                      │ ❯ kanako                                                              4h │    3 + Der Timer speichert das Ende, nicht den Rest.
+                                      │   Does this also hold when the clock of the machine jumps?               │
                                       │                                                                          │ ▾ src/timer/interval.ts                                               deleted  +0 −2
-                                      │                                                                          │    1 - export const TICK = 1000;
-                                      │                                                                          │    2 - export const start = () => setInterval(() => {}, TICK);
+                                      │ ❯ kanako  src/timer/timer.ts, line 14                                 3h │    1 - export const TICK = 1000;
+                                      │   Please say in the name that this is a point in time.                   │    2 - export const start = () => setInterval(() => {}, TICK);
                                       │                                                                          │
                                       │                                                                          │ ▾ src/timer/clock.ts  from src/timer/zeit.ts                          renamed  +0 −0
                                       │                                                                          │        Only the name changed.
@@ -72,13 +72,13 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c d ddddddddd                                                              cdddddddd
                                       c d                  eeeff                                         ddddddd cdddddddd
                                       c                                                                          c
-                                      c d aaaaaa                                                              dd c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
+                                      c   dddddddddddd                                                      dddd c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
+                                      c   ddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa        dddddddd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
                                       c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-                                      c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+                                      c d aaaaaa                                                              dd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaaaaa                                               dddddddddeeeff
-                                      c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                       c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaadddddddddddddddddddddddd                          dddddddddeeeff

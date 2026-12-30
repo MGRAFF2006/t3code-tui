@@ -44,11 +44,17 @@ export function openMerge(
   pull: PullRequest,
   action: "merge" | "enable-auto-merge" = "merge",
 ): void {
-  const { details, ref } = pull.get();
+  const { details, ref, stack } = pull.get();
   if (!details) return;
-  const { base, branch, commits, can } = details;
+  const { branch, commits, can } = details;
+  const layers = stack?.merges ?? null;
+  if (layers !== null && stack?.blocked != null) {
+    app.fail(stack.blocked);
+    return;
+  }
+  const base = layers === null ? details.base : stack!.base;
   const run = (mergeMethod: PullRequestMergeMethod) =>
-    void app.act(() => pull.act(action, { mergeMethod, headSha: details.headSha }), {
+    void app.act(() => pull.act(action, { mergeMethod, headSha: details.headSha, stack }), {
       busy: action === "merge" ? `Merging into ${base}` : "Switching it on",
       say:
         action === "merge"
@@ -61,7 +67,12 @@ export function openMerge(
     return;
   }
   // They may still be on their way.
-  const what = `${commits.length > 0 ? `${count(commits.length, "commit")} of ` : ""}${branch}.`;
+  const own = `${commits.length > 0 ? `${count(commits.length, "commit")} of ` : ""}${branch}.`;
+  // The forge does not merge a layer without those below it.
+  const what =
+    layers !== null && layers.length > 1
+      ? `It stands on others, and they are merged with it: ${layers.map((number) => `#${number}`).join(", ")}.`
+      : own;
   app.open({
     kind: "choose",
     title:

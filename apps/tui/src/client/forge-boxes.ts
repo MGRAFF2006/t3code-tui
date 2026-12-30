@@ -26,7 +26,7 @@ export const forgeAreas = (
     forward<PullRequestListView, PullRequestList>(
       bridge.watch<"pullRequests", PullRequestListView>("pullRequests", [search], {
         ...NOTHING_YET,
-        search: { state: "open", involvement: "all", query: "", ...search },
+        search: { state: "open", involvement: "all", query: "", sort: "updated", ...search },
       }),
       ["loadMore"],
       ["set", "refresh"],
@@ -71,6 +71,7 @@ export const forgeAreas = (
         truncated: false,
       }),
       ["patch"],
+        stack: null,
       ["refresh"],
     ),
   reviewGuide: (ref) =>
@@ -88,6 +89,7 @@ export const forgeAreas = (
     ),
   issues: (search) =>
     forward<IssueListView, IssueList>(
+        "artifacts",
       bridge.watch<"issues", IssueListView>("issues", [search], {
         ...NOTHING_YET,
         search: { state: "open", involvement: "all", query: "", sort: "updated", ...search },

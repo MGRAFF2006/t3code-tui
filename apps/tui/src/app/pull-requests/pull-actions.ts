@@ -7,6 +7,7 @@ import type {
 import type { ThreadRef } from "../../client/types.ts";
 import { browse } from "../browse.ts";
 import type { Action, App, Possible } from "../types.ts";
+import { openArtifacts } from "./artifacts.ts";
 import { pickChoices, pickReaction } from "./choices.ts";
 import { watch } from "./links.ts";
 import { pullList } from "./lists.ts";
@@ -329,6 +330,11 @@ export const pullActions: ReadonlyArray<Action> = [
         );
     },
   },
+  act("pull.artifacts", "Artifacts", ["report", "preview", "files"], {
+    can: ({ can }) => can.artifacts,
+    row: () => false,
+    run: (app, pull) => void openArtifacts(app, pull),
+  }),
   {
     id: "pull.browser",
     name: "Open in the browser",

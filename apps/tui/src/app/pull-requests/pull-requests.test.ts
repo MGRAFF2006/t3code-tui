@@ -233,3 +233,32 @@ describe("workflow runs", () => {
     expect(test.app.page().key).toContain("run-ask");
   });
 });
+
+describe("what goes with a pull request", () => {
+  it("shows the stack, and names every layer that a merge takes along", async () => {
+    const test = await open([80, 24], PULLS, "<down><enter>");
+    await test.play("/Stack", "<escape>");
+    expect(test.screen.text()).toContain("Stack  #41  fix(timer)");
+    await test.play("mmerge<enter>");
+    expect(test.screen.text()).toContain("they are merged with it: #41, #43.");
+    await test.play("<escape>", "<enter>");
+    await test.pass(0);
+    expect(test.screen.row(0)).toContain("#41 fix(timer)");
+  });
+
+  it("reads an artifact here", async () => {
+    const test = await open([80, 24], PULLS, "<enter>", "martifacts<enter>");
+    await test.pass(0);
+    expect(test.screen.text()).toContain("Messung der Pausen");
+    await test.play("<enter>");
+    expect(test.screen.text()).toContain("Zwölf Pausen: vorher 4 s zu lang");
+  });
+
+  it("orders the list by age", async () => {
+    const test = await open([80, 24], PULLS, "ooldest<enter>");
+    await test.pass(0);
+    expect(test.screen.row(0)).toContain("open, oldest first");
+    const lines = test.screen.text();
+    expect(lines.indexOf("chore: update")).toBeLessThan(lines.indexOf("fix(timer)"));
+  });
+});

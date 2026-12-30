@@ -13,6 +13,7 @@ import type {
   PullRequestRow,
   PullRequestState,
   Remark,
+  Stack,
 } from "./types.ts";
 
 const HOUR = 3_600_000;
@@ -24,6 +25,29 @@ const PEOPLE = [
   ["trainer-jo", "Johanna"],
 ] as const;
 const ok: Result = { ok: true };
+/** 43 stands on 41. */
+const STACK: Stack = {
+  number: 7,
+  base: "main",
+  layers: [
+    {
+      number: 41,
+      title: "fix(timer): keep the exact rest",
+      state: "open",
+      draft: false,
+      headSha: "9c0d1e2f3a4b",
+    },
+    {
+      number: 43,
+      title: "feat(display): names in 日本語 and Umlaute",
+      state: "open",
+      draft: false,
+      headSha: "9c0d1e2f3a4b",
+    },
+  ],
+  merges: [41, 43],
+  blocked: null,
+};
 
 const remark = (id: string, author: string, text: string, at: number): Remark => ({
   id,
@@ -64,6 +88,7 @@ function start(project: Project, now: number) {
     conflicts: false,
     forYou: false,
     mine: true,
+    createdAt: now - (60 - number) * 24 * HOUR,
     updatedAt: now - number * HOUR,
     ...rest,
   });
@@ -102,6 +127,7 @@ function start(project: Project, now: number) {
     draft,
     branch,
     base,
+    ref: { number },
     ...entry
   }: PullRequestRow): PullRequestDetails => {
     const open = state === "open";
@@ -208,6 +234,7 @@ function start(project: Project, now: number) {
         reviewers: open,
         react: true,
         markViewed: true,
+        artifacts: number === 41,
       },
     };
   };
@@ -249,6 +276,7 @@ export function fakePulls(
           row?.ref.number === 41
             ? [{ ref: thread, title: "Golden score timer drifts after a pause", settled: false }]
             : [],
+        stack: ref.number === 43 ? STACK : null,
       });
     open.set(key, state);
     const act = (
@@ -419,6 +447,27 @@ export function fakePulls(
           current: true,
           branch: row?.branch ?? "main",
         })),
+      artifacts: () =>
+        simulation.act("pulls.artifacts", ref.environmentId, () => ({
+          ok: true as const,
+          more: false,
+          artifacts: [
+            {
+              name: "Messung der Pausen",
+              author: "kanako",
+              sha: "9c0d1e2f3a4b",
+              text: "Zwölf Pausen: vorher **4 s** zu lang, jetzt **0 s**.",
+              url: `${row?.url}/artifacts/1`,
+            },
+            {
+              name: "Display before and after",
+              author: null,
+              sha: null,
+              text: null,
+              url: `${row?.url}/artifacts/2`,
+            },
+          ],
+        })),
       refresh: () => {},
       close: () => {},
     };
@@ -472,7 +521,7 @@ export function fakePulls(
       ),
     pullRequests: (first_ = {}) => {
       const state = createSignal<PullRequestListView>({
-        search: { state: "open", involvement: "all", query: "", ...first_ },
+        search: { state: "open", involvement: "all", query: "", sort: "updated", ...first_ },
         rows: [],
         loading: true,
         more: false,
@@ -495,15 +544,21 @@ export function fakePulls(
               problem: failed?.message ?? null,
               rows: failed
                 ? state.get().rows
-                : rows.filter(
-                    (row) =>
-                      (search.state === "all" || row.state === search.state) &&
-                      (search.involvement === "all" ||
-                        (search.involvement === "authored" ? row.mine : row.forYou)) &&
-                      `${row.title} ${row.branch} #${row.ref.number} ${row.labels.join(" ")}`
-                        .toLowerCase()
-                        .includes(words),
-                  ),
+                : rows
+                    .toSorted((a, b) =>
+                      search.sort === "updated"
+                        ? 0
+                        : (b.createdAt - a.createdAt) * (search.sort === "newest" ? 1 : -1),
+                    )
+                    .filter(
+                      (row) =>
+                        (search.state === "all" || row.state === search.state) &&
+                        (search.involvement === "all" ||
+                          (search.involvement === "authored" ? row.mine : row.forYou)) &&
+                        `${row.title} ${row.branch} #${row.ref.number} ${row.labels.join(" ")}`
+                          .toLowerCase()
+                          .includes(words),
+                    ),
             });
           });
       };
