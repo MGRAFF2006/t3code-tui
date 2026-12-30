@@ -36,6 +36,7 @@ import { copyActions, manageActions } from "./threads/manage.ts";
 import { tagActions } from "./threads/tags.ts";
 import { toolActions } from "./tools/actions.ts";
 import { usageActions } from "./usage/actions.ts";
+import { voiceActions } from "./voice/actions.ts";
 import { workflowActions } from "./workflows/actions.ts";
 import { yearActions } from "./year/page.ts";
 
@@ -47,6 +48,8 @@ export interface Surroundings {
 
 export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> => [
   { actions: moveActions },
+  // While something is read aloud ^C ends that first.
+  { actions: voiceActions },
   { actions: shellActions(columns) },
   { actions: paletteActions },
   { actions: threadActions },

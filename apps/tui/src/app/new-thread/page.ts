@@ -5,6 +5,7 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
+import { withSpoken } from "../voice/spoken.ts";
 import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
 import { mayNot } from "../rights.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
@@ -528,6 +529,16 @@ export function createNewThread(
           ]
         : ["new.start", "box.newLine", "app.options", "page.back", "new.another", "app.quit"],
     status: () => ({ left: [], right: [] }),
+    dictation: () =>
+      project && {
+        environmentId: project.environmentId,
+        projectId: project.id,
+        put: (text) => {
+          changeLine(withSpoken(line, text));
+          if (isClosed) save();
+          app.say(`Written into “New thread”. Nothing is sent yet.`);
+        },
+      },
     takesProject: (added) => useProject(added, added.path),
     line: () => ({
       state: line,

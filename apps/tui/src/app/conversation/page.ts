@@ -34,6 +34,8 @@ import { boxKey } from "./box-keys.ts";
 import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { readsOnly } from "./moved.ts";
+import { toDraft, withSpoken } from "../voice/spoken.ts";
+import { followEdit } from "./started-edit.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
@@ -145,6 +147,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const { requests, handleOf } = answering;
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });
 
+  let isLeft = false;
   const go = (next: Where) => {
     if (next === "request") begunBefore = false;
     where = next;
@@ -352,6 +355,20 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     openInBrowser,
     pasteImage: () => pasteImage(desk),
     editOutside: editOutside(app, box),
+    dictation: () => ({
+      environmentId: ref.environmentId,
+      projectId: app.rowOf(ref)?.projectId ?? null,
+      put: (text) => {
+        if (isLeft) {
+          toDraft(app, ref, text);
+          return;
+        }
+        if (box.mode()?.kind === "find") leaveMode("write");
+        else if (where === "read") go("write");
+        box.change(withSpoken(box.line(), text));
+        app.say("Written into your message. Nothing is sent yet.");
+      },
+    }),
     title: () => titleOf(desk),
     places: () => {
       arrive();
@@ -537,6 +554,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     options: () => threadOptions(app, handle, ref),
     close: () => {
+      isLeft = true;
       visits.leave();
       for (const stop of stops) stop();
       finding.close();

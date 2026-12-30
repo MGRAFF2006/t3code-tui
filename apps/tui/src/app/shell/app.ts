@@ -72,13 +72,11 @@ export function createApp(options: AppOptions): RunningApp {
   renderer.onMistake(guard.broke);
   let sheets: ReadonlyArray<OpenSheet> = [];
   let busy: string | (() => string) | null = null;
-  let usedAt = clock.now();
-  /** When something was last said or on its way. */
-  let stirredAt = clock.now();
   const busyWords = () => (typeof busy === "function" ? busy() : busy);
   let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
   let title = "";
+  let titleMark: string | null = null;
   /** While somebody else has the screen nothing on it counts as read. */
   let watched = true;
   /** What the machines were told. In `$EDITOR` somebody is still there, so that changes nothing. */
@@ -241,17 +239,15 @@ export function createApp(options: AppOptions): RunningApp {
       quiets.push(text);
       redraw();
     },
+    mark: (words) => {
+      titleMark = words;
+      redraw();
+    },
     say: (text) => {
       if (text.includes("^Z")) undo.name(text);
       feedback.show({ text, kind: "said" });
     },
-    fail: (text, retry, does = "tries again") =>
-      feedback.show({ text, kind: "failed", run: retry ?? null, does }),
-    idleFor: () => clock.now() - usedAt,
-    calmFor: () =>
-      sheets.length > 0 || feedback.notice() !== null || busyWords() !== null
-        ? 0
-        : clock.now() - Math.max(usedAt, stirredAt),
+    fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
     arm: (text, run, still, key = "ctrl+c") =>
       feedback.show({ text, kind: "armed", run, still, key }),
     retry: () => {
@@ -381,7 +377,7 @@ export function createApp(options: AppOptions): RunningApp {
     visitNow();
     const { width, height } = surface;
     const count = needing().length;
-    const nextTitle = count > 0 ? `(${count}) T3 Code` : "T3 Code";
+    const nextTitle = `${titleMark === null ? "" : `${titleMark} `}${count > 0 ? `(${count}) ` : ""}T3 Code`;
     if (nextTitle !== title) terminal.setTitle((title = nextTitle));
     const problem = tooSmall(width, height);
     if (problem !== null) {
@@ -462,7 +458,6 @@ export function createApp(options: AppOptions): RunningApp {
       notice: feedback.notice(),
       rows: bottom,
     });
-    if (feedback.notice() !== null || busyWords() !== null) stirredAt = clock.now();
     steadyMark.drawn(place(), takeMark());
     show(drawn);
     const open = top?.thread?.();
@@ -518,12 +513,6 @@ export function createApp(options: AppOptions): RunningApp {
   }
   const onEvent = (event: TerminalEvent) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
-    if (
-      event.type === "key" ||
-      event.type === "paste" ||
-      (event.type === "mouse" && event.action !== "move")
-    )
-      usedAt = clock.now();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
     if (event.type === "notification") {

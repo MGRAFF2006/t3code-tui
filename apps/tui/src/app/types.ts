@@ -155,6 +155,8 @@ export interface Page {
   readonly through?: () => EnvironmentId;
   /** What `^O` can change here. */
   readonly options?: () => OptionSource | null;
+  /** Where what somebody says is written. */
+  readonly dictation?: () => Dictation | null;
   /** What a new thread takes over from this page. */
   readonly carries?: () => {
     readonly model: ModelSelection;
@@ -226,6 +228,14 @@ export interface OptionSource {
   /** What the choices are for: `This model`. */
   readonly subject?: string;
   readonly groups: () => ReadonlyArray<OptionGroup>;
+}
+
+/** The message that is written on a page, for words that come from somewhere else than the keyboard. */
+export interface Dictation {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: Project["id"] | null;
+  /** At the cursor, also when the page was left meanwhile. */
+  readonly put: (text: string) => void;
 }
 
 interface SheetBase {
@@ -367,17 +377,14 @@ export interface App {
   /** Each time the last sheet is gone. Returns how to stop. */
   readonly whenFree: (run: () => void) => () => void;
 
-  /** Since when nobody pressed a key and nothing was said, asked or on its way, in milliseconds. */
-  readonly calmFor: () => number;
-  /** Since the last key, click or paste. */
-  readonly idleFor: () => number;
-
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
   /** Said once nothing else stands there and nobody is in the middle of something. */
   readonly whenQuiet: (text: string) => void;
+  /** Stands in the title of the window before everything else, for what must be seen from elsewhere. null: over. */
+  readonly mark: (words: string | null) => void;
   /** A failure stays until a key is pressed. `retry` is what Ctrl+R does. */
-  readonly fail: (text: string, retry?: () => void, does?: string) => void;
+  readonly fail: (text: string, retry?: () => void) => void;
   /** Work that takes time. Words that change are asked again each second. Shown in the status rule until it is done. */
   readonly busy: <A>(words: string | (() => string), work: Promise<A>) => Promise<A>;
   /** The words of `busy` while something takes time. */
