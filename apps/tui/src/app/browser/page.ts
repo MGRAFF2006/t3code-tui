@@ -51,19 +51,21 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
   const previews = app.client.previews(ref);
   const stop = previews.subscribe(() => app.redraw("data"));
 
-  const tabRow = ({ id, title, url, state, problem, agentUses }: PreviewTab): Item => ({
-    kind: "row",
-    key: `tab:${id}`,
-    icon: agentUses ? icon("working") : state === "failed" ? icon("failed") : null,
-    title,
-    tone: "normal",
-    columns: [
-      quiet(title === url ? "" : (url ?? "")),
+  const tabRow = ({ id, title, url, state, problem, agentUses }: PreviewTab): Item => {
+    const how =
       state === "failed"
         ? inked(problem === null ? "failed" : "did not load", "failed")
-        : quiet(state === "loading" ? "loading" : ""),
-    ],
-  });
+        : quiet(state === "loading" ? "loading" : "");
+    return {
+      kind: "row",
+      key: `tab:${id}`,
+      icon: agentUses ? icon("working") : state === "failed" ? icon("failed") : null,
+      title,
+      tone: "normal",
+      // The last column stays when there is little room, so it never says the title again.
+      columns: title === url ? [quiet(""), how] : [how, quiet(url ?? "no address yet")],
+    };
+  };
   const serverRow = ({ port, name, mine }: DevServer): Item => ({
     kind: "row",
     key: `server:${port}`,
@@ -149,12 +151,13 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
     hints: (): ReadonlyArray<HintEntry> => [
       "page.step",
       ...(item()
-        ? [{ id: "page.enter", label: "your browser" }]
+        ? [{ id: "page.enter", label: "open" }]
         : list.mark() === NEW
           ? [{ id: "page.enter", label: "open one" }]
           : []),
-      ...(item() ? ["browser.close", "page.copy"] : []),
-      "app.menu",
+      ...(item() ? ["browser.close", "browser.copy"] : []),
+      // Without room it says more than the letters it holds.
+      { keys: "m", label: "actions", out: true, run: () => app.table.run("app.menu") },
       "page.back",
     ],
     status: () => {

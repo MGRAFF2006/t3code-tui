@@ -76,7 +76,7 @@ export const scheduleActions = (folder: () => string | null): ReadonlyArray<Acti
   }),
   forTask(
     "thread",
-    "Open its thread",
+    "Open last thread",
     ({ task }) => threadOf(task) !== null,
     (app, { task }) => {
       const ref = threadOf(task);

@@ -4,32 +4,32 @@
 ────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋  scoreboard       1h
    ↓ 8 more, 2 need you
+ ▸ 1 snoozed   ▸ 61 settled
  About ─────────────────────────────────────────────────────
    T3 Code in the terminal
-   Not made by the T3 Code team. It works with the T3 Code
-   of your machines.
+   It works with the T3 Code of your machines.
 
    This client  from source
    homelab-dev  0.1.17, Linux x64
    laptop       0.1.18, macOS arm64
   ──────────────────────────────────────────────────────────
- ❯
+ ❯ Not made by the T3 Code team.
  l licences   c copy for a report   b its page   Esc back
 ------------------------------------------------------------
  aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
    ddddddddddcccccccccc
+ ddddddddddd   dddddddddddd
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaaaaaaaaaaaaaaaaaaa
-   ddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   ddddddddddddddddd
+   ddddddddddddddddddddddddddddddddddddddddddd
 
    ddddddddddddd
    ddddddddddddd
    ddddddddddddd
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- e
+ e ddddddddddddddddddddddddddddd
  addddddddd   adddddddddddddddddd   addddddddd   aaaddddd
 ------------------------------------------------------------
 a  text bold

@@ -88,6 +88,21 @@ export const browserActions: ReadonlyArray<Action> = [
     },
   },
   {
+    id: "browser.copy",
+    name: "Copy its address",
+    keys: ["c"],
+    where: ["browser"],
+    on: "browser",
+    hint: "copy",
+    help: "copy the address",
+    when: (app) => {
+      const now = pageOf(app)?.item();
+      if (!now) return false;
+      return now.kind === "server" || now.tab.url !== null || "This tab has no address yet.";
+    },
+    run: (app) => pageOf(app)?.moves?.copy?.(),
+  },
+  {
     id: "browser.view",
     name: "Open this in T3 Code's browser view",
     terms: [

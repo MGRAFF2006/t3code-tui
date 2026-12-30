@@ -2,7 +2,7 @@
 import type { GuestShare, SharedThreads } from "../../client/areas/guests/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
-import { moment } from "../format.ts";
+import { until } from "../format.ts";
 import { copyKey, createPeek } from "../masked.ts";
 import { openSetting } from "../preferences/actions.ts";
 import type { Action, App } from "../types.ts";
@@ -21,8 +21,8 @@ const works = ({ expiresAt }: GuestShare, now: number) => expiresAt === null || 
 /** `Shared until Thursday 14:02, Jonas has it open` for the rule above the box. */
 export function shareWords(share: GuestShare | null | undefined, now: number): string | null {
   if (!share || !works(share, now)) return null;
-  const until = share.expiresAt === null ? "" : ` until ${moment(share.expiresAt, now)}`;
-  return `Shared${until}${share.guest === null ? "" : ` with ${share.guest}`}`;
+  const end = share.expiresAt === null ? "" : ` ${until(share.expiresAt, now)}`;
+  return `Shared${end}${share.guest === null ? "" : ` with ${share.guest}`}`;
 }
 
 /** The link of this thread. The open page knows it, for others every machine is asked. */
@@ -42,7 +42,7 @@ function showLink(app: App, url: string, expiresAt: number): void {
   app.open({
     kind: "text",
     title: "A link for your guest",
-    status: `For one guest, until ${moment(expiresAt, app.clock.now())}`,
+    status: `For one guest, ${until(expiresAt, app.clock.now())}`,
     foot: () => "It cannot be shown again later. A new link ends this one.",
     keys: [
       { key: "c", label: "copy it", run: () => copyKey(app, url) },
@@ -148,7 +148,7 @@ function openShared(app: App): void {
             key: share.shareId,
             title: share.title,
             note: `${share.guest ?? "not opened yet"}  ${share.hostLabel}`,
-            right: share.expiresAt === null ? "" : `until ${moment(share.expiresAt, now)}`,
+            right: share.expiresAt === null ? "" : until(share.expiresAt, now),
             run: () => about(share),
           })),
         ...(found?.problems ?? []).map(({ hostLabel, message }) => ({

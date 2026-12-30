@@ -12,7 +12,7 @@
 
 
 
- 2 need you ──────────────────────────────────────── 4 runs
+ 2 wait ──────────────────────────────────────────── 4 runs
  Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   Esc back      ? all keys
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ defggggggggggggggggggggggggggffffffffffffffffffffffffffffhhf
 
 
 
- llllllllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm cccccc
+ llllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm cccccc
                           ccccccccccccccc
  aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc
 ------------------------------------------------------------

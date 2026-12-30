@@ -21,7 +21,7 @@
 
 
 
- 2 need you ──────────────────────────────────────────────────────────── 4 runs
+ 2 wait ──────────────────────────────────────────────────────────────── 4 runs
  Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   m actions   Esc back              ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ efghhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggiiiiiiiiiiiggggggggggggggiig
 
 
 
- mmmmmmmmmm dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ mmmmmm dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
                           bbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------

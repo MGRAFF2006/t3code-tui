@@ -8,7 +8,7 @@ import type {
 } from "../../client/areas/access/types.ts";
 import type { Machine } from "../../client/areas/machines/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
-import { age, moment } from "../format.ts";
+import { age, until } from "../format.ts";
 import { copyKey, createPeek } from "../masked.ts";
 import type { App, PickRow } from "../types.ts";
 
@@ -80,7 +80,7 @@ function rowsOf(app: App, label: string, access: Access, act: Act): ReadonlyArra
       key: `link:${link.id}`,
       title: link.label ?? "A link without a name",
       note: "not used yet",
-      right: `until ${moment(link.expiresAt, now)}`,
+      right: until(link.expiresAt, now),
       run: () => dropLink(app, access, act, link),
     })),
     ...sessions.map((session) => ({
@@ -166,7 +166,7 @@ function show(app: App, label: string, { addresses, expiresAt }: PairingLink): v
   app.open({
     kind: "text",
     title: `A link to ${label}`,
-    status: `Works once, until ${moment(expiresAt, app.clock.now())}`,
+    status: `Works once, ${until(expiresAt, app.clock.now())}`,
     foot: () => "Open it on the other device, or paste it into “Pair with a machine”.",
     keys: best
       ? [

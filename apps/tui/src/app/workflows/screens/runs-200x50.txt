@@ -47,7 +47,7 @@
                                                         │
                                                         │
                                                         │
-────────────────────────────────────────────────────────│───────────────── 2 need you ──────────────────────────────────────────────────────────────────────────────────────── 4 runs ──────────────────
+────────────────────────────────────────────────────────│───────────────── 2 wait ──────────────────────────────────────────────────────────────────────────────────────────── 4 runs ──────────────────
  scoreboard  Pinned                                     │                  Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   m actions   Esc back                                                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc oooooooooo cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc oooooo cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
            dddddddd                                     c                                           ddddddddddddddd
  aaddddd   aaaaaddddd   addddddd   adddddddd   aaaddddd                                                                                                                                      addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

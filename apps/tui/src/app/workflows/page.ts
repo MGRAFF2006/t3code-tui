@@ -109,7 +109,7 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
       const calls = runs.filter((each) => each.run.needsYou).length;
       return {
         left: [
-          ...(calls > 0 ? [inked(`${calls} ${calls === 1 ? "needs" : "need"} you`, "needs")] : []),
+          ...(calls > 0 ? [inked(`${calls} ${calls === 1 ? "waits" : "wait"}`, "needs")] : []),
           ...(older > 0
             ? [quiet(`${calls > 0 ? ", " : ""}${older} older ones too, in T3's apps`)]
             : []),

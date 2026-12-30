@@ -3,12 +3,12 @@
  Threads                                 laptop offline │                  Browser   Golden score timer drifts after a pause                                            2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Tabs
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎● Scoreboard                                                          http://localhost:5173/
+ ! Add keyboard control for penal…  scoreboard      11m │                 ▎● Scoreboard                                                                        http://localhost:5173/
  ? Which date format for the trai…  judo-club-site  19m │                  ✗ http://localhost:4000/                                                                      did not load
  ○ Watch the restore run            homelab          5m │
  ○ Nightly backup check fails on…   homelab         43m │                    Servers
 ▎  Golden score timer drifts afte…  scoreboard      30m │                    vite                                                                                           port 5173
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    A program                                                               not of this thread     port 8080
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    A program                                                     not of this thread               port 8080
    Move member list to server ren…  judo-club-site   2h │                    New tab
  ○ Refactor the alert rules         homelab          1d │
                                                         │
@@ -49,17 +49,17 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2 tabs ──────────────────
  scoreboard  fix/golden-score                           │                  The agent uses it   http://localhost:5173/
- ↑↓ move   Enter your browser   x close   c copy   m actions   Esc back                                                                                                                      ? all keys
+ ↑↓ move   Enter open   x close   c copy   m actions   Esc back                                                                                                                              ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaa   ddddddddddddddddddddddddddddddddddddddd                                            eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c                    dddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  j                                                                                             jjjjjjjjjjjj
  k ddddddddddddddddddddd            ddddddd          dd c
  k dddddddddddddddddddddddddddddd   ddddddd         ddd c                    ddddddd
 d                                   dddddddddd      ddd c
- k dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddd                                                               dddddddddddddddddd
+ k dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddd                                                     dddddddddddddddddd
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    ddddddd
  k dddddddddddddddddddddddd         ddddddd          dd c
                                                         c
@@ -100,7 +100,7 @@ d                                   dddddddddd      ddd c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
            dddddddddddddddddd                           c                                   ddddddddddddddddddddddddd
- aaddddd   aaaaaddddddddddddd   adddddd   addddd   adddddddd   aaaddddd                                                                                                                      addddddddd
+ aaddddd   aaaaaddddd   adddddd   addddd   adddddddd   aaaddddd                                                                                                                              addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

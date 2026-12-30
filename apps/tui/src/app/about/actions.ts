@@ -73,7 +73,7 @@ function openAbout(app: App): void {
     kind: "text",
     title: "About",
     status: "",
-    foot: () => "",
+    foot: () => "Not made by the T3 Code team.",
     closed: () => {
       stop();
       machines.close();
@@ -98,13 +98,7 @@ function openAbout(app: App): void {
       const names = Math.max(...all.map(([name]) => measure(name))) + 2;
       return [
         ...paragraph([bold("T3 Code in the terminal")], width),
-        ...paragraph(
-          "Not made by the T3 Code team. It works with the T3 Code of your machines.",
-          width,
-          {
-            style: QUIET,
-          },
-        ),
+        ...paragraph("It works with the T3 Code of your machines.", width, { style: QUIET }),
         row(null, []),
         ...all.map(([name, value]) => row(null, [quiet(padded(name, names)), { text: value }])),
       ];

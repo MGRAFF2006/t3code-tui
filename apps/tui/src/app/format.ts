@@ -47,5 +47,9 @@ export function moment(at: number, now: number, zone: Zone = HERE): string {
   return `${date.toISOString().slice(0, 10)} ${time}`;
 }
 
+/** The same inside of a sentence: `until tomorrow 09:00`. */
+export const until = (at: number, now: number) =>
+  `until ${moment(at, now).replace("Tomorrow", "tomorrow")}`;
+
 export const count = (number: number, one: string, many = `${one}s`) =>
   `${number} ${number === 1 ? one : many}`;
