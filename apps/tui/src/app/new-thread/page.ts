@@ -5,6 +5,7 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
+import { place } from "../../ui/editor/state.ts";
 import { withSpoken } from "../voice/spoken.ts";
 import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
 import { mayNot } from "../rights.ts";
@@ -112,6 +113,8 @@ export function createNewThread(
   let refused: string | null = null;
   /** What else waits unsent, because this page shows only one project's. */
   let elsewhere: Values["elsewhere"] = null;
+  /** What waited here when a text came along. Parted from it again, it stays for the next thread. */
+  let waited = "";
   const lookElsewhere = () => {
     const at = lastBegun(app);
     const text = lastText(app)?.text ?? "";
@@ -140,7 +143,8 @@ export function createNewThread(
       keepFlight(app, flight);
       return;
     }
-    const text = lineText(line);
+    const typed = lineText(line);
+    const text = typed.includes(waited) ? typed : together(waited, typed);
     if (text !== "" || touched) keepBegun(app, begunHere(project, text));
     else if (begunFor(app, project)) forgetBegun(app, project);
   };
@@ -183,12 +187,18 @@ export function createNewThread(
     } else if (!moved) line = lineOf(kept);
     else {
       // The text goes along, and what waits there already must not be written over.
-      const waits = begunFor(app, next)?.text ?? "";
-      if (waits.trim() !== "") line = lineOf(together(waits, typed));
+      const left = typed.includes(waited) ? "" : waited;
+      if (left === "") forgetBegun(app, moved);
+      else keepBegun(app, begunHere(moved, left));
+      waited = begunFor(app, next)?.text.trim() ?? "";
+      if (waited !== "") {
+        const both = insert(place(line, 0), withPieces(`${waited}\n`));
+        line = place(both, both.document.text.length);
+        app.say("What you wrote here before stands above it. ^Z parts them.");
+      }
     }
     toDraft(lineText(line));
     if (moved) {
-      forgetBegun(app, moved);
       save();
     }
     lookElsewhere();
@@ -412,6 +422,7 @@ export function createNewThread(
     });
 
     refused = null;
+    if (text.includes(waited)) waited = "";
     const sent = begunHere(from, text);
     toDraft(text);
     line = clearedLine(line);
