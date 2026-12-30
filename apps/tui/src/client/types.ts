@@ -189,6 +189,7 @@ export interface ThreadRow extends ManagedRow {
 export interface Overview {
   /** Something that stops the whole client, such as an unreadable file of saved machines. */
   readonly problem: string | null;
+  /** `live` once every machine that answers has told its threads. One that is away does not count. */
   readonly freshness: Freshness;
   readonly hosts: ReadonlyArray<Host>;
   readonly projects: ReadonlyArray<Project>;
