@@ -13,6 +13,7 @@ import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
 import { answerDraft, type Drafts, queuedDraft, threadDraft } from "./drafts.ts";
 import type {
+  NewThreadDefaults,
   Delivery,
   Draft,
   OpenThread,
@@ -278,12 +279,26 @@ export const watchedAreas = (
   | "terminal"
   | "agents"
   | "modelsFor"
+  | "newThreadDefaults"
 > => {
   const older = bridge.watch("older", [], { count: 0, loading: false, problem: null });
   const terminals = bridge.watch<"terminals", TerminalList>("terminals", [], { terminals: [] });
   const models = new Map<string, ReturnType<T3Client["modelsFor"]>>();
+  const defaults = new Map<string, ReturnType<T3Client["newThreadDefaults"]>>();
   return {
     older: { get: older.get, subscribe: older.subscribe },
+    newThreadDefaults: (environmentId, projectId) => {
+      const key = `${environmentId}:${projectId}`;
+      let known = defaults.get(key);
+      if (known === undefined) {
+        const watch = bridge.watch("newThreadDefaults", [environmentId, projectId], {
+          value: null as NewThreadDefaults | null,
+        });
+        known = { get: () => watch.get().value, subscribe: watch.subscribe };
+        defaults.set(key, known);
+      }
+      return known;
+    },
     modelsFor: (environmentId, projectId) => {
       const key = `${environmentId}:${projectId}`;
       let known = models.get(key);

@@ -30,6 +30,8 @@ const OPEN: {
   clone: (client, environmentId, source) => client.clone(environmentId, source),
   uploads: (client) => client.uploads,
   thread: (client, ref) => client.open(ref),
+  newThreadDefaults: (client, environmentId, projectId) =>
+    boxed(client.newThreadDefaults(environmentId, projectId)),
   models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),
   search: (client) => client.search(),
   suggest: (client, target) => client.suggest(target),

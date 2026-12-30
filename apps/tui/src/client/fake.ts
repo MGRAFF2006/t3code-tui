@@ -48,7 +48,15 @@ import {
 import { createSimulation, fail, type SimulationControls } from "./fake-simulate.ts";
 import { FakeThread } from "./fake-thread.ts";
 import { createSignal } from "./signal.ts";
-import type { Host, Overview, Result, T3Client, ThreadRef, ThreadRow } from "./types.ts";
+import type {
+  NewThreadDefaults,
+  Host,
+  Overview,
+  Result,
+  T3Client,
+  ThreadRef,
+  ThreadRow,
+} from "./types.ts";
 import { threadControls } from "./view.ts";
 
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
@@ -90,6 +98,11 @@ export interface FakeClient extends T3Client {
 }
 
 const ok: Result = { ok: true };
+const fakeDefaults = createSignal<NewThreadDefaults | null>({
+  runtimeMode: "full-access",
+  runtimeModeFrom: "project",
+  workspace: "project",
+});
 const SECTIONS = ["pinned", "active", "snoozed", "settled"];
 const section = (row: ThreadRow) =>
   SECTIONS.indexOf(row.shelf === "active" ? (row.pinned ? "pinned" : "active") : row.shelf);
@@ -519,6 +532,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     markRead: (ref) => organize("markRead", ref, { unread: false, woke: false }),
     markUnread: (ref) => organize("markUnread", ref, { unread: true }),
     rename: (ref, title) => organize("rename", ref, { title }),
+    newThreadDefaults: () => fakeDefaults,
     modelsFor: () => createSignal(fakeModels),
     connectLocal: () => simulation.act("connectLocal", null, () => ok),
     signInLocal: () =>

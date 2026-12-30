@@ -1,6 +1,10 @@
 /** Starts a thread with T3's defaults for model, access and branch. */
 // oxlint-disable effecttsgo/global-date -- the edge between atoms and the interface
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
+import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as Schema from "effect/Schema";
 import { ask } from "./ask.ts";
 import { newThreadDraft } from "./drafts.ts";
 import { failure } from "./errors.ts";
@@ -10,6 +14,31 @@ import type { Failure, T3Client } from "./types.ts";
 import type { StartInput } from "./worker/protocol.ts";
 
 const TITLE_LENGTH = 80;
+const isRuntimeMode = Schema.is(RuntimeMode);
+/** T3's apps keep these names to themselves. */
+const ACCESS: Readonly<Record<RuntimeMode, string>> = {
+  "approval-required": "Supervised",
+  "auto-accept-edits": "Auto-accept edits",
+  auto: "Auto",
+  "full-access": "Full access",
+};
+
+/**
+ * Why a thread must not start like this. An agent that cannot work as carefully as asked would do it with more access than
+ * anyone agreed to, so nothing here ever falls back to another access.
+ */
+export function accessProblem(
+  mode: RuntimeMode,
+  provider:
+    | (Parameters<typeof resolveProviderInstanceDisplayName>[0] &
+        Pick<ServerProvider, "supportedRuntimeModes">)
+    | undefined,
+): string | null {
+  if (!isRuntimeMode(mode)) return "This client does not know the access that was chosen.";
+  return provider?.supportedRuntimeModes?.includes(mode) === false
+    ? `${resolveProviderInstanceDisplayName(provider)} cannot work with "${ACCESS[mode]}". Choose another agent or another access.`
+    : null;
+}
 
 export async function startThread(
   services: ThreadServices,
@@ -35,6 +64,13 @@ export async function startThread(
   const selection = model ?? defaultModel(config, projectId, project, Date.now());
   if (!selection) return failure(`No agent is ready on ${host}. Set one up in T3 Code's settings.`);
   const { settings } = resolveProjectSettings(config.settings, projectId, project);
+
+  const mode = runtimeMode ?? settings.defaultRuntimeMode;
+  const refused = accessProblem(
+    mode,
+    config.providers.find(({ instanceId }) => instanceId === selection.instanceId),
+  );
+  if (refused !== null) return failure(refused);
 
   /** A new worktree starts from the default branch, else the current one, as in the other clients. */
   const defaultBranch = async (): Promise<string | Failure> => {
@@ -64,7 +100,7 @@ export async function startThread(
     text,
     delivery: "send",
     modelSelection: selection,
-    runtimeMode: runtimeMode ?? settings.defaultRuntimeMode,
+    runtimeMode: mode,
     interactionMode: interactionMode ?? "default",
     attachments,
     draftKey: newThreadDraft(environmentId, projectId),

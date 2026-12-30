@@ -32,6 +32,7 @@ import { t3Home } from "./local.ts";
 import { createOutbox } from "./outbox.ts";
 import { createOverviewAtom } from "./rows.ts";
 import { createSender } from "./send.ts";
+import { watchNewThreadDefaults } from "./new-thread-defaults.ts";
 import { createSignal, keepRows } from "./signal.ts";
 import { startThread } from "./start.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
@@ -150,6 +151,7 @@ export function startLive(
     models: (ref, projectId, current) => watchModels(ref.environmentId, projectId, current),
   };
   const opened = new Set<LiveThread>();
+  const newThreads = new Map<string, ReturnType<typeof watchNewThreadDefaults>>();
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
   const search = createSearch({ atoms, registry, overview, searchable });
@@ -205,6 +207,15 @@ export function startLive(
         },
       };
     },
+    newThreadDefaults: (environmentId, projectId) => {
+      const key = `${environmentId}:${projectId}`;
+      let defaults = newThreads.get(key);
+      if (!defaults) {
+        defaults = watchNewThreadDefaults(services, environmentId, projectId);
+        newThreads.set(key, defaults);
+      }
+      return defaults;
+    },
     modelsFor: (environmentId, projectId) => {
       const key = `${environmentId}:${projectId}`;
       let models = newThreadModels.get(key);
@@ -241,6 +252,7 @@ export function startLive(
       sender.close();
       uploads.close();
       for (const models of newThreadModels.values()) models.close();
+      for (const defaults of newThreads.values()) defaults.close();
       for (const stop of stops) stop();
       registry.dispose();
       store.close();

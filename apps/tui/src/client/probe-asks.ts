@@ -219,4 +219,36 @@ async function box(client: T3Client) {
   asking.close();
 }
 
-export const asks = { box, secrets, turns };
+async function defaults(client: T3Client) {
+  const { environmentId, id } = client.overview.get().projects.find(({ scratch }) => !scratch)!;
+  const what = client.newThreadDefaults(environmentId, id);
+  report("what a new thread gets", await until(what, (value) => value !== null), what.get());
+  const careful = await client.startThread({
+    environmentId,
+    projectId: id,
+    text: "Carefully.",
+    model: { instanceId: ProviderInstanceId.make("tuiReplay"), model: "suggestions" },
+    workspace: { kind: "project" },
+    runtimeMode: "approval-required",
+  });
+  if (!careful.ok) return report("start supervised", false, careful.message);
+  const thread = client.open(careful.ref);
+  await until(thread, (value) => !value.loading);
+  report(
+    "start supervised",
+    thread.get().settings.runtimeMode === "approval-required",
+    thread.get().settings,
+  );
+  thread.close();
+  const wrong = await client.startThread({
+    environmentId,
+    projectId: id,
+    text: "Never.",
+    model: null,
+    workspace: { kind: "project" },
+    runtimeMode: "supervised" as never,
+  });
+  report("an unknown access never starts", !wrong.ok, said(wrong));
+}
+
+export const asks = { defaults, box, secrets, turns };

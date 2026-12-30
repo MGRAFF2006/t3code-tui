@@ -91,6 +91,7 @@ export interface Watched {
   readonly uploads: readonly [];
   readonly thread: readonly [ref: ThreadRef];
   readonly models: readonly [environmentId: EnvironmentId, projectId: ProjectId];
+  readonly newThreadDefaults: readonly [environmentId: EnvironmentId, projectId: ProjectId];
   readonly search: readonly [];
   readonly suggest: Parameters<T3Client["suggest"]>;
   readonly diff: Parameters<T3Client["diff"]>;

@@ -274,6 +274,12 @@ export interface ParentThread {
   readonly readOnly: boolean;
 }
 
+export interface NewThreadDefaults {
+  readonly runtimeMode: RuntimeMode;
+  readonly runtimeModeFrom: "project" | "machine";
+  readonly workspace: "project" | "worktree";
+}
+
 export interface ThreadSettings {
   readonly model: ModelSelection;
   readonly modelLabel: string;
@@ -442,6 +448,11 @@ export interface T3Client
   markRead(ref: ThreadRef): Promise<Result>;
   rename(ref: ThreadRef, title: string): Promise<Result>;
   modelsFor(environmentId: EnvironmentId, projectId: ProjectId): Signal<ReadonlyArray<ModelChoice>>;
+  /** What `startThread` takes when these are left out. null until the machine's settings are here; do not start before. */
+  newThreadDefaults(
+    environmentId: EnvironmentId,
+    projectId: ProjectId,
+  ): Signal<NewThreadDefaults | null>;
   /** The box for a new thread in this project. `startThread` takes its attachments when the text is the draft's. */
   newDraft(environmentId: EnvironmentId, projectId: ProjectId): Draft;
   /**
