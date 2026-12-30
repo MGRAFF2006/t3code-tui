@@ -146,6 +146,11 @@ export function createApp(options: AppOptions): RunningApp {
         .hosts.some(({ environmentId }) => environmentId === thread.environmentId),
   );
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
+  const isIdle = (event: TerminalEvent) =>
+    sheets.length === 0 &&
+    event.type === "key" &&
+    actionFor(app, app.table.all, nameOf(event), active().places(), false)?.possible !== true &&
+    active().event === undefined;
 
   const configure = () =>
     renderer.configure({
@@ -653,7 +658,11 @@ export function createApp(options: AppOptions): RunningApp {
       attend(watched);
       if (!watched) show([]);
     } else if (
-      !steadyMark.takes(place(), event, { typing: isTyping(), acts: () => actsOnRow(event) })
+      !steadyMark.takes(place(), event, {
+        typing: isTyping(),
+        acts: () => actsOnRow(event),
+        idle: () => isIdle(event),
+      })
     ) {
       // The row under the bar went away a moment ago, and this key was meant for it.
     } else if (event.type !== "mouse") {

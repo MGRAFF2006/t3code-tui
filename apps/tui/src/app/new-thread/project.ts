@@ -14,6 +14,9 @@ export const projectOf = (app: App, row: ThreadRow | null): Project | null =>
       (project) => project.environmentId === row?.ref.environmentId && project.id === row.projectId,
     ) ?? null;
 
+/** The person chose it by where they stand. */
+export const FROM_FOLDER = "the folder you started in";
+
 export function startingProject(
   app: App,
   folder: string | null,
@@ -37,7 +40,7 @@ export function startingProject(
       : own
           .filter((project) => inside(folder, project.path))
           .toSorted((a, b) => b.path.length - a.path.length)[0];
-  if (here) return { project: here, why: "the folder you started in" };
+  if (here) return { project: here, why: FROM_FOLDER };
   const standsIn =
     folder === null
       ? undefined
