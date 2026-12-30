@@ -28,6 +28,8 @@ const NOT_DONE = "The forge did not do this.";
 /** The forge hands out a large change in pages. More than this nobody reads here. */
 const DIFF_PAGES = 30;
 const LATE_MS = 5_000;
+/** T3's words for a merge of commits that are not the newest any more. */
+const HEAD_MOVED = /^The head is now/u;
 
 const referenceOf = ({ projectId, host, repository, number }: PullRequestRef): Reference => ({
   projectId,
@@ -168,8 +170,8 @@ export function createPullRequests(services: Asker): PullRequestArea {
     return {
       get: state.get,
       subscribe: state.subscribe,
-      act: (action, options = {}) => {
-        const sha = headSha();
+      act: (action, { headSha: decided, ...options } = {}) => {
+        const sha = decided ?? headSha();
         const acted = changeRow(
           act(
             services,
@@ -190,7 +192,13 @@ export function createPullRequests(services: Asker): PullRequestArea {
           void acted.then(({ ok }) => {
             if (ok) late = setTimeout(() => void forget(ref).then(refresh), LATE_MS);
           });
-        return acted;
+        return acted.then((result) => {
+          if (result.ok || !HEAD_MOVED.test(result.message)) return result;
+          void forget(ref).then(refresh);
+          return failure(
+            "Somebody pushed after this was read, so nothing was merged. Look at the new commits first.",
+          );
+        });
       },
       edit: ({ title, text }) =>
         changeRow(

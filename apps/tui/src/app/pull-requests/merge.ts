@@ -48,7 +48,7 @@ export function openMerge(
   if (!details) return;
   const { base, branch, commits, can } = details;
   const run = (mergeMethod: PullRequestMergeMethod) =>
-    void app.act(() => pull.act(action, { mergeMethod }), {
+    void app.act(() => pull.act(action, { mergeMethod, headSha: details.headSha }), {
       busy: action === "merge" ? `Merging into ${base}` : "Switching it on",
       say:
         action === "merge"

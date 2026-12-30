@@ -195,6 +195,8 @@ export interface PullRequest extends Signal<PullRequestState> {
     options?: {
       readonly mergeMethod?: PullRequestMergeMethod;
       readonly updateMethod?: PullRequestUpdateMethod;
+      /** The commit the person decided on. Left out: the newest one this client knows. */
+      readonly headSha?: string | null;
     },
   ): Promise<Result>;
   edit(change: { readonly title?: string; readonly text?: string }): Promise<Result>;
