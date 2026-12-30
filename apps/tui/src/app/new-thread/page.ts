@@ -5,6 +5,7 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
 import {
   choiceFor,
@@ -35,7 +36,17 @@ import {
   recoverFlight,
   together,
 } from "./flight.ts";
-import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
+import {
+  type Begun,
+  begunFor,
+  forgetBegun,
+  isReturning,
+  keepBegun,
+  lastBegun,
+  lastText,
+  noteLeft,
+  notWider,
+} from "./kept.ts";
 import { canMove, placed, type Spot } from "./placement.ts";
 import { FROM_FOLDER, scratchProject, startingProject } from "./project.ts";
 import { pickModels } from "./several.ts";
@@ -76,9 +87,10 @@ export function createNewThread(
   recoverFlight(app);
   const { client } = app;
   const carried = app.page().carries?.() ?? null;
+  const cameFrom = app.openKey();
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
-    : startingProject(app, options.folder, lastBegun(app));
+    : startingProject(app, options.folder, lastBegun(app), isReturning(app));
   /** The machine they come from. Of projects with the same name, its own is the likely one. */
   const home = app.target()?.ref.environmentId ?? from?.project.environmentId;
   let project: Project | null = from?.project ?? null;
@@ -110,6 +122,22 @@ export function createNewThread(
   let isClosed = false;
   /** Why the last start came to nothing. It stays on the page, because the next letter takes the notice away. */
   let refused: string | null = null;
+  /** What else waits unsent, by its first words and its place, because this page shows only one project's. */
+  let elsewhere: readonly [words: string, where: string] | null = null;
+  const lookElsewhere = () => {
+    const last = lastText(app);
+    const at = lastBegun(app);
+    if (!last || !at || (at.environmentId === project?.environmentId && at.id === project.id)) {
+      elsewhere = null;
+      return;
+    }
+    const { hosts } = app.overview();
+    const machine = hosts.find((host) => host.environmentId === at.environmentId)?.label;
+    elsewhere = [
+      `“${shorten(last.text.trim().split("\n")[0]!, VALUES - 3)}”`,
+      `in ${at.title}${hosts.length > 1 && machine ? ` on ${machine}` : ""}, ^O leads there`,
+    ];
+  };
 
   const begunHere = (from: Project, text: string): Begun => ({
     environmentId: from.environmentId,
@@ -173,11 +201,17 @@ export function createNewThread(
       keepUnplaced(app, "");
       if (early !== "") saveSoon();
     } else if (!moved) line = lineOf(kept);
+    else {
+      // The text goes along, and what waits there already must not be written over.
+      const waits = begunFor(app, next)?.text ?? "";
+      if (waits.trim() !== "") line = lineOf(together(waits, typed));
+    }
     toDraft(lineText(line));
     if (moved) {
       forgetBegun(app, moved);
       save();
     }
+    lookElsewhere();
     branches = [];
     isRepository = true;
     stopModels();
@@ -745,6 +779,7 @@ export function createNewThread(
                   : unknown()[1],
             ],
         ["Permissions", ...permissionWords(picked)],
+        ...(elsewhere ? [["Not sent", ...elsewhere] as const] : []),
         ...(mode === "plan" ? [["Mode", "Plan", "it only plans until you say go"] as const] : []),
       ];
       const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
@@ -780,6 +815,7 @@ export function createNewThread(
       isClosed = true;
       soon.takeBack();
       save();
+      if (project && lineText(line).trim() !== "") noteLeft(app, cameFrom);
       stopModels();
       stopFinding();
       suggesting?.now.close();

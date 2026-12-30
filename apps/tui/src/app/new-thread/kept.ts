@@ -44,9 +44,30 @@ export const begunFor = (app: App, project: Project): Begun | null =>
   readBegun(app).find(isFor({ environmentId: project.environmentId, projectId: project.id })) ??
   null;
 
+/** The text that was typed last and not sent. */
+export const lastText = (app: App): Begun | null =>
+  readBegun(app).find(({ text }) => text.trim() !== "") ?? null;
+
+/** The thread that was open when somebody left a text unsent, so that the way back from there finds it. */
+const left = new WeakMap<App, { readonly begun: Begun; readonly from: string | null }>();
+export function noteLeft(app: App, from: string | null): void {
+  const begun = lastText(app);
+  if (begun) left.set(app, { begun, from });
+}
+export function isReturning(app: App): boolean {
+  const last = lastText(app);
+  const before = left.get(app);
+  return (
+    last !== null &&
+    before !== undefined &&
+    before.from === app.openKey() &&
+    isFor(before.begun)(last)
+  );
+}
+
 /** The project of the text that was typed last and not sent. */
 export function lastBegun(app: App): Project | null {
-  const last = readBegun(app).find(({ text }) => text.trim() !== "");
+  const last = lastText(app);
   return (
     (last &&
       app
