@@ -21,3 +21,5 @@ host name `tuibox`.
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
   scratch folders of every session on this machine; one agent ran another session's script that way.
+- **Tonight (2026-12-30): the build box stops at 06:00** and comes back after 08:21. Commit often. Without the box, write code
+  and tests, but say in the report what has not been run. Do not run builds, tests or servers on homelab-dev instead.
