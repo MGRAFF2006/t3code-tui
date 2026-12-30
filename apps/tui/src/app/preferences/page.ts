@@ -90,7 +90,9 @@ export function createSettingsPage(
   };
   const change = () => {
     const now = setting();
-    if (now) changeSetting(app, now);
+    // The one somebody was led to is not listed yet, and the bar is still on another.
+    if (wanted !== null) app.say("The settings are still loading.");
+    else if (now) changeSetting(app, now);
   };
   show(start);
 

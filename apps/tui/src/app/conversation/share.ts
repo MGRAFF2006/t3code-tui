@@ -4,6 +4,7 @@ import type { ThreadRef } from "../../client/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { moment } from "../format.ts";
 import { copyKey, createPeek } from "../masked.ts";
+import { openSetting } from "../preferences/actions.ts";
 import type { Action, App } from "../types.ts";
 import type { Conversation, Desk } from "./types.ts";
 
@@ -88,7 +89,10 @@ function cannotShare(
 ): void {
   const way =
     missing === "setting"
-      ? { label: "Open the settings", run: () => app.table.run("settings.open") }
+      ? {
+          label: "Open the settings",
+          run: () => openSetting(app, `machine:${ref.environmentId}`, "guestSharingEnabled"),
+        }
       : missing === "connect"
         ? { label: "Open the environments", run: () => app.table.run("page.environments") }
         : missing === "waiting messages"
