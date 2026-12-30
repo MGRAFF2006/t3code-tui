@@ -37,6 +37,34 @@ it("knows the command of Codex again without its shell and folder", async () => 
   expect(test.screen.text()).not.toContain("Declined: ");
 });
 
+it("leaves the shell around a command of Codex out while it runs", async () => {
+  const now = { state: "running", startedAt: at("20:51"), endedAt: null } as const;
+  const scene = createScene(
+    [
+      you,
+      tool("sleep", now),
+      entry("subagent", "20:51", { label: "A", progress: "/usr/bin/zsh -lc 'wc -l src…", ...now }),
+      entry("subagent", "20:51", {
+        label: "B",
+        progress: String.raw`bash -lc "wc \"a b\""`,
+        ...now,
+      }),
+    ],
+    {
+      thread: { running: true },
+      details: { sleep: String.raw`$ /usr/bin/zsh -lc 'sleep 5; echo '\''hi'\'''` },
+    },
+  );
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  const text = test.screen.text();
+  expect(text).toContain("Running sleep 5; echo 'hi'");
+  expect(text).toContain("wc -l src…");
+  expect(text).toContain('wc "a b"');
+  expect(text).not.toContain("sh -lc");
+});
+
 it("leaves out the agent's own names for asking, and what was allowed", async () => {
   const scene = createScene([
     you,
