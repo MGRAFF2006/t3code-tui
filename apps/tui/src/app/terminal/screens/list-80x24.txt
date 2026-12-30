@@ -25,7 +25,7 @@
  Running   Golden score timer drifts after a pause   /home/mathis/Projects/sco…
  ↑↓ move   Enter open   Esc back                                     ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaa                                                        bbbbbbbbbbbcc
+ aaaaaaaaa                                                        bbbbbbbbbbccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 efgggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhggggghhhg
 

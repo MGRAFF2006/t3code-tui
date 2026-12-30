@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
  Esc back   Enter type in it   PgUp scroll   c copy   b open link   x close   t send ^T                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaa   dddddddddddddddddddddddddddd                                eeeeeeeeeeedd
+ aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaa   dddddddddddddddddddddddddddd                                eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddd   dd c                                                                          c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
