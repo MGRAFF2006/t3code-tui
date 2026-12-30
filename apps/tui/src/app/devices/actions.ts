@@ -1,3 +1,4 @@
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import {
   chooseThread,
@@ -39,7 +40,7 @@ export const deviceActions: ReadonlyArray<Action> = [
     id: "devices.open",
     name: "Devices",
     terms: ["simulator", "emulator", "phone", "tablet", "android", "ios"],
-    when: (app) => pageOf(app) === null || "This page is open already.",
+    when: (app) => pageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createDevicesPage(app)),
   },
   forDevice("give", "Give it to a thread", ({ device }) => device.openIn === null, chooseThread, {

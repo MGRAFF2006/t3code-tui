@@ -201,3 +201,36 @@ describe("the words of a pick decide what Enter takes", () => {
     expect(marked()).toBe(row);
   });
 });
+
+it("words in a filter and Enter open the first row, also when all of it arrives in one piece", async () => {
+  const test = createTestApp();
+  const batch = async (words: string) => {
+    test.screen.send(key("f"));
+    for (const letter of words) test.screen.type(letter);
+    test.screen.send(key("enter"));
+    await test.pass(0);
+    await test.pass(0);
+  };
+  await batch("member");
+  expect(test.app.page().title().text).toContain("Move member list");
+  await test.play("<escape><escape>", "<ctrl+k>archived threads<enter>", "<escape>");
+  await test.play("<ctrl+k>projects<enter>");
+  await batch("site");
+  // Its threads: the list is narrowed to it.
+  expect(test.app.page().key).toBe("threads");
+  expect(test.screen.text()).toContain("Filter judo-club-site");
+});
+
+it("a page that is open is found by its name and says so, before any setting", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  for (const name of ["Projects", "Storage", "Archived threads", "Settings"]) {
+    await test.play(`<ctrl+k>${name.toLowerCase()}<enter>`);
+    const open = test.app.page().key;
+    await test.play(`<ctrl+k>${name.toLowerCase()}`);
+    expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain(name);
+    await test.play("<enter>");
+    expect(test.screen.row(29)).toContain("This page is open already.");
+    expect(test.app.page().key).toBe(open);
+    await test.play("<escape><escape>");
+  }
+});

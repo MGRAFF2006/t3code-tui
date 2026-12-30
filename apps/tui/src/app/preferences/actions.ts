@@ -1,4 +1,5 @@
 /** The way to the settings, and each of them by its name in Ctrl+K. */
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App, Area } from "../types.ts";
 import { createSettingsPage, type SettingsPage } from "./page.ts";
 import { scopesOf } from "./sources.ts";
@@ -25,7 +26,7 @@ export const settingsActions: ReadonlyArray<Action> = [
     id: "settings.open",
     name: "Settings",
     terms: ["preferences", "options", "configure"],
-    when: (app) => settingsOf(app) === null || "This page is open already.",
+    when: (app) => settingsOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createSettingsPage(app)),
   },
   {

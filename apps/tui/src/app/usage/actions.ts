@@ -1,3 +1,4 @@
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { createUsagePage, type UsagePage } from "./page.ts";
 
@@ -11,7 +12,7 @@ export const usageActions: ReadonlyArray<Action> = [
     id: "usage.open",
     name: "Usage",
     terms: ["limits", "tokens", "costs", "rate limit", "subscription", "credits"],
-    when: (app) => usageOf(app) === null || "This page is open already.",
+    when: (app) => usageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createUsagePage(app)),
   },
   {

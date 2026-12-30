@@ -89,3 +89,20 @@ it("starts a thread in a group", async () => {
   await test.pass(0);
   expect(row(test, "Look around")?.group?.name).toBe("Verein");
 });
+
+it("with access that may only read, what changes something is dim and says why, in the list and on the pages", async () => {
+  const client = createFakeClient();
+  for (const { environmentId } of client.overview.get().hosts)
+    client.fake.allow(environmentId, ["orchestration:read"]);
+  const test = createTestApp({ client, size: [120, 40] });
+  const last = () => test.screen.row(39);
+  await test.play("<home>s");
+  expect(last()).toContain("You may only read on");
+  await test.play("<ctrl+k>projects<enter><home>x");
+  expect(last()).toContain("You may only read on");
+  expect(test.app.isFree()).toBe(true);
+  await test.play("<ctrl+k>environments<enter><home>m");
+  expect(test.screen.text()).toMatch(/Update T3 Code there .*You may only read on/u);
+  // What only this terminal knows stays possible.
+  expect(test.screen.text()).toMatch(/Remove it from this terminal +x/u);
+});

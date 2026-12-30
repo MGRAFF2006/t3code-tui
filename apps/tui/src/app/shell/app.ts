@@ -434,6 +434,12 @@ export function createApp(options: AppOptions): RunningApp {
     wasFree = isFree;
     if (quiets.length > 0 && feedback.notice() === null && sheets.length === 0)
       app.say(quiets.shift()!);
+    isTyped = false;
+    if (held.length > 0) {
+      const due = held;
+      held = [];
+      queueMicrotask(() => due.forEach(take));
+    }
   }
 
   const alerts = createAlerts({ terminal, clock, settings: () => settings, overview: steady.get });
@@ -451,6 +457,26 @@ export function createApp(options: AppOptions): RunningApp {
       redraw("data");
     },
   });
+  /** Somebody typed into the filter of a page, and the rows for it were not drawn yet. */
+  let isTyped = false;
+  let held: ReadonlyArray<TerminalEvent> = [];
+  /** Words and Enter can arrive in one piece. Enter means the first row for these words, so it waits for that frame. */
+  function take(event: TerminalEvent): void {
+    const line = sheets.length === 0 ? active().line?.() : null;
+    const isFilter = line?.focused === true && !line.state.options.multiline;
+    const isEnter = event.type === "key" && event.key === "enter";
+    if (held.length > 0 || (isEnter && isFilter && isTyped && active().moves?.enter)) {
+      held = [...held, event];
+      return;
+    }
+    if (isFilter) isTyped = true;
+    const page = active();
+    const notice = feedback.notice();
+    route(host, event);
+    // A result belongs to the place it was said in.
+    if (active() !== page && notice?.kind === "said" && feedback.notice() === notice)
+      feedback.clear();
+  }
   const offEvents = terminal.onEvent((event) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
@@ -467,14 +493,7 @@ export function createApp(options: AppOptions): RunningApp {
       !steadyMark.takes(place(), event, { typing: isTyping(), acts: () => actsOnRow(event) })
     ) {
       // The row under the bar went away a moment ago, and this key was meant for it.
-    } else if (event.type !== "mouse") {
-      const page = active();
-      const notice = feedback.notice();
-      route(host, event);
-      // A result belongs to the place it was said in.
-      if (active() !== page && notice?.kind === "said" && feedback.notice() === notice)
-        feedback.clear();
-    }
+    } else if (event.type !== "mouse") take(event);
     redraw();
   });
   configure();

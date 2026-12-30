@@ -16,6 +16,8 @@ import {
 import { paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import { age, count } from "../format.ts";
+import { needing } from "../rights.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App, Page } from "../types.ts";
 
 /** Cells for the project and its machine. */
@@ -194,51 +196,59 @@ const pageOf = (app: App): ArchivedPage | null => {
 };
 const archivedOf = (app: App) => pageOf(app)?.archived() ?? null;
 
-export const archivedActions: ReadonlyArray<Action> = [
+export const archivedActions: ReadonlyArray<Action> = needing(
   {
-    id: "page.archived",
-    name: "Archived threads",
-    terms: ["archive", "restore", "unarchive"],
-    when: (app) => pageOf(app) === null,
-    run: (app) => app.push(createArchived(app)),
+    "archived.restore": "orchestration:operate",
+    "archived.delete": "orchestration:operate",
   },
-  {
-    id: "archived.restore",
-    name: "Bring back",
-    terms: ["unarchive", "restore"],
-    on: "archived",
-    when: (app) => archivedOf(app) !== null,
-    run: (app) => {
-      const thread = archivedOf(app);
-      if (thread) restore(app, thread);
+  [
+    {
+      id: "page.archived",
+      name: "Archived threads",
+      terms: ["archive", "restore", "unarchive"],
+      when: (app) => pageOf(app) === null || OPEN_ALREADY,
+      run: (app) => app.push(createArchived(app)),
     },
-  },
-  {
-    id: "archived.delete",
-    name: "Delete thread",
-    danger: true,
-    keys: ["x"],
-    where: ["archived"],
-    on: "archived",
-    hint: "delete",
-    help: "delete for good",
-    when: (app) => archivedOf(app) !== null,
-    run: (app) => {
-      const thread = archivedOf(app);
-      if (!thread) return;
-      app.open({
-        kind: "choose",
-        title: `Delete ${thread.title}?`,
-        text: "The conversation is gone for good. Files and branches stay.",
-        answers: [
-          {
-            key: "y",
-            label: "Delete it",
-            run: () => void app.act(() => app.client.deleteThread(thread.ref), { say: "Deleted." }),
-          },
-          { key: "n", label: "Keep it", run: () => {} },
-        ],
-      });
+    {
+      id: "archived.restore",
+      name: "Bring back",
+      terms: ["unarchive", "restore"],
+      on: "archived",
+      when: (app) => archivedOf(app) !== null,
+      run: (app) => {
+        const thread = archivedOf(app);
+        if (thread) restore(app, thread);
+      },
     },
-  },
-];
+    {
+      id: "archived.delete",
+      name: "Delete thread",
+      danger: true,
+      keys: ["x"],
+      where: ["archived"],
+      on: "archived",
+      hint: "delete",
+      help: "delete for good",
+      when: (app) => archivedOf(app) !== null,
+      run: (app) => {
+        const thread = archivedOf(app);
+        if (!thread) return;
+        app.open({
+          kind: "choose",
+          title: `Delete ${thread.title}?`,
+          text: "The conversation is gone for good. Files and branches stay.",
+          answers: [
+            {
+              key: "y",
+              label: "Delete it",
+              run: () =>
+                void app.act(() => app.client.deleteThread(thread.ref), { say: "Deleted." }),
+            },
+            { key: "n", label: "Keep it", run: () => {} },
+          ],
+        });
+      },
+    },
+  ],
+  (app) => pageOf(app)?.archived()?.ref.environmentId,
+);

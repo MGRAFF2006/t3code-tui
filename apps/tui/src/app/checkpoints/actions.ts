@@ -2,6 +2,7 @@
 import type { Entry, ThreadRef } from "../../client/types.ts";
 import type { Conversation, Desk } from "../conversation/types.ts";
 import { clockTime, count } from "../format.ts";
+import { needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 
 type Message = Extract<Entry, { kind: "message" }>;
@@ -120,89 +121,98 @@ const sourceOf = (app: App): ThreadRef | null => {
 const isForkable = ({ handle }: Desk) =>
   handle.get().entries.some((entry) => entry.kind === "message" && entry.from === "agent");
 
-export const checkpointActions: ReadonlyArray<Action> = [
+export const checkpointActions: ReadonlyArray<Action> = needing(
   {
-    id: "message.rewind",
-    name: "Rewind to here",
-    terms: ["checkpoint", "undo", "restore", "go back"],
-    where: READ,
-    on: "message",
-    when: (app) => {
-      const page = conversation(app);
-      const message = marked(app);
-      return page && message && isYours(message) ? away(page.desk) : false;
-    },
-    run: (app) => {
-      const page = conversation(app);
-      const message = marked(app);
-      if (page && message) rewind(app, page.desk, message);
-    },
+    "message.rewind": "orchestration:operate",
+    "message.fork": "orchestration:operate",
+    "thread.rewind": "orchestration:operate",
+    "thread.fork": "orchestration:operate",
+    "thread.mergeBack": "orchestration:operate",
   },
-  {
-    id: "message.fork",
-    name: "Fork from here",
-    terms: ["branch", "copy", "checkpoint"],
-    where: READ,
-    on: "message",
-    when: (app) => {
-      const page = conversation(app);
-      return page && marked(app) && isForkable(page.desk) ? away(page.desk) : false;
+  [
+    {
+      id: "message.rewind",
+      name: "Rewind to here",
+      terms: ["checkpoint", "undo", "restore", "go back"],
+      where: READ,
+      on: "message",
+      when: (app) => {
+        const page = conversation(app);
+        const message = marked(app);
+        return page && message && isYours(message) ? away(page.desk) : false;
+      },
+      run: (app) => {
+        const page = conversation(app);
+        const message = marked(app);
+        if (page && message) rewind(app, page.desk, message);
+      },
     },
-    run: (app) => {
-      const page = conversation(app);
-      if (page) void fork(app, page.desk, marked(app));
+    {
+      id: "message.fork",
+      name: "Fork from here",
+      terms: ["branch", "copy", "checkpoint"],
+      where: READ,
+      on: "message",
+      when: (app) => {
+        const page = conversation(app);
+        return page && marked(app) && isForkable(page.desk) ? away(page.desk) : false;
+      },
+      run: (app) => {
+        const page = conversation(app);
+        if (page) void fork(app, page.desk, marked(app));
+      },
     },
-  },
-  {
-    id: "thread.rewind",
-    name: "Rewind conversation",
-    terms: ["checkpoint", "undo", "restore", "go back"],
-    when: (app) => {
-      const page = conversation(app);
-      if (!page) return false;
-      const can = away(page.desk);
-      return can === true ? (cannotGoBack(page.desk) ?? true) : can;
+    {
+      id: "thread.rewind",
+      name: "Rewind conversation",
+      terms: ["checkpoint", "undo", "restore", "go back"],
+      when: (app) => {
+        const page = conversation(app);
+        if (!page) return false;
+        const can = away(page.desk);
+        return can === true ? (cannotGoBack(page.desk) ?? true) : can;
+      },
+      run: (app) => {
+        const page = conversation(app);
+        if (page) pickMessage(app, page.desk);
+      },
     },
-    run: (app) => {
-      const page = conversation(app);
-      if (page) pickMessage(app, page.desk);
+    {
+      id: "thread.fork",
+      name: "Fork thread",
+      terms: ["branch", "copy", "checkpoint"],
+      when: (app) => {
+        const page = conversation(app);
+        if (!page) return false;
+        return isForkable(page.desk)
+          ? away(page.desk)
+          : "A fork needs at least one answer of the agent.";
+      },
+      run: (app) => {
+        const page = conversation(app);
+        if (page) void fork(app, page.desk, null);
+      },
     },
-  },
-  {
-    id: "thread.fork",
-    name: "Fork thread",
-    terms: ["branch", "copy", "checkpoint"],
-    when: (app) => {
-      const page = conversation(app);
-      if (!page) return false;
-      return isForkable(page.desk)
-        ? away(page.desk)
-        : "A fork needs at least one answer of the agent.";
+    {
+      id: "thread.mergeBack",
+      name: (app) => {
+        const source = sourceOf(app);
+        return source ? `Merge back to ${app.rowOf(source)?.title ?? "the source thread"}` : "";
+      },
+      terms: ["fork", "source"],
+      when: (app) => {
+        const page = conversation(app);
+        if (!page || sourceOf(app) === null) return false;
+        const { mergeTarget, running } = page.desk.handle.get();
+        if (mergeTarget !== null) return away(page.desk);
+        return running
+          ? "The agent is still working here."
+          : "First let the agent finish a turn in this fork.";
+      },
+      run: (app) => {
+        const page = conversation(app);
+        if (page) void mergeBack(app, page.desk);
+      },
     },
-    run: (app) => {
-      const page = conversation(app);
-      if (page) void fork(app, page.desk, null);
-    },
-  },
-  {
-    id: "thread.mergeBack",
-    name: (app) => {
-      const source = sourceOf(app);
-      return source ? `Merge back to ${app.rowOf(source)?.title ?? "the source thread"}` : "";
-    },
-    terms: ["fork", "source"],
-    when: (app) => {
-      const page = conversation(app);
-      if (!page || sourceOf(app) === null) return false;
-      const { mergeTarget, running } = page.desk.handle.get();
-      if (mergeTarget !== null) return away(page.desk);
-      return running
-        ? "The agent is still working here."
-        : "First let the agent finish a turn in this fork.";
-    },
-    run: (app) => {
-      const page = conversation(app);
-      if (page) void mergeBack(app, page.desk);
-    },
-  },
-];
+  ],
+);

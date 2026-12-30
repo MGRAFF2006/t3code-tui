@@ -2,6 +2,7 @@
 import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { Project } from "../../client/types.ts";
 import { shortFolder } from "../terminal/list.ts";
+import { whenBack } from "../back.ts";
 import type { App, PickRow } from "../types.ts";
 import { pickFolder } from "./add.ts";
 
@@ -16,11 +17,14 @@ export function openFolders(app: App, project: Project): void {
   const { client } = app;
   let all: ReadonlyArray<Repository> = [];
   let words = "Loading";
-  void client.repositories({ environmentId, projectId: id }).then((found) => {
-    if (found.ok) all = found.repositories;
-    words = found.ok ? "" : found.message;
-    app.redraw("data");
-  });
+  const load = () =>
+    void client.repositories({ environmentId, projectId: id }).then((found) => {
+      if (found.ok) all = found.repositories;
+      words = found.ok ? "" : found.message;
+      app.redraw("data");
+    });
+  load();
+  const stop = whenBack(app, environmentId, load);
   const remove = ({ name, path }: Repository) =>
     app.open({
       kind: "choose",
@@ -54,6 +58,7 @@ export function openFolders(app: App, project: Project): void {
   app.open({
     kind: "pick",
     title: `Repositories of ${title}`,
+    closed: stop,
     placeholder: "Type to filter",
     enter: "change",
     rows: (query): ReadonlyArray<PickRow> => [

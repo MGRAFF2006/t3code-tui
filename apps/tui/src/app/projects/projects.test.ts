@@ -1,4 +1,5 @@
 import { expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
 import { createTestApp } from "../testing.ts";
 
 const projects = (test: ReturnType<typeof createTestApp>) =>
@@ -49,4 +50,20 @@ it("keeps the filter with Tab, and says what can be done with the row", async ()
   expect(test.screen.text()).toMatch(/Filter judo .*1 of 3/u);
   await test.play("<escape>");
   expect(test.screen.text()).not.toContain("Filter");
+});
+
+it("looks at the worktrees again when their machine comes back", async () => {
+  const client = createFakeClient();
+  const project = client.overview.get().projects[0]!;
+  const { worktrees } = client;
+  client.worktrees = async () => ({ ok: false, message: "homelab-dev is not connected." });
+  const test = createTestApp({ client });
+  await test.play("<ctrl+k>projects<enter><home>m", "worktrees<enter>");
+  expect(test.screen.text()).toContain("is not connected.");
+  client.worktrees = worktrees;
+  client.fake.disconnect(project.environmentId);
+  await test.pass(0);
+  client.fake.reconnect(project.environmentId);
+  await test.pass(0);
+  expect(test.screen.text()).not.toContain("homelab-dev is not connected.");
 });

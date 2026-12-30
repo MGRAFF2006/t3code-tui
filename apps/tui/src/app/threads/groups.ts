@@ -4,6 +4,7 @@ import type { ThreadRef, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import { createNewThread } from "../new-thread/page.ts";
 import { projectOf } from "../new-thread/project.ts";
+import { needing } from "../rights.ts";
 import type { Action, App, PickRow } from "../types.ts";
 import { ticked } from "./many.ts";
 import type { ThreadList } from "./page.ts";
@@ -105,106 +106,115 @@ function chooseGroup(app: App): void {
   });
 }
 
-export const groupActions: ReadonlyArray<Action> = [
+export const groupActions: ReadonlyArray<Action> = needing(
   {
-    id: "thread.group",
-    name: (app) => (meant(app).some(({ group }) => group) ? "Move to group" : "Add to group"),
-    terms: ["organize", "folder", "together"],
-    on: "thread",
-    many: true,
-    when: (app) => meant(app).length > 0,
-    run: chooseGroup,
+    "thread.group": "orchestration:operate",
+    "thread.ungroup": "orchestration:operate",
+    "group.rename": "orchestration:operate",
+    "group.new": "orchestration:operate",
+    "group.disband": "orchestration:operate",
   },
-  {
-    id: "thread.ungroup",
-    name: "Remove from group",
-    terms: ["organize", "ungroup"],
-    on: "thread",
-    many: true,
-    when: (app) => meant(app).some(({ group }) => group !== null),
-    run: (app) =>
-      set(
-        app,
-        meant(app).filter(({ group }) => group !== null),
-        null,
-        "No longer in the group.",
-      ),
-  },
-  {
-    id: "group.fold",
-    name: "Open or close the group",
-    on: "group",
-    when: (app) => markedGroup(app) !== null,
-    run: (app) => list(app)?.moves?.enter?.(),
-  },
-  {
-    id: "group.rename",
-    name: "Rename group",
-    keys: ["r"],
-    where: ["list"],
-    on: "group",
-    hint: "rename",
-    when: (app) => markedGroup(app) !== null,
-    run: (app) => {
-      const group = markedGroup(app);
-      if (!group) return;
-      app.open({
-        kind: "ask",
-        title: "Rename group",
-        placeholder: "The new name",
-        text: group.name,
-        enter: "rename",
-        run: (text) => {
-          const name = text.trim();
-          if (name === "") return "A group needs a name.";
-          if (name !== group.name)
-            void app.act(() => app.client.renameGroup(group.id, name), {
-              say: "Renamed. ^Z undoes",
-              undo: () => app.client.renameGroup(group.id, group.name),
-            });
-          return null;
-        },
-      });
+  [
+    {
+      id: "thread.group",
+      name: (app) => (meant(app).some(({ group }) => group) ? "Move to group" : "Add to group"),
+      terms: ["organize", "folder", "together"],
+      on: "thread",
+      many: true,
+      when: (app) => meant(app).length > 0,
+      run: chooseGroup,
     },
-  },
-  {
-    id: "group.tick",
-    name: "Tick its threads",
-    terms: ["settle", "snooze", "archive", "all"],
-    keys: ["v"],
-    where: ["list"],
-    on: "group",
-    hint: "tick its threads",
-    when: (app) => markedGroup(app) !== null,
-    run: (app) => list(app)?.tick(),
-  },
-  {
-    id: "group.new",
-    name: "New thread in group",
-    terms: ["start"],
-    on: "group",
-    when: (app) => markedGroup(app) !== null,
-    run: (app) => {
-      const group = markedGroup(app);
-      if (!group) return;
-      app.push(
-        createNewThread(app, {
-          folder: null,
-          project: projectOf(app, group.rows[0] ?? null),
-          group: { id: group.id, name: group.name },
-        }),
-      );
+    {
+      id: "thread.ungroup",
+      name: "Remove from group",
+      terms: ["organize", "ungroup"],
+      on: "thread",
+      many: true,
+      when: (app) => meant(app).some(({ group }) => group !== null),
+      run: (app) =>
+        set(
+          app,
+          meant(app).filter(({ group }) => group !== null),
+          null,
+          "No longer in the group.",
+        ),
     },
-  },
-  {
-    id: "group.disband",
-    name: "Ungroup its threads",
-    terms: ["disband", "remove"],
-    on: "group",
-    when: (app) => markedGroup(app) !== null,
-    run: (app) => {
-      const group = markedGroup(app);
-      if (group) set(app, group.rows, null, `${group.name} is no group any more.`);
+    {
+      id: "group.fold",
+      name: "Open or close the group",
+      on: "group",
+      when: (app) => markedGroup(app) !== null,
+      run: (app) => list(app)?.moves?.enter?.(),
     },
-  },
-];
+    {
+      id: "group.rename",
+      name: "Rename group",
+      keys: ["r"],
+      where: ["list"],
+      on: "group",
+      hint: "rename",
+      when: (app) => markedGroup(app) !== null,
+      run: (app) => {
+        const group = markedGroup(app);
+        if (!group) return;
+        app.open({
+          kind: "ask",
+          title: "Rename group",
+          placeholder: "The new name",
+          text: group.name,
+          enter: "rename",
+          run: (text) => {
+            const name = text.trim();
+            if (name === "") return "A group needs a name.";
+            if (name !== group.name)
+              void app.act(() => app.client.renameGroup(group.id, name), {
+                say: "Renamed. ^Z undoes",
+                undo: () => app.client.renameGroup(group.id, group.name),
+              });
+            return null;
+          },
+        });
+      },
+    },
+    {
+      id: "group.tick",
+      name: "Tick its threads",
+      terms: ["settle", "snooze", "archive", "all"],
+      keys: ["v"],
+      where: ["list"],
+      on: "group",
+      hint: "tick its threads",
+      when: (app) => markedGroup(app) !== null,
+      run: (app) => list(app)?.tick(),
+    },
+    {
+      id: "group.new",
+      name: "New thread in group",
+      terms: ["start"],
+      on: "group",
+      when: (app) => markedGroup(app) !== null,
+      run: (app) => {
+        const group = markedGroup(app);
+        if (!group) return;
+        app.push(
+          createNewThread(app, {
+            folder: null,
+            project: projectOf(app, group.rows[0] ?? null),
+            group: { id: group.id, name: group.name },
+          }),
+        );
+      },
+    },
+    {
+      id: "group.disband",
+      name: "Ungroup its threads",
+      terms: ["disband", "remove"],
+      on: "group",
+      when: (app) => markedGroup(app) !== null,
+      run: (app) => {
+        const group = markedGroup(app);
+        if (group) set(app, group.rows, null, `${group.name} is no group any more.`);
+      },
+    },
+  ],
+);

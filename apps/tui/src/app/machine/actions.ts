@@ -1,4 +1,5 @@
 import { openSetting } from "../preferences/actions.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { createDiagnosticsPage, type DiagnosticsPage, stopProcess } from "./diagnostics.ts";
 import type { MachinePage } from "./page.ts";
@@ -25,7 +26,7 @@ const opener = (
   name,
   terms,
   on: "machine",
-  when: (app) => at(app, place) === null && (targetMachine(app) !== null || NONE),
+  when: (app) => (at(app, place) !== null ? OPEN_ALREADY : targetMachine(app) !== null || NONE),
   run: (app) => {
     const id = targetMachine(app);
     if (id !== null) open(app, id);

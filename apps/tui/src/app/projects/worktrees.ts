@@ -17,11 +17,13 @@ import { paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { count } from "../format.ts";
 import { shortFolder } from "../terminal/list.ts";
 import type { ThreadList } from "../threads/page.ts";
+import { whenBack } from "../back.ts";
 import type { App, Page } from "../types.ts";
 
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface WorktreePage extends Page {
+  readonly environmentId: Project["environmentId"];
   readonly worktree: () => Worktree | null;
   readonly remove: () => void;
 }
@@ -40,6 +42,7 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
       app.redraw("data");
     });
   void load();
+  const stop = whenBack(app, environmentId, () => void load());
 
   const marked = () => all.find(({ path }) => path === state.mark) ?? null;
   const set = (next: ListState) => {
@@ -90,6 +93,7 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
 
   return {
     key: `worktrees:${environmentId}:${id}`,
+    environmentId,
     worktree: marked,
     remove,
     title: () => ({ text: "Worktrees", more: [quiet(project.title)] }),
@@ -174,5 +178,6 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
         if (worktree) app.copy(worktree.path, "Path");
       },
     },
+    close: stop,
   };
 }

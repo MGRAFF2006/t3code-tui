@@ -4,6 +4,7 @@ import type { ThreadRow } from "../../client/types.ts";
 import { matching, ranking } from "../matching.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App, PickRow } from "../types.ts";
 import { rememberSearch } from "./searches.ts";
 
@@ -68,6 +69,7 @@ function commandRow(app: App, action: Action): PickRow {
     title: name,
     right: key,
     disabled: typeof possible === "string" ? possible : null,
+    ...(possible === OPEN_ALREADY && { meant: true }),
     ...(isSetting(action) && { enter: "open" }),
     run: () => {
       // The key is shown once. What the command itself reports takes its place.
@@ -178,7 +180,8 @@ export function openPalette(app: App, text = ""): void {
           )
       : simply(query, threads, picked);
     // The first row is what Enter takes, so it has to be one that can be taken.
-    const sorted = rows.toSorted((a, b) => Number(a.disabled != null) - Number(b.disabled != null));
+    const isLast = ({ disabled }: PickRow) => Number(disabled != null && disabled !== OPEN_ALREADY);
+    const sorted = rows.toSorted((a, b) => isLast(a) - isLast(b));
     known = { query: typed, rows: sorted };
     return sorted;
   };

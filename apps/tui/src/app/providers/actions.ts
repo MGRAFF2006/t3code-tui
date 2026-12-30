@@ -1,3 +1,4 @@
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { providersOf } from "./known.ts";
 import { createProvidersPage, type ProvidersPage } from "./page.ts";
@@ -45,7 +46,7 @@ export const providerActions: ReadonlyArray<Action> = [
     id: "providers.open",
     name: "Providers",
     terms: ["agents", "accounts", "sign in", "login", "install", "claude", "codex", "cursor"],
-    when: (app) => pageOf(app) === null || "This page is open already.",
+    when: (app) => pageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createProvidersPage(app)),
   },
   forAgent(

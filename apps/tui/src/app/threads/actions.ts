@@ -1,6 +1,7 @@
 /** What can be done with a thread, marked in the list or open. */
 import type { ThreadRow } from "../../client/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
+import { needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 import { moment } from "../format.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
@@ -233,112 +234,120 @@ const each =
     else if (row) one(app, row);
   };
 
-export const threadActions: ReadonlyArray<Action> = [
+export const threadActions: ReadonlyArray<Action> = needing(
   {
-    id: "thread.settle",
-    name: (app) => (app.target()?.shelf === "settled" ? "Unsettle thread" : "Settle thread"),
-    terms: ["settle", "unsettle", "done", "archive", "finish", "reopen", "bring back", "restore"],
-    keys: ["s"],
-    where: BOTH,
-    on: "thread",
-    hint: (app) => (app.target()?.shelf === "settled" ? "reopen" : "settle"),
-    help: "settle, snooze",
-    helpKeys: "s z",
-    many: true,
-    when: (app) => anyCan(app, (row) => canSettle(app, row)),
-    run: each(settle, settleAll),
+    "thread.settle": "orchestration:operate",
+    "thread.snooze": "orchestration:operate",
+    "thread.unread": "orchestration:operate",
+    "thread.rename": "orchestration:operate",
   },
-  {
-    id: "thread.snooze",
-    name: (app) => (app.target()?.shelf === "snoozed" ? "Wake thread" : "Snooze thread"),
-    terms: ["snooze", "unsnooze", "later", "wake"],
-    keys: ["z"],
-    where: BOTH,
-    on: "thread",
-    hint: (app) => (app.target()?.shelf === "snoozed" ? "wake" : "snooze"),
-    many: true,
-    when: (app) => anyCan(app, (row) => canSnooze(app, row)),
-    run: each(snooze, snoozeAll),
-  },
-  {
-    id: "thread.unread",
-    name: (app) => (isNews(app) ? "Mark read" : "Mark unread"),
-    keys: ["u"],
-    where: ["list"],
-    on: "thread",
-    hint: (app) => (isNews(app) ? "read" : "unread"),
-    help: "read or unread",
-    many: true,
-    when: (app) => anyCan(app, (row) => canRead(app, row)),
-    run: each(
-      (app, row) => {
-        if (row.unread || row.woke)
-          void app.act(() => app.client.markRead(row.ref), {
-            say: "Marked as read.",
-            about: row.key,
-          });
-        else
-          void app.act(() => app.client.markUnread(row.ref), {
-            say: "Marked as unread.",
-            about: row.key,
-          });
-      },
-      (app, rows) => {
-        const news = rows.some(({ unread, woke }) => unread || woke);
-        void withAll(app, rows, {
-          can: (row) => canRead(app, row),
-          run: ({ ref }) => (news ? app.client.markRead(ref) : app.client.markUnread(ref)),
-          words: news ? "marked as read" : "marked as unread",
-        });
-      },
-    ),
-  },
-  {
-    id: "thread.tick",
-    keys: ["v"],
-    where: ["list"],
-    hint: "tick",
-    help: "tick several threads",
-    when: (app) => app.target() !== null,
-    run: (app) => (app.page() as ThreadList).tick(),
-  },
-  {
-    id: "thread.rename",
-    name: "Rename thread",
-    terms: ["title"],
-    keys: ["r"],
-    where: ["list"],
-    on: "thread",
-    hint: "rename",
-    help: "rename",
-    when: reachable,
-    run: withThread((app, row) => {
-      const { ref, title } = row;
-      app.open({
-        kind: "ask",
-        title: "Rename thread",
-        placeholder: "The new title",
-        text: title,
-        enter: "rename",
-        run: (text) => {
-          if (text.trim() === "") return "A title cannot be empty.";
-          if (text.trim() !== title)
-            void app.act(() => app.client.rename(ref, text), {
-              say: "Renamed. ^Z undoes",
+  [
+    {
+      id: "thread.settle",
+      name: (app) => (app.target()?.shelf === "settled" ? "Unsettle thread" : "Settle thread"),
+      terms: ["settle", "unsettle", "done", "archive", "finish", "reopen", "bring back", "restore"],
+      keys: ["s"],
+      where: BOTH,
+      on: "thread",
+      hint: (app) => (app.target()?.shelf === "settled" ? "reopen" : "settle"),
+      help: "settle, snooze",
+      helpKeys: "s z",
+      many: true,
+      when: (app) => anyCan(app, (row) => canSettle(app, row)),
+      run: each(settle, settleAll),
+    },
+    {
+      id: "thread.snooze",
+      name: (app) => (app.target()?.shelf === "snoozed" ? "Wake thread" : "Snooze thread"),
+      terms: ["snooze", "unsnooze", "later", "wake"],
+      keys: ["z"],
+      where: BOTH,
+      on: "thread",
+      hint: (app) => (app.target()?.shelf === "snoozed" ? "wake" : "snooze"),
+      many: true,
+      when: (app) => anyCan(app, (row) => canSnooze(app, row)),
+      run: each(snooze, snoozeAll),
+    },
+    {
+      id: "thread.unread",
+      name: (app) => (isNews(app) ? "Mark read" : "Mark unread"),
+      keys: ["u"],
+      where: ["list"],
+      on: "thread",
+      hint: (app) => (isNews(app) ? "read" : "unread"),
+      help: "read or unread",
+      many: true,
+      when: (app) => anyCan(app, (row) => canRead(app, row)),
+      run: each(
+        (app, row) => {
+          if (row.unread || row.woke)
+            void app.act(() => app.client.markRead(row.ref), {
+              say: "Marked as read.",
               about: row.key,
-              undoes: "Renaming",
-              undo: () => app.client.rename(ref, title),
             });
-          return null;
+          else
+            void app.act(() => app.client.markUnread(row.ref), {
+              say: "Marked as unread.",
+              about: row.key,
+            });
         },
-      });
-    }),
-  },
-  {
-    id: "thread.copyId",
-    name: "Copy thread ID",
-    on: "thread",
-    when: (app) => app.target() !== null,
-    run: withThread((app, { ref }) => app.copy(ref.threadId, "Thread ID")),
-  },
-];
+        (app, rows) => {
+          const news = rows.some(({ unread, woke }) => unread || woke);
+          void withAll(app, rows, {
+            can: (row) => canRead(app, row),
+            run: ({ ref }) => (news ? app.client.markRead(ref) : app.client.markUnread(ref)),
+            words: news ? "marked as read" : "marked as unread",
+          });
+        },
+      ),
+    },
+    {
+      id: "thread.tick",
+      keys: ["v"],
+      where: ["list"],
+      hint: "tick",
+      help: "tick several threads",
+      when: (app) => app.target() !== null,
+      run: (app) => (app.page() as ThreadList).tick(),
+    },
+    {
+      id: "thread.rename",
+      name: "Rename thread",
+      terms: ["title"],
+      keys: ["r"],
+      where: ["list"],
+      on: "thread",
+      hint: "rename",
+      help: "rename",
+      when: reachable,
+      run: withThread((app, row) => {
+        const { ref, title } = row;
+        app.open({
+          kind: "ask",
+          title: "Rename thread",
+          placeholder: "The new title",
+          text: title,
+          enter: "rename",
+          run: (text) => {
+            if (text.trim() === "") return "A title cannot be empty.";
+            if (text.trim() !== title)
+              void app.act(() => app.client.rename(ref, text), {
+                say: "Renamed. ^Z undoes",
+                about: row.key,
+                undoes: "Renaming",
+                undo: () => app.client.rename(ref, title),
+              });
+            return null;
+          },
+        });
+      }),
+    },
+    {
+      id: "thread.copyId",
+      name: "Copy thread ID",
+      on: "thread",
+      when: (app) => app.target() !== null,
+      run: withThread((app, { ref }) => app.copy(ref.threadId, "Thread ID")),
+    },
+  ],
+);

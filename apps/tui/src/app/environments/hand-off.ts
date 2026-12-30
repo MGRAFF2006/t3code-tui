@@ -4,6 +4,7 @@ import type { HandOff, HandOffTarget } from "../../client/areas/links/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
 import type { Conversation } from "../conversation/types.ts";
 import { shortFolder } from "../terminal/list.ts";
+import { needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
 
 const conversation = (app: App): Conversation | null => {
@@ -91,70 +92,76 @@ async function openHandOff(app: App, row: ThreadRow): Promise<void> {
   });
 }
 
-export const handOffActions: ReadonlyArray<Action> = [
+export const handOffActions: ReadonlyArray<Action> = needing(
   {
-    id: "thread.handOff",
-    name: "Continue on another environment",
-    terms: ["machine", "move", "hand off", "elsewhere"],
-    on: "thread",
-    when: (app) => {
-      const row = app.target();
-      if (!row) return false;
-      const state = stateOf(app)?.state;
-      if (state === "moved") return false;
-      if (state === "moving" || state === "waiting") return "It is on its way already.";
-      const host = app
-        .overview()
-        .hosts.find((each) => each.environmentId === row.ref.environmentId);
-      return host?.phase === "connected" || "This needs the connection to its machine.";
-    },
-    run: (app) => {
-      const row = app.target();
-      if (row) void openHandOff(app, row);
-    },
+    "thread.handOff": "orchestration:operate",
+    "thread.takeOver": "orchestration:operate",
   },
-  {
-    id: "thread.handOffStop",
-    name: (app) =>
-      stateOf(app)?.state === "failed" ? "Forget the failed move" : "Keep the thread here",
-    terms: ["cancel", "move", "hand off"],
-    when: (app) => ["waiting", "failed"].includes(stateOf(app)?.state ?? ""),
-    run: (app) => {
-      const page = conversation(app);
-      if (page)
-        void app.act(() => app.client.stopHandOff(page.desk.ref), {
-          say: "The thread stays here.",
-        });
+  [
+    {
+      id: "thread.handOff",
+      name: "Continue on another environment",
+      terms: ["machine", "move", "hand off", "elsewhere"],
+      on: "thread",
+      when: (app) => {
+        const row = app.target();
+        if (!row) return false;
+        const state = stateOf(app)?.state;
+        if (state === "moved") return false;
+        if (state === "moving" || state === "waiting") return "It is on its way already.";
+        const host = app
+          .overview()
+          .hosts.find((each) => each.environmentId === row.ref.environmentId);
+        return host?.phase === "connected" || "This needs the connection to its machine.";
+      },
+      run: (app) => {
+        const row = app.target();
+        if (row) void openHandOff(app, row);
+      },
     },
-  },
-  {
-    id: "thread.handOffOpen",
-    name: (app) => `Open the thread on ${stateOf(app)?.machine ?? "the other machine"}`,
-    terms: ["moved", "hand off"],
-    when: (app) => {
-      const state = stateOf(app);
-      if (state?.state !== "moved" || state.ref === null) return false;
-      return (
-        app.rowOf(state.ref) !== null ||
-        `This terminal does not know ${state.machine}. ^K “Pair with a machine” connects it.`
-      );
+    {
+      id: "thread.handOffStop",
+      name: (app) =>
+        stateOf(app)?.state === "failed" ? "Forget the failed move" : "Keep the thread here",
+      terms: ["cancel", "move", "hand off"],
+      when: (app) => ["waiting", "failed"].includes(stateOf(app)?.state ?? ""),
+      run: (app) => {
+        const page = conversation(app);
+        if (page)
+          void app.act(() => app.client.stopHandOff(page.desk.ref), {
+            say: "The thread stays here.",
+          });
+      },
     },
-    run: (app) => {
-      const ref = stateOf(app)?.ref;
-      if (ref) app.openThread(ref);
+    {
+      id: "thread.handOffOpen",
+      name: (app) => `Open the thread on ${stateOf(app)?.machine ?? "the other machine"}`,
+      terms: ["moved", "hand off"],
+      when: (app) => {
+        const state = stateOf(app);
+        if (state?.state !== "moved" || state.ref === null) return false;
+        return (
+          app.rowOf(state.ref) !== null ||
+          `This terminal does not know ${state.machine}. ^K “Pair with a machine” connects it.`
+        );
+      },
+      run: (app) => {
+        const ref = stateOf(app)?.ref;
+        if (ref) app.openThread(ref);
+      },
     },
-  },
-  {
-    id: "thread.takeOver",
-    name: "Let its agent work as usual here",
-    terms: ["take over", "limited", "hand off"],
-    when: (app) => stateOf(app)?.state === "limited",
-    run: (app) => {
-      const page = conversation(app);
-      if (page)
-        void app.act(() => app.client.takeOver(page.desk.ref), {
-          say: "It is an ordinary thread of this machine now.",
-        });
+    {
+      id: "thread.takeOver",
+      name: "Let its agent work as usual here",
+      terms: ["take over", "limited", "hand off"],
+      when: (app) => stateOf(app)?.state === "limited",
+      run: (app) => {
+        const page = conversation(app);
+        if (page)
+          void app.act(() => app.client.takeOver(page.desk.ref), {
+            say: "It is an ordinary thread of this machine now.",
+          });
+      },
     },
-  },
-];
+  ],
+);

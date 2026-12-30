@@ -2,6 +2,7 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { SYMBOLS } from "../../ui/icons.ts";
 import { withMachine } from "../projects/add.ts";
+import { needing } from "../rights.ts";
 import type { Action, App, PickRow } from "../types.ts";
 
 const tick = (on: boolean) => [{ text: on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } }];
@@ -109,23 +110,28 @@ function openFilter(app: App, environmentId: EnvironmentId, label: string): void
   });
 }
 
-export const tagActions: ReadonlyArray<Action> = [
+export const tagActions: ReadonlyArray<Action> = needing(
   {
-    id: "thread.tags",
-    name: "Tags",
-    terms: ["label", "organize"],
-    on: "thread",
-    when: (app) => app.target() !== null,
-    run: openTags,
+    "thread.tags": "orchestration:operate",
   },
-  {
-    id: "list.hideTags",
-    name: "Hide threads by tag",
-    terms: ["filter", "tags"],
-    when: (app) => app.overview().hosts.some(({ phase }) => phase === "connected"),
-    run: (app) =>
-      withMachine(app, "Hide threads by tag on which machine?", ({ environmentId, label }) =>
-        openFilter(app, environmentId, label),
-      ),
-  },
-];
+  [
+    {
+      id: "thread.tags",
+      name: "Tags",
+      terms: ["label", "organize"],
+      on: "thread",
+      when: (app) => app.target() !== null,
+      run: openTags,
+    },
+    {
+      id: "list.hideTags",
+      name: "Hide threads by tag",
+      terms: ["filter", "tags"],
+      when: (app) => app.overview().hosts.some(({ phase }) => phase === "connected"),
+      run: (app) =>
+        withMachine(app, "Hide threads by tag on which machine?", ({ environmentId, label }) =>
+          openFilter(app, environmentId, label),
+        ),
+    },
+  ],
+);

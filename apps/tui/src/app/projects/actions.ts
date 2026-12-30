@@ -4,6 +4,8 @@ import { openHere } from "../browse.ts";
 import { count } from "../format.ts";
 import { createSettingsPage } from "../preferences/page.ts";
 import { projectOf } from "../new-thread/project.ts";
+import { needing } from "../rights.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { openAdd } from "./add.ts";
 import { cloningOf } from "./clones.ts";
@@ -167,180 +169,198 @@ const moveBy = (by: 1 | -1) => (app: App) => {
   void app.act(() => app.client.moveProject(project.environmentId, project.id, before?.id ?? null));
 };
 
-export const projectActions: ReadonlyArray<Action> = [
+export const projectActions: ReadonlyArray<Action> = needing(
   {
-    id: "page.projects",
-    name: "Projects",
-    terms: ["folders", "repositories", "list", "archive"],
-    when: (app) => projectPage(app) === null || "This page is open already.",
-    run: (app) => app.push(createProjects(app, targetProject(app))),
+    "project.rename": "orchestration:operate",
+    "project.pin": "orchestration:operate",
+    "project.archive": "orchestration:operate",
+    "project.remove": "orchestration:operate",
+    "project.folders": "orchestration:operate",
+    "thread.workspace": "orchestration:operate",
+    "thread.toProject": "orchestration:operate",
+    "worktree.remove": "source-control:write",
   },
-  {
-    id: "project.add",
-    name: "Add project",
-    terms: ["clone", "new project", "folder", "repository", "github", "create"],
-    when: (app) =>
-      app.overview().hosts.some((host) => host.phase === "connected") || "No machine is connected.",
-    run: (app) =>
-      openAdd(app, (project) => {
-        const page = projectPage(app);
-        if (page) page.mark(keyOf(project));
-        else if (app.page().takesProject) app.page().takesProject?.(project);
-        else app.push(createProjects(app, project));
-        app.redraw();
-        // While it is cloned the status rule says how far it is.
-        if (cloningOf(app, project.environmentId, project.id) === null)
-          app.say(`${project.title} is a project now. ^N starts a thread in it.`);
-      }),
-  },
-  {
-    id: "project.rename",
-    name: named("Rename project"),
-    keys: ["r"],
-    where: HERE,
-    on: "project",
-    help: "rename",
-    when: reachable,
-    run: withProject(rename),
-  },
-  {
-    id: "project.pin",
-    name: (app) => named(targetProject(app)?.pinned ? "Unpin project" : "Pin project")(app),
-    terms: ["pin", "unpin", "top"],
-    on: "project",
-    when: reachable,
-    run: withProject(pin),
-  },
-  {
-    id: "project.archive",
-    name: (app) =>
-      named(targetProject(app)?.archived ? "Unarchive project" : "Archive project")(app),
-    terms: ["archive", "unarchive", "hide", "restore", "bring back"],
-    on: "project",
-    when: reachable,
-    run: withProject(archive),
-  },
-  {
-    id: "project.settings",
-    name: named("Project settings"),
-    terms: ["preferences", "defaults", "model", "permissions"],
-    on: "project",
-    when: reachable,
-    run: withProject((app, project) =>
-      app.push(createSettingsPage(app, `project:${keyOf(project)}`)),
-    ),
-  },
-  {
-    id: "project.worktrees",
-    name: named("Worktrees"),
-    terms: ["clean", "remove", "branches"],
-    on: "project",
-    when: (app) => (targetProject(app)?.repository === false ? false : reachable(app)),
-    run: withProject((app, project) => app.push(createWorktrees(app, project))),
-  },
-  {
-    id: "worktree.remove",
-    name: "Remove worktree",
-    danger: true,
-    keys: ["x"],
-    where: ["worktrees"],
-    on: "worktree",
-    hint: "remove",
-    help: "remove the worktree",
-    when: (app) => worktrees(app)?.worktree() != null,
-    run: (app) => worktrees(app)?.remove(),
-  },
-  {
-    id: "project.folders",
-    name: named("Repositories of the project"),
-    terms: ["folders", "submodules", "multi", "several"],
-    on: "project",
-    when: reachable,
-    run: withProject(openFolders),
-  },
-  {
-    id: "thread.workspace",
-    name: "Change where this thread works",
-    terms: ["move", "worktree", "checkout", "workspace", "local"],
-    on: "thread",
-    when: (app) => {
-      const row = app.target();
-      if (!row || targetProject(app) === null || projectPage(app)) return false;
-      if (row.runningSince !== null) return "The agent is working. Stop it first with ^C ^C.";
-      return reachable(app);
+  [
+    {
+      id: "page.projects",
+      name: "Projects",
+      terms: ["folders", "repositories", "list", "archive"],
+      when: (app) => projectPage(app) === null || OPEN_ALREADY,
+      run: (app) => app.push(createProjects(app, targetProject(app))),
     },
-    run: (app) => {
-      const row = app.target();
-      if (row) openMove(app, row);
+    {
+      id: "project.add",
+      name: "Add project",
+      terms: ["clone", "new project", "folder", "repository", "github", "create"],
+      when: (app) =>
+        app.overview().hosts.some((host) => host.phase === "connected") ||
+        "No machine is connected.",
+      run: (app) =>
+        openAdd(app, (project) => {
+          const page = projectPage(app);
+          if (page) page.mark(keyOf(project));
+          else if (app.page().takesProject) app.page().takesProject?.(project);
+          else app.push(createProjects(app, project));
+          app.redraw();
+          // While it is cloned the status rule says how far it is.
+          if (cloningOf(app, project.environmentId, project.id) === null)
+            app.say(`${project.title} is a project now. ^N starts a thread in it.`);
+        }),
     },
-  },
-  {
-    id: "thread.toProject",
-    name: "Turn thread into a project",
-    terms: ["scratch", "no project", "folder"],
-    on: "thread",
-    when: (app) => projectOf(app, app.target())?.scratch === true,
-    run: (app) => {
-      const row = app.target();
-      if (row) toProject(app, row);
+    {
+      id: "project.rename",
+      name: named("Rename project"),
+      keys: ["r"],
+      where: HERE,
+      on: "project",
+      help: "rename",
+      when: reachable,
+      run: withProject(rename),
     },
-  },
-  {
-    id: "project.up",
-    name: "Move up",
-    keys: ["shift+up"],
-    shown: "Shift+↑",
-    where: HERE,
-    on: "project",
-    help: "change the order",
-    helpKeys: "Shift+↑↓",
-    when: canMove(-1),
-    run: moveBy(-1),
-  },
-  {
-    id: "project.down",
-    name: "Move down",
-    keys: ["shift+down"],
-    shown: "Shift+↓",
-    where: HERE,
-    on: "project",
-    when: canMove(1),
-    run: moveBy(1),
-  },
-  {
-    id: "project.openFolder",
-    name: named("Open the project's folder"),
-    terms: ["file manager", "finder", "explorer"],
-    on: "project",
-    when: (app) => {
-      const project = targetProject(app);
-      if (!project) return false;
-      const host = app
-        .overview()
-        .hosts.find((each) => each.environmentId === project.environmentId);
-      if (!host?.local) return "It is on another machine. “Copy the project's path” has its place.";
-      return openHere() || "Nothing here can show a folder, such as over SSH.";
+    {
+      id: "project.pin",
+      name: (app) => named(targetProject(app)?.pinned ? "Unpin project" : "Pin project")(app),
+      terms: ["pin", "unpin", "top"],
+      on: "project",
+      when: reachable,
+      run: withProject(pin),
     },
-    run: withProject((app, { path }) => void openHere(path, app)),
-  },
-  {
-    id: "project.copyPath",
-    name: named("Copy the project's path"),
-    terms: ["folder"],
-    on: "project",
-    when: (app) => targetProject(app) !== null,
-    run: withProject((app, { path }) => app.copy(path, "Path")),
-  },
-  {
-    id: "project.remove",
-    name: named("Remove project"),
-    danger: true,
-    terms: ["delete", "forget"],
-    keys: ["x"],
-    where: HERE,
-    on: "project",
-    help: "remove",
-    when: reachable,
-    run: withProject(remove),
-  },
-];
+    {
+      id: "project.archive",
+      name: (app) =>
+        named(targetProject(app)?.archived ? "Unarchive project" : "Archive project")(app),
+      terms: ["archive", "unarchive", "hide", "restore", "bring back"],
+      on: "project",
+      when: reachable,
+      run: withProject(archive),
+    },
+    {
+      id: "project.settings",
+      name: named("Project settings"),
+      terms: ["preferences", "defaults", "model", "permissions"],
+      on: "project",
+      when: reachable,
+      run: withProject((app, project) =>
+        app.push(createSettingsPage(app, `project:${keyOf(project)}`)),
+      ),
+    },
+    {
+      id: "project.worktrees",
+      name: named("Worktrees"),
+      terms: ["clean", "remove", "branches"],
+      on: "project",
+      when: (app) => (targetProject(app)?.repository === false ? false : reachable(app)),
+      run: withProject((app, project) => app.push(createWorktrees(app, project))),
+    },
+    {
+      id: "worktree.remove",
+      name: "Remove worktree",
+      danger: true,
+      keys: ["x"],
+      where: ["worktrees"],
+      on: "worktree",
+      hint: "remove",
+      help: "remove the worktree",
+      when: (app) => worktrees(app)?.worktree() != null,
+      run: (app) => worktrees(app)?.remove(),
+    },
+    {
+      id: "project.folders",
+      name: named("Repositories of the project"),
+      terms: ["folders", "submodules", "multi", "several"],
+      on: "project",
+      when: reachable,
+      run: withProject(openFolders),
+    },
+    {
+      id: "thread.workspace",
+      name: "Change where this thread works",
+      terms: ["move", "worktree", "checkout", "workspace", "local"],
+      on: "thread",
+      when: (app) => {
+        const row = app.target();
+        if (!row || targetProject(app) === null || projectPage(app)) return false;
+        if (row.runningSince !== null) return "The agent is working. Stop it first with ^C ^C.";
+        return reachable(app);
+      },
+      run: (app) => {
+        const row = app.target();
+        if (row) openMove(app, row);
+      },
+    },
+    {
+      id: "thread.toProject",
+      name: "Turn thread into a project",
+      terms: ["scratch", "no project", "folder"],
+      on: "thread",
+      when: (app) => projectOf(app, app.target())?.scratch === true,
+      run: (app) => {
+        const row = app.target();
+        if (row) toProject(app, row);
+      },
+    },
+    {
+      id: "project.up",
+      name: "Move up",
+      keys: ["shift+up"],
+      shown: "Shift+↑",
+      where: HERE,
+      on: "project",
+      help: "change the order",
+      helpKeys: "Shift+↑↓",
+      when: canMove(-1),
+      run: moveBy(-1),
+    },
+    {
+      id: "project.down",
+      name: "Move down",
+      keys: ["shift+down"],
+      shown: "Shift+↓",
+      where: HERE,
+      on: "project",
+      when: canMove(1),
+      run: moveBy(1),
+    },
+    {
+      id: "project.openFolder",
+      name: named("Open the project's folder"),
+      terms: ["file manager", "finder", "explorer"],
+      on: "project",
+      when: (app) => {
+        const project = targetProject(app);
+        if (!project) return false;
+        const host = app
+          .overview()
+          .hosts.find((each) => each.environmentId === project.environmentId);
+        if (!host?.local)
+          return "It is on another machine. “Copy the project's path” has its place.";
+        return openHere() || "Nothing here can show a folder, such as over SSH.";
+      },
+      run: withProject((app, { path }) => void openHere(path, app)),
+    },
+    {
+      id: "project.copyPath",
+      name: named("Copy the project's path"),
+      terms: ["folder"],
+      on: "project",
+      when: (app) => targetProject(app) !== null,
+      run: withProject((app, { path }) => app.copy(path, "Path")),
+    },
+    {
+      id: "project.remove",
+      name: named("Remove project"),
+      danger: true,
+      terms: ["delete", "forget"],
+      keys: ["x"],
+      where: HERE,
+      on: "project",
+      help: "remove",
+      when: reachable,
+      run: withProject(remove),
+    },
+  ],
+  (app) =>
+    worktrees(app)?.environmentId ??
+    targetProject(app)?.environmentId ??
+    app.target()?.ref.environmentId,
+);

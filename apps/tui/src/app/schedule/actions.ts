@@ -1,4 +1,5 @@
 import { copyKey } from "../masked.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { tasksOf } from "./known.ts";
 import { createTasksPage, type Task, type TasksPage, threadOf } from "./page.ts";
@@ -43,7 +44,7 @@ export const scheduleActions = (folder: () => string | null): ReadonlyArray<Acti
     id: "tasks.open",
     name: "Scheduled tasks",
     terms: ["cron", "automation", "repeat", "webhook", "timer"],
-    when: (app) => pageOf(app) === null || "This page is open already.",
+    when: (app) => pageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createTasksPage(app, folder())),
   },
   {

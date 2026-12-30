@@ -1,4 +1,5 @@
 import { browse } from "../browse.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
 import { answer, cancel, resume, type Run } from "./acts.ts";
 import { createWorkflowsPage, type WorkflowsPage } from "./page.ts";
@@ -46,7 +47,7 @@ export const workflowActions: ReadonlyArray<Action> = [
     id: "workflows.open",
     name: "Workflows",
     terms: ["automation", "runs", "pipeline"],
-    when: (app) => listOf(app) === null || "This page is open already.",
+    when: (app) => listOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createWorkflowsPage(app)),
   },
   ...(
