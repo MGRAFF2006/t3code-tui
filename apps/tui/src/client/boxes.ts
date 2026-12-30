@@ -114,11 +114,19 @@ export function openThread(
     editQueued: async (id, text, attachments) => {
       const edited = await act("editQueued", id, text, attachments);
       // The worker has the files now, and the message has the text.
-      if (edited.ok) drafts.end(queuedDraft(ref.environmentId, id));
+      if (edited.ok) drafts.end(queuedDraft(ref, id));
       return edited;
     },
     answerBox: (id, questionId) => drafts.open(answerDraft(ref.environmentId, id, questionId)),
-    queuedBox: (id) => drafts.open(queuedDraft(ref.environmentId, id)),
+    queuedBox: (id) => drafts.open(queuedDraft(ref, id)),
+    editsLeft: () => {
+      const start = queuedDraft(ref, "");
+      return [...drafts.keys.get()].flatMap((key) =>
+        key.startsWith(start) ? [decodeURIComponent(key.slice(start.length))] : [],
+      );
+    },
+    takeEdit: (id) =>
+      drafts.swap(threadDraft(ref.environmentId, ref.threadId), queuedDraft(ref, id)),
     cancelQueued: (id) => act("cancelQueued", id),
     sendQueuedNow: (id) => act("sendQueuedNow", id),
     moveQueued: (id, before) => act("moveQueued", id, before),

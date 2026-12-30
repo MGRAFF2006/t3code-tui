@@ -249,6 +249,9 @@ export function stepFake(world: FakeWorld, entry: Entry): void {
   world.update(entry, entry.thread.run ? {} : { unread: true, terminalRunning: false });
 }
 
+/** What was typed into a queued message outlives its page. */
+const queuedBoxes = new WeakMap<Entry, Map<string, FakeDraft>>();
+
 export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const { thread, draft } = entry;
   const { simulation } = world;
@@ -256,6 +259,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const feed = createFeed();
   const entries = createEntries(environmentId, 0);
   const boxes = new Map<string, FakeDraft>();
+  const waiting = queuedBoxes.get(entry) ?? new Map<string, FakeDraft>();
+  queuedBoxes.set(entry, waiting);
   let earlier = entry.earlier;
   let loadingEarlier = false;
   const requests = () =>
@@ -476,9 +481,17 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       return box;
     },
     queuedBox: (id) => {
-      const box = boxes.get(id) ?? createFakeDraft(() => {}, simulation);
-      boxes.set(id, box);
+      const box = waiting.get(id) ?? createFakeDraft(() => {}, simulation);
+      waiting.set(id, box);
       return box;
+    },
+    editsLeft: () => [...waiting].flatMap(([id, box]) => (box.get() === "" ? [] : [id])),
+    takeEdit: (id) => {
+      const box = waiting.get(id);
+      if (!box) return;
+      const [text, files] = [entry.draft.get(), entry.draft.attachments.get()];
+      entry.draft.put(box.get(), box.attachments.get());
+      box.put(text, files);
     },
     editQueued: (id, text) =>
       act("editQueued", () => {

@@ -11,11 +11,12 @@ import { createChildren } from "./children.ts";
 import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
 import { createFind } from "./find.ts";
-import { actsOf } from "./marked.ts";
+import { actsOf, removeQueued } from "./marked.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
 import { createRefused } from "./refused.ts";
+import { createQueuedEdit } from "./queued-edit.ts";
 import { createReader } from "./reader.ts";
 import { createSending } from "./sending.ts";
 import { hintsOf, kindsOf, titleOf, placeholderOf, statusOf } from "./status.ts";
@@ -146,6 +147,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     ref,
     handle,
     box,
+    get edit() {
+      return edit;
+    },
     reader,
     requests,
     opens,
@@ -172,6 +176,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       changed: dataCame,
     }),
   };
+  let isShown = () => false;
+  const edit = createQueuedEdit(desk, {
+    isShown: () => isShown(),
+    remove: (entry) => removeQueued(desk, entry),
+  });
   const running = createRunning(desk);
   const commands = createCommands({
     app,
@@ -265,6 +274,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     // The secret had taken the cursor by itself, so what follows it does not get it.
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (where === "request" && (now === null || wasSecret)) where = "write";
+    // What was typed belongs to no request that waits now.
+    if (edit.follow()) begunBefore = true;
     toSecret();
     machine.look();
     const marked = where === "read" ? reader.marked() : null;
@@ -364,6 +375,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     shown: () => {
       arrive();
+      edit.tell();
       // Another window in front for a while is leaving too. A glance aside is not.
       if (visits.shown()) look();
     },
@@ -516,6 +528,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       handle.close();
     },
   };
+  isShown = () => app.page() === page;
 
   const before = (event: TerminalEvent): boolean => {
     arrive();

@@ -53,7 +53,15 @@ export interface WantedFile {
 /** A thread as the worker knows it: without the box, which stays with the keyboard. */
 export type LiveThread = Omit<
   ThreadHandle,
-  "draft" | "answerBox" | "queuedBox" | "send" | "redirect" | "rewind" | "implementPlan"
+  | "draft"
+  | "answerBox"
+  | "queuedBox"
+  | "editsLeft"
+  | "takeEdit"
+  | "send"
+  | "redirect"
+  | "rewind"
+  | "implementPlan"
 > & {
   send(input: MessageInput & { readonly delivery: Delivery }): Promise<SendResult>;
   redirect(

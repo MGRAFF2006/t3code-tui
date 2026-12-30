@@ -27,8 +27,10 @@ const TELL_AFTER_MS = 10_000;
 const LEAVING_MS = 2_000;
 export const threadDraft = (environmentId: string, threadId: string) =>
   `${environmentId}:${threadId}`;
-export const queuedDraft = (environmentId: string, runId: string) =>
-  `queued:${environmentId}:${runId}`;
+export const queuedDraft = (
+  { environmentId, threadId }: { readonly environmentId: string; readonly threadId: string },
+  runId: string,
+) => `queued:${environmentId}:${encodeURIComponent(threadId)}:${encodeURIComponent(runId)}`;
 export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 export const answerDraft = (environmentId: string, requestId: string, questionId: string) =>
@@ -57,6 +59,8 @@ export interface Drafts extends Omit<StashArea, "dropStash"> {
   readonly keys: Signal<ReadonlySet<string>>;
   /** The worker stored `text` as a message and removed the draft from the disk. What was typed since then stays. */
   readonly sent: (key: string, text: string) => void;
+  /** Text and files of two open boxes change places. */
+  readonly swap: (one: string, other: string) => void;
   /** Empties a box whose text and files went elsewhere. */
   readonly end: (key: string) => void;
   readonly forget: (environmentId: string) => void;
@@ -135,6 +139,12 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       if (!ownedByOther(store, row.client)) found.add(key);
     }
     for (const [key, draft] of open) if (!isEmpty(draft)) found.add(key);
+    // A change of a queued message that nobody saved is something unsent in its thread too.
+    for (const key of found)
+      if (key.startsWith("queued:")) {
+        const [, environmentId, threadId = ""] = key.split(":");
+        found.add(threadDraft(environmentId!, decodeURIComponent(threadId)));
+      }
     return found;
   };
   const publishKeys = () => {
@@ -378,6 +388,19 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       draft.attachments.set(NONE);
       // An older state of it can still be on the disk when the last one never got there.
       if (unsaved.has(key)) timer ??= setTimeout(flush, WRITE_EVERY_MS);
+      publishKeys();
+      want();
+    },
+    swap: (one, other) => {
+      const [from, to] = [open.get(one), open.get(other)];
+      if (!from || !to) return;
+      const [text, files_] = [from.text.get(), from.attachments.get()];
+      from.text.set(to.text.get());
+      from.attachments.set(to.attachments.get());
+      to.text.set(text);
+      to.attachments.set(files_);
+      unsaved.add(one).add(other);
+      flush();
       publishKeys();
       want();
     },

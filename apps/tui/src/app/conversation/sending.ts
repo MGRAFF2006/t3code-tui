@@ -4,7 +4,6 @@ import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { goneFrom } from "./moved.ts";
-import { removeQueued } from "./marked.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
@@ -98,33 +97,6 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     reader.toEnd();
     void work(sent.text).then((result) => {
       if (!result.ok) failed(sent, result.message);
-    });
-  };
-
-  const saveQueued = (key: string) => {
-    const mode = box.mode();
-    const files = box.files();
-    const text = box.text().trim();
-    if (text === "" && files.length === 0) {
-      const entry = handle.get().entries.find((each) => each.key === key);
-      box.leave();
-      desk.go(mode?.back ?? "read");
-      if (entry?.kind === "queued") removeQueued(desk, entry);
-      return;
-    }
-    box.leave("keep");
-    desk.go(mode?.back ?? "read");
-    void handle.editQueued(key, text, files).then((result) => {
-      if (result.ok) {
-        app.say("Changed.");
-        return;
-      }
-      // What was typed is not lost. If the message has started meanwhile, it can be copied from here.
-      if (box.mode() === null && mode !== null) {
-        box.enter({ ...mode, text });
-        desk.go("write");
-      }
-      app.fail(result.message);
     });
   };
 
@@ -225,9 +197,13 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           if (text !== "") sayIfQueued("Answered.", text)();
           requests.answerInWords(text, files);
           if (requests.current() !== null) desk.go("request");
-        } else if (mode.kind === "queued") saveQueued(mode.key);
+        } else if (mode.kind === "queued") desk.edit.save(mode.key);
         else if (mode.kind === "from") askFrom(mode.key);
         else desk.find.go("older");
+        return;
+      }
+      if (desk.edit.isFresh() && !box.isEmpty()) {
+        app.say("Not sent. This is a new message now, Enter again sends it.");
         return;
       }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {

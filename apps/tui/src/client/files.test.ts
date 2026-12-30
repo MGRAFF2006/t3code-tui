@@ -9,7 +9,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { createAttachmentFiles } from "./attachments.ts";
-import { createDrafts } from "./drafts.ts";
+import { createDrafts, queuedDraft } from "./drafts.ts";
 import { createPicks } from "./picks.ts";
 import * as Storage from "./storage.ts";
 import { openDatabase, openStore } from "./store.ts";
@@ -102,6 +102,24 @@ it("keeps what is typed, forgotten and cleared while another client holds the fi
   expect(next.open("env:thread").get()).toBe("typed under the lock");
   expect(next.of("gone")).toEqual([]);
   expect(next.of("env")).toEqual([{ key: "env:thread", text: "typed under the lock" }]);
+});
+
+it("keeps a change of a queued message for the next start, and gives it the place of the draft", async () => {
+  const state = folder();
+  const files = { ...createAttachmentFiles(state), ...noUploads };
+  const key = queuedDraft({ environmentId: "env", threadId: "mcp:a thread" }, "run:1");
+  const drafts = createDrafts(openStore(state, "1-0", 10), files);
+  drafts.open(key).set("changed");
+  drafts.leave();
+  const next = createDrafts(openStore(state, "1-1", 10), files);
+  // The list marks its thread.
+  expect([...next.keys.get()].toSorted()).toEqual(["env:mcp:a thread", key].toSorted());
+  const thread = next.open("env:mcp:a thread");
+  thread.set("half a thought");
+  expect(next.open(key).get()).toBe("changed");
+  next.swap("env:mcp:a thread", key);
+  expect(thread.get()).toBe("changed");
+  expect(next.open(key).get()).toBe("half a thought");
 });
 
 it("keeps the chosen model of a thread for every window and after the end, also in a file of an older version", async () => {
