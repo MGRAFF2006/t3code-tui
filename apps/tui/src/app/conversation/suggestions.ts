@@ -161,6 +161,19 @@ export function createSuggesting(host: {
       marked?.kind === "command" && marked.label === state.text.slice(state.at.start, state.cursor)
     );
   };
+  /** The marked one is typed in full and is the only one called like that, so nothing is left to choose. */
+  const isNamed = (state: NonNullable<ReturnType<typeof asking>>) => {
+    const word = state.text.slice(state.at.start, state.cursor);
+    const isIt = ({ id, label }: Suggestion) =>
+      label === word || label === word.slice(1) || id === `file:${word.slice(1)}`;
+    const marked = state.items[pick.mark ?? 0];
+    return (
+      marked !== undefined &&
+      marked.kind !== "command" &&
+      isIt(marked) &&
+      state.items.filter(isIt).length === 1
+    );
+  };
   const take = (index: number) => {
     const state = asking();
     const item = state?.items[index];
@@ -178,8 +191,10 @@ export function createSuggesting(host: {
       const { sends } = waiting;
       waiting = null;
       const asked = asking();
-      if (asked !== null && asked.items.length > 0 && !isTyped(asked)) take(0);
-      else if (sends) host.submit();
+      const isWhole = asked !== null && isNamed(asked);
+      const takes = asked !== null && asked.items.length > 0 && !isTyped(asked);
+      if (takes) take(0);
+      if (sends && (isWhole || !takes)) host.submit();
     }
     host.redraw();
   };
@@ -227,7 +242,8 @@ export function createSuggesting(host: {
     },
     enterWords: () => {
       const state = asking();
-      return state !== null && isTyped(state) ? "run it" : "take";
+      if (state === null) return "take";
+      return isTyped(state) ? "run it" : isNamed(state) ? "send" : "take";
     },
     key: (event) => {
       // Whatever comes after Enter takes it back.
@@ -258,6 +274,10 @@ export function createSuggesting(host: {
           if (count === 0) return false;
           // Typed in full, a command of ours needs no second Enter.
           if (event.key === "enter" && isTyped(state)) return false;
+          if (event.key === "enter" && isNamed(state)) {
+            take(pick.mark ?? 0);
+            return false;
+          }
           take(pick.mark ?? 0);
           return true;
       }

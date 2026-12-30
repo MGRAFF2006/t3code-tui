@@ -209,7 +209,7 @@ it("puts threads, models and pull requests in as pieces, and opens a thread it n
   await test.pass(400);
   await test.play("<enter>", "for #41");
   await test.pass(400);
-  await test.play("<enter>");
+  await test.play("<tab>");
   const ref = test.app.page().thread!()!;
   const text = test.client.open(ref).draft.get();
   expect(text).toMatch(
