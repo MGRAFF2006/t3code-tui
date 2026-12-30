@@ -8,7 +8,7 @@ import type { OlderSettled } from "../../client/areas/settled/types.ts";
 import { measure } from "../../ui/text/cells.ts";
 import { age, count, moment } from "../format.ts";
 import type { ListColumn, Settings } from "../settings.ts";
-import { stateIcon, stateOf } from "./state.ts";
+import { stateIcon, stateOf, type ThreadState } from "./state.ts";
 import { isAway } from "./steady.ts";
 import { isWorking, type Placed, WORKING } from "./working.ts";
 
@@ -96,6 +96,17 @@ export const threadColumns = (
 
 const TICK: Span = { text: "+", style: { ink: "accent", bold: true } };
 
+/** What a row was made from, and the row. After a change of one thread the others are still right. */
+interface Made {
+  readonly state: ThreadState;
+  readonly look: Look;
+  readonly hosts: boolean;
+  readonly isTicked: boolean;
+  readonly since: string;
+  readonly row: Row;
+}
+const made = new WeakMap<ThreadRow, Made>();
+
 function toRow(
   row: ThreadRow,
   overview: Overview,
@@ -105,6 +116,17 @@ function toRow(
   look: Look,
 ): Row {
   const state = stateOf(row, overview);
+  const isTicked = ticked.has(row.key);
+  const since = age(row.updatedAt, now);
+  const known = made.get(row);
+  if (
+    known?.state === state &&
+    known.look === look &&
+    known.hosts === hosts &&
+    known.isTicked === isTicked &&
+    known.since === since
+  )
+    return known.row;
   const project = row.projectTitle || "No project";
   const words: Readonly<Record<ListColumn, () => Span>> = {
     state: () => inked(state.words, state.ink),
@@ -116,38 +138,58 @@ function toRow(
     branch: () => quiet(row.branch ?? ""),
     pull: () => quiet(row.pullRequest ? `#${row.pullRequest.number} ${row.pullRequest.state}` : ""),
     model: () => quiet(row.modelLabel),
-    age: () => quiet(age(row.updatedAt, now)),
+    age: () => quiet(since),
   };
-  return {
+  const drawn: Row = {
     kind: "row",
     key: row.key,
-    icon: ticked.has(row.key) ? TICK : stateIcon(state),
+    icon: isTicked ? TICK : stateIcon(state),
     title: row.title || "Untitled",
     calls: state.calls,
     tone: state.loud ? "loud" : "quiet",
     columns: columnsOf(look, hosts).map((column) => words[column]()),
   };
+  made.set(row, { state, look, hosts, isTicked, since, row: drawn });
+  return drawn;
 }
 
 const fold = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Every word has to be somewhere in the title, project, machine, branch or state. */
 export function matches(row: ThreadRow, query: string, overview: Overview): boolean {
-  const words = fold(query).split(/\s+/u).filter(Boolean);
+  const words = wordsOf(query);
   if (words.length === 0) return true;
+  const text = textOf(row, stateOf(row, overview).words);
+  return words.every((word) => text.includes(word));
+}
+
+/** The filter looks at every thread for each letter and in every frame, and folding the letters is most of the work. */
+const texts = new WeakMap<ThreadRow, { readonly state: string; readonly text: string }>();
+function textOf(row: ThreadRow, state: string): string {
+  const known = texts.get(row);
+  if (known?.state === state) return known.text;
   const text = fold(
     [
       row.title,
       row.projectTitle,
       row.hostLabel,
       row.branch ?? "",
-      stateOf(row, overview).words,
+      state,
       row.group?.name ?? "",
       ...row.tags.map((tag) => `#${tag}`),
     ].join(" "),
   );
-  return words.every((word) => text.includes(word));
+  texts.set(row, { state, text });
+  return text;
 }
+let split: { readonly query: string; readonly words: ReadonlyArray<string> } = {
+  query: "",
+  words: [],
+};
+const wordsOf = (query: string): ReadonlyArray<string> => {
+  if (split.query !== query) split = { query, words: fold(query).split(/\s+/u).filter(Boolean) };
+  return split.words;
+};
 
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
   const { query, open, closed, older, width, now, ticked, look, placed } = shown;

@@ -72,6 +72,10 @@ function readClosed(app: App): ReadonlySet<string> {
   }
 }
 
+const MINUTE = 60_000;
+const same = (before: ReadonlyArray<unknown> | null, now: ReadonlyArray<unknown>) =>
+  before !== null && now.every((value, index) => value === before[index]);
+
 export function createThreadList(app: App): ThreadList {
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
@@ -89,6 +93,9 @@ export function createThreadList(app: App): ThreadList {
   /** A row to mark as soon as it is there. */
   let wanted: string | null = null;
   let placed: Placed = { rest: [], working: [], hidden: [] };
+  /** What the places and the rows were made from. */
+  let placedFrom: ReadonlyArray<unknown> | null = null;
+  let listFrom: ReadonlyArray<unknown> | null = null;
   /** Rows keep their places under somebody who moves or looks for something. */
   let heldUntil = -Infinity;
   let isTimed = false;
@@ -390,24 +397,48 @@ export function createThreadList(app: App): ThreadList {
       const usual = threadColumns(overview, width, app.settings());
       // The last one says how a machine is known, whatever it is for threads.
       const columns = first ? [...usual.slice(0, -1), {}] : usual;
-      placed = place(overview, app.settings(), app.clock.now() < heldUntil ? placed : null);
-      list = arrange(
-        [
-          ...(first ? firstItems(app, known.get().machines, width, columns.length) : []),
-          ...threadItems(overview, {
-            placed,
-            query: query(),
-            open,
-            older: olderNow(),
-            ticked: ticks,
-            closed,
-            width,
-            now: app.clock.now(),
-            look: app.settings(),
-          }),
-        ],
+      const held = app.clock.now() < heldUntil;
+      const look = app.settings();
+      const origin = [overview, look, held];
+      if (!same(placedFrom, origin)) {
+        placedFrom = origin;
+        placed = place(overview, look, held ? placed : null);
+      }
+      const older = olderNow();
+      const minute = Math.floor(app.clock.now() / MINUTE);
+      const by = [
+        placed,
+        query(),
+        open,
+        older.count,
+        older.loading,
+        ticks,
+        closed,
+        width,
+        minute,
         view.small,
-      );
+      ];
+      // Most frames move the bar or belong to another page. With thousands of threads the rows are the most work.
+      if (first || !same(listFrom, by)) {
+        listFrom = first ? null : by;
+        list = arrange(
+          [
+            ...(first ? firstItems(app, known.get().machines, width, columns.length) : []),
+            ...threadItems(overview, {
+              placed,
+              query: query(),
+              open,
+              older,
+              ticked: ticks,
+              closed,
+              width,
+              now: app.clock.now(),
+              look,
+            }),
+          ],
+          view.small,
+        );
+      }
       // The row it leads to can go while its machine connects.
       const isLed = led !== null && state.mark === led;
       state = reconcile(state, list, height);

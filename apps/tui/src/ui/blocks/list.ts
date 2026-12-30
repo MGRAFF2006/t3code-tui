@@ -84,14 +84,20 @@ export function visibleRows(list: Arranged, height: number): number {
 const keyOf = (item: Item | null | undefined) =>
   item && item.kind !== "heading" ? item.key : null;
 
+/** Asked for several times in every frame, also with thousands of rows. */
+const marks = new WeakMap<Arranged, ReadonlyArray<{ key: string; at: number | null }>>();
+
 /** What can be marked, in order. `at` is null for pinned folds. */
 export function markable(list: Arranged): ReadonlyArray<{ key: string; at: number | null }> {
+  const known = marks.get(list);
+  if (known) return known;
   const found: Array<{ key: string; at: number | null }> = [];
   list.body.forEach((item, at) => {
     const key = keyOf(item);
     if (key !== null) found.push({ key, at });
   });
   for (const { key } of list.pinned) found.push({ key, at: null });
+  marks.set(list, found);
   return found;
 }
 
