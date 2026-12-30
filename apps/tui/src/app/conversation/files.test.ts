@@ -146,6 +146,19 @@ it("folds a long pasted message and opens it with Enter", async () => {
   expect(test.screen.text()).toContain("row 60");
 });
 
+it("sets up a worktree again after its script failed, and cancels one that runs", async () => {
+  const failed = scenes.setup("failed");
+  const test = createTestApp({ client: failed.client });
+  await test.play(failed.keys, "<ctrl+r>");
+  expect(failed.calls).toContain("retry setup");
+  const runs = scenes.setup();
+  const second = createTestApp({ client: runs.client });
+  await second.play(runs.keys, "<ctrl+c>");
+  expect(hints(second)).toContain("Cancel the setup? ^C again does it.");
+  await second.play("<ctrl+c>");
+  expect(runs.calls).toContain("cancel setup");
+});
+
 describe("the queue", () => {
   it("changes the files of a queued message and leaves the draft alone", async () => {
     const scene = createScene(

@@ -72,7 +72,8 @@ export function createOpens(
       const known = levels.get(entry.key);
       if (known !== undefined) return known;
       // Why something failed is worth two lines without being asked.
-      return entry.kind === "tool" && entry.state === "failed" ? 1 : 0;
+      if (entry.kind === "tool") return entry.state === "failed" ? 1 : 0;
+      return entry.kind === "setup" && entry.state !== "done" ? 2 : 0;
     },
     setLevel: (key, level) => {
       levels.set(key, level);
@@ -215,7 +216,7 @@ export function openableOf(item: Item, opens: Opens): Openable | null {
     open: level > 0,
     run: () => opens.setLevel(entry.key, level > 0 ? 0 : 2),
   });
-  if (entry.kind === "tasks" || entry.kind === "plan") return flip();
+  if (entry.kind === "tasks" || entry.kind === "plan" || entry.kind === "setup") return flip();
   if (entry.kind === "message" && entry.from !== "agent" && isLong(entry.text)) return flip();
   if (entry.kind === "tool" && entry.more) {
     const next = nextLevel(entry, level, opens.detail(entry.key));

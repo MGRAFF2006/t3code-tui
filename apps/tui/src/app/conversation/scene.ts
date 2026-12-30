@@ -35,6 +35,7 @@ const DEFAULTS: Defaults = {
   notice: { level: "info", thread: null, more: false },
   queued: { attachments: [] },
   unconfirmed: { attachments: [], problem: null, state: "sending" },
+  setup: { state: "running", problem: null, canCancel: false, canRetry: false, branch: null },
   elsewhere: {},
 };
 
@@ -167,6 +168,8 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    cancelSetup: () => done("cancel setup"),
+    retrySetup: () => done("retry setup"),
     implementPlan: async (_id, where) => {
       calls.push(`implement ${where}`);
       return { ok: true, id: "plan", state: "delivered", delivery: "send", ref: row.ref };

@@ -60,6 +60,8 @@ const SCREENS: Readonly<Record<string, Shown>> = {
   question: { scene: scenes.question },
   "question-several": { scene: scenes.question, keys: ["2", "13"], once: true },
   plan: { scene: scenes.plan },
+  setup: { scene: scenes.setup },
+  "setup-failed": { scene: () => scenes.setup("failed"), once: true },
   held: { scene: scenes.held, keys: ["<escape><up>"] },
   offline: { scene: scenes.offline, offline: true },
 };

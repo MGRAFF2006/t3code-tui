@@ -1,0 +1,59 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+ ❯ Zeig die Restzeit auch auf dem großen Display.                         20:59
+
+ ✗ The worktree could not be set up  t3/clock-pause               20:59     18s
+   ✓ Check out files                                                       0.8s
+   ✗ Run setup script                                                       17s
+       Lockfile is up to date
+       ERR_PNPM_NO_SPACE  No space left on device
+       Command failed with exit code 1
+   · Start the agent
+   The setup script ended with code 1. The agent has not started.
+
+─────────────────────────────────────────────────── Opus 5.5, High, Full access
+ ❯ Ask anything. @ files, $ skills, / commands
+ Enter send   ^R set up again   Esc read   ^D diff              ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                         bbbbb
+
+ e bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb               bbbbbbbbbbbbb
+   f                                                                       bbbb
+   e                                                                        bbb
+       eeeeeeeeeeeeeeeeeeeeee
+       eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+       eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   b bbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbb   aabbbbbbbbbbbbb   aaabbbbb   aabbbbb              aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  failed
+f  done
+g  accent bold

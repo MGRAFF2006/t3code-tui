@@ -462,3 +462,56 @@ export const plan = (): Scene =>
       },
     },
   );
+
+/** A new thread whose worktree is made ready. */
+export const setup = (state: "running" | "failed" = "running"): Scene => {
+  const failed = state === "failed";
+  const own = {
+    state,
+    label: failed ? "The worktree could not be set up" : "Setting up the worktree",
+    branch: "t3/clock-pause",
+    startedAt: at("20:59:40"),
+    endedAt: failed ? at("20:59:58") : null,
+    problem: failed ? "The setup script ended with code 1. The agent has not started." : null,
+    canCancel: !failed,
+    canRetry: failed,
+    stages: [
+      {
+        id: "checkout",
+        label: "Check out files",
+        state: "done" as const,
+        startedAt: at("20:59:40"),
+        endedAt: at("20:59:40") + 800,
+        percent: null,
+        output: "Preparing worktree",
+      },
+      {
+        id: "script",
+        label: "Run setup script",
+        state,
+        startedAt: at("20:59:41"),
+        endedAt: failed ? at("20:59:58") : null,
+        percent: failed ? null : 43,
+        output: failed
+          ? "Lockfile is up to date\nERR_PNPM_NO_SPACE  No space left on device\nCommand failed with exit code 1"
+          : "Lockfile is up to date\nPackages: +412",
+      },
+      {
+        id: "start",
+        label: "Start the agent",
+        state: "pending" as const,
+        startedAt: null,
+        endedAt: null,
+        percent: null,
+        output: null,
+      },
+    ],
+  };
+  return createScene(
+    [
+      you("20:59", "Zeig die Restzeit auch auf dem großen Display.", "1"),
+      entry("setup", "20:59", { ...own, run: "1" }),
+    ],
+    { thread: { setup: own } },
+  );
+};

@@ -11,6 +11,7 @@ import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { readableComments } from "./comments.ts";
 import { isLong, LONG } from "./long.ts";
+import { setupBlock } from "./setup.ts";
 import { FEW, type Opens } from "./opens.ts";
 import type { Refused } from "./refused.ts";
 import type { Pictures } from "./pictures.ts";
@@ -629,6 +630,8 @@ function entryBlock(
       return tool(entry, context, column, refused);
     case "thought":
       return thought(entry, context, column);
+    case "setup":
+      return setupBlock(entry, context.opens.level(entry) > 0, context.now);
     case "busy":
       return block(key, () => [row(null, [quiet(entry.label)])]);
     case "plan":

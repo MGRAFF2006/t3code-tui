@@ -83,6 +83,11 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
           "woke",
         ),
       ];
+    if (thread.setup?.state === "running")
+      return [
+        icon("working"),
+        inked(` Setting up ${running(thread.setup.startedAt, now)}`, "working"),
+      ];
     if (thread.running) {
       const since = thread.runningSince;
       return [
@@ -172,7 +177,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     return [
       // Somebody waits for an answer, so the way to it comes first.
       ...(request ? [{ id: "page.other", label: "answer" }] : []),
-      ...(resumable !== null || desk.away() ? ["app.goOn"] : []),
+      ...(resumable !== null || handle.get().setup?.canRetry || desk.away() ? ["app.goOn"] : []),
       ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
       ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
       "message.edit",
@@ -193,7 +198,10 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     "box.send",
     ...(needsNewLine && !request ? ["box.newLine"] : []),
     "box.other",
-    ...(desk.away() || handle.get().resumable !== null || box.failedUploads() !== null
+    ...(desk.away() ||
+    handle.get().resumable !== null ||
+    handle.get().setup?.canRetry === true ||
+    box.failedUploads() !== null
       ? ["app.goOn"]
       : []),
     // Then Tab is the way out, and Esc needs no place of its own.

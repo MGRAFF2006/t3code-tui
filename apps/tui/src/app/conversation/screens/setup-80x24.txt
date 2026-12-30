@@ -1,0 +1,59 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+
+
+ ❯ Zeig die Restzeit auch auf dem großen Display.                         20:59
+
+ ▾ Setting up the worktree  t3/clock-pause                        20:59     25s
+   ✓ Check out files                                                       0.8s
+   ● Run setup script  43 %                                                 24s
+       Packages: +412
+   · Start the agent
+
+ ● Setting up 25s ───────────────────────────────── Opus 5.5, High, Full access
+ ❯ Ask anything. @ files, $ skills, / commands
+ Enter send   ^C^C stop   Esc read   ^D diff   ^O options       ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                         bbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbbbbb
+   e                                                                       bbbb
+   f                                                                        bbb
+       bbbbbbbbbbbbbb
+   b bbbbbbbbbbbbbbb
+
+ ffffffffffffffff ddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb       aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  done
+f  working
+g  accent bold

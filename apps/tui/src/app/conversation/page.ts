@@ -199,7 +199,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     const thread = handle.get();
     if (thread.requests.length > 0 || thread.running || row()?.planReady !== true)
       return thread.requests;
-    const plan = thread.entries.findLast((entry) => entry.kind === "plan" && !entry.live);
+    const plan = thread.entries.findLast((entry) => entry.kind === "plan");
     return plan?.kind === "plan"
       ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }]
       : [];
@@ -404,9 +404,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return edit || remove || isMessage ? ["message", "thread"] : ["thread"];
     },
     ticking: () => {
-      const { running, entries } = handle.get();
+      const { running, entries, setup } = handle.get();
       return (
-        running || entries.some((entry) => entry.kind === "fold" && (entry.agents?.active ?? 0) > 0)
+        running ||
+        setup?.state === "running" ||
+        entries.some((entry) => entry.kind === "fold" && (entry.agents?.active ?? 0) > 0)
       );
     },
     drawn: () => {
@@ -531,7 +533,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       },
     },
     stop: () => {
-      const { running, runningSince, background } = handle.get();
+      const { running, runningSince, background, setup } = handle.get();
+      if (setup?.canCancel)
+        return {
+          name: "Cancel the setup",
+          still: () => handle.get().setup?.canCancel === true,
+          run: () => void app.act(handle.cancelSetup, { say: "Cancelled." }),
+        };
       if (!running && background.length > 0)
         return {
           name: `Stop ${background.length === 1 ? background[0]!.label : "the work in the background"}`,
@@ -559,7 +567,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         return { words: "try now", run: () => client.retry(machine.environmentId) };
       const failed = box.failedUploads();
       if (failed !== null) return { words: "upload again", run: failed.retry };
-      const { resumable } = handle.get();
+      const { resumable, setup } = handle.get();
+      if (setup?.canRetry)
+        return {
+          words: "set up again",
+          run: () => void app.act(handle.retrySetup, { say: "Setting up again." }),
+        };
       if (resumable === null) return null;
       return {
         words: "resume",

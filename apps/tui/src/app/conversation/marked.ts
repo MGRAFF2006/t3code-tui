@@ -187,6 +187,14 @@ export function actsOf(
           }),
       };
     }
+    if (entry.kind === "setup")
+      return entry.canCancel
+        ? {
+            words: "cancel",
+            name: "Cancel the setup",
+            run: () => void app.act(handle.cancelSetup, { say: "Cancelled." }),
+          }
+        : null;
     if (entry.kind !== "unconfirmed") return null;
     return {
       words: "discard",

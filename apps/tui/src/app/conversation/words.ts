@@ -162,6 +162,10 @@ export function wordsOf(entry: Entry): string {
       return entry.tasks.map(({ text }) => text).join("\n");
     case "plan":
       return entry.title;
+    case "setup":
+      return [entry.label, ...entry.stages.map(({ label, output }) => `${label}\n${output ?? ""}`)]
+        .join("\n")
+        .trimEnd();
     case "changes":
       return "";
     default:
