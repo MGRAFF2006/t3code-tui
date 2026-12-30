@@ -181,6 +181,17 @@ describe("terminal", () => {
     await test.play("<enter>");
     await shows(test, "localhost:5173");
   });
+
+  it("asks soon again for the commands of a project whose machine was still loading", async () => {
+    const test = createTestApp({ size: [80, 24] });
+    test.client.fake.failNext("terminals.actions", "devbox is still loading.");
+    await test.play("<ctrl+k>golden<enter>", "<ctrl+k>run test");
+    expect(test.screen.text()).not.toContain("Run Test");
+    await test.play("<esc>");
+    await test.pass(2_100);
+    await test.play("<ctrl+k>run test");
+    expect(test.screen.text()).toContain("Run Test");
+  });
 });
 
 it("finds text with and without capitals", () => {

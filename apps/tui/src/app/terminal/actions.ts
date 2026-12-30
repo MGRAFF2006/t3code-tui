@@ -137,6 +137,8 @@ const offered = new WeakMap<
   Map<string, { readonly at: number; actions: ReadonlyArray<ProjectAction> }>
 >();
 const KEEP_MS = 60_000;
+/** No answer yet, such as from a machine that is still loading, is no reason to offer nothing for a minute. */
+const AGAIN_MS = 2_000;
 
 /** The commands of the project by name, as in the desktop app. */
 export function terminalCommands(app: App): ReadonlyArray<Action> {
@@ -152,6 +154,7 @@ export function terminalCommands(app: App): ReadonlyArray<Action> {
     known.set(key, next);
     void app.client.projectActions(ref).then((found) => {
       if (found.ok) next.actions = found.actions;
+      else next.at = now - KEEP_MS + AGAIN_MS;
       app.redraw("data");
     });
   }
