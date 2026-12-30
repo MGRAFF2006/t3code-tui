@@ -21,7 +21,7 @@
 
 
 
- 1 changed ──────────────────────────────────────────────────────────── 6 of 27
+ 1 changed ──────────────────────────────────────────────────────────── 6 of 29
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------

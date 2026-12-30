@@ -387,7 +387,7 @@ export const watchedAreas = (
       return { ...watch, stop: (key) => watch.call("stop", [key]) };
     },
     terminals: { get: terminals.get, subscribe: terminals.subscribe },
-    terminal: (ref, wanted, size, action): Terminal => {
+    terminal: (ref, wanted, size, action, begins): Terminal => {
       const id =
         wanted ??
         nextTerminalId(
@@ -401,7 +401,7 @@ export const watchedAreas = (
         );
       const watch = bridge.watch<"terminal", TerminalState>(
         "terminal",
-        [ref, id, size, action],
+        [ref, id, size, action, begins],
         {
           id,
           label: getTerminalLabel(id),

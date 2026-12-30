@@ -1,5 +1,6 @@
 /** A person and a shell, on the made-up data. The screens are those of the design at every size. */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
 import { key, mouse } from "../../ui/testing.ts";
 import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
@@ -93,12 +94,14 @@ describe("terminal", () => {
     expect(test.screen.row(0)).toContain("Terminal 2 of 2");
     await test.play("<ctrl+t>p");
     await shows(test, "localhost:5173");
-    // Something runs in the first one, so it asks.
     await test.play("x");
-    expect(test.screen.text()).toContain("What runs in it is ended.");
+    expect(test.screen.text()).toContain("What runs in it is ended");
     await test.play("n<ctrl+t><ctrl+t>n");
     await shows(test, "Terminal 2 of 2");
+    // T3 can be late to know of a command, so it asks here too.
     await test.play("x");
+    expect(test.screen.text()).toContain("it can be a minute late");
+    await test.play("y");
     await shows(test, "localhost:5173");
     expect(test.app.client.terminals.get().terminals).toHaveLength(1);
   });
@@ -194,6 +197,18 @@ describe("terminal", () => {
     expect(left()).toBe(before);
     await test.play("x", "y");
     expect(left()).toBe(before - 1);
+  });
+
+  it("begins a new shell as the settings of this client say", async () => {
+    const client = createFakeClient();
+    const started = vi.spyOn(client, "terminal");
+    const test = createTestApp({ client });
+    await test.play("<ctrl+k>shell: that of<enter>", "<enter>", "fish -l<enter>");
+    expect(test.screen.text()).toContain("Only the program, without arguments.");
+    await test.play("<ctrl+u>fish<enter>", "<escape>");
+    await test.play("<ctrl+k>golden<enter>", "<ctrl+t>");
+    await shows(test, "localhost:5173");
+    expect(started.mock.lastCall?.[4]).toEqual({ shell: "fish", folder: "thread" });
   });
 
   it("asks soon again for the commands of a project whose machine was still loading", async () => {

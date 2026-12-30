@@ -118,7 +118,7 @@ export function createTerminals(services: Asker): LiveTerminals {
         })),
       };
     },
-    terminal: (ref, wantedId, size, action): LiveTerminal => {
+    terminal: (ref, wantedId, size, action, begins): LiveTerminal => {
       const { environmentId, threadId } = ref;
       // The interface chooses the id of a new one, so that it is the same after the worker started again.
       const terminalId = wantedId ?? "term-1";
@@ -126,18 +126,30 @@ export function createTerminals(services: Asker): LiveTerminals {
       const folder = folderOf(services, ref);
       const input: TerminalAttachInput = {
         ...target,
-        ...(folder === null ? {} : { cwd: folder.cwd, worktreePath: folder.worktree }),
+        ...(folder === null
+          ? {}
+          : {
+              // A script belongs to the checkout of the thread, wherever other shells begin.
+              cwd: begins?.folder === "project" && !action ? folder.projectRoot : folder.cwd,
+              worktreePath: folder.worktree,
+            }),
         cols: size.columns,
         rows: size.rows,
-        ...(action && folder
+        // Only attaching: `terminal.open` would end a shell that began with something else.
+        ...((action && folder) || begins?.shell
           ? {
-              env: projectScriptRuntimeEnv({
-                project: { cwd: folder.projectRoot },
-                worktreePath: folder.worktree,
-              }),
-              restartIfNotRunning: true,
+              env: {
+                ...(begins?.shell && { T3CODE_TERMINAL_SHELL: begins.shell }),
+                ...(action &&
+                  folder &&
+                  projectScriptRuntimeEnv({
+                    project: { cwd: folder.projectRoot },
+                    worktreePath: folder.worktree,
+                  })),
+              },
             }
           : {}),
+        ...(action && folder ? { restartIfNotRunning: true } : {}),
       };
       let ended = false;
       let closed = false;

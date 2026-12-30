@@ -37,17 +37,17 @@
                                                         │                    When a turn is done                                                                                   on
                                                         │                    Progress in the tab                                                                                   on
                                                         │
+                                                        │                    Terminals
+                                                        │                    Shell                                                                                that of the machine
+                                                        │                    New terminals begin                                                               where the thread works
+                                                        │
                                                         │                    Files
                                                         │                    Editor for “Open in editor”                                                                         asks
                                                         │
                                                         │                    Program
                                                         │                    Look for new versions                                                                         once a day
                                                         │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
-────────────────────────────────────────────────────────│───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 27 settings ──────────────────
+────────────────────────────────────────────────────────│───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 29 settings ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -88,14 +88,14 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
+                                                        c                    ddddddddd
+                                                        c
+                                                        c
+                                                        c
                                                         c                    ddddd
                                                         c                    ddddddddddddddddddddddddddd                                                                         dddd
                                                         c
                                                         c                    ddddddd
-                                                        c
-                                                        c
-                                                        c
-                                                        c
                                                         c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd cccccccccccccccccc

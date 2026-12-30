@@ -48,6 +48,9 @@ export interface Settings {
   readonly progress: boolean;
   /** The graphical editor for files, by T3's name for it. null: asks. */
   readonly editor: string | null;
+  /** The program of shells opened here, by name or path. null: the usual one of their machine. */
+  readonly terminalShell: string | null;
+  readonly terminalFolder: "thread" | "project";
   /** Asks GitHub once a day whether there is a newer version. */
   readonly updateCheck: boolean;
   /** The second one is for people who cannot tell red from green. */
@@ -83,6 +86,8 @@ export const DEFAULTS: Settings = {
   alertDone: true,
   progress: true,
   editor: null,
+  terminalShell: null,
+  terminalFolder: "thread",
   updateCheck: true,
   diffLayout: "auto",
   diffColours: "red-green",
@@ -140,6 +145,11 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     alertDone: raw.alertDone !== false,
     progress: raw.progress !== false,
     editor: typeof raw.editor === "string" ? raw.editor : null,
+    terminalShell:
+      typeof raw.terminalShell === "string" && raw.terminalShell.trim() !== ""
+        ? raw.terminalShell
+        : null,
+    terminalFolder: oneOf(raw.terminalFolder, ["thread", "project"], "thread"),
     updateCheck: raw.updateCheck !== false,
     diffColours: oneOf(raw.diffColours, ["red-green", "blue-orange"], "red-green"),
     diffLayout: oneOf(raw.diffLayout, ["auto", "split", "stacked"], "auto"),

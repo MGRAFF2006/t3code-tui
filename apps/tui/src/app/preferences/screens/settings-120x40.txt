@@ -1,22 +1,18 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Settings   This terminal                                      2 need you ^G
-──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 6 lines
-   Größere Anzeige für 日本語 names…   1h │   While the agent works, Enter                                       queues
- ! Add keyboard control for penalti…  11m │   Large pictures are sent                                           smaller
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │   Thread list
- ○ Nightly backup check fails on pr…  43m │   Columns                                                            4 of 7
- ✓ Golden score timer drifts after…   30m │   Order                                                      by last change
- ○ Plan the switch to ZFS mirrors      2d │   Parts                                                                none
-   Move member list to server rende…   2h │   Hidden tags                                                          none
- ○ Refactor the alert rules            1d │
-                                          │   Look
- ▸ 1 snoozed   ▸ 61 settled               │   Symbols                                                             plain
-                                          │   Light or dark                                           like the terminal
-                                          │   Width of the thread list                                    by the window
+──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 9 lines
+   Größere Anzeige für 日本語 names…   1h │   Columns                                                            4 of 7
+ ! Add keyboard control for penalti…  11m │   Order                                                      by last change
+ ? Which date format for the traini…  19m │   Parts                                                                none
+ ○ Watch the restore run               5m │   Hidden tags                                                          none
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   Look
+ ○ Plan the switch to ZFS mirrors      2d │   Symbols                                                             plain
+   Move member list to server rende…   2h │   Light or dark                                           like the terminal
+ ○ Refactor the alert rules            1d │   Width of the thread list                                    by the window
                                           │   Thread list beside a page                                           shown
-                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
                                           │   Changes
                                           │   Old and new side by side                               when there is room
                                           │   Files open at the start                                    the first ones
@@ -31,13 +27,17 @@
                                           │   When a turn is done                                                    on
                                           │   Progress in the tab                                                    on
                                           │
+                                          │   Terminals
+                                          │   Shell                                                 that of the machine
+                                          │   New terminals begin                                where the thread works
+                                          │
                                           │   Files
                                           │   Editor for “Open in editor”                                          asks
                                           │
                                           │   Program
                                           │   Look for new versions                                          once a day
                                           │
-──────────────────────────────────────────│ 1 changed ───────────────────────────────────────────────────── 27 settings
+──────────────────────────────────────────│ 1 changed ───────────────────────────────────────────────────── 29 settings
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -46,18 +46,14 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddddd   dd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- f ddddddddddddddddddddd               dd c   ddddddddddd
+ f ddddddddddddddddddddd               dd c
  f ddddddddddddddddddddddddddddddddd  ddd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   dddd
  f dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
  f dddddddddddddddddddddddd            dd c
-                                          c   dddd
+                                          c
  ddddddddddd   dddddddddddd               c
-                                          c
-                                          c
-                                          c
-                                          c
                                           c   ddddddd
                                           c
                                           c
@@ -69,6 +65,10 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
+                                          c
+                                          c
+                                          c
+                                          c   ddddddddd
                                           c
                                           c
                                           c

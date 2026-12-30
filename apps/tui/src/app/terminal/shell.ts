@@ -26,7 +26,11 @@ export function openShell(
   size: TerminalSize,
   options: { readonly action?: ProjectAction; readonly onEnd: () => void },
 ): Shell {
-  const terminal = app.client.terminal(ref, id, size, options.action);
+  const { terminalShell, terminalFolder } = app.settings();
+  const terminal = app.client.terminal(ref, id, size, options.action, {
+    shell: terminalShell,
+    folder: terminalFolder,
+  });
   let emulator: Emulator | null = null;
   let filled = false;
   let failure: string | null = null;

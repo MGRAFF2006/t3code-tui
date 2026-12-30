@@ -9,9 +9,9 @@
    When a turn is done                                   on
    Progress in the tab                                   on
 
-   Files
-   Editor for “Open in editor”                         asks
-   ↓ 2 more
+   Terminals
+   Shell                                that of the machine
+   ↓ 5 more
  1 changed ───────────────────────────────────── ↑ 23 lines
  Usually off.  A sound or a mark at the tab, as your termi…
  ↑↓ move   Enter change   x default   Esc back   ? all keys
@@ -25,8 +25,8 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
 
-   ccccc
-   ccccccccccccccccccccccccccc                         cccc
+   ccccccccc
+
    cccccccc
  ccccccccc ggggggggggggggggggggggggggggggggggggg cccccccccc
  cccccccccccccc

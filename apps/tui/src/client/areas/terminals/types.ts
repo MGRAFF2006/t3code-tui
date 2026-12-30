@@ -75,13 +75,27 @@ export interface ProjectAction {
   readonly command: string;
 }
 
+/** How a new shell begins. One that is there already stays as it is. */
+export interface ShellStart {
+  /** Its program, by name or path. null: the usual one of the machine, which also stands in for one that is missing. */
+  readonly shell: string | null;
+  /** `thread`: where the thread works, such as its worktree. `project`: the folder of the project. */
+  readonly folder: "thread" | "project";
+}
+
 export interface TerminalArea {
   readonly terminals: Signal<TerminalList>;
   /**
    * Looks at a shell of the thread, or starts one: `id` null means a new one. It ends when the shell exits. `action` runs
    * a project's action in it.
    */
-  terminal(ref: ThreadRef, id: string | null, size: TerminalSize, action?: ProjectAction): Terminal;
+  terminal(
+    ref: ThreadRef,
+    id: string | null,
+    size: TerminalSize,
+    action?: ProjectAction,
+    begins?: ShellStart,
+  ): Terminal;
   /** Ends one that is not open here, with everything in it. */
   endTerminal(ref: ThreadRef, id: string): Promise<Result>;
   projectActions(

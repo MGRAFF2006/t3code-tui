@@ -76,7 +76,7 @@ const OPEN: {
   issues: (client, search) => client.issues(search),
   issue: (client, ref) => client.issue(ref),
   terminals: (client) => client.terminals,
-  terminal: (client, ref, id, size, action) => client.terminal(ref, id, size, action),
+  terminal: (client, ...where) => client.terminal(...where),
 };
 
 export function serve(client: LiveClient, post: (message: FromWorker) => void) {

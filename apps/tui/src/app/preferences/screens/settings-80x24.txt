@@ -1,11 +1,7 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Settings   This terminal                                         2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 19 lines
-   Old and new side by side                                  when there is room
-   Files open at the start                                       the first ones
-   Changes of blanks only                                                 shown
-   Colours of changes                                             red and green
+──────────────────────────────────────────────────────────────────── ↑ 23 lines
 
    Alerts while the terminal is not in front
 ▎  Bell                                                                      on
@@ -15,28 +11,32 @@
    When a turn is done                                                       on
    Progress in the tab                                                       on
 
+   Terminals
+   Shell                                                    that of the machine
+   New terminals begin                                   where the thread works
+
    Files
    Editor for “Open in editor”                                             asks
 
    Program
    Look for new versions                                             once a day
 
- 1 changed ──────────────────────────────────────────────────────── 27 settings
+ 1 changed ──────────────────────────────────────────────────────── 29 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbb                                         ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
-
-
-
-
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
 
 
+
+
+
+   bbbbbbbbb
 
 
 

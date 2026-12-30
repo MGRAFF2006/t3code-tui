@@ -47,6 +47,34 @@ function listWidth(app: App): Setting {
   };
 }
 
+function terminalShell(app: App): Setting {
+  const { terminalShell: now } = app.settings();
+  return {
+    id: "terminalShell",
+    group: "Terminals",
+    name: "Shell",
+    terms: ["bash", "zsh", "fish", "program", "terminal"],
+    about:
+      "For new terminals opened in this client. A machine that does not have it takes its usual one.",
+    value: now ?? "that of the machine",
+    usual: "that of the machine",
+    changed: now !== null,
+    change: {
+      kind: "text",
+      text: now ?? "",
+      placeholder: "fish, or /usr/bin/zsh. Empty: that of the machine",
+      set: (text) => {
+        const shell = text.trim();
+        if (/\s-/u.test(shell)) return "Only the program, without arguments.";
+        put(app, { terminalShell: shell === "" ? null : shell });
+        return null;
+      },
+    },
+    reset: () => put(app, { terminalShell: null }),
+    back: BACK,
+  };
+}
+
 function settingsOf(app: App): ReadonlyArray<Setting> {
   const { bell, notifications, editor } = app.settings();
   const screen = app.capabilities();
@@ -242,6 +270,22 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       about: "While the open thread works. The title counts who needs you in any case.",
       idle: screen.progress ? null : "This terminal does not show progress.",
     }),
+    terminalShell(app),
+    one(
+      app,
+      "terminalFolder",
+      [
+        ["thread", "where the thread works", "such as its worktree"],
+        ["project", "in the project", "also for a thread with a worktree"],
+      ],
+      {
+        group: "Terminals",
+        name: "New terminals begin",
+        terms: ["folder", "directory", "cwd", "worktree"],
+        about:
+          "For new terminals opened in this client. Project scripts run where the thread works.",
+      },
+    ),
     {
       id: "editor",
       group: "Files",
