@@ -159,6 +159,14 @@ main() {
   tag=$(newest "$temporary/releases")
   [ -n "$tag" ] || fail "there is no release yet."
   version=${tag#tui-v}
+  # Up to 0.2 the program had another name and an installer that goes with it.
+  case "$version" in 0.[012].*)
+    before=https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/b38de226cc08eafac57e5a3cb96dca38418a6b68/apps/tui/scripts/install.sh
+    fetch "$before" "$temporary/before" || fail "$why" "Nothing was changed."
+    sh "$temporary/before" || exit
+    exit 0
+    ;;
+  esac
   from=$(place "$temporary/releases" "$tag")
   [ -n "$from" ] || fail "the release $tag has no files." "Nothing was changed."
   from=$web$from
