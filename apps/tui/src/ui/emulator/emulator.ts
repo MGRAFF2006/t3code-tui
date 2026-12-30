@@ -49,7 +49,7 @@ export interface Emulator {
   focus(focused: boolean): string;
   /** What to send, or null if the program does not want it. x and y count from the top left of the screen. */
   mouse(event: MouseEvent): string | null;
-  /** The text of these rows, counted from the start of the scrollback, with wrapped rows joined. */
+  /** The text of these rows, counted from the start of the scrollback, with wrapped rows joined. Empty for rows that are gone. */
   textOf(from: number, to: number): string;
   /** Every row from the start of the scrollback, for searching. */
   rows(): ReadonlyArray<string>;
@@ -226,7 +226,14 @@ export async function createEmulator(options: EmulatorOptions): Promise<Emulator
       return report.binary ? "" : report.data;
     },
     textOf(from, to) {
-      core.setSelection({ x: 0, y: from, tag: SCREEN }, { x: columns - 1, y: to, tag: SCREEN });
+      // The rows can be fewer than a moment ago: cleared, smaller, or a program took the screen. Asking the core for one that is
+      // not there is an error.
+      const last = (core.scrollbarState()?.total ?? rows) - 1;
+      if (from > last || to < from) return "";
+      core.setSelection(
+        { x: 0, y: from, tag: SCREEN },
+        { x: columns - 1, y: Math.min(to, last), tag: SCREEN },
+      );
       return selected(true);
     },
     rows() {

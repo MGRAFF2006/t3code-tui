@@ -53,6 +53,20 @@ describe("emulator", () => {
     expect(screen.cursor).toMatchObject({ x: 3, y: 2, shape: "block" });
   });
 
+  it("has no text for rows that were cleared away, and does not fail over them", async () => {
+    const { emulator, write } = await start(10, 4);
+    write(Array.from({ length: 50 }, (_, row) => `row ${row}`).join("\r\n"));
+    expect(emulator.textOf(40, 41)).toBe("row 40\nrow 41");
+    write("", { reset: true });
+    expect(emulator.textOf(40, 41)).toBe("");
+    expect(emulator.textOf(2, 90).trim()).toBe("");
+    expect(emulator.rows().join("").trim()).toBe("");
+    write(`${CSI}?1049hfull`);
+    expect(emulator.textOf(40, 40)).toBe("");
+    emulator.resize(5, 2);
+    expect(emulator.textOf(3, 3)).toBe("");
+  });
+
   it("uses the last column and copies wrapped rows as one", async () => {
     const { screen, write } = await start(10, 4);
     write("0123456789abc\r\nnext");

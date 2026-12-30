@@ -214,6 +214,9 @@ export function createTerminalPage(
     find.look();
     const lines = screen.lines();
     const { above, below } = screen.scrolled();
+    // What was marked can be cleared away.
+    const end = above + lines.length + below - 1;
+    if (mark.row > end || (mark.from ?? 0) > end) mark = { row: Math.max(0, end), from: null };
     const cursor = screen.cursor();
     const writes = typing && view.active;
     // With less room than the shell has, the row that matters stays in sight.
