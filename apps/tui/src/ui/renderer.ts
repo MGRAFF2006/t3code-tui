@@ -79,7 +79,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   let hide: Hide | null = null;
   let plain: Plain | null = null;
   /** With `hide` or `plain`: what the terminal shows, and room for the next. `front` keeps what is really there. */
-  let hidden: readonly [shown: Grid, next: Grid] | null = null;
+  let instead: { readonly shown: Grid; readonly next: Grid } | null = null;
   /** The terminal shows something else than `front`. */
   let unknown = true;
   let cursor: Frame["cursor"] = null;
@@ -148,12 +148,13 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     if (selection?.apply(spare, frame.rows, frame.selectable) === false) dropSelection();
     let place = frame.cursor;
     if (hide !== null || plain !== null) {
-      if (hidden?.[0].width !== spare.width || hidden[0].height !== spare.height)
-        hidden = [new Grid(spare.width, spare.height), new Grid(spare.width, spare.height)];
-      if (plain !== null) place = drawPlain(spare, place, hidden[1], plain);
-      if (hide !== null) hideCells(plain === null ? spare : hidden[1], hidden[1], hide);
+      const { width, height } = spare;
+      if (instead?.shown.width !== width || instead.shown.height !== height)
+        instead = { shown: new Grid(width, height), next: new Grid(width, height) };
+      if (plain !== null) place = drawPlain(spare, place, instead.next, plain);
+      if (hide !== null) hideCells(plain === null ? spare : instead.next, instead.next, hide);
     }
-    const [shown, next] = hidden ?? [front, spare];
+    const { shown, next } = instead ?? { shown: front, next: spare };
     const known = unknown ? null : shown;
     const changes =
       difference(known, next, look) +
@@ -162,7 +163,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       cursor?.x !== place?.x || cursor?.y !== place?.y || cursor?.shape !== place?.shape;
     if (changes === "" && !moved) {
       // What is hidden changed without a trace on the screen. A selection copies it as it is now.
-      if (hidden !== null) [front, spare] = [spare, front];
+      if (instead !== null) [front, spare] = [spare, front];
       return;
     }
     if (!terminal.writeFrame(changes, place)) {
@@ -172,7 +173,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       return;
     }
     [front, spare] = [spare, front];
-    if (hidden !== null) hidden = [hidden[1], hidden[0]];
+    if (instead !== null) instead = { shown: next, next: shown };
     cursor = place;
     unknown = false;
   }
@@ -314,11 +315,11 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       if (next.nerdFont !== undefined) nerdFont = next.nerdFont;
       if (next.hide !== undefined) {
         ({ hide } = next);
-        hidden = null;
+        instead = null;
       }
       if (next.plain !== undefined) {
         ({ plain } = next);
-        hidden = null;
+        instead = null;
       }
       redraw();
     },
