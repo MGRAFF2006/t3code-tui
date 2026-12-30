@@ -605,11 +605,13 @@ export function createApp(options: AppOptions): RunningApp {
     const { hosts, freshness } = client.overview.get();
     if (freshness !== "live") return;
     const now = new Set<string>(hosts.map(({ environmentId }) => environmentId));
+    const before = connectedTo;
+    // Known first, because closing a page can change the overview again.
+    connectedTo = now;
     for (const page of stack.pages()) {
       const id = page.thread?.()?.environmentId;
-      if (id !== undefined && connectedTo.has(id) && !now.has(id)) stack.leave(page);
+      if (id !== undefined && before.has(id) && !now.has(id)) stack.leave(page);
     }
-    connectedTo = now;
   };
   leaveGone();
   const offOverview = client.overview.subscribe(() => {

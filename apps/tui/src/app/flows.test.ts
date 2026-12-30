@@ -639,3 +639,21 @@ it("goes back and forward through threads and pages, and Esc keeps its meaning",
   await test.play("<ctrl+k>go back<enter>");
   expect(place()).toBe("projects");
 });
+
+it("opens the named thread once, also when opening it changes what is known", async () => {
+  const client = createFakeClient();
+  const row = client.overview.get().threads.at(-1)!;
+  const { open } = client;
+  let opened = 0;
+  client.open = (ref) => {
+    opened += 1;
+    if (opened > 20) throw new Error("It goes round in circles.");
+    client.fake.reconnect(row.ref.environmentId);
+    return open(ref);
+  };
+  const test = createTestApp({ client });
+  openWhenKnown(test.app, row.ref.threadId);
+  await test.pass(0);
+  expect(test.app.page().thread?.()).toEqual(row.ref);
+  expect(opened).toBeLessThan(5);
+});

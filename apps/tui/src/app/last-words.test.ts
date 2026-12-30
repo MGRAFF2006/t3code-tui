@@ -33,8 +33,9 @@ it("cannot steer the terminal that shows it later, and an older file becomes pri
     error.name = "\x1b[2JError";
     const file = keepReason(root, reasonText(error, "0.2.1", 0))!;
     const text = NodeFS.readFileSync(file, "utf8");
-    expect(text).toContain(String.raw`\u{1b}[2JError: \u{1b}]52;c;ZXZpbA==\u{7} \u{9b}2J \u{202e} ü 🥋`);
-    // oxlint-disable-next-line no-control-regex -- that is what is looked for
+    expect(text).toContain(
+      String.raw`\u{1b}[2JError: \u{1b}]52;c;ZXZpbA==\u{7} \u{9b}2J \u{202e} ü 🥋`,
+    );
     expect(text).not.toMatch(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/u);
     expect(NodeFS.statSync(file).mode & 0o777).toBe(0o600);
   } finally {
