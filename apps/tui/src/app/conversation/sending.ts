@@ -207,6 +207,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
         return;
       }
+      if (how === "enter" && requests.isFresh() && desk.where() === "write") {
+        app.say("Nothing was sent, because a request just came. Enter again does it.");
+        return;
+      }
       if (holds()) {
         if (how === "enter")
           app.say("Nothing was sent. Tab enters the secret, ^S sends this text.");
@@ -255,7 +259,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         const words = box.text().trim();
         for (const request of approvals())
           if (request.kind === "approval") desk.refused.add(request, words);
-        go((text) => handle.redirect(text, shown));
+        go(async (text) => {
+          const sent = await handle.redirect(text, shown);
+          if (sent.ok && sent.delivery === "queue")
+            app.say("Declined. Your message waits in line.");
+          return sent;
+        });
         return;
       }
       if (handle.get().parent?.readOnly) {
@@ -288,7 +297,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) return plain === "y" ? "allow once" : "decline";
-      if (how === "enter" && declines() > 0) return "decline and send";
+      if (how === "enter" && declines() > 0)
+        return firstQueued() ? "decline, then pass on" : "decline and send";
       if (desk.away()) return "send later";
       const delivery = deliver(how);
       return delivery === "restart" ? "stop and send" : delivery;
@@ -312,6 +322,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       const plain = plainAnswer();
       if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
       const number = declines();
+      // Whether it gets past those that wait depends on the agent.
+      if (number > 0 && firstQueued())
+        return `Enter declines ${number > 1 ? `all ${number}` : "this"} and passes your message on`;
       if (number > 0) {
         if (width < 70)
           return number > 1 ? `Enter declines all ${number} and sends` : "Enter declines and sends";

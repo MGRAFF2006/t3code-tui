@@ -35,7 +35,7 @@ import {
 import { createView } from "./view.ts";
 import { createVisits } from "./visits.ts";
 
-const OPENING_MS = 5_000;
+const OPENING_MS = 2_000;
 const LOADING_AFTER_MS = 300;
 const ANSWERING = "Sending your answer";
 
@@ -63,6 +63,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   let wentAway = false;
   let touched = false;
+  const statusAtOpen = app.rowOf(ref)?.status;
+  const waitedAtOpen = statusAtOpen === "approval" || statusAtOpen === "input";
   /** Tab left the field of a secret for the box, so an empty box is meant. */
   let leftSecret = false;
   let stopped: ArrangeOptions["stopped"] = null;
@@ -139,6 +141,19 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
   });
   const handleOf = (request: { readonly id: string }) => children.of(request.id)?.handle ?? handle;
+  /** Another window of the same person, or the browser, can be faster. */
+  const unlessAnswered = async (
+    request: { readonly id: string },
+    work: () => ReturnType<typeof handle.decide>,
+  ): ReturnType<typeof handle.decide> => {
+    const from = handleOf(request);
+    const result = await work();
+    const isGone = !from.get().requests.some(({ id }) => id === request.id);
+    return !result.ok &&
+      (isGone || result.message.includes(request.id) || /already answered/iu.test(result.message))
+      ? { ok: false, message: "Already answered in another window." }
+      : result;
+  };
   const requests = createRequests({
     from: ({ id }) => children.of(id)?.label ?? null,
     now: clock.now,
@@ -151,15 +166,18 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         : null,
     decide: async (request, decision) => {
       const isChild = children.of(request.id) !== null;
-      const done = await app.act(() => handleOf(request).decide(request.id, decision.id), {
-        say: saidAs(decision),
-        busy: ANSWERING,
-      });
+      const done = await app.act(
+        () => unlessAnswered(request, () => handleOf(request).decide(request.id, decision.id)),
+        {
+          say: saidAs(decision),
+          busy: ANSWERING,
+        },
+      );
       if (done && decision.id === "decline" && !isChild) refused.add(request, "");
       return done;
     },
     answer: (request, answers) =>
-      app.act(() => handleOf(request).answer(request.id, answers), {
+      app.act(() => unlessAnswered(request, () => handleOf(request).answer(request.id, answers)), {
         say: "Answered.",
         busy: ANSWERING,
       }),
@@ -180,7 +198,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         busy: ANSWERING,
       }),
     dismiss: (request) =>
-      app.act(() => handleOf(request).dismiss(request.id), { say: "Dismissed.", busy: ANSWERING }),
+      app.act(() => unlessAnswered(request, () => handleOf(request).dismiss(request.id)), {
+        say: "Dismissed.",
+        busy: ANSWERING,
+      }),
     implement: async (plan, at) => {
       const before = handle.get().settings.interactionMode;
       const work = async () => {
@@ -322,6 +343,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         before === null &&
         now !== null &&
         !touched &&
+        // Only what already waited then. Whoever sits in the thread keeps the cursor.
+        waitedAtOpen &&
         children.of(now.id) !== null &&
         clock.now() - opened < OPENING_MS &&
         box.isEmpty() &&
@@ -334,7 +357,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (now?.id !== before?.id && now !== null && where !== "request")
       begunBefore = !box.isEmpty() && box.mode() === null;
     if (now?.id !== before?.id) leftSecret = false;
-    if (now === null && where === "request") where = "write";
+    // The secret had taken the cursor by itself, so what follows it does not get it.
+    const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
+    if (where === "request" && (now === null || wasSecret)) where = "write";
     toSecret();
     const phase = host()?.phase;
     if (phase === "connected" && wasAway) {
@@ -616,6 +641,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           return;
         }
         const waiting = requests.current() !== null;
+        if (waiting) requests.noticed();
         if (where === "write") go(waiting ? "request" : "read");
         else {
           if (where === "request") leftSecret = requests.current()?.kind === "secret";

@@ -19,13 +19,12 @@ const home = (test: TestApp) => test.app.overview().hosts[0]!.environmentId;
 const pasted = (text: string): TerminalEvent => ({ type: "paste", text });
 
 describe("requests", () => {
-  it("approves with y, but not with a key that came too soon or without details", async () => {
+  it("approves with y, after a moment, but not without details", async () => {
     const scene = scenes.approval();
     const test = createTestApp({ client: scene.client });
     await test.play(scene.keys, "y", "<enter>");
     expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await test.pass(400);
-    await test.play("y");
     expect(scene.calls).toContain("decide accept");
 
     const bare = scenes.approval(
@@ -40,6 +39,7 @@ describe("requests", () => {
     await waiting.pass(1_100);
     expect(bare.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await waiting.play("n");
+    await waiting.pass(250);
     expect(bare.calls).toContain("decide decline");
   });
 
@@ -75,6 +75,7 @@ describe("requests", () => {
     const scene = scenes.question();
     const test = await open(scene);
     await test.play("2");
+    await test.pass(250);
     expect(test.screen.text()).toContain("2 of 3");
     await test.play("13<enter>");
     expect(test.screen.text()).toContain("Is there anything else to know?");
@@ -116,13 +117,15 @@ it("goes from one approval to the next, and declines all of them with words", as
   await test.play("<ctrl+u><tab>");
   await test.pass(400);
   await test.play("y");
+  await test.pass(250);
   scene.change({ requests: [second] });
   // The next one appears under the same finger.
   await test.play("y");
   expect(test.screen.text()).toContain("rm -rf build");
   expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual(["decide accept"]);
-  await test.pass(400);
+  await test.pass(900);
   await test.play("n");
+  await test.pass(250);
   expect(scene.calls).toContain("decide decline");
 });
 
@@ -170,6 +173,7 @@ it("answers after leaving for the list, and draws dim keys wherever they do noth
   await test.play("<escape><enter>");
   expect(isDim()).toBe(false);
   await test.play("y");
+  await test.pass(250);
   expect(scene.calls).toContain("decide accept");
 });
 

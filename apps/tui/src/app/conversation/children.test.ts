@@ -84,6 +84,7 @@ it("leaves the plan mode before it implements a plan here", async () => {
   await test.play(scene.keys);
   await test.pass(400);
   await test.play("1");
+  await test.pass(250);
   expect(scene.calls).toEqual(expect.arrayContaining(["mode default", "implement here"]));
   expect(scene.calls.indexOf("mode default")).toBeLessThan(scene.calls.indexOf("implement here"));
 });
