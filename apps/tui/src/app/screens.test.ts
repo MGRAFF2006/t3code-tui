@@ -20,7 +20,8 @@ const PAGES: Readonly<Record<string, ReadonlyArray<string>>> = {
   question: ["<down><down><enter>"],
   working: ["<down><down><down><enter>", "Zeig die Restzeit auch auf dem großen Display"],
   reading: ["<down><down><down><down><down><enter><escape>"],
-  palette: ["<down><enter><ctrl+k>", "se"],
+  // Words of threads only: new commands would change the rest.
+  palette: ["<down><enter><ctrl+k>", "score"],
   options: ["<down><down><down><down><down><enter><ctrl+o>", "<down>"],
   new: ["<ctrl+n>"],
   keys: ["<down><down><down><down><down><enter><escape>", "?"],
