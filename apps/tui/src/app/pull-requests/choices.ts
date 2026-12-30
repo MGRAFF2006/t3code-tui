@@ -86,7 +86,7 @@ export async function pickChoices(
           key: choice.id,
           title: choice.label,
           icon: choice.on ? icon("done") : undefined,
-          note: choice.detail ?? undefined,
+          note: choice.detail === choice.label ? undefined : (choice.detail ?? undefined),
           keep: true,
           run: () => void turn(choice),
         }));
