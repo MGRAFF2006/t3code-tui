@@ -63,6 +63,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   let wentAway = false;
   let touched = false;
+  /** Tab left the field of a secret for the box, so an empty box is meant. */
+  let leftSecret = false;
   let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
 
@@ -129,7 +131,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       go("write");
     },
     typed: (text) => {
-      if (text === "") begunBefore = false;
+      if (text === "") {
+        begunBefore = false;
+        // An empty box is where somebody would type it next.
+        toSecret();
+      }
     },
   });
   const handleOf = (request: { readonly id: string }) => children.of(request.id)?.handle ?? handle;
@@ -202,6 +208,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     where = next;
     redraw();
   };
+  /** The one request that takes the cursor by itself: otherwise a password is typed where everybody can read it. */
+  const toSecret = () => {
+    if (requests.current()?.kind !== "secret" || leftSecret) return;
+    if (where === "write" && box.mode() === null && box.isEmpty()) go("request");
+  };
   const desk: Desk = {
     app,
     ref,
@@ -218,6 +229,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const now = requests.current();
       return now && children.of(now.id);
     },
+    holdsBack: () => requests.current()?.kind === "secret" && where === "write",
     where: () => where,
     go,
     row,
@@ -253,7 +265,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
 
   const asked = (): ReadonlyArray<Asked> => {
     const thread = handle.get();
-    const all = [...thread.requests, ...children.requests()];
+    // A secret comes first: whoever sees the word starts to type.
+    const all = [...thread.requests, ...children.requests()].toSorted(
+      (one, other) => Number(other.kind === "secret") - Number(one.kind === "secret"),
+    );
     if (all.length > 0 || thread.running || row()?.planReady !== true) return all;
     const plan = thread.entries.findLast((entry) => entry.kind === "plan");
     return plan?.kind === "plan"
@@ -318,7 +333,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
     if (now?.id !== before?.id && now !== null && where !== "request")
       begunBefore = !box.isEmpty() && box.mode() === null;
+    if (now?.id !== before?.id) leftSecret = false;
     if (now === null && where === "request") where = "write";
+    toSecret();
     const phase = host()?.phase;
     if (phase === "connected" && wasAway) {
       wasAway = false;
@@ -554,6 +571,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       ),
     before: (event) => before(event),
     event: (event) => {
+      if (event.type === "key" && where === "read" && !event.ctrl && !event.alt) {
+        const key = (["y", "n"] as const).find((letter) => letter === event.key);
+        if (key === undefined || requests.decisionFor(key) === null) return false;
+        app.say(`Tab first, then ${key}.`);
+        return true;
+      }
       if (event.type !== "paste") return false;
       if (where === "request" && requests.paste(event)) return true;
       go("write");
@@ -594,7 +617,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         }
         const waiting = requests.current() !== null;
         if (where === "write") go(waiting ? "request" : "read");
-        else go(where === "read" && waiting ? "request" : "write");
+        else {
+          if (where === "request") leftSecret = requests.current()?.kind === "secret";
+          go(where === "read" && waiting ? "request" : "write");
+        }
       },
       copy: () => {
         const { copy } = acts();

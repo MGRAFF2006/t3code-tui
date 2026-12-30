@@ -36,7 +36,7 @@ export const folded = (open: boolean) => icon(open ? "open" : "closed");
 
 /** Two columns that stand under each other in every row: when, and how long. */
 export const timed = (at: number, duration: string): ReadonlyArray<Span> => [
-  quiet(`${clockTime(at)}  ${duration.padStart(6)}`),
+  quiet(duration === "" ? clockTime(at) : `${clockTime(at)}  ${duration.padStart(6)}`),
 ];
 export const lasted = (from: number, to: number | null, now: number) =>
   timed(from, (to ?? now) - from < 1_000 ? took(from, to ?? now) : running(from, to ?? now));

@@ -41,6 +41,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
+  const holds = () => box.mode() === null && !box.isEmpty() && desk.holdsBack();
+  const toAgent = (): Delivery =>
+    handle.get().running && handle.get().deliveries.includes("steer") ? "steer" : deliver("enter");
   const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
   const deliver = (how: "enter" | "other"): Delivery => {
@@ -174,7 +177,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     canSendQueued,
     canOther: () => {
       if (box.mode() !== null) return false;
-      if (canSendQueued()) return true;
+      if (canSendQueued() || holds()) return true;
       return (
         handle.get().running &&
         !answers() &&
@@ -202,6 +205,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         const first = firstQueued();
         if (how === "other" && first)
           void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
+        return;
+      }
+      if (holds()) {
+        if (how === "enter")
+          app.say("Nothing was sent. Tab enters the secret, ^S sends this text.");
+        else go((text) => handle.send(text, toAgent()));
         return;
       }
       const own = how === "enter" ? ownCommand() : null;
@@ -269,6 +278,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
               ? "send from here"
               : "older";
       if (how === "other" && canSendQueued()) return "send queued";
+      if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;
       if (how === "enter" && numbered() !== null) return "answer";
@@ -292,6 +302,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
       }
       if (box.isEmpty()) return null;
+      if (holds())
+        return width < 70
+          ? "Tab enters the secret. ^S sends this"
+          : "Tab enters the secret. ^S sends this text to the agent";
       if (ownCommand() !== null) return null;
       const chosen = numbered();
       if (chosen !== null) return `Enter answers: ${chosen.label}`;

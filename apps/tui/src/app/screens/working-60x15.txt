@@ -9,7 +9,7 @@
      Ran     zfs list -t snapshot tank/backup          1.5s
      Ran     tail -n 20 /var/log/restore.log           1.5s
 
- ▸ Tasks 1 of 3  Watch the restore            20:54
+ ▸ Tasks 1 of 3  Watch the restore                    20:54
 
  ❯ When it is done, compare the checksums.           queued
  ○ laptop is offline ───────────────────────────── Opus 5.5
@@ -25,7 +25,7 @@
      cccccccc                                          cccc
      cccccccc                                          cccc
 
- c             ccccccccccccccccccc            ccccccccccccc
+ c             ccccccccccccccccccc                    ccccc
 
  c ccccccccccccccccccccccccccccccccccccccc           cccccc
  ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccc

@@ -11,6 +11,9 @@ export function took(from: number, to: number): string {
   return `${(Math.ceil(seconds * 10) / 10).toFixed(1)}s`;
 }
 
+/** T3 says this instead of a path when a call failed. */
+const FAILED = /^Failed to (\w+) (\S.*)$/su;
+
 export interface Call {
   readonly verb: string;
   readonly what: string;
@@ -41,6 +44,9 @@ export function fromProject(path: string, folder: string | null): string {
 
 export function callOf(entry: Tool, folder: string | null): Call {
   const { action, state, label } = entry;
+  const [, deed, about] = FAILED.exec(label) ?? [];
+  if (deed !== undefined && about !== undefined)
+    return { verb: "Could not", what: `${deed} ${fromProject(about, folder)}`, isPath: false };
   const [, first, rest] = FIRST_WORD.exec(label) ?? [];
   if (action === "command") {
     const what = first === "Ran" || first === "Running" ? rest! : label;
@@ -152,6 +158,14 @@ export function readDetail(entry: Entry, raw: string | null): Detail | null {
   const command =
     entry.action === "command" ? (call.exec(full)?.[0].trim().replace(/^\$ /u, "") ?? null) : null;
   return { full, command, output: output === "" ? [] : output.split("\n") };
+}
+
+/** What came back from a tool of the agent, without the names and values it was called with. */
+export function cameBack(entry: Tool, output: ReadonlyArray<string>): ReadonlyArray<string> {
+  const isKnown = ["command", "edit", "read", "search", "web"].includes(entry.action);
+  if (isKnown || !/^\w+:(?: |$)/u.test(output[0] ?? "")) return output;
+  const end = output.findIndex((line) => line.trim() === "");
+  return end < 0 ? [] : output.slice(end + 1);
 }
 
 const TROUBLE = /\b(?:fail(?:ed|ure)?|error|exception|denied|refused|not found|no route|panic)\b/iu;

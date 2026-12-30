@@ -14,7 +14,7 @@
                                           │ ❯ Move the member list to server rendering. Split the work if that    10:20
  ▸ 1 snoozed   ▸ 61 settled               │   is faster.
                                           │
-                                          │ ▸ Tasks 2 of 4  Update the two pages that use the list        10:21
+                                          │ ▸ Tasks 2 of 4  Update the two pages that use the list                10:21
                                           │
                                           │ ▾ 3 subagents, 1 working                                     10:22  10h 38m
                                           │   ● Rewrite the loader       Reads the member table                  4m 15s
@@ -55,7 +55,7 @@ d                                     ddd c
                                           c a aaaaaaaaaggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
  ddddddddddd   dddddddddddd               c   aaaaaaaaaa
                                           c
-                                          c d             dddddddddddddddddddddddddddddddddddddddd        ddddddddddddd
+                                          c d             dddddddddddddddddddddddddddddddddddddddd                ddddd
                                           c
                                           c d dddddddddddddddddddddd                                     dddddddddddddd
                                           c   h                        ddddddddddddggggggdddddd                  dddddd

@@ -286,7 +286,8 @@ export function createRequests(host: RequestHost): Requests {
 
   /** Everything that is text belongs to the field. Up, down and Enter go through the fields. */
   const secretKey = (request: SecretRequest, event: KeyEvent): boolean => {
-    if (host.now() < readyAt) return true;
+    // What is typed while the field appears is meant for it. Only what sends or declines waits a moment.
+    if (host.now() < readyAt && (event.key === "enter" || event.ctrl)) return true;
     if (event.key === "up" || event.key === "down")
       fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
     else if (event.key === "x" && event.ctrl) {

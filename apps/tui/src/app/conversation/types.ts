@@ -89,6 +89,8 @@ export interface Desk {
   readonly refused: Refused;
   /** The subagent whose request stands above the box. null when the thread itself asks. */
   readonly askedBy: () => Child | null;
+  /** A secret is open and the cursor is in the box, where everybody could read it. Enter sends nothing then. */
+  readonly holdsBack: () => boolean;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;

@@ -16,21 +16,49 @@ describe("a secret", () => {
     const { test, ref, draft } = await golden();
     test.client.fake.ask(ref, "secret");
     await settled(test);
-    // Whoever writes goes on writing: the request takes no keys by itself.
-    await test.play("a draft");
-    expect(test.screen.text()).toContain("❯ a draft");
-    await test.play("<tab>");
-    await settled(test);
+    // The box was empty, so the hidden field has the cursor, from the first letter on.
     await test.play("hunter");
     await test.send({ type: "paste", text: "TWO" });
     expect(test.screen.text()).toContain("❯ •••••••••");
     expect(test.screen.text()).not.toMatch(/hunter|TWO/u);
-    expect(draft()).toBe("a draft");
+    expect(draft()).toBe("");
     await test.play("<enter>");
     await settled(test);
-    expect(test.screen.text()).toContain("❯ a draft");
+    expect(test.screen.text()).toContain("❯ Ask anything");
     expect(test.screen.text()).not.toMatch(/hunter|TWO|•/u);
     expect(JSON.stringify(test.client.open(ref).get())).not.toMatch(/hunter|TWO/u);
+  });
+
+  it("takes the first letters that are typed as it appears", async () => {
+    const { test, ref, draft } = await golden();
+    test.client.fake.ask(ref, "secret");
+    await test.play("hunter");
+    expect(test.screen.text()).toContain("❯ ••••••");
+    expect(draft()).toBe("");
+  });
+
+  it("leaves a begun text in the box, and Enter sends none of it", async () => {
+    const { test, ref, draft } = await golden();
+    await test.play("a draft");
+    test.client.fake.ask(ref, "secret");
+    await settled(test);
+    expect(test.screen.text()).toContain("Tab enters the secret. ^S sends this text to the agent");
+    await test.play("<enter>");
+    await settled(test);
+    expect(draft()).toBe("a draft");
+    const said = () =>
+      test.client
+        .open(ref)
+        .get()
+        .entries.some((entry) => "text" in entry && entry.text === "a draft");
+    expect(said()).toBe(false);
+    // Emptied, it would be the place where somebody types the secret next.
+    await test.play("<ctrl+u>", "hunter");
+    expect(test.screen.text()).not.toContain("hunter");
+    expect(draft()).toBe("");
+    await test.play("<tab>", "a draft", "<ctrl+s>");
+    await settled(test);
+    expect(said()).toBe(true);
   });
 
   it("goes through its fields, asks for what is missing, and can be declined", async () => {

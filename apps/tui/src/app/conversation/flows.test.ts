@@ -164,6 +164,9 @@ it("answers after leaving for the list, and draws dim keys wherever they do noth
   expect(isDim()).toBe(false);
   await test.play("<escape>");
   expect(isDim()).toBe(true);
+  await test.play("y");
+  expect(test.screen.text()).toContain("Tab first, then y.");
+  expect(scene.calls.some((call) => call.startsWith("decide"))).toBe(false);
   await test.play("<escape><enter>");
   expect(isDim()).toBe(false);
   await test.play("y");

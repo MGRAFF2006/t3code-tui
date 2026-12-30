@@ -5,7 +5,7 @@
  ❯ Move the member list to server rendering. Split the work if that is    10:20
    faster.
 
-▎▾ Tasks 2 of 4                                                   10:21
+▎▾ Tasks 2 of 4                                                           10:21
 ▎  ✓ Read the list
 ▎  ✓ Write the loader
 ▎  ● Update the two pages that use the list
@@ -30,7 +30,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
    aaaaaaa
 
-eb                                                                bbbbbbbbbbbbb
+eb                                                                        bbbbb
 e  f bbbbbbbbbbbbb
 e  f bbbbbbbbbbbbbbbb
 e  g

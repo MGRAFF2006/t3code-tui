@@ -33,7 +33,7 @@
                                           │     Ran     zfs list -t snapshot tank/backup                           1.5s
                                           │     Ran     tail -n 20 /var/log/restore.log                            1.5s
                                           │
-                                          │ ▸ Tasks 1 of 3  Watch the restore                             20:54
+                                          │ ▸ Tasks 1 of 3  Watch the restore                                     20:54
                                           │
                                           │ ❯ When it is done, compare the checksums.                            queued
                                           │
@@ -74,7 +74,7 @@ dg                                     dd c
                                           c     dddddddd                                                           dddd
                                           c     dddddddd                                                           dddd
                                           c
-                                          c d             ddddddddddddddddddd                             ddddddddddddd
+                                          c d             ddddddddddddddddddd                                     ddddd
                                           c
                                           c d ddddddddddddddddddddddddddddddddddddddd                            dddddd
                                           c

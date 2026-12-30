@@ -130,6 +130,7 @@ export function placeholderOf(desk: Desk): string {
   if (handle.get().parent?.readOnly) return "Write to the parent thread, Esc goes there";
   if (machine && desk.away())
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
+  if (request?.kind === "secret" && desk.where() !== "request") return "Tab enters the secret";
   const child = desk.askedBy();
   if (request && child !== null && !requests.takesWords())
     return desk.where() === "write"
