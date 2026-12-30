@@ -12,7 +12,7 @@ import {
   plainText,
 } from "../../ui/editor/document.ts";
 import { readableComments } from "./comments.ts";
-import { readableReferences } from "./references.ts";
+import { readableReferences, readableSecrets } from "./references.ts";
 
 /** Lines of a terminal, counted from the start of what it still has. */
 export interface TerminalPart {
@@ -145,7 +145,7 @@ export function withContexts(text: string, rest: (text: string) => Document): Do
 
 /** A message as Markdown somebody can read. */
 export function readable(text: string): string {
-  const { body, parts } = readParts(readableReferences(readableComments(text)));
+  const { body, parts } = readParts(readableReferences(readableSecrets(readableComments(text))));
   return parts
     .reduce((whole, part) => {
       const at = placeOf(whole, part);

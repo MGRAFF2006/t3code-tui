@@ -33,6 +33,7 @@ import { createFinding } from "./finding.ts";
 import { boxKey } from "./box-keys.ts";
 import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
+import { readsOnly } from "./moved.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
@@ -252,8 +253,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           if (box.isEmpty() && where === "write") where = "read";
         }
         // Opened while something waits: that is what the keys are for. Later it never takes them.
-        if (now !== null && box.isEmpty() && where === "write") go("request");
-      } else if (
+        if (readsOnly(desk) !== null) lookOnly();
+        else if (now !== null && box.isEmpty() && where === "write") go("request");
+      } else if (!touched && where !== "read" && readsOnly(desk) !== null) lookOnly();
+      else if (
         // What a subagent asks comes a moment after the thread. Until a key was pressed that is still the opening.
         before === null &&
         now !== null &&
@@ -281,6 +284,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     dataCame();
   };
+  function lookOnly(): void {
+    // Tab still leads into the box, but nothing typed there gets anywhere.
+    if (box.isEmpty()) where = "read";
+  }
   const shown = () => ({
     news: visits.news(),
     asked: answering.texts(),
@@ -447,7 +454,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (event.type === "key" && where === "read" && !event.ctrl && !event.alt) {
         const key = (["y", "n"] as const).find((letter) => letter === event.key);
         if (key === undefined || requests.decisionFor(key) === null) return false;
-        app.say(`Tab first, then ${key}.`);
+        const reason = readsOnly(desk);
+        if (reason === null) app.say(`Tab first, then ${key}.`);
+        else app.fail(reason);
         return true;
       }
       if (event.type !== "paste") return false;
@@ -485,7 +494,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           leaveMode("read");
           return;
         }
-        const waiting = requests.current() !== null;
+        const waiting = requests.current() !== null && readsOnly(desk) === null;
         if (waiting) requests.noticed();
         if (where === "write") go(waiting ? "request" : "read");
         else {

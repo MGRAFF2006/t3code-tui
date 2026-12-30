@@ -14,7 +14,7 @@
  ❯ When it is done, compare the checksums.           queued
  ○ laptop is offline ───────────────────────────── Opus 5.5
  ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   Esc read
+ Enter send later   ^R try now   ^C^C stop   Esc read
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaa                              bbbbbbb
 
@@ -30,7 +30,7 @@
  c ccccccccccccccccccccccccccccccccccccccc           cccccc
  ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccc
  f
- aaaaaccccccccccc   aaccccccccccc   aacccccccc   aaaccccc
+ aaaaaccccccccccc   aacccccccc   aaaaccccc   aaaccccc
 ------------------------------------------------------------
 a  text bold
 b  woke bold

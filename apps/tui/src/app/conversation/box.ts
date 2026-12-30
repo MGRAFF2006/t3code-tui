@@ -20,7 +20,7 @@ import type { Upload } from "../../client/areas/attachments/types.ts";
 import { pastedImage } from "./attach.ts";
 import { withComments } from "./comments.ts";
 import { textOf, withContexts } from "./contexts.ts";
-import { withReferences } from "./references.ts";
+import { withReferences, withSecrets } from "./references.ts";
 
 /** Reads links to files and skills back into pieces. It loads T3's packages, so it comes after the first screen. */
 type Rich = typeof import("../../ui/editor/convert.ts");
@@ -119,7 +119,9 @@ export function createBox(
 
   const plainOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
   const documentOf = (text: string): Document =>
-    withContexts(text, (part) => withComments(part, (words) => withReferences(words, plainOf)));
+    withContexts(text, (part) =>
+      withComments(part, (words) => withSecrets(words, (each) => withReferences(each, plainOf))),
+    );
   const inText = (state: LineState) =>
     new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
 

@@ -49,7 +49,7 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────── ○ laptop is offline ─────────────────────────────────────────────────────────────────── last contact 19:00 ──────────────────
  homelab  Offline  laptop does not answer.              │                  ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                              ^K all commands
+ Enter send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                                              ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaa   ddddddd                                                                    eeeeeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -100,7 +100,7 @@ dg                                  ddddddd          dd c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbb ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddd cccccccccccccccccc
         dddddddddddddddddddddddddddddddddd              c                  i
- aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd                                                                              aaddddddddddddd
+ aaaaaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd                                                                                              aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

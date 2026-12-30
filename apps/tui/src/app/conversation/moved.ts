@@ -32,6 +32,10 @@ export interface Gone {
   readonly refuse: () => void;
 }
 
+/** Why nothing here can be answered, stopped or sent. null when it can. */
+export const readsOnly = ({ app, ref }: Pick<Desk, "app" | "ref">): string | null =>
+  mayNot(app, ref.environmentId, "orchestration:operate");
+
 export function goneFrom({
   app,
   handle,
@@ -39,7 +43,7 @@ export function goneFrom({
 }: Pick<Desk, "app" | "handle" | "ref">): Gone | null {
   const now = handle.get().handOff;
   if (!isGone(now)) {
-    const reason = mayNot(app, here.environmentId, "orchestration:operate");
+    const reason = readsOnly({ app, ref: here });
     if (reason === null) return null;
     return {
       machine: "",

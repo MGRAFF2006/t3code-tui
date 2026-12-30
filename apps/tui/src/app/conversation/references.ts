@@ -8,6 +8,26 @@ const isNamed = ({ kind }: Reference) =>
 const words = ({ kind, label }: Reference) =>
   kind === "pull request" ? label : `@${label === "" ? "thread" : label}`;
 
+/** T3 writes a secret for the agent like this. Where it lies is for the agent, its name is for people. */
+const SECRET =
+  /\b([A-Za-z_]\w{0,63}) \(saved in `[^`\r\n]+[\\/]secrets[\\/]files[\\/][0-9a-f]{32}`; read it inside commands and never print it\)/gu;
+const secret = (name: string) => `[${name}, secret]`;
+export const readableSecrets = (text: string): string =>
+  text.includes("never print it)") ? text.replace(SECRET, (_, name: string) => secret(name)) : text;
+export function withSecrets(text: string, rest: (text: string) => Document): Document {
+  if (!text.includes("never print it)")) return rest(text);
+  let at = 0;
+  const made: Array<Document> = [];
+  for (const { 0: source, 1: name = "", index } of text.matchAll(SECRET)) {
+    made.push(
+      rest(text.slice(at, index)),
+      ofPiece({ id: `secret:${source}`, kind: "secret", label: secret(name), text: source }),
+    );
+    at = index + source.length;
+  }
+  return join(...made, rest(text.slice(at)));
+}
+
 const namedIn = (text: string) =>
   text.includes("](") || text.includes("model:") || text.includes("t3-thread:")
     ? readReferences(text).filter(isNamed)

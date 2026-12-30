@@ -21,7 +21,12 @@ export interface ConversationOptions {
 
 /** What can be done with the marked thing. Each is null when it has no such action. */
 export interface MarkedActs {
-  readonly enter: { readonly words: string; readonly run: () => void } | null;
+  readonly enter: {
+    readonly words: string;
+    readonly run: () => void;
+    /** It would send something, but this access may not. */
+    readonly sends?: boolean;
+  } | null;
   readonly edit: {
     readonly words: string;
     readonly name: string;

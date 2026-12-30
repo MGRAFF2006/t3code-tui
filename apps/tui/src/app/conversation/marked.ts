@@ -125,7 +125,7 @@ export function actsOf(
     if (item.kind === "entry") {
       const { entry } = item;
       if (readsOnly !== null && (entry.kind === "queued" || entry.kind === "unconfirmed"))
-        return { words: "sends nothing", run: refuse };
+        return { words: "sends nothing", run: refuse, sends: true };
       if (entry.kind === "queued")
         return {
           words: "send now",

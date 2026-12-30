@@ -10,7 +10,7 @@ import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
 import { shareWords } from "./share.ts";
 import { isFresh } from "./fresh.ts";
-import { goneFrom, moveWords } from "./moved.ts";
+import { goneFrom, moveWords, readsOnly } from "./moved.ts";
 import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
@@ -187,8 +187,8 @@ export const suggested = (desk: Desk): string | null => {
 };
 
 /** What Enter needs in an empty box: a letter answers an approval from here too, without the way over Tab. */
-function answersFor({ box, requests }: Desk): ReadonlyArray<HintEntry> {
-  if (requests.current()?.kind !== "approval" || !box.isEmpty()) return ["box.send"];
+function answersFor({ box, requests, away }: Desk): ReadonlyArray<HintEntry> {
+  if (requests.current()?.kind !== "approval" || !box.isEmpty() || away()) return ["box.send"];
   const letters = (["y", "n"] as const).filter((letter) => requests.decisionFor(letter) !== null);
   return letters.map((letter) => ({
     keys: `${letter} Enter`,
@@ -206,11 +206,31 @@ function goesOn(desk: Desk): boolean {
   );
 }
 
+const CHANGES: ReadonlySet<string> = new Set([
+  "app.stop",
+  "app.goOn",
+  "thread.settle",
+  "box.send",
+  "box.other",
+  "box.stash",
+  "message.edit",
+]);
+/** Without what cannot be done here. `m` and Ctrl+K still have it, dim and with the reason. */
 export function hintsOf(
   desk: Desk,
   acts: MarkedActs,
   suggests: string | null,
 ): ReadonlyArray<HintEntry> {
+  const all = allHints(desk, acts, suggests);
+  if (readsOnly(desk) === null || desk.box.mode()?.kind === "find") return all;
+  return all.filter((entry) => {
+    const id = typeof entry === "string" ? entry : "id" in entry ? entry.id : null;
+    if (id === "message.remove") return acts.remove?.blocked === null;
+    if (id === "page.enter") return !acts.enter?.sends;
+    return id === null || !CHANGES.has(id);
+  });
+}
+function allHints(desk: Desk, acts: MarkedActs, suggests: string | null): ReadonlyArray<HintEntry> {
   const { handle, box, requests } = desk;
   const request = requests.current();
   const where = desk.where();
@@ -228,6 +248,14 @@ export function hintsOf(
       { keys: "Enter", label: suggests },
       { keys: "↑↓", label: "move" },
       { id: "page.back", label: "close" },
+    ];
+  // The machine does not take an answer, or not from here.
+  const isClosed = desk.away() || readsOnly(desk) !== null;
+  if (where === "request" && request && isClosed)
+    return [
+      ...(goesOn(desk) ? ["app.goOn"] : []),
+      { id: "page.other", label: "write" },
+      { id: "page.back", label: "read" },
     ];
   if (where === "request" && request) {
     if (requests.isLocked()) return [{ id: "page.other", label: "writes" }];
@@ -266,7 +294,7 @@ export function hintsOf(
   if (where === "read") {
     return [
       // Somebody waits for an answer, so the way to it comes first.
-      ...(request ? [{ id: "page.other", label: "answer" }] : []),
+      ...(request && !isClosed ? [{ id: "page.other", label: "answer" }] : []),
       ...(goesOn(desk) ? ["app.goOn"] : []),
       ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
       ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
@@ -274,7 +302,7 @@ export function hintsOf(
       "message.remove",
       ...(acts.copy ? ["page.copy"] : []),
       ...(acts.edit === null && acts.remove === null ? ["thread.settle"] : []),
-      ...(request ? [] : [{ id: "page.other", label: "write" }]),
+      ...(request && !isClosed ? [] : [{ id: "page.other", label: "write" }]),
       { id: "page.back", label: handle.get().parent ? "back" : "threads" },
       "turn.openAll",
       { id: "page.jump", label: "your messages" },
@@ -299,7 +327,13 @@ export function hintsOf(
     ...(goesOn(desk) || box.failedUploads() !== null ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request
-      ? [{ id: "page.other", label: box.isEmpty() ? "answer" : "back to the request" }, "app.stop"]
+      ? [
+          {
+            id: "page.other",
+            label: isClosed ? "read" : box.isEmpty() ? "answer" : "back to the request",
+          },
+          "app.stop",
+        ]
       : ["app.stop", { id: "page.back", label: "read" }]),
     "page.diff",
     "app.options",

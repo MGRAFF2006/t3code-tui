@@ -492,8 +492,8 @@ export function createApp(options: AppOptions): RunningApp {
     const page = active();
     const notice = feedback.notice();
     route(host, event);
-    // A result belongs to the place it was said in.
-    if (active() !== page && notice?.kind === "said" && feedback.notice() === notice)
+    // A result belongs to the place it was said in, and goes with the next thing that is done.
+    if ((active() !== page || isEnter) && notice?.kind === "said" && feedback.notice() === notice)
       feedback.clear();
   }
   const onEvent = (event: TerminalEvent) => {

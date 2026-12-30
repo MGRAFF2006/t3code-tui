@@ -55,7 +55,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const holds = () => box.mode() === null && !box.isEmpty() && desk.holdsBack();
   const toAgent = (): Delivery =>
     handle.get().running && handle.get().deliveries.includes("steer") ? "steer" : deliver("enter");
-  const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
+  const canSendQueued = () =>
+    !desk.away() && box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
   const deliver = (how: "enter" | "other"): Delivery => {
     const { running, deliveries } = handle.get();
@@ -202,6 +203,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     canOther: () => {
       if (box.mode() !== null || goneFrom(desk) !== null) return false;
       if (canSendQueued() || holds()) return true;
+      // Whatever it would do later, now it only waits, and Enter says that.
+      if (desk.away()) return false;
       return (
         handle.get().running &&
         !answers() &&

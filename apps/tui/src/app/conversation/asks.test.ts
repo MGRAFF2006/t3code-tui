@@ -157,9 +157,10 @@ it("says before a key is pressed that this access may only read", async () => {
   expect(test.screen.text()).toMatch(why);
   await test.play("y");
   await settled(test);
-  // Enter keeps the text, and the hint says so before.
+  expect(last()).toMatch(why);
+  // Enter keeps the text, and no hint promises anything else.
   await test.play("<tab>Hello");
-  expect(last()).toContain("Enter sends nothing");
+  expect(last()).not.toContain("Enter");
   await test.play("<enter>");
   expect(last()).toMatch(/Nothing was sent\. You may only read/u);
   expect(test.screen.text()).toContain("❯ Hello");
@@ -206,4 +207,49 @@ it("puts each answer behind its question, also skipped ones and those with files
   // Nobody answered, or the detail is something else.
   expect(answersIn("Tea or coffee?", "Tea or coffee?")).toBe(null);
   expect(answersIn("Tea or coffee?", "- Tea\n- Coffee")).toBe(null);
+});
+
+it("opens for reading where this access may only read, and hints at nothing that cannot be done", async () => {
+  const scene = createScene(
+    [
+      entry("message", "20:50", { from: "you", text: "Go" }),
+      entry("message", "20:51", { text: "Working on it." }),
+    ],
+    {
+      thread: { running: true, requests: [asks.approvalRequest()] },
+      row: { status: "approval" },
+    },
+  );
+  const { environmentId } = scene.client.overview.get().threads[0]!.ref;
+  for (const host of scene.client.overview.get().hosts)
+    scene.client.fake.allow(host.environmentId, ["orchestration:read"]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await settled(test);
+  const last = () => test.screen.row(23);
+  expect(test.screen.text()).toMatch(/▎ +Working on it\./u);
+  expect(last()).not.toMatch(/answer|stop|settle|sends/u);
+  expect(last()).toContain("Tab");
+  await test.play("<tab>Hello");
+  expect(last()).not.toMatch(/answer|stop|settle|sends|\^S/u);
+  // With all rights the keys go to what waits, as ever.
+  scene.client.fake.allow(environmentId, null);
+  await settled(test);
+  expect(last()).toContain("decline and send");
+});
+
+it("names a secret for the agent, in the box and in the message, and never where it lies", async () => {
+  const file = `/home/m/.t3/userdata/secrets/files/${"0a".repeat(16)}`;
+  const text = `Use TEAM_TOKEN (saved in \`${file}\`; read it inside commands and never print it) please`;
+  const scene = createScene([entry("message", "20:50", { from: "you", text })]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  expect(test.screen.text()).toContain("❯ Use [TEAM_TOKEN, secret] please");
+  expect(test.screen.text()).not.toContain("/secrets/");
+  // Up brings it back as the same piece, and it goes out as it was.
+  await test.play("<up>");
+  expect(test.screen.text().match(/\[TEAM_TOKEN, secret\]/gu)).toHaveLength(2);
+  await test.play("<enter>");
+  await settled(test);
+  expect(scene.calls).toContain(`send ${text} send`);
 });

@@ -23,7 +23,7 @@
 
  ○ laptop is offline ─────────────────────────────────────── last contact 19:00
  ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   Esc read       ^K all commands
+ Enter send later   ^R try now   ^C^C stop   Esc read           ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaa   bbbbbbb                                        ccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
  eeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
  f
- aaaaabbbbbbbbbbb   aabbbbbbbbbbb   aabbbbbbbb   aaabbbbb       aabbbbbbbbbbbbb
+ aaaaabbbbbbbbbbb   aabbbbbbbb   aaaabbbbb   aaabbbbb           aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -39,7 +39,7 @@
                                           │
 ──────────────────────────────────────────│ ○ laptop is offline ──────────────────────────────────── last contact 19:00
  homelab  Offline  laptop does not answe… │ ❯ Zeig die Restzeit auch auf dem großen Display
- Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options            ^K all commands
+ Enter send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line              ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaa   ddddddd                                     eeeeeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -80,7 +80,7 @@ dg                                     dd c
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccc dddddddddddddddddd
         ddddddddddddddddddddddddddddddddd c i
- aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd            aaddddddddddddd
+ aaaaaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd              aaddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
