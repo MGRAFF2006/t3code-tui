@@ -33,11 +33,12 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
   const { client, clock } = app;
   const repository = openRepository(app, ref);
   const folders = new Map<string, ReadonlyArray<FolderEntry> | "asked" | "none">();
-  let named: Asked<{ readonly entries: ReadonlyArray<FolderEntry>; readonly truncated: boolean }> = {
-    query: "",
-    answer: null,
-    problem: null,
-  };
+  let named: Asked<{ readonly entries: ReadonlyArray<FolderEntry>; readonly truncated: boolean }> =
+    {
+      query: "",
+      answer: null,
+      problem: null,
+    };
   let inside: Asked<{ readonly matches: ReadonlyArray<TextMatch>; readonly truncated: boolean }> = {
     query: "",
     answer: null,
@@ -47,6 +48,7 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
   let query = start.text ?? "";
   let showIgnored = false;
   let isOpen = false;
+  let shown = 0;
   let stopWaiting = () => {};
   const redraw = () => isOpen && app.redraw("data");
   const stopRepository = repository.subscribe(redraw);
@@ -199,7 +201,9 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
   const empty = () => {
     if (mode === "names") {
       if (named.problem !== null) return named.problem;
-      return answered === named.query && folders.get("") !== "asked" ? "No file is called that." : "Looking";
+      return answered === named.query && folders.get("") !== "asked"
+        ? "No file is called that."
+        : "Looking";
     }
     if (inside.problem !== null) return inside.problem;
     if (query.trim().length < LEAST_LETTERS) return "Two letters are enough to begin.";
@@ -234,9 +238,13 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     get empty() {
       return empty();
     },
+    // How many there are in all only the machine knows, and it is not asked for that.
+    total: () => shown,
     rows: (typed) => {
       query = typed;
-      return mode === "names" ? nameRows(typed) : matchRows(typed);
+      const rows = mode === "names" ? nameRows(typed) : matchRows(typed);
+      shown = rows.length;
+      return rows;
     },
     closed: () => {
       isOpen = false;

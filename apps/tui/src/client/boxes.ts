@@ -212,6 +212,8 @@ const PASSED_ON = [
   "issuePlaces",
   "issueTemplates",
   "createIssue",
+  "fileAddress",
+  "folderPath",
   "attachmentBytes",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 

@@ -4,10 +4,13 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
+import type { AssetCreateUrlInput } from "@t3tools/contracts/assets";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { EDITORS } from "@t3tools/contracts/editor";
 import type { ProjectEntry, ProjectReadFileResult } from "@t3tools/contracts/project";
 import { fileContentRevision } from "@t3tools/shared/fileContentRevision";
+import * as Option from "effect/Option";
 import { type Asker, ask } from "../../ask.ts";
 import { errorSentence, failure, notConnected } from "../../errors.ts";
 import { folderOf, NO_FOLDER, type Place } from "../../place.ts";
@@ -191,6 +194,30 @@ export function createFiles(services: Asker): FileArea {
               bytes: new Uint8Array(Buffer.from(read.value.contents, "base64")),
             };
       }),
+    fileAddress: async (place, path, purpose) => {
+      const folder = folderOf(services, place);
+      if (folder === null) return failure(NO_FOLDER);
+      const { environmentId, cwd } = folder;
+      const keep = purpose === "keep" ? { disposition: "attachment" as const } : {};
+      // A page finds the files beside it only as a file of the workspace.
+      const isPage = purpose === "look" && !path.startsWith("/") && /\.html?$/iu.test(path);
+      const resource: AssetCreateUrlInput["resource"] =
+        "threadId" in place
+          ? isPage
+            ? { _tag: "workspace-file", threadId: place.threadId, path }
+            : { _tag: "media-file", threadId: place.threadId, path, ...keep }
+          : { _tag: "draft-workspace-file", cwd, path, ...keep };
+      const no = `${nameOf(path)} cannot be opened in the browser.`;
+      const address = await ask(services, atoms.createAssetUrl, environmentId, { resource }, no);
+      if (!address.ok) return address;
+      const base = Option.getOrNull(
+        registry.get(atoms.session.preparedConnectionValueAtom(environmentId)),
+      )?.httpBaseUrl;
+      const url = base === undefined ? null : resolveAssetUrl(base, address.value.relativeUrl);
+      return url === null ? failure(no) : { ok: true as const, url };
+    },
+    folderPath: (place) =>
+      inFolder(place, async (_environmentId, cwd) => ({ ok: true as const, path: cwd })),
     writeFile: async (place, path, text, over): Promise<Written> => {
       const no = (message: string): Written => ({ ok: false, conflict: false, message });
       const folder = folderOf(services, place);

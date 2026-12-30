@@ -1,0 +1,62 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 3 lines
+   New since you left, 30m ago ────────────────────────────────────────────────
+
+ ▸ Worked for 16s                                                         20:29
+
+   The drift came from restarting the interval on every resume. Each restart
+   dropped the part of a second that had already passed.
+
+   - `Timer` now stores the deadline and derives the rest from it.
+
+ Files  scoreboard, fix/golden-score ───────────────────────────────────────────
+▎± src/timer/timer.ts                                                   changed
+ ± src/timer/timer.test.ts                                              changed
+ ± docs/Zeitmessung.md                                                  changed
+   docs/                                                                 folder
+   public/                                                               folder
+   src/                                                                  folder
+   README.md
+   Show 1 that Git ignores
+
+──────────────────────────────────────────────────────────────────────── 8 of 8
+ ❯ Name, folder/ or path:line
+ Enter open   ↑↓ move   Tab search inside files   Esc back      ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ b bbbbbbbbbbbbbb                                                         bbbbb
+
+
+
+
+   bbeeeeeee                aaaaaaaa
+
+ aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddd
+fghiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggh
+ b aaaaaaaaaaaaaaaaaaaaaaa                                              bbbbbbb
+ b aaaaaaaaaaaaaaaaaaa                                                  bbbbbbb
+                                                                         bbbbbb
+                                                                         bbbbbb
+                                                                         bbbbbb
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ j bbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbbbbbbbbbbbbbbbbb   aaabbbbb      aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  code
+f  accent on marked
+g  quiet on marked
+h  text on marked
+i  text bold on marked
+j  accent bold

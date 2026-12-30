@@ -3,6 +3,7 @@ import type { Area } from "./types.ts";
 import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
 import { diffActions } from "./diff/actions.ts";
+import { fileActions } from "./files/actions.ts";
 import { gitActions } from "./git/actions.ts";
 import { keysActions } from "./keys/sheet.ts";
 import { newThreadActions } from "./new-thread/actions.ts";
@@ -30,6 +31,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: gitActions },
   { actions: terminalActions, more: terminalCommands },
   { actions: diffActions },
+  { actions: fileActions },
   { actions: newThreadActions(() => folder) },
   { actions: connectActions },
   { actions: settingsActions },

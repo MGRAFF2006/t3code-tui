@@ -1,0 +1,43 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   New since you left, 30m ago ────────────────────────────
+
+ ▸ Worked for 16s                                     20:29
+
+   The drift came from restarting the interval on every
+ Files  scoreboard, fix/golden-score ───────────────────────
+▎± src/timer/timer.ts                               changed
+ ± src/timer/timer.test.ts                          changed
+ ± docs/Zeitmessung.md                              changed
+   docs/                                             folder
+   ↓ 4 more
+──────────────────────────────────────────────────── 8 of 8
+ ❯ Name, folder/ or path:line
+ Enter open   ↑↓ move   Tab search inside files   Esc back
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
+
+ c cccccccccccccc                                     ccccc
+
+
+ aaaaacccccccccccccccccccccccccccccc ddddddddddddddddddddddd
+efghhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggfffffffg
+ c aaaaaaaaaaaaaaaaaaaaaaa                          ccccccc
+ c aaaaaaaaaaaaaaaaaaa                              ccccccc
+                                                     cccccc
+   cccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddddd cccccc
+ i cccccccccccccccccccccccccc
+ aaaaaccccc   aaccccc   aaacccccccccccccccccccc   aaaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent on marked
+f  quiet on marked
+g  text on marked
+h  text bold on marked
+i  accent bold

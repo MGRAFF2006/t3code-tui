@@ -1,0 +1,115 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads               laptop offline │ Golden score timer drifts after a pause   scoreboard                     │ timer.ts   scoreboard, src/timer                                       2 need you ^G
+──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 n…   1h │                                                                          │    1  export function remaining(timer: Timer, now: number) {
+ ! Add keyboard control for pen…  11m │                                                                          │▎   2    return timer.deadline - now;
+ ? Which date format for the tr…  19m │                                                                          │    3  }
+ ○ Watch the restore run           5m │                                                                          │
+ ○ Nightly backup check fails o…  43m │                                                                          │
+▎  Golden score timer drifts af…  30m │                                                                          │
+ ○ Plan the switch to ZFS mirro…   2d │                                                                          │
+   Move member list to server r…   2h │                                                                          │
+ ○ Refactor the alert rules        1d │                                                                          │
+                                      │                                                                          │
+ ▸ 1 snoozed   ▸ 61 settled           │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │                                                                          │
+                                      │ ❯ The golden score timer loses about a second every time the       20:29 │
+                                      │   referee pauses. Find out why and fix it.                               │
+                                      │                                                                          │
+                                      │   New since you left, 30m ago ────────────────────────────────────────── │
+                                      │                                                                          │
+                                      │ ▸ Worked for 16s                                                   20:29 │
+                                      │                                                                          │
+                                      │   The drift came from restarting the interval on every resume. Each      │
+                                      │   restart dropped the part of a second that had already passed.          │
+                                      │                                                                          │
+                                      │   - `Timer` now stores the deadline and derives the rest from it.        │
+                                      │   - Pausing keeps the exact remainder in milliseconds.                   │
+                                      │                                                                          │
+                                      │     export function remaining(timer: Timer, now: number) {               │
+                                      │       return timer.pausedAt === null ? timer.deadline - now :            │
+                                      │   ↪ timer.deadline - timer.pausedAt;                                     │
+                                      │     }                                                                    │
+                                      │                                                                          │
+                                      │   Case        Before   After                                             │
+                                      │   ──────────────────────────                                             │
+                                      │   1 pause      0.9 s    0 ms                                             │
+                                      │   12 pauses   10.7 s    0 ms                                             │
+                                      │                                                                          │
+                                      │   All 48 tests pass.                                                     │
+                                      │                                                                          │
+                                      │ ± Changed 1 file  +1 −1                                          ^D diff │
+                                      │                                                                          │
+──────────────────────────────────────│────────────────────────────────────────────── Opus 5.5, High, Supervised │ Line 2 of 3 ────────────────────────────────────────────────────────── not committed
+ scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ ❯ i to comment on this line
+ ↑↓ line   i comment   c copy   e edit   Esc back   ^F find   ^P files                                                                                                                       ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaa   ddddddddddddddddddddd                                       eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddffffff ffffffff
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cgdddddd  ffffff
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cddddddd
+ h ddddddddddddddddddddd           dd c                                                                          c
+ h ddddddddddddddddddddddddddddd  ddd c                                                                          c
+d                                 ddd c                                                                          c
+ h ddddddddddddddddddddddddddddd   dd c                                                                          c
+   ddddddddddddddddddddddddddddd   dd c                                                                          c
+ h dddddddddddddddddddddddd        dd c                                                                          c
+                                      c                                                                          c
+ ddddddddddd   dddddddddddd           c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd c
+                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                               c
+                                      c                                                                          c
+                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc c
+                                      c                                                                          c
+                                      c d dddddddddddddd                                                   ddddd c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c   ddiiiiiii                aaaaaaaa                                      c
+                                      c   dd                                                                     c
+                                      c                                                                          c
+                                      c     ffffff ffffffff                                                      c
+                                      c       ffffff                                                             c
+                                      c   dd                                                                     c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c   aaaa        aaaaaa   aaaaa                                             c
+                                      c   cccccccccccccccccccccccccc                                             c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c                                                                          c
+                                      c d                 jjjkk                                          ddddddd c
+                                      c                                                                          c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd c ddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddd
+           dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c c ddddddddddddddddddddddddd
+ aaddddd   adddddddd   addddd   addddd   aaaddddd   aaddddd   aadddddd                                                                                                                       addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  keyword
+g  accent
+h  quiet bold
+i  code
+j  added
+k  removed

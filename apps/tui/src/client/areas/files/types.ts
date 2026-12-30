@@ -72,6 +72,17 @@ export interface FileArea {
   readFile(place: Place, path: string): Answer<{ readonly file: WorkspaceFile }>;
   /** The exact bytes, to save a copy or to hand it to another program. */
   readFileBytes(place: Place, path: string): Answer<{ readonly bytes: Uint8Array }>;
+  /**
+   * An address where a browser gets the file for a while: to look at, or to keep. T3 only shows what browsers can show,
+   * such as pictures, PDF, HTML, sound and film. Everything can be kept.
+   */
+  fileAddress(
+    place: Place,
+    path: string,
+    purpose: "look" | "keep",
+  ): Answer<{ readonly url: string }>;
+  /** The folder's own path on that machine. */
+  folderPath(place: Place): Answer<{ readonly path: string }>;
   /** Replaces the text called `over`, null for a new file. To overwrite a conflict, pass `theirs.revision`. */
   writeFile(place: Place, path: string, text: string, over: string | null): Promise<Written>;
   /** Graphical editors on that machine, the first one is T3's own order. */

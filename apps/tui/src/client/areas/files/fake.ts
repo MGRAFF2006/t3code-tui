@@ -110,6 +110,14 @@ export function fakeFiles(simulation: Simulation): FakeFiles {
           ? { ok: true as const, bytes: new TextEncoder().encode(files.get(path) ?? "PNG") }
           : missing(path),
       ),
+    fileAddress: ({ environmentId }, path, purpose) =>
+      simulation.act("files.address", environmentId, () =>
+        files.has(path)
+          ? { ok: true as const, url: `http://127.0.0.1:3773/files/${purpose}/${encodeURI(path)}` }
+          : missing(path),
+      ),
+    folderPath: ({ environmentId }) =>
+      simulation.act("files.folder", environmentId, () => ({ ok: true as const, path: ROOT })),
     writeFile: async ({ environmentId }, path, text, over) => {
       const written = await simulation.act("files.write", environmentId, () => {
         const now = file(path);
