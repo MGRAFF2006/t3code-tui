@@ -27,6 +27,8 @@ export interface Mode {
   /** What the line is about: the queued or the earlier message. */
   readonly key: string;
   readonly text?: string;
+  /** Files it already has, and the box that takes new ones without touching the draft. */
+  readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
 
 /** What was in the box when it was sent, to put it back if that fails. */
@@ -42,7 +44,12 @@ export interface Box {
   readonly isEmpty: () => boolean;
   readonly mode: () => Mode | null;
   readonly enter: (mode: Mode, line?: LineState) => void;
-  readonly leave: () => void;
+  /** `keep`: new files of the mode are still needed. */
+  readonly leave: (keep?: "keep") => void;
+  /** The files that stand in the line, in their order. */
+  readonly files: () => ReadonlyArray<Attachment>;
+  /** Puts something in where the cursor is. */
+  readonly put: (document: Document) => void;
   readonly change: (next: LineState) => void;
   /** Empties the box and leaves the text in the draft, where the client takes it from. */
   readonly take: () => Sent;
@@ -79,6 +86,9 @@ export function createBox(
   let line = createLine({ multiline: true });
   /** Taken out of the text but not yet deleted, because undo may bring them back. */
   const removed = new Set<string>();
+  /** Files the line of a mode has shown once. Deleting one there is meant. */
+  const offered = new Set<string>();
+  let stopMode = () => {};
   let quiet = false;
   let sentTexts: ReadonlyArray<string> = [];
 
@@ -102,12 +112,23 @@ export function createBox(
   };
   /** Files of the draft that the text does not show yet get their piece where the cursor is. */
   const showFiles = () => {
-    if (mode !== null) return;
+    if (mode !== null) {
+      for (const file of [
+        ...(mode.files?.own ?? []),
+        ...(mode.files?.draft.attachments.get() ?? []),
+      ]) {
+        if (offered.has(file.id)) continue;
+        offered.add(file.id);
+        line = insert(line, join(fromText(" "), ofPiece(pieceFor(file))));
+      }
+      return;
+    }
     for (const file of draft.attachments.get()) {
       if (removed.has(file.id) || inText(line).has(file.id)) continue;
       line = insert(line, join(ofPiece(pieceFor(file)), fromText(" ")));
     }
   };
+  const takesFiles = (): Draft | null => (mode === null ? draft : (mode.files?.draft ?? null));
   const store = (text: string) => {
     quiet = true;
     draft.set(text);
@@ -176,9 +197,21 @@ export function createBox(
       line =
         start ??
         insert(createLine({ multiline: next.kind !== "find" }), documentOf(next.text ?? ""));
+      stopMode();
+      offered.clear();
+      stopMode =
+        next.files?.draft.attachments.subscribe(() => {
+          showFiles();
+          host.changed();
+        }) ?? (() => {});
+      showFiles();
       host.changed();
     },
-    leave: () => {
+    leave: (keep) => {
+      stopMode();
+      stopMode = () => {};
+      if (keep === undefined && mode?.files)
+        for (const { id } of mode.files.draft.attachments.get()) mode.files.draft.detach(id);
       if (aside !== null) line = aside;
       aside = null;
       mode = null;
@@ -211,18 +244,33 @@ export function createBox(
       store("");
       host.changed();
     },
+    files: () => {
+      const all = [
+        ...(mode === null ? draft.attachments.get() : (mode.files?.own ?? [])),
+        ...(mode?.files?.draft.attachments.get() ?? []),
+      ];
+      return [...inText(line)].flatMap((id) => all.find((file) => file.id === id) ?? []);
+    },
+    put: (document) => change(insert(line, document)),
     paste: (text) => {
-      const path = mode === null ? pastedImage(text) : null;
+      const path = takesFiles() ? pastedImage(text) : null;
       const plain = () => change(updateLine(line, { type: "paste", text } as TerminalEvent).state);
       if (path === null) plain();
       else
-        void draft.attach({ path }).then((result) => {
-          // Not a file after all, so it was meant as text.
-          if (!result.ok) plain();
-        });
+        void takesFiles()!
+          .attach({ path })
+          .then((result) => {
+            // Not a file after all, so it was meant as text.
+            if (!result.ok) plain();
+          });
     },
     attach: async (source) => {
-      const result = await draft.attach(source);
+      const to = takesFiles();
+      if (to === null) {
+        host.fail("Files can be added once this is sent or left with Esc.");
+        return false;
+      }
+      const result = await to.attach(source);
       if (!result.ok) host.fail(result.message);
       return result.ok;
     },
@@ -234,6 +282,7 @@ export function createBox(
     },
     rich: () => rich,
     close: () => {
+      stopMode();
       dropRemoved();
       for (const stop of stops) stop();
     },

@@ -51,7 +51,7 @@ export function createParts(): (
         block: makeBlock(item, context, columns, old),
         ...(item.tight && { tight: true }),
         markable: canMark(item),
-        stop: entry?.kind === "message" && entry.from !== "agent",
+        stop: item.kind === "entry" && entry?.kind === "message" && entry.from !== "agent",
       };
       next.set(item.key, { entry, variant, part });
       return part;

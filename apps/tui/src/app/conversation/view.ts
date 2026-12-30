@@ -5,7 +5,8 @@ import type { Surface } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
 import { arrange, type Item } from "./arrange.ts";
-import { isShortened } from "./blocks.ts";
+import { type BlockContext, isShortened, pictureIn } from "./blocks.ts";
+import type { Pictures } from "./pictures.ts";
 import type { Opens } from "./opens.ts";
 import { createParts, type ItemPart } from "./parts.ts";
 import type { Reader } from "./reader.ts";
@@ -43,8 +44,9 @@ export function createView(input: {
   readonly ref: ThreadRef;
   readonly opens: Opens;
   readonly agents: KnownAgents;
+  readonly pictures: Pictures;
 }): View {
-  const { app, handle, ref, opens, agents } = input;
+  const { app, handle, ref, opens, agents, pictures } = input;
   const partsOf = createParts();
   let arranged: {
     readonly by: string;
@@ -58,6 +60,8 @@ export function createView(input: {
   } | null = null;
   let endSeen = false;
   let above = 0;
+  let room = 1;
+  let context!: BlockContext;
   let loadingSince: number | null = null;
 
   const folder = () => {
@@ -99,7 +103,7 @@ export function createView(input: {
     const now = app.clock.now();
     const shown = items(newSince, asked);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const by = `${opens.changes()}:${agents.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
+    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -110,18 +114,21 @@ export function createView(input: {
           opens.want(entry);
       }
       const diffPage = app.table.find("page.diff");
+      context = {
+        now,
+        opens,
+        away,
+        waiting: handle.get().requests.length > 0,
+        folder: folder(),
+        diffKey: diffPage ? app.table.keyOf(diffPage) : null,
+        agentOf: agents.find,
+        pictures,
+        room,
+      };
       kept = {
         items: shown,
         by,
-        parts: partsOf(shown, {
-          now,
-          opens,
-          away,
-          waiting: handle.get().requests.length > 0,
-          folder: folder(),
-          diffKey: diffPage ? app.table.keyOf(diffPage) : null,
-          modelOf: (entry) => agents.find(entry)?.model ?? "",
-        }),
+        parts: partsOf(shown, context),
       };
     }
     return kept.parts;
@@ -131,8 +138,14 @@ export function createView(input: {
     sync: (reader, options) => reader.take(partsNow(options)),
     draw: (surface, reader, options) => {
       const { focused, find, onMark } = options;
+      room = surface.height;
       const parts = partsNow(options);
-      const seen = reader.draw(surface, parts, { focused, find, onMark });
+      const seen = reader.draw(surface, parts, {
+        focused,
+        find,
+        onMark,
+        pictureOf: (item) => pictureIn(item, context, surface.width),
+      });
       endSeen = seen.below === 0;
       above = seen.above;
       return seen;

@@ -4,6 +4,7 @@ import {
   drawReading,
   jump,
   markedIndex,
+  markPart,
   type Measured,
   measureParts,
   type ReadingState,
@@ -23,6 +24,13 @@ import type { Item } from "./arrange.ts";
 import { type Place, placesIn, stretchesIn } from "./found.ts";
 import type { ItemPart } from "./parts.ts";
 
+export interface PlacedPicture {
+  readonly id: string;
+  readonly png: Uint8Array;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface Reader {
   readonly marked: () => Item | null;
   readonly step: (by: 1 | -1) => void;
@@ -36,6 +44,8 @@ export interface Reader {
   readonly showRow: (key: string, line: number) => void;
   readonly search: (query: string) => ReadonlyArray<Place>;
   readonly isAbove: (key: string, other: string) => boolean;
+  /** Scrolls until all of an item is in sight. */
+  readonly showWhole: (key: string) => void;
   readonly mark: (key: string) => void;
   /** To come back to this place later. */
   readonly keep: () => () => void;
@@ -51,6 +61,8 @@ export interface Reader {
       readonly focused: boolean;
       readonly find: { readonly query: string; readonly at: Place | null } | null;
       readonly onMark: (key: string) => void;
+      /** The picture an open file shows below its name. */
+      readonly pictureOf: (item: Item) => PlacedPicture | null;
     },
   ) => Seen;
 }
@@ -64,6 +76,8 @@ export function createReader(changed: () => void): Reader {
   /** Keys in the order of the last frame, to find a place again when an item is gone. */
   let order: ReadonlyArray<string> = [];
   let wanted: { readonly key: string; readonly mark: string } | null = null;
+
+  let whole: string | null = null;
 
   const set = (next: ReadingState) => {
     state = next;
@@ -139,6 +153,20 @@ export function createReader(changed: () => void): Reader {
     });
   };
 
+  const drawPictures = (surface: Surface, pictureOf: (item: Item) => PlacedPicture | null) => {
+    const top = topOf(state, all);
+    const shift = Math.max(0, surface.height - all.total);
+    parts.forEach((part, index) => {
+      if (part.item.kind !== "attachment") return;
+      const y = all.starts[index]! - top + shift + 1;
+      const picture = pictureOf(part.item);
+      if (picture === null || y >= surface.height || y + picture.height <= 0) return;
+      const { width, height, id, png } = picture;
+      if (surface.image({ x: 3, y, width, height }, { id, png })) return;
+      surface.text(3, Math.max(0, y), "Scroll until all of it is in sight", { ink: "quiet" });
+    });
+  };
+
   const drawFound = (surface: Surface, find: string, at: Place | null) => {
     const top = topOf(state, all);
     const shift = Math.max(0, surface.height - all.total);
@@ -196,6 +224,10 @@ export function createReader(changed: () => void): Reader {
       // In the middle, so that what stands around it can be read too.
       set(isSeen ? marked : scrollTo(marked, all, wantedRow - Math.floor(all.height / 2)));
     },
+    showWhole: (key) => {
+      whole = key;
+      changed();
+    },
     search: (query) => placesIn(parts, all.width, query),
     isAbove: (key, other) => partAt(key) <= partAt(other),
     keep: () => {
@@ -205,7 +237,7 @@ export function createReader(changed: () => void): Reader {
     mark: (key) => read({ ...state, mark: key }),
     follows: () => state.follow,
     nearStart: () => topOf(state, all) < all.height,
-    draw: (surface, next, { focused, find, onMark }) => {
+    draw: (surface, next, { focused, find, onMark, pictureOf }) => {
       const { width, height } = surface;
       take(next, width, height);
       if (wanted !== null) {
@@ -217,6 +249,8 @@ export function createReader(changed: () => void): Reader {
           wanted = null;
         }
       }
+      if (whole !== null && partAt(whole) >= 0) state = markPart(state, all, partAt(whole));
+      whole = null;
       const seen = drawReading(surface, state, all, {
         focused,
         align: "bottom",
@@ -231,6 +265,7 @@ export function createReader(changed: () => void): Reader {
         if (marked.item.kind === "entry" && marked.item.entry.kind === "queued")
           drawRow(surface, marked);
       }
+      drawPictures(surface, pictureOf);
       if (find !== null) drawFound(surface, find.query, find.at);
       return seen;
     },

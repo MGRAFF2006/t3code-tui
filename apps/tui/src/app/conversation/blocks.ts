@@ -1,15 +1,17 @@
 /** Every kind of thing in a conversation as a block. A block is made again only when what it shows changed. */
-import type { Attachment, Entry, WorkState } from "../../client/types.ts";
+import type { AgentRow } from "../../client/areas/agents/types.ts";
+import type { Entry, WorkState } from "../../client/types.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import { measure, shorten } from "../../ui/text/cells.ts";
 import { createDiff } from "../../ui/text/diff.ts";
 import { createMarkdown, type MarkdownBlock } from "../../ui/text/markdown.ts";
-import type { Block, Line, Style } from "../../ui/types.ts";
+import type { Block, Line, Span, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { readableComments } from "./comments.ts";
 import { FEW, type Opens } from "./opens.ts";
+import type { Pictures } from "./pictures.ts";
 import {
   block,
   callRow,
@@ -37,7 +39,10 @@ export interface BlockContext {
   readonly away: boolean;
   /** The key that opens the changes, once there is a page for them. */
   readonly diffKey: string | null;
-  readonly modelOf: (entry: Subagent) => string;
+  readonly agentOf: (entry: Subagent) => AgentRow | null;
+  readonly pictures: Pictures;
+  /** Rows the conversation has on the screen. */
+  readonly room: number;
 }
 
 const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
@@ -45,27 +50,55 @@ const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
   failed: "failed",
   declined: "failed",
 };
-const AGENT_SYMBOL: Readonly<Record<WorkState, SymbolName>> = {
+export const AGENT_SYMBOL: Readonly<Record<WorkState | "waiting", SymbolName>> = {
   running: "working",
   done: "done",
   failed: "failed",
   declined: "failed",
   stopped: "waiting",
   idle: "waiting",
+  waiting: "input",
 };
 const DIM: Style = { ink: "quiet", bold: false };
 
-const attachmentRows = (attachments: ReadonlyArray<Attachment>, width: number) =>
-  attachments.map((file, index) =>
-    row(null, [
-      quiet(
-        shorten(
-          `[${file.type === "image" ? "Image" : "File"} ${index + 1}: ${file.name}]`,
-          width - 4,
-        ),
-      ),
-    ]),
-  );
+const sizeOf = (bytes: number) =>
+  bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1_000))} kB`
+    : `${(bytes / 1_000_000).toFixed(1)} MB`;
+
+/** The most of the screen a picture takes: it is only drawn while all of it is in sight. */
+const pictureRoom = (width: number, room: number) => ({
+  width: Math.max(1, width - 5),
+  height: Math.max(1, room - 2),
+});
+
+function attachment(
+  { file, number, key }: Extract<Item, { kind: "attachment" }>,
+  { pictures, room }: BlockContext,
+): Block {
+  const picture = pictures.of(file);
+  return block(key, (width) => {
+    const name = `[${file.type === "image" ? "Image" : "File"} ${number}: ${file.name}]`;
+    const lines: Array<Line> = [
+      row(null, [quiet(shorten(name, width - 14))], [quiet(sizeOf(file.sizeBytes))]),
+    ];
+    if (picture === null) return lines;
+    if (picture === "loading") return [...lines, row(null, [quiet("Loading")])];
+    if ("failed" in picture)
+      return [...lines, ...paragraph(picture.failed, width, { style: QUIET })];
+    const cells = pictures.cells(picture.png, pictureRoom(width, room));
+    return [...lines, ...Array.from({ length: cells?.height ?? 0 }, (): Line => ({ spans: [] }))];
+  });
+}
+
+/** Where the picture of an open file goes, below its name. */
+export function pictureIn(item: Item, context: BlockContext, width: number) {
+  if (item.kind !== "attachment") return null;
+  const picture = context.pictures.of(item.file);
+  if (picture === null || picture === "loading" || "failed" in picture) return null;
+  const cells = context.pictures.cells(picture.png, pictureRoom(width, context.room));
+  return cells && { ...cells, id: item.file.id, png: picture.png };
+}
 
 /** Adds rows under a block without laying the block out again. */
 const withRows = (above: Block, more: (width: number) => ReadonlyArray<Line>): Block => {
@@ -81,6 +114,10 @@ const withRows = (above: Block, more: (width: number) => ReadonlyArray<Line>): B
   };
 };
 
+/** A message that is only files still says whose it is and how it stands. */
+const onlyFiles = (key: string, symbol: Span, state: Span) =>
+  block(key, () => [row(symbol, [], [state])]);
+
 function message(entry: EntryOf<"message">, before: Block | undefined): Block {
   if (entry.from === "agent") {
     const known = before && "update" in before ? (before as MarkdownBlock) : null;
@@ -89,6 +126,12 @@ function message(entry: EntryOf<"message">, before: Block | undefined): Block {
     return markdown;
   }
   const yours = entry.from === "you";
+  if (entry.text.trim() === "" && entry.attachments.length > 0)
+    return onlyFiles(
+      entry.key,
+      icon("prompt", yours ? { bold: true } : QUIET),
+      quiet(clockTime(entry.at)),
+    );
   const text = createMarkdown(entry.key, {
     symbol: icon("prompt", yours ? { bold: true } : QUIET),
     right: [quiet(clockTime(entry.at))],
@@ -96,9 +139,7 @@ function message(entry: EntryOf<"message">, before: Block | undefined): Block {
     ...(yours && { style: { bold: true } }),
   });
   text.update(readableComments(entry.text));
-  return entry.attachments.length === 0
-    ? text
-    : withRows(text, (width) => attachmentRows(entry.attachments, width));
+  return text;
 }
 
 function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Block {
@@ -108,6 +149,8 @@ function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Blo
     : away
       ? inked("not sent yet", "woke")
       : quiet("sending");
+  const symbol = icon("prompt", waiting && away ? QUIET : { bold: true });
+  if (entry.text.trim() === "" && waiting) return onlyFiles(entry.key, symbol, state);
   const text = createMarkdown(entry.key, {
     symbol: icon("prompt", waiting && away ? QUIET : { bold: true }),
     right: [state],
@@ -116,7 +159,6 @@ function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Blo
   });
   text.update(readableComments(entry.text));
   return withRows(text, (width) => [
-    ...attachmentRows(entry.attachments, width),
     ...(entry.problem === null ? [] : paragraph(entry.problem, width, { style: QUIET })),
   ]);
 }
@@ -274,12 +316,14 @@ function fold({ key, agents, label, open }: EntryOf<"fold">, endedAt: number): B
   return block(key, (width) => [header(folded(open), words, [quiet(clockTime(endedAt))], width)]);
 }
 
-function agentRow(entry: Subagent, names: number, { now, modelOf }: BlockContext): Block {
+function agentRow(entry: Subagent, names: number, { now, agentOf }: BlockContext): Block {
   const { label, state, startedAt, endedAt } = entry;
   // Many begin their answer with the name of their task, which already stands there.
   const progress = entry.progress ?? "";
   const words = progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress;
-  const said = [modelOf(entry), words].filter(Boolean).join("  ");
+  const agent = agentOf(entry);
+  const asks = agent?.state === "waiting";
+  const said = [agent?.model, asks ? "needs an answer" : words].filter(Boolean).join("  ");
   return block(entry.key, (width) => {
     const duration = [quiet(running(startedAt, endedAt ?? now))];
     const most = Math.max(12, Math.min(names, width - 20));
@@ -290,7 +334,7 @@ function agentRow(entry: Subagent, names: number, { now, modelOf }: BlockContext
         ...row(
           null,
           [
-            icon(AGENT_SYMBOL[state]),
+            asks ? icon("input", { bold: true }) : icon(AGENT_SYMBOL[state]),
             { text: ` ${name}${" ".repeat(Math.max(0, most - measure(name)))}` },
             quiet(said !== "" && room > 8 ? `  ${shorten(said, room)}` : ""),
           ],
@@ -382,6 +426,11 @@ function notice(entry: EntryOf<"notice">, { opens }: BlockContext): Block {
 
 const upper = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
+const agentWords = (entry: Subagent, { agentOf }: BlockContext) => {
+  const agent = agentOf(entry);
+  return agent ? `${agent.model}:${agent.state}` : "";
+};
+
 /** What a block of this item depends on besides its entry. The same words, the same block. */
 export function variantOf(item: Item, context: BlockContext): string {
   const { now, opens, away, folder, diffKey } = context;
@@ -393,10 +442,15 @@ export function variantOf(item: Item, context: BlockContext): string {
   if (item.kind === "group")
     return `${item.calls.map((call) => call.revision)}:${item.entry.endedAt === null ? `${second}${context.waiting}` : ""}`;
   if (item.kind === "changes") return `${item.latest}:${diffKey}`;
+  if (item.kind === "attachment") {
+    const picture = context.pictures.of(item.file);
+    const state = picture === null || picture === "loading" ? picture : Object.keys(picture)[0];
+    return `${state}:${picture === null ? "" : context.room}`;
+  }
   const { entry } = item;
   if (entry.kind === "fold") return `${item.endedAt}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
-  return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${entry.kind === "tool" ? folder : entry.kind === "subagent" ? context.modelOf(entry) : ""}`;
+  return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
 }
 
 export interface Neighbours {
@@ -447,6 +501,8 @@ export const makeBlock = (
       return agentsHeader(item, now);
     case "changes":
       return changes(item, context);
+    case "attachment":
+      return attachment(item, context);
     case "group": {
       const { entry, calls } = item;
       const { key, open, state, thought: thinks, startedAt, endedAt } = entry;
@@ -504,7 +560,6 @@ function entryBlock(
           style: QUIET,
           right: [quiet("queued")],
         }),
-        ...attachmentRows(entry.attachments, width),
       ]);
     case "unconfirmed":
       return unconfirmed(entry, context);

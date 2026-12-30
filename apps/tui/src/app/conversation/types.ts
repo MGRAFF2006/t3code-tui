@@ -5,7 +5,9 @@ import type { App, Page } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
 import type { Box } from "./box.ts";
 import type { Find } from "./find.ts";
+import type { Item } from "./arrange.ts";
 import type { Opens } from "./opens.ts";
+import type { Pictures } from "./pictures.ts";
 import type { Reader } from "./reader.ts";
 import type { Requests } from "./request.ts";
 
@@ -46,6 +48,9 @@ export interface Conversation extends Page {
   /** The box is empty and a message waits, so `Ctrl+S` sends that one. */
   readonly canSendQueued: () => boolean;
   readonly acts: () => MarkedActs;
+  /** What the bar is on. */
+  readonly markedItem: () => Item | null;
+  readonly desk: Desk;
   /** Opens all calls of the marked turn, or closes them. */
   readonly openAll: { readonly isOpen: () => boolean; readonly run: () => void };
   readonly openInBrowser: () => void;
@@ -78,6 +83,7 @@ export interface Desk {
   readonly opens: Opens;
   readonly find: Find;
   readonly agents: KnownAgents;
+  readonly pictures: Pictures;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;

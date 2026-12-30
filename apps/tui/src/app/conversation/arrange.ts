@@ -1,8 +1,9 @@
 /** Puts the entries of a thread in the order and the groups of the design. Pure: what is open comes from outside. */
-import type { Entry } from "../../client/types.ts";
+import type { Attachment, Entry } from "../../client/types.ts";
 
 export type EntryOf<K extends Entry["kind"]> = Extract<Entry, { kind: K }>;
 export type Tool = EntryOf<"tool">;
+export type Holder = EntryOf<"message" | "queued" | "unconfirmed">;
 export type Subagent = EntryOf<"subagent">;
 
 interface ItemBase {
@@ -35,6 +36,13 @@ export type Item = ItemBase &
         readonly open: boolean;
       }
     | { readonly kind: "changes"; readonly entry: EntryOf<"changes">; readonly latest: boolean }
+    /** A file that hangs on the message above it. */
+    | {
+        readonly kind: "attachment";
+        readonly entry: Holder;
+        readonly file: Attachment;
+        readonly number: number;
+      }
     /** Everything below it came after the last visit. */
     | { readonly kind: "new"; readonly since: number }
     | { readonly kind: "earlier" }
@@ -208,6 +216,20 @@ export function arrange(
           entry,
           ...(groupKey !== null && { tight: true, parent: groupKey }),
         });
+    }
+    if (entry.kind === "message" || entry.kind === "queued" || entry.kind === "unconfirmed") {
+      const numbers = { image: 0, file: 0 };
+      for (const file of entry.attachments) {
+        numbers[file.type] += 1;
+        items.push({
+          kind: "attachment",
+          key: `${key}:${file.id}`,
+          entry,
+          file,
+          number: numbers[file.type],
+          tight: true,
+        });
+      }
     }
   }
   return items;

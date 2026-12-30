@@ -25,6 +25,10 @@ export function actsOf(
         words: "open",
         run: () => host.openChanges(item),
       };
+    if (item.kind === "attachment") {
+      const { pictures } = desk;
+      return { words: pictures.enterWords(item.file), run: () => pictures.enter(item.file) };
+    }
     if (item.kind === "entry") {
       const { entry } = item;
       if (entry.kind === "queued")
@@ -50,8 +54,10 @@ export function actsOf(
     return openable && { words: openable.open ? "close" : "open", run: openable.run };
   };
 
+  // What hangs on a message belongs to it.
+  const isMessage = item.kind === "entry" || item.kind === "attachment";
   const edit = (): MarkedActs["edit"] => {
-    if (item.kind !== "entry") return null;
+    if (!isMessage) return null;
     const { entry } = item;
     if (entry.kind === "queued")
       return {
@@ -59,7 +65,12 @@ export function actsOf(
         name: "Edit the queued message",
         blocked: null,
         run: () => {
-          box.enter({ kind: "queued", key: entry.key, text: entry.text });
+          box.enter({
+            kind: "queued",
+            key: entry.key,
+            text: entry.text,
+            files: { own: entry.attachments, draft: handle.queuedBox(entry.key) },
+          });
           desk.go("write");
         },
       };
@@ -86,20 +97,26 @@ export function actsOf(
   };
 
   const remove = (): MarkedActs["remove"] => {
-    if (item.kind !== "entry") return null;
+    if (!isMessage) return null;
     const { entry } = item;
     if (entry.kind === "queued")
       return {
         words: "remove",
         name: "Remove the queued message",
         run: () =>
-          void app.act(() => handle.cancelQueued(entry.key), {
-            say: "Removed. ^Z undoes",
-            undo: async () => {
-              const back = await handle.send(entry.text, "queue");
-              return back.ok ? { ok: true } : back;
-            },
-          }),
+          void app.act(
+            () => handle.cancelQueued(entry.key),
+            // Its files are gone with it, so half of it would come back.
+            entry.attachments.length > 0
+              ? { say: "Removed." }
+              : {
+                  say: "Removed. ^Z undoes",
+                  undo: async () => {
+                    const back = await handle.send(entry.text, "queue");
+                    return back.ok ? { ok: true } : back;
+                  },
+                },
+          ),
       };
     if (entry.kind === "subagent") {
       const agent = desk.agents.find(entry);
@@ -137,6 +154,7 @@ export function actsOf(
         return { entry: null, words: [item.entry, ...item.calls].map(wordsOf).join("\n") };
       if (item.kind === "agents")
         return { entry: null, words: item.agents.map(wordsOf).join("\n") };
+      if (item.kind === "attachment") return { entry: null, words: item.file.name };
       if (item.kind !== "entry") return null;
       return { entry: item.entry, words: wordsOf(item.entry) };
     };

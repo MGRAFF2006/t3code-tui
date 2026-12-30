@@ -167,6 +167,12 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    implementPlan: async (_id, where) => {
+      calls.push(`implement ${where}`);
+      return { ok: true, id: "plan", state: "delivered", delivery: "send", ref: row.ref };
+    },
+    editQueued: (_id, text, files = []) =>
+      done(`edit ${text} ${files.map(({ name }) => name).join(",")}`),
     decide: (_id, decision) => done(`decide ${decision}`),
     answer: (_id, answers) => done(`answer ${JSON.stringify(answers)}`),
     retryUnconfirmed: async (id) => {

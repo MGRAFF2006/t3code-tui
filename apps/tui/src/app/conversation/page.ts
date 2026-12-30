@@ -13,6 +13,7 @@ import { createFind } from "./find.ts";
 import { actsOf } from "./marked.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
+import { createPictures } from "./pictures.ts";
 import { createReader } from "./reader.ts";
 import { type Asked, createRequests, type Decision } from "./request.ts";
 import { createSending } from "./sending.ts";
@@ -68,6 +69,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   });
   const opens = createOpens(handle, dataCame);
   const agents = createAgents(client, ref, dataCame);
+  const pictures = createPictures(app, ref.environmentId, {
+    webUrl: () => handle.get().webUrl,
+    changed: () => {
+      const marked = reader.marked();
+      if (marked?.kind === "attachment") reader.showWhole(marked.key);
+      dataCame();
+    },
+  });
   const find = createFind(handle, {
     search: (query) => {
       view.sync(reader, shown());
@@ -109,7 +118,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return started.ok;
     },
   });
-  const view = createView({ app, handle, opens, agents, ref });
+  const view = createView({ app, handle, opens, agents, pictures, ref });
 
   const go = (next: Where) => {
     if (next === "request") {
@@ -129,6 +138,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     opens,
     find,
     agents,
+    pictures,
     where: () => where,
     go,
     row,
@@ -241,7 +251,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       });
   }
 
-  const openInBrowser = () => browse(app, handle.get().webUrl);
+  const openInBrowser = () => {
+    const marked = where === "read" ? reader.marked() : null;
+    if (marked?.kind === "attachment") pictures.view(marked.file);
+    else browse(app, handle.get().webUrl);
+  };
   const acts = () =>
     actsOf(desk, where === "read" ? reader.marked() : null, {
       browse: openInBrowser,
@@ -271,6 +285,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       isOpen: () => opens.isTurnOpen(handle.get().entries, markedTurn()),
       run: () => opens.toggleTurn(markedTurn()),
     },
+    markedItem: () => reader.marked(),
+    desk,
     openInBrowser,
     pasteImage: () =>
       void clipboardImage().then((bytes) => {
@@ -282,7 +298,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           );
           return;
         }
-        if (box.mode() !== null) return;
         go("write");
         void box.attach({ name: "clipboard.png", bytes });
       }),
@@ -316,7 +331,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     marked: () => {
       const { edit, remove } = acts();
-      return edit || remove ? ["message", "thread"] : ["thread"];
+      const item = where === "read" ? reader.marked() : null;
+      const isMessage =
+        item?.kind === "attachment" || (item?.kind === "entry" && item.entry.kind === "message");
+      return edit || remove || isMessage ? ["message", "thread"] : ["thread"];
     },
     ticking: () => {
       const { running, entries } = handle.get();

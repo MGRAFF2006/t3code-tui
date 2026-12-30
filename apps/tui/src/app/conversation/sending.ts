@@ -61,14 +61,27 @@ export function createSending(desk: Desk): Sending {
   };
 
   const saveQueued = (key: string) => {
-    const text = box.text().trimEnd();
-    if (text === "") {
+    const mode = box.mode();
+    const files = box.files();
+    const text = box.text().trim();
+    if (text === "" && files.length === 0) {
       app.fail("A queued message cannot be empty. x removes it.");
       return;
     }
-    box.leave();
+    box.leave("keep");
     desk.go("read");
-    void app.act(() => handle.editQueued(key, text), { say: "Changed." });
+    void handle.editQueued(key, text, files).then((result) => {
+      if (result.ok) {
+        app.say("Changed.");
+        return;
+      }
+      // What was typed is not lost. If the message has started meanwhile, it can be copied from here.
+      if (box.mode() === null && mode !== null) {
+        box.enter({ ...mode, text });
+        desk.go("write");
+      }
+      app.fail(result.message);
+    });
   };
 
   /** Back to before this message, then the changed text goes out. The draft that waited aside comes back. */
