@@ -85,6 +85,15 @@
 - Put an agent-maintained widget on the phone home screen. — rarely · C (the phone launcher owns placement) · `homeWidgetsSubscribe`, `homeWidgets.applyEdits` · nothing
 - Make T3 the OS default browser or load a dev frontend into an Electron window. — rarely · C (OS association and Electron window ownership) · — · nothing
 
+## Built, but not proven
+
+These are in the client and work with made-up data. Nobody has seen them do the real thing yet:
+
+- **A review guide written by a real model.** Showing a stored guide, its excerpts and a failed attempt is proven against a
+  server; the test server has no signed-in agent that could write one.
+- **The workflow runs of an issue or a pull request, with runs in them.** The question is asked and answered by a server, so far
+  only with an empty list.
+
 ## What to build after the core loop
 
 1. **Everyday retrieval and triage.** Add search, older history, jump and copy, status actions, and the archive first. They shorten almost every return to an existing thread. Start with shared queries and commands, then add pagination with a stable scroll anchor.

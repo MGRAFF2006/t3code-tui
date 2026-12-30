@@ -44,6 +44,12 @@ part of it either.
 
 Everything else lives in `apps/tui`.
 
+## What T3 cannot do yet
+
+- **Stop one background task**, such as a dev server or a watcher an agent left running. T3 has no command for it:
+  `thread.background-work.settle` belongs to the server itself, and T3's own apps stop the whole run. So do we. A single agent
+  can be stopped, in the list of agents.
+
 ## Licences of what the program contains
 
 `scripts/build` collects them, `t3-tui --licenses` prints them, and every release has them as `LICENSES.txt`.
