@@ -9,6 +9,7 @@ import type { Attachment } from "../../client/types.ts";
 import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { createScene, entry } from "./scene.ts";
+import * as asks from "./scenes-asks.ts";
 import * as scenes from "./scenes.ts";
 
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
@@ -241,7 +242,7 @@ it("puts a draft aside with its files, and back into an empty box", async () => 
 });
 
 it("sends files along with the answer to a question, not with the next message", async () => {
-  const scene = scenes.question();
+  const scene = asks.question();
   const test = createTestApp({ client: scene.client });
   await test.play(scene.keys);
   await test.pass(400);

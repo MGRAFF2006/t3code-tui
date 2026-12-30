@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createTestApp } from "../testing.ts";
 import type { Scene } from "./scene.ts";
+import * as asks from "./scenes-asks.ts";
 import * as scenes from "./scenes.ts";
 
 const SIZES = [
@@ -27,41 +28,41 @@ const SCREENS: Readonly<Record<string, Shown>> = {
   "tools-output": { scene: scenes.tools, keys: ["<escape>", "<up><up><up><up>", "<enter>"] },
   blocks: { scene: scenes.blocks, keys: ["<ctrl+f>member"] },
   "blocks-tasks": { scene: scenes.blocks, keys: ["<escape>g", "<down><enter>"], once: true },
-  approval: { scene: () => scenes.approval() },
+  approval: { scene: () => asks.approval() },
   redirect: {
-    scene: () => scenes.approval(),
+    scene: () => asks.approval(),
     keys: ["<tab>", "Not on the backup host. Test it with the copy in ~/homelab/test first."],
   },
   "approval-long": {
     scene: () =>
-      scenes.approval(
-        scenes.approvalRequest({
+      asks.approval(
+        asks.approvalRequest({
           detail: Array.from({ length: 40 }, (_, at) => `step ${at + 1} --quiet`).join(" && \\\n"),
         }),
       ),
     keys: ["<space>"],
   },
   "approval-hidden": {
-    scene: () => scenes.approval(scenes.approvalRequest({ detail: "rm -rf ./build‮/​ ./src" })),
+    scene: () => asks.approval(asks.approvalRequest({ detail: "rm -rf ./build‮/​ ./src" })),
     once: true,
   },
   "approval-loading": {
     scene: () =>
-      scenes.approval(
-        scenes.approvalRequest({
+      asks.approval(
+        asks.approvalRequest({
           loading: true,
           detail: null,
           reason: null,
-          decisions: scenes.approvalRequest().decisions.slice(-1),
+          decisions: asks.approvalRequest().decisions.slice(-1),
         }),
       ),
     once: true,
   },
-  question: { scene: scenes.question },
-  "question-several": { scene: scenes.question, keys: ["2", "13"], once: true },
+  question: { scene: asks.question },
+  "question-several": { scene: asks.question, keys: ["2", "13"], once: true },
   plan: { scene: scenes.plan },
-  secret: { scene: scenes.secret, keys: ["ada<enter>", "not a real one"] },
-  report: { scene: scenes.report, keys: ["2"], once: true },
+  secret: { scene: asks.secret, keys: ["ada<enter>", "not a real one"] },
+  report: { scene: asks.report, keys: ["2"], once: true },
   setup: { scene: scenes.setup },
   "setup-failed": { scene: () => scenes.setup("failed"), once: true },
   held: { scene: scenes.held, keys: ["<escape><up>"] },

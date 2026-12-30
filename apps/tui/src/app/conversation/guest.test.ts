@@ -5,7 +5,7 @@ import type { GuestRequest } from "../../client/areas/guests/types.ts";
 import type { Request } from "../../client/types.ts";
 import { createTestApp } from "../testing.ts";
 import { at, createScene, entry } from "./scene.ts";
-import * as scenes from "./scenes.ts";
+import * as asks from "./scenes-asks.ts";
 
 const you = entry("message", "20:50", { from: "you", text: "Look at the clock" });
 const guest: GuestRequest = {
@@ -53,7 +53,7 @@ it("leaves the box to its owner while a guest waits, and gives way to the agent"
   await test.pass(100);
   expect(scene.calls.some((call) => call.startsWith("send n "))).toBe(true);
   expect(scene.calls).not.toContain("dismiss guest");
-  scene.change({ requests: [scenes.approvalRequest()] });
+  scene.change({ requests: [asks.approvalRequest()] });
   await test.pass(100);
   expect(test.screen.text()).toContain("Pending Approval");
   expect(test.screen.text()).toContain("1 more after this");

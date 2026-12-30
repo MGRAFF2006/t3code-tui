@@ -1,7 +1,7 @@
 /** A secret, a report, a failed turn, a suggested message and a goal, from the keys to the client. */
 import { describe, expect, it } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
-import * as scenes from "./scenes.ts";
+import * as asks from "./scenes-asks.ts";
 
 const golden = async () => {
   const test = createTestApp();
@@ -62,7 +62,7 @@ describe("a secret", () => {
   });
 
   it("goes through its fields, asks for what is missing, and can be declined", async () => {
-    const scene = scenes.secret();
+    const scene = asks.secret();
     const test = createTestApp({ client: scene.client });
     await test.play(scene.keys);
     await settled(test);
@@ -76,7 +76,7 @@ describe("a secret", () => {
 });
 
 it("shows what a report sends before it goes", async () => {
-  const scene = scenes.report();
+  const scene = asks.report();
   const test = createTestApp({ client: scene.client });
   await test.play(scene.keys);
   await settled(test);

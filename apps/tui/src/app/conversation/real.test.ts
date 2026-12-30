@@ -5,7 +5,7 @@ import { createTestApp } from "../testing.ts";
 import type { Request } from "../../client/types.ts";
 import { loadPieces } from "./pieces.ts";
 import { at, createScene, entry } from "./scene.ts";
-import * as scenes from "./scenes.ts";
+import * as asks from "./scenes-asks.ts";
 
 const you = entry("message", "20:50", { from: "you", text: "Add a label" });
 const tool = (
@@ -18,7 +18,7 @@ it("knows the command of Codex again without its shell and folder", async () => 
   const asked = `/usr/bin/zsh -lc "${command}"\ncwd /home/mathis/x`;
   const row = tool(asked.replace("\n", " "), { state: "running", endedAt: null });
   const scene = createScene([you, row], {
-    thread: { running: true, requests: [scenes.approvalRequest({ detail: asked })] },
+    thread: { running: true, requests: [asks.approvalRequest({ detail: asked })] },
     row: { status: "approval" },
   });
   const test = createTestApp({ client: scene.client });
@@ -60,7 +60,7 @@ it("says that a change cannot be read before it is made, and since when it waits
   await test.pass(400);
   scene.change({
     requests: [
-      scenes.approvalRequest({ title: "Change these files?", detail: "src/a.js", reason: null }),
+      asks.approvalRequest({ title: "Change these files?", detail: "src/a.js", reason: null }),
     ],
   });
   await test.pass(400);
@@ -74,7 +74,7 @@ it("shows the change that an approval is about where T3 knows it", async () => {
     thread: {
       running: true,
       requests: [
-        scenes.approvalRequest({
+        asks.approvalRequest({
           title: "Change these files?",
           detail: "src/a.js",
           about: "file-change",
@@ -99,7 +99,7 @@ it("shows the change that an approval is about where T3 knows it", async () => {
 it("counts a refusal only in the group it belongs to", async () => {
   const group = (startedAt: number, endedAt: number, label: string) =>
     entry("work", "20:51", { label, startedAt, endedAt });
-  const request = scenes.approvalRequest({ id: RuntimeRequestId.make("late") });
+  const request = asks.approvalRequest({ id: RuntimeRequestId.make("late") });
   const scene = createScene([you], { thread: { running: true } });
   const test = createTestApp({ client: scene.client });
   await test.play(scene.keys);
@@ -213,7 +213,7 @@ it("answers an approval from the empty box, and says how", async () => {
   const test = createTestApp({ client: scene.client });
   await test.play(scene.keys);
   await test.pass(400);
-  scene.change({ requests: [scenes.approvalRequest()] });
+  scene.change({ requests: [asks.approvalRequest()] });
   await test.pass(1_100);
   expect(test.screen.row(23)).toContain("y Enter allow   n Enter decline");
   await test.play("y<enter>");

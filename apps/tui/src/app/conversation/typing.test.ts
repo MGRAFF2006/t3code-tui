@@ -6,7 +6,7 @@ import type { FakeClient } from "../../client/fake.ts";
 import type { OpenThread, Request } from "../../client/types.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { at, createScene, entry } from "./scene.ts";
-import * as scenes from "./scenes.ts";
+import * as asks from "./scenes-asks.ts";
 
 const TIMES = [0, 50, 300, 600, 1_500];
 const WORDS = ["you are", "yes also", "and", "no wait", "are you done<enter>"];
@@ -102,7 +102,7 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
       const test = createTestApp({ client });
       await test.play(scene.keys);
       await test.pass(400);
-      ask([scenes.approvalRequest()]);
+      ask([asks.approvalRequest()]);
       await test.pass(after);
       expect(test.screen.text()).toContain("Pending Approval");
       const text = words.replace("<enter>", "");
@@ -114,7 +114,7 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
         const fast = createTestApp({ client: other });
         await fast.play(next.keys);
         await fast.pass(400);
-        again([scenes.approvalRequest()]);
+        again([asks.approvalRequest()]);
         await fast.pass(after);
         await fast.play(words);
         await fast.pass(500);
@@ -130,7 +130,7 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
   it("is not answered by words either when it has the keys", async () => {
     for (const words of WORDS) {
       const { scene, client, ask, answers } = stage(who, true);
-      ask([scenes.approvalRequest()]);
+      ask([asks.approvalRequest()]);
       const test = createTestApp({ client });
       await test.play(scene.keys);
       await test.pass(after);
@@ -145,7 +145,7 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
 
   it(`is answered ${after < 300 ? "by no y, because nobody has read it" : "once by a lone y"}`, async () => {
     const { scene, client, ask, answers } = stage(who, true);
-    ask([scenes.approvalRequest()]);
+    ask([asks.approvalRequest()]);
     const test = createTestApp({ client });
     await test.play(scene.keys);
     await test.pass(after);
@@ -163,9 +163,9 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
 it.each(["the thread", "a subagent"] as const)(
   "takes no key for the next request of %s before it can be read",
   async (who) => {
-    const next = scenes.approvalRequest({ id: RuntimeRequestId.make("next"), detail: "rm -rf ." });
+    const next = asks.approvalRequest({ id: RuntimeRequestId.make("next"), detail: "rm -rf ." });
     const { scene, client, ask, answers } = stage(who, true);
-    ask([scenes.approvalRequest(), next]);
+    ask([asks.approvalRequest(), next]);
     const test = createTestApp({ client });
     await test.play(scene.keys);
     await test.pass(400);
@@ -190,7 +190,7 @@ it.each(["the thread", "a subagent"] as const)(
 );
 
 it("says that another window was faster", async () => {
-  const scene = scenes.approval();
+  const scene = asks.approval();
   const test = createTestApp({
     client: {
       ...scene.client,

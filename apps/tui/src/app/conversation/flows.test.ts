@@ -6,6 +6,7 @@ import type { TerminalEvent } from "../../term/types.ts";
 import { mouse } from "../../ui/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { at, behind, createScene, entry, type Scene } from "./scene.ts";
+import * as asks from "./scenes-asks.ts";
 import * as scenes from "./scenes.ts";
 
 async function open(scene: Scene, size: readonly [number, number] = [80, 24]): Promise<TestApp> {
@@ -20,7 +21,7 @@ const pasted = (text: string): TerminalEvent => ({ type: "paste", text });
 
 describe("requests", () => {
   it("approves with y, but not with a key that came too soon or without details", async () => {
-    const scene = scenes.approval();
+    const scene = asks.approval();
     const test = createTestApp({ client: scene.client });
     await test.play(scene.keys, "y", "<enter>");
     expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
@@ -30,11 +31,11 @@ describe("requests", () => {
     await test.pass(250);
     expect(scene.calls).toContain("decide accept");
 
-    const bare = scenes.approval(
-      scenes.approvalRequest({
+    const bare = asks.approval(
+      asks.approvalRequest({
         loading: true,
         detail: null,
-        decisions: scenes.approvalRequest().decisions.slice(-1),
+        decisions: asks.approvalRequest().decisions.slice(-1),
       }),
     );
     const waiting = await open(bare);
@@ -48,7 +49,7 @@ describe("requests", () => {
 
   it("shows every line of a long command", async () => {
     const lines = Array.from({ length: 60 }, (_, index) => `line-${index + 1};`);
-    const scene = scenes.approval(scenes.approvalRequest({ detail: lines.join("\n") }));
+    const scene = asks.approval(asks.approvalRequest({ detail: lines.join("\n") }));
     const test = await open(scene, [60, 15]);
     const seen = new Set<string>();
     for (let page = 0; page < 20; page += 1) {
@@ -62,7 +63,7 @@ describe("requests", () => {
     const scene = scenes.thread();
     const test = await open(scene);
     await test.play("Half a thought");
-    scene.change({ requests: [scenes.approvalRequest()] });
+    scene.change({ requests: [asks.approvalRequest()] });
     await test.pass(400);
     await test.play(" y");
     expect(test.screen.text()).toContain("❯ Half a thought y");
@@ -75,7 +76,7 @@ describe("requests", () => {
   });
 
   it("answers three questions: a number, several, and own words", async () => {
-    const scene = scenes.question();
+    const scene = asks.question();
     const test = await open(scene);
     await test.play("2");
     await test.pass(250);
@@ -93,7 +94,7 @@ describe("requests", () => {
   });
 
   it("declines nothing while offline and keeps the text", async () => {
-    const scene = scenes.approval();
+    const scene = asks.approval();
     const test = await open(scene);
     await test.play("<tab>", "Not here");
     scene.client.fake.disconnect(home(test));
@@ -108,11 +109,11 @@ describe("requests", () => {
 });
 
 it("goes from one approval to the next, and declines all of them with words", async () => {
-  const second = scenes.approvalRequest({
+  const second = asks.approvalRequest({
     id: RuntimeRequestId.make("approval-2"),
     detail: "rm -rf build",
   });
-  const scene = scenes.approval(scenes.approvalRequest(), second);
+  const scene = asks.approval(asks.approvalRequest(), second);
   const test = await open(scene);
   expect(test.screen.text()).toContain("1 more after this");
   await test.play("<tab>", "Not this");
@@ -133,7 +134,7 @@ it("goes from one approval to the next, and declines all of them with words", as
 });
 
 it("lets no word answer an approval, and asks again before what lasts longer", async () => {
-  const scene = scenes.approval();
+  const scene = asks.approval();
   const test = await open(scene);
   const decided = () => scene.calls.filter((call) => call.startsWith("decide"));
   await test.play("what a nice day");
@@ -161,7 +162,7 @@ it("waits since the question came, says so for a stopped turn and an empty /", a
 });
 
 it("answers after leaving for the list, and draws dim keys wherever they do nothing", async () => {
-  const scene = scenes.approval();
+  const scene = asks.approval();
   const test = await open(scene);
   const isDim = () => {
     const at = test.screen.find("y  Approve")!;
@@ -185,7 +186,7 @@ it("takes y or nein and Enter in the box for what they mean", async () => {
     ["y", "Enter allows this once", "decide accept"],
     ["Nein", "Enter declines this", "decide decline"],
   ] as const) {
-    const scene = scenes.approval();
+    const scene = asks.approval();
     const test = await open(scene);
     // No pause after a deliberate Tab.
     await test.play("<tab>", word);
@@ -206,10 +207,10 @@ it("takes the number of an answer from the box as well", async () => {
 });
 
 it("shows a declined command as declined, with the words", async () => {
-  const scene = scenes.approval();
+  const scene = asks.approval();
   const test = await open(scene);
   await test.play("<tab>", "Use the copy", "<enter>");
-  const command = scenes.COMMAND;
+  const command = asks.COMMAND;
   const call = entry("tool", "20:59", {
     label: command,
     state: "failed",
