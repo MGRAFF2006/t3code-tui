@@ -147,7 +147,8 @@ with a confirm. A side chat works the same way.
 **Settings.** `^K` "Settings", or any setting by its name, which only marks it there. A list with headings: name,
 value. A value you changed is bold, `x` puts the default back. Enter flips, picks or edits; what deletes something or
 loosens a protection asks first. The foot explains the value and names the default or where it comes from. `o` picks
-what it applies to: this terminal, a machine, a project; settings that do not exist there are not shown. Providers,
+what it applies to: this terminal, a machine, a project; settings that do not exist there are not shown. [Below](#settings-that-change-how-it-looks-and-acts) is
+what this terminal can set. Providers,
 models, tools and secrets are lists of the same kind, one Enter deeper. Secrets show as `••••`.
 
 **Usage.** `^K` "Usage", a reading page: one line per limit, `Claude, 5 hours 62 % resets 17:40`, yellow from 80 %,
@@ -228,3 +229,65 @@ readable and clear in meaning, never a background, font or CSS. Making, editing 
 **Notifications.** Off the page: the terminal title always counts who needs you. A bell and a system notification (OSC 9)
 are settings, and come only while the terminal is not in front. On the page: nothing pops up, the count at the top right
 is the notification and `^G` goes there. Phone alerts are set up on the phone; settings say so.
+
+## Settings that change how it looks and acts
+
+**Whose setting it is.** A page of settings has one owner and never mixes two. The title names it: `Settings This
+terminal` or `Settings homelab-dev, for every app`. Its last row leads to the next owner, and a filter that finds
+nothing here says `2 in homelab-dev`, Enter goes there. In `^K` the owner stands at the right of every setting. If
+both have a word on the same thing, the foot of each names the other.
+
+All of these belong to this terminal. The first value is the usual one.
+
+| Group and name | Values | Decided |
+| --- | --- | --- |
+| **Conversation:** Enter in the box | sends, new line | With "new line" `^S` sends, always. Putting a draft aside and the other of queue and steer are then in `^K`. Sheets and one-line fields keep Enter. |
+| Open a thread at | the end, my last message | Only when nothing is new. News always wins. |
+| Tool calls | all, only failed, none | A group that hides some says how many. What runs or waits for you is always shown. `a` still opens all. |
+| Background updates | shown, folded | |
+| Formulas | as written, in Unicode | Only if the whole formula can be drawn, otherwise as written. `c` copies the source. |
+| **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. |
+| Order | last change, creation | "By hand" is no value: `Shift+↑↓` moves a thread in either. Projects have the same row on their page, with "by hand". |
+| Parts | none, working apart, by project | One setting for both. Flat is the usual form. |
+| Hidden tags | ticks | They leave the list for a fold, `▸ 4 with hidden tags`. One that needs you is shown all the same. |
+| **Look:** Colours | from the terminal, ours, a T3 theme | See Themes. |
+| Quiet text | normal, stronger | The desktop's contrast. |
+| Clock | 24 hours, 12 hours | |
+| Width of the text | 108 columns, all there is | |
+| Limits show | what is used, what is left | |
+| **Pages:** Links to pull requests | here, in the browser | Links to files always open here; `b` and `m` lead elsewhere. |
+| Subagents and side chats | in place, beside | Beside from 160 columns only. |
+| Changes after a turn | stay closed, open beside | From 160 columns only, never while you write or read further up, and never with the keys. |
+| **Asking:** Ask before | ticks: deleting a thread, closing a terminal; archiving, unpinning | One row, the first two are ticked. Deleting several at once always asks. So does everything that is not in this list. |
+| `^Q` quits | at once, when pressed twice | Nothing is lost by quitting. `^C` always needs two. |
+| **More:** Keys | a page of its own | See below. |
+| Broadcast mode | off, on | See below. |
+| Plain mode | off, on | See below. |
+
+**Keys.** A list of all actions with their key, in the parts of `?`. Enter waits for the next key, `Esc` leaves it,
+`x` gives the usual one back, `m` gives them all back. Your key takes the place of the usual ones. If somebody in the
+same place has it, a sheet names them: `n` leave it, `1` swap. Never changed: `Esc`, Enter, `Tab`, the arrows, `^C`,
+`^K`, `?`, and the answers to requests, so there is always a way back. Letters are only for actions without a cursor,
+the others need Ctrl or an F-key. Refused with the reason: Cmd, Alt, and Ctrl keys that arrive as another key (`^I`
+`^M` `^J` `^H`). What the shell is left with has to be a Ctrl key, and its hint line names the new one. Where an
+action works is fixed. The desktop's keys are not taken over, because half of them never reach a terminal. A broken
+file means the usual keys and one sentence.
+
+**Broadcast mode.** Mail addresses, network addresses, keys and tokens show as `••••`, also in the shell, in titles
+and in the title of the terminal. The title line says `hidden` as long as it is on. It knows patterns, not every
+secret, and says so when it is switched on. `c` copies the real text. A request
+with hidden parts says how many there are, so that nobody approves what they cannot see without knowing it.
+
+**Plain mode.** For screen readers, also as `t3-tui --plain`, because nobody finds a setting they cannot read. One
+column, no list at the side, no rules, bars or alignment by spaces. Symbols are words: `Failed: Nightly backup check`.
+The cursor stands on the marked row, so it no longer tells text from commands: the line at the bottom begins with
+`Writing` or `Commands` instead. An answer appears in finished paragraphs at the end, nothing else on the page
+changes, no seconds count. What is announced follows "Tool calls". It is done when somebody has worked through it with
+Orca, not before.
+
+**Decided elsewhere.** The last part of "This terminal" is a fold with what the desktop app can set and this program
+does not, each with one sentence, so that a search for it finds an answer: font and size (your terminal), language
+(not yet), rows closer or wider (a row is one line), effort as bars (words), wrapping code (always, nothing scrolls
+sideways), animations (none), HTML in answers (always the browser), what the thread details show (everything), what
+stands first in `^K` (what you used last), skills under `/` (always, and under `$`), merge method per repository (the
+last one is remembered), usage data (this program sends none).
