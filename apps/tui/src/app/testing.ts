@@ -123,6 +123,10 @@ export function createTestApp(
       for (const step of steps) {
         for (const part of step.split(/(<[^<>]+>)/u)) {
           if (part === "") continue;
+          if (part === "<wait>") {
+            await pass(WAIT_MS);
+            continue;
+          }
           if (/^<.+>$/u.test(part)) screen.send(key(part.slice(1, -1)));
           else screen.type(part);
           await drawn();

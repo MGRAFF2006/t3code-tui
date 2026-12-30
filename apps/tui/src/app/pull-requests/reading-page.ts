@@ -179,6 +179,7 @@ export function createReadingPage<About>(
       const next = target ? null : options.answer();
       return {
         state: typing() ?? writing.line(),
+        sends: target ? "posts this" : undefined,
         placeholder:
           target?.placeholder ??
           (find.line()

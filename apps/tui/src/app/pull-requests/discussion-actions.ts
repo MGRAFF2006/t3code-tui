@@ -61,6 +61,7 @@ export const discussionActions: ReadonlyArray<Action> = [
     // On a discussion `discussion.reply` stands for it in `m`.
     name: (app) => (threadOf(app) ? "" : "Comment"),
     keys: ["i"],
+    atOnce: true,
     where: ["pull:read"],
     on: "pull",
     hint: "comment",
@@ -72,6 +73,7 @@ export const discussionActions: ReadonlyArray<Action> = [
     id: "review.comment",
     name: "Comment on this line",
     keys: ["i"],
+    atOnce: true,
     where: ["review:read"],
     on: "review",
     hint: "comment",
@@ -191,6 +193,7 @@ export const discussionActions: ReadonlyArray<Action> = [
     id: "review.all",
     name: "Open or close all files",
     keys: ["a"],
+    atOnce: true,
     where: ["review:read"],
     on: "review",
     help: "open or close all files",
@@ -200,6 +203,7 @@ export const discussionActions: ReadonlyArray<Action> = [
   {
     id: "review.hunk",
     keys: ["shift+n", "shift+p"],
+    atOnce: true,
     shown: "N P",
     where: ["review:read"],
     help: "next, previous part of a file",

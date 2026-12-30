@@ -38,6 +38,11 @@ export interface Action {
   readonly asksAtOnce?: boolean;
   /** `ctrl+k`, `s`, `shift+g`, `enter`, `?`. Letters only work while no cursor is on the screen. */
   readonly keys?: ReadonlyArray<string>;
+  /**
+   * Its letter only moves or shows something, or opens a line where what follows is text. Every other letter waits a
+   * moment, because it may be the first one of a word.
+   */
+  readonly atOnce?: true;
   /** How the keys are written when `keys` is more than a person needs: `↑↓`. */
   readonly shown?: string;
   /** The places where its keys work, see `Page.places`. Everywhere if left out. */
@@ -100,6 +105,8 @@ export interface Status {
 export interface PageLine {
   readonly state: LineState;
   readonly placeholder: string;
+  /** What Enter does with the text when that cannot be taken back: `sends this`, `posts this`. */
+  readonly sends?: string | undefined;
   /** In place of that while the keys are elsewhere: how one gets here. */
   readonly idle?: string;
   /** The cursor is here: letters are text. */

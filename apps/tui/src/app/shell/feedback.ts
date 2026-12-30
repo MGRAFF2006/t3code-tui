@@ -17,6 +17,8 @@ export interface Notice {
   readonly dropped: () => void;
   /** Until the next key, and in full. */
   readonly stays: boolean;
+  /** The same for a row of this width. */
+  readonly fits: ((room: number) => string) | null;
   /** Whether what was announced is still there to be done. */
   readonly still: () => boolean;
 }
@@ -67,6 +69,7 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
         key: "ctrl+c",
         does: "tries again",
         stays: false,
+        fits: null,
         still: () => true,
         dropped: () => {},
         ...notice,

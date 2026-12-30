@@ -7,6 +7,7 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.step",
     keys: ["up", "down", "k", "j"],
+    atOnce: true,
     shown: "↑↓",
     hint: "move",
     help: "move (also j k)",
@@ -24,6 +25,7 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.jump",
     keys: ["n", "p"],
+    atOnce: true,
     shown: "n p",
     hint: "next, previous",
     help: "next, previous that matters",
@@ -33,6 +35,7 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.turn",
     keys: ["pageup", "pagedown", "space"],
+    atOnce: true,
     shown: "Space",
     help: "page (also PgUp PgDn)",
     when: has("turn"),
@@ -41,6 +44,7 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.edge",
     keys: ["g", "shift+g", "home", "end", "ctrl+home", "ctrl+end"],
+    atOnce: true,
     shown: "g G",
     help: "start, end",
     when: has("edge"),
@@ -67,6 +71,7 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.filter",
     keys: ["f"],
+    atOnce: true,
     hint: "filter",
     help: "filter the rows",
     when: has("filter"),
@@ -76,6 +81,7 @@ export const moveActions: ReadonlyArray<Action> = [
     id: "page.find",
     name: "Find in this page",
     keys: ["ctrl+f", "/"],
+    atOnce: true,
     hint: "find",
     help: "find (also /)",
     // Whoever types a word after `/` must have a cursor for it, so without anything to find in, everything is searched.

@@ -146,6 +146,7 @@ export const keysActions: ReadonlyArray<Action> = [
     name: "All keys",
     terms: ["help", "shortcuts", "keyboard"],
     keys: ["?", "f1"],
+    atOnce: true,
     hint: "all keys",
     run: openKeys,
   },

@@ -6,7 +6,7 @@ import { NO_MORE, WHOLE, withMore } from "./context.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 const GOLDEN = "<down><down><down><down><down><down><enter>";
-const UNCOMMITTED = "<ctrl+d>ouncommitted<enter>";
+const UNCOMMITTED = "<ctrl+d>o<wait>uncommitted<enter>";
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 const stored = async (test: TestApp, name: string) => {
   await expect(test.screen.snapshot()).toMatchFileSnapshot(`../screens/${name}.txt`);

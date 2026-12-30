@@ -410,7 +410,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       },
     }),
     words: () =>
-      place.where !== "read" || readsOnly(desk) !== null
+      // From the list beside it Tab leads into the box wherever the keys were left here.
+      (place.where !== "read" && app.page() === page) || readsOnly(desk) !== null
         ? null
         : {
             key: "tab",
@@ -485,6 +486,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (secret !== null) return { ...secret, focused: true, focus: redraw };
       return {
         state: box.line(),
+        sends: box.mode() === null ? "sends this" : undefined,
         placeholder: placeholderOf(desk),
         // From the list Tab leads to where the page was left.
         idle: placeholderOf(

@@ -35,7 +35,7 @@ it("says what is left of a limit when the person wants that, and when it resets 
 
 it("counts another period, and an agent only after a yes", async () => {
   const test = createTestApp({ size: [120, 60] });
-  await test.play(OPEN, "o1");
+  await test.play(OPEN, "o", "1");
   expect(test.screen.text()).toContain("By hour");
   await test.play("nnn", "<enter>", "y");
   expect(test.screen.text()).toContain("OpenCode is counted.");

@@ -7,12 +7,14 @@ import type { Feedback } from "./feedback.ts";
 import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
 import { actionFor, isKnown } from "./table.ts";
 import { offersUndo } from "./undo.ts";
+import type { Opened } from "./opened.ts";
 import { isLetter, waits, type Words } from "./words.ts";
 
 export interface RouteHost extends SheetHost {
   readonly app: App;
   readonly feedback: Feedback;
   readonly words: Words;
+  readonly opened: Opened;
   readonly sheet: () => OpenSheet | null;
   /** Text marked with the mouse outside of the line. */
   readonly takeSelection: () => string | null;
@@ -70,6 +72,7 @@ function key(host: RouteHost, event: KeyEvent): void {
   const { app } = host;
   const name = nameOf(event);
   if (host.sheet() === null && host.words.take(event)) return;
+  if (host.opened.holds(name)) return;
   if (answersNotice(host, name)) return;
   if (name === "ctrl+c") {
     const marked = host.takeSelection();
@@ -112,10 +115,13 @@ function key(host: RouteHost, event: KeyEvent): void {
   const isCommand = line?.focused !== true && page.wantsKey?.() !== true;
   const leads = isCommand && actionFor(app, app.table.all, name, page.places(), false);
   if (leads && waits(event, leads.action)) {
-    host.words.hold(event, () => void runKey(host, name, false), leads.action.asksAtOnce);
+    const run = () => void host.opened.by(() => runKey(host, name, false));
+    host.words.hold(event, run, leads.action.asksAtOnce);
     return;
   }
-  const isDone = runKey(host, name, false) || page.event?.(event) === true;
+  const run = () => runKey(host, name, false);
+  const isDone =
+    (isCommand && isLetter(event) ? host.opened.by(run) : run()) || page.event?.(event) === true;
   if (!isDone) tellWhereElse(app, name);
   if (!isCommand) return;
   if (isDone) host.words.acted(event);
@@ -154,7 +160,12 @@ export function route(host: RouteHost, event: TerminalEvent): void {
   }
   if (event.type === "key") {
     const isAsked = host.sheet() === null && host.app.page().wantsKey?.() === true;
-    for (const each of isAsked ? [event] : pressed(event)) key(host, asEnter(host, each));
+    for (const each of isAsked ? [event] : pressed(event)) {
+      // What is typed into a box goes on in the thread that opens from it.
+      const isCommand = host.sheet() === null && host.app.page().line?.()?.focused !== true;
+      key(host, asEnter(host, each));
+      host.words.passed(each, isCommand);
+    }
     return;
   }
   if (event.type !== "paste") return;

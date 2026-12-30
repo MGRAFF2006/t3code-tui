@@ -64,7 +64,7 @@ describe("a review by its guide", () => {
   });
 
   it("names the model and the plan before one is written, and says when it is there", async () => {
-    const test = await open([80, 24], "<down><enter>", "<ctrl+d>", "mwrite a review<enter>");
+    const test = await open([80, 24], "<down><enter>", "<ctrl+d>", "m<wait>write a review<enter>");
     expect(test.screen.text()).toContain("Claude Opus 5.5");
     expect(test.screen.text()).toContain("your plan");
     await test.play("y");
@@ -78,7 +78,7 @@ describe("a review by its guide", () => {
 describe("a guide that could not be written", () => {
   it("says so when it happens, and Enter on its row gives the whole reason", async () => {
     const test = await open([80, 24], "f", "build", "<enter>", "<enter>");
-    await test.play("mwrite a review<enter>", "y");
+    await test.play("m<wait>write a review<enter>", "y");
     await test.pass(5_000);
     await soon(() => expect(guideOf(test, 38).get().writingSince).toBeNull());
     await test.pass(0);

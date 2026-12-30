@@ -263,6 +263,7 @@ export const issueActions: ReadonlyArray<Action> = [
     id: "issue.comment",
     name: "Comment",
     keys: ["i"],
+    atOnce: true,
     where: ["issue:read"],
     on: "issue",
     hint: "comment",

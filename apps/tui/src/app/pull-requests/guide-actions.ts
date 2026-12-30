@@ -12,6 +12,7 @@ export const guideActions: ReadonlyArray<Action> = [
     name: (app) => (reviewPage(app)?.isByGuide() ? "Show the changes by file" : "Review guide"),
     terms: ["pr", "tour", "stops", "order"],
     keys: ["o"],
+    atOnce: true,
     where: ["review:read", "pull:read"],
     on: "pull",
     hint: "by guide, by file",

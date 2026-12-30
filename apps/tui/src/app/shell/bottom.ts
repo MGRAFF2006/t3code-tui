@@ -18,7 +18,10 @@ export function noticeRows(notice: Notice, width: number): Rows {
     notice.kind !== "armed" && notice.run !== null
       ? [{ text: "   " }, bold("^R"), quiet(` ${notice.does}`)]
       : [];
-  const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
+  const text = inked(
+    notice.fits?.(width - 2) ?? notice.text,
+    notice.kind === "said" ? "text" : "woke",
+  );
   if (notice.kind !== "failed" && !notice.stays) return [[text, ...again]];
   return wrap([text, ...again], width - 2)
     .slice(0, 3)

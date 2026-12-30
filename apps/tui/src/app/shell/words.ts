@@ -3,36 +3,26 @@
  * a moment. When another one follows, a word has begun: nothing is done, and the words are kept for the box.
  */
 import type { KeyEvent } from "../../term/types.ts";
-import { shorten } from "../../ui/text/cells.ts";
+import { measure, shorten } from "../../ui/text/cells.ts";
 import { nameOf, types } from "../keys.ts";
 import type { Action, App, Clock, Page } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 
-/** So long a letter that changes something waits. Nobody knows yet how fast people type, so this is to be tried. */
-export const WAIT_MS = 250;
+/** So long a letter that changes something waits. Half of all people need more than 0.24 s from one letter to the next. */
+export const WAIT_MS = 400;
 /** After a word nothing is done until no key came for so long. */
 const REST_MS = 1_000;
-/** So much of the words stands in the last row. */
-const SHOWN = 24;
+/** So much of the words stands in the last row even when it does not fit into one then. */
+const LEAST = 6;
 
-/** Actions with one of these as their usual key only move or show something, or open a line where what follows is text. */
-const AT_ONCE: ReadonlySet<string> = new Set([
-  ..."jknpga?f/imo",
-  "shift+g",
-  "shift+n",
-  "shift+p",
-  "space",
-]);
 const LETTER = /^\p{L}$/u;
 /** Behind a letter that waits these mean it: the next row, or the same once more. */
 const MOVES: ReadonlySet<string> = new Set(["j"]);
 
 const textOf = ({ key, text }: KeyEvent) => (key === "space" ? " " : (text ?? ""));
 export const isLetter = (event: KeyEvent) => types(event) && LETTER.test(textOf(event));
-/** Keys of one's own are as quick as the usual ones of their action. */
-export const waits = (event: KeyEvent, { keys = [], asksAtOnce = false }: Action) =>
-  (isLetter(event) || /^[+-]$/u.test(event.key)) &&
-  (asksAtOnce || !keys.some((key) => AT_ONCE.has(key)));
+export const waits = (event: KeyEvent, { atOnce }: Action) =>
+  atOnce !== true && (isLetter(event) || /^[+-]$/u.test(event.key));
 
 export interface Words {
   /** Before anything else sees a key without a cursor. True: it belongs to a word. */
@@ -45,6 +35,8 @@ export interface Words {
   readonly begin: (event: KeyEvent) => void;
   /** What waits is meant, because something else is done now. */
   readonly settle: () => void;
+  /** After every key, with whatever it did. `isCommand`: there was no cursor and nothing was asked. */
+  readonly passed: (event: KeyEvent, isCommand: boolean) => void;
   /** The key that waits, for its hint. */
   readonly waiting: () => string | null;
 }
@@ -66,18 +58,33 @@ export function createWords(host: {
   } | null = null;
   /** Letters that came quickly after each other and did something at once. */
   let before = { text: "", at: -Infinity };
-  let words: { readonly text: string; readonly at: number; readonly page: Page } | null = null;
+  let words: {
+    readonly text: string;
+    readonly at: number;
+    readonly page: Page;
+    /** The page they were meant for has gone, so they fit nowhere. */
+    readonly isLate: boolean;
+  } | null = null;
+  /** Where the last key left somebody. A letter can lead to another thread a moment later. */
+  let last: { readonly at: number; readonly page: Page; readonly isCommand: boolean } | null = null;
 
-  const target = (page: Page) => page.words?.() ?? null;
+  const target = ({ page, isLate }: NonNullable<typeof words>) =>
+    isLate ? null : (page.words?.() ?? null);
   const show = () => {
     const mine = words;
     if (mine === null) return;
-    const to = target(mine.page);
-    const start = "Letters are commands here, nothing was done.";
-    const text = mine.text.trim();
+    const to = target(mine);
+    const start = mine.isLate
+      ? "This is another page now, so what was typed on did nothing."
+      : "Nothing done: letters are commands.";
+    const typed = mine.text.trim();
+    const line = (quoted: string) => (to === null ? start : `${start} ${to.says(quoted)}`);
+    const fits = (room: number) =>
+      line(`“${shorten(typed, Math.max(LEAST, room - measure(line("“”"))))}”`);
     feedback.show({
       kind: "armed",
-      text: to === null ? start : `${start} ${to.says(`“${shorten(text, SHOWN)}”`)}`,
+      text: fits(0),
+      fits,
       key: to?.key ?? "",
       stays: true,
       // The line for the next letter takes the place of this one.
@@ -89,7 +96,8 @@ export function createWords(host: {
   const start = (text: string) => {
     const now = clock.now();
     const isOne = now - before.at < WAIT_MS;
-    words = { text: `${isOne ? before.text : ""}${text}`, at: now, page: app.page() };
+    const page = app.page();
+    words = { text: `${isOne ? before.text : ""}${text}`, at: now, page, isLate: false };
     before = { text: "", at: -Infinity };
     show();
   };
@@ -110,16 +118,15 @@ export function createWords(host: {
   /** True as long as the key belongs to the words that were begun. */
   const goesOn = (event: KeyEvent, name: string): boolean => {
     if (words === null) return false;
-    const { page, text, at } = words;
-    if (page !== app.page()) {
-      drop();
-      return false;
-    }
+    const { text, at } = words;
+    // What was under way when they began has led away since. They were not meant for what stands here now.
+    const page = app.page();
+    const isLate = words.isLate || page !== words.page;
     if (name === "ctrl+c") {
       drop();
       return true;
     }
-    const to = target(page);
+    const to = target({ ...words, isLate });
     const taker = [to, to?.also].find((each) => each?.key === name);
     if (taker) {
       drop();
@@ -132,10 +139,21 @@ export function createWords(host: {
       return false;
     }
     const next = name === "backspace" ? text.slice(0, -1) : `${text}${textOf(event)}`;
-    words = { text: next, at: clock.now(), page };
+    words = { text: next, at: clock.now(), page, isLate };
     show();
     return true;
   };
+
+  /**
+   * Somebody types slowly, and the first letter was taken for a command that led to another thread. The next ones would
+   * answer or write there, and Enter would send it.
+   */
+  const isLed = (event: KeyEvent, name: string): boolean =>
+    last !== null &&
+    last.isCommand &&
+    last.page !== app.page() &&
+    clock.now() - last.at < REST_MS &&
+    (types(event) || name === "enter");
 
   return {
     waiting: () => held?.name ?? null,
@@ -143,6 +161,11 @@ export function createWords(host: {
     take: (event) => {
       const name = nameOf(event);
       if (goesOn(event, name)) return true;
+      if (isLed(event, name)) {
+        words = { text: textOf(event), at: clock.now(), page: app.page(), isLate: true };
+        show();
+        return true;
+      }
       if (held === null) return false;
       const isMeant = types(event)
         ? !held.asks &&
@@ -176,5 +199,8 @@ export function createWords(host: {
       before = { text: `${isOne ? before.text : ""}${types(event) ? textOf(event) : ""}`, at: now };
     },
     begin: (event) => start(textOf(event)),
+    passed: (event, isCommand) => {
+      last = { at: clock.now(), page: app.page(), isCommand: isCommand && types(event) };
+    },
   };
 }

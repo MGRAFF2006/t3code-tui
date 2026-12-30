@@ -49,8 +49,15 @@ const ASKS = /(?:^|\s)[@$/#]\S*$/u;
 /** `@` means a file first of all, if one is called like that. Those that only match somehow come last. */
 function filesFirst(items: ReadonlyArray<Suggestion>, query: string): ReadonlyArray<Suggestion> {
   const wanted = query.toLowerCase();
-  const rank = ({ kind, label }: Suggestion) =>
-    kind !== "file" && kind !== "folder" ? 1 : label.toLowerCase().includes(wanted) ? 0 : 2;
+  const rank = ({ id, kind, label }: Suggestion) => {
+    if (kind !== "file" && kind !== "folder") return 1;
+    const names = [label, id.replace(/^[^:]*:/u, "")].map((name) =>
+      name.replace(/\/$/u, "").toLowerCase(),
+    );
+    // What is typed in full comes first, or Enter would take something in it.
+    if (names.includes(wanted)) return -1;
+    return label.toLowerCase().includes(wanted) ? 0 : 2;
+  };
   return items.toSorted((one, other) => rank(one) - rank(other));
 }
 

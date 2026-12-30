@@ -499,6 +499,14 @@ it.each(["@m3", "#41", "$re"])(
     await early({ ...whole, id: "folder:src/m3", kind: "folder" });
     await early(whole, { ...whole, id: "file:src/m3x.ts", label: `${word.slice(1)}x.ts` });
     expect(sent()).toEqual([]);
+    if (word.startsWith("@")) {
+      const typed = word.slice(1);
+      await early(
+        { ...whole, id: `folder:src/${typed}/more`, kind: "folder", label: `${typed}/more` },
+        { ...whole, id: `folder:${typed}`, kind: "folder", label: typed, insert: "[that](m3) " },
+      );
+      expect(test.client.open(test.app.page().thread!()!).draft.get()).toBe("[that](m3) ");
+    }
     // Such a row on the screen says what Enter does.
     await test.play("<ctrl+u>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });

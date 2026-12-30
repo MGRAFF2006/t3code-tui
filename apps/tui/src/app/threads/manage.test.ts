@@ -11,11 +11,11 @@ const row = (test: Test, title: string) =>
 
 it("groups ticked threads, closes the group without hiding who waits, and takes it apart again", async () => {
   const test = createTestApp({ size: [100, 30] });
-  await test.play("<down><down>vv", "mgroup<enter>Verein<enter>");
+  await test.play("<down><down>vv", "m<wait>group<enter>Verein<enter>");
   expect(test.screen.text()).toContain("▾ Verein");
   await test.play("<home><down><down><enter>");
   expect(test.screen.text()).toContain("▸ Verein  2 threads, 2 need you");
-  await test.play("mungroup its<enter>");
+  await test.play("m<wait>ungroup its<enter>");
   expect(test.screen.text()).not.toContain("Verein  ");
   await test.play("<ctrl+z>");
   expect(row(test, "Which date")?.group?.name).toBe("Verein");
@@ -43,7 +43,7 @@ it("deletes only after it was asked for, and offers the archive instead", async 
 
 it("finds threads by the tags that were put on them", async () => {
   const test = createTestApp();
-  await test.play("<end>mtags<enter>", "urgent<enter><escape>");
+  await test.play("<end>m<wait>tags<enter>", "urgent<enter><escape>");
   await test.play("f#urgent");
   expect(test.screen.text()).toContain("1 of ");
 });
@@ -86,8 +86,8 @@ it("starts a thread in a group", async () => {
   const test = createTestApp({ size: [100, 30] });
   await test.play(
     "<down><down>vv",
-    "mgroup<enter>Verein<enter>",
-    "<home><down><down>mnew thread in<enter>",
+    "m<wait>group<enter>Verein<enter>",
+    "<home><down><down>m<wait>new thread in<enter>",
   );
   expect(test.screen.text()).toMatch(/Group +Verein/u);
   await test.play("Look around<enter>");
@@ -301,7 +301,7 @@ it("ungroups all of a group, also those that are pinned or settled, and brings t
   const test = createTestApp({ client, size: [100, 34] });
   for (let row = 0; row < 12 && !test.app.page().marked?.()?.includes("group"); row += 1)
     await test.play("<down>");
-  await test.play("mungroup its<enter>");
+  await test.play("m<wait>ungroup its<enter>");
   expect(members()).toBe(0);
   await test.play("<ctrl+z>");
   expect(members()).toBe(3);
@@ -309,6 +309,6 @@ it("ungroups all of a group, also those that are pinned or settled, and brings t
 
 it("counts a single ticked thread as one", async () => {
   const test = createTestApp({ size: [100, 30] });
-  await test.play("<ctrl+k>member<enter><escape><escape>", "v", "mpin<enter>");
+  await test.play("<ctrl+k>member<enter><escape><escape>", "v", "m<wait>pin<enter>");
   expect(test.screen.text()).toContain("1 thread pinned.");
 });

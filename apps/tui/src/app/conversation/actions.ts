@@ -100,6 +100,7 @@ export const conversationActions: ReadonlyArray<Action> = [
       conversationOf(app)?.openAll.isOpen() ? "Close all tool calls" : "Open all tool calls",
     terms: ["expand", "collapse", "work"],
     keys: ["a"],
+    atOnce: true,
     where: READ,
     hint: (app) => (conversationOf(app)?.openAll.isOpen() ? "close all" : "open all"),
     help: "open or close all calls",

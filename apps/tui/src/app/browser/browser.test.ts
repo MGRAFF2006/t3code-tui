@@ -75,6 +75,8 @@ it("asks before it takes a tab from an agent, and puts a picture into the messag
     expect(test.screen.text()).toContain("The picture is in your next message.");
   });
   // Whoever types on means the agent.
+  // The key led to another thread, so for a second nothing that is typed counts there.
+  await test.pass(1_000);
   await test.play("look");
   expect(test.screen.text()).toMatch(/❯ \[Image 1: localhost.+\] look/u);
   const { ref } = test.app.overview().threads.find(({ title }) => title.startsWith("Golden"))!;

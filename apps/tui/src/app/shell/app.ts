@@ -26,6 +26,7 @@ import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
 import { createMoving, keyOf } from "./moving.ts";
 import { route, type RouteHost } from "./route.ts";
+import { createOpened } from "./opened.ts";
 import { createWords } from "./words.ts";
 import { enterIfDue, rowsOf } from "./sheets.ts";
 import { createSteadyMark } from "./steady-mark.ts";
@@ -323,6 +324,15 @@ export function createApp(options: AppOptions): RunningApp {
     app,
     feedback,
     words,
+    opened: createOpened({
+      app,
+      clock,
+      line: () => {
+        const page = active();
+        const line = host.sheet() === null ? page.line?.() : null;
+        return line?.focused && line.sends ? { owner: page, sends: line.sends } : null;
+      },
+    }),
     sheet: () => sheets().at(-1) ?? null,
     finish: (open, run) => {
       host.cancel(open);

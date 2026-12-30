@@ -4,7 +4,7 @@ import { key } from "../../ui/testing.ts";
 import { createTestApp } from "../testing.ts";
 import { WAIT_MS } from "./words.ts";
 
-const NOTHING = "Letters are commands here, nothing was done.";
+const NOTHING = "Nothing done: letters are commands.";
 
 const list = () => {
   const test = createTestApp({ size: [80, 24] });
@@ -72,6 +72,50 @@ describe("a letter that changes something", () => {
   });
 });
 
+describe("a letter that leads to another thread", () => {
+  /** Golden is settled, and the next one that waits for somebody opens: an approval. */
+  const slowly = async (words: string, pace: number) => {
+    const { test, settled } = list();
+    await test.play("<ctrl+k>golden<enter>", "<escape>");
+    const before = test.app.page().thread!()!.threadId;
+    for (const letter of words) {
+      burst(test, letter);
+      await test.pass(pace);
+    }
+    burst(test, "<enter>");
+    await test.pass(100);
+    return { test, settled, before };
+  };
+
+  it.each([450, 600, 900])(
+    "keeps a slow sentence from the next one, %s ms a letter",
+    async (pace) => {
+      const { test, settled, before } = await slowly("so what is wrong here?", pace);
+      expect(settled()).toBe(1);
+      const next = test.app.page().thread!()!;
+      expect(next.threadId).not.toBe(before);
+      const { entries, requests } = test.client.open(next).get();
+      expect(requests).toHaveLength(1);
+      expect(entries.some((entry) => "text" in entry && entry.text.includes("what is wrong"))).toBe(
+        false,
+      );
+      expect(test.client.open(next).draft.get()).toBe("");
+      expect(test.screen.text()).toContain(
+        "This is another page now, so what was typed on did nothing.",
+      );
+    },
+  );
+
+  it("answers there again after a second without a key", async () => {
+    const { test } = await slowly("so", 450);
+    await test.pass(1_100);
+    const next = test.app.page().thread!()!;
+    await test.play("y");
+    await test.pass(1_000);
+    expect(test.client.open(next).get().requests).toHaveLength(0);
+  });
+});
+
 describe("a word", () => {
   it.each(["so what<enter>", "Scoreboard<enter>", "very good<enter>", "s1<enter>", "z !<enter>"])(
     "does nothing in the list: %s",
@@ -88,11 +132,29 @@ describe("a word", () => {
     },
   );
 
+  it("does nothing either where its first letter opens a menu or connects a machine", async () => {
+    const { test } = await reading();
+    const title = test.app.rowOf(test.app.page().thread!()!)!.title;
+    for (const letter of ["m", "e", "r", "g", "e", "<enter>"]) {
+      burst(test, letter);
+      await test.pass(350);
+    }
+    expect(test.app.rowOf(test.app.page().thread!()!)!.title).toBe(title);
+    expect(test.app.isFree()).toBe(true);
+    const other = list().test;
+    for (const letter of ["j", "a", "h", "<enter>"]) {
+      burst(other, letter);
+      await other.pass(350);
+    }
+    expect(other.app.isFree()).toBe(true);
+    expect(other.app.page().places()).toContain("list");
+  });
+
   it("comes into the box with Tab while reading, not sent", async () => {
     const { test, draft } = await reading();
     burst(test, "Scoreboard shows the wrong time<enter>");
     await test.pass(3_000);
-    expect(test.screen.text()).toContain(`${NOTHING} Tab writes “Scoreboard shows the`);
+    expect(test.screen.text()).toContain(`${NOTHING} Tab writes “Scoreboard shows`);
     await test.play("<tab>", "!");
     expect(draft()).toBe("Scoreboard shows the wrong time!");
   });
@@ -126,14 +188,21 @@ describe("a word", () => {
   });
 });
 
+it("shows enough of the words at 80 columns to know them again, in one row", async () => {
+  const { test } = list();
+  burst(test, "Scoreboard zeigt die falsche Zeit");
+  await test.pass(100);
+  expect(test.screen.row(23)).toMatch(/\^N writes “Scoreboard ze.*…” to a new agent/u);
+});
+
 it("^N in the list takes the words to a new agent, behind what was begun there", async () => {
   const test = createTestApp({ size: [100, 30] });
   await test.play("<ctrl+n>Mine<escape>");
   await test.pass(1_000);
   burst(test, "Scoreboard shows the wrong time");
   await test.pass(100);
-  expect(test.screen.text().replace(/\s+/gu, " ")).toContain(
-    "nothing was done. ^N writes “Scoreboard shows the wr…” to a new agent",
+  expect(test.screen.row(29)).toMatch(
+    /Nothing done: letters are commands\. \^N writes “Scoreboard shows the.*” to a new agent/u,
   );
   await test.play("<ctrl+n>");
   expect(test.app.page().key).toBe("new-thread");
@@ -149,8 +218,8 @@ it("offers the box in sight beside the list first, and Tab takes the words there
   const ref = test.app.beside()!.thread!()!;
   burst(test, "Scoreboard shows the wrong time");
   await test.pass(100);
-  expect(test.screen.text()).toContain(
-    "Tab writes “Scoreboard shows the wr…” there, ^N to a new agent",
+  expect(test.screen.row(39)).toContain(
+    "Tab writes “Scoreboard shows the wrong time” there, ^N to a new agent",
   );
   await test.play("<tab>", "!");
   expect(test.client.open(ref).draft.get()).toBe("Scoreboard shows the wrong time!");

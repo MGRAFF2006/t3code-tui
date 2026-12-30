@@ -43,6 +43,7 @@ export const diffActions: ReadonlyArray<Action> = [
     id: "diff.comment",
     name: "Comment on this line",
     keys: ["i"],
+    atOnce: true,
     where: READ,
     on: "file",
     hint: "comment",
@@ -93,6 +94,7 @@ export const diffActions: ReadonlyArray<Action> = [
     id: "diff.all",
     name: "Open or close all files",
     keys: ["a"],
+    atOnce: true,
     where: READ,
     on: "diff",
     help: "open or close all files",
@@ -102,6 +104,7 @@ export const diffActions: ReadonlyArray<Action> = [
   {
     id: "diff.hunk",
     keys: ["shift+n", "shift+p"],
+    atOnce: true,
     shown: "N P",
     where: READ,
     help: "next, previous part",

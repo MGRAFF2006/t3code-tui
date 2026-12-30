@@ -112,6 +112,7 @@ export const terminalActions: ReadonlyArray<Action> = needing(
           : "Put the last command into the message",
       terms: ["output", "attach", "quote", "rows"],
       keys: ["i"],
+      atOnce: true,
       where: READ,
       on: "terminal",
       hint: "into the message",
