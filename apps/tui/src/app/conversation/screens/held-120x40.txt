@@ -8,7 +8,7 @@
  ? Which date format for the traini…  19m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
  ○ Watch the restore run               5m │   keyboard.
  ○ Nightly backup check fails on pr…  43m │
- ○ Plan the switch to ZFS mirrors      2d │ ± Changed 1 file  +58 −0                                            ^D diff
+ ○ Plan the switch to ZFS mirrors      2d │ ± 1 file changed during this turn  +58 −0                           ^D diff
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
                                           │   second off. Find out why and fix it. Leave the operator shortcuts
@@ -49,7 +49,7 @@ d                                     ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                    ffffffffffffffffff
  g ddddddddddddddddddddd               dd c
  g ddddddddddddddddddddddddddddddddd  ddd c
- g dddddddddddddddddddddddddddddd      dd c d                 hhhhii                                            ddddddd
+ g dddddddddddddddddddddddddddddd      dd c d                                  hhhhii                           ddddddd
    ddddddddddddddddddddddddddddddddd   dd c
  g dddddddddddddddddddddddd            dd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
                                           c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

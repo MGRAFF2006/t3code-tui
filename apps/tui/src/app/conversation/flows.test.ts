@@ -254,6 +254,40 @@ describe("coming back", () => {
     await test.play("next");
     expect(test.screen.text()).toContain("❯ next");
   });
+
+  it("puts the line where somebody really left a turn that goes on", async () => {
+    const steps = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, at) =>
+        entry("message", "14:00", { text: `Step ${from + at}.` }),
+      );
+    const start = [
+      entry("message", "13:59", { from: "you", text: "Do all of it" }),
+      entry("fold", "13:59", { label: "Working" }),
+      ...steps(0, 40),
+    ];
+    const scene = createScene(start, { thread: { running: true } });
+    const test = await open(scene);
+    for (const back of ["<enter>", "<ctrl+k>member<enter><ctrl+k>golden<enter>"]) {
+      await test.play("<escape><escape>");
+      start.push(...steps(start.length - 2, start.length));
+      scene.change({}, [...start]);
+      await test.pass(100);
+      await test.play(back);
+      const text = test.screen.text();
+      const last = start.length - 3;
+      // The end is on the screen, and the line stands below what was there before.
+      expect(text).toContain(`Step ${last}.`);
+      expect(text).toMatch(
+        new RegExp(`Step ${last - 2}\\.\\s+New since you left[^S]+Step ${last - 1}\\.`, "u"),
+      );
+    }
+    await test.play("<escape><escape>");
+    scene.change({}, [...start, ...steps(44, 90)]);
+    await test.pass(100);
+    await test.play("<enter>");
+    expect(test.screen.row(2)).toContain("New since you left");
+    expect(test.screen.text()).toContain("Step 44.");
+  });
 });
 
 describe("reading", () => {

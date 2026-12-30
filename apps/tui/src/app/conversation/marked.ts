@@ -23,6 +23,22 @@ export function editQueued(desk: Desk, entry: EntryOf<"queued">, back: "read" | 
   desk.go("write");
 }
 
+export function removeQueued({ app, handle }: Desk, entry: EntryOf<"queued">): void {
+  void app.act(
+    () => handle.cancelQueued(entry.key),
+    // Its files are gone with it, so half of it would come back.
+    entry.attachments.length > 0
+      ? { say: "Removed." }
+      : {
+          say: "Removed. ^Z undoes",
+          undo: async () => {
+            const back = await handle.send(entry.text, "queue");
+            return back.ok ? { ok: true } : back;
+          },
+        },
+  );
+}
+
 function nameOf(item: Item): string {
   if (item.kind === "group") return "Calls";
   if (item.kind === "agents") return "Agents";
@@ -150,20 +166,7 @@ export function actsOf(
       return {
         words: "remove",
         name: "Remove the queued message",
-        run: () =>
-          void app.act(
-            () => handle.cancelQueued(entry.key),
-            // Its files are gone with it, so half of it would come back.
-            entry.attachments.length > 0
-              ? { say: "Removed." }
-              : {
-                  say: "Removed. ^Z undoes",
-                  undo: async () => {
-                    const back = await handle.send(entry.text, "queue");
-                    return back.ok ? { ok: true } : back;
-                  },
-                },
-          ),
+        run: () => removeQueued(desk, entry),
       };
     if (entry.kind === "subagent") {
       const agent = desk.agents.find(entry);

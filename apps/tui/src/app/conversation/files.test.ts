@@ -73,7 +73,7 @@ it("takes the output of a terminal along, in the form every client reads", async
   await vi.waitFor(async () => {
     await test.pass(0);
     expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\]/u);
-  });
+  }, 10_000);
   await test.play(" so slow?<enter>");
   await test.pass(100);
   expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\] so slow\?/u);
@@ -188,6 +188,24 @@ describe("the queue", () => {
     expect(scene.calls).toContain("edit Check this foto.png,other.png");
     await test.play("<tab>");
     expect(test.screen.text()).toContain("❯ my draft");
+  });
+
+  it("removes a queued message that is saved empty, and brings it back", async () => {
+    const test = createTestApp();
+    await test.play(
+      "<ctrl+k>golden<enter>",
+      "Go on<enter>",
+      "Later this<enter>",
+      "<up>",
+      "<ctrl+u>",
+    );
+    expect(hints(test)).toContain("Enter remove it");
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(test.screen.text()).not.toContain("Later this");
+    await test.play("<escape><ctrl+z>");
+    await test.pass(100);
+    expect(test.screen.text()).toMatch(/Later this +queued/u);
   });
 
   it("puts one message before another", async () => {

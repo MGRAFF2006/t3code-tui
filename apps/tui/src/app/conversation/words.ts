@@ -95,6 +95,15 @@ export function groupWords(calls: ReadonlyArray<Entry>): string {
   return text === "" ? "Thinking" : text[0]!.toUpperCase() + text.slice(1);
 }
 
+/** T3 counts its own notices as updates, which says nothing: they stand below when the group is open. */
+export function withoutUpdates(label: string): string {
+  const text = label
+    .replace(/(?:, | and )?received \d+ updates?/iu, "")
+    .replace(/^(?:, | and )/u, "");
+  if (text === label) return label;
+  return text === "" ? "Notes of T3" : text[0]!.toUpperCase() + text.slice(1);
+}
+
 /** Text a program printed, as a terminal would have left it. */
 export function printed(text: string): string {
   return NodeUtil.stripVTControlCharacters(text)

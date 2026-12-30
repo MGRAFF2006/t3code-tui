@@ -427,8 +427,8 @@ export function createRequests(host: RequestHost): Requests {
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
       const isLetter = event.text !== null && [...event.key].length === 1;
       if (index < 0) {
-        // `?` still shows the keys. Any other letter begins a word, and a word must not answer.
-        if (!isLetter || event.key === "?") return false;
+        // `?` still shows the keys and `/` still finds. Any other letter begins a word, and a word must not answer.
+        if (!isLetter || event.key === "?" || event.key === "/") return false;
         lock();
         return true;
       }

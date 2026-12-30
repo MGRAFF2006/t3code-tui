@@ -17,7 +17,7 @@
 
    All 41 clock tests pass, and the shortcuts are untouched.
 
- ± Changed 2 files  +42 −11                                             ^D diff
+ ± 2 files changed during this turn  +42 −11                            ^D diff
 
  ❯ Zeig die Restzeit auch auf dem großen Display.                  not sent yet
 
@@ -42,7 +42,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
 
 
- b                  hhhhiii                                             bbbbbbb
+ b                                   hhhhiii                            bbbbbbb
 
  b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                  jjjjjjjjjjjj
 

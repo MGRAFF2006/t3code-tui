@@ -29,7 +29,7 @@ import {
   underCall,
   verbColumn,
 } from "./rows.ts";
-import { answersIn, callOf, groupWords, took, troubleIn } from "./words.ts";
+import { answersIn, callOf, groupWords, took, troubleIn, withoutUpdates } from "./words.ts";
 
 export interface BlockContext {
   readonly now: number;
@@ -433,7 +433,8 @@ function changes(item: Extract<Item, { kind: "changes" }>, { diffKey }: BlockCon
     row(
       icon("changed"),
       [
-        { text: `Changed ${count(entry.files, "file")}  ` },
+        // T3 counts what is different afterwards, and somebody may have worked there meanwhile.
+        { text: `${count(entry.files, "file")} changed during this turn  ` },
         ...plusMinus(entry.additions, entry.deletions),
       ],
       latest && diffKey !== null ? [quiet(`${diffKey} diff`)] : undefined,
@@ -512,7 +513,7 @@ export function variantOf(item: Item, context: BlockContext): string {
 function ownVariant(item: Item, context: BlockContext): string {
   const { now, opens, folder, diffKey } = context;
   const second = Math.floor(now / 1_000);
-  if (item.kind === "earlier" || item.kind === "stopped") return "";
+  if (item.kind === "earlier" || item.kind === "stopped" || item.kind === "failed") return "";
   if (item.kind === "new") return age(item.since, now);
   if (item.kind === "agents")
     return `${item.open}:${item.total}:${item.active}:${item.agents.map((agent) => agent.revision)}:${item.active > 0 ? second : ""}`;
@@ -579,6 +580,14 @@ export const makeBlock = (
       const words = `You stopped${from === null ? "" : ` after ${running(from, to)}`}`;
       return block(item.key, () => [row(icon("waiting"), [quiet(words)], [quiet(clockTime(to))])]);
     }
+    case "failed":
+      return block(item.key, (width) =>
+        paragraph("The turn failed. T3 has no words about why.", width, {
+          symbol: icon("failed", { ink: "failed", bold: true }),
+          style: { ink: "failed" },
+          right: [quiet(clockTime(item.at))],
+        }),
+      );
     case "agents":
       return agentsHeader(item, now);
     case "changes":
@@ -593,7 +602,7 @@ export const makeBlock = (
       // A group stays the current one after its last call, and then its time stands still.
       const until = endedAt ?? last ?? (last === undefined && context.waiting ? undefined : null);
       const declined = context.refused.count(entry.runId, startedAt, endedAt);
-      const words = `${live && open && calls.length > 0 ? groupWords(calls) : entry.label}${declined > 0 ? `, ${declined} declined` : ""}`;
+      const words = `${live && open && calls.length > 0 ? groupWords(calls) : withoutUpdates(entry.label)}${declined > 0 ? `, ${declined} declined` : ""}`;
       return block(key, (width) => [
         header(
           folded(open),

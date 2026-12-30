@@ -22,7 +22,7 @@
                                                         │
                                                         │                    Done. The buttons are covered in `controls.test.ts`, both by mouse and by keyboard.
                                                         │
-                                                        │                  ± Changed 1 file  +58 −0
+                                                        │                  ± 1 file changed during this turn  +58 −0
                                                         │
                                                         │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
                                                         │                    fix it. Leave the operator shortcuts as they are.
@@ -45,7 +45,7 @@
                                                         │                 ▎
                                                         │                 ▎  All 41 clock tests pass, and the shortcuts are untouched.
                                                         │
-                                                        │                  ± Changed 2 files  +42 −11                                                                         ^D diff
+                                                        │                  ± 2 files changed during this turn  +42 −11                                                        ^D diff
                                                         │
 ────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
  scoreboard  Done  fix/golden-score                     │                  ❯ Ask anything. @ files, $ skills, / commands
@@ -73,7 +73,7 @@ df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c
                                                         c                                                     hhhhhhhhhhhhhhhhhh
                                                         c
-                                                        c                  d                 iiiijj
+                                                        c                  d                                  iiiijj
                                                         c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
                                                         c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -96,7 +96,7 @@ df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c                 k
                                                         c                 k
                                                         c
-                                                        c                  d                  iiiijjj                                                                         ddddddd
+                                                        c                  d                                   iiiijjj                                                        ddddddd
                                                         c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
            nnnnnndddddddddddddddddd                     c                  c ddddddddddddddddddddddddddddddddddddddddddd

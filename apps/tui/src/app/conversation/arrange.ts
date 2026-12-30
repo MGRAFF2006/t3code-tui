@@ -1,7 +1,7 @@
 /** Puts the entries of a thread in the order and the groups of the design. Pure: what is open comes from outside. */
 import type { Attachment, Entry } from "../../client/types.ts";
 import { isSameCall } from "./refused.ts";
-import { firstNew, type News } from "./news.ts";
+import { firstNew, liveFold, type News, startsTurn } from "./news.ts";
 
 export type EntryOf<K extends Entry["kind"]> = Extract<Entry, { kind: K }>;
 export type Tool = EntryOf<"tool">;
@@ -51,6 +51,8 @@ export type Item = ItemBase &
     | { readonly kind: "new"; readonly since: number }
     /** The end of a turn that did not come to its own end. */
     | { readonly kind: "stopped"; readonly from: number | null; readonly to: number }
+    /** T3 has no words for what went wrong, but the turn did fail. */
+    | { readonly kind: "failed"; readonly at: number }
     | { readonly kind: "earlier" }
   );
 
@@ -62,6 +64,8 @@ export interface ArrangeOptions {
   readonly agentsOpen: (key: string, active: number) => boolean;
   /** What a request that waits already says above the box. */
   readonly asked: ReadonlyArray<string>;
+  /** The last turn failed. */
+  readonly failed: boolean;
   /** The turn that was stopped from here, before T3 says so itself. */
   readonly stopped: {
     readonly runId: Entry["runId"];
@@ -71,20 +75,6 @@ export interface ArrangeOptions {
 }
 
 export const waits = (entry: Entry) => entry.kind === "queued" || entry.kind === "unconfirmed";
-const startsTurn = (entry: Entry) =>
-  entry.kind === "message" && entry.from !== "agent" && !entry.steered;
-
-/** While a turn runs T3 already has a line for its fold. Nothing is folded then, so it is not drawn. */
-export function liveFold(entries: ReadonlyArray<Entry>, running: boolean): EntryOf<"fold"> | null {
-  if (!running) return null;
-  for (let index = entries.length - 1; index >= 0; index -= 1) {
-    const entry = entries[index]!;
-    if (entry.kind === "fold") return entry;
-    if (startsTurn(entry)) return null;
-  }
-  return null;
-}
-
 /** The calls that follow the open group at this place. */
 export function callsOf(entries: ReadonlyArray<Entry>, group: number): Array<Entry> {
   const calls: Array<Entry> = [];
@@ -141,7 +131,7 @@ export function arrange(
 ): ReadonlyArray<Item> {
   const { running, asked, news, agentsOpen } = options;
   const live = liveFold(entries, running);
-  const marker = firstNew(entries, news);
+  const marker = firstNew(entries, news, running);
   const latestChanges = entries.findLast((entry) => entry.kind === "changes");
   const folds = new Map(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
@@ -229,6 +219,8 @@ export function arrange(
           if (next.kind === "subagent") own.push(next);
           index += 1;
         }
+        if (own.slice(1).some((each) => each.key === marker))
+          items.push({ kind: "new", key: "new", since: news!.since });
         agentsOf(own, folds.get(entry.runId)?.agents ?? null);
         break;
       }
@@ -297,6 +289,20 @@ export function arrange(
           tight: true,
         });
       }
+    }
+  }
+  // Everything after it was left out.
+  if (items.at(-1)?.kind === "new") items.pop();
+  if (options.failed) {
+    const last = entries.findLast((entry) => !waits(entry));
+    const ofTurn = entries.slice(entries.findLastIndex(startsTurn));
+    if (last && !ofTurn.some(({ kind }) => kind === "error")) {
+      const at = items.findLastIndex((item) => !("entry" in item) || !waits(item.entry));
+      items.splice(at + 1, 0, {
+        kind: "failed",
+        key: "failed",
+        at: ends.get(last.runId) ?? last.at,
+      });
     }
   }
   const { stopped } = options;

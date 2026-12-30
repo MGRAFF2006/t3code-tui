@@ -39,6 +39,10 @@ export interface Reader {
   readonly toEnd: () => void;
   /** Shows this item near the top and puts the bar on it. */
   readonly show: (key: string, mark?: string) => void;
+  /** The end, or the line above what is new when that is more than a screen. `rows` of it were already read. */
+  readonly showNew: (mark: string, rows: number) => void;
+  /** Rows an item had in the last frame. */
+  readonly rowsOf: (key: string) => number;
   /** Scrolls no more than needed to have this row of a block in sight. */
   readonly showRow: (key: string, line: number) => void;
   readonly search: (query: string) => ReadonlyArray<Place>;
@@ -71,6 +75,7 @@ const KEEPS_ABOVE = 2;
 const isAfterword = (item: Item) =>
   item.kind === "changes" ||
   item.kind === "stopped" ||
+  item.kind === "failed" ||
   item.kind === "new" ||
   (item.kind === "entry" && (item.entry.kind === "tasks" || item.entry.kind === "notice"));
 
@@ -80,7 +85,7 @@ export function createReader(changed: () => void): Reader {
   let parts: ReadonlyArray<ItemPart> = [];
   /** Keys in the order of the last frame, to find a place again when an item is gone. */
   let order: ReadonlyArray<string> = [];
-  let wanted: { readonly key: string; readonly mark: string } | null = null;
+  let wanted: { readonly key: string; readonly mark: string; readonly rows?: number } | null = null;
 
   let whole: string | null = null;
 
@@ -229,6 +234,11 @@ export function createReader(changed: () => void): Reader {
       wanted = { key, mark };
       changed();
     },
+    showNew: (mark, rows) => {
+      wanted = { key: "new", mark, rows };
+      changed();
+    },
+    rowsOf: (key) => all.heights[partAt(key)] ?? 0,
     showRow: (key, line) => {
       const index = partAt(key);
       if (index < 0) return;
@@ -258,9 +268,12 @@ export function createReader(changed: () => void): Reader {
       if (wanted !== null) {
         const index = partAt(wanted.key);
         if (index >= 0) {
-          const start = all.starts[index]!;
+          const start = all.starts[index]! + (wanted.rows ?? 0);
           const above = wanted.key === wanted.mark && wanted.key !== "new" ? KEEPS_ABOVE : 0;
-          state = scrollTo({ ...state, mark: wanted.mark }, all, start - above);
+          state =
+            wanted.rows !== undefined && all.total - start <= all.height
+              ? AT_END
+              : scrollTo({ ...state, mark: wanted.mark, follow: false }, all, start - above);
           wanted = null;
         }
       }

@@ -4,7 +4,8 @@
  */
 import type { Entry, OpenThread, ThreadHandle } from "../../client/types.ts";
 import { isLong } from "./long.ts";
-import { callsOf, type EntryOf, type Item, liveFold } from "./arrange.ts";
+import { callsOf, type EntryOf, type Item } from "./arrange.ts";
+import { liveFold } from "./news.ts";
 import { type Detail, readDetail } from "./words.ts";
 
 /** Closed, a few lines, everything. */

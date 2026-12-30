@@ -35,7 +35,7 @@
                                           │
                                           │   Fixed. All 41 clock tests pass, and the shortcuts are untouched.
                                           │
-                                          │ ± Changed 2 files  +42 −11                                          ^D diff
+                                          │ ± 2 files changed during this turn  +42 −11                         ^D diff
                                           │
 ──────────────────────────────────────────│──────────────────────────────────────────────── Opus 5.5, High, Full access
  scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
@@ -76,7 +76,7 @@ d                                     ddd c
                                           c
                                           c
                                           c
-                                          c d                  jjjjkkk                                          ddddddd
+                                          c d                                   jjjjkkk                         ddddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd
            dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd

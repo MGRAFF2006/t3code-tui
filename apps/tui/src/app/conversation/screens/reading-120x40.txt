@@ -10,7 +10,7 @@
  ○ Nightly backup check fails on pr…  43m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
  ○ Plan the switch to ZFS mirrors      2d │   keyboard.
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │ ± Changed 1 file  +58 −0
+ ○ Refactor the alert rules            1d │ ± 1 file changed during this turn  +58 −0
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
                                           │   second off. Find out why and fix it. Leave the operator shortcuts
@@ -35,7 +35,7 @@
                                           │▎
                                           │▎  All 41 clock tests pass, and the shortcuts are untouched.
                                           │
-                                          │ ± Changed 2 files  +42 −11                                          ^D diff
+                                          │ ± 2 files changed during this turn  +42 −11                         ^D diff
                                           │
 ──────────────────────────────────────────│──────────────────────────────────────────────── Opus 5.5, High, Full access
  scoreboard  Done  fix/golden-score       │ ❯ Ask anything. @ files, $ skills, / commands
@@ -51,7 +51,7 @@ df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
  g ddddddddddddddddddddddddddddddddd  ddd c                                    hhhhhhhhhhhhhhhhhh
  g dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
- g dddddddddddddddddddddddd            dd c d                 iiiijj
+ g dddddddddddddddddddddddd            dd c d                                  iiiijj
                                           c
  ddddddddddd   dddddddddddd               c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
                                           c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -76,7 +76,7 @@ df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                                           ck
                                           ck
                                           c
-                                          c d                  iiiijjj                                          ddddddd
+                                          c d                                   iiiijjj                         ddddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd
            nnnnnndddddddddddddddddd       c c ddddddddddddddddddddddddddddddddddddddddddd

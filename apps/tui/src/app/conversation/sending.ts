@@ -2,6 +2,7 @@
 import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
+import { removeQueued } from "./marked.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
@@ -76,7 +77,10 @@ export function createSending(desk: Desk): Sending {
     const files = box.files();
     const text = box.text().trim();
     if (text === "" && files.length === 0) {
-      app.fail("A queued message cannot be empty. x removes it.");
+      const entry = handle.get().entries.find((each) => each.key === key);
+      box.leave();
+      desk.go(mode?.back ?? "read");
+      if (entry?.kind === "queued") removeQueued(desk, entry);
       return;
     }
     box.leave("keep");
@@ -236,7 +240,13 @@ export function createSending(desk: Desk): Sending {
     words: (how) => {
       const mode = box.mode();
       if (mode !== null)
-        return mode.kind === "queued" ? "save" : mode.kind === "from" ? "send from here" : "older";
+        return mode.kind === "queued"
+          ? box.text().trim() === "" && box.files().length === 0
+            ? "remove it"
+            : "save"
+          : mode.kind === "from"
+            ? "send from here"
+            : "older";
       if (how === "other" && canSendQueued()) return "send queued";
       if (how === "enter" && numbered() !== null) return "answer";
       if (how === "enter" && answers()) {

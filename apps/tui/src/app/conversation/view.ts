@@ -81,20 +81,22 @@ export function createView(input: {
   };
 
   const items = ({ news, asked, stopped }: Shown) => {
-    const { entries, running, loadingEarlier } = handle.get();
+    const { entries, running, loadingEarlier, canRetryTurn } = handle.get();
+    const failed = canRetryTurn || (!running && app.rowOf(ref)?.status === "failed");
     if (!loadingEarlier) loadingSince = null;
     else if (loadingSince === null) {
       loadingSince = app.clock.now();
       app.clock.later(SLOW_MS, () => app.redraw("data"));
     }
     const slow = loadingSince !== null && app.clock.now() - loadingSince >= SLOW_MS;
-    const by = `${running}:${slow}:${news?.since}:${opens.changes()}:${stopped?.to}:${asked.join("\n")}`;
+    const by = `${running}:${failed}:${slow}:${news?.since}:${opens.changes()}:${stopped?.to}:${asked.join("\n")}`;
     if (arranged?.of !== entries || arranged.by !== by)
       arranged = {
         by,
         of: entries,
         items: arrange(entries, {
           running,
+          failed,
           news,
           loadingEarlier: slow,
           asked,

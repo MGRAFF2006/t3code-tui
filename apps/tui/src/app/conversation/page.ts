@@ -1,5 +1,4 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
-import type { OpenThread } from "../../client/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
@@ -12,9 +11,10 @@ import { createAgents } from "./agents.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
 import { createFacts, threadOptions } from "./facts.ts";
+import { openHit } from "./hit.ts";
 import { createFind } from "./find.ts";
 import { actsOf, editQueued } from "./marked.ts";
-import { firstNew, leaving, type News, newAnswer } from "./news.ts";
+import { firstNew, leaving, type News, newAnswer, placesLeft, type SeenThread } from "./news.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
@@ -65,7 +65,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   /** News since then, until the server's own state was looked at. */
   let looksFor: News | null | undefined;
   /** The thread as the person last saw all of it. */
-  let seenEntries: OpenThread["entries"] | null = null;
+  let seen: SeenThread | null = null;
+  const places = placesLeft(client);
+  const placeKey = `${ref.environmentId}:${ref.threadId}`;
   let left: News | null = null;
   let cameFromList = false;
   let stopped: ArrangeOptions["stopped"] = null;
@@ -223,11 +225,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   };
 
   const showNews = (since: News) => {
-    const { entries } = handle.get();
-    const first = firstNew(entries, since);
+    const { entries, running } = handle.get();
+    const first = firstNew(entries, since, running);
     if (first === null) return;
     news = since;
-    reader.show("new", newAnswer(entries, since) ?? first);
+    const half = since.half?.key === first ? since.half.rows : 0;
+    reader.showNew(newAnswer(entries, since) ?? first, half);
   };
   /** Opened again from the list: like the first time, but the page still knows where it was. */
   const lookFor = () => {
@@ -235,6 +238,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     looksFor = left;
     left = null;
     look();
+  };
+  const leave = () => {
+    if (seen !== null) left ??= leaving(seen, clock.now(), reader.rowsOf);
+    if (left !== null) places.set(placeKey, left);
   };
   const arrive = () => {
     if (!cameFromList || app.page() !== page) return;
@@ -256,12 +263,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         if (now !== null && box.isEmpty() && where === "write") go("request");
       }
       // What was saved here comes first and may lack the news, so the server's state is looked at once too.
-      if (looksFor === undefined)
-        // A thread that began just now was started here, and nobody has left it.
+      if (looksFor === undefined) {
+        const here = places.get(placeKey);
+        const elsewhere = thread.seenAt ?? 0;
         looksFor =
-          thread.seenAt === null || thread.entries[0]!.at > opened - JUST_NOW_MS
-            ? null
-            : { since: thread.seenAt, known: null };
+          here !== undefined && elsewhere < here.since + JUST_NOW_MS
+            ? here
+            : // A thread that began just now was started here, and nobody has left it.
+              thread.seenAt === null || thread.entries[0]!.at > opened - JUST_NOW_MS
+              ? null
+              : { since: thread.seenAt, known: null };
+      }
       if (looksFor !== null && !options.find) {
         const isLive = thread.freshness === "live" && thread.upTo > 0;
         if (news !== looksFor) showNews(looksFor);
@@ -305,9 +317,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   void loadReferences().then(dataCame);
 
   let backTo: { readonly where: Where; readonly scroll: () => void } | null = null;
-  const startFind = (text = "") => {
+  const startFind = (text = "", at: string | null = null) => {
     backTo = { where, scroll: reader.keep() };
-    const from = reader.marked()?.key ?? null;
+    const from = at ?? reader.marked()?.key ?? null;
     box.enter({ kind: "find", key: "find" }, createLine({ text }));
     find.start(from);
     where = "write";
@@ -318,21 +330,15 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     box.leave();
     go(to);
   };
-  if (options.find) {
-    const { text, messageId } = options.find;
-    startFind(text);
-    if (messageId !== null)
-      void handle.reveal(messageId).then((found) => {
-        if (!found.ok) {
-          app.fail(found.message);
-          return;
-        }
-        const entry = handle
-          .get()
-          .entries.find((each) => each.kind === "message" && each.id === messageId);
-        if (entry) reader.show(entry.key);
-      });
-  }
+  const stopHit = options.find
+    ? openHit(handle, options.find, {
+        show: (key, words) => {
+          if (key !== null) reader.show(key);
+          startFind(words, key);
+        },
+        fail: app.fail,
+      })
+    : () => {};
 
   const openInBrowser = () => {
     const marked = where === "read" ? reader.marked() : null;
@@ -433,7 +439,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     drawn: () => {
       const { upTo, loading } = handle.get();
       if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
-      seenEntries = handle.get().entries;
+      seen = handle.get();
       handle.seen(upTo);
     },
     shown: () => {
@@ -442,7 +448,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       left = null;
     },
     hidden: () => {
-      if (seenEntries !== null) left ??= leaving(seenEntries, clock.now());
+      leave();
       if (app.page().places().includes("list")) cameFromList = true;
       handle.hidden();
     },
@@ -617,7 +623,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     options: () => threadOptions(app, handle),
     close: () => {
+      leave();
       for (const stop of stops) stop();
+      stopHit();
       suggesting.close();
       agents.close();
       box.close();

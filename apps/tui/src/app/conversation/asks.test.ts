@@ -70,6 +70,13 @@ it("tries a failed turn again", async () => {
   expect(test.client.open(ref).get().running).toBe(true);
 });
 
+it("says at the end that a turn failed, also without words of T3", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>nightly backup<enter>");
+  await settled(test);
+  expect(test.screen.text()).toContain("✗ The turn failed.");
+});
+
 it("offers the next message in the empty box, to take or to drop", async () => {
   const { test, ref, draft } = await golden();
   while (test.client.open(ref).get().running) test.client.fake.step();

@@ -20,7 +20,7 @@
                                                         │
                                                         │                    Done. The buttons are covered in `controls.test.ts`, both by mouse and by keyboard.
                                                         │
-                                                        │                  ± Changed 1 file  +58 −0                                                                           ^D diff
+                                                        │                  ± 1 file changed during this turn  +58 −0                                                          ^D diff
                                                         │
                                                         │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
                                                         │                    fix it. Leave the operator shortcuts as they are.
@@ -71,7 +71,7 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c                                                     gggggggggggggggggg
                                                         c
-                                                        c                  d                 hhhhii                                                                           ddddddd
+                                                        c                  d                                  hhhhii                                                          ddddddd
                                                         c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
                                                         c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
