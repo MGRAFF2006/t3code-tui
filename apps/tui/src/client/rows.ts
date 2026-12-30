@@ -72,6 +72,15 @@ export const PHASES = {
   unsupported: "blocked",
 } as const satisfies Record<string, Host["phase"]>;
 
+/** Whether every machine that answers told its threads. One that is away, maybe for days, must not hold up the others. */
+export const isWhole = <H extends Pick<Host, "phase">>(
+  hosts: ReadonlyArray<H>,
+  hasTold: (host: H) => boolean,
+): boolean =>
+  hosts.length === 0 ||
+  (hosts.some(hasTold) &&
+    hosts.every((host) => hasTold(host) || !["connecting", "connected"].includes(host.phase)));
+
 /** Every thread this client holds, also those the settled shelf does not list yet. */
 export interface Searchable {
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
@@ -403,8 +412,9 @@ export function createOverviewAtom(input: {
       rowOf: (thread) => row(thread, shelves.get(thread) ?? "active", pinned.has(thread)),
     };
     const isListed = get(input.listedAtom);
-    const live = hosts.every(
-      (host) => get(atoms.shells.stateValueAtom(host.environmentId)).status === "live",
+    const live = isWhole(
+      hosts,
+      ({ environmentId }) => get(atoms.shells.stateValueAtom(environmentId)).status === "live",
     );
     // A machine that never loaded anything has no rows; until then the last run's rows stay.
     const waiting =
