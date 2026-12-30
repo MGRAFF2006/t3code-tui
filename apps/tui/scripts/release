@@ -3,7 +3,7 @@
 #   Without an option it builds, checks and says what it would publish.
 #   --try FOLDER lays the files out as GitHub serves them: python3 -m http.server -d FOLDER 8000, then run the
 #   installer with ZWIRN_SERVER=http://localhost:8000.
-#   --publish creates the pre-release, moves the branch `release` there and tries the public line. Only when the person in charge has said so.
+#   --publish creates the pre-release, moves the branch `published` there and tries the public line. Only when the person in charge has said so.
 # Builds on the test box (docs/box.md), in its worktree ~/t/release. The version is the one in package.json.
 set -euo pipefail
 
@@ -45,6 +45,10 @@ fi
 pushed=yes
 gh api "repos/$repository/commits/$commit" --silent 2>/dev/null || pushed=no
 [ "$mode" != --publish ] || [ $pushed = yes ] || fail "commit $commit is not on $repository yet. Push it first."
+# The public install line reads from the branch `published`, which only goes forward.
+before=$(gh api "repos/$repository/git/ref/heads/published" --jq .object.sha) || fail "$repository has no branch \`published\`."
+git -C "$root" merge-base --is-ancestor "$before" "$commit" 2>/dev/null ||
+  fail "$commit does not follow $before, where the branch \`published\` stands. It would have to be moved by force: look why first."
 
 "$here/box-sync" release
 full=$version+${commit:0:10}
@@ -68,7 +72,7 @@ $title: your T3 Code threads in the terminal, for Linux on x64 and arm64 with gl
 
 **$unofficial**
 
-    curl -fsSL https://raw.githubusercontent.com/$repository/release/apps/tui/scripts/install.sh | sh
+    curl -fsSL https://raw.githubusercontent.com/$repository/published/apps/tui/scripts/install.sh | sh
 
 Later \`$name update\`. \`$name --uninstall\` takes it away again. Licences: \`$name --licenses\` or LICENSES.txt.
 
@@ -94,10 +98,10 @@ case $mode in
       --title "$title $version" --notes "$notes" "$files"/*
     gh release edit "$tag" --repo "$repository" --draft=false
     # From here on the public line brings this one. GitHub goes on serving the old file for some minutes.
-    gh api -X PATCH "repos/$repository/git/refs/heads/release" -f sha="$commit" -F force=true --silent 2>/dev/null ||
-      gh api "repos/$repository/git/refs" -f ref=refs/heads/release -f sha="$commit" --silent
+    gh api -X PATCH "repos/$repository/git/refs/heads/published" -f sha="$commit" -F force=false --silent ||
+      fail "$tag is out, but the branch \`published\` did not move, so the public line still brings the one before."
     for _ in $(seq 20); do
-      curl -fsSL "https://raw.githubusercontent.com/$repository/release/apps/tui/scripts/installer.sh" 2>/dev/null |
+      curl -fsSL "https://raw.githubusercontent.com/$repository/published/apps/tui/scripts/installer.sh" 2>/dev/null |
         cmp -s - "$here/installer.sh" && break
       sleep 30
     done
