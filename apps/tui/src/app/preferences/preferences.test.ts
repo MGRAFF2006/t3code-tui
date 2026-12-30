@@ -132,3 +132,12 @@ it("asks before every setting that deletes something or lets more happen, and ne
     expect(asks(id, free, careful), id).toBe(false);
   }
 });
+
+it("leads from a thread that cannot be shared to the setting of its machine", async () => {
+  const client = createFakeClient();
+  client.fake.refuseSharing({ ok: false, missing: "setting", message: "Guest links are off." });
+  const test = createTestApp({ size: [120, 40], client });
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>share with guest<enter>", "1");
+  expect(test.screen.text()).toContain("Settings   homelab-dev");
+  expect(test.screen.text()).toMatch(/▎ +Guest links/u);
+});
