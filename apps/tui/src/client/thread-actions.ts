@@ -74,6 +74,7 @@ type Actions = Omit<
   | "toggle"
   | "loadEarlier"
   | "detail"
+  | "proposedChange"
   | "images"
   | "models"
   | "close"

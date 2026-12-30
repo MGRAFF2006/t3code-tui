@@ -12,9 +12,12 @@ import {
 import type { ThreadFeedActivity } from "@t3tools/client-runtime/work-log/thread-feed";
 import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import { AuthSettingsWriteScope, sessionGrantsScope } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -32,7 +35,7 @@ import { askActions } from "./areas/asks/live.ts";
 import { failedMessage, watchNext } from "./areas/next/live.ts";
 import type { AttachmentFiles } from "./attachments.ts";
 import { watchSetup } from "./areas/setup/live.ts";
-import { detailText } from "./detail.ts";
+import { detailText, patchText } from "./detail.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
@@ -415,7 +418,15 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const wholeItem = async (activity: ThreadFeedActivity) => {
     const { item, sourceThreadId, sourceItemId } = activity.projectedItem;
     // The text of an edit never comes by itself, and T3 does not count it here.
-    if (!activity.fetchesDetail && item.type !== "file_change") return item;
+    return activity.fetchesDetail || item.type === "file_change"
+      ? fetchItem(item, sourceThreadId, sourceItemId)
+      : item;
+  };
+  const fetchItem = async (
+    item: OrchestrationV2TurnItem,
+    sourceThreadId: ThreadId,
+    sourceItemId: OrchestrationV2TurnItem["id"],
+  ) => {
     const fetched = await executeAtomQuery(
       registry,
       atoms.orchestration.turnItem({
@@ -490,6 +501,20 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       const activity = entries.activityOf(key);
       const item = activity && (await wholeItem(activity));
       return (activity && item && detailText(activity, item)) || null;
+    },
+    proposedChange: async (requestId) => {
+      const data = projection();
+      const native = data?.runtimeRequests.find(({ id }) => id === requestId)?.nativeRequestRef;
+      // The request and the call it is about carry the agent's own number of that call.
+      const item = data?.turnItems.find(
+        ({ type, nativeItemRef }) =>
+          type === "file_change" && native != null && nativeItemRef?.nativeId === native.nativeId,
+      );
+      if (item === undefined) return { ok: true, patch: null };
+      const whole = await fetchItem(item, item.threadId, item.id);
+      return whole === null
+        ? failure("The change could not be loaded. Try again.")
+        : { ok: true, patch: patchText(whole) };
     },
     ...setup.actions,
     ...askActions(services, ref, projection),

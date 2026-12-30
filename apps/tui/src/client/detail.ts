@@ -63,6 +63,13 @@ function editText(item: ItemOf<"file_change">): string {
         .join("\n");
 }
 
+/** null when the item only names its files. */
+export const patchText = (item: OrchestrationV2TurnItem): string | null =>
+  item.type === "file_change" &&
+  (item.diffStr?.trim() || item.oldStr !== undefined || item.newStr !== undefined)
+    ? editText(item)
+    : null;
+
 const questionsText = (item: ItemOf<"user_input_request">) =>
   item.questions
     .map(({ question, options }) =>

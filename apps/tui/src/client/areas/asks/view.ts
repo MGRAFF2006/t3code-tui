@@ -35,6 +35,7 @@ export const openFeedback = ({ visibleTurnItems }: Shown): ReadonlyArray<Feedbac
 const secret = (item: SecretRequestItem): SecretRequest => ({
   kind: "secret",
   id: RuntimeRequestId.make(item.id),
+  createdAt: (item.startedAt ?? item.updatedAt).epochMilliseconds,
   label: item.label,
   reason: item.reason,
   url: secretRequestLink(item)?.href ?? null,
@@ -64,6 +65,7 @@ function feedbackText(item: FeedbackRequestItem, conversation: boolean): string 
 const feedback = (item: FeedbackRequestItem): FeedbackRequest => ({
   kind: "feedback",
   id: RuntimeRequestId.make(item.id),
+  createdAt: (item.startedAt ?? item.updatedAt).epochMilliseconds,
   title: item.preview.subject,
   text: feedbackText(item, false),
   conversation: item.conversationTrace === undefined ? null : feedbackText(item, true),

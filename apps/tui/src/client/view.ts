@@ -74,6 +74,8 @@ function approval(
   return {
     kind: "approval",
     id: request.requestId,
+    createdAt: Date.parse(request.createdAt),
+    about: request.requestKind,
     loading,
     title: loading
       ? "The agent asks for something. Details are still loading."
@@ -95,6 +97,7 @@ function question(request: ThreadPendingUserInput): Request {
   return {
     kind: "question",
     id: request.requestId,
+    createdAt: Date.parse(request.createdAt),
     blocked: request.responseCapability === "not_resumable" ? GONE : null,
     dismissible: request.dismissible,
     questions: request.questions.map((entry) => ({

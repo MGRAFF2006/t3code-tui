@@ -159,6 +159,8 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
   let activities = new Map<string, ThreadFeedActivity>();
   /** Rows and calls keep their identity upstream until they change, so each is turned into entries once. */
   const converted = new WeakMap<ThreadFeedEntry, ReadonlyArray<Body>>();
+  /** What an entry was made from. Its details can change while its line stays the same. */
+  const sources = new WeakMap<Body, Item>();
   const thread = (threadId: ThreadId): ThreadRef => ({ environmentId, threadId });
 
   const elsewhere = (
@@ -386,7 +388,11 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         ];
       case "activity-group": {
         const grouped = row.id.startsWith("work-details:");
-        const entries = row.activities.map((entry) => activity(entry, grouped, source));
+        const entries = row.activities.map((entry) => {
+          const body = activity(entry, grouped, source);
+          sources.set(body, entry.projectedItem.item);
+          return body;
+        });
         if (row.agentToggle)
           entries.push({
             key: `subagents:${row.agentToggle.groupId}`,
@@ -433,8 +439,11 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
           next.set(body.key, before);
           return;
         }
+        const was = before && sources.get(before.body);
         const entry =
-          before && keep(before.entry, { ...body, revision: before.entry.revision } as Entry);
+          before && keep(was, sources.get(body)) === was
+            ? keep(before.entry, { ...body, revision: before.entry.revision } as Entry)
+            : undefined;
         if (entry !== undefined && entry === before?.entry) next.set(body.key, { body, entry });
         else {
           revision += 1;

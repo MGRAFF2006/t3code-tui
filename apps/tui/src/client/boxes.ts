@@ -135,6 +135,7 @@ export function openThread(
     loadEarlier: () => act("loadEarlier"),
     images: (key) => watch.call("images", [key]),
     detail: (key) => watch.call("detail", [key], { otherwise: null }),
+    proposedChange: (id) => watch.call("proposedChange", [id]),
     send: (text, delivery) => send("send", text, delivery, { delivery }),
     redirect: (text, shown) => send("redirect", text, "send", { shown }),
     retryUnconfirmed: (id) => watch.call("retryUnconfirmed", [id]),

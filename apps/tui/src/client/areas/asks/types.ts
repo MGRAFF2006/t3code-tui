@@ -8,6 +8,7 @@ import type { Result } from "../../types.ts";
 export interface SecretRequest {
   readonly kind: "secret";
   readonly id: RuntimeRequestId;
+  readonly createdAt?: number;
   readonly label: string;
   readonly reason: string;
   /** Where one gets it. */
@@ -30,6 +31,7 @@ export interface SecretRequest {
 export interface FeedbackRequest {
   readonly kind: "feedback";
   readonly id: RuntimeRequestId;
+  readonly createdAt?: number;
   readonly title: string;
   /** Exactly what `send` sends. */
   readonly text: string;

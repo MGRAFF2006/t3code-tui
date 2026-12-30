@@ -14,6 +14,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
   ProviderApprovalDecision,
   ProviderInteractionMode,
+  ProviderRequestKind,
   RuntimeMode,
 } from "@t3tools/contracts/providerPolicy";
 import type { TerminalArea } from "./areas/terminals/types.ts";
@@ -152,6 +153,10 @@ export type Request =
   | {
       readonly kind: "approval";
       readonly id: RuntimeRequestId;
+      /** When the agent asked. Always there from T3; only a request made up for a test may lack it. */
+      readonly createdAt?: number;
+      /** For "file-change" `proposedChange` knows more than the paths in `detail`, for some agents. */
+      readonly about?: ProviderRequestKind;
       readonly title: string;
       /** The agent asked, but what it wants to do has not arrived yet. Until then only a refusal is possible. */
       readonly loading: boolean;
@@ -172,6 +177,7 @@ export type Request =
   | {
       readonly kind: "question";
       readonly id: RuntimeRequestId;
+      readonly createdAt?: number;
       readonly blocked: string | null;
       /** The person may close it without answering. */
       readonly dismissible: boolean;
@@ -385,6 +391,13 @@ export interface ThreadHandle
   images(key: string): Promise<ToolImages>;
   /** Full text of an entry, an edit as a patch. null when there is none or it cannot be read now. */
   detail(key: string): Promise<string | null>;
+  /**
+   * What an approval about "file-change" would change, as a patch. A null patch means that T3 does not know it: Claude
+   * hands T3 the new text only after the change, so until then there are just the paths. Codex says it while it asks.
+   */
+  proposedChange(
+    requestId: string,
+  ): Promise<{ readonly ok: true; readonly patch: string | null } | Failure>;
   /** Takes the draft's attachments along. Storing the message and removing the draft is one step on disk. */
   send(text: string, delivery: Delivery): Promise<SendResult>;
   /**

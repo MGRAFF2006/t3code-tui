@@ -44,6 +44,27 @@ it("gives an entry a new revision when it changed and only then", () => {
   expect(show()).toBe(after);
 });
 
+it("gives an entry a new revision when only its details changed", () => {
+  const { thread } = fakeEntries().find((entry) => entry.row.status === "working")!;
+  thread.command("npm test", "3 passed");
+  const { build } = createEntries(EnvironmentId.make("env"), 0);
+  const show = (output: string) => {
+    const visibleTurnItems = thread.projection.visibleTurnItems.map((row) =>
+      row.item.type === "command_execution" && row.item.input === "npm test"
+        ? { ...row, item: { ...row.item, output } }
+        : row,
+    );
+    const feed = createFeed();
+    const read = () =>
+      feed.build({ projection: { ...thread.projection, visibleTurnItems }, hasEarlier: false });
+    for (const row of read()) if (row.type === "work-toggle") feed.toggle(row.groupId);
+    return build(source(read())).findLast((entry) => entry.kind === "tool")!;
+  };
+  const first = show("3 passed");
+  expect(show("3 passed")).toBe(first);
+  expect(show("4 passed").revision).toBeGreaterThan(first.revision);
+});
+
 it("puts the changes of a turn behind its last entry", () => {
   const { thread } = fakeEntries().find((entry) => entry.row.title.startsWith("Move member"))!;
   const feed = createFeed();

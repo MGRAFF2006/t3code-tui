@@ -417,6 +417,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       });
       return typeof found === "string" ? found : null;
     },
+    proposedChange: () =>
+      simulation.act("proposedChange", environmentId, () => ({ ok: true as const, patch: null })),
     send: async (text, delivery) =>
       text.trim() === "" && draft.attachments.get().length === 0
         ? fail("Write a message first.")
