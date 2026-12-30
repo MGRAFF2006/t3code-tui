@@ -52,10 +52,7 @@ import {
   withoutProviderVariable,
 } from "@t3tools/client-runtime/provider-secret-forms";
 import { nextProviderConfigWithFieldValue } from "@t3tools/client-runtime/provider-settings-form";
-import {
-  configuredSecretSources,
-  type SecretSettingDraft,
-} from "@t3tools/client-runtime/secret-request";
+import { configuredSecretSources } from "@t3tools/client-runtime/secret-request";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
   AuthProvidersManageScope,
@@ -68,7 +65,6 @@ import {
   ProviderInstanceId,
   type ProviderInstanceMutation,
 } from "@t3tools/contracts/providerInstance";
-import { SecretProviderId } from "@t3tools/contracts/secretReference";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as Equal from "effect/Equal";
@@ -79,14 +75,8 @@ import { act, type Asker } from "../../ask.ts";
 import { commandResult, done, failure, notConnected } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
-import type {
-  AgentKind,
-  AgentSettings,
-  AgentSettingsArea,
-  AgentSettingsState,
-  NewSecret,
-} from "./types.ts";
-import { argumentsOf, fieldsOf, variablesOf } from "./view.ts";
+import type { AgentKind, AgentSettings, AgentSettingsArea, AgentSettingsState } from "./types.ts";
+import { argumentsOf, draftOf, fieldsOf, variablesOf } from "./view.ts";
 
 const GONE = "This agent is not on that machine any more.";
 const NOT_SAVED = "The agent's settings could not be saved.";
@@ -94,11 +84,6 @@ const NO_FIELD = "This setting is not there any more.";
 const CHATGPT = "chatgpt";
 const CATCH_UP_MS = 3_000;
 const QUIET = { reportFailure: false } as const;
-
-const draftOf = (secret: NewSecret): SecretSettingDraft =>
-  "value" in secret
-    ? { sourceId: null, text: secret.value }
-    : { sourceId: SecretProviderId.make(secret.source), text: secret.reference };
 
 export function createAgentSettings(services: Asker): AgentSettingsArea {
   const { atoms, registry, hostLabel } = services;

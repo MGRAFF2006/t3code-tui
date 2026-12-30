@@ -69,6 +69,7 @@ const CONFIG_PARTS = {
   providerCatalogDigests: true,
   providerStatusDeltas: true,
   modelCapabilityProfiles: true,
+  usageLimitSources: true,
 } as const;
 
 export const layer = (folders: ClientFolders, ssh: SshQuestions, { activity }: Attention) => {

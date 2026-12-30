@@ -24,6 +24,12 @@ import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Scripts, ScriptsState } from "./areas/scripts/types.ts";
 import type { Tools, ToolsState } from "./areas/tools/types.ts";
 import type { Secrets, SecretsState } from "./areas/secrets/types.ts";
+import type {
+  Generators,
+  GeneratorsState,
+  LimitSources,
+  LimitSourcesState,
+} from "./areas/services/types.ts";
 import type { AgentSettings, AgentSettingsState } from "./areas/agent-settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
@@ -54,6 +60,8 @@ const NOTHING_COUNTED: Omit<UsageState, "days"> = {
   questions: [],
 };
 
+const NO_SERVICES = { loading: true, locked: null, items: [] } as const;
+
 export const machineBoxes = (
   bridge: Bridge,
 ): Pick<
@@ -63,6 +71,8 @@ export const machineBoxes = (
   | "tools"
   | "secrets"
   | "agentSettings"
+  | "generators"
+  | "limitSources"
   | "providers"
   | "signInAgent"
   | "usage"
@@ -323,6 +333,20 @@ export const machineBoxes = (
           storesReferences: false,
         }),
         ["save", "remove", "check"],
+      ),
+    generators: (environmentId) =>
+      forward<GeneratorsState, Generators>(
+        bridge.watch<"generators", GeneratorsState>("generators", [environmentId], NO_SERVICES),
+        ["save", "setOn", "remove", "test"],
+      ),
+    limitSources: (environmentId) =>
+      forward<LimitSourcesState, LimitSources>(
+        bridge.watch<"limitSources", LimitSourcesState>(
+          "limitSources",
+          [environmentId],
+          NO_SERVICES,
+        ),
+        ["save", "setOn", "remove"],
       ),
     agentSettings: (environmentId, id) =>
       forward<AgentSettingsState, AgentSettings>(

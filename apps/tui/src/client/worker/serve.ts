@@ -46,6 +46,8 @@ const OPEN: {
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
   secrets: (client, environmentId) => client.secrets(environmentId),
+  generators: (client, environmentId) => client.generators(environmentId),
+  limitSources: (client, environmentId) => client.limitSources(environmentId),
   agentSettings: (client, environmentId, id) => client.agentSettings(environmentId, id),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),

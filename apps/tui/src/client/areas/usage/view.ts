@@ -7,6 +7,7 @@ import { getProviderClient } from "@t3tools/client-runtime/provider-clients";
 import type { UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts/usage";
 import { enumerateDays, enumerateHourStarts } from "@t3tools/shared/usageFormat";
 import {
+  collectHttpQuotaSources,
   collectLimitAccounts,
   collectLimitPools,
   displayLimitWindows,
@@ -66,7 +67,34 @@ export function limitRows(
         })),
     };
   });
-  return { limits, limitNotes: collectLimitNotices(presentations) };
+  const quotas = collectHttpQuotaSources(presentations).flatMap(
+    ({ key, id, label: source, checkedAt, quotaAccounts = [] }) =>
+      quotaAccounts.map((account): AccountLimits => ({
+        id: `${key}:${account.id}`,
+        driver: "",
+        name: account.label,
+        email: null,
+        plan: null,
+        machines: [...presentations.values()]
+          .filter(({ serverConfig }) =>
+            serverConfig?.usageLimitSources?.some((reading) => reading.id === id),
+          )
+          .map(({ entry }) => entry.target.label),
+        source,
+        checkedAt,
+        windows: account.windows.map((window) => ({
+          id: window.id,
+          label: window.label,
+          used: 100 - remainingPercent(window),
+          left: remainingPercent(window),
+          resetsAt: window.resetsAt ?? null,
+          pace: null,
+          evenLeft: null,
+        })),
+        resets: [],
+      })),
+  );
+  return { limits: [...limits, ...quotas], limitNotes: collectLimitNotices(presentations) };
 }
 
 export function countedRows(

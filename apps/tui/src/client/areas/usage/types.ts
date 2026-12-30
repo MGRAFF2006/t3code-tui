@@ -19,6 +19,7 @@ export interface LimitWindow {
 /** One account. The same one on several machines is one row. */
 export interface AccountLimits {
   readonly id: string;
+  /** Empty when only the source knows what it is. */
   readonly driver: string;
   readonly name: string;
   readonly email: string | null;

@@ -47,6 +47,7 @@ import type { ScriptArea } from "./areas/scripts/types.ts";
 import type { ToolArea } from "./areas/tools/types.ts";
 import type { SecretActions, SecretArea } from "./areas/secrets/types.ts";
 import type { AgentSettingsArea } from "./areas/agent-settings/types.ts";
+import type { ServiceArea } from "./areas/services/types.ts";
 import type { EarlierArea } from "./areas/earlier/types.ts";
 import type { WorkflowDefinitionArea } from "./areas/workflows/definitions.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
@@ -557,6 +558,7 @@ export interface T3Client
     ToolArea,
     SecretArea,
     AgentSettingsArea,
+    ServiceArea,
     EarlierArea,
     WorkflowDefinitionArea,
     ProvidersArea,

@@ -7,13 +7,20 @@ import {
   readProviderConfigBoolean,
   readSelectValue,
 } from "@t3tools/client-runtime/provider-settings-form";
+import type { SecretSettingDraft } from "@t3tools/client-runtime/secret-request";
+import { SecretProviderId } from "@t3tools/contracts/secretReference";
 import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
-import type { AgentField, AgentVariable, KeptSecret } from "./types.ts";
+import type { AgentField, AgentVariable, KeptSecret, NewSecret } from "./types.ts";
 
-const kept = (saved: unknown, stored: boolean): KeptSecret =>
+export const keptOf = (saved: unknown, stored: boolean): KeptSecret =>
   isSecretReference(saved)
     ? { kind: "reference", source: saved.provider, reference: saved.reference }
     : { kind: stored ? "stored" : "none" };
+
+export const draftOf = (secret: NewSecret): SecretSettingDraft =>
+  "value" in secret
+    ? { sourceId: null, text: secret.value }
+    : { sourceId: SecretProviderId.make(secret.source), text: secret.reference };
 
 export function fieldsOf(is: ProviderInstanceDescription): ReadonlyArray<AgentField> {
   const { instance, configFields, locks, definition, row } = is;
@@ -27,7 +34,7 @@ export function fieldsOf(is: ProviderInstanceDescription): ReadonlyArray<AgentFi
         example: setting.placeholder ?? null,
         kind: {
           type: "secret",
-          now: kept(setting.saved, setting.stored),
+          now: keptOf(setting.saved, setting.stored),
           takesReference: setting.acceptsReference,
         },
         locked: setting.managedReason ?? null,
@@ -94,7 +101,7 @@ export const variablesOf = ({
     name,
     secret: sensitive,
     value: sensitive || typeof value !== "string" ? "" : value,
-    now: kept(
+    now: keptOf(
       value,
       valueRedacted === true || (sensitive && typeof value === "string" && value !== ""),
     ),

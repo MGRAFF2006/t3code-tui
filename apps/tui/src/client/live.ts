@@ -23,6 +23,7 @@ import { createScripts } from "./areas/scripts/live.ts";
 import { createTools } from "./areas/tools/live.ts";
 import { createSecrets } from "./areas/secrets/live.ts";
 import { createAgentSettings } from "./areas/agent-settings/live.ts";
+import { createServices } from "./areas/services/live.ts";
 import { createEarlier } from "./areas/earlier/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
 import { createGuests } from "./areas/guests/live.ts";
@@ -235,6 +236,7 @@ export function startLive(
     ...createTools(services),
     ...createSecrets(services),
     ...createAgentSettings(services),
+    ...createServices(services),
     ...createEarlier(services, projects.addProject),
     ...createSchedule(services),
     ...createAccess(services),

@@ -256,6 +256,8 @@ const PASSED_ON = [
   "disbandGroup",
   "moveGroup",
   "suggestedScripts",
+  "generatorPresets",
+  "generatorModels",
   "agentKinds",
   "addAgent",
   "earlierSessions",
