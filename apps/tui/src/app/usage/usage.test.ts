@@ -30,7 +30,7 @@ it("counts another period, and an agent only after a yes", async () => {
   const test = createTestApp({ size: [120, 60] });
   await test.play(OPEN, "o1");
   expect(test.screen.text()).toContain("By hour");
-  await test.play("nn", "<enter>", "y");
+  await test.play("nnn", "<enter>", "y");
   expect(test.screen.text()).toContain("OpenCode is counted.");
   expect(test.screen.text()).not.toContain("May T3 Code read");
 });

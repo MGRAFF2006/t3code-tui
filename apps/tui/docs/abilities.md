@@ -133,7 +133,6 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 The only list of it. Whoever finds something missing writes it here, and takes it out with the commit that brings it. `[data]` waits
 for a call of the client, `[page]` has the call and no page.
 
-- `[page]` The line under limits that could not be read, in Usage, which leads to their usage source.
 - `[data]` Browser profiles, a size limit for attached images, dictating and reading aloud, and defaults for shells. T3 keeps the first,
   and whether closing a shell asks, with each client and not on the machine.
 

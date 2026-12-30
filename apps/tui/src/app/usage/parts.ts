@@ -31,13 +31,24 @@ export type About =
   | { readonly kind: "question"; readonly question: UsageQuestion }
   | { readonly kind: "model"; readonly model: string }
   | { readonly kind: "prices" }
+  | { readonly kind: "source"; readonly source: BrokenSource }
   | { readonly kind: "text" };
+/** A usage source that could not be read. */
+export interface BrokenSource {
+  /** Its row in Providers. */
+  readonly key: string;
+  readonly name: string;
+  readonly problem: string;
+}
 export type Piece = ReaderPiece<About>;
 
 /** What is known of the prices, beside what was counted. */
 export interface Costs {
   readonly own: ReadonlyMap<string, OwnPrice>;
   readonly fetched: Fetched | null;
+}
+export interface Beside extends Costs {
+  readonly sources: ReadonlyArray<BrokenSource>;
 }
 
 const TEXT: About = { kind: "text" };
@@ -126,8 +137,18 @@ const text = (
 const heading = (key: string, words: string): Piece =>
   text(key, () => [row(null, [bold(words)])], { markable: false });
 
-function limits(state: UsageState, now: number): ReadonlyArray<Piece> {
-  if (state.limits.length + state.limitNotes.length + state.questions.length === 0) return [];
+function limits(
+  state: UsageState,
+  now: number,
+  sources: ReadonlyArray<BrokenSource>,
+): ReadonlyArray<Piece> {
+  const { limits: known, questions } = state;
+  // T3 has a note for those too, as `quota.lan: …`. Ours leads there.
+  const limitNotes = state.limitNotes.filter(
+    (note) =>
+      !sources.some(({ name }) => note.startsWith(`${name}: `) || note.includes(` · ${name}: `)),
+  );
+  if (known.length + limitNotes.length + questions.length + sources.length === 0) return [];
   return [
     heading("limits", "Limits"),
     ...state.limits.map((account, index): Piece => ({
@@ -148,12 +169,24 @@ function limits(state: UsageState, now: number): ReadonlyArray<Piece> {
         }),
       },
     })),
-    ...state.limitNotes.map((note, index) =>
+    ...limitNotes.map((note, index) =>
       text(`note:${note}`, (width) => paragraph(note, width, { style: QUIET }), {
         tight: index > 0,
         markable: false,
       }),
     ),
+    ...sources.map((source, index): Piece => ({
+      about: { kind: "source", source },
+      part: {
+        tight: index > 0,
+        stop: true,
+        block: block(`source:${source.key}`, (width) =>
+          paragraph(`${source.name} could not be read. What it said last stays.`, width, {
+            symbol: icon("failed"),
+          }),
+        ),
+      },
+    })),
     ...state.questions.map((question): Piece => ({
       about: { kind: "question", question },
       part: {
@@ -296,7 +329,8 @@ function counted(state: UsageState, costs: Costs, now: number): ReadonlyArray<Pi
   ];
 }
 
-export const usagePieces = (state: UsageState, now: number, costs: Costs): ReadonlyArray<Piece> => [
-  ...limits(state, now),
-  ...counted(state, costs, now),
-];
+export const usagePieces = (
+  state: UsageState,
+  now: number,
+  beside: Beside,
+): ReadonlyArray<Piece> => [...limits(state, now, beside.sources), ...counted(state, beside, now)];

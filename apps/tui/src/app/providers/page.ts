@@ -28,7 +28,8 @@ export interface ProvidersPage extends Page {
   readonly service: () => Marked | null;
 }
 
-export function createProvidersPage(app: App): ProvidersPage {
+/** `first` is the row to mark. */
+export function createProvidersPage(app: App, first: string | null = null): ProvidersPage {
   const agents = (): ReadonlyArray<Agent> =>
     list.hosts().flatMap((host) =>
       providersOf(app, host.environmentId)
@@ -93,6 +94,7 @@ export function createProvidersPage(app: App): ProvidersPage {
     enter: () => enter(),
   });
 
+  if (first !== null) list.show(first);
   return {
     key: "providers",
     agent,

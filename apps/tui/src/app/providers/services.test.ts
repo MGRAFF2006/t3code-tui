@@ -41,3 +41,11 @@ it("turns one off, and asks before it removes one", async () => {
   await test.play("y");
   expect(test.screen.text()).toContain("Club server is removed.");
 });
+
+it("Usage names a source that could not be read and leads to it", async () => {
+  const test = createTestApp({ size: [80, 40] });
+  await test.play("<ctrl+k>usage<enter>");
+  expect(test.screen.text()).toContain("quota.lan could not be read.");
+  await test.play("<home>nn", "<enter>");
+  expect(test.screen.text()).toMatch(/▎✗ quota\.lan/u);
+});

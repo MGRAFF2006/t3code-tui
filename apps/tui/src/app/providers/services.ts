@@ -67,6 +67,8 @@ export interface Marked {
   readonly one: Any;
 }
 
+const keyOf = ({ sort, host, one }: Marked) => `${sort.key}:${host.environmentId}:${one.id}`;
+
 export interface ServiceRows {
   readonly items: () => ReadonlyArray<Item>;
   readonly at: (mark: string | null) => Marked | null;
@@ -88,7 +90,6 @@ export function createServiceRows(app: App): ServiceRows {
         .get()
         .items.map((one) => ({ sort, host, one })),
     );
-  const keyOf = ({ sort, host, one }: Marked) => `${sort.key}:${host.environmentId}:${one.id}`;
   const isBad = ({ one }: Marked) => one.on && one.problem !== null;
   const isOpen = (sort: Sort) => chosen.get(sort.key) ?? all(sort).some(isBad);
   const at = (mark: string | null) =>
@@ -383,6 +384,16 @@ function addService(app: App, sort: Sort): void {
         .map((host) => ({ key: host.environmentId, title: host.label, run: () => add(host) })),
   });
 }
+export const brokenSources = (app: App) =>
+  connectedHosts(app).flatMap((host) =>
+    SOURCES.live(app, host)
+      .get()
+      .items.flatMap((one) =>
+        one.on && one.problem !== null
+          ? [{ key: keyOf({ sort: SOURCES, host, one }), name: one.name, problem: one.problem }]
+          : [],
+      ),
+  );
 export const addTextGenerator = (app: App) => addService(app, GENERATORS);
 
 function turn(app: App, { sort, host, one }: Marked): void {

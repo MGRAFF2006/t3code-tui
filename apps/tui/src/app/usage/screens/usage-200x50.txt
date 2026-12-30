@@ -13,6 +13,8 @@
  ○ Refactor the alert rules         homelab          1d │
                                                         │                    Cursor: Could not read limits.
  ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │                  ✗ quota.lan could not be read. What it said last stays.
+                                                        │
                                                         │                  ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage history, and uses its Go key to
                                                         │                    check limits.
                                                         │
@@ -45,8 +47,6 @@
                                                         │                    Thu 2026-12-24  ─────────────────────────────────                                        54M      $36.00
                                                         │                    Wed 2026-12-23  ───────                                                                  12M       $8.00
                                                         │
-                                                        │
-                                                        │
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  scoreboard  Pinned                                     │                  Max 20x, on homelab-dev, read 1m ago
  ↑↓ move   o period   n p next, previous   Esc back                                                                                                                                          ? all keys
@@ -64,6 +64,8 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  g dddddddddddddddddddddddd         ddddddd          dd c
                                                         c                    dddddddddddddddddddddddddddddd
  ddddddddddd   dddddddddddd                             c
+                                                        c                  i
+                                                        c
                                                         c                  j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         c                    ddddddddddddd
                                                         c
@@ -95,8 +97,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                                    ffffffffffffffffff
                                                         c                                    fffffffffffffffffffffffffffffffff
                                                         c                                    fffffff
-                                                        c
-                                                        c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddd                                     c                  dddddddddddddddddddddddddddddddddddd

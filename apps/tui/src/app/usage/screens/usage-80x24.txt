@@ -13,15 +13,15 @@
 
    Cursor: Could not read limits.
 
+ ✗ quota.lan could not be read. What it said last stays.
+
  ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
    history, and uses its Go key to check limits.
 
    Last 7 days
    186M tokens, 63 sessions, at least $124.00 at API prices, not what your
    subscriptions cost
-   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered, 1.86M
-   of that thinking
- ↓ 25 more ─────────────────────────────────────────────────────────────────────
+ ↓ 27 more ─────────────────────────────────────────────────────────────────────
  Max 20x, on homelab-dev, read 1m ago
  ↑↓ move   o period   n p next, previous   Esc back                  ? all keys
 --------------------------------------------------------------------------------
@@ -38,14 +38,14 @@ e                                                     bbbbbbbbbbbbbbbbbbbbbbbbb
 
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
+ g
+
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
    aaaaaaaaaaa
    aaaaaaaaaaa                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbb
  bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   abbbbbbb   aaabbbbbbbbbbbbbbb   aaabbbbb                  abbbbbbbbb

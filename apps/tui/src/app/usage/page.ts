@@ -1,6 +1,6 @@
 /** Usage: how much of each subscription is left, and what the agents used on all machines. */
 import type { UsagePeriod, UsageState } from "../../client/areas/usage/types.ts";
-import { quiet } from "../../ui/blocks/text.ts";
+import { inked, quiet } from "../../ui/blocks/text.ts";
 import { age } from "../format.ts";
 import { createReader } from "../reader.ts";
 import type { App, HintEntry, Page } from "../types.ts";
@@ -12,6 +12,8 @@ import {
   ownPrices,
   priceWords,
 } from "./prices.ts";
+import { createProvidersPage } from "../providers/page.ts";
+import { brokenSources } from "../providers/services.ts";
 import { type About, PERIODS, type Piece, usagePieces } from "./parts.ts";
 
 /** The day changes and limits run out while nothing else happens. */
@@ -45,15 +47,17 @@ export function createUsagePage(app: App): UsagePage {
     const now = app.clock.now();
     const minute = Math.floor(now / MINUTE);
     const own = ownPrices(app);
-    const costs = JSON.stringify([[...own.values()], fetched]);
+    const sources = brokenSources(app);
+    const costs = JSON.stringify([[...own.values()], fetched, sources]);
     if (drawn?.of !== of || drawn.minute !== minute || drawn.costs !== costs)
-      drawn = { of, minute, costs, pieces: usagePieces(of, now, { own, fetched }) };
+      drawn = { of, minute, costs, pieces: usagePieces(of, now, { own, fetched, sources }) };
     return drawn.pieces;
   };
   const enterWords = (now: About | null) => {
     if (now?.kind === "question") return "answer";
     if (now?.kind === "model") return "price";
     if (now?.kind === "prices") return "fetch prices";
+    if (now?.kind === "source") return "go to it";
     return now?.kind === "account" && now.account.resets.length > 0 ? "use a reset" : null;
   };
   /** The costs are counted again with the new prices. */
@@ -78,6 +82,7 @@ export function createUsagePage(app: App): UsagePage {
         recount,
       );
     if (now?.kind === "prices") newest();
+    if (now?.kind === "source") app.push(createProvidersPage(app, now.source.key));
     if (now?.kind === "question") {
       const { id, name, machine, explanation } = now.question;
       const answer = (allow: boolean) =>
@@ -191,6 +196,7 @@ export function createUsagePage(app: App): UsagePage {
     moves,
     foot: () => {
       const now = about();
+      if (now?.kind === "source") return [inked(now.source.problem, "woke")];
       if (now?.kind === "prices")
         return [quiet("Enter gets the newest. They change what is shown, never what is paid.")];
       if (now?.kind === "model") {

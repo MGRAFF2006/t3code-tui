@@ -1,8 +1,8 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Usage   Last 7 days                                           2 need you ^G
-──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 9 lines
-   Größere Anzeige für 日本語 names…   1h │   Cursor: Could not read limits.
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 11 lines
+   Größere Anzeige für 日本語 names…   1h │ ✗ quota.lan could not be read. What it said last stays.
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
  ○ Watch the restore run               5m │   history, and uses its Go key to check limits.
@@ -42,16 +42,16 @@
  ↑↓ move   o period   n p next, previous   Esc back                                                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c   dddddddddddddddddddddddddddddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c f
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddd
- g ddddddddddddddddddddd               dd c   ddddddddddddddddddddddddddddddddddddddddddddd
- g ddddddddddddddddddddddddddddddddd  ddd c
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   aaaaaaaaaaa
- g dddddddddddddddddddddddddddddd      dd c   aaaaaaaaaaa                               ddddddddddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddd
+ h ddddddddddddddddddddd               dd c   ddddddddddddddddddddddddddddddddddddddddddddd
+ h ddddddddddddddddddddddddddddddddd  ddd c
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   aaaaaaaaaaa
+ h dddddddddddddddddddddddddddddd      dd c   aaaaaaaaaaa                               ddddddddddddddddddddddddddddd
    ddddddddddddddddddddddddddddddddd   dd c   dddddddddddddddddd
- g dddddddddddddddddddddddd            dd c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ h dddddddddddddddddddddddd            dd c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c   dddddddddddddddddddddd
  ddddddddddd   dddddddddddd               c
                                           c d
@@ -71,13 +71,13 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c   aaaaaa
-                                          ci                  iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-                                          ci                  iiiiiiiiiiii
-                                          ci  dddddddddddddd
-                                          ci  dddddddddddddd
-                                          ci                  iiiiiiiiiiiiiii
-                                          ci                  iiiiiiiiiiiiiiiiiiiiiiiiiii
-                                          ci                  iiiiii
+                                          cj                  jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+                                          cj                  jjjjjjjjjjjj
+                                          cj  dddddddddddddd
+                                          cj  dddddddddddddd
+                                          cj                  jjjjjjjjjjjjjjj
+                                          cj                  jjjjjjjjjjjjjjjjjjjjjjjjjjj
+                                          cj                  jjjjjj
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddd                       c
  aaddddd   addddddd   aaaddddddddddddddd   aaaddddd                                                          addddddddd
@@ -87,7 +87,8 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  needs
-g  quiet bold
-h  done bold
-i  accent
+f  failed
+g  needs
+h  quiet bold
+i  done bold
+j  accent
