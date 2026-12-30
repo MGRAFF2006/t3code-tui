@@ -226,7 +226,13 @@ export function variantOf(item: Item, context: BlockContext): string {
 function ownVariant(item: Item, context: BlockContext): string {
   const { now, opens, folder, diffKey } = context;
   const second = Math.floor(now / 1_000);
-  if (item.kind === "earlier" || item.kind === "stopped" || item.kind === "failed") return "";
+  if (
+    item.kind === "earlier" ||
+    item.kind === "fresh" ||
+    item.kind === "stopped" ||
+    item.kind === "failed"
+  )
+    return "";
   if (item.kind === "new") return age(item.since, now);
   if (item.kind === "agents")
     return `${item.open}:${item.total}:${item.active}:${item.agents.map((agent) => agent.revision)}:${item.active > 0 ? second : ""}`;
@@ -290,6 +296,8 @@ export const makeBlock = (
         }),
       ]);
     }
+    case "fresh":
+      return block(item.key, (width) => [divider("The agent began anew here", width, {})]);
     case "stopped": {
       const { from, to } = item;
       const words = `${item.byRestart ? BY_RESTART : "You stopped"}${from === null ? "" : ` after ${running(from, to)}`}`;

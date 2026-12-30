@@ -3,6 +3,7 @@ import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
+import { isFresh, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
 import { removeQueued } from "./marked.ts";
 import type { Question } from "./request-types.ts";
@@ -59,7 +60,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const deliver = (how: "enter" | "other"): Delivery => {
     const { running, deliveries } = handle.get();
     if (!running) return "send";
-    if (declines() > 0) return "queue";
+    // T3 never puts such a message into a turn that runs.
+    if (declines() > 0 || isFresh(desk)) return "queue";
     const enter = app.settings().enterWhileWorking;
     const wanted = how === "enter" ? enter : enter === "queue" ? "steer" : "queue";
     return deliveries.includes(wanted)
@@ -311,8 +313,11 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       const delivery = deliver(how);
+      const fresh = isFresh(desk);
+      setFresh(desk, false);
       go(async (text) => {
-        const sent = await handle.send(text, delivery);
+        const sent = await handle.send(text, delivery, { fresh });
+        if (!sent.ok && fresh) setFresh(desk, true);
         if (sent.ok && delivery === "steer" && sent.delivery === "queue")
           app.say("Queued, because the agent takes nothing in the middle of this.");
         return sent;
@@ -382,6 +387,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           : "Enter declines this and sends your message";
       }
       if (answers()) return "Enter answers with these words";
+      if (isFresh(desk))
+        return width < 70
+          ? "The agent begins anew"
+          : "The agent begins anew and sees nothing from before";
       const question = besides();
       if (question !== null)
         return question.closes

@@ -3,6 +3,7 @@ import type { KeyEvent } from "../../term/types.ts";
 import { fromText } from "../../ui/editor/document.ts";
 import type { Mode } from "./box.ts";
 import { editQueued } from "./marked.ts";
+import { isFresh, toggleFresh } from "./fresh.ts";
 import { suggested } from "./status.ts";
 import type { Desk } from "./types.ts";
 
@@ -11,6 +12,10 @@ export function boxKey(desk: Desk, event: KeyEvent): boolean {
   const { box, find, handle } = desk;
   if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
     find.go(event.key === "up" ? "older" : "newer");
+    return true;
+  }
+  if (event.key === "backspace" && box.mode() === null && box.isEmpty() && isFresh(desk)) {
+    toggleFresh(desk);
     return true;
   }
   const next = suggested(desk);

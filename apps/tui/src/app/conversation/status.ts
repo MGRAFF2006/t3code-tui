@@ -9,6 +9,7 @@ import type { HintEntry, Page, Status } from "../types.ts";
 import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
 import { shareWords } from "./share.ts";
+import { isFresh } from "./fresh.ts";
 import { goneFrom, moveWords } from "./moved.ts";
 import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
@@ -168,14 +169,17 @@ export function placeholderOf(desk: Desk): string {
   const { queuePaused, entries } = handle.get();
   if (queuePaused && entries.some((entry) => entry.kind === "queued"))
     return "A new message starts the queue again too";
+  if (isFresh(desk)) return "The next message begins anew, the agent forgets what was said";
   return suggested(desk) ?? PLACEHOLDER;
 }
 
 /** What the agent expects to be asked next. It stands in the empty box, and → takes it. */
-export const suggested = ({ handle, box, requests }: Desk): string | null =>
-  box.mode() === null && box.isEmpty() && requests.current() === null && !handle.get().running
-    ? handle.get().suggestedPrompt
-    : null;
+export const suggested = (desk: Desk): string | null => {
+  const { handle, box, requests } = desk;
+  const isFree = box.mode() === null && box.isEmpty() && requests.current() === null;
+  // It would speak of what the agent is about to forget.
+  return isFree && !isFresh(desk) && !handle.get().running ? handle.get().suggestedPrompt : null;
+};
 
 /** What Enter needs in an empty box: a letter answers an approval from here too, without the way over Tab. */
 function answersFor({ box, requests }: Desk): ReadonlyArray<HintEntry> {
@@ -275,6 +279,7 @@ export function hintsOf(
   const needsNewLine =
     !desk.app.capabilities().fullKeyboard && !box.isEmpty() && !box.text().includes("\n");
   return [
+    ...(box.isEmpty() && isFresh(desk) ? [{ keys: "⌫", label: "keep what was said" }] : []),
     ...(suggested(desk) === null
       ? answersFor(desk)
       : [

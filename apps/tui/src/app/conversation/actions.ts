@@ -1,6 +1,7 @@
 /** The keys of the box and of the marked thing. */
 import type { Action, App } from "../types.ts";
 import { boxActions } from "./box-more.ts";
+import { freshActions } from "./fresh.ts";
 import { moreActions } from "./more.ts";
 import { shareActions } from "./share.ts";
 import { stashActions } from "./stash.ts";
@@ -105,3 +106,4 @@ export const conversationActions: ReadonlyArray<Action> = [
   ...boxActions,
   ...moreActions,
 ];
+  ...freshActions,

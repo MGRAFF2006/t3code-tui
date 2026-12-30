@@ -136,3 +136,41 @@ it("opens a pull request that a message names", async () => {
     expect(test.screen.row(0)).toContain("41");
   });
 });
+
+describe("/clear", () => {
+  const golden = async () => {
+    const test = createTestApp();
+    await test.play("<ctrl+k>golden<enter>");
+    const ref = test.app.page().thread!()!;
+    return { test, ref };
+  };
+
+  it("begins anew with the next message, and ⌫ takes that back", async () => {
+    const { test, ref } = await golden();
+    const fresh = () => test.client.open(ref).get().freshStarts.length;
+    await test.play("/clear<enter>");
+    expect(test.screen.text()).toContain("❯ The next message begins anew");
+    await test.play("<backspace>");
+    expect(test.screen.text()).not.toContain("begins anew");
+    await test.play("/clear<enter>", "Only this");
+    expect(test.screen.text()).toContain("The agent begins anew and sees nothing");
+    // It is still meant after a look at another thread.
+    await test.play("<ctrl+k>keyboard<enter>", "<ctrl+k>golden<enter>");
+    expect(test.screen.text()).toContain("The agent begins anew and sees nothing");
+    await test.play("<enter>");
+    await test.pass(400);
+    expect(fresh()).toBe(1);
+    expect(test.screen.text()).toMatch(/The agent began anew here[^❯]*❯ Only this/u);
+    // Only that one message.
+    expect(test.screen.text()).not.toContain("begins anew");
+  });
+
+  it("sends the words behind it at once", async () => {
+    const { test, ref } = await golden();
+    await test.play("/clear Look at the clock<enter>");
+    await test.pass(400);
+    expect(test.client.open(ref).get().freshStarts).toHaveLength(1);
+    expect(test.screen.text()).toContain("❯ Look at the clock");
+    expect(test.screen.text()).not.toContain("❯ /clear");
+  });
+});

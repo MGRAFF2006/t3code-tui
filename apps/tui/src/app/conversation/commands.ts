@@ -1,6 +1,7 @@
 /** `/plan`, `/model` and the others that T3 answers itself, and whether the agent knows the rest. */
 import type { Suggester, Suggestion } from "../../client/areas/suggest/types.ts";
 import type { App } from "../types.ts";
+import { setFresh, toggleFresh } from "./fresh.ts";
 import type { Desk } from "./types.ts";
 
 interface Command {
@@ -16,7 +17,8 @@ const COMMANDS: ReadonlyArray<Command> = [
   { name: "plan", about: "Plans first, changes nothing", takesText: true, early: true },
   { name: "build", about: "Leaves the plan mode", takesText: true, also: ["default"], early: true },
   { name: "model", about: "Another model or its options", early: true },
-  { name: "clear", about: "Starts a new thread, this one stays", also: ["new"] },
+  { name: "clear", about: "The agent begins anew here and forgets what was said", takesText: true },
+  { name: "new", about: "Starts a new thread, this one stays" },
   { name: "fork", about: "Goes on in a copy of this thread" },
   { name: "side", about: "Opens a side chat", takesText: true, also: ["btw"] },
   { name: "usage", about: "Limits and what was used" },
@@ -85,6 +87,17 @@ export function createCommands(host: {
     app.fail(result.message);
   };
 
+  const anew = async (text: string) => {
+    const { handle, reader } = host.desk();
+    reader.toEnd();
+    const { running } = handle.get();
+    const result = await handle.send(text, running ? "queue" : "send", { fresh: true });
+    if (result.ok) return setFresh(host.desk(), false);
+    host.desk().box.replace(text);
+    setFresh(host.desk(), true);
+    app.fail(result.message);
+  };
+
   const aside = async (text: string) => {
     const made = await app.busy("Opening a side chat", app.client.sideChat(host.desk().ref));
     if (!made.ok) return app.fail(made.message);
@@ -125,13 +138,24 @@ export function createCommands(host: {
         plan: () => void mode("plan", rest),
         build: () => void mode("default", rest),
         model: () => app.table.run("option.model"),
-        clear: () => app.table.run("app.new"),
+        clear: () => (rest === "" ? toggleFresh(host.desk()) : void anew(rest)),
+        new: () => app.table.run("app.new"),
         fork: () => app.table.run("thread.fork"),
         side: () => (rest === "" ? app.table.run("thread.sideChat") : void aside(rest)),
         usage: () => app.table.run("usage.open"),
       }[name];
       return run
-        ? { words: rest === "" ? `run /${name}` : name === "side" ? "ask aside" : name, run }
+        ? {
+            words:
+              rest === ""
+                ? `run /${name}`
+                : name === "side"
+                  ? "ask aside"
+                  : name === "clear"
+                    ? "send, begin anew"
+                    : name,
+            run,
+          }
         : null;
     },
     knows,

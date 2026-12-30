@@ -53,6 +53,8 @@ export type Item = ItemBase &
     | { readonly kind: "new"; readonly since: number }
     /** The end of a turn that did not come to its own end. */
     | {
+    /** The agent began anew with the message below and knows nothing of what stands above. */
+    | { readonly kind: "fresh" }
         readonly kind: "stopped";
         readonly from: number | null;
         readonly to: number;
@@ -75,6 +77,8 @@ export interface ArrangeOptions {
   readonly failed: boolean;
   /** The turn that was stopped from here, before T3 says so itself. */
   readonly stopped: {
+  /** Messages with which the agent began anew. */
+  readonly freshStarts?: ReadonlyArray<string>;
     readonly runId: Entry["runId"];
     readonly from: number | null;
     readonly to: number;
@@ -215,6 +219,8 @@ export function arrange(
           });
         else if (entry.agents && entry.agents.total > 0) {
           const own = entries.filter(
+    if (entry.kind === "message" && options.freshStarts?.includes(entry.id))
+      items.push({ kind: "fresh", key: `fresh:${key}` });
             (each): each is Subagent => each.kind === "subagent" && each.runId === entry.runId,
           );
           if (own.length === 0) agentsOf([], entry.agents);
