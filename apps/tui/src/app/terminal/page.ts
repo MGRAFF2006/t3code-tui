@@ -51,6 +51,8 @@ export function createTerminalPage(
   let shell: Shell | null = null;
   let asked = app.clock.now();
   let typing = true;
+  /** Typed before the screen of the shell was there. Only then it is known how a key is written for it. */
+  let early: ReadonlyArray<TerminalEvent> = [];
   let mark: Mark = { row: 0, from: null };
   let columns = 80;
   let rows = 24;
@@ -78,6 +80,7 @@ export function createTerminalPage(
   const drop = () => {
     shell?.close();
     shell = null;
+    early = [];
     find.leave();
   };
   const show = (next: string, run?: ProjectAction) => {
@@ -131,19 +134,26 @@ export function createTerminalPage(
       : "not connected";
   };
 
+  const dataOf = (event: TerminalEvent): string => {
+    if (event.type === "key") return emulator()?.key(event) ?? "";
+    return event.type === "paste" ? (emulator()?.paste(event.text) ?? "") : "";
+  };
+  const sendEarly = () => {
+    if (early.length === 0 || shell === null || emulator() === null) return;
+    const data = early.map(dataOf).join("");
+    early = [];
+    if (data !== "") shell.terminal.write(data);
+  };
   const send = (event: TerminalEvent): boolean => {
     if (event.type === "key" && nameOf(event) === "ctrl+t") return false;
-    const screen = emulator();
-    const data =
-      screen === null
-        ? ""
-        : event.type === "key"
-          ? screen.key(event)
-          : event.type === "paste"
-            ? screen.paste(event.text)
-            : "";
-    if ((data === "" && away() === null) || shell === null)
-      return event.type === "key" || event.type === "paste";
+    const isInput = event.type === "key" || event.type === "paste";
+    if (emulator() === null && away() === null) {
+      if (isInput) early = [...early, event];
+      return isInput;
+    }
+    sendEarly();
+    const data = dataOf(event);
+    if ((data === "" && away() === null) || shell === null) return isInput;
     if (away() !== null) {
       // Nothing else can be reached now, so this key is ours for the moment.
       if (event.type === "key" && nameOf(event) === "ctrl+r") return false;
@@ -153,7 +163,7 @@ export function createTerminalPage(
       );
       return true;
     }
-    screen?.scrollToEnd();
+    emulator()?.scrollToEnd();
     shell.terminal.write(data);
     return true;
   };
@@ -196,6 +206,7 @@ export function createTerminalPage(
       if (!slow) app.clock.later(LOADING_AFTER_MS, () => app.redraw("data"));
       return { above: 0, below: 0 };
     }
+    sendEarly();
     find.look();
     const lines = screen.lines();
     const { above, below } = screen.scrolled();

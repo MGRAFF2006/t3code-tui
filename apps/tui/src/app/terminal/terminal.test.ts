@@ -1,6 +1,6 @@
 /** A person and a shell, on the made-up data. The screens are those of the design at every size. */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
-import { mouse } from "../../ui/testing.ts";
+import { key, mouse } from "../../ui/testing.ts";
 import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { findRows } from "./reading.ts";
@@ -11,6 +11,7 @@ beforeAll(() => {
 });
 afterAll(() => stopServing());
 
+const keyOf = (name: string) => key(name.replace(/^<|>$/gu, ""));
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 /** The emulator loads outside of the clock of the test. */
 const shows = (test: TestApp, text: string) =>
@@ -65,6 +66,13 @@ describe("terminal", () => {
     expect(test.screen.row(0)).toContain("Golden score");
     await test.play("<ctrl+t>");
     await shows(test, "echo kept");
+  });
+
+  it("keeps what is typed before the screen of the shell is there", async () => {
+    const test = await open();
+    await test.play("<ctrl+t><escape>");
+    for (const key of ["<ctrl+t>", ..."echo early"]) test.screen.send(keyOf(key));
+    await shows(test, "echo early");
   });
 
   it("starts a second one, switches between them and closes it", async () => {
