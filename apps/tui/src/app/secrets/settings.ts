@@ -35,26 +35,20 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
         return null;
       },
     });
-  const tryIt = (id: string, example: string, text = "") =>
+  const tryIt = (id: string, example: string) =>
     app.open({
       kind: "ask",
       title: `Try ${label}`,
       about: `${host} reads this secret once and says only whether that worked. 1Password may ask for a finger there.`,
-      text,
       placeholder: example,
       enter: "try",
       run: (typed) => {
         const reference = typed.trim();
         if (reference === "") return `Write a reference like ${example}.`;
-        void app.busy(`Reading from ${label}`, secrets.check(id, reference)).then((result) => {
-          if (result.ok) app.say("It works.");
-          else {
-            // The reference is worth more than an empty line.
-            tryIt(id, example, reference);
-            app.fail(result.message);
-          }
+        return app.enter(() => secrets.check(id, reference), {
+          busy: `Reading from ${label}`,
+          say: "It works.",
         });
-        return null;
       },
     });
   const save = async () => {

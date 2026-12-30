@@ -131,8 +131,7 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
       run: (text) => {
         const url = addressOf(text);
         if (url === null) return NO_ADDRESS;
-        void app.act(() => previews.open(url, profile), { say: "The tab is open there." });
-        return null;
+        return app.enter(() => previews.open(url, profile), { say: "The tab is open there." });
       },
     });
   };

@@ -18,19 +18,16 @@ const canStore = (desk: Desk) => {
   return { storesTyped, storesReferences };
 };
 
-/** Puts it where the cursor is, or where the pasted key was. */
+/** Puts it where the cursor is, or where the pasted key was. Comes back with why it was refused. */
 async function store(
   desk: Desk,
   name: string,
   secret: NewSecret,
   instead: PastedKey | null,
-): Promise<void> {
+): Promise<string | null> {
   const { app, handle, box } = desk;
   const stored = await app.busy("Keeping the secret", handle.storeSecret(name, secret));
-  if (!stored.ok) {
-    app.fail(stored.message);
-    return;
-  }
+  if (!stored.ok) return stored.message;
   const piece = ofPiece({
     id: `secret:${stored.text}`,
     kind: "secret",
@@ -53,9 +50,14 @@ async function store(
   }
   desk.go("write");
   app.say(KEPT);
+  return null;
 }
 
-function askName(desk: Desk, start: string, next: (name: string) => void): void {
+function askName(
+  desk: Desk,
+  start: string,
+  next: (name: string) => void | Promise<string | null>,
+): void {
   desk.app.open({
     kind: "ask",
     title: "Name of the secret",
@@ -67,8 +69,7 @@ function askName(desk: Desk, start: string, next: (name: string) => void): void 
       const name = typed.trim();
       if (!/^[A-Za-z_]\w{0,63}$/u.test(name))
         return "Letters, digits and _, not beginning with a digit.";
-      next(name);
-      return null;
+      return next(name) ?? null;
     },
   });
 }
@@ -88,7 +89,7 @@ export const giveSecretActions: ReadonlyArray<Action> = [
       const desk = deskOf(app);
       const key = desk?.pastedKey.found();
       if (desk && key)
-        askName(desk, key.name, (name) => void store(desk, name, { value: key.value }, key));
+        askName(desk, key.name, (name) => store(desk, name, { value: key.value }, key));
     },
   },
   {

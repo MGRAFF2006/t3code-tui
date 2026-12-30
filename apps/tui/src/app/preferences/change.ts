@@ -38,8 +38,16 @@ export function changeSetting(app: App, setting: Setting): void {
         const done = change.set(text);
         if (typeof done === "string") return done;
         const line = text.trim().split("\n")[0] ?? "";
-        say(app, setting, line === "" ? setting.usual : line, done ?? undefined);
-        return null;
+        const words = line === "" ? setting.usual : line;
+        if (done === null) {
+          say(app, setting, words, undefined);
+          return null;
+        }
+        return done.then((answer) => {
+          if (typeof answer === "object") return answer.refused;
+          say(app, setting, words, Promise.resolve(answer));
+          return null;
+        });
       },
     });
   else {

@@ -56,12 +56,11 @@ function rename(app: App, project: Project): void {
     run: (text) => {
       const title = text.trim();
       if (title === "") return "A name cannot be empty.";
-      if (title !== project.title)
-        void app.act(() => update(app, project, { title }), {
-          say: "Renamed. ^Z undoes",
-          undo: () => update(app, project, { title: project.title }),
-        });
-      return null;
+      if (title === project.title) return null;
+      return app.enter(() => update(app, project, { title }), {
+        say: "Renamed. ^Z undoes",
+        undo: () => update(app, project, { title: project.title }),
+      });
     },
   });
 }
@@ -128,13 +127,10 @@ function toProject(app: App, { ref, title }: ThreadRow): void {
     run: (text) => {
       const name = text.trim();
       if (name === "") return "A project needs a name.";
-      void app
-        .busy("Making a project", app.client.projectFromThread(ref, { title: name }))
-        .then((made) => {
-          if (made.ok) app.say(`${name} is a project now, and this thread belongs to it.`);
-          else app.fail(made.message);
-        });
-      return null;
+      return app.enter(() => app.client.projectFromThread(ref, { title: name }), {
+        busy: "Making a project",
+        say: `${name} is a project now, and this thread belongs to it.`,
+      });
     },
   });
 }

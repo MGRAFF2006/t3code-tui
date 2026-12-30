@@ -4,6 +4,9 @@ import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import type { App } from "../types.ts";
 import type { Repository } from "./repository.ts";
 
+/** The name that was asked for last, until a forge took it. */
+const asked = new WeakMap<App, Map<string, string>>();
+
 export async function openPublish(
   app: App,
   name: string,
@@ -18,7 +21,9 @@ export async function openPublish(
   }
   const { hosts } = found;
   let host: PublishHost = hosts.find((each) => each.unavailable === null) ?? hosts[0]!;
-  let target = host.account ? `${host.account}/${name}` : name;
+  const names = asked.get(app) ?? new Map<string, string>();
+  asked.set(app, names);
+  let target = names.get(name) ?? (host.account ? `${host.account}/${name}` : name);
   let visibility: "private" | "public" = "private";
   let publishing = false;
   app.open({
@@ -50,6 +55,7 @@ export async function openPublish(
               if (!/^[^\s/]+\/[^\s/]+$/u.test(text.trim()))
                 return "It needs an owner and a name: owner/name";
               target = text.trim();
+              names.set(name, target);
               return null;
             },
           }),
@@ -75,6 +81,9 @@ export async function openPublish(
             .run("Publishing", (git) =>
               git.publish({ host: host.id, repository: target, visibility }),
             )
+            .then((done) => {
+              if (done.ok) names.delete(name);
+            })
             .finally(close);
         },
       },

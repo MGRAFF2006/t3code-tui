@@ -172,15 +172,15 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
             placeholder: id,
             enter: "add",
             run: (name) => {
-              void app
-                .act(() => live.addModel({ id, name: name.trim() }), {
+              return app
+                .enter(() => live.addModel({ id, name: name.trim() }), {
                   say: `${name.trim() || id} is added.`,
                   undo: () => live.removeModel(id),
                 })
-                .then((ok) => {
-                  if (ok) list.show(id);
+                .then((refused) => {
+                  if (refused === null) list.show(id);
+                  return refused;
                 });
-              return null;
             },
           });
           return null;

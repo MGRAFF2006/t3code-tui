@@ -155,9 +155,14 @@ function form(
         ...formAction("save", source ? "Save" : "Add it"),
         disabled: missing(),
         run: () =>
-          done(`${draft.name} is ${source ? "saved" : "added"}.`, () =>
-            devices.saveSource(draft, source?.id ?? null),
-          ),
+          void app
+            .act(() => devices.saveSource(draft, source?.id ?? null), {
+              say: `${draft.name} is ${source ? "saved" : "added"}.`,
+              inForm: true,
+            })
+            .then((ok) => {
+              if (ok) app.closeSheets();
+            }),
       },
       ...(source
         ? [

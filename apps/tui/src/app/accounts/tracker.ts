@@ -40,13 +40,12 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     }
     const login = { key, fields: { ...values }, ...(another && { another }) };
     const result = await app.busy(`Asking ${name}`, live.connect(one.id, login));
-    key = "";
     if (!result.ok) {
-      // The same key would be refused again, so there is nothing to try again.
+      // Everything stays in the form, the key hidden, so that only what was wrong has to be typed again.
       app.fail(result.message);
-      app.redraw();
       return;
     }
+    key = "";
     app.closeSheets();
     app.say(`${name} is connected. Choose what each project reads.`);
     const known = live.get().accounts.filter((each) => each.name === name);

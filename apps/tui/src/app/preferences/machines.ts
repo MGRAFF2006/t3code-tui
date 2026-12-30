@@ -14,7 +14,7 @@ import { mayNot } from "../rights.ts";
 import { addTextGenerator } from "../providers/services.ts";
 import type { App } from "../types.ts";
 import { confirmed, riskOf } from "./risks.ts";
-import type { Change, Scope, Setting, Source } from "./types.ts";
+import type { Change, Refused, Scope, Setting, Source } from "./types.ts";
 
 /** One place stays open once it was looked at, so that Ctrl+K and the page show it at once. */
 const opened = new WeakMap<App, Map<string, Settings>>();
@@ -63,16 +63,17 @@ function pickModel(
   const none = kind.type === "model" ? kind.off : null;
   // Only short texts can come from a service that is no agent.
   const writes = WRITERS.has(setting.id);
-  let services: Awaited<ReturnType<App["client"]["generatorModels"]>> = { models: [], problems: [] };
+  let services: Awaited<ReturnType<App["client"]["generatorModels"]>> = {
+    models: [],
+    problems: [],
+  };
   if (writes)
     void app.client.generatorModels(environmentId).then((found) => {
       services = found;
       app.redraw("data");
     });
   const isNow = (selection: ModelSelection) =>
-    isModel(value) &&
-    value.model === selection.model &&
-    value.instanceId === selection.instanceId;
+    isModel(value) && value.model === selection.model && value.instanceId === selection.instanceId;
   app.open({
     kind: "pick",
     title: label,
@@ -121,7 +122,14 @@ function changeOf(
   setting: Kept,
   environmentId: EnvironmentId,
   project: Project | null,
-  set: (value: SettingValue) => Promise<string | false>,
+  {
+    set,
+    enter,
+  }: {
+    readonly set: (value: SettingValue) => Promise<string | false>;
+    /** For what was typed: a refusal comes back to the line. */
+    readonly enter: (value: SettingValue) => Promise<string | false | Refused>;
+  },
 ): Change {
   const { kind, value } = setting;
   switch (kind.type) {
@@ -161,7 +169,7 @@ function changeOf(
         // Said while the text is still there to be corrected.
         set: (text) =>
           notAnAddress(setting.id, text.trim()) ??
-          set(text.trim() === "" && value === null ? null : text),
+          enter(text.trim() === "" && value === null ? null : text),
       };
     case "number":
       return {
@@ -170,10 +178,10 @@ function changeOf(
         placeholder: `${kind.least} to ${kind.most} ${kind.unit}${kind.off === null ? "" : `. Empty: ${kind.off.toLowerCase()}`}`,
         set: (text) => {
           const number = Number(text.trim());
-          if (text.trim() === "" && kind.off !== null) return set(null);
+          if (text.trim() === "" && kind.off !== null) return enter(null);
           if (!Number.isInteger(number) || number < kind.least || number > kind.most)
             return `Write a whole number from ${kind.least} to ${kind.most}.`;
-          return set(number);
+          return enter(number);
         },
       };
   }
@@ -184,7 +192,11 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
   const settings = () => settingsOf(app, environmentId, project);
   const place = project ? `${project.title} on ${host.label}` : host.label;
   /** Asks first where something is lost or allowed. `next` undefined: back to what it usually is. */
-  const put = async (kept: Kept, next: SettingValue | undefined): Promise<string | false> => {
+  const change = async (
+    kept: Kept,
+    next: SettingValue | undefined,
+    typed: boolean,
+  ): Promise<string | false | Refused> => {
     const { id, value, from } = kept;
     const inMachine = settingsOf(app, environmentId, null)
       .get()
@@ -193,14 +205,15 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
     const risk = riskOf(kept, place, next === undefined ? usual : next);
     if (risk && !(await confirmed(app, kept, place, risk))) return false;
     const isOwn = from === (project ? "project" : "machine");
-    const done = await app.act(
-      () => (next === undefined ? settings().reset(id) : settings().set(id, next)),
-      {
-        undo: () => (isOwn ? settings().set(id, value) : settings().reset(id)),
-      },
-    );
-    return done && (risk?.back ?? "^Z undoes");
+    const work = () => (next === undefined ? settings().reset(id) : settings().set(id, next));
+    const back = { undo: () => (isOwn ? settings().set(id, value) : settings().reset(id)) };
+    const said = risk?.back ?? "^Z undoes";
+    if (!typed) return (await app.act(work, back)) && said;
+    const refused = await app.enter(work, back);
+    return refused === null ? said : { refused };
   };
+  const put = (kept: Kept, next: SettingValue | undefined) =>
+    change(kept, next, false) as Promise<string | false>;
   const listed = (kept: Kept): Setting => {
     const { id, label, group, kind, value, shown, from, explanation, locked } = kept;
     const changed = from === (project ? "project" : "machine");
@@ -222,7 +235,10 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
       changed,
       usual: project ? `as ${host.label} has it` : words(kind, kept.default),
       locked: mayNot(app, environmentId, "settings:write") ?? locked,
-      change: changeOf(app, kept, environmentId, project, (next) => put(kept, next)),
+      change: changeOf(app, kept, environmentId, project, {
+        set: (next) => put(kept, next),
+        enter: (next) => change(kept, next, true),
+      }),
       reset: () => put(kept, undefined),
       ...(kept.testable &&
         value !== "" && {

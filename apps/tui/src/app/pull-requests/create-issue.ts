@@ -131,15 +131,15 @@ export async function openCreateIssue(app: App): Promise<void> {
       app.fail("It needs a title first.");
       return;
     }
-    app.closeSheets();
     const made = await app.busy(
       "Creating the issue",
       app.client.createIssue(place, { title: title.trim(), text, labels }),
     );
     if (!made.ok) {
-      app.fail(made.message, () => void create());
+      app.fail(made.message);
       return;
     }
+    app.closeSheets();
     Object.assign(written, EMPTY);
     app.kept.write(KEPT, null);
     openIssue(app, made.ref);

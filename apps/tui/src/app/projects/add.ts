@@ -114,7 +114,11 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
   const make = (words: string, work: Promise<ProjectMade>) =>
     void app.busy(words, work).then((done) => {
       if (done.ok) use(done.projectId);
-      else app.fail(done.message);
+      else {
+        // What was typed is there again, to be put right.
+        if (app.isFree()) show(typedLast);
+        app.fail(done.message);
+      }
     });
   const add = (path: string) =>
     goal.kind === "folder"
@@ -200,7 +204,9 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
     ];
   };
 
+  let typedLast = "";
   const rows = (query: string): ReadonlyArray<PickRow> => {
+    typedLast = query;
     const typed = query.trim();
     if (!onlyFolders && ADDRESS.test(typed)) return [cloneRow(typed, typed, "repository")];
     if (typed === "~") return pathRows("~/");

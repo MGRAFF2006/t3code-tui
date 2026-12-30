@@ -31,7 +31,7 @@ export function askToken(desk: Desk, host: string): void {
       },
     ],
     take: (secret) =>
-      app.act(() => live.setLogin(forge.kind, host, secret), {
+      app.enter(() => live.setLogin(forge.kind, host, secret), {
         say: `The token for ${host} is kept. It counts before every account.`,
         busy: "Keeping the token",
       }),

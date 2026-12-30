@@ -339,6 +339,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     working: busyWords,
     act: (work, done) => acting.act(work, done),
+    enter: (work, done) => acting.enter(work, done),
     copy: (text, what, amount) => {
       void terminal.copy(text).then((how) => {
         if (how === "failed")
@@ -405,6 +406,8 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     fail: app.fail,
+    isOpen: (open) => sheets.includes(open),
+    redraw,
     copy: (text) => app.copy(text, "Selection"),
     takeSelection: () => {
       const text = renderer.selection.text();

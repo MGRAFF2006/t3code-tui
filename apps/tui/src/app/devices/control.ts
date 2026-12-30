@@ -53,19 +53,26 @@ export async function openControl(app: App, { host, device }: OnMachine): Promis
   }
   let set: DeviceSettings = read.settings;
   /** `back` is what ^Z does. */
-  const change = async (action: DeviceAction, say: string, back: DeviceAction | null = null) => {
+  const changing = (action: DeviceAction, say: string, back: DeviceAction | null) => {
     const send = async (what: DeviceAction) => {
       const done = await devices.change(id, hostId, what);
       if (done.ok) set = done.settings;
       app.redraw();
       return done.ok ? ({ ok: true } as const) : done;
     };
-    await app.act(() => send(action), {
-      busy: `Telling ${name}`,
-      say: back === null ? `${say}.` : `${say}. ^Z undoes`,
-      ...(back !== null && { undo: () => send(back) }),
-    });
+    return [
+      () => send(action),
+      {
+        busy: `Telling ${name}`,
+        say: back === null ? `${say}.` : `${say}. ^Z undoes`,
+        ...(back !== null && { undo: () => send(back) }),
+      },
+    ] as const;
   };
+  const change = (action: DeviceAction, say: string, back: DeviceAction | null = null) =>
+    app.act(...changing(action, say, back));
+  /** What was typed for it stays in the line when it is refused. */
+  const enter = (action: DeviceAction, say: string) => app.enter(...changing(action, say, null));
   const choose = <Value extends string>(
     title: string,
     values: Readonly<Record<Value, string>>,
@@ -85,7 +92,7 @@ export async function openControl(app: App, { host, device }: OnMachine): Promis
     about: string,
     placeholder: string,
     text: string,
-    take: (text: string) => string | null,
+    take: (text: string) => string | null | Promise<string | null>,
   ) =>
     app.open({
       kind: "ask",
@@ -195,10 +202,9 @@ export async function openControl(app: App, { host, device }: OnMachine): Promis
               const place = placeOf(text);
               if (text !== "" && place === null)
                 return "Write two numbers, such as 51.1657, 10.4515.";
-              void (place
-                ? change({ type: "setLocation", ...place }, `${name} is at ${text}`)
-                : change({ type: "clearLocation" }, "It has no made-up place any more"));
-              return null;
+              return place
+                ? enter({ type: "setLocation", ...place }, `${name} is at ${text}`)
+                : enter({ type: "clearLocation" }, "It has no made-up place any more");
             },
           ),
       ),
@@ -211,16 +217,14 @@ export async function openControl(app: App, { host, device }: OnMachine): Promis
           (text) => {
             const url = addressOf(text);
             if (url === null) return NO_ADDRESS;
-            void change({ type: "openUrl", url }, `${name} opens it`);
-            return null;
+            return enter({ type: "openUrl", url }, `${name} opens it`);
           },
         ),
       ),
       row("start", "Start an app", "", () =>
         ask("Start an app", "By its id.", "com.example.app", front?.id ?? "", (appId) => {
           if (appId === "") return "Write the id of the app.";
-          void change({ type: "launchApp", appId }, `${appId} is started`);
-          return null;
+          return enter({ type: "launchApp", appId }, `${appId} is started`);
         }),
       ),
       ...(front

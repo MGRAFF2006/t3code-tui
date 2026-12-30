@@ -71,9 +71,16 @@ export function offerLines(offer: Offer, width: number): ReadonlyArray<Line> {
 }
 
 const answer = ({ app, ref }: Desk, { id }: Offer, given: OfferAnswer, say: string) =>
-  void app.act(() => app.client.answerOffer(ref, id, given), { say, busy: "Sending your answer" });
+  app.act(() => app.client.answerOffer(ref, id, given), { say, busy: "Sending your answer" });
 
-function chooseAccess(desk: Desk, offer: Offer, name: string, target: LinkTarget): void {
+function chooseAccess(
+  desk: Desk,
+  offer: Offer,
+  name: string,
+  target: LinkTarget,
+  /** The code was refused. */
+  again: () => void = () => {},
+): void {
   const suggested = offer.kind === "link" ? offer.access : null;
   desk.app.open({
     kind: "choose",
@@ -83,7 +90,14 @@ function chooseAccess(desk: Desk, offer: Offer, name: string, target: LinkTarget
       label: words.padEnd(18),
       note: access === suggested ? `${note}, as the agent asks` : note,
       run: () =>
-        answer(desk, offer, { type: "link", target, access }, `Linked with ${name}: ${words}.`),
+        void answer(
+          desk,
+          offer,
+          { type: "link", target, access },
+          `Linked with ${name}: ${words}.`,
+        ).then((ok) => {
+          if (!ok && desk.app.isFree()) again();
+        }),
     })),
   });
 }
@@ -102,7 +116,9 @@ function acceptLink(desk: Desk, offer: Extract<Offer, { kind: "link" }>): void {
       run: (code) => {
         if (code.trim() === "") return "Without a code that machine lets nobody in.";
         queueMicrotask(() =>
-          chooseAccess(desk, offer, hostOf(address), { address, code: code.trim() }),
+          chooseAccess(desk, offer, hostOf(address), { address, code: code.trim() }, () =>
+            acceptLink(desk, offer),
+          ),
         );
         return null;
       },
@@ -190,7 +206,7 @@ type OfferProject = NonNullable<Extract<OfferAnswer, { type: "move" }>["projectI
 /** Declining needs no more questions, everything else asks further. */
 export function answerOffer(desk: Desk, offer: Offer, accepts: boolean): void {
   if (!accepts)
-    answer(
+    void answer(
       desk,
       offer,
       { type: "decline" },

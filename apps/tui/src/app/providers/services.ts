@@ -172,9 +172,7 @@ export function createServiceRows(app: App, looks: () => boolean): ServiceRows {
       const marked = at(mark);
       if (!marked) return null;
       const { one } = marked;
-      return one.on && one.problem !== null
-        ? [inked(one.problem, "woke")]
-        : [quiet(one.address)];
+      return one.on && one.problem !== null ? [inked(one.problem, "woke")] : [quiet(one.address)];
     },
     failed: () => SORTS.flatMap(all).filter(isBad).length,
   };
@@ -318,7 +316,7 @@ async function addGenerator(app: App, host: Host): Promise<void> {
         name: `${preset.name} key`,
         takesReference: true,
         take: (key) =>
-          app.act(
+          app.enter(
             () => live.save(null, { kind: preset.kind, address: preset.address, label: "", key }),
             {
               say: addedWords(GENERATORS, preset.name),

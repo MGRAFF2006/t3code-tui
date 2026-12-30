@@ -13,6 +13,7 @@ const MISTAKE =
 
 export interface Acting {
   readonly act: App["act"];
+  readonly enter: App["enter"];
   readonly push: App["undo"]["push"];
   readonly takeBack: () => void;
 }
@@ -34,6 +35,8 @@ export function createActing(host: {
     work: Parameters<App["act"]>[0],
     done: NonNullable<Parameters<App["act"]>[1]> = {},
     takesBack = false,
+    /** Takes what a failure says, for a line that is still open. */
+    refuse?: (message: string) => void,
   ): Promise<boolean> => {
     // What the last action said is over, and what this one says belongs to the page it began on.
     if (feedback.notice()?.kind === "said") feedback.clear();
@@ -47,6 +50,10 @@ export function createActing(host: {
     // What is thrown is a mistake of this client. It must not take the program with it.
     const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
     stopWaiting();
+    if (!result.ok && refuse) {
+      refuse(result.message);
+      return false;
+    }
     if (!result.ok) {
       const elsewhere = app.page() === from ? null : from.thread?.();
       const thread = threadOf(
@@ -79,6 +86,13 @@ export function createActing(host: {
 
   return {
     act: (work, done) => act(work, done),
+    enter: async (work, done) => {
+      let why: string | null = null;
+      await act(work, done, false, (message) => {
+        why = message;
+      });
+      return why;
+    },
     push: (run, about, undone) =>
       undo.push({
         run,

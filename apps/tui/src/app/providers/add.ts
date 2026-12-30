@@ -1,5 +1,6 @@
 /** Another agent beside those of a machine, or a second account of one: which, its name, its folder, then the sign-in. */
 import type { AgentKind } from "../../client/areas/agent-settings/types.ts";
+import { onceFree } from "../once-free.ts";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { Host } from "../../client/types.ts";
 import { connectedHosts } from "../machine-list.ts";
@@ -73,7 +74,6 @@ function askFolder(
     goOn(app, host, id);
     return;
   }
-  let answered = false;
   app.open({
     kind: "ask",
     title: `Folder of ${name}`,
@@ -81,19 +81,12 @@ function askFolder(
     text: folderFor(own.path, name, kind.name),
     placeholder: own.path,
     enter: "keep",
-    closed: () => {
-      if (!answered) goOn(app, host, id);
-    },
+    closed: () => goOn(app, host, id),
     run: (typed) => {
       if (typed.trim() === "") return "Write a folder, or Esc to share the sign-in.";
-      answered = true;
       const live = agentSettingsOf(app, { host, info: { ...first.info, id } });
-      void app
-        .act(() => live.set(own.field, typed.trim()), { busy: `Setting up ${name}` })
-        .then((ok) => {
-          if (ok) goOn(app, host, id);
-        });
-      return null;
+      // It goes on when the line closes, which it does once the folder was taken.
+      return app.enter(() => live.set(own.field, typed.trim()), { busy: `Setting up ${name}` });
     },
   });
 }
@@ -109,18 +102,19 @@ function askName(app: App, host: Host, kind: AgentKind, first: Agent | null): vo
     run: (typed) => {
       const name = typed.trim();
       if (name === "") return "It needs a name.";
-      void app
-        .busy(`Adding ${name}`, app.client.addAgent(host.environmentId, { kind: kind.id, name }))
-        .then((result) => {
-          if (!result.ok) {
-            app.fail(result.message, () => askName(app, host, kind, first));
-            return;
-          }
-          app.say(`${name} is added.`);
-          if (first) askFolder(app, host, result.id, name, kind, first);
-          else goOn(app, host, result.id);
-        });
-      return null;
+      return app.enter(
+        async () => {
+          const result = await app.client.addAgent(host.environmentId, { kind: kind.id, name });
+          // After this line is gone.
+          if (result.ok)
+            onceFree(app, () => {
+              if (first) askFolder(app, host, result.id, name, kind, first);
+              else goOn(app, host, result.id);
+            });
+          return result;
+        },
+        { busy: `Adding ${name}`, say: `${name} is added.` },
+      );
     },
   });
 }

@@ -278,7 +278,7 @@ function form(app: App, { environmentId, label }: Host): void {
                 about: `${label} keeps it and uses it for what is dictated and read aloud.`,
                 takesReference: true,
                 take: async (secret) =>
-                  app.act(() => voice.setKey(id, secret), { say: `${name} can be used now.` }),
+                  app.enter(() => voice.setKey(id, secret), { say: `${name} can be used now.` }),
               });
             if (key.kind === "none") ask();
             else

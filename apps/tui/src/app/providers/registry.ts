@@ -1,8 +1,9 @@
 /** Agents of others: out of the registry of the Agent Client Protocol, or by the command that starts one. */
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { RegistryAgent } from "../../client/areas/acp/types.ts";
+import { onceFree } from "../once-free.ts";
 import type { Host } from "../../client/types.ts";
-import { readWords } from "../command-line.ts";
+import { openQuote, readWords } from "../command-line.ts";
 import { confirmed } from "../confirm.ts";
 import type { App } from "../types.ts";
 
@@ -82,18 +83,18 @@ export function askCommand(app: App, host: Host, then: Then): void {
       run: (typed) => {
         const name = typed.trim();
         if (name === "") return "It needs a name.";
-        void app
-          .busy(
-            `Adding ${name}`,
-            app.client.addCommandAgent(host.environmentId, { name, command, arguments: args }),
-          )
-          .then((result) => {
-            if (result.ok) {
-              app.say(`${name} is added.`);
-              then(result.id);
-            } else app.fail(result.message, () => askName(command, args));
-          });
-        return null;
+        return app.enter(
+          async () => {
+            const result = await app.client.addCommandAgent(host.environmentId, {
+              name,
+              command,
+              arguments: args,
+            });
+            if (result.ok) onceFree(app, () => then(result.id));
+            return result;
+          },
+          { busy: `Adding ${name}`, say: `${name} is added.` },
+        );
       },
     });
   app.open({
@@ -104,6 +105,8 @@ export function askCommand(app: App, host: Host, then: Then): void {
     placeholder: "/usr/local/bin/my-agent --acp",
     enter: "next",
     run: (typed) => {
+      const problem = openQuote(typed);
+      if (problem !== null) return problem;
       const [command, ...args] = readWords(typed);
       if (command === undefined) return "Write the command that starts it.";
       askName(command, args);

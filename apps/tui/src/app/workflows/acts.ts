@@ -29,13 +29,13 @@ const KEYS = 9;
 export function answer(app: App, { host, run }: Run, question: WorkflowQuestion): void {
   if (refused(app, host.environmentId, "orchestration:operate")) return;
   const send = (choice: string, reason?: string) =>
-    void app.act(
+    [
       () => workflowsOf(app, host.environmentId).answer(run.id, question.name, choice, reason),
       { say: `Answered: ${choice}.` },
-    );
+    ] as const;
   const take = ({ value, needsReason }: WorkflowQuestion["choices"][number]) => {
     if (!needsReason) {
-      send(value);
+      void app.act(...send(value));
       return;
     }
     app.open({
@@ -47,8 +47,7 @@ export function answer(app: App, { host, run }: Run, question: WorkflowQuestion)
       enter: "answer",
       run: (text) => {
         if (text.trim() === "") return "Write the reason.";
-        send(value, text.trim());
-        return null;
+        return app.enter(...send(value, text.trim()));
       },
     });
   };

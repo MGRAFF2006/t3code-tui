@@ -147,6 +147,7 @@ export function openPrice(
       say: `${model} ${countsAs === null ? "has its price" : `counts as ${countsAs}`}. The costs follow.`,
       undo: () => put(app, model, before),
       busy: "Keeping the price",
+      inForm: true,
     });
     if (!done) return;
     app.closeSheets();

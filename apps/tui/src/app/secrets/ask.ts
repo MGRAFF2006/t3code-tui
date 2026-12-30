@@ -34,32 +34,27 @@ export function secretWords(app: App, environmentId: EnvironmentId, now: KeptSec
 const whereFrom = (name: string) =>
   `Where does ${/^(?:[A-Z][A-Z0-9_]*|It)$/u.test(name) ? name.replace(/^It$/u, "it") : `the ${name}`} come from?`;
 
-/** Which secret of a source is meant. `take` returns false when it did not work, and the text is back in the line then. */
+/** Which secret of a source is meant. What `take` comes back with is why it was refused; the text stays in the line then. */
 export function askReference(
   app: App,
   environmentId: EnvironmentId,
   name: string,
-  take: (source: string, reference: string) => Promise<boolean>,
+  take: (source: string, reference: string) => Promise<string | null>,
 ): void {
   const sources = secretsOf(app, environmentId)
     .get()
     .sources.filter(({ account }) => account !== null);
-  const refer = ({ id, label, example }: (typeof sources)[number], text = "") =>
+  const refer = ({ id, label, example }: (typeof sources)[number]) =>
     app.open({
       kind: "ask",
       title: `${name} from ${label}`,
       about: `${hostName(app, environmentId)} reads it there. This program never sees it.`,
       placeholder: example,
-      text,
       enter: "send",
       run: (typed) => {
         const reference = typed.trim();
         if (reference === "") return `Write where it is, like ${example}.`;
-        void take(id, reference).then((ok) => {
-          if (!ok && app.isFree())
-            refer({ id, label, example } as (typeof sources)[number], reference);
-        });
-        return null;
+        return take(id, reference);
       },
     });
   const [only, ...others] = sources;
@@ -94,8 +89,8 @@ export interface SecretQuestion {
   readonly typed?: string | undefined;
   /** Other ways to one, below. */
   readonly more?: ReadonlyArray<PickRow>;
-  /** False: it did not work, and what failed was said. */
-  readonly take: (secret: NewSecret) => void | Promise<unknown>;
+  /** Comes back with why it was refused. The line stays then, with what was typed still hidden. */
+  readonly take: (secret: NewSecret) => void | Promise<string | null>;
 }
 
 export function askSecret(app: App, question: SecretQuestion): void {
@@ -112,30 +107,22 @@ export function askSecret(app: App, question: SecretQuestion): void {
       enter: "keep",
       run: (text) => {
         if (text.trim() === "") return "Something has to stand here.";
-        void take({ value: text.trim() });
-        return null;
+        return take({ value: text.trim() }) ?? null;
       },
     });
-  const refer = (source: string, label: string, example: string, text = "") =>
+  const refer = (source: string, label: string, example: string) =>
     app.open({
       kind: "ask",
       title: `${name} from ${label}`,
       about: `${host} reads it once to see whether that works. 1Password may ask for a finger there.`,
       placeholder: example,
-      text,
       enter: "try and keep",
       run: (typed) => {
         const reference = typed.trim();
         if (reference === "") return `Write where it is, like ${example}.`;
-        void app.busy(`Reading from ${label}`, secrets.check(source, reference)).then((result) => {
-          if (result.ok) void take({ source, reference });
-          else {
-            // The text is worth more than an empty line.
-            if (app.isFree()) refer(source, label, example, reference);
-            app.fail(result.message);
-          }
-        });
-        return null;
+        return app
+          .enter(() => secrets.check(source, reference), { busy: `Reading from ${label}` })
+          .then((refused) => refused ?? take({ source, reference }) ?? null);
       },
     });
   if (!takesReference) {

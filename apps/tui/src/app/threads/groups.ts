@@ -233,12 +233,11 @@ export const groupActions: ReadonlyArray<Action> = needing(
           run: (text) => {
             const name = text.trim();
             if (name === "") return "A group needs a name.";
-            if (name !== group.name)
-              void app.act(() => app.client.renameGroup(group.id, name), {
-                say: "Renamed. ^Z undoes",
-                undo: () => app.client.renameGroup(group.id, group.name),
-              });
-            return null;
+            if (name === group.name) return null;
+            return app.enter(() => app.client.renameGroup(group.id, name), {
+              say: "Renamed. ^Z undoes",
+              undo: () => app.client.renameGroup(group.id, group.name),
+            });
           },
         });
       },

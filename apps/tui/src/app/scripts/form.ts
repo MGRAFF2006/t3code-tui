@@ -26,14 +26,15 @@ export function openScript(
 ): void {
   const id = script?.id ?? null;
   let draft: ScriptInput = script ?? NEW;
-  const put = (next: Partial<ScriptInput>) => {
+  /** Comes back with why T3 refused it, for a line that is still open. */
+  const put = (next: Partial<ScriptInput>): Promise<string | null> | null => {
     const before = draft;
     draft = { ...draft, ...next };
     app.redraw();
-    if (id === null) return;
+    if (id === null) return null;
     const wanted = draft;
-    void app
-      .act(() => scripts.save(id, wanted), {
+    return app
+      .enter(() => scripts.save(id, wanted), {
         say: `${wanted.name} is changed. ^Z undoes`,
         undo: async () => {
           const back = await scripts.save(id, before);
@@ -41,27 +42,29 @@ export function openScript(
           return back;
         },
       })
-      .then((ok) => {
+      .then((refused) => {
         // The form never shows what T3 did not take.
-        if (!ok && draft === wanted) draft = before;
+        if (refused !== null && draft === wanted) draft = before;
         done();
         app.redraw();
+        return refused;
       });
   };
   const ask = (
     title: string,
     text: string,
     more: { readonly placeholder: string; readonly about?: string; readonly multiline?: boolean },
-    keep: (text: string) => string | null,
+    keep: (text: string) => string | null | Promise<string | null>,
   ) => app.open({ kind: "ask", title, text, enter: "keep", run: keep, ...more });
-  const needed = (words: string, keep: (text: string) => void) => (text: string) => {
-    if (text.trim() === "") return words;
-    keep(text.trim());
-    return null;
-  };
+  const needed =
+    (words: string, keep: (text: string) => ReturnType<typeof put>) => (text: string) =>
+      text.trim() === "" ? words : keep(text.trim());
   const flip = (key: string, name: string, field: keyof ScriptInput, note?: string): PickRow => ({
     ...formRow(key, name, yes(draft[field] === true), note, NAMES),
-    run: () => put({ [field]: draft[field] !== true }),
+    run: () =>
+      void put({ [field]: draft[field] !== true })?.then((refused) => {
+        if (refused !== null) app.fail(refused);
+      }),
   });
 
   app.open({
@@ -115,8 +118,7 @@ export function openScript(
               const url = text.trim();
               if (url !== "" && !URL.canParse(url))
                 return "It needs a whole address, such as http://localhost:3000.";
-              put({ previewUrl: url || null, ...(url === "" && { opensPreview: false }) });
-              return null;
+              return put({ previewUrl: url || null, ...(url === "" && { opensPreview: false }) });
             },
           ),
       },

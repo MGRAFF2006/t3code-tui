@@ -36,7 +36,7 @@ it("an exception decides as whom a review goes out, and can be taken back", asyn
   expect(goesOut()).toBe("judo-club");
 });
 
-it("a refused key is forgotten, and the rest of the form stays", async () => {
+it("a refused key stays in the form, hidden like before", async () => {
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "<end><enter>", "<down><enter>");
   await test.play("<enter>", "judo.atlassian.net<enter>");
@@ -45,7 +45,7 @@ it("a refused key is forgotten, and the rest of the form stays", async () => {
   await test.play("<down><down><enter>");
   expect(test.screen.text()).toContain("Jira rejected the API token.");
   expect(test.screen.text()).toContain("me@example.com");
-  expect(test.screen.text()).toMatch(/API token +not typed yet/u);
+  expect(test.screen.text()).toMatch(/API token +••••/u);
   expect(test.screen.text()).not.toContain("wrong-key");
 });
 

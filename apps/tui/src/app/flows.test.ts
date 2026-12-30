@@ -1,5 +1,5 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
-import { expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
 import { createSignal } from "../client/signal.ts";
 import { withoutNumbers } from "../client/sentence.ts";
@@ -860,4 +860,63 @@ it("leads from ^K to the prices, from ? to other keys", async () => {
   expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain("What T3 knows");
   await test.play("<escape>", "?c");
   expect(test.app.page().key).toBe("keys");
+});
+
+describe("what is typed for a machine stays when it is refused", () => {
+  const line = (test: ReturnType<typeof createTestApp>) =>
+    test.screen.text().split("\n").at(-3) ?? "";
+  const RENAME = "<ctrl+k>rename thread<enter>";
+
+  it("with the reason, until the line is taken or left", async () => {
+    const test = createTestApp();
+    const { fake } = test.client;
+    fake.failNext("rename", "This title is taken.");
+    await test.play(RENAME, "<ctrl+u>Clock<enter>");
+    expect(test.screen.text()).toContain("This title is taken.");
+    // The next keys still belong to the line, not to the list behind it.
+    await test.play("s 2");
+    expect(test.screen.text()).toContain("Clocks 2");
+    expect(test.screen.text()).not.toContain("This title is taken.");
+    await test.play("<enter>");
+    expect(test.screen.text()).toContain("Renamed.");
+    expect(test.client.overview.get().threads.some(({ title }) => title === "Clocks 2")).toBe(true);
+  });
+
+  it("while the answer takes its time nothing is typed into it, and who left hears of it", async () => {
+    const test = createTestApp();
+    const { fake } = test.client;
+    fake.latency(60);
+    fake.failNext("rename", "This title is taken.", 2);
+    await test.play(RENAME, "<ctrl+u>Clock<enter>", "sss<enter>");
+    const said = () =>
+      vi.waitFor(async () => {
+        await test.pass(1);
+        expect(hints(test) + test.screen.text()).toContain("This title is taken.");
+      });
+    await said();
+    expect(test.screen.text()).toMatch(/ Clock\s*\n/u);
+    await test.play("<enter><escape>");
+    await said();
+    expect(line(test)).not.toContain("Clock");
+    expect(hints(test)).toContain("This title is taken.");
+  });
+
+  it("a refused setting and a refused secret, which stays hidden", async () => {
+    const test = createTestApp({ size: [120, 40] });
+    const { fake } = test.client;
+    fake.failNext("settings.set", "“someday” is no time.");
+    await test.play("<ctrl+k>snooze times<enter>");
+    await test.pass(500);
+    await test.play("<enter><ctrl+u>90m, someday<enter>");
+    expect(test.screen.text()).toContain("“someday” is no time.");
+    expect(test.screen.text()).toContain("90m, someday");
+    await test.play("<ctrl+u>90m<enter>");
+    expect(test.screen.text()).toMatch(/Snooze times +90m/u);
+    fake.failNext("agentSettings.setSecret", "The key was refused.");
+    await test.play("<escape><ctrl+k>providers<enter>", "<enter>", "f", "api key", "<enter>");
+    await test.play("<enter>", "sk-wrong<enter>");
+    expect(test.screen.text()).toContain("The key was refused.");
+    expect(test.screen.text()).toContain("********");
+    expect(test.screen.text()).not.toContain("sk-wrong");
+  });
 });

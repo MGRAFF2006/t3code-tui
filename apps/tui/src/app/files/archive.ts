@@ -181,26 +181,37 @@ export async function openArchive(app: App, ref: ThreadRef, path: string): Promi
     app.fail(`${loaded.message} m has “Save a copy”.`);
     return;
   }
-  const tryOpen = async (password?: string): Promise<void> => {
+  const open = async (password?: string) => {
     const opened = await app.busy("Opening the archive", unzip(loaded.bytes, password));
-    if (opened.ok) app.push(await createArchivePage(app, ref, path, opened.entries));
-    else if (opened.password === null) app.fail(opened.message);
-    else {
-      if (opened.password === "wrong") app.fail("That is not its password.");
-      app.open({
-        kind: "ask",
-        title: "Password of the archive",
-        about: "It is only used to open it now and is not kept.",
-        placeholder: "Password",
-        secret: true,
-        enter: "open",
-        run: (text) => {
-          if (text === "") return "Write the password.";
-          void tryOpen(text);
-          return null;
-        },
-      });
+    if (opened.ok) {
+      const page = await createArchivePage(app, ref, path, opened.entries);
+      // After the line for the password is gone.
+      app.clock.later(0, () => app.push(page));
     }
+    return opened;
   };
-  await tryOpen();
+  const first = await open();
+  if (first.ok) return;
+  if (first.password === null) {
+    app.fail(first.message);
+    return;
+  }
+  app.open({
+    kind: "ask",
+    title: "Password of the archive",
+    about: "It is only used to open it now and is not kept.",
+    placeholder: "Password",
+    secret: true,
+    enter: "open",
+    run: (text) => {
+      if (text === "") return "Write the password.";
+      return open(text).then((opened) =>
+        opened.ok
+          ? null
+          : opened.password === "wrong"
+            ? "That is not its password."
+            : opened.message,
+      );
+    },
+  });
 }

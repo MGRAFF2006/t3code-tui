@@ -4,7 +4,7 @@ import type { Result } from "../../client/types.ts";
 import { connectedHosts } from "../machine-list.ts";
 import { openQuote, readWords, writeWords } from "../command-line.ts";
 import { createSettingsPage } from "../preferences/page.ts";
-import type { Change, Owner, Scope, Setting } from "../preferences/types.ts";
+import type { Change, Owner, Refused, Scope, Setting } from "../preferences/types.ts";
 import { confirmed, SILENT } from "../confirm.ts";
 import { askSecret, secretWords } from "../secrets/ask.ts";
 import { count } from "../format.ts";
@@ -22,6 +22,16 @@ const NEXT_TURN = "It counts from the next turn";
 /** A change that can be taken back. What was said by then is not said again. */
 const change = async (app: App, work: () => Promise<Result>, back: () => Promise<Result>) =>
   (await app.act(work, { undo: back })) && NEXT_TURN;
+/** The same for what was typed: a refusal stays in the line. */
+const changeTyped = async (
+  app: App,
+  work: () => Promise<Result>,
+  back: () => Promise<Result>,
+  words = NEXT_TURN,
+): Promise<string | Refused> => {
+  const refused = await app.enter(work, { undo: back });
+  return refused === null ? words : { refused };
+};
 
 export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> {
   const { host, info } = agent;
@@ -58,7 +68,7 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
             name,
             takesReference,
             take: (secret) =>
-              app.act(() => live.setSecret(field.id, secret), {
+              app.enter(() => live.setSecret(field.id, secret), {
                 say: `${name} is kept. ${NEXT_TURN}.`,
               }),
           }),
@@ -111,7 +121,15 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
               kind: "text",
               text: kind.value,
               placeholder: field.example ?? label,
-              set: (text) => (text.trim() === kind.value ? null : put(text.trim())),
+              set: (text) =>
+                text.trim() === kind.value
+                  ? null
+                  : changeTyped(
+                      app,
+                      () => live.set(id, text.trim()),
+                      () => live.set(id, value),
+                      isMain ? "^Z undoes" : NEXT_TURN,
+                    ),
             };
     return {
       id,
@@ -279,7 +297,7 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
                 const next = readWords(text);
                 return writeWords(next) === writeWords(args)
                   ? null
-                  : change(
+                  : changeTyped(
                       app,
                       () => live.setArguments(next),
                       () => live.setArguments(args),

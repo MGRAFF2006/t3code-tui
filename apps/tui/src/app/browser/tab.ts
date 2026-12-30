@@ -82,6 +82,9 @@ export const askAddress = (app: App, previews: Previews, tab: PreviewTab): void 
     run: (typed) => {
       const url = addressOf(typed);
       if (url === null) return NO_ADDRESS;
+      // An agent in the tab has to be asked about first, so the line cannot wait.
+      if (!tab.agentUses || tab.held)
+        return app.enter(() => previews.go(tab.id, { url }), { busy: `Go to ${url}` });
       go(app, previews, tab, { url });
       return null;
     },

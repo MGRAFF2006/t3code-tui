@@ -174,7 +174,8 @@ export function openTask(
   const first = current();
   if (first) ask(first.project);
 
-  const change = ({ when, project, ...patch }: Partial<Draft>) => {
+  /** For what was typed: comes back with why it was refused, so that the line stays with it. */
+  const put = ({ when, project, ...patch }: Partial<Draft>): Promise<string | null> | null => {
     const now = current();
     if (id === null) {
       if (now)
@@ -185,13 +186,17 @@ export function openTask(
           ...(project && { project }),
         });
       app.redraw();
-      return;
+      return null;
     }
     const { model, runtimeMode, ...rest } = patch;
-    void app.act(() =>
+    return app.enter(() =>
       tasks.change(id, { ...rest, ...(model && { model }), ...(runtimeMode && { runtimeMode }) }),
     );
   };
+  const change = (patch: Partial<Draft>) =>
+    void put(patch)?.then((refused) => {
+      if (refused !== null) app.fail(refused, () => change(patch));
+    });
   const choice = (draft: Draft) => choiceFor(models.get(), draft.model);
   const modeOf = (draft: Draft) => {
     const wanted = draft.runtimeMode ?? defaults.get()?.runtimeMode ?? null;
@@ -201,7 +206,7 @@ export function openTask(
   const askText = (
     title: string,
     text: string,
-    use: (text: string) => void,
+    use: (text: string) => ReturnType<typeof put>,
     more: {
       readonly about?: string;
       readonly multiline?: boolean;
@@ -219,8 +224,7 @@ export function openTask(
       ...(more.multiline === true && { multiline: true }),
       run: (typed) => {
         if (typed.trim() === "" && more.needed !== undefined) return more.needed;
-        use(typed.trim());
-        return null;
+        return use(typed.trim());
       },
     });
 
@@ -242,8 +246,7 @@ export function openTask(
           return read.schedule.type === "webhook"
             ? null
             : "Make a new task for a time. This one would lose its rules.";
-        change({ schedule: read.schedule, when: typed.trim() });
-        return null;
+        return put({ schedule: read.schedule, when: typed.trim() });
       },
     });
   };
@@ -272,10 +275,9 @@ export function openTask(
           const problem = key === "" ? null : problemWithKey(key);
           if (problem !== null) return problem;
           const { [field]: _, ...others } = dedupe;
-          change({
+          return put({
             schedule: { ...schedule, dedupe: { ...others, ...(key !== "" && { [field]: key }) } },
           });
-          return null;
         },
       });
     const askFilter = (index: number) => {
@@ -290,14 +292,13 @@ export function openTask(
         enter: "keep",
         run: (typed) => {
           if (typed.trim() === text.trim()) return null;
-          if (typed.trim() === "") {
-            change({ schedule: { ...schedule, filters: filters.toSpliced(index, 1) } });
-            return null;
-          }
+          if (typed.trim() === "")
+            return put({ schedule: { ...schedule, filters: filters.toSpliced(index, 1) } });
           const read = readFilter(typed);
           if (!read.ok) return read.why;
-          change({ schedule: { ...schedule, filters: filters.toSpliced(index, 1, read.filter) } });
-          return null;
+          return put({
+            schedule: { ...schedule, filters: filters.toSpliced(index, 1, read.filter) },
+          });
         },
       });
     };
@@ -371,13 +372,12 @@ export function openTask(
                   run: (typed: string) => {
                     const seconds = typed.trim() === "" ? USUAL_WINDOW : readWindow(typed);
                     if (seconds === null) return "Write seconds from 10 to 3600.";
-                    change({
+                    return put({
                       schedule: {
                         ...schedule,
                         dedupe: { ...dedupe, coalesceWindowSeconds: seconds },
                       },
                     });
-                    return null;
                   },
                 }),
             },
@@ -400,8 +400,7 @@ export function openTask(
             run: (typed) => {
               const minutes = readAge(typed);
               if (typeof minutes === "string") return minutes;
-              change({ schedule: { ...schedule, maxDeliveryAgeMinutes: minutes } });
-              return null;
+              return put({ schedule: { ...schedule, maxDeliveryAgeMinutes: minutes } });
             },
           }),
       },
@@ -503,7 +502,7 @@ export function openTask(
       {
         ...formRow("title", "Title", draft.title || "not written yet"),
         run: () =>
-          askText("Title", draft.title, (title) => change({ title }), {
+          askText("Title", draft.title, (title) => put({ title }), {
             placeholder: "What it is for",
             needed: "It needs a title.",
           }),
@@ -511,7 +510,7 @@ export function openTask(
       {
         ...formRow("prompt", "Prompt", oneLine(draft.prompt) || "not written yet"),
         run: () =>
-          askText("Prompt", draft.prompt, (prompt) => change({ prompt }), {
+          askText("Prompt", draft.prompt, (prompt) => put({ prompt }), {
             placeholder: "What the agent should do",
             multiline: true,
             needed: "It needs a prompt.",
@@ -582,7 +581,7 @@ export function openTask(
           draft.gate === null ? "" : "ends with 0",
         ),
         run: () =>
-          askText("Only if", draft.gate ?? "", (gate) => change({ gate: gate || null }), {
+          askText("Only if", draft.gate ?? "", (gate) => put({ gate: gate || null }), {
             placeholder: 'A command, such as: test -n "$(git status --porcelain)"',
             about:
               "Runs before each run, in the project. The agent only starts when it ends with 0. Empty: always.",

@@ -147,14 +147,25 @@ export function createPictures(
         enter: "save",
         run: (text) => {
           if (text.trim() === "" || text.trim().endsWith("/")) return "It needs a file name.";
-          void app
-            .busy(`Fetching ${file.name}`, fetchOf(file))
-            .then(async (got) => {
-              if (!got.ok) app.fail(got.message);
-              else app.say(`Saved as ${await keep(home(text), got.bytes)}.`);
-            })
-            .catch(() => app.fail(`${text.trim()} could not be written.`));
-          return null;
+          let kept = "";
+          return app
+            .enter(
+              async () => {
+                const got = await fetchOf(file);
+                if (!got.ok) return got;
+                try {
+                  kept = await keep(home(text), got.bytes);
+                  return { ok: true };
+                } catch {
+                  return { ok: false, message: `${text.trim()} could not be written.` };
+                }
+              },
+              { busy: `Fetching ${file.name}` },
+            )
+            .then((refused) => {
+              if (refused === null) app.say(`Saved as ${kept}.`);
+              return refused;
+            });
         },
       }),
   };

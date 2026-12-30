@@ -159,7 +159,7 @@ export function createAnswering(input: {
         whyNoSource(app, input.desk().ref.environmentId) === null,
       ask: (request) =>
         askReference(app, input.desk().ref.environmentId, request.label, (source, reference) =>
-          app.act(
+          app.enter(
             () =>
               unlessAnswered(request, () =>
                 handleOf(request).answerSecretFrom(request.id, source, reference),

@@ -107,14 +107,11 @@ export function createSignInPage(
   };
 
   /** One field after the other. Nothing is sent before the last one. */
-  const fill = (values: Readonly<Record<string, string>>) => {
+  const fill = (values: Readonly<Record<string, string>>): void => {
     const { step } = account.get();
     if (step?.kind !== "form") return;
     const field = step.fields.find(({ name }) => values[name] === undefined);
-    if (!field) {
-      void app.act(() => account.enter(values));
-      return;
-    }
+    if (!field) return;
     const isLast = Object.keys(values).length === step.fields.length - 1;
     app.open({
       kind: "ask",
@@ -125,7 +122,9 @@ export function createSignInPage(
       enter: isLast ? "sign in" : "next",
       run: (text) => {
         if (text.trim() === "") return "Something has to stand here.";
-        fill({ ...values, [field.name]: text.trim() });
+        const all = { ...values, [field.name]: text.trim() };
+        if (isLast) return app.enter(() => account.enter(all));
+        fill(all);
         return null;
       },
     });
@@ -153,8 +152,7 @@ export function createSignInPage(
         enter: "sign in",
         run: (text) => {
           if (text.trim() === "") return `Paste ${PASTE[step.paste ?? "code"]}.`;
-          void app.act(() => account.paste(text.trim()));
-          return null;
+          return app.enter(() => account.paste(text.trim()));
         },
       });
     else if (isOver()) start();

@@ -265,7 +265,7 @@ const fieldRows = ({ app, at, live, forge, locked }: Desk): ReadonlyArray<Settin
                   name: label,
                   takesReference: true,
                   take: (secret) =>
-                    app.act(() => live.setLogin(forge.kind, id, secret), {
+                    app.enter(() => live.setLogin(forge.kind, id, secret), {
                       say: `${label} is kept.`,
                     }),
                 }),
