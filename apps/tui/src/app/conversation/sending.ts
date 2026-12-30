@@ -141,7 +141,12 @@ export function createSending(desk: Desk): Sending {
     canSendQueued,
     canOther: () => {
       if (box.mode() !== null) return false;
-      return canSendQueued() || (handle.get().running && !answers());
+      if (canSendQueued()) return true;
+      return (
+        handle.get().running &&
+        !answers() &&
+        (declines() > 0 || deliver("other") !== deliver("enter"))
+      );
     },
     submit: (how) => {
       const mode = box.mode();

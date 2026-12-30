@@ -47,9 +47,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let begunBefore = false;
   let lostAt: number | null = null;
   let backAt: number | null = null;
+  let wasThere = false;
   /** Everything newer was not here when the person left. Taken once, so the line stays where it is. */
   let newSince: number | null = null;
   let known = false;
+  let searched: ReturnType<typeof handle.get>["entries"] = [];
 
   const row = () => app.rowOf(ref);
   const host = () =>
@@ -66,7 +68,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const opens = createOpens(handle, dataCame);
   const changes = createChanges(client, ref, dataCame);
   const find = createFind(handle, {
-    show: (key) => reader.show(key),
+    search: reader.search,
+    isAbove: reader.isAbove,
+    show: ({ key, line }) => reader.showRow(key, line),
     redraw: dataCame,
   });
   const box = createBox(handle.draft, {
@@ -179,11 +183,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       lostAt = null;
       backAt = clock.now();
       clock.later(4_000, dataCame);
-    } else if (phase !== undefined && phase !== "connected" && phase !== "connecting")
-      lostAt ??= thread.freshness === "live" || known ? clock.now() : null;
+    } else if (phase === "connected") wasThere = true;
+    else if (phase !== undefined && phase !== "connecting" && wasThere) lostAt ??= clock.now();
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
-    find.update(view.items(newSince, requestTexts()));
     dataCame();
   };
   const requestTexts = () =>
@@ -203,7 +206,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   ];
   look();
 
+  let backTo: { readonly where: Where; readonly scroll: () => void } | null = null;
   const startFind = (text = "") => {
+    backTo = { where, scroll: reader.keep() };
     const from = reader.marked()?.key ?? null;
     box.enter({ kind: "find", key: "find" }, createLine({ text }));
     find.start(from);
@@ -231,6 +236,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       });
   }
 
+  /** The thread whose agent started this one, if it is a subagent's. */
+  const parent = () => {
+    if (row() !== null) return null;
+    const start = handle.get().entries.find((entry) => entry.kind === "message");
+    return start?.kind === "message" && start.from === "other" ? start.thread : null;
+  };
   const openInBrowser = () => browse(app, handle.get().webUrl);
   const acts = () =>
     actsOf(desk, where === "read" ? reader.marked() : null, {
@@ -284,13 +295,21 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     editOutside: editOutside(app, box),
     title: () => {
       const now = row();
+      const from = parent();
+      if (from !== null) {
+        const above = app.rowOf(from);
+        return {
+          text: `‹ ${above?.title ?? "Parent thread"}   ${now?.title ?? handle.get().title}`,
+          ...(above?.projectTitle && { where: above.projectTitle }),
+        };
+      }
       return {
         text: now?.title ?? handle.get().title,
         ...(now?.projectTitle && { where: now.projectTitle }),
       };
     },
     places: () => CONVERSATION_PLACES[where],
-    hints: () => hintsOf(desk, acts(), suggesting.open()),
+    hints: () => hintsOf(desk, acts(), suggesting.open(), parent() !== null),
     status: (width) => statusOf(desk, sending, contact, width),
     corner: () => {
       const phase = host()?.phase;
@@ -322,13 +341,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         return { above: 0, below: 0 };
       }
       // One empty row keeps the newest line off the rule below it.
-      const room = Math.max(1, height - (small ? 0 : 1));
-      return view.draw(surface.sub({ x: 0, y: 0, width, height: room }), reader, {
+      const room = Math.max(1, height - (small && page.dock?.() === null ? 0 : 1));
+      const entriesBefore = searched;
+      const seen = view.draw(surface.sub({ x: 0, y: 0, width, height: room }), reader, {
         focused: focused && where === "read",
         newSince,
         asked: requestTexts(),
         away: away(),
-        find: box.mode()?.kind === "find" ? find.query() : "",
+        find: box.mode()?.kind === "find" ? { query: find.query(), at: find.at() } : null,
         onMark: (key) => {
           const again = where === "read" && reader.marked()?.key === key;
           if (where !== "read" && box.mode()?.kind !== "queued" && box.mode()?.kind !== "from") {
@@ -341,6 +361,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           if (act && (again || act.words === "open" || act.words === "close")) act.run();
         },
       });
+      // What came in is laid out now, so it can be searched.
+      searched = thread.entries;
+      if (entriesBefore !== searched) clock.later(0, find.update);
+      return seen;
     },
     line: () => ({
       state: box.line(),
@@ -356,7 +380,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         } else if (moved) suggesting.follow();
       },
     }),
-    dock: () => suggesting.dock() ?? requests.dock(where === "request", where === "write"),
+    dock: () => suggesting.dock() ?? requests.dock(where, !box.isEmpty()),
     before: (event) => before(event),
     event: (event) => {
       if (event.type !== "paste") return false;
@@ -366,7 +390,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     back: () => {
       if (where === "read") return false;
-      if (box.mode() !== null) leaveMode("read");
+      if (box.mode()?.kind === "find" && backTo !== null) {
+        leaveMode(
+          backTo.where === "request" && requests.current() === null ? "read" : backTo.where,
+        );
+        backTo.scroll();
+      } else if (box.mode() !== null) leaveMode("read");
       else go("read");
       return true;
     },

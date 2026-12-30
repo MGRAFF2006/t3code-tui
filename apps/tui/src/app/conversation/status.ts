@@ -27,7 +27,8 @@ export function statusOf(desk: Desk, sending: Sending, contact: Contact, width: 
   }
   const { model, modelLabel, runtimeMode, interactionMode } = thread.settings;
   const settings = (): ReadonlyArray<Span> => {
-    if (width <= 50 || modelLabel === "") return [];
+    // In a narrow terminal what waits is worth more than the name of the model.
+    if (width <= (requests.current() ? 70 : 50) || modelLabel === "") return [];
     const choice = width > 70 ? choiceFor(handle.models.get(), model) : null;
     const words =
       width > 70
@@ -117,7 +118,12 @@ export function placeholderOf(desk: Desk): string {
   return PLACEHOLDER;
 }
 
-export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): ReadonlyArray<HintEntry> {
+export function hintsOf(
+  desk: Desk,
+  acts: MarkedActs,
+  suggests: boolean,
+  isChild: boolean,
+): ReadonlyArray<HintEntry> {
   const { handle, box, requests } = desk;
   const request = requests.current();
   const where = desk.where();
@@ -126,7 +132,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     return [
       "box.send",
       { keys: "↑↓", label: "older, newer" },
-      { id: "page.other", label: "read from here" },
+      { id: "page.other", label: "read here" },
       { id: "page.back", label: "back" },
     ];
   if (mode !== null) return ["box.send", { id: "page.back", label: "back" }, "box.newLine"];
@@ -154,9 +160,9 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
               ? "type an answer"
               : "write instead",
       },
+      "app.stop",
       ...(of > 1 ? [{ keys: "←→", label: "questions" }] : []),
       ...(requests.canDismiss() ? [{ keys: "x", label: "dismiss" }] : []),
-      "app.stop",
       { id: "page.back", label: "read" },
     ];
   }
@@ -171,7 +177,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       ...(acts.copy ? ["page.copy"] : []),
       ...(acts.edit === null && acts.remove === null ? ["thread.settle"] : []),
       { id: "page.other", label: request ? "answer" : "write" },
-      { id: "page.back", label: "threads" },
+      { id: "page.back", label: isChild ? "parent thread" : "threads" },
       "turn.openAll",
       { id: "page.jump", label: "your messages" },
       "app.stop",
@@ -183,7 +189,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     ...(desk.away() ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request
-      ? [{ id: "page.other", label: "back to the request" }, "app.stop"]
+      ? [{ id: "page.other", label: box.isEmpty() ? "answer" : "back to the request" }, "app.stop"]
       : ["app.stop", { id: "page.back", label: "read" }]),
     "app.options",
     "box.newLine",

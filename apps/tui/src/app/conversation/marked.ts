@@ -2,10 +2,9 @@
 import type { Entry } from "../../client/types.ts";
 import { clockTime } from "../format.ts";
 import type { Item } from "./arrange.ts";
-import { wordsOf } from "./find.ts";
 import { openableOf } from "./opens.ts";
 import type { Desk, MarkedActs } from "./types.ts";
-import { readDetail } from "./words.ts";
+import { readDetail, wordsOf } from "./words.ts";
 
 const NOTHING: MarkedActs = { enter: null, edit: null, remove: null, copy: null };
 
@@ -59,6 +58,7 @@ export function actsOf(
       return {
         words: "edit",
         name: "Edit the queued message",
+        blocked: null,
         run: () => {
           box.enter({ kind: "queued", key: entry.key, text: entry.text });
           desk.go("write");
@@ -68,11 +68,12 @@ export function actsOf(
     return {
       words: "edit from here",
       name: "Edit from here",
+      blocked: handle.get().running
+        ? "The agent is working. Stop it first with ^C ^C."
+        : desk.away()
+          ? "Going back needs the connection."
+          : null,
       run: () => {
-        if (handle.get().running) {
-          app.fail("The agent is working. Stop it first with ^C ^C.");
-          return;
-        }
         void handle.canRewind(entry.id).then((can) => {
           if (can === null) {
             app.fail(`This thread cannot go back to ${clockTime(entry.at)}.`);

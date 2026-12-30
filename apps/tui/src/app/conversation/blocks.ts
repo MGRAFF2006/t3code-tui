@@ -6,7 +6,7 @@ import { measure, shorten } from "../../ui/text/cells.ts";
 import { createDiff } from "../../ui/text/diff.ts";
 import { createMarkdown, type MarkdownBlock } from "../../ui/text/markdown.ts";
 import type { Block, Line, Style } from "../../ui/types.ts";
-import { age, clockTime, count } from "../format.ts";
+import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
 import { FEW, type Opens } from "./opens.ts";
 import {
@@ -146,7 +146,7 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
     ];
   }
   const command =
-    detail.command !== null && detail.command !== callOf(entry, context.folder).what
+    detail.command !== null && detail.command !== callWith(entry, context).what
       ? underCall(detail.command.split("\n"), width, { column, style: {}, wrapped: true })
       : [];
   if (lines.length === 0) return [...command, ...said("No output")];
@@ -171,10 +171,23 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
   return [...command, ...(live ? [...more, ...styled] : [...styled, ...more])];
 }
 
-function tool(entry: Tool, context: BlockContext, column: number): Block {
-  const { now, folder, opens } = context;
+/** T3 only names the program while a lone command runs. Its details have the whole line. */
+export const isShortened = (entry: Tool) =>
+  entry.action === "command" && entry.state === "running" && !entry.grouped;
+function callWith(entry: Tool, { folder, opens }: BlockContext) {
   const call = callOf(entry, folder);
-  const symbol = TOOL_SYMBOL[entry.state] ?? null;
+  const command = isShortened(entry) ? opens.detail(entry.key)?.command : null;
+  return command ? { ...call, what: command } : call;
+}
+
+function tool(entry: Tool, context: BlockContext, column: number): Block {
+  const { now, opens } = context;
+  const call = callWith(entry, context);
+  // `$` means a command, everything else that runs has the sign of work.
+  const symbol =
+    entry.state === "running" && entry.action !== "command"
+      ? "working"
+      : (TOOL_SYMBOL[entry.state] ?? null);
   const duration = took(entry.startedAt, entry.endedAt ?? now);
   return block(entry.key, (width) => [
     callRow(call, width, {
@@ -251,10 +264,21 @@ function tasks(entry: EntryOf<"tasks">, { opens }: BlockContext): Block {
   ]);
 }
 
+function fold({ key, agents, label, open }: EntryOf<"fold">, endedAt: number): Block {
+  const words =
+    agents !== null && agents.active > 0
+      ? `${label}, ${agents.active} of ${count(agents.total, "subagent")} still working`
+      : label;
+  return block(key, (width) => [header(folded(open), words, [quiet(clockTime(endedAt))], width)]);
+}
+
 function agentRow(entry: Subagent, names: number, now: number): Block {
-  const { label, state, progress, startedAt, endedAt } = entry;
+  const { label, state, startedAt, endedAt } = entry;
+  // Many begin their answer with the name of their task, which already stands there.
+  const progress = entry.progress ?? "";
+  const said = progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress;
   return block(entry.key, (width) => {
-    const duration = [quiet(took(startedAt, endedAt ?? now))];
+    const duration = [quiet(running(startedAt, endedAt ?? now))];
     const most = Math.max(12, Math.min(names, width - 20));
     const name = shorten(label, most);
     const room = width - 6 - most - 10;
@@ -265,7 +289,7 @@ function agentRow(entry: Subagent, names: number, now: number): Block {
           [
             icon(AGENT_SYMBOL[state]),
             { text: ` ${name}${" ".repeat(Math.max(0, most - measure(name)))}` },
-            quiet(progress && room > 8 ? `  ${shorten(progress, room)}` : ""),
+            quiet(said !== "" && room > 8 ? `  ${shorten(said, room)}` : ""),
           ],
           duration,
         ),
@@ -385,6 +409,7 @@ export function variantOf(item: Item, context: BlockContext): string {
     return `${item.latest}:${diffKey}:${files === null ? "" : JSON.stringify(files).length}`;
   }
   const { entry } = item;
+  if (entry.kind === "fold") return `${item.endedAt}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
   return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${"grouped" in entry && entry.kind === "tool" ? folder : ""}`;
 }
@@ -455,6 +480,7 @@ export const makeBlock = (
       ]);
     }
     case "entry":
+      if (item.entry.kind === "fold") return fold(item.entry, item.endedAt ?? item.entry.at);
       return entryBlock(item.entry, context, column, names, before);
   }
 };
@@ -470,14 +496,6 @@ function entryBlock(
   switch (entry.kind) {
     case "message":
       return message(entry, before);
-    case "fold": {
-      const { agents, label, open, at } = entry;
-      const active = agents !== null && agents.active > 0;
-      const words = active
-        ? `${label}, ${agents.active} of ${count(agents.total, "subagent")} still working`
-        : label;
-      return block(key, (width) => [header(folded(open), words, [quiet(clockTime(at))], width)]);
-    }
     case "tool":
       return tool(entry, context, column);
     case "thought":
@@ -513,6 +531,7 @@ function entryBlock(
         }),
       );
     case "work":
+    case "fold":
     case "changes":
     case "subagents":
       return block(key, () => []);

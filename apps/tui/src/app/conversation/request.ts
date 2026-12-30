@@ -3,6 +3,7 @@ import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
 import type { Answer, Request } from "../../client/types.ts";
 import type { Dock } from "../types.ts";
+import type { Where } from "./types.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Keys that arrive this soon were meant for something else. */
@@ -57,7 +58,7 @@ export interface Requests {
   readonly current: () => Asked | null;
   readonly update: (asked: ReadonlyArray<Asked>) => void;
   readonly focus: () => void;
-  readonly dock: (focused: boolean, writing: boolean) => Dock | null;
+  readonly dock: (where: Where, typing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;
   /** `y a n`, for the hints. */
   readonly shortKeys: () => string;
@@ -307,7 +308,8 @@ export function createRequests(host: RequestHost): Requests {
       choose(index);
       return true;
     },
-    dock: (focused, writing) => {
+    dock: (where, typing) => {
+      const focused = where === "request";
       const request = current();
       if (request === null) return null;
       return drawRequest({
@@ -318,7 +320,8 @@ export function createRequests(host: RequestHost): Requests {
         typed: asked() ? (answers[asked()!.id]?.text ?? "") : "",
         mark: focused ? mark : null,
         focused,
-        writing,
+        writing: where === "write",
+        typing: typing && where === "write",
         sending: sending === request.id,
         closed: host.closed(),
         scroll,

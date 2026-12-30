@@ -1,100 +1,79 @@
 /** Finds text in the thread. What is loaded first; older pages are fetched when somebody looks further back. */
-import type { Entry, ThreadHandle } from "../../client/types.ts";
-import type { Item } from "./arrange.ts";
+import type { ThreadHandle } from "../../client/types.ts";
+import type { Place } from "./found.ts";
 
 export interface Find {
   readonly set: (query: string) => void;
   readonly query: () => string;
-  /** The entry that is shown now. */
-  readonly at: () => string | null;
   /** `older` is up in the conversation. Goes on in older pages when the loaded ones have no more. */
   readonly go: (to: "older" | "newer") => void;
   readonly words: () => string;
-  /** Keeps a look at the thread, which grows while somebody searches. */
-  readonly update: (items: ReadonlyArray<Item>) => void;
+  /** The thread changed while somebody searches in it. */
+  readonly update: () => void;
+  /** Looks upwards from this block first. */
   readonly start: (from: string | null) => void;
   readonly stop: () => void;
+  /** The place that is shown now. */
+  readonly at: () => Place | null;
 }
 
-/** What can be found in an entry: the same words that stand on the screen. */
-export function wordsOf(entry: Entry): string {
-  switch (entry.kind) {
-    case "message":
-    case "queued":
-    case "unconfirmed":
-    case "thought":
-    case "notice":
-      return entry.text;
-    case "error":
-      return `${entry.text}\n${entry.hint ?? ""}`;
-    case "tasks":
-      return entry.tasks.map(({ text }) => text).join("\n");
-    case "plan":
-      return entry.title;
-    case "changes":
-      return "";
-    default:
-      return entry.label;
-  }
-}
+const sameAs = (one: Place | null) => (other: Place) =>
+  one !== null && one.key === other.key && one.nth === other.nth;
+
+/** Shorter words would load a whole thread for nothing. */
+const LEAST_LETTERS = 3;
 
 export function createFind(
   handle: Pick<ThreadHandle, "get" | "loadEarlier">,
-  host: { readonly show: (key: string) => void; readonly redraw: () => void },
+  host: {
+    /** All places of these words in what is drawn, from top to bottom. */
+    readonly search: (query: string) => ReadonlyArray<Place>;
+    /** Whether the first block stands above the second, or is the same. */
+    readonly isAbove: (key: string, other: string) => boolean;
+    readonly show: (place: Place) => void;
+    readonly redraw: () => void;
+  },
 ): Find {
   let query = "";
-  let matches: ReadonlyArray<string> = [];
-  let items: ReadonlyArray<Item> = [];
-  let at: string | null = null;
+  let places: ReadonlyArray<Place> = [];
+  let at: Place | null = null;
   let from: string | null = null;
-  /** Older pages are on their way until one brings a match before the first one known. */
-  let further: { readonly first: string | undefined; readonly loading: boolean } | null = null;
   let active = false;
+  /** Older pages are on their way until one brings a match before the first one known. */
+  let further: { readonly first: Place | null; readonly loading: boolean } | null = null;
 
-  const search = () => {
-    const wanted = query.trim().toLowerCase();
-    matches =
-      wanted === ""
-        ? []
-        : items.flatMap((item) =>
-            "entry" in item && wordsOf(item.entry).toLowerCase().includes(wanted) ? [item.key] : [],
-          );
+  const show = (place: Place | undefined) => {
+    if (place === undefined) return;
+    at = place;
+    host.show(place);
   };
-  const show = (key: string | undefined) => {
-    if (key === undefined) return;
-    at = key;
-    host.show(key);
-  };
-  /** The nearest match at or above the place where the search began. */
   const nearest = () => {
-    if (from === null) return matches.at(-1);
-    const keys = items.map(({ key }) => key);
-    const start = keys.indexOf(from);
-    return matches.findLast((key) => keys.indexOf(key) <= start) ?? matches[0];
+    const start = from;
+    if (start === null) return places.at(-1);
+    return places.findLast(({ key }) => host.isAbove(key, start)) ?? places[0];
   };
 
-  const shown = () => further !== null && matches[0] !== further.first;
   const lookOn = () => {
     if (further === null || further.loading) return;
-    if (shown()) {
-      const { first } = further;
+    const { first } = further;
+    const known = first === null ? places.length : places.findIndex(sameAs(first));
+    if (known > 0) {
       further = null;
-      const known = first === undefined ? matches.length : matches.indexOf(first);
-      show(matches[known - 1]);
+      show(places[known - 1]);
     } else if (!active || !handle.get().hasEarlier) further = null;
     else {
-      const mine = { ...further, loading: true };
+      const mine = { first, loading: true };
       further = mine;
       void handle.loadEarlier().then((loaded) => {
         if (further !== mine) return;
-        further = loaded.ok ? { ...mine, loading: false } : null;
+        further = loaded.ok ? { first, loading: false } : null;
         lookOn();
       });
     }
     host.redraw();
   };
   const lookFurther = () => {
-    further ??= { first: matches[0], loading: false };
+    further ??= { first: places[0] ?? null, loading: false };
     lookOn();
   };
 
@@ -104,39 +83,35 @@ export function createFind(
     set: (next) => {
       query = next;
       further = null;
-      search();
+      places = host.search(query);
       at = null;
       show(nearest());
-      if (matches.length === 0 && query.trim().length > 2) lookFurther();
+      if (places.length === 0 && query.trim().length >= LEAST_LETTERS) lookFurther();
       host.redraw();
     },
     go: (to) => {
       if (query.trim() === "") return;
-      const index = at === null ? matches.length : matches.indexOf(at);
+      const index = at === null ? places.length : places.findIndex(sameAs(at));
       const next = index + (to === "older" ? -1 : 1);
       if (next < 0 && handle.get().hasEarlier) lookFurther();
       // After the last one it begins again.
-      else show(matches[(next + matches.length) % Math.max(1, matches.length)]);
+      else show(places[(next + places.length) % Math.max(1, places.length)]);
     },
     words: () => {
       if (query.trim() === "") return "";
-      const index = at === null ? -1 : matches.indexOf(at);
       const place =
-        matches.length === 0 ? "nothing yet" : `${Math.max(0, index) + 1} of ${matches.length}`;
-      if (further !== null) return `${place}, looking further back`;
-      if (matches.length === 0) return "nothing";
-      return handle.get().hasEarlier ? `${place}, older ones follow` : place;
+        places.length === 0
+          ? further === null
+            ? "nothing"
+            : ""
+          : `${Math.max(0, places.findIndex(sameAs(at))) + 1} of ${places.length}`;
+      if (further !== null) return `${place}${place === "" ? "" : ", "}looking further back`;
+      return places.length > 0 && handle.get().hasEarlier ? `${place}, more further back` : place;
     },
-    update: (next) => {
-      if (!active) {
-        items = next;
-        return;
-      }
-      if (next !== items) {
-        items = next;
-        search();
-      }
-      if (further !== null && shown()) {
+    update: () => {
+      if (!active || query.trim() === "") return;
+      places = host.search(query);
+      if (further !== null) {
         further = { ...further, loading: false };
         lookOn();
       }
@@ -146,7 +121,7 @@ export function createFind(
       from = key;
       at = null;
       query = "";
-      matches = [];
+      places = [];
     },
     stop: () => {
       active = false;

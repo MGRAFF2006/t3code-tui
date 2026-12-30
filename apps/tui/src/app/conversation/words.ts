@@ -182,3 +182,25 @@ export function troubleIn(output: ReadonlyArray<string>): {
   const lines = first < 0 ? said.slice(0, 2) : said.slice(first, first + 2);
   return { lines: lines.map((line) => line.trim()), others: said.length - lines.length };
 }
+
+/** The words of an entry, for the clipboard. */
+export function wordsOf(entry: Entry): string {
+  switch (entry.kind) {
+    case "message":
+    case "queued":
+    case "unconfirmed":
+    case "thought":
+    case "notice":
+      return entry.text;
+    case "error":
+      return [entry.text, entry.hint].filter(Boolean).join("\n");
+    case "tasks":
+      return entry.tasks.map(({ text }) => text).join("\n");
+    case "plan":
+      return entry.title;
+    case "changes":
+      return "";
+    default:
+      return entry.label;
+  }
+}

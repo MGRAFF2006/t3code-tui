@@ -15,7 +15,12 @@ interface ItemBase {
 
 export type Item = ItemBase &
   (
-    | { readonly kind: "entry"; readonly entry: Entry }
+    | {
+        readonly kind: "entry";
+        readonly entry: Entry;
+        /** When the turn behind a fold came to its end. The fold itself only knows when it began. */
+        readonly endedAt?: number;
+      }
     | {
         readonly kind: "group";
         readonly entry: EntryOf<"work">;
@@ -70,6 +75,12 @@ export function callsOf(entries: ReadonlyArray<Entry>, group: EntryOf<"work">): 
   }
   return calls;
 }
+
+const endOf = (entries: ReadonlyArray<Entry>, fold: EntryOf<"fold">) =>
+  Math.max(
+    fold.at,
+    ...entries.flatMap(({ runId, at }) => (runId === fold.runId && runId !== null ? [at] : [])),
+  );
 
 const newerThan = (since: number) => (entry: Entry) =>
   entry.at > since && !waits(entry) && !(entry.kind === "message" && entry.from === "you");
@@ -137,7 +148,8 @@ export function arrange(
     if (!("grouped" in entry && entry.grouped)) groupKey = null;
     switch (entry.kind) {
       case "fold":
-        if (entry !== live) items.push({ kind: "entry", key, entry });
+        if (entry !== live)
+          items.push({ kind: "entry", key, entry, endedAt: endOf(entries, entry) });
         else if (entry.agents && entry.agents.total > 0) {
           const own = entries.filter(
             (each): each is Subagent => each.kind === "subagent" && each.runId === entry.runId,

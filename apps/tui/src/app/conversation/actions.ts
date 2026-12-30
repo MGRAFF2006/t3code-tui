@@ -53,7 +53,10 @@ export const conversationActions: ReadonlyArray<Action> = [
     on: "message",
     hint: (app) => conversation(app)?.acts().edit?.words ?? "edit",
     help: "edit from here, on your message",
-    when: (app) => conversation(app)?.acts().edit != null,
+    when: (app) => {
+      const edit = conversation(app)?.acts().edit;
+      return edit ? (edit.blocked ?? true) : false;
+    },
     run: (app) => conversation(app)?.acts().edit?.run(),
   },
   {

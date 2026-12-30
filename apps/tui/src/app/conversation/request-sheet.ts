@@ -26,8 +26,10 @@ export interface RequestView {
   readonly typed: string;
   readonly mark: number | null;
   readonly focused: boolean;
-  /** Somebody types, so the answers step aside. */
+  /** The keys are in the box. */
   readonly writing: boolean;
+  /** Words stand in the box, so the answers of an approval step aside. */
+  readonly typing: boolean;
   readonly sending: boolean;
   readonly closed: string | null;
   readonly scroll: Scroll;
@@ -48,7 +50,7 @@ const hides = (text: string) => {
 };
 
 function above(view: RequestView, width: number): ReadonlyArray<Line> {
-  const { request, writing, typed } = view;
+  const { request, typed } = view;
   if (request.kind === "plan") return [];
   if (request.kind === "question") {
     const now = request.questions[view.step];
@@ -59,17 +61,18 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
     ];
   }
   const { detail, reason, loading, title } = request;
+  const dim = view.typing;
   if (loading)
     return paragraph("What it wants to do has not arrived yet.", width, { style: QUIET });
   const symbol = symbolOf(title);
   return [
     ...(detail
       ? paragraph(detail, width, {
-          style: writing ? QUIET : { bold: true },
+          style: dim ? QUIET : { bold: true },
           symbol: symbol ? icon(symbol, QUIET) : undefined,
         })
       : paragraph("The agent did not say what exactly.", width, { style: QUIET })),
-    ...(reason && !writing ? paragraph(reason, width, { style: QUIET }) : []),
+    ...(reason && !dim ? paragraph(reason, width, { style: QUIET }) : []),
   ];
 }
 
@@ -93,7 +96,10 @@ interface ChoiceRow {
 }
 
 /** A note stands behind its answer, all notes in one column, or below it when there is no room. */
-function choiceRows({ choices, mark, sending }: RequestView, width: number): Array<ChoiceRow> {
+function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
+  const { choices, mark } = view;
+  // Dim keys do nothing yet.
+  const off = view.sending || view.writing;
   const labels = Math.max(0, ...choices.map(({ label }) => measure(label)));
   const switches = choices.some(({ chosen }) => chosen !== undefined);
   const before = INDENT + 3 + (switches ? 2 : 0);
@@ -102,10 +108,10 @@ function choiceRows({ choices, mark, sending }: RequestView, width: number): Arr
   );
   return choices.flatMap(({ key, label, note, warning, chosen }, index) => {
     const marked = index === mark;
-    const style: Style = sending ? QUIET : marked || chosen ? { bold: true } : {};
+    const style: Style = off ? QUIET : marked || chosen ? { bold: true } : {};
     const start: ReadonlyArray<Span> = [
       { text: "   " },
-      { text: `${key || " "}  `, style: sending ? QUIET : { bold: true } },
+      { text: `${key || " "}  `, style: off ? QUIET : { bold: true } },
       ...(switches ? [chosen ? icon("done", { bold: true }) : { text: " " }, { text: " " }] : []),
     ];
     const noteStyle: Style = warning ? { ink: "woke" } : QUIET;
@@ -150,9 +156,9 @@ function titleOf({ request, step, others }: RequestView): ReadonlyArray<Span> {
 }
 
 export function drawRequest(view: RequestView): Dock {
-  const { request, writing, focused, scroll, onChoose, onScroll } = view;
+  const { request, typing, focused, scroll, onChoose, onScroll } = view;
   // Words for an approval need what they answer, but not the keys.
-  const answers = !(writing && request.kind === "approval");
+  const answers = !(typing && request.kind === "approval");
   let hidden = 0;
 
   const parts = (width: number, most: number) => {

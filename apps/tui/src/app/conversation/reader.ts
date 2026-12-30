@@ -20,6 +20,7 @@ import { icon } from "../../ui/icons.ts";
 import { measure } from "../../ui/text/cells.ts";
 import type { Surface } from "../../ui/types.ts";
 import type { Item } from "./arrange.ts";
+import { type Place, placesIn, stretchesIn } from "./found.ts";
 import type { ItemPart } from "./parts.ts";
 
 export interface Reader {
@@ -31,7 +32,13 @@ export interface Reader {
   readonly toEnd: () => void;
   /** Shows this item near the top and puts the bar on it. */
   readonly show: (key: string, mark?: string) => void;
+  /** Scrolls no more than needed to have this row of a block in sight. */
+  readonly showRow: (key: string, line: number) => void;
+  readonly search: (query: string) => ReadonlyArray<Place>;
+  readonly isAbove: (key: string, other: string) => boolean;
   readonly mark: (key: string) => void;
+  /** To come back to this place later. */
+  readonly keep: () => () => void;
   readonly follows: () => boolean;
   /** Less than a screen is left above. */
   readonly nearStart: () => boolean;
@@ -40,7 +47,7 @@ export interface Reader {
     parts: ReadonlyArray<ItemPart>,
     options: {
       readonly focused: boolean;
-      readonly find: string;
+      readonly find: { readonly query: string; readonly at: Place | null } | null;
       readonly onMark: (key: string) => void;
     },
   ) => Seen;
@@ -59,6 +66,12 @@ export function createReader(changed: () => void): Reader {
   const set = (next: ReadingState) => {
     state = next;
     changed();
+  };
+  /** With the bar above the last item somebody reads there, and what comes below must not move it. */
+  const read = (next: ReadingState) => {
+    const last = parts.findLast((part) => part.markable !== false)?.block.key;
+    if (!next.follow || next.mark === null || next.mark === last) return set(next);
+    set({ ...scrollTo(next, all, topOf(next, all)), follow: false });
   };
   const partAt = (key: string | null | undefined) =>
     key == null ? -1 : parts.findIndex((part) => part.block.key === key);
@@ -105,44 +118,63 @@ export function createReader(changed: () => void): Reader {
     });
   };
 
-  const drawFound = (surface: Surface, find: string) => {
-    const query = find.toLowerCase();
+  const drawFound = (surface: Surface, find: string, at: Place | null) => {
     const top = topOf(state, all);
     const shift = Math.max(0, surface.height - all.total);
     parts.forEach((part, index) => {
       const start = all.starts[index]! - top + shift;
       if (start >= surface.height || start + all.heights[index]! <= 0) return;
-      part.block.lines(all.width).forEach((line, at) => {
-        const y = start + at;
-        if (y < 0 || y >= surface.height) return;
-        const text = line.spans.map((span) => span.text).join("");
-        const lower = text.toLowerCase();
-        // Letters that change their length would move the marks.
-        if (lower.length !== text.length) return;
-        for (let from = lower.indexOf(query); from >= 0; from = lower.indexOf(query, from + 1))
-          surface.text(measure(text.slice(0, from)), y, text.slice(from, from + query.length), {
-            paper: "selected",
-          });
+      const lines = part.block.lines(all.width);
+      stretchesIn(lines, find).forEach((stretches, nth) => {
+        const current = at?.key === part.block.key && at.nth === nth;
+        for (const { line, from, to } of stretches) {
+          const y = start + line;
+          if (y < 0 || y >= surface.height) continue;
+          const text = lines[line]!.spans.map((span) => span.text).join("");
+          surface.text(
+            measure(text.slice(0, from)),
+            y,
+            text.slice(from, to),
+            current ? { paper: "selected", bold: true } : { underline: true },
+          );
+        }
       });
     });
   };
 
   return {
     marked: () => parts[markedIndex(state, all)]?.item ?? null,
-    step: (by) => set(step(state, all, by)),
+    step: (by) => read(step(state, all, by)),
     turn: (by) => set(turnPage(state, all, by)),
     edge: (to) => set(to === "start" ? toStart(state, all) : toEnd(state, all)),
     jump: (by) => {
       const next = jump(state, all, by);
       // Below your last message there is only what came of it.
-      set(next === state && by > 0 ? toEnd(state, all) : next);
+      if (next === state && by > 0) set(toEnd(state, all));
+      else read(next);
     },
     toEnd: () => set(AT_END),
     show: (key, mark = key) => {
       wanted = { key, mark };
       changed();
     },
-    mark: (key) => set({ ...state, mark: key, follow: state.follow }),
+    showRow: (key, line) => {
+      const index = partAt(key);
+      if (index < 0) return;
+      const wantedRow = all.starts[index]! + line;
+      const top = topOf(state, all);
+      const marked = { ...state, mark: key };
+      const isSeen = wantedRow >= top && wantedRow < top + all.height;
+      // In the middle, so that what stands around it can be read too.
+      set(isSeen ? marked : scrollTo(marked, all, wantedRow - Math.floor(all.height / 2)));
+    },
+    search: (query) => placesIn(parts, all.width, query),
+    isAbove: (key, other) => partAt(key) <= partAt(other),
+    keep: () => {
+      const before = state;
+      return () => set(before);
+    },
+    mark: (key) => read({ ...state, mark: key }),
     follows: () => state.follow,
     nearStart: () => topOf(state, all) < all.height,
     draw: (surface, next, { focused, find, onMark }) => {
@@ -170,7 +202,7 @@ export function createReader(changed: () => void): Reader {
         if (marked.item.kind === "group" || marked.item.kind === "agents")
           drawBars(surface, marked.item.key);
       }
-      if (find !== "") drawFound(surface, find);
+      if (find !== null) drawFound(surface, find.query, find.at);
       return seen;
     },
   };

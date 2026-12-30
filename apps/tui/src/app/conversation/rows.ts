@@ -7,7 +7,7 @@ import { shortenPath } from "../../ui/text/diff.ts";
 import { spansWidth, wrap } from "../../ui/text/wrap.ts";
 import type { Block, Line, Span, Style } from "../../ui/types.ts";
 import { clockTime, running } from "../format.ts";
-import type { Call } from "./words.ts";
+import { type Call, took } from "./words.ts";
 
 /** A block that lays itself out once per width. */
 export function block(key: string, make: (width: number) => ReadonlyArray<Line>): Block {
@@ -39,7 +39,7 @@ export const timed = (at: number, duration: string): ReadonlyArray<Span> => [
   quiet(`${clockTime(at)}  ${duration.padStart(6)}`),
 ];
 export const lasted = (from: number, to: number | null, now: number) =>
-  timed(from, running(from, to ?? now));
+  timed(from, (to ?? now) - from < 1_000 ? took(from, to ?? now) : running(from, to ?? now));
 
 /** The words of the row, cut before they reach what stands at the right. */
 export const header = (
@@ -75,12 +75,12 @@ export function callRow(
   },
 ): Line {
   const { column, symbol, right, alone } = options;
-  const verbs = verb === "" ? 0 : column;
+  const verbs = verb === "" ? 0 : alone ? measure(verb) + 1 : column;
   // The durations keep their column free over the whole height of a group.
   const room = Math.max(8, width - (alone ? 5 : 7) - verbs - Math.max(8, spansWidth(right)));
   const one = what.replace(/\s*\n\s*/gu, " ");
   const text: ReadonlyArray<Span> = [
-    ...(verbs > 0 ? [quiet(padded(verb, column))] : []),
+    ...(verbs > 0 ? [quiet(padded(verb, verbs))] : []),
     { text: isPath ? shortenPath(one, room) : shorten(one, room) },
   ];
   if (alone) return row(alone, text, right);

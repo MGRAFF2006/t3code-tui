@@ -4,10 +4,13 @@ import type { Seen } from "../../ui/blocks/reading.ts";
 import type { Surface } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 import { arrange, type Item } from "./arrange.ts";
+import { isShortened } from "./blocks.ts";
 import type { Changes } from "./changes.ts";
 import type { Opens } from "./opens.ts";
 import { createParts, type ItemPart } from "./parts.ts";
 import type { Reader } from "./reader.ts";
+
+const SLOW_MS = 300;
 
 export interface View {
   readonly items: (newSince: number | null, asked: ReadonlyArray<string>) => ReadonlyArray<Item>;
@@ -19,7 +22,7 @@ export interface View {
       readonly newSince: number | null;
       readonly asked: ReadonlyArray<string>;
       readonly away: boolean;
-      readonly find: string;
+      readonly find: Parameters<Reader["draw"]>[2]["find"];
       readonly onMark: (key: string) => void;
     },
   ) => Seen;
@@ -48,6 +51,7 @@ export function createView(input: {
     readonly parts: ReadonlyArray<ItemPart>;
   } | null = null;
   let endSeen = false;
+  let loadingSince: number | null = null;
 
   const folder = () => {
     const title = app.rowOf(ref)?.projectTitle;
@@ -62,7 +66,13 @@ export function createView(input: {
 
   const items: View["items"] = (newSince, asked) => {
     const { entries, running, loadingEarlier } = handle.get();
-    const by = `${running}:${loadingEarlier}:${newSince}:${opens.changes()}:${asked.join("\n")}`;
+    if (!loadingEarlier) loadingSince = null;
+    else if (loadingSince === null) {
+      loadingSince = app.clock.now();
+      app.clock.later(SLOW_MS, () => app.redraw("data"));
+    }
+    const slow = loadingSince !== null && app.clock.now() - loadingSince >= SLOW_MS;
+    const by = `${running}:${slow}:${newSince}:${opens.changes()}:${asked.join("\n")}`;
     if (arranged?.of !== entries || arranged.by !== by)
       arranged = {
         by,
@@ -70,7 +80,7 @@ export function createView(input: {
         items: arrange(entries, {
           running,
           newSince,
-          loadingEarlier,
+          loadingEarlier: slow,
           asked,
           agentsOpen: opens.agentsOpen,
         }),
@@ -90,7 +100,8 @@ export function createView(input: {
           if (item.kind !== "entry") continue;
           const { entry } = item;
           const more = entry.kind === "plan" || ("more" in entry && entry.more);
-          if (more && opens.level(entry) > 0) opens.want(entry);
+          if (more && (opens.level(entry) > 0 || (entry.kind === "tool" && isShortened(entry))))
+            opens.want(entry);
         }
         const diffPage = app.table.find("page.diff");
         kept = {
