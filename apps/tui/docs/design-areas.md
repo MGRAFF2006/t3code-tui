@@ -90,6 +90,18 @@ marks. `o` shows a document formatted or as written. Documents and archives show
 **Diff.** `^D`. `o` picks what is shown: turn, whole thread, uncommitted, branch, one commit, and the repository when
 there are several. A comment appears under its line, marked `goes with your next message`.
 
+**Text that did not reach its file** is never only in memory: it is on the disk of this client before a sentence says that
+it is kept, and also while an editor has it, so a killed client or a closed terminal loses nothing. The way back does not
+need the name of the file: one sentence at the start, `^K` "Unsaved edits", and the first rows of `^P`. `^Z` after a saving
+that took such a text brings it back as unsaved.
+
+**Files that are no text.** Office files show their words. A PDF and pictures other than PNG need `pdftotext` and `ffmpeg`
+on this computer. They get the bytes on their input and no way to open another file or an address, because the file can
+be anybody's. Without them the page says what is missing, and `b` opens the browser.
+
+**What one may not do** ([rights.md](rights.md)) is dim with the reason, and the reason comes before a sheet, an editor or
+a form in which somebody could write in vain.
+
 **Git and commit.** There is no Git page, it is the diff of `Uncommitted`; the title shows `main ↑2 ↓1`. `v` on a file takes
 it out of the commit. `m` has commit, commit and push, push, pull, switch branch, create pull request, publish. Commit is a
 form: files, message (written for you, Enter edits it), action. A hook that asks appears as an approval.
@@ -200,7 +212,10 @@ and `Servers` with their port. Enter opens the address in your own browser, for 
 port on this computer; `c` copies it, `x` closes a tab.
 
 **Devices.** `^K` "Devices", a list per machine: `●` running, dim when off. Columns: system, who uses it. `m` has
-start, power off (asks), and sources. Enter goes to the browser as below.
+start, power off (asks), and sources. Enter goes to the browser as below. `e` lists what can be set without seeing the
+device (light or dark, size of text, network, place, apps, an address), and `i` puts a picture of its screen into the
+message of its thread. "Turn devices on" says that T3 then downloads tools. A computer over SSH is tried with "Try it"
+before it is added.
 
 **What only a picture can do.** Viewport, capture, annotate, take control and driving a device share one action, `Open
 this in T3 Code's browser view`, on a tab, a device or the thread. `^K` finds it as screenshot, record, viewport or

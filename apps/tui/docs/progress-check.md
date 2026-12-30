@@ -65,8 +65,8 @@ Real scoreboard fixture. File reader sampled at 120x40 and 80x24 ASCII/no-colour
 | file.copy | works | Copied relative path, full path, path and line, and full file from the reader. Verified them in the isolated tmux buffer. Esc returned. |
 | file.editor | not testable here | Actions → Open in editor reported no editor on the server. No supported host GUI editor was available to choose and remember. The local Nano edit path was exercised separately. |
 | file.keep | works | Save a copy → isolated destination, verified byte-for-byte match with cmp. Esc returned. |
-| file.docs | partly | Opened formatted Markdown and CSV and closed both readers. Office, PDF and EPUB viewing still need proof. |
-| file.media | partly | Opened an SVG as XML, pressed b and got “No browser here, link copied.” Rendering the media through the viewer handoff still needs proof. |
+| file.docs | works | 81e2be53b1b: real files of python-docx, openpyxl, python-pptx, ebooklib and odfpy were read with their headings, lists, tables, slides and chapters. The words of a PDF come from `pdftotext` of this computer. Without it, or for the pages themselves, `b` opens the browser. A damaged file says so. |
+| file.media | works | 81e2be53b1b: in kitty a PNG and a JPEG stood on the page. Others than PNG are converted by `ffmpeg` of this computer. Films and sound have no place in a terminal: `b` opens them in the browser, or copies the link where there is none. |
 | file.archive | works | Enter opened a disposable encrypted ZIP password sheet, opened its text entry with the fixture password, then Esc returned from entry to archive list, archive summary and thread. |
 | file.views | works | Reopened m2.ts at line 5. Opened README.md while m2.ts was still in reach and Esc returned to m2.ts at line 5. Esc returned to the thread. |
 
@@ -270,8 +270,8 @@ Live fixture host for status and persisted preferences, built-in demo for provid
 | provider.sessions | no | Ctrl+K Import session returned zero matches. No session import/manage action found on the provider pages. |
 | provider.generators | partly | Changed and reset the Text generation model and inspected source-control writer selection. Adding and testing a generation endpoint and guide/voice model selection still need proof. |
 | usage.limits | partly | Demo displayed percentages, reset times and a Codex reset credit. Live Usage showed that Codex was not signed in, so account-backed limits still need proof. |
-| usage.report | partly | Changed period in the live empty page and the demo. Demo displayed tokens and cost by agent, model and day. Project/thread breakdowns and live metered results still need proof. |
-| usage.sources | partly | The live Claude usage permission sheet declined data collection and showed Claude left out. Choosing among active accounts and sources still needs authenticated fixture data. |
+| usage.report | works | 60 made-up answers of Claude in its own file format: after a yes, 18 of them in seven days gave 1.57M tokens, 4 sessions, and shares by agent, model and day, also for 30 days. T3 does not count by project or thread, so there is nothing to show for that. |
+| usage.sources | works | Asked for each agent before anything is read. Yes to Claude counted it, Codex stayed left out until its own yes. Further sources of limits are rows in Providers. |
 | usage.rates | no | Refresh usage rates and Usage history returned no commands. Usage Actions only offered period, source permission and refreshing counts/limits. |
 
 ## 13. Environments
@@ -320,7 +320,7 @@ Used live Replay requests. Sampled alert settings at 120x40 with ASCII/no-colour
 
 | ID | Result | Action and limits |
 | --- | --- | --- |
-| notify.local | works | Enabled Bell, left the TUI idle past two minutes, and fed a fresh Replay question. Captured one BEL byte and saw (4) T3 Code in the terminal title. Ctrl+G opened that exact new question. Reset Bell afterward. The tmux settings page showed why system banners were unavailable in this terminal. |
+| notify.local | works | Both ways seen. A bell in the terminal, and the banner of the system out of kitty and Ghostty 1.3.1 under Xvfb: with another window in front, a thread that asked brought “Input needed” with its title and project to the notification service of the desktop. tmux cannot pass one on, and the setting says so. |
 | notify.publish | not testable here | Palette and Access had no publisher control on the unlinked fixture. A linked T3 Connect account and another device are needed to verify publishing and stopping activity. |
 | notify.haptics | not testable here | No phone or phone feedback handoff was available. Ctrl+K Haptics had no matches. |
 | notify.mobile | not testable here | No registered phone or T3 Connect account was available to receive a push or Live Activity. No matching mobile notification handoff was found in the palette. |
@@ -340,9 +340,9 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 | browser.capture | partly | 531ca818e20: `i` puts a picture of the page into the message, looked at and correct. Picking an element, drawing on it and recording need a pointer on the picture. Way out: “Open this in T3 Code's browser view”. |
 | browser.access | works | Turned host Agent browser access and Preview tunnel off, then restored both through their confirmation and verified both were on. Esc returned from host settings. |
 | browser.take-control | works | 531ca818e20: took control, steered the tab while holding it, gave it back. An agent in the tab is only interrupted after a question. That question was tried with made-up data, not with a real agent in the tab. |
-| device.sources | partly | Devices → Look for devices again left the live list empty. Where devices come from pointed to browser Settings → Devices, and Esc returned. Configuring and testing a real source needs a working browser frontend and a device service. |
-| device.control | partly | In the demo, chose an off Pixel Fold, opened it for a thread and saw it in use. Its browser handoff copied a link. x → y powered it off and cleared the thread association. Controlling a real device needs a device service and working browser frontend. |
-| device.capture | partly | Opening a demo simulator for a thread copied the device browser handoff. Capturing the screen and attaching interaction context need a device with a working browser view. |
+| device.sources | works | 09bb2b2a429: turned on from the terminal, which made T3 install its hub, then off and on again. A phone that only a stand-in for `adb` knew was listed. A computer over SSH was tried with the answer of T3, that it is the machine itself. A second computer with devices was not there. Expo and Simlock take an account in the cloud and are changed in the browser, which the row says. |
+| device.control | partly | 09bb2b2a429: with the stand-in for `adb` the phone was given to a thread, set to dark, read again as dark and taken back. Touching the screen needs its live picture: `browser.view` opens it. No real phone or simulator was tried: the test machine has none and cannot run an emulator. |
+| device.capture | partly | 09bb2b2a429: `i` put a picture of the screen into the message of its thread, through T3 and `adb screencap` of the stand-in. For that T3's hub had to be told not to start its video first, which a stand-in cannot give. Context of touches and recording need the live picture in the browser. |
 | device.access | works | On the live host, enabled Agents can use devices through confirmation, then reset it and verified it was off. Esc returned from settings. |
 
 ### Sharing, voice and OS actions
@@ -370,11 +370,11 @@ Used the private Linux host and the built-in interactive demo at 80x24. Sampled 
 
 | ID | Result | Action and limits |
 | --- | --- | --- |
-| host.update | partly | Demo Environments → Update offered 0.1.17 → 0.1.18, confirmed and showed the new version. Release track returned no palette match. Selecting a track and applying a live platform update still need proof. |
+| host.update | partly | 5fccb0d7d5d: the row Releases asked npm through the machine for the newest nightly. The test server cannot update itself, so it said why and gave the command. Moving a machine and the refusal because of its database were seen with made-up data only. |
 | host.restart | works | Stopped and restarted the private host, then saw the connected TUI recover. In host settings switched Continue threads after restarts off, restored it to on and returned with Esc. |
 | host.storage | works | Live Storage read disk, database and cleanup results. Its retention shortcut opened host settings and showed the disabled rules. Demo Clean up now reported 325 MB freed, and Make the database smaller changed 12.6 GB to 8.1 GB. Esc returned. |
 | host.debug | works | Live Diagnostics displayed processor, memory, recent trace failures and the host's own process tree. c reported Report copied. Esc returned. |
 | host.process | works | Started a 90-second sleep in the owned TUI shell and verified its PID and ancestry under the fixture server. In Diagnostics selected the fresh sleep → x → 1 Ask it to end, saw confirmation and verified its PID exited early. Esc returned. |
-| host.telemetry | partly | Host Settings → Telemetry changed Minimal to Off and displayed the new value. The reset prompted before increasing collection. Testing a trace or metrics destination had no exposed action. |
+| host.telemetry | works | 5fccb0d7d5d: three addresses for OpenTelemetry can be set and tried with `t`. A receiver that took the data, one that refused with 401 and one that was not there each gave their sentence, and T3 kept and dropped the addresses in its settings. |
 | host.licenses | works | About showed app and live host versions. l opened the third-party licenses, Esc returned, c copied the report, and b copied the support page address as the SSH fallback. |
 | host.wrapped | works | c136bed112b: “Year summary”, a page to read with T3's own numbers, title and comparisons. Shown on a real server with 1,731 made-up messages over the year, and with too few to tell anything. `b` leads to the page with the card to share. |
