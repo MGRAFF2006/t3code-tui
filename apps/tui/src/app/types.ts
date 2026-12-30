@@ -75,8 +75,8 @@ export interface Moves {
   /** `n` `p`: the next thing that matters */
   readonly jump?: (by: 1 | -1) => void;
   readonly enter?: () => void;
-  /** `Tab` */
-  readonly other?: () => void;
+  /** `Tab`. A page without a second place at this moment has none, so that no key is named that does nothing. */
+  readonly other?: (() => void) | undefined;
   readonly copy?: () => void;
   readonly filter?: () => void;
   /** `^F` */

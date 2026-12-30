@@ -553,7 +553,9 @@ export function createDiffPage(
         if (next >= 0) desk.set(goTo(place, rows, height, next, "top"));
       },
       enter,
-      other: () => search.leave(),
+      get other() {
+        return search.line() ? () => search.leave() : undefined;
+      },
       copy: () => {
         const comment = commentAt(desk);
         const file = fileAt(desk);

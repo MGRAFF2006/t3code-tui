@@ -514,7 +514,9 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
           );
       },
       enter,
-      other: () => find.leave(),
+      get other() {
+        return find.line() ? () => find.leave() : undefined;
+      },
       copy: () => {
         const at = comment();
         const text = loaded?.file.text;
