@@ -101,6 +101,19 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 - **Undo belongs to its page.** What was done to a thread can be taken back in the list and in every conversation, everything
   else only on the page where it was done. It names what it took back: `Settle of “Refactor the alert rules” undone.`
 
+## The mouse
+
+A click on a row does what Enter does there, in every list and every sheet, and a click on a fold opens or closes it. One
+exception: where Enter changes something at once, without a page, a form or a question in between (a switch, a favourite,
+bringing back an archived thread, taking over a session), the first click only marks the row and the second does it. The
+second click counts only when the list had the keys already and the bar stood on that row, so a click that brings the keys
+over never changes anything, also not on the row that was marked before. In a sheet a click on an answer does what its
+letter does: `y` and `n` act, answers that last longer (`a`, `p`) are only marked and Enter confirms. In a conversation, a
+file or a diff a click only marks, because those are for reading and for marking text.
+
+So a list asks each row, not the page: in the settings a row that opens a pick or a form takes one click, a switch two.
+Opening something in the browser or copying is no change in this sense, one click.
+
 ## The look
 
 - **Grid:** column 1 bar, 2 symbol, 3 empty, text from column 4, one free column at the right. One empty row between blocks,

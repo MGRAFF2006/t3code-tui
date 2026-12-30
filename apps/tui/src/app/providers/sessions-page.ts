@@ -160,6 +160,10 @@ function createSessionsPage(app: App, agent: Agent, start: Project): SessionsPag
       live.get().loading
         ? `Asking ${info.name} for its sessions.`
         : `${info.name} kept no session for ${project.title}.`,
+    atOnce: () => {
+      const now = session();
+      return now !== null && (!now.thread || now.unfinished);
+    },
     enter: () => {
       const now = session();
       const { cannotTake } = live.get();

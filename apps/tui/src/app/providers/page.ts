@@ -100,6 +100,10 @@ export function createProvidersPage(app: App, first: string | null = null): Prov
         ? ({ title, note, columns }) =>
             filter.fits([title, note, ...columns.map(({ text }) => text)].join(" "))
         : null,
+    atOnce: () => {
+      const now = agent();
+      return now !== null && nextStep(now.info) === "on";
+    },
     enter: () => enter(),
   });
 

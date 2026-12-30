@@ -37,7 +37,12 @@ export type Change =
       readonly set: (text: string) => string | null | Promise<boolean | string | Refused>;
     }
   /** A list of its own, one Enter deeper. */
-  | { readonly kind: "open"; readonly run: () => void };
+  | {
+      readonly kind: "open";
+      /** It opens nothing and asks nothing, but changes something. */
+      readonly atOnce?: true;
+      readonly run: () => void;
+    };
 
 export interface Setting {
   /** Unique in its scope. */

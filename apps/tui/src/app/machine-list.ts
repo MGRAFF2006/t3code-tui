@@ -31,6 +31,8 @@ export function createMachineList(
     /** Only these rows, without headings and folds. null: all of it. */
     readonly only?: () => ((item: Row) => boolean) | null;
     readonly enter: () => void;
+    /** As in `createList`. */
+    readonly atOnce?: () => boolean;
   },
 ): MachineList {
   const { id, entries, last, below, enter } = options;
@@ -63,6 +65,7 @@ export function createMachineList(
             ? "Nothing here is called that."
             : "Nothing here yet.",
       enter,
+      ...(options.atOnce && { atOnce: options.atOnce }),
     }),
     hosts,
     where: () => {

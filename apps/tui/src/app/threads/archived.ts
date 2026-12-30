@@ -61,6 +61,7 @@ function createArchived(app: App): ArchivedPage {
         ? "Nothing is archived. m on a thread has “Archive thread”."
         : "No archived thread matches.";
     },
+    atOnce: () => true,
     enter: () => {
       const thread = marked();
       filter.settle();

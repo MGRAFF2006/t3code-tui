@@ -317,12 +317,14 @@ export function createSettingsPage(
         focused: view.active,
         callingWords: () => "",
         onClick: (clicked) => {
+          const wasMarked = view.active && state.mark === clicked;
           app.focusPage();
-          const again = state.mark === clicked;
           typing = false;
           state = markKey(state, list, height, clicked);
-          // The first click says what it is about, the second one changes it.
-          if (again) change();
+          const how = setting()?.change;
+          // Then the first click says what it is about, and the second one changes it.
+          const isAtOnce = how?.kind === "flip" || (how?.kind === "open" && how.atOnce === true);
+          if (wasMarked || !isAtOnce) change();
           app.redraw();
         },
         onWheel: (by) => set(scroll(state, list, height, by)),

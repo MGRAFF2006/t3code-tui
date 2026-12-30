@@ -36,6 +36,8 @@ export function createList(
     readonly enter: () => void;
     /** How many a row has at its right. */
     readonly columns?: number;
+    /** Enter on the marked row changes something without a page or a question. A click then only marks it at first. */
+    readonly atOnce?: () => boolean;
     /** What is looked for. Other words lead back to the first row. */
     readonly query?: () => string;
   },
@@ -102,10 +104,10 @@ export function createList(
         focused: view.active,
         callingWords: () => "",
         onClick: (clicked) => {
+          const wasMarked = view.active && state.mark === clicked;
           app.focusPage();
-          const again = state.mark === clicked;
           set(markKey(state, list, height, clicked));
-          if (again) options.enter();
+          if (wasMarked || options.atOnce?.() !== true) options.enter();
         },
         onWheel: (by) => set(scroll(state, list, height, by)),
       });

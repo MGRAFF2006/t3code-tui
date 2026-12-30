@@ -208,6 +208,7 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
       locked: canTurn,
       change: {
         kind: "open",
+        atOnce: true,
         run: () => setEnabled(app, agent, !info.enabled),
       },
       reset: () => {

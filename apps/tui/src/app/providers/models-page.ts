@@ -250,6 +250,7 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
     id: page.key,
     items,
     empty: () => (filter.query() === "" ? "It has no models yet." : "No model is called that."),
+    atOnce: () => model() !== null,
     enter: () => {
       filter.settle();
       const { locked } = live.get();
