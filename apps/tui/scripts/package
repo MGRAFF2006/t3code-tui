@@ -1,0 +1,42 @@
+#!/usr/bin/env bun
+// package --out FOLDER [--only linux-x64]: the files of a release. The version comes from TUI_VERSION or Git, as in `build`.
+// gzip, because Debian brings nothing better to every machine: no xz and no zstd.
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const TARGETS = {
+  // Bun's usual program needs AVX2. `baseline` runs on every 64-bit processor.
+  "linux-x64": "bun-linux-x64-modern",
+  "linux-x64-baseline": "bun-linux-x64-baseline",
+  "linux-arm64": "bun-linux-arm64",
+};
+const { values } = parseArgs({ options: { out: { type: "string" }, only: { type: "string" } } });
+if (!values.out) throw new Error("package needs --out FOLDER");
+const out = path.resolve(values.out);
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
+const sums = [];
+const add = (name) => {
+  const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(out, name)));
+  sums.push(`${hash.digest("hex")}  ${name}\n`);
+};
+for (const [name, target] of Object.entries(TARGETS)) {
+  if (values.only && values.only !== name) continue;
+  const program = path.join(out, `t3-tui-${name}`);
+  execFileSync(
+    process.execPath,
+    [path.join(import.meta.dirname, "build"), "--out", program, "--target", target],
+    { stdio: "inherit" },
+  );
+  fs.renameSync(`${program}-licenses.txt`, path.join(out, "LICENSES.txt"));
+  execFileSync("gzip", ["-9", "-n", program]);
+  add(`t3-tui-${name}.gz`);
+}
+add("LICENSES.txt");
+fs.writeFileSync(path.join(out, "SHA256SUMS"), sums.join(""));
+for (const name of fs.readdirSync(out))
+  console.log(`${(fs.statSync(path.join(out, name)).size / 1e6).toFixed(1).padStart(7)} MB  ${name}`);

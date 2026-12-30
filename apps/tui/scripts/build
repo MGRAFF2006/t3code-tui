@@ -34,6 +34,7 @@ const defines = (licenses) => ({
   "process.env.NODE_ENV": '"production"',
   TUI_VERSION: JSON.stringify(version),
   TUI_LICENSES: JSON.stringify(licenses),
+  TUI_INSTALLER: JSON.stringify(fs.readFileSync(inApp("scripts/install.sh"), "utf8")),
   TUI_WORKER: JSON.stringify("./client/worker/worker.js"),
 });
 
@@ -42,6 +43,9 @@ async function build(options) {
   if (!result.success) throw new AggregateError(result.logs, "The build failed.");
   return result;
 }
+
+/** The licence of a package that names one but brings no text. */
+const written = (name) => inApp("scripts/licenses", `${name.replaceAll("/", "-")}.txt`);
 
 /** Every package whose code ends up in the program, with its licence text. Equal texts are printed once. */
 function licenses(inputs) {
@@ -68,8 +72,10 @@ function licenses(inputs) {
     const files = fs
       .readdirSync(folder)
       .filter((file) => /^(?:licen[cs]e|copying|notice)(?:[.-]|$)/iu.test(file));
-    const text = files.map((file) => fs.readFileSync(path.join(folder, file), "utf8").trim()).join("\n\n");
+    let text = files.map((file) => fs.readFileSync(path.join(folder, file), "utf8").trim()).join("\n\n");
     const licence = typeof manifest.license === "string" ? manifest.license : "unknown";
+    if (text === "" && fs.existsSync(written(manifest.name)))
+      text = fs.readFileSync(written(manifest.name), "utf8").trim();
     if (text === "") missing.push(`${name}: ${licence}, ${manifest.repository?.url ?? manifest.repository ?? manifest.homepage ?? "no address"}`);
     else texts.set(text, [...(texts.get(text) ?? []), name]);
   }
@@ -85,9 +91,19 @@ function licenses(inputs) {
       ...(missing.length > 0
         ? [`These packages name their licence but bring no text:\n\n${missing.join("\n")}`]
         : []),
-      `Bun ${Bun.version}, which runs this program: MIT, with JavaScriptCore under LGPL 2 and other parts.\nhttps://bun.com/docs/project/licensing`,
+      `Bun ${Bun.version}, which runs this program\n\nEverything needed to build this program again with another JavaScriptCore is public: its own source at\nhttps://github.com/MGRAFF2006/t3code-tui (commit in the version above) and Bun's, as Bun describes here.\n\n${bunLicense()}`,
     ].join(rule),
   };
+}
+
+/** Bun's own LICENSE.md. It changes with every version, so another Bun needs its own copy. */
+function bunLicense() {
+  const file = inApp("scripts/licenses", `bun-${Bun.version}.md`);
+  if (!fs.existsSync(file))
+    throw new Error(
+      `${file} is missing. Take it from https://raw.githubusercontent.com/oven-sh/bun/bun-v${Bun.version}/LICENSE.md`,
+    );
+  return fs.readFileSync(file, "utf8").trim();
 }
 
 const bundled = await build({ metafile: true, define: defines("") });

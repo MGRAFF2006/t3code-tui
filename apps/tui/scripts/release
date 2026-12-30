@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# release [--try FOLDER | --publish]: a pre-release of the terminal client on our fork.
+#   Without an option it builds, checks and says what it would publish.
+#   --try FOLDER lays the files out as GitHub serves them: python3 -m http.server -d FOLDER 8000, then run the
+#   installer with T3_TUI_SERVER=http://localhost:8000.
+#   --publish creates the pre-release. Only when the person in charge has said so.
+# Builds on the test box (docs/box.md), in its worktree ~/t/release. The version is the one in package.json.
+set -euo pipefail
+
+# Not an option on purpose. This must never reach the original project.
+repository=MGRAFF2006/t3code-tui
+
+fail() { echo "No release: $1" >&2; exit 1; }
+mode=${1:-}
+case $mode in
+  '' | --publish) ;;
+  --try) [ -n "${2:-}" ] || fail "--try needs a folder." ;;
+  *) fail "unknown option $mode" ;;
+esac
+
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(git -C "$here" rev-parse --show-toplevel)
+app=$root/apps/tui
+config=~/.cache/tui-box/ssh_config
+box() { ssh -n -F "$config" tuibox "$@"; }
+
+[ -z "$(git -C "$root" status --porcelain)" ] ||
+  fail "there are uncommitted changes. Commit them, or release from a clean worktree."
+commit=$(git -C "$root" rev-parse HEAD)
+version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$app/package.json")
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "package.json has the version '$version'."
+tag=tui-v$version
+
+[ "$(gh repo view "$repository" --json nameWithOwner --jq .nameWithOwner)" = "$repository" ] ||
+  fail "GitHub does not know $repository under this name any more."
+tags=$(gh api --paginate "repos/$repository/git/matching-refs/tags/$tag" --jq '.[].ref')
+releases=$(gh api --paginate "repos/$repository/releases" --jq '.[].tag_name')
+if grep -qxF "refs/tags/$tag" <<<"$tags" || grep -qxF "$tag" <<<"$releases"; then
+  fail "$tag exists already. Raise the version in apps/tui/package.json."
+fi
+pushed=yes
+gh api "repos/$repository/commits/$commit" --silent 2>/dev/null || pushed=no
+[ "$mode" != --publish ] || [ $pushed = yes ] || fail "commit $commit is not on $repository yet. Push it first."
+
+"$here/box-sync" release
+full=$version+${commit:0:10}
+built="~/t/release/apps/tui/dist/release"
+box "export PATH=\$HOME/.bun/bin:\$PATH; cd ~/t/release/apps/tui && TUI_VERSION=$full bun scripts/package --out dist/release"
+[ -z "$(git -C "$root" status --porcelain)" ] && [ "$(git -C "$root" rev-parse HEAD)" = "$commit" ] ||
+  fail "the checkout changed during the build."
+files=$(mktemp -d)
+trap 'rm -rf "$files"' EXIT
+rsync -a -e "ssh -F $config" "tuibox:${built#\~/}/" "$files/"
+for file in t3-tui-linux-x64.gz t3-tui-linux-x64-baseline.gz t3-tui-linux-arm64.gz LICENSES.txt SHA256SUMS; do
+  [ -s "$files/$file" ] || fail "$file is missing."
+done
+(cd "$files" && sha256sum --quiet --strict -c SHA256SUMS)
+said=$(box "cd $built && gzip -dc t3-tui-linux-x64-baseline.gz >try && chmod +x try && ./try --version; rm -f try")
+[ "$said" = "$full" ] || fail "the program says it is '$said'."
+
+notes=$(
+  cat <<NOTES
+T3 Code in the terminal, for Linux on x64 and arm64 with glibc. An early version, not made by the T3 Code team.
+
+    curl -fsSL https://raw.githubusercontent.com/$repository/$commit/apps/tui/scripts/install.sh | sh
+
+Later \`t3-tui update\`. \`t3-tui --uninstall\` takes it away again. Licences: \`t3-tui --licenses\` or LICENSES.txt.
+NOTES
+)
+
+case $mode in
+  --try)
+    mkdir -p "$2/repos/$repository" "$2/$repository/releases/download/$tag"
+    cp "$files"/* "$2/$repository/releases/download/$tag/"
+    printf '[{"tag_name": "%s"}]\n' "$tag" >"$2/repos/$repository/releases"
+    echo "Laid out $tag in $2"
+    ;;
+  --publish)
+    # A draft first: nobody can load a release whose files are still on their way.
+    gh release create "$tag" --repo "$repository" --target "$commit" --prerelease --draft \
+      --title "T3 Code in the terminal $version" --notes "$notes" "$files"/*
+    gh release edit "$tag" --repo "$repository" --draft=false
+    ;;
+  *)
+    echo "Would create the pre-release $tag of $commit on $repository (commit pushed: $pushed):"
+    ls -l "$files"
+    echo "$notes"
+    ;;
+esac

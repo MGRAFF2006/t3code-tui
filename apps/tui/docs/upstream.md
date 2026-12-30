@@ -6,11 +6,13 @@
 
 Everything else lives in `apps/tui`.
 
-# Open before anything is published
+# Licences of what the program contains
 
-Licences of what the compiled program contains (`scripts/build` writes them, `--licenses` prints them):
+`scripts/build` collects them, `t3-tui --licenses` prints them, and every release has them as `LICENSES.txt`.
 
-- `remark-math` 6.0.0 says MIT in its `package.json` but ships no licence text. The text is in its repository.
-- The program contains Bun 1.5: Bun itself is MIT, JavaScriptCore is under LGPL 2, and other parts have their own licences.
-  Our file only has a note and a link to <https://bun.com/docs/project/licensing>. Decide whether the full texts go in,
-  and how the LGPL's right to exchange that part is met.
+- A package without a licence text gets one from `scripts/licenses/`, so far `remark-math`: the standard MIT text with the
+  authors from its `package.json`. The build names every package that still has none.
+- Bun's own `LICENSE.md` goes in completely, with its notes on the parts it links. It changes with every version, so the build
+  stops until `scripts/licenses/bun-VERSION.md` is there.
+- JavaScriptCore inside Bun is under LGPL 2, which gives everybody the right to exchange it. Our source is public, the version names
+  the commit, and Bun's file says how to build Bun with another JavaScriptCore.
