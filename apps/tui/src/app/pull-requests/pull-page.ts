@@ -5,6 +5,7 @@ import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { sortChecks } from "./checks.ts";
+import { readAgain } from "./fresh.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
 import { createReadingPage } from "./reading-page.ts";
@@ -201,8 +202,7 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
           said: "Changed.",
         });
     },
-    goOn: () =>
-      pull.get().problem === null ? null : { words: "read again", run: () => pull.refresh() },
+    goOn: () => readAgain(app, pull.get().problem !== null, () => pull.refresh()),
     close: () => {
       // What is in the line stays for the next time.
       writing.leave();

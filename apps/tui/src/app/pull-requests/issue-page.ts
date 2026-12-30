@@ -2,6 +2,7 @@
 import type { Issue, IssueRef } from "../../client/areas/issues/types.ts";
 import { quiet } from "../../ui/blocks/text.ts";
 import type { App, Page } from "../types.ts";
+import { keepFresh, readAgain } from "./fresh.ts";
 import { type IssueAbout, issuePieces } from "./issue-parts.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { openPullAt } from "./pull-page.ts";
@@ -28,6 +29,7 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
     readonly by: ReadonlyArray<unknown>;
     readonly pieces: ReadonlyArray<Piece<IssueAbout>>;
   } | null = null;
+  const fresh = keepFresh(app, () => issue.refresh(), issue.get().loading);
   const stop = issue.subscribe(() => app.redraw("data"));
 
   const pieces = () => {
@@ -150,9 +152,11 @@ export function createIssuePage(app: App, ref: IssueRef): IssuePage {
           said: "Changed.",
         });
     },
-    goOn: () =>
-      issue.get().problem === null ? null : { words: "read again", run: () => issue.refresh() },
+    goOn: () => readAgain(app, issue.get().problem !== null, () => issue.refresh()),
+    shown: fresh.shown,
+    hidden: fresh.hidden,
     close: () => {
+      fresh.hidden();
       writing.leave();
       stop();
       issue.close();
