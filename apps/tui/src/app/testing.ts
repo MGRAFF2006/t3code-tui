@@ -36,6 +36,8 @@ export function createTestApp(
     /** What an earlier run left on the disk. */
     readonly file?: SettingsFile;
     readonly folder?: string;
+    /** Otherwise a mistake is thrown on, so that no test passes over one. */
+    readonly note?: (cause: unknown) => string | null;
     /** False: the bar stays where it begins for a person. */
     readonly fromTop?: boolean;
     readonly screen?: Partial<Parameters<typeof createTestScreen>[0]>;
@@ -55,6 +57,11 @@ export function createTestApp(
     client,
     settings,
     folder: options.folder ?? null,
+    note:
+      options.note ??
+      ((cause) => {
+        throw cause;
+      }),
     quit: () => {
       quit = true;
     },

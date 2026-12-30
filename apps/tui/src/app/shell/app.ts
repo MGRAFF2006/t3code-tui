@@ -21,6 +21,7 @@ import type { Settings, SettingsFile } from "../settings.ts";
 import type { Action, App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
+import { createGuard, guardedClock, type Note } from "./guard.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { route, type RouteHost } from "./route.ts";
 import { enterIfDue, openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
@@ -47,6 +48,8 @@ export interface AppOptions {
   /** The folder the program was started in. */
   readonly folder: string | null;
   readonly quit: () => void;
+  /** Writes down a mistake of this client that did not end the program, and says where. */
+  readonly note?: Note;
 }
 
 export interface RunningApp extends App {
@@ -56,12 +59,19 @@ export interface RunningApp extends App {
 const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
 
 export function createApp(options: AppOptions): RunningApp {
-  const { terminal, renderer, client, clock } = options;
+  const { terminal, renderer, client } = options;
+  const clock = guardedClock(options.clock, () => guard);
   let settings = options.settings.read();
   const stack = createStack();
   const undo = createUndo();
   const redraw = (reason: "input" | "data" = "input") => renderer.request(reason);
   const feedback = createFeedback(clock, redraw);
+  const guard = createGuard({
+    note: options.note,
+    fail: (text) => feedback.show({ text, kind: "failed", run: null }),
+    leave: (page) => stack.leave(page),
+  });
+  renderer.onMistake(guard.broke);
   let sheets: ReadonlyArray<OpenSheet> = [];
   let busy: string | (() => string) | null = null;
   const busyWords = () => (typeof busy === "function" ? busy() : busy);
@@ -487,29 +497,30 @@ export function createApp(options: AppOptions): RunningApp {
     const small = isSmall(height);
     const part = (rect: Rect | null, page: Page, options: { active: boolean; sheet: boolean }) => {
       if (rect === null) return null;
-      drawPage(surface.sub(rect), {
-        page,
-        active: options.active,
-        sheet: options.sheet ? sheet : null,
-        host,
-        small,
-        screen: height,
-        corner:
-          (layout.beside !== null && page === before) || (page === list && layout.main !== null)
-            ? []
-            : corner(page),
-        onCorner: () => app.table.run("app.next"),
-        onMachine: () => {
-          const lost = app.overview().hosts.some((host) => host.phase !== "connected");
-          app.table.run(lost ? "app.goOn" : "connect.open");
-        },
-        onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
-        busy: options.active ? busyWords() : null,
-        ruled: page === list,
-        copy: (text) => host.copy(text),
-        closeSheets: app.closeSheets,
-      });
-      return page;
+      const draw = () =>
+        drawPage(surface.sub(rect), {
+          page,
+          active: options.active,
+          sheet: options.sheet ? sheet : null,
+          host,
+          small,
+          screen: height,
+          corner:
+            (layout.beside !== null && page === before) || (page === list && layout.main !== null)
+              ? []
+              : corner(page),
+          onCorner: () => app.table.run("app.next"),
+          onMachine: () => {
+            const lost = app.overview().hosts.some((host) => host.phase !== "connected");
+            app.table.run(lost ? "app.goOn" : "connect.open");
+          },
+          onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
+          busy: options.active ? busyWords() : null,
+          ruled: page === list,
+          copy: (text) => host.copy(text),
+          closeSheets: app.closeSheets,
+        });
+      return guard.draws(page, page === list || page === nothing, draw) ? page : null;
     };
     // Sheets open over the page, also while the keys are in the list beside it.
     const main = layout.beside ? before! : (top ?? nothing);
@@ -629,7 +640,7 @@ export function createApp(options: AppOptions): RunningApp {
     alerts.look();
     redraw("data");
   });
-  const offEvents = terminal.onEvent((event) => {
+  const onEvent = (event: TerminalEvent) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
@@ -654,7 +665,8 @@ export function createApp(options: AppOptions): RunningApp {
         feedback.clear();
     }
     redraw();
-  });
+  };
+  const offEvents = terminal.onEvent((event) => guard.run(() => onEvent(event)));
   configure();
   renderer.setView(draw);
 
