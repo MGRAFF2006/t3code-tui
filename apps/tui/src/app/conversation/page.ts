@@ -35,6 +35,8 @@ import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
 
+/** For so long somebody may still follow the hint that stood there before. */
+const READ_HINT_MS = 1_500;
 const OPENING_MS = 2_000;
 const LOADING_AFTER_MS = 300;
 export const createConversation: CreateConversation = (app, ref, options) => {
@@ -49,6 +51,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   let wentAway = false;
   let touched = false;
+  /** A request came or went since the last key, so the hint that somebody read may name another way for Tab. */
+  let changed: { readonly to: "asked" | "free"; readonly at: number } | null = null;
   const statusAtOpen = app.rowOf(ref)?.status;
   const waitedAtOpen = statusAtOpen === "approval" || statusAtOpen === "input";
   /** Tab left the field of a secret for the box, so an empty box is meant. */
@@ -256,6 +260,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (now?.id !== before?.id && now !== null && where !== "request")
       begunBefore = !box.isEmpty() && box.mode() === null;
     if (now?.id !== before?.id) leftSecret = false;
+    if ((now === null) !== (before === null))
+      changed = { to: now === null ? "free" : "asked", at: clock.now() };
     // The secret had taken the cursor by itself, so what follows it does not get it.
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (where === "request" && (now === null || wasSecret)) where = "write";
@@ -469,6 +475,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           return;
         }
         const waiting = requests.current() !== null;
+        const since = changed;
+        changed = null;
+        // "Tab write instead" was meant for the box, and the cursor is there by now. Out of it letters would be commands.
+        if (where === "write" && since?.to === "free") return;
+        if (where === "read" && since?.to === "asked" && clock.now() - since.at < READ_HINT_MS) {
+          go("write");
+          return;
+        }
         if (waiting) requests.noticed();
         if (where === "write") go(waiting ? "request" : "read");
         else {
@@ -508,6 +522,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     // From now on somebody is here, and nothing moves under their hands.
     visits.isHere();
     touched = true;
+    if (event.type === "paste" || (event.type === "key" && event.key !== "tab")) changed = null;
     if (where === "request")
       return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;

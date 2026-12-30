@@ -265,3 +265,29 @@ it.each(["@m3", "#41", "$re"])(
     expect(sent().slice(whole)).toEqual([`send ${word} send`]);
   },
 );
+
+it("leads into the box with Tab when the hint said so and the request went away meanwhile", async () => {
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })], {
+    thread: { running: true, requests: [scenes.approvalRequest()] },
+    row: { status: "approval" },
+  });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  expect(test.screen.row(23)).toContain("Tab write instead");
+  await test.play("n");
+  await test.pass(250);
+  // It is declined while somebody still reads the hint and thinks about the words.
+  scene.change({ requests: [], running: false }, []);
+  await test.pass(4_000);
+  await test.play("<tab>Mach es lieber anders");
+  expect(test.screen.text()).toContain("❯ Mach es lieber anders");
+  // Without such a change Tab leads out, as ever.
+  await test.play("<tab>");
+  expect(test.screen.row(23)).toContain("Tab write");
+  // One that has just appeared takes nobody away from where the hint led.
+  scene.change({ requests: [scenes.approvalRequest()], running: true });
+  await test.pass(200);
+  await test.play("<tab>, bitte");
+  expect(test.screen.text()).toContain("❯ Mach es lieber anders, bitte");
+});
