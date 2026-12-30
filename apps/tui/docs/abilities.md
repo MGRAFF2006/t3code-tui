@@ -91,8 +91,9 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 
 - **A review guide written by a real model.** On GitHub a stand-in for Codex wrote one: asking for it, reading by it, its excerpts,
   notes and questions, and a push after it all work. What a real model writes, and how long it takes, nobody has seen.
-- **A stack of pull requests, and artifacts.** The page lists the layers, and a merge names all that go with it. The test repository
-  has no stack that GitHub made. Artifacts need a newer server than the one that was tried.
+- **A stack of pull requests, and artifacts.** The page lists the layers, and a merge names all that go with it. Tried against the
+  made-up GitHub, once merging as one like GitHub and once with a plain merge that takes those below along, like TanStack Source.
+  Neither a real stack on GitHub nor a real TanStack Source was there. Artifacts need a newer server than the one that was tried.
 - **Signing in to an MCP server.** Adding, editing with a kept secret, turning off and removing one are proven, and so is a server
   that wants no sign-in. None that wants one was there to try.
 - **A secret out of 1Password.** Adding, changing and removing a source is proven, and that a wrong reference and a store nobody

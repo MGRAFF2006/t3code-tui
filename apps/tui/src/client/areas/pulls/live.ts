@@ -18,18 +18,12 @@ import { createSignal, keep } from "../../signal.ts";
 import { createDiff, type Loaded } from "../diffs/handle.ts";
 import { splitPatch } from "../diffs/patch.ts";
 import type { DiffFile } from "../diffs/types.ts";
-import type { Failure } from "../../types.ts";
 import { openLists } from "../paged-list.ts";
 import { openPullRequestList } from "./list.ts";
 import { pullRequestDetails } from "./rows.ts";
-import { headsOf, isSameMerge, stackOf } from "./stack.ts";
-import type {
-  PullRequest,
-  PullRequestArea,
-  PullRequestRef,
-  PullRequestState,
-  Stack,
-} from "./types.ts";
+import { headsOf, stackOf } from "./stack.ts";
+import { createStackAsker } from "./stack-ask.ts";
+import type { PullRequest, PullRequestArea, PullRequestRef, PullRequestState } from "./types.ts";
 
 const UNREADABLE = "This pull request could not be read.";
 const STACK_UNREAD = "The forge did not say whether it stands on others, so nothing was merged.";
@@ -187,45 +181,30 @@ export function createPullRequests(services: Asker): PullRequestArea {
       return result;
     };
     const headSha = () => registry.get(detailNow).detail?.headSha;
-    const stackNow: PullRequest["stack"] = async () => {
-      const capabilities = registry.get(detailNow).detail?.capabilities;
-      if (capabilities?.stacks !== true) return { ok: true, stack: null };
-      // The server would answer from memory, and what was put below it since would be missing.
-      const forgotten = await forget(ref);
-      if (!forgotten.ok) return forgotten;
-      registry.refresh(stackAtom);
-      const found = await askQuery(services, stackAtom, environmentId, STACK_UNREAD);
-      if (!found.ok) return found;
-      // What was saved on this machine is no answer to what a merge takes along.
-      if (!registry.get(atoms.pullRequestStack.answered(target))) return failure(STACK_UNREAD);
-      const { value } = found;
-      return {
-        ok: true,
-        stack: value && stackOf(value, ref.number, capabilities.stackActions === true),
-      };
-    };
-    /** Some forges merge what is below a layer along with it, so nobody does that without having seen it. */
-    const otherStack = async (seen: Stack | null | undefined): Promise<Failure | null> => {
-      // GitHub compares every commit itself.
-      if (seen?.asOne) return null;
-      const now = await stackNow();
-      if (!now.ok) return now;
-      const isSeen = seen && now.stack ? isSameMerge(seen, now.stack) : !seen && !now.stack;
-      return isSeen
-        ? null
-        : failure(
-            "What would be merged with it changed, so nothing was merged. Ask again to see it.",
-          );
-    };
+    const stack = createStackAsker({
+      number: ref.number,
+      can: () => registry.get(detailNow).detail?.capabilities,
+      read: async () => {
+        // The server would answer from memory, and what was put below it since would be missing.
+        const forgotten = await forget(ref);
+        if (!forgotten.ok) return forgotten;
+        registry.refresh(stackAtom);
+        const found = await askQuery(services, stackAtom, environmentId, STACK_UNREAD);
+        // What was saved on this machine is no answer to what a merge takes along.
+        return !found.ok || registry.get(atoms.pullRequestStack.answered(target))
+          ? found
+          : failure(STACK_UNREAD);
+      },
+    });
 
     return {
       get: state.get,
       subscribe: state.subscribe,
-      act: async (action, { headSha: decided, stack, ...options } = {}) => {
+      act: async (action, { headSha: decided, stack: seen, ...options } = {}) => {
         const isMerge = action === "merge" || action === "enable-auto-merge";
-        const other = isMerge ? await otherStack(stack) : null;
+        const other = isMerge ? await stack.other(seen) : null;
         if (other) return other;
-        const inStack = stack?.asOne === true && isMerge;
+        const inStack = seen?.asOne === true && isMerge;
         const sha = decided ?? headSha();
         const acted = changeRow(
           act(
@@ -236,7 +215,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
               ...reference,
               action,
               ...options,
-              ...(inStack ? { stackNumber: stack.number, expectedStackHeads: headsOf(stack) } : {}),
+              ...(inStack ? { stackNumber: seen.number, expectedStackHeads: headsOf(seen) } : {}),
               // Nobody merges what they have not seen.
               ...(action === "merge" && sha !== undefined ? { expectedHeadSha: sha } : {}),
             },
@@ -487,7 +466,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
           current: isOnPullRequestHead,
         };
       },
-      stack: stackNow,
+      stack: stack.now,
       artifacts: async (page) => {
         const sha = headSha();
         const found = await askQuery(
