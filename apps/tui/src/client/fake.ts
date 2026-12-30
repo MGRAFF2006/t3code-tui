@@ -12,6 +12,7 @@ import { fakeDiffs } from "./areas/diffs/fake.ts";
 import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
 import { fakeAttachments } from "./areas/attachments/fake.ts";
+import { startFakeSetup } from "./areas/setup/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -54,6 +55,11 @@ export interface FakeControls extends SimulationControls {
   readonly step: () => void;
   /** Someone else writes a file while it is open here, or removes it with null. */
   readonly changeFileBehind: FakeFiles["changeBehind"];
+  /**
+   * Whether threads in a new worktree show its setup from now on, one stage per `step`. `fail` breaks its script until
+   * you switch to `show` and retry.
+   */
+  readonly setups: (mode: "skip" | "show" | "fail") => void;
   readonly printInTerminal: FakeTerminals["print"];
   /** Steps on a timer until the returned function is called. */
   readonly play: (everyMs: number) => () => void;
@@ -159,7 +165,9 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   }
 
   let links: ReturnType<FakeWorld["links"]> = { linkPull: () => null, linkIssue: () => null };
+  let setups: ReturnType<FakeWorld["setups"]> = "skip";
   const world: FakeWorld = {
+    setups: () => setups,
     links: () => links,
     simulation,
     freshness: () => freshness,
@@ -336,6 +344,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         runningSince: FAKE_NOW,
       },
     });
+    if (workspace.kind === "worktree" && setups !== "skip") entry.setup = startFakeSetup(FAKE_NOW);
     const draft = newDrafts.get(`${environmentId}:${projectId}`);
     const attachments = draft?.get() === text ? draft.attachments.get() : [];
     if (draft?.get() === text) draft.clear();
@@ -501,6 +510,9 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...simulation.controls,
       changeFileBehind: changeBehind,
       printInTerminal,
+      setups: (mode) => {
+        setups = mode;
+      },
       step: () => {
         for (const entry of entries.values()) stepFake(world, entry);
       },

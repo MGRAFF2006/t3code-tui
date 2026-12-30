@@ -137,4 +137,97 @@ async function projects(client: T3Client) {
   NodeFS.rmSync(ROOT, { recursive: true, force: true });
 }
 
-export const places = { projects };
+async function setup(client: T3Client) {
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+  const path = repository("setup");
+  const script = (command: string) =>
+    NodeFS.writeFileSync(
+      NodePath.join(path, "t3.json"),
+      JSON.stringify({
+        scripts: [
+          { id: "setup", name: "Setup", command, icon: "configure", runOnWorktreeCreate: true },
+        ],
+      }),
+    );
+  script("echo Zeile eins; sleep 4; echo fertig");
+  git(path, "add", ".");
+  git(path, "commit", "-qm", "setup");
+  const { environmentId } = client.overview.get().projects[0]!;
+  const added = await client.addProject(environmentId, path);
+  if (!added.ok) return report("add", false, added.message);
+  const begin = (base: string | null) =>
+    client.startThread({
+      environmentId,
+      projectId: added.projectId,
+      text: "Apart.",
+      model: replay("multi-turn"),
+      workspace: { kind: "worktree", base, fromOrigin: false },
+    });
+  const started = await begin(null);
+  if (!started.ok) return report("start in a worktree", false, started.message);
+  const thread = client.open(started.ref);
+  report(
+    "the setup shows",
+    await until(thread, (value) => value.setup !== null),
+    thread.get().setup,
+  );
+  report(
+    "as an entry too",
+    ofKind(thread.get(), "setup")[0]?.state === "running",
+    thread.get().entries.map(({ kind }) => kind),
+  );
+  const seen: Array<string> = [];
+  const stop = thread.subscribe(() => {
+    for (const stage of thread.get().setup?.stages ?? [])
+      if (!seen.includes(`${stage.id} ${stage.state}`)) seen.push(`${stage.id} ${stage.state}`);
+  });
+  report(
+    "the agent answers",
+    await until(thread, (value) => !value.running && ofKind(value, "message").length > 1, 40_000),
+    seen,
+  );
+  report(
+    "and the setup leaves",
+    await until(thread, (value) => value.setup === null, 15_000),
+    thread.get().setup,
+  );
+  stop();
+  thread.close();
+
+  // Slow enough to be stopped on the way: a hook runs while files are checked out.
+  NodeFS.writeFileSync(NodePath.join(path, ".git/hooks/post-checkout"), "#!/bin/sh\nsleep 6\n", {
+    mode: 0o755,
+  });
+  const slow = await begin("main");
+  if (!slow.ok) return report("start another", false, slow.message);
+  const waiting = client.open(slow.ref);
+  await until(waiting, (value) => value.setup?.canCancel === true);
+  const cancelled = await waiting.cancelSetup();
+  report(
+    "cancel",
+    cancelled.ok && (await until(waiting, (value) => value.setup?.state === "cancelled", 15_000)),
+    said(cancelled),
+  );
+  NodeFS.rmSync(NodePath.join(path, ".git/hooks/post-checkout"));
+  report(
+    "it can be tried again",
+    await until(waiting, (value) => value.setup?.canRetry === true, 10_000),
+    waiting.get().setup,
+  );
+  const again = await waiting.retrySetup();
+  report(
+    "and then works",
+    again.ok &&
+      (await until(
+        waiting,
+        (value) => !value.running && ofKind(value, "message").length > 1,
+        40_000,
+      )),
+    said(again),
+  );
+  waiting.close();
+  await client.removeProject(environmentId, added.projectId, { threads: "delete" });
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+}
+
+export const places = { projects, setup };

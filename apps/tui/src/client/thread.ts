@@ -27,6 +27,7 @@ import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { toolImages } from "./areas/attachments/live.ts";
+import { watchSetup } from "./areas/setup/live.ts";
 import { detailText } from "./detail.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { createEntries } from "./entries.ts";
@@ -146,8 +147,11 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const projection = () => Option.getOrNull(threadState().data);
   const connected = () => registry.get(phaseAtom) === "connected";
 
+  const setup = watchSetup(services, ref, projection, () => changed());
+
   const read = (previous?: OpenThread): OpenThread => {
     const state = threadState();
+    const preparing = setup.read();
     const data = Option.getOrNull(state.data);
     const shell = registry.get(shellAtom);
     const providers = registry.get(providersAtom) ?? [];
@@ -199,6 +203,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
           ? feed.build({ projection: data, hasEarlier: state.history.hasMoreHistory, providers })
           : [],
         groupTime: feed.groupTime,
+        setup: preparing,
         answers: new Map(data?.runtimeRequests.map((request) => [request.id, request])),
         tasks,
         changes,
@@ -241,6 +246,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       issues: linkedIssues(linksOf(shell, data).issues, environmentId),
       background: backgroundOf(data, shell, environmentId),
       parent: parentOf(services, ref, data?.thread ?? shell?.source ?? null),
+      setup: preparing?.setup ?? null,
       mergeTarget: mergeTargetOf(data, environmentId),
       mergeWaiting: hasPendingMergeBack(threadId, data?.contextTransfers),
     };
@@ -279,6 +285,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     timer = null;
     if (closed) return;
     emittedAt = performance.now();
+    setup.follow();
     const before = state.get();
     state.set(read(before));
     if (state.get().settings.model !== before.settings.model) models.refresh();
@@ -421,6 +428,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       const item = activity && (await wholeItem(activity));
       return (activity && item && detailText(activity, item)) || null;
     },
+    ...setup.actions,
     ...threadActions(services, core),
     ...historyActions(services, core),
     ...linkActions(services, ref, () =>
@@ -433,6 +441,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       if (timer !== null) clearTimeout(timer);
       stopState?.();
       models.close();
+      setup.close();
       for (const stop of stops) stop();
     },
   };

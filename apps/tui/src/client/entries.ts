@@ -10,6 +10,7 @@ import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSche
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { OrchestrationV2RuntimeRequest } from "@t3tools/contracts/orchestrationV2";
 import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-history-merge";
+import type { Setup } from "./areas/setup/types.ts";
 import { keep } from "./signal.ts";
 import type { Attachment, Entry, Task, ThreadRef, UnconfirmedState, WorkState } from "./types.ts";
 
@@ -38,6 +39,7 @@ export interface EntrySource {
   ) => { readonly startedAt: number; readonly endedAt: number | null } | null;
   /** How approvals were answered, by request. */
   readonly answers: ReadonlyMap<string, Answered>;
+  readonly setup: { readonly runId: RunId | null; readonly setup: Setup } | null;
   readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
   readonly queued: ReadonlyArray<{
@@ -425,6 +427,10 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
       source.rows.forEach((row, index) => lastRow.set(runOf(row), index));
       const endOf = (runId: RunId | null) =>
         source.rows[lastRow.get(runId) ?? source.rows.length - 1];
+      if (source.setup !== null) {
+        const { runId, setup } = source.setup;
+        after(runId, { ...setup, kind: "setup", key: "setup", at: setup.startedAt, runId });
+      }
       const list = source.tasks;
       if (list !== null)
         after(list.runId, {

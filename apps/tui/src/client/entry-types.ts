@@ -1,5 +1,6 @@
 /** What stands in a conversation. */
 import type { RunId, MessageId, PlanId } from "@t3tools/contracts/baseSchemas";
+import type { Setup } from "./areas/setup/types.ts";
 import type { Attachment, ThreadRef } from "./types.ts";
 
 export interface Task {
@@ -136,6 +137,8 @@ export type Entry = EntryBase &
         readonly thread: ThreadRef | null;
         readonly more: boolean;
       }
+    /** The worktree of a new thread is made ready. */
+    | ({ readonly kind: "setup" } & Setup)
     /** Waits for the running turn to end. `key` is what the queue actions take. */
     | {
         readonly kind: "queued";

@@ -28,6 +28,7 @@ import type { LinkActions, LinkedPullRequest, PullRequestArea } from "./areas/pu
 import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
+import type { Setup, SetupActions } from "./areas/setup/types.ts";
 import type { SettledArea } from "./areas/settled/types.ts";
 import type { SuggestArea } from "./areas/suggest/types.ts";
 
@@ -223,6 +224,7 @@ export interface OpenThread {
   readonly issues: ReadonlyArray<LinkedIssue>;
   /** The thread this one belongs to. null for one of its own. */
   readonly parent: ParentThread | null;
+  readonly setup: Setup | null;
   /** Where `mergeBack` can bring this fork right now. null for other threads and while it works. */
   readonly mergeTarget: ThreadRef | null;
   /** A fork was brought back, and the next message here tells the agent about it. */
@@ -303,7 +305,8 @@ export type SendResult =
     }
   | Failure;
 
-export interface ThreadHandle extends Signal<OpenThread>, HistoryActions, LinkActions {
+export interface ThreadHandle
+  extends Signal<OpenThread>, HistoryActions, LinkActions, SetupActions {
   /**
    * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
    * up to there are no longer new. What arrived since then stays unread.

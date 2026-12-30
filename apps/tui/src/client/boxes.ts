@@ -65,6 +65,7 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   pullRequests: [],
   issues: [],
   parent: null,
+  setup: null,
   mergeTarget: null,
   mergeWaiting: false,
   deliveries: ["send"],
@@ -155,6 +156,8 @@ export function openThread(
     unlinkIssue: (key) => act("unlinkIssue", key),
     reveal: (id) => act("reveal", id),
     canRewind: (id) => watch.call("canRewind", [id], { otherwise: null }),
+    cancelSetup: () => act("cancelSetup"),
+    retrySetup: () => act("retrySetup"),
     fork: (id) => watch.call("fork", [id]),
     mergeBack: () => watch.call("mergeBack", []),
     rewind: async (id, options) => {

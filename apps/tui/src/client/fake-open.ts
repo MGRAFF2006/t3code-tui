@@ -2,6 +2,8 @@
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { fakeHistory } from "./areas/rewind/fake.ts";
 import { fakePicture, fakeUploads, keepFakeBytes } from "./areas/attachments/fake.ts";
+import { cancelFakeSetup, startFakeSetup, stepFakeSetup } from "./areas/setup/fake.ts";
+import type { Setup } from "./areas/setup/types.ts";
 import type { LinkedIssue } from "./areas/issues/types.ts";
 import type { LinkedPullRequest } from "./areas/pulls/types.ts";
 import { type FakeEntry, FAKE_NOW, fakeModels, STREAM_TEXT } from "./fake-data.ts";
@@ -45,6 +47,7 @@ export interface Entry extends FakeEntry {
   pullRequests?: ReadonlyArray<LinkedPullRequest>;
   issues?: ReadonlyArray<LinkedIssue>;
   mergeWaiting?: boolean;
+  setup?: Setup | null;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -128,6 +131,7 @@ export interface FakeWorld {
     readonly linkIssue: (url: string) => LinkedIssue | null;
   };
   /** Sends a plan's text to the thread, or to a new one in the same project. */
+  readonly setups: () => "skip" | "show" | "fail";
   /** Adopts a new thread that begins with this conversation. */
   readonly fork: (entry: Entry, projection: FakeThread["projection"]) => ThreadRef;
   readonly mergeInto: (ref: ThreadRef) => boolean;
@@ -199,6 +203,13 @@ export async function sendFake(
 
 /** One more word group for a thread that works. The last one ends the turn. */
 export function stepFake(world: FakeWorld, entry: Entry): void {
+  if (entry.setup) {
+    if (offline(world, entry) || entry.setup.state !== "running") return;
+    entry.thread.now += 1_500;
+    entry.setup = stepFakeSetup(entry.setup, entry.thread.now, world.setups() === "fail");
+    world.update(entry);
+    return;
+  }
   if (!entry.thread.run || offline(world, entry) || !isStreaming(entry)) return;
   const chunk = CHUNKS[entry.streamed] ?? "";
   entry.streamed += 1;
@@ -266,6 +277,9 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
           hasEarlier: earlier > 0,
         }),
         groupTime: feed.groupTime,
+        setup: entry.setup
+          ? { runId: thread.projection.runs.at(-1)?.id ?? null, setup: entry.setup }
+          : null,
         answers: new Map(thread.projection.runtimeRequests.map((request) => [request.id, request])),
         tasks: thread.tasks,
         changes: thread.changes,
@@ -297,6 +311,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       pullRequests: entry.pullRequests ?? NO_LINKS,
       issues: entry.issues ?? NO_LINKS,
       parent: entry.parent ?? null,
+      setup: entry.setup ?? null,
       mergeTarget:
         !controls.running && thread.projection.runs.length > 0 ? entry.row.forkedFrom : null,
       mergeWaiting: entry.mergeWaiting === true,
@@ -504,6 +519,16 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
     unlinkIssue: (key) =>
       act("unlinkIssue", () => {
         entry.issues = (entry.issues ?? []).filter((link) => link.key !== key);
+      }),
+    cancelSetup: () =>
+      act("cancelSetup", () => {
+        if (!entry.setup?.canCancel) return fail("The setup is over already.");
+        entry.setup = cancelFakeSetup(entry.setup, thread.now);
+      }),
+    retrySetup: () =>
+      act("retrySetup", () => {
+        if (!entry.setup?.canRetry) return fail("There is no failed setup to try again.");
+        entry.setup = startFakeSetup(thread.now);
       }),
     ...fakeHistory(world, entry, (messageId) => {
       const index = thread.projection.visibleTurnItems.findIndex(

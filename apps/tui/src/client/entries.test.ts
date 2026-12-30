@@ -9,6 +9,7 @@ const source = (rows: ReadonlyArray<ThreadFeedEntry>): EntrySource => ({
   rows,
   groupTime: () => null,
   answers: new Map(),
+  setup: null,
   tasks: null,
   changes: [],
   queued: [],
