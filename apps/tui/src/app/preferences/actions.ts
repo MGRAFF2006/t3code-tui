@@ -25,7 +25,7 @@ export const settingsActions: ReadonlyArray<Action> = [
     id: "settings.open",
     name: "Settings",
     terms: ["preferences", "options", "configure"],
-    when: (app) => settingsOf(app) === null,
+    when: (app) => settingsOf(app) === null || "This page is open already.",
     run: (app) => app.push(createSettingsPage(app)),
   },
   {

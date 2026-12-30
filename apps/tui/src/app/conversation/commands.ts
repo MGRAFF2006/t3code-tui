@@ -108,7 +108,7 @@ export function createCommands(host: {
       const run = {
         plan: () => void mode("plan", rest),
         build: () => void mode("default", rest),
-        model: () => app.table.run("app.options"),
+        model: () => app.table.run("option.model"),
         clear: () => app.table.run("app.new"),
         fork: () => app.table.run("thread.fork"),
         side: () => (rest === "" ? app.table.run("thread.sideChat") : void aside(rest)),

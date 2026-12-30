@@ -73,9 +73,18 @@ function missing(source: OptionSource, query: string): string | null {
   return name ? `${source.subject ?? "This model"} has no ${name} setting.` : null;
 }
 
-function openOptions(app: App) {
-  const source = app.page().options?.();
-  if (!source) return;
+/** `first` is the name of the group that stands before the others. */
+function openOptions(app: App, first?: string) {
+  const own = app.page().options?.();
+  if (!own) return;
+  const source: OptionSource =
+    first === undefined
+      ? own
+      : {
+          ...own,
+          groups: () =>
+            own.groups().toSorted((a, b) => Number(b.name === first) - Number(a.name === first)),
+        };
   app.open({
     kind: "pick",
     title: source.title,
@@ -123,6 +132,12 @@ export const optionActions: ReadonlyArray<Action> = [
     hint: "options",
     help: "model and options",
     when: (app) => app.page().options?.() != null || "Open a thread first, or start a new one.",
-    run: openOptions,
+    run: (app) => openOptions(app),
+  },
+  {
+    // What `/model` runs. Ctrl+K has the row above for it.
+    id: "option.model",
+    when: (app) => app.page().options?.() != null,
+    run: (app) => openOptions(app, "Model"),
   },
 ];

@@ -39,7 +39,7 @@ export const deviceActions: ReadonlyArray<Action> = [
     id: "devices.open",
     name: "Devices",
     terms: ["simulator", "emulator", "phone", "tablet", "android", "ios"],
-    when: (app) => pageOf(app) === null,
+    when: (app) => pageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createDevicesPage(app)),
   },
   forDevice("give", "Give it to a thread", ({ device }) => device.openIn === null, chooseThread, {

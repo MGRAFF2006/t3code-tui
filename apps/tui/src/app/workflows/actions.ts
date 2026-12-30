@@ -46,7 +46,7 @@ export const workflowActions: ReadonlyArray<Action> = [
     id: "workflows.open",
     name: "Workflows",
     terms: ["automation", "runs", "pipeline"],
-    when: (app) => listOf(app) === null,
+    when: (app) => listOf(app) === null || "This page is open already.",
     run: (app) => app.push(createWorkflowsPage(app)),
   },
   ...(

@@ -3,7 +3,8 @@ import type { Result } from "../../client/types.ts";
 import { type Choice, createChoices } from "../shell/choices.ts";
 import type { App, Page } from "../types.ts";
 
-export function askForLink(app: App, done: () => void): void {
+export function askForLink(app: App, done: () => void, typed = ""): void {
+  const from = app.page();
   app.open({
     kind: "ask",
     title: "Pair with a machine",
@@ -11,6 +12,7 @@ export function askForLink(app: App, done: () => void): void {
     about:
       "On the other machine run `t3 pair`, or open Settings, Connections there. The link works once.",
     enter: "pair",
+    text: typed,
     run: (text) => {
       const link = text.trim();
       if (!URL.canParse(link)) return "This is not a link. It starts with https:// or http://";
@@ -18,7 +20,11 @@ export function askForLink(app: App, done: () => void): void {
         if (result.ok) {
           app.say("Paired. This machine is remembered.");
           done();
-        } else app.fail(result.message);
+        } else {
+          // What was typed is there again, unless somebody went on to something else.
+          if (app.isFree() && app.page() === from) askForLink(app, done, link);
+          app.fail(result.message);
+        }
       });
       return null;
     },

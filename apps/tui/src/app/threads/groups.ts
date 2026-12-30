@@ -59,7 +59,11 @@ function set(
         const done = await app.client.setGroup(refs(rows), group);
         return done.ok ? { ok: true } : done;
       },
-      { say: `${say} ^Z undoes`, undo: () => putBack(app, rows) },
+      {
+        say: `${say} ^Z undoes`,
+        undoes: `the group of ${rows.length === 1 ? `“${rows[0]!.title}”` : count(rows.length, "thread")}`,
+        undo: () => putBack(app, rows),
+      },
     )
     .then((done) => done && list(app)?.untick(rows));
 }
