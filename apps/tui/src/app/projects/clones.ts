@@ -42,11 +42,15 @@ function follow(app: App, one: Cloning): void {
   const { clone, name } = one;
   cloningIn(app).add(one);
   let stop = () => {};
+  let isMade = false;
   const ended = new Promise<void>((resolve) => {
     const look = () => {
       app.redraw("data");
       const { state, projectId } = clone.get();
-      if (projectId !== null) one.made(projectId);
+      if (projectId !== null && !isMade) {
+        isMade = true;
+        one.made(projectId);
+      }
       if (state !== "running") resolve();
     };
     stop = clone.subscribe(look);

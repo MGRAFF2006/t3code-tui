@@ -17,10 +17,11 @@ export function openWhenKnown(app: App, wanted: string): void {
   let stop = () => {};
   const look = () => {
     const row = find(app, wanted);
-    if (row) app.openThread(row.ref);
-    else if (app.overview().freshness !== "live") return;
-    else app.fail("No connected machine has this thread. ^K finds the others.");
+    if (!row && app.overview().freshness !== "live") return;
+    // Opening it changes the overview, which would call this again without end.
     stop();
+    if (row) app.openThread(row.ref);
+    else app.fail("No connected machine has this thread. ^K finds the others.");
   };
   stop = app.client.overview.subscribe(look);
   look();
