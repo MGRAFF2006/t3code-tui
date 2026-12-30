@@ -3,49 +3,36 @@ import type { Terminal, TerminalEvent } from "../../term/types.ts";
 import { takeMark } from "../../ui/blocks/marks.ts";
 import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
-import { shorten } from "../../ui/text/cells.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
-import type { T3Client, ThreadRef } from "../../client/types.ts";
+import type { T3Client } from "../../client/types.ts";
 import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
-import { createConversation } from "../conversation/page.ts";
-import { createLinkedThread } from "../environments/linked-thread.ts";
 import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
-import { setClock } from "../format.ts";
-import { sourceOf } from "../colours.ts";
-import { hiddenIn, hide } from "../hiding.ts";
-import { createPlain, PLAIN_ROOM, PLAIN_WIDEST, type PlainParts } from "../plain.ts";
+import { hide } from "../hiding.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
-import type { App, Clock, OpenOptions, Page, Sheet } from "../types.ts";
+import type { App, Clock, Page } from "../types.ts";
 import { createActing } from "./acting.ts";
 import { createAfterFrame } from "./after-frame.ts";
 import { drawBottom, noticeRows } from "./bottom.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
-import { createHere } from "./here.ts";
-import { noteWork } from "../connect/known.ts";
+import { createLook } from "./look.ts";
 import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
+import { createMoving, keyOf } from "./moving.ts";
 import { route, type RouteHost } from "./route.ts";
-import { enterIfDue, openSheet, type OpenSheet, rowsOf } from "./sheets.ts";
-import { createStack } from "./stack.ts";
+import { enterIfDue, rowsOf } from "./sheets.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable } from "./table.ts";
-import { createBeen } from "./been.ts";
 import { createUndo, offersUndo } from "./undo.ts";
-import { createWorks } from "./works.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
-/** In plain mode what is found is said this long after the last letter. */
-const WORD_MS = 600;
-/** Cells for the name of what came late. */
-const LATE = 40;
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -66,8 +53,6 @@ export interface RunningApp extends App {
   readonly broke: (cause: unknown) => void;
 }
 
-const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
-
 export function createApp(options: AppOptions): RunningApp {
   const { terminal, renderer, client } = options;
   const clock = guardedClock(options.clock, (run) => {
@@ -75,8 +60,20 @@ export function createApp(options: AppOptions): RunningApp {
     return () => guard.run(kept);
   });
   let settings = options.settings.read();
-  const stack = createStack();
   const undo = createUndo();
+  const moving = createMoving({
+    client,
+    app: () => app,
+    list: () => list,
+    settings: () => settings,
+    columns: () => look.columns(),
+    redraw: (reason) => redraw(reason),
+    whenQuiet: (text, offer) => frames.whenQuiet(text, offer),
+    hush: () => {
+      if (feedback.notice()?.kind === "said") feedback.clear();
+    },
+  });
+  const { stack, been, works, active, sheets, visitNow } = moving;
   const redraw = (reason: "input" | "data" = "input") => renderer.request(reason);
   const feedback = createFeedback(clock, redraw);
   const guard = createGuard({
@@ -86,22 +83,18 @@ export function createApp(options: AppOptions): RunningApp {
   });
   renderer.aroundMouse((work, event) => {
     // Letting the button go belongs to the press.
-    if (/^(?:press|wheel)/u.test(event.action) && sheets.length === 0) uses += 1;
+    if (/^(?:press|wheel)/u.test(event.action)) moving.used();
     guard.run(() => works.begin(work));
   });
-  let sheets: ReadonlyArray<OpenSheet> = [];
   /** What is on its way, the newest last. Its words stand there until it is done. */
   let running: ReadonlyArray<{ readonly words: string | (() => string) }> = [];
   let usedAt = clock.now();
-  /** Another number after each key and click that went to a page. An answer to a sheet belongs to who asked. */
-  let uses = 0;
   /** When something was last said or on its way. */
   let stirredAt = clock.now();
   const busyWords = () => {
     const words = running.at(-1)?.words ?? null;
     return typeof words === "function" ? words() : words;
   };
-  let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
   let title = "";
   let titleMark: string | null = null;
@@ -116,21 +109,13 @@ export function createApp(options: AppOptions): RunningApp {
   };
   const steadyMark = createSteadyMark(clock.now);
   /** The page or sheet the keys go to. */
-  const place = () => sheets.at(-1) ?? active();
+  const place = () => sheets().at(-1) ?? active();
   let stopTick: (() => void) | null = null;
   let tickEvery = 0;
 
-  let lastActive: Page | null = null;
-  let visits = 0;
-  /** Another number after each change of the page the keys go to. */
-  const visitNow = () => {
-    if (lastActive !== active()) visits += 1;
-    lastActive = active();
-    return visits;
-  };
   /** Letters are text here. */
   const isTyping = () => {
-    const sheet = sheets.at(-1);
+    const sheet = sheets().at(-1);
     if (sheet) return sheet.line !== null;
     const page = active();
     return page.line?.()?.focused === true || page.shell?.typing() === true;
@@ -138,108 +123,29 @@ export function createApp(options: AppOptions): RunningApp {
   const actsOnRow = (event: TerminalEvent) =>
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
-  const been = createBeen(client);
-  const here = createHere({
-    page: () => active(),
-    sheets: () => sheets,
-    visit: visitNow,
-    uses: () => uses,
-    keyOf,
-    quietly: (text) => app.whenQuiet(text),
-  });
-  const works = createWorks(here);
-  /** What comes late waits behind a key, in place of standing in front of somebody who went on. */
-  const late = (name: string, run: () => void, dropped = () => {}) => {
-    frames.whenQuiet(`“${shorten(name, LATE)}” came late.`, { does: "opens it", run, dropped });
-    redraw("data");
-  };
-  const close = () => {
-    const closed = sheets;
-    sheets = [];
-    for (const { sheet } of closed) sheet.closed?.();
-    redraw();
-  };
-  const active = (): Page => (stack.focus() === "list" ? list : stack.front()!);
   const isIdle = (event: TerminalEvent) =>
-    sheets.length === 0 &&
+    sheets().length === 0 &&
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.possible !== true &&
     active().event === undefined;
 
-  let parts: PlainParts = { top: 1, raised: null, box: Infinity };
-  /** For plain mode: when the last letter was typed, and whether the last key moved the mark. */
-  let wroteAt = -Infinity;
-  let moved = false;
-  const noteKey = (event: TerminalEvent) => {
-    if (!settings.plain || event.type !== "key") return;
-    moved = ["up", "down", "pageup", "pagedown"].includes(event.key);
-    const isLetter = event.key === "backspace" || (event.text !== null && event.key !== "enter");
-    wroteAt = isLetter ? clock.now() : -Infinity;
-    if (!isLetter) return;
-    clock.later(WORD_MS, () => redraw("data"));
-  };
-  const plain = createPlain(() => ({
-    ...parts,
-    key: active().key,
-    grows: active().key.startsWith("thread:"),
-    isTyping: isTyping(),
-    isInWord: isTyping() && clock.now() - wroteAt < WORD_MS,
-    isChoosing: moved,
-    isNotice: feedback.notice() !== null,
-    isShell: sheets.length === 0 && active().shell !== undefined,
-  }));
-  /** Plain mode has one column, and words need more room than the symbols they stand for. */
-  const columns = (whole = terminal.columns) =>
-    settings.plain ? Math.min(whole - PLAIN_ROOM, PLAIN_WIDEST) : whole;
-  let tried: Partial<Settings> | null = null;
-  const configure = () => {
-    const look = { ...settings, ...tried };
-    setClock(settings.clock);
-    renderer.configure({
-      nerdFont: settings.symbols === "nerd",
-      hide: settings.broadcast ? hiddenIn : null,
-      plain: settings.plain ? plain : null,
-      theme: {
-        changes: settings.diffColours,
-        quiet: look.quietText,
-        source: sourceOf(look.palette),
-        ...(settings.colours !== "terminal" && { assume: settings.colours }),
-      },
-    });
-  };
+  const look = createLook({
+    renderer,
+    clock,
+    settings: () => settings,
+    columns: () => terminal.columns,
+    redraw,
+    page: active,
+    isTyping,
+    isFree: () => sheets().length === 0,
+    isSaying: () => feedback.notice() !== null,
+  });
 
   const steady = createSteady({
     source: client.overview.get,
     now: clock.now,
     later: (milliseconds) => void clock.later(milliseconds, () => redraw("data")),
   });
-
-  const goTo = (ref: ThreadRef, { over = false, aside = false, find }: OpenOptions): void => {
-    close();
-    noteWork(app, true);
-    const { hosts } = app.overview();
-    const from = active().through?.() ?? active().thread?.()?.environmentId;
-    const isKnown = hosts.some(({ environmentId }) => environmentId === ref.environmentId);
-    if (!isKnown && from !== undefined && from !== ref.environmentId) {
-      app.push(createLinkedThread(app, from, ref));
-      return;
-    }
-    const key = keyOf(ref);
-    const known = stack.find(`thread:${key}`);
-    if (known && known === stack.front() && find === undefined) {
-      stack.toPage();
-      known.opened?.();
-    } else {
-      const page = createConversation(app, ref, {
-        ...(find && { find }),
-        ...(aside && settings.children === "beside" && { place: "beside" as const }),
-      });
-      if (over || aside) stack.push(page);
-      else stack.replace(page);
-    }
-    visited = [key, ...visited.filter((each) => each !== key)].slice(0, 50);
-    redraw();
-  };
 
   const app: App = {
     client,
@@ -257,14 +163,13 @@ export function createApp(options: AppOptions): RunningApp {
         next.colours !== settings.colours ||
         next.diffColours !== settings.diffColours;
       settings = next;
-      if (looks) configure();
+      if (looks) look.configure();
       const problem = options.settings.write(settings);
       if (problem !== null) app.fail(problem);
       redraw();
     },
-    tryOn: (look) => {
-      tried = look;
-      configure();
+    tryOn: (wanted) => {
+      look.tryOn(wanted);
       redraw();
     },
     kept: options.settings.kept,
@@ -279,93 +184,8 @@ export function createApp(options: AppOptions): RunningApp {
       const key = keyOf(ref);
       return steady.get().threads.find((row) => row.key === key) ?? null;
     },
-    openKey: () => {
-      const ref = stack.top()?.thread?.();
-      return ref ? keyOf(ref) : null;
-    },
     listed: () => list.listed(),
-    openThread: (ref, options = {}) => {
-      if (!works.may()) {
-        const title = app.rowOf(ref)?.title ?? "The thread";
-        late(title, () => app.openThread(ref, options));
-        return;
-      }
-      works.step(() => goTo(ref, options));
-    },
-    push: (page) => {
-      if (!works.may()) {
-        late(page.title().text, () => app.push(page), page.close);
-        return;
-      }
-      works.step(() => {
-        close();
-        been.opened(page);
-        stack.push(page);
-      });
-      redraw();
-    },
-    pushBeside: (key, make) => {
-      const top = stack.top();
-      const isFree = top === stack.front() || top?.key === key;
-      if (top === null || !isFree || !besideFits(columns())) return;
-      if (top.key !== key && top.place !== undefined && top.place !== "main") return;
-      stack.pushBeside(make());
-      redraw();
-    },
-    toBeside: (key) => {
-      if (stack.top()?.key !== key || stack.front() === stack.top()) return false;
-      stack.toSide("page");
-      redraw();
-      return true;
-    },
-    back: () => {
-      works.step(() => {
-        if (!active().back?.()) stack.back();
-      });
-      redraw();
-    },
-    toList: () => {
-      if (works.may()) works.step(stack.toList);
-      redraw();
-    },
-    focusPage: () => {
-      works.step(() => void stack.toPage());
-      redraw();
-    },
-    leave: (page) => {
-      works.step(() => stack.leave(page));
-      redraw();
-    },
-    open: (sheet: Sheet) => {
-      if (!works.may()) {
-        const { title } = sheet;
-        const name = typeof title === "string" ? title : title.map(({ text }) => text).join("");
-        late(name.trim(), () => app.open(sheet), sheet.closed);
-        return;
-      }
-      // Its keys have to be seen, and what was said is about the place before.
-      if (feedback.notice()?.kind === "said") feedback.clear();
-      // A sheet can open one more, not a third.
-      works.step(() => {
-        sheets = [...sheets.slice(0, 1), openSheet(sheet)];
-      });
-      redraw();
-    },
-    closeSheet: (sheet: Sheet) => {
-      const others = sheets.filter((each) => each.sheet !== sheet);
-      if (others.length === sheets.length) return;
-      works.step(() => {
-        sheets = others;
-      });
-      sheet.closed?.();
-      redraw();
-    },
-    closeSheets: () => {
-      if (works.may()) works.step(close);
-    },
-    anyway: works.anyway,
-    here,
-    isFree: () => sheets.length === 0,
+    ...moving.ways,
     whenFree: (run) => frames.whenFree(run),
     whenQuiet: (text) => {
       frames.whenQuiet(text);
@@ -388,7 +208,7 @@ export function createApp(options: AppOptions): RunningApp {
       feedback.show({ text, kind: "failed", run: retry ?? null, does }),
     idleFor: () => clock.now() - usedAt,
     calmFor: () =>
-      sheets.length > 0 || feedback.notice() !== null || busyWords() !== null
+      sheets().length > 0 || feedback.notice() !== null || busyWords() !== null
         ? 0
         : clock.now() - Math.max(usedAt, stirredAt),
     arm: (text, run, still, key = "ctrl+c") =>
@@ -437,22 +257,11 @@ export function createApp(options: AppOptions): RunningApp {
     quit: options.quit,
     table: createTable(
       () => app,
-      areas({ columns: () => columns(), folder: options.folder }).map((area) => ({
+      areas({ columns: () => look.columns(), folder: options.folder }).map((area) => ({
         ...area,
         actions: area.actions.map(been.remembered),
       })),
     ),
-    history: { keys: () => visited },
-    trail: {
-      possible: (by) => been.next(by) !== null,
-      go: (by) => {
-        const visit = been.step(by);
-        if (!visit) return;
-        if (visit.thread) app.openThread(visit.thread);
-        if (visit.action !== null) app.table.run(visit.action);
-        else app.focusPage();
-      },
-    },
     undo: {
       possible: () => undo.next(active()) !== null,
       push: (run, about, undone) => acting.push(run, about, undone),
@@ -482,18 +291,14 @@ export function createApp(options: AppOptions): RunningApp {
   const host: RouteHost = {
     app,
     feedback,
-    sheet: () => sheets.at(-1) ?? null,
+    sheet: () => sheets().at(-1) ?? null,
     finish: (open, run) => {
       host.cancel(open);
       run();
     },
-    cancel: (open) => {
-      sheets = sheets.filter((each) => each !== open);
-      open.sheet.closed?.();
-      redraw();
-    },
+    cancel: moving.cancel,
     fail: app.fail,
-    isOpen: (open) => sheets.includes(open),
+    isOpen: (open) => sheets().includes(open),
     redraw,
     copy: (text) => app.copy(text, "Selection"),
     takeSelection: () => {
@@ -550,7 +355,7 @@ export function createApp(options: AppOptions): RunningApp {
   function draw(whole: Surface): void {
     visitNow();
     const surface = settings.plain
-      ? whole.sub({ x: 0, y: 0, width: columns(whole.width), height: whole.height })
+      ? whole.sub({ x: 0, y: 0, width: look.columns(whole.width), height: whole.height })
       : whole;
     const { width, height } = surface;
     const count = needing().length;
@@ -562,7 +367,7 @@ export function createApp(options: AppOptions): RunningApp {
       return;
     }
     // What a form was about can be gone, such as a machine that another window removed.
-    const form = sheets.at(-1);
+    const form = sheets().at(-1);
     if (form?.sheet.kind === "form" && rowsOf(form).length === 0) host.cancel(form);
     else if (form) enterIfDue(form, host);
     const inList = stack.focus() === "list";
@@ -580,7 +385,7 @@ export function createApp(options: AppOptions): RunningApp {
       full,
       before: before !== null,
     });
-    const sheet = sheets.at(-1) ?? null;
+    const sheet = sheets().at(-1) ?? null;
     const small = isSmall(height);
     const part = (rect: Rect | null, page: Page, options: { active: boolean; sheet: boolean }) => {
       if (rect === null) return null;
@@ -607,7 +412,7 @@ export function createApp(options: AppOptions): RunningApp {
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,
         onParts: (next) => {
-          parts = next;
+          look.drawn(next);
         },
       });
       return page;
@@ -639,7 +444,7 @@ export function createApp(options: AppOptions): RunningApp {
       ] as const)
         surface.hit(rect, (event) => {
           // A click gives the keys to the side it is in, and then does there what it does.
-          if (event.action === "press" && sheets.length === 0) stack.toSide(side);
+          if (event.action === "press" && sheets().length === 0) stack.toSide(side);
           return false;
         });
     for (const x of layout.dividers)
@@ -679,7 +484,7 @@ export function createApp(options: AppOptions): RunningApp {
   /** Tells a sheet when another of its rows is marked, once for each. */
   let lastMarked: string | null = null;
   const noteMarked = () => {
-    const open = sheets.at(-1);
+    const open = sheets().at(-1);
     if (open?.sheet.kind !== "pick" || !open.sheet.marked) {
       lastMarked = null;
       return;
@@ -697,11 +502,11 @@ export function createApp(options: AppOptions): RunningApp {
       (event.type === "mouse" && event.action !== "move")
     ) {
       usedAt = clock.now();
-      if (event.type !== "mouse" && sheets.length === 0) uses += 1;
+      if (event.type !== "mouse") moving.used();
     }
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
-    noteKey(event);
+    look.noteKey(event);
     if (event.type === "notification") {
       const row = steady.get().threads.find(({ key }) => key === event.id);
       if (row) app.openThread(row.ref);
@@ -723,7 +528,7 @@ export function createApp(options: AppOptions): RunningApp {
     redraw();
   };
   const offEvents = terminal.onEvent((event) => guard.run(() => works.begin(() => onEvent(event))));
-  configure();
+  look.configure();
   renderer.setView(draw);
 
   return {
