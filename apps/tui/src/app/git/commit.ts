@@ -17,6 +17,8 @@ const AFTER: ReadonlyArray<readonly [After, value: string, words: string]> = [
 interface Filled {
   message: string;
   onNewBranch: boolean;
+  /** Where a commit on a new branch failed. The branch may have been made before that. */
+  failedOn?: string | null;
 }
 const filled = new WeakMap<App["client"], Map<string, Filled>>();
 
@@ -86,8 +88,7 @@ export function openCommit(
           if (result.ok) {
             all.delete(key);
             input.done();
-          } else if (onNewBranch && repository.state().branch !== state.branch)
-            values.onNewBranch = false;
+          } else if (onNewBranch) values.failedOn = state.branch;
           input.close();
         });
     };
@@ -103,6 +104,11 @@ export function openCommit(
   };
   const rows = (): ReadonlyArray<PickRow> => {
     const { branch } = repository.state();
+    // The state of the repository comes a moment after the failure, so it is compared here.
+    if (values.failedOn !== undefined && branch !== values.failedOn) {
+      values.onNewBranch = false;
+      delete values.failedOn;
+    }
     const { message } = values;
     const first = message.trim().split("\n", 1)[0] ?? "";
     return [
