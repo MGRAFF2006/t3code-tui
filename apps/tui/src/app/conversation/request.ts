@@ -22,6 +22,9 @@ const WORD_MS = 200;
 /** Enter in the box still belongs to what was there before. */
 const FRESH_MS = 1_000;
 
+/** T3's own rule for agents that stand still until they have it. */
+const NEEDS_ANSWER = "This question needs an answer. Answer it or stop the turn.";
+
 export type Approval = Extract<Request, { kind: "approval" }>;
 export type Question = Extract<Request, { kind: "question" }>;
 export type Decision = Approval["decisions"][number];
@@ -115,6 +118,10 @@ export interface Requests {
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
+  /** Closes the question on the screen without an answer, or says why that is not possible. */
+  readonly dismiss: () => void;
+  /** Why the question on the screen cannot be closed. null when it can, or when there is none. */
+  readonly keepsOpen: () => string | null;
   /** It came just now, so Enter in the box cannot have been meant for it. */
   readonly isFresh: () => boolean;
   /** Tab was pressed: whoever goes to or from a request has seen it. */
@@ -340,6 +347,18 @@ export function createRequests(host: RequestHost): Requests {
     } else advance();
   };
 
+  const keepsOpen = () => {
+    const request = current();
+    return request?.kind === "question" && !request.dismissible ? NEEDS_ANSWER : null;
+  };
+  const dismiss = () => {
+    const request = current();
+    if (request?.kind !== "question") return;
+    const reason = keepsOpen();
+    if (reason !== null) host.fail(reason);
+    else if (open()) void send(request.id, () => host.dismiss(request));
+  };
+
   /** Everything that is text belongs to the field. Up, down and Enter go through the fields. */
   const secretKey = (request: SecretRequest, event: KeyEvent): boolean => {
     // What is typed while the field appears is meant for it. Only what sends or declines waits a moment.
@@ -458,6 +477,8 @@ export function createRequests(host: RequestHost): Requests {
       pending = null;
     },
     isLocked: () => host.now() < lockedUntil,
+    dismiss,
+    keepsOpen,
     canDismiss: () => {
       const request = current();
       return request?.kind === "question" && request.dismissible;
@@ -534,10 +555,8 @@ export function createRequests(host: RequestHost): Requests {
           return true;
         }
         case "x":
-          if (request.kind !== "question" || !request.dismissible) return false;
-          pend("x", null, () => {
-            if (open()) void send(request.id, () => host.dismiss(request));
-          });
+          if (request.kind !== "question") break;
+          pend("x", null, dismiss);
           return true;
       }
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);

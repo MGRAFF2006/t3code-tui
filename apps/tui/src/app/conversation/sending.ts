@@ -4,6 +4,7 @@ import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { removeQueued } from "./marked.ts";
+import type { Question } from "./request.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
@@ -31,6 +32,13 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const declines = () => (isOwnApproval() ? approvals().length : 0);
   const answers = () =>
     requests.current()?.kind === "question" && requests.takesWords() && !desk.begunBefore();
+  /** Words that are no answer to a question of this thread, because it only takes its own answers. */
+  const besides = (): { readonly id: Question["id"]; readonly closes: boolean } | null => {
+    const request = requests.current();
+    if (request?.kind !== "question" || requests.takesWords()) return null;
+    if (desk.begunBefore() || desk.askedBy() !== null) return null;
+    return { id: request.id, closes: request.dismissible };
+  };
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
   const plainAnswer = (): "y" | "n" | null => {
     if (!isApproval()) return null;
@@ -80,7 +88,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     const known = new Set(waiting().map(({ key }) => key));
     return () =>
       app.clock.later(QUEUED_AFTER_MS, () => {
-        if (waiting().some((entry) => !known.has(entry.key) && entry.text.trim() === text))
+        if (waiting().some((entry) => !known.has(entry.key) && entry.text.trim().endsWith(text)))
           app.say(`${before} Your words wait in line until the agent is done.`);
       });
   };
@@ -252,6 +260,14 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         if (requests.current() !== null) desk.go("request");
         return;
       }
+      const question = how === "enter" ? besides() : null;
+      if (question?.closes) {
+        go(async (text) => {
+          const closed = await handle.dismiss(question.id);
+          return closed.ok ? handle.send(text, toAgent()) : closed;
+        });
+        return;
+      }
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) {
         if (requests.decisionFor(plain) === null) {
@@ -311,6 +327,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         const { at, of } = requests.steps();
         return at + 1 < of ? "next" : "answer";
       }
+      if (how === "enter" && besides()?.closes) return "dismiss and send";
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) return plain === "y" ? "allow once" : "decline";
       if (how === "enter" && declines() > 0)
@@ -322,7 +339,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     meaning: (width) => {
       const mode = box.mode();
       if (mode?.kind === "queued") return "Edit the queued message";
-      if (mode?.kind === "answer") return "Enter sends this as your answer";
+      if (mode?.kind === "answer") return "Enter answers with these words";
       if (mode?.kind === "from") {
         const entry = handle.get().entries.find((each) => each.key === mode.key);
         return `Edit from ${entry ? clockTime(entry.at) : "here"}, later messages go`;
@@ -348,7 +365,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           ? `Enter declines all ${number} and sends your message`
           : "Enter declines this and sends your message";
       }
-      if (answers()) return "Enter sends this as your answer";
+      if (answers()) return "Enter answers with these words";
+      const question = besides();
+      if (question !== null)
+        return question.closes
+          ? "Enter dismisses the question and sends this"
+          : "This question only takes its own answers. It stays open";
       const unknown = commands.unknown(box.text());
       return unknown === null
         ? null

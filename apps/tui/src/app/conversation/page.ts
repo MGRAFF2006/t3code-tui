@@ -8,6 +8,7 @@ import type { Block } from "../../ui/types.ts";
 import { fromText } from "../../ui/editor/document.ts";
 import { type ArrangeOptions, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
+import { count } from "../format.ts";
 import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
@@ -318,6 +319,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     app,
     desk: () => desk,
     start: () => client.suggest(ref),
+    isChoosing: () => suggesting.open(),
     changed: redraw,
   });
   const sending = createSending(desk, commands);
@@ -757,14 +759,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         .agents.find(({ thread, canStop }) => canStop && thread?.threadId === ref.threadId);
       if (self)
         return {
-          name: "Stop this agent",
+          name: `Stop “${self.label}”`,
           still: () =>
             siblings?.get().agents.some(({ key, canStop }) => canStop && key === self.key) === true,
           run: () => void app.act(async () => siblings!.stop(self.key), { say: "Stopped." }),
         };
       if (!running) return null;
+      const queued = handle.get().entries.filter(({ kind }) => kind === "queued").length;
+      const what =
+        handle.get().parent === null ? "this turn" : `“${row()?.title ?? handle.get().title}”`;
       return {
-        name: "Stop this turn",
+        name: `Stop ${what}${queued > 0 ? ` and pause ${count(queued, "queued message")}` : ""}`,
         // Another turn may have begun meanwhile, and nobody asked to stop that one.
         still: () => handle.get().running && handle.get().runningSince === runningSince,
         run: () => {

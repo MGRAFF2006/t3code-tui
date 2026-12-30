@@ -93,7 +93,14 @@ export function createSuggesting(host: {
     if (!isStart || state.at === null) return state;
     const own = ownCommands(state.at.query);
     const others = state.items.filter(({ label }) => !own.some((each) => each.label === label));
-    return { ...state, items: [...others, ...own] };
+    const typed = state.at.query.toLowerCase();
+    // What is called like that comes before what only speaks of it.
+    const rank = ({ label }: Suggestion) => {
+      const name = label.slice(1).toLowerCase();
+      return name === typed ? 0 : name.startsWith(typed) ? 1 : 2;
+    };
+    const items = [...others, ...own].toSorted((one, other) => rank(one) - rank(other));
+    return { ...state, items };
   };
   /** The state of the suggestions while the cursor is at a word that asks for some. */
   const asking = () => {

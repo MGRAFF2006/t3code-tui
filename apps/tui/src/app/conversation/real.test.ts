@@ -2,6 +2,7 @@
 import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 import { createTestApp } from "../testing.ts";
+import type { Request } from "../../client/types.ts";
 import { at, createScene, entry } from "./scene.ts";
 import * as scenes from "./scenes.ts";
 
@@ -250,4 +251,97 @@ it("puts a file before a thread when it is called like that", async () => {
   const row = (label: string) => test.screen.find(label)!.y;
   expect(row("README.md")).toBeLessThan(row("Read the log"));
   expect(row("Read the log")).toBeLessThan(row("x.ts"));
+});
+
+const question = (own: { readonly freeText: boolean; readonly dismissible: boolean }): Request => ({
+  kind: "question",
+  id: RuntimeRequestId.make("tea"),
+  blocked: null,
+  dismissible: own.dismissible,
+  questions: [
+    {
+      id: "0",
+      header: "Drink",
+      text: "Tea or coffee?",
+      options: ["Tea", "Coffee"].map((label) => ({ value: label, label, description: "" })),
+      multiple: false,
+      freeText: own.freeText,
+      required: true,
+    },
+  ],
+});
+
+it.each([
+  [true, true, "Enter answers with these words", /^answer .*water please/u],
+  [false, true, "Enter dismisses the question and sends this", /^send water please/u],
+  [false, false, "This question only takes its own answers. It stays open", /^send water please/u],
+])(
+  "says what own words do to a question (free text %s, can be dismissed %s)",
+  async (freeText, dismissible, says, call) => {
+    const scene = createScene([you], {
+      thread: { running: true, requests: [question({ freeText, dismissible })] },
+    });
+    const test = createTestApp({ client: scene.client });
+    await test.play(scene.keys);
+    await test.pass(1_100);
+    await test.play("<tab>", "water please");
+    expect(test.screen.text()).toContain(says);
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(scene.calls.some((each) => call.test(each))).toBe(true);
+    expect(scene.calls.includes("dismiss")).toBe(!freeText && dismissible);
+  },
+);
+
+it("dismisses a question with x and from the commands, or says why not", async () => {
+  for (const keys of [["x"], ["<ctrl+k>dismiss the question<enter>"]]) {
+    for (const dismissible of [true, false]) {
+      const scene = createScene([you], {
+        thread: { running: true, requests: [question({ freeText: true, dismissible })] },
+      });
+      const test = createTestApp({ client: scene.client });
+      await test.play(scene.keys);
+      await test.pass(1_100);
+      await test.play(...keys);
+      await test.pass(300);
+      expect(scene.calls.includes("dismiss")).toBe(dismissible);
+      if (!dismissible) expect(test.screen.text()).toContain("This question needs an answer.");
+    }
+  }
+});
+
+it("says what stops, and that queued messages wait", async () => {
+  const scene = createScene([you, entry("queued", "20:51", { text: "Later" })], {
+    thread: { running: true },
+  });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys, "<ctrl+c>");
+  expect(test.screen.row(23)).toContain("Stop this turn and pause 1 queued message? ^C again");
+});
+
+it("runs our own command although a skill speaks of the same word", async () => {
+  const scene = createScene([you]);
+  const skill = {
+    id: "skill:openai-docs",
+    kind: "skill" as const,
+    label: "$openai-docs",
+    description: "Which model to use",
+    insert: "$openai-docs ",
+  };
+  const suggester = {
+    get: () => ({
+      text: "/model",
+      cursor: 6,
+      at: { start: 0, end: 6, query: "model" },
+      items: [skill],
+      pending: false,
+      problem: null,
+    }),
+    subscribe: () => () => {},
+    update: () => {},
+    close: () => {},
+  };
+  const test = createTestApp({ client: { ...scene.client, suggest: () => suggester } });
+  await test.play(scene.keys, "/model", "<enter>");
+  expect(test.screen.text()).toContain("Options for this thread");
 });

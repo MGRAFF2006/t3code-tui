@@ -223,6 +223,18 @@ export const moreActions: ReadonlyArray<Action> = [
     },
   },
   {
+    id: "request.dismiss",
+    name: "Dismiss the question",
+    terms: ["close", "skip", "ignore", "answer"],
+    where: ["conversation"],
+    on: "thread",
+    when: (app) => {
+      const requests = deskOf(app)?.requests;
+      return requests?.current()?.kind === "question" && (requests.keepsOpen() ?? true);
+    },
+    run: (app) => deskOf(app)?.requests.dismiss(),
+  },
+  {
     id: "thread.goal",
     name: "Goal",
     terms: ["objective", "target", "resume", "clear"],

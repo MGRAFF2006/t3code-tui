@@ -168,6 +168,7 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    dismiss: () => done("dismiss"),
     sendGuest: () => done("send guest"),
     dismissGuest: () => done("dismiss guest"),
     setInteractionMode: (mode) => done(`mode ${mode}`),

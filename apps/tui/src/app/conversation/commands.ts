@@ -45,6 +45,8 @@ export function createCommands(host: {
   readonly app: App;
   readonly desk: () => Desk;
   readonly start: () => Suggester;
+  /** Suggestions stand above the box, so Enter takes one and sends nothing. */
+  readonly isChoosing: () => boolean;
   readonly changed: () => void;
 }): Commands {
   const { app } = host;
@@ -102,7 +104,7 @@ export function createCommands(host: {
     },
     unknown: (text) => {
       const word = WORD.exec(text.trim())?.[1];
-      if (word === undefined) return null;
+      if (word === undefined || host.isChoosing()) return null;
       if (suggester === null) {
         suggester = host.start();
         stop = suggester.subscribe(host.changed);
