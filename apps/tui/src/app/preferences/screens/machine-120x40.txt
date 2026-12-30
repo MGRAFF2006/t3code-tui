@@ -36,8 +36,8 @@
                                           │   Worktree branch naming                                      Static prefix
                                           │   Branch prefix                                                          t3
                                           │   Branch naming instructions                                          empty
-                                          │   ↓ 46 more
-─────────────────────────────── 9 threads │ 2 changed ───────────────────────────────────────────────────── 64 settings
+                                          │   ↓ 56 more
+─────────────────────────────── 9 threads │──────────────────────────────────────────────────────────────── 74 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d
                                           d   bbbbbbbbb
-ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
            bbbbbbbb                       d
  aabbbbb   aaaaabbbbbbb   abbbbbbbbb   abbbbbbb   aaabbbbb                                                   abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

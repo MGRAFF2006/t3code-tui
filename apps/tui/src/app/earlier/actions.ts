@@ -25,7 +25,7 @@ export const earlierActions: ReadonlyArray<Action> = [
     name: "Take them over",
     on: "earlier",
     where: WHERE,
-    when: (app) => pageOf(app)?.folder()?.done === false,
+    when: (app) => pageOf(app)?.folder() != null,
     run: (app) => pageOf(app)?.take(),
   },
   {
@@ -36,7 +36,7 @@ export const earlierActions: ReadonlyArray<Action> = [
     where: WHERE,
     hint: "tick",
     help: "tick several folders",
-    when: (app) => pageOf(app)?.folder()?.done === false,
+    when: (app) => pageOf(app)?.folder() != null,
     run: (app) => pageOf(app)?.tick(),
   },
   {

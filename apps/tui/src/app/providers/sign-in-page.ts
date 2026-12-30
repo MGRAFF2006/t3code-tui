@@ -50,14 +50,20 @@ export function createSignInPage(
     begun = true;
     const { methods, install } = account.get();
     if (what === "install") {
-      const run = () => void account.install();
+      let isWanted = false;
+      const run = () => {
+        isWanted = true;
+        void account.install();
+      };
       app.open({
         kind: "choose",
+        // Without a yes, whatever the way out was, there is nothing on this page.
+        closed: () => app.clock.later(0, () => isWanted || app.leave(page)),
         title: `Install ${info.program} on ${host.label}?`,
         ...(install.note !== null && { text: install.note }),
         answers: [
           { key: "y", label: "Install it", run },
-          { key: "n", label: "Not now", run: () => app.leave(page) },
+          { key: "n", label: "Not now", run: () => {} },
         ],
       });
     } else if (methods.length < 2) begin(methods[0]?.id);

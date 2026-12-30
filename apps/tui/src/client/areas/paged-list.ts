@@ -88,6 +88,15 @@ export function openPagedList<
     search: Search,
   ) => ReadonlyArray<Row>;
   readonly unreadable: string;
+  /** Called with everything that was asked and what came, so that `targets` can ask somebody else next. */
+  readonly learn?: (
+    answers: ReadonlyArray<{
+      readonly environmentId: EnvironmentId;
+      readonly result: AsyncResult.AsyncResult<Page, unknown>;
+    }>,
+  ) => void;
+  /** Everything is read again, also by those who could not before. */
+  readonly forgetLearned?: () => void;
   /** Has the server drop what it remembers of the lists. Without it a list that was just read is answered from memory. */
   readonly forget?: (environmentId: EnvironmentId) => Promise<unknown>;
 }): PagedList<Search, Row> & Rereadable {
@@ -136,13 +145,31 @@ export function openPagedList<
     ].filter(([, next]) => Object.keys(next).length > 0);
 
   const show = () => {
+    options.learn?.(
+      registry
+        .get(answersAtom)
+        .map(({ target, result }) => ({ environmentId: target.environmentId, result })),
+    );
     const answers = registry.get(answersAtom);
     const pages = answered();
-    const failed = answers.flatMap(({ target, result }) =>
+    const failed = answers.flatMap(({ target: { environmentId }, result }) =>
       result._tag === "Failure"
-        ? [errorSentence(Cause.squash(result.cause), hostLabel(target.environmentId), unreadable)]
+        ? [
+            {
+              project: hostLabel(environmentId),
+              message: errorSentence(
+                Cause.squash(result.cause),
+                hostLabel(environmentId),
+                unreadable,
+              ),
+              // What it said before still stands there, and may be old.
+              old: Option.isSome(AsyncResult.value(result)),
+            },
+          ]
         : [],
     );
+    /** One machine that cannot read is no reason to doubt what the others say. */
+    const aside = pages.length === 0 ? [] : failed.filter(({ old }) => !old);
     state.set(
       keep(state.get(), {
         search: shown,
@@ -153,10 +180,13 @@ export function openPagedList<
         ),
         loading: timer !== null || answers.some(({ result }) => result.waiting),
         more: cursors().length > 0,
-        problem: failed[0] ?? null,
-        failures: pages.flatMap(([, { errors }]) =>
-          errors.map(({ projectTitle, message }) => ({ project: projectTitle, message })),
-        ),
+        problem: failed.find((each) => !aside.includes(each))?.message ?? null,
+        failures: [
+          ...aside.map(({ project, message }) => ({ project, message })),
+          ...pages.flatMap(([, { errors }]) =>
+            errors.map(({ projectTitle, message }) => ({ project: projectTitle, message })),
+          ),
+        ],
       }),
     );
   };
@@ -208,6 +238,7 @@ export function openPagedList<
     },
     refresh: () => {
       registry.set(pagesAtom, []);
+      options.forgetLearned?.();
       const machines = registry.get(targetsAtom).map(({ environmentId }) => environmentId);
       if (options.forget) void Promise.all(machines.map(options.forget)).then(reread);
       else reread();

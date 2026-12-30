@@ -1,5 +1,6 @@
 /** Who may use a machine: clients that are signed in, and links that let one more in. */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { MachineIcon } from "../machines/types.ts";
 import type { Failure, Result, Signal } from "../../types.ts";
 
 export interface AccessSession {
@@ -74,4 +75,9 @@ export interface AccessArea {
   readonly access: (environmentId: EnvironmentId) => Access;
   /** The name every client shows for the machine. Empty gives it back its own. */
   readonly renameMachine: (environmentId: EnvironmentId, name: string) => Promise<Result>;
+  /** null gives it back what it takes itself for. */
+  readonly setMachineIcon: (
+    environmentId: EnvironmentId,
+    icon: MachineIcon | null,
+  ) => Promise<Result>;
 }

@@ -19,12 +19,7 @@ it("a new address takes neither a kept key nor one that was typed for the old on
 
 it("a known service only asks for its key, and its models can write the titles", async () => {
   const test = createTestApp({ size: [120, 40] });
-  await test.play(
-    "<ctrl+k>add text generator<enter>",
-    "anthropic<enter>",
-    "<enter>",
-    "made-up<enter>",
-  );
+  await test.play("<ctrl+k>add text generator<enter>", "3", "<enter>", "made-up<enter>");
   expect(test.screen.text()).toContain("Anthropic is added.");
   await test.play("<ctrl+k>text generation model<enter>", "<enter>", "writer");
   expect(test.screen.text()).toMatch(/Small writer +Anthropic/u);

@@ -46,9 +46,14 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
       run: (typed) => {
         const reference = typed.trim();
         if (reference === "") return `Write a reference like ${example}.`;
-        void app
-          .busy(`Reading from ${label}`, secrets.check(id, reference))
-          .then((result) => (result.ok ? app.say("It works.") : app.fail(result.message)));
+        void app.busy(`Reading from ${label}`, secrets.check(id, reference)).then((result) => {
+          if (result.ok) app.say("It works.");
+          else {
+            // The reference is worth more than an empty line.
+            tryIt(id, example, reference);
+            app.fail(result.message);
+          }
+        });
         return null;
       },
     });
@@ -56,6 +61,7 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
     const done = await app.act(() => secrets.save(source?.id ?? null, { label, account }), {
       say: `${host} reads from ${label} now.`,
       busy: `Keeping ${label || "it"}`,
+      inForm: true,
     });
     if (done) app.closeSheets();
   };
@@ -160,6 +166,7 @@ export function secretSettings(app: App, host: Host): ReadonlyArray<Setting> {
         }`,
         changed: true,
         usual: "not there",
+        away: "remove it",
         locked,
         change: {
           kind: "open",

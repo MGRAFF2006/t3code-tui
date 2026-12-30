@@ -147,7 +147,9 @@ export function countedRows(
     })),
     timeline: slots.map((at) => {
       const slot = found.get(Date.parse(at));
-      return { at, tokens: slot?.totalTokens ?? 0, cost: slot?.costUsd ?? 0 };
+      const [spent, costs] = [slot?.totalTokens ?? 0, slot?.costUsd ?? 0];
+      const isUnknown = spent > 0 && costs === 0 && costQuality.unpricedShare > 0;
+      return { at, tokens: spent, cost: isUnknown ? null : costs };
     }),
   };
 }

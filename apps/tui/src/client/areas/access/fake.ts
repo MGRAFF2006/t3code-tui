@@ -130,6 +130,7 @@ export function fakeAccess(
         close: () => {},
       };
     },
+    setMachineIcon: (environmentId) => simulation.act("setMachineIcon", environmentId, () => ok),
     renameMachine: (environmentId, name) =>
       simulation.act("renameMachine", environmentId, () => {
         rename(environmentId, name.trim());

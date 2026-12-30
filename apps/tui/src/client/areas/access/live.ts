@@ -266,5 +266,13 @@ export function createAccess(services: Asker): AccessArea {
         { patch: { environmentName: name.trim() } },
         "The name could not be saved.",
       ),
+    setMachineIcon: (environmentId, icon) =>
+      act(
+        services,
+        atoms.server.updateSettings,
+        environmentId,
+        { patch: { environmentIcon: icon } },
+        "The picture could not be saved.",
+      ),
   };
 }

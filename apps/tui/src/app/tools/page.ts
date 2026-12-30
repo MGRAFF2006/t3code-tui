@@ -16,6 +16,7 @@ const ADD = "add";
 const SKILLS = "fold:skills";
 const WORDS: Readonly<Record<ToolServer["state"], string>> = {
   ready: "Ready",
+  untried: "On",
   off: "Off",
   "needs sign-in": "Not signed in",
   failed: "Failed",
@@ -23,6 +24,7 @@ const WORDS: Readonly<Record<ToolServer["state"], string>> = {
 };
 const SYMBOL: Readonly<Record<ToolServer["state"], Span | null>> = {
   ready: icon("done"),
+  untried: null,
   off: null,
   "needs sign-in": icon("input"),
   failed: icon("failed"),

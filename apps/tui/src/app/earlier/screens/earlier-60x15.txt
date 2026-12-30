@@ -1,11 +1,11 @@
 60x15, no cursor
 ------------------------------------------------------------
  Earlier sessions                             2 need you ^G
-▎  scoreboard                         14 conversations   5h
-   lab-protocols                       3 conversations   2d
+▎  lab-protocols                       3 conversations   2d
 
- ▸ 1 folder is in T3 already
-
+ ▾ 2 folders with a project in T3 already
+   scoreboard                         14 conversations   5h
+   judo-club-site                      6 conversations  16d
 
 
 
@@ -13,15 +13,15 @@
 
 
 ───────────────────────────────────────────────── 3 folders
- ~/Projects/scoreboard   They go into the project you have.
+ ~/Projects/lab-protocols   A project is made for them.
  ↑↓ move   Enter take over   v tick   Esc back   ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
+
+ cccccccccccccccccccccccccccccccccccccccc
                                                          cc
-
- ccccccccccccccccccccccccccc
-
+                                                        ccc
 
 
 
@@ -29,7 +29,7 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
 ggggggggggggggggggggggggggggggggggggggggggggggggg ccccccccc
-                      ccccccccccccccccccccccccccccccccccccc
+                         cccccccccccccccccccccccccccccc
  aaccccc   aaaaacccccccccc   accccc   aaaccccc   accccccccc
 ------------------------------------------------------------
 a  text bold

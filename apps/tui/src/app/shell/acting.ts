@@ -55,7 +55,10 @@ export function createActing(host: {
       // Meanwhile the row may have left and come back, and the bar with it to another one.
       if (thread && done.about !== undefined) mark(thread.key);
       const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
-      app.fail(`${name}${result.message}`, () => void act(work, done, takesBack));
+      app.fail(
+        `${name}${result.message}`,
+        done.inForm === true ? undefined : () => void act(work, done, takesBack),
+      );
       return false;
     }
     if (done.undo)

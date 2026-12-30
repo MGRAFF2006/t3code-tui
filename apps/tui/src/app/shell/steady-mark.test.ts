@@ -22,6 +22,12 @@ it("the bar follows its row, and goes to the nearest one that does no harm when 
   expect(followPick(at, dangerLast([row("c"), remove]))).toMatchObject({ mark: 0, key: "c" });
   expect(followPick(at, dangerLast([row("x"), ...rows]))).toMatchObject({ key: "c" });
   expect(followPick(at, dangerLast([row("a"), row("b"), remove]))).toMatchObject({ key: "b" });
+  // Back on it when it comes again, unless somebody moved the bar meanwhile.
+  const without = dangerLast([row("a"), row("b"), remove]);
+  expect(followPick(followPick(at, without), rows)).toMatchObject({ key: "c" });
+  expect(followPick(stepPick(followPick(at, without), without, -1), rows)).toMatchObject({
+    key: "a",
+  });
   expect(followPick(at, [remove]).mark).toBe(null);
   expect(followPick(at, [row("go", { acts: true }), row("off", { disabled: "why" })]).mark).toBe(
     null,

@@ -3,7 +3,7 @@
  Tools   scoreboard on homelab-dev                                2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
    Only agents in scoreboard get
- ✓ bouts                                                                  Ready
+   bouts                                                                     On
    Add server
 
    Every agent on homelab-dev gets
@@ -28,7 +28,7 @@
  aaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                                ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- e
+
    bbbbbbbbbb
 
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

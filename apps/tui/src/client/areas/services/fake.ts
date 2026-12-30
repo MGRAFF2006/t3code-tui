@@ -77,7 +77,7 @@ const SOURCES: ReadonlyArray<Service<LimitSourceKind>> = [
     address: "https://quota.lan/limits",
     key: { kind: "none" },
     on: true,
-    problem: "Could not read the HTTP quota source.",
+    problem: "It did not answer, refused, or sent something else than T3 reads.",
   },
 ];
 

@@ -17,7 +17,6 @@ import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { bold, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import type { Result, Signal } from "../../client/types.ts";
-import { count } from "../format.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { keepFresh, readAgain } from "./fresh.ts";
 import { openViews, type Views } from "./views.ts";
@@ -137,7 +136,7 @@ export function createListPage<Row extends Listed, Search extends { readonly que
     app.open({
       kind: "text",
       title: "What could not be read",
-      status: count(failures.length, "project"),
+      status: `${failures.length} in all`,
       foot: () => "^R reads everything again",
       lines: (width) =>
         failures.flatMap(({ project, message }) =>
@@ -173,7 +172,7 @@ export function createListPage<Row extends Listed, Search extends { readonly que
             {
               kind: "fold" as const,
               key: FAILURES,
-              label: `${count(failures.length, "project")} could not be read`,
+              label: `${failures.length === 1 ? failures[0]!.project : `${failures.length} projects or machines`} could not be read`,
               open: false,
             },
           ]

@@ -171,10 +171,10 @@ export function createServiceRows(app: App, looks: () => boolean): ServiceRows {
       if (about !== undefined) return [quiet(about)];
       const marked = at(mark);
       if (!marked) return null;
-      const { one, sort } = marked;
+      const { one } = marked;
       return one.on && one.problem !== null
-        ? [quiet(`${one.address}   `), inked(one.problem, "woke")]
-        : [quiet(`${one.address}   ${sort.about}`)];
+        ? [inked(one.problem, "woke")]
+        : [quiet(one.address)];
     },
     failed: () => SORTS.flatMap(all).filter(isBad).length,
   };
@@ -232,6 +232,7 @@ function openForm(
     const done = await app.act(() => live.save(before?.id ?? null, next as NewService<never>), {
       say: before ? `${name} is kept.` : addedWords(sort, name),
       busy: sort.key === "generators" ? `Asking ${name} for its models` : `Keeping ${name}`,
+      inForm: true,
     });
     if (!done) return;
     key = undefined;
@@ -327,18 +328,14 @@ async function addGenerator(app: App, host: Host): Promise<void> {
       });
   };
   app.open({
-    kind: "pick",
+    kind: "choose",
     title: "Who is to write short texts?",
-    placeholder: "Type to filter",
-    rows: (query) =>
-      presets
-        .map((preset) => ({
-          key: preset.name,
-          title: preset.address === "" ? "Your own address" : preset.name,
-          note: preset.address === "" ? "a server that speaks like OpenAI" : preset.address,
-          run: () => take(preset),
-        }))
-        .filter(({ title }) => title.toLowerCase().includes(query.trim().toLowerCase())),
+    answers: presets.map((preset, index) => ({
+      key: String(index + 1),
+      label: preset.address === "" ? "Your own address" : preset.name,
+      note: preset.address === "" ? "a server that speaks like OpenAI" : preset.address,
+      run: () => take(preset),
+    })),
   });
 }
 

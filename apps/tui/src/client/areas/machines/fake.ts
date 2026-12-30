@@ -48,6 +48,7 @@ export function fakeMachines(
             },
       mcpUrl: index === 0 ? "http://127.0.0.1:3773/mcp" : null,
       pullRequests: hosts().length < 2 ? null : { allowed: "off", why: null },
+      icon: { chosen: null, own: index === 0 ? "server" : "laptop" },
       system: index === 0 ? "Linux x64" : "macOS arm64",
       version: index === 0 ? "0.1.17" : "0.1.18",
       track: "stable",

@@ -42,6 +42,16 @@ export interface TrackMove {
 /** `act` may do more than the machine a pull request belongs to could do itself. */
 export type PullRequestSharing = "off" | "read" | "act";
 
+/** T3's own names for what a machine is. */
+export type MachineIcon =
+  | "server"
+  | "cloud"
+  | "linux"
+  | "desktop"
+  | "laptop"
+  | "mac-mini"
+  | "mac-studio";
+
 export interface Machine {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -58,6 +68,8 @@ export interface Machine {
     /** Everything as text, for a report. */
     readonly report: string;
   } | null;
+  /** What the apps with pictures show for it: what somebody chose, else what the machine takes itself for. */
+  readonly icon: { readonly chosen: MachineIcon | null; readonly own: MachineIcon } | null;
   /** "Linux x64". null while nothing is known. */
   readonly system: string | null;
   readonly version: string | null;

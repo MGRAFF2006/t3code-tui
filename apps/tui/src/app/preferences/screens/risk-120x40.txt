@@ -1,7 +1,7 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Settings   homelab-dev                                        2 need you ^G
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 53 lines
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 63 lines
    Größere Anzeige für 日本語 names…   1h │   Delete settled worktrees                                              off
  ! Add keyboard control for penalti…  11m │   Delete unchanged worktrees                                            off
  ? Which date format for the traini…  19m │   Keep worktrees with local changes                     Uncommitted changes
@@ -37,7 +37,7 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-─────────────────────────────── 9 threads │ 2 changed ───────────────────────────────────────────────────── 64 settings
+─────────────────────────────── 9 threads │──────────────────────────────────────────────────────────────── 74 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d   aaa
                                           d   aaa
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+ddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
            bbbbbbbb                       d
  aaabbbbbbb   aaabbbbb                                                                                       abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------

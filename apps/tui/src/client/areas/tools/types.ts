@@ -16,8 +16,11 @@ export interface ToolServer {
   readonly on: boolean;
   /** The project turned the machine's server on or off for itself. `followMachine` takes that back. */
   readonly switchedHere: boolean;
-  /** `failed` when an agent could not start it or nothing answered. */
-  readonly state: "ready" | "off" | "needs sign-in" | "failed" | "checking";
+  /**
+   * `failed` when an agent could not start it or nothing answered. `untried`: it is on, and nobody knows whether it works,
+   * because T3 only asks addresses. A command shows that when an agent starts it.
+   */
+  readonly state: "ready" | "untried" | "off" | "needs sign-in" | "failed" | "checking";
   /** Why, or how it signs in, in one sentence. */
   readonly note: string | null;
   /** T3 holds a sign-in for it. */

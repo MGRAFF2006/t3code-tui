@@ -27,6 +27,8 @@ export interface Reader<About> {
   readonly about: () => About | null;
   readonly body: Page["body"];
   readonly moves: Moves;
+  /** As if it began at this part. */
+  readonly goTo: (key: string) => void;
 }
 
 const COPY_WIDTH = 80;
@@ -43,7 +45,8 @@ export function createReader<About>(
     readonly copied: string;
   },
 ): Reader<About> {
-  const { pieces, enter, copied, start } = options;
+  const { pieces, enter, copied } = options;
+  let { start } = options;
   let state: ReadingState = AT_START;
   let all: Measured = measureParts([], COPY_WIDTH, 1);
   /** Until somebody moves, a part that goes away, such as `Loading`, leaves the bar to the first one. */
@@ -55,6 +58,11 @@ export function createReader<About>(
     app.redraw();
   };
   return {
+    goTo: (key) => {
+      start = key;
+      moved = false;
+      app.redraw();
+    },
     about: () => {
       const key = state.mark ?? all.parts[markedIndex(state, all)]?.block.key;
       return pieces().find(({ part }) => part.block.key === key)?.about ?? null;

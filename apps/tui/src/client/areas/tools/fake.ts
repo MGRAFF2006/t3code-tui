@@ -42,7 +42,8 @@ const start = (project: boolean): ToolsState => ({
           row("project", "bouts", {
             kind: "command",
             where: "node tools/bouts-mcp.js",
-            note: "Runs on this machine.",
+            state: "untried",
+            note: "Runs on this machine. Whether it starts shows when an agent needs it.",
           }),
         ]
       : []),

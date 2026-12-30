@@ -28,6 +28,7 @@ export interface UsagePage extends Page {
   readonly hasOwnPrice: () => boolean;
   readonly clearPrice: () => void;
   readonly fetchPrices: () => void;
+  readonly goTo: (part: string) => void;
 }
 
 export function createUsagePage(app: App, start?: string): UsagePage {
@@ -93,7 +94,9 @@ export function createUsagePage(app: App, start?: string): UsagePage {
       const { id, name, machine, explanation } = now.question;
       const answer = (allow: boolean) =>
         app.act(() => usage.answer(id, allow), {
-          say: allow ? `${name} is counted.` : `${name} is left out.`,
+          say: allow
+            ? `${name} is counted.`
+            : `${name} is left out. “Show in Usage” in its settings changes that.`,
         });
       app.open({
         kind: "choose",
@@ -140,7 +143,7 @@ export function createUsagePage(app: App, start?: string): UsagePage {
     }
   };
 
-  const { about, body, moves } = createReader(app, {
+  const { about, body, moves, goTo } = createReader(app, {
     pieces,
     enter: () => open(),
     copied: "Usage",
@@ -151,6 +154,7 @@ export function createUsagePage(app: App, start?: string): UsagePage {
     key: "usage",
     about,
     open,
+    goTo,
     hasOwnPrice: () => {
       const now = about();
       return now?.kind === "model" && ownPrices(app).has(now.model);

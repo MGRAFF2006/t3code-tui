@@ -266,6 +266,7 @@ const PASSED_ON = [
   "takeOver",
   "answerOffer",
   "renameMachine",
+  "setMachineIcon",
   "attend",
   "canShare",
   "shareThread",

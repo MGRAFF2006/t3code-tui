@@ -3,7 +3,10 @@ import type { Machine } from "../../client/areas/machines/types.ts";
 import { browse } from "../browse.ts";
 import type { App, PickRow } from "../types.ts";
 
-export function openPorts(app: App, { environmentId, label }: Machine): void {
+export function openPorts(
+  app: App,
+  { environmentId, label }: Pick<Machine, "environmentId" | "label">,
+): void {
   const ports = app.client.forwards(environmentId);
   const stop = ports.subscribe(() => app.redraw("data"));
   const start = (port: number) =>
@@ -38,7 +41,10 @@ export function openPorts(app: App, { environmentId, label }: Machine): void {
     placeholder: "A port, or part of a program's name",
     enter: "open",
     get empty() {
-      return ports.get().unavailable ?? "Nothing listens there right now. Write a port to open it.";
+      return (
+        ports.get().unavailable ??
+        "T3 there has started nothing that listens. Write the port of another program to open it."
+      );
     },
     rows: (query): ReadonlyArray<PickRow> => {
       const { unavailable, forwards, listening } = ports.get();
@@ -75,7 +81,7 @@ export function openPorts(app: App, { environmentId, label }: Machine): void {
                   key: "typed",
                   title: String(wanted),
                   note: "",
-                  right: "nothing listens there yet",
+                  right: "T3 did not start what listens there",
                   run: () => start(wanted),
                 },
               ]
@@ -91,4 +97,26 @@ export function openPorts(app: App, { environmentId, label }: Machine): void {
       });
     },
   });
+}
+
+/** From anywhere: asks of which machine only if there are several. */
+export function openAnyPorts(app: App): void {
+  const machines = app.overview().hosts.filter(({ phase }) => phase === "connected");
+  const [only, ...others] = machines;
+  if (!only) app.fail("No machine is connected.");
+  else if (others.length === 0) openPorts(app, only);
+  else
+    app.open({
+      kind: "pick",
+      title: "Ports of which machine?",
+      placeholder: "Type to filter",
+      rows: (query) =>
+        machines
+          .filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()))
+          .map((machine) => ({
+            key: machine.environmentId,
+            title: machine.label,
+            run: () => openPorts(app, machine),
+          })),
+    });
 }

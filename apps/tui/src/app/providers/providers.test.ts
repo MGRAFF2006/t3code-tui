@@ -35,6 +35,14 @@ it("Enter does what is due: updates, installs and turns on", async () => {
   expect(test.screen.text()).toContain("Claude is up to date.");
   await test.play("jj", "<enter>");
   await test.pass(10);
+  // Without a yes there is nothing on its page, so it is gone again.
+  for (const no of ["n", "<escape>"]) {
+    await test.play(no);
+    await test.pass(10);
+    expect(test.screen.text()).toMatch(/Another agent or account/u);
+    await test.play("<enter>");
+    await test.pass(10);
+  }
   await test.play("y");
   expect(test.screen.text()).toContain("Pi is installed on homelab-dev.");
   await test.play("j", "<enter>");

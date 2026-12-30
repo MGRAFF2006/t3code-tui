@@ -6,7 +6,7 @@
  ! Add keyboard control for penalti…  11m │▎! feat(display): names in 日本語 and Umlaute     scoreboard        #43   2h
  ? Which date format for the traini…  19m │ ✎ chore: update the build                        scoreboard        #38   1d
  ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │ ▸ 1 project could not be read
+ ○ Nightly backup check fails on pr…  43m │ ▸ homelab could not be read
  ✓ Golden score timer drifts after…   30m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiikkkkkkkkkkiiiiiiiikkkiiikki
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbb        bbb   bb
  l bbbbbbbbbbbbbbbbbbbbb               bb d
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d bbbbbbbbbbbbbbbbbbbbbbbbbbb
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d

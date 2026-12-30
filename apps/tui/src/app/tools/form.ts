@@ -1,12 +1,14 @@
 /** A server with tools as a form. What was filled in stays until the program ends, but never a secret. */
 import type { ServerForm, ServerValue, Tools, ToolServer } from "../../client/areas/tools/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
-import { readWords, writeWords } from "../command-line.ts";
+import { openQuote, readWords, writeWords } from "../command-line.ts";
 import { DOTS } from "../secrets/ask.ts";
 import type { App, PickRow } from "../types.ts";
 import { type Place, placeKey, placeName } from "./known.ts";
 
 const drafts = new WeakMap<App, Map<string, ServerForm>>();
+/** T3's rule, so that every agent can put it in front of a tool. */
+const NAME = /^[a-z][a-z0-9_-]{0,47}$/u;
 const NO_CLIENT = { id: "", secret: "", secretSaved: false, issuer: "", tokenEndpoint: "" };
 
 const withoutSecrets = (form: ServerForm): ServerForm => ({
@@ -229,6 +231,7 @@ export function openServerForm(
       const done = await app.act(() => tools.save(isShared ? null : (server?.id ?? null), form), {
         say: `${name} is kept. Agents get it in their next session.`,
         busy: `Keeping ${name || "it"}`,
+        inForm: true,
       });
       if (!done) return;
       saved = true;
@@ -255,7 +258,12 @@ export function openServerForm(
               "Name",
               form.name,
               "linear",
-              (name) => (name === "" ? "It needs a name." : put({ name })),
+              (name) =>
+                name === ""
+                  ? "It needs a name."
+                  : NAME.test(name)
+                    ? put({ name })
+                    : "Only small letters, digits, - and _, beginning with a letter.",
               {
                 about: "Agents see it in front of its tools.",
               },
@@ -278,6 +286,8 @@ export function openServerForm(
                   command(),
                   "npx -y some-server",
                   (line) => {
+                    const problem = openQuote(line);
+                    if (problem !== null) return problem;
                     const [first = "", ...rest] = readWords(line);
                     return put({ command: first, arguments: rest });
                   },

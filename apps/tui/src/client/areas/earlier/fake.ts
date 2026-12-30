@@ -4,7 +4,7 @@ import type { EarlierArea, EarlierFolder } from "./types.ts";
 
 const HOUR = 3_600_000;
 
-/** Conversations in a folder T3 knows, in one it does not know, and in one that is done. */
+/** Conversations in two folders T3 knows and in one it does not know. */
 export function fakeEarlier(simulation: Simulation, now: number): EarlierArea {
   const start: ReadonlyArray<EarlierFolder> = [
     {
@@ -14,7 +14,6 @@ export function fakeEarlier(simulation: Simulation, now: number): EarlierArea {
       agents: ["Claude", "Codex"],
       conversations: 14,
       lastAt: now - 5 * HOUR,
-      done: false,
     },
     {
       path: "/home/mathis/Projects/lab-protocols",
@@ -23,7 +22,6 @@ export function fakeEarlier(simulation: Simulation, now: number): EarlierArea {
       agents: ["Claude"],
       conversations: 3,
       lastAt: now - 70 * HOUR,
-      done: false,
     },
     {
       path: "/home/mathis/Projects/judo-club-site",
@@ -32,9 +30,9 @@ export function fakeEarlier(simulation: Simulation, now: number): EarlierArea {
       agents: ["Codex"],
       conversations: 6,
       lastAt: now - 400 * HOUR,
-      done: true,
     },
   ];
+  const taken = new Set<string>();
   const machines = new Map<string, ReadonlyArray<EarlierFolder>>();
   return {
     earlierSessions: (environmentId) =>
@@ -51,13 +49,15 @@ export function fakeEarlier(simulation: Simulation, now: number): EarlierArea {
         const projectId = folder.projectId ?? ProjectId.make(folder.title);
         machines.set(
           environmentId,
-          folders.map((other) => (other === folder ? { ...folder, projectId, done: true } : other)),
+          folders.map((other) => (other === folder ? { ...folder, projectId } : other)),
         );
+        const again = taken.has(`${environmentId}:${path}`);
+        taken.add(`${environmentId}:${path}`);
         return {
           ok: true as const,
           projectId,
-          taken: folder.done ? 0 : folder.conversations - 1,
-          skipped: folder.done ? folder.conversations : 1,
+          taken: again ? 0 : folder.conversations - 1,
+          skipped: again ? folder.conversations : 1,
         };
       }),
     refreshPrices: (environmentId) =>

@@ -10,10 +10,9 @@ import { age, count } from "../format.ts";
 import { createList } from "../list.ts";
 import { connectedHosts } from "../machine-list.ts";
 import { shortFolder } from "../terminal/list.ts";
-import type { ThreadList } from "../threads/page.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 
-const DONE = "fold:done";
+const KNOWN = "fold:known";
 
 export interface EarlierPage extends Page {
   readonly folder: () => EarlierFolder | null;
@@ -32,7 +31,7 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
   /** Another number after each look, so that an answer about another machine is not shown. */
   let look = 0;
   let looking = false;
-  let isOpen = false;
+  let isOpen = true;
   let taking: string | null = null;
   const ticked = new Set<string>();
 
@@ -50,16 +49,16 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
       app.redraw("data");
     });
   };
-  const open = () => folders.filter(({ done }) => !done);
+  const isKnown = ({ projectId }: EarlierFolder) => projectId !== null;
   const folder = () => folders.find(({ path }) => path === list.mark()) ?? null;
   const rowOf = (one: EarlierFolder): Item => {
-    const { path, title, agents, conversations, lastAt, done } = one;
+    const { path, title, agents, conversations, lastAt } = one;
     return {
       kind: "row",
       key: path,
       icon: path === taking ? icon("working") : ticked.has(path) ? icon("done") : null,
       title,
-      tone: done ? "quiet" : "normal",
+      tone: "normal",
       columns: [
         quiet(agents.join(", ")),
         path === taking ? { text: "taking over" } : { text: count(conversations, "conversation") },
@@ -69,18 +68,18 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
   };
   const items = (): ReadonlyArray<Item> => {
     if (problem !== null) return [{ kind: "heading", text: problem }];
-    const done = folders.filter((one) => one.done);
+    const known = folders.filter(isKnown);
     return [
-      ...open().map(rowOf),
-      ...(done.length > 0
+      ...folders.filter((one) => !isKnown(one)).map(rowOf),
+      ...(known.length > 0
         ? [
             {
               kind: "fold" as const,
-              key: DONE,
-              label: `${done.length} ${done.length === 1 ? "folder is" : "folders are"} in T3 already`,
+              key: KNOWN,
+              label: `${count(known.length, "folder")} with a project in T3 already`,
               open: isOpen,
             },
-            ...(isOpen ? done.map(rowOf) : []),
+            ...(isOpen ? known.map(rowOf) : []),
           ]
         : []),
       ...(isCut
@@ -105,13 +104,16 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
     }
     taking = null;
     read();
-    const words = `${taken} taken over${skipped === 0 ? "" : `, ${skipped} ${skipped === 1 ? "was" : "were"} empty or here already`}.`;
+    const words =
+      taken + skipped === 0
+        ? "All of them are threads already."
+        : `${taken} taken over${skipped === 0 ? "" : `, ${skipped} ${skipped === 1 ? "was" : "were"} empty or here already`}.`;
     if (failed.length > 0) app.fail([...(taken > 0 ? [words] : []), ...failed].join(" "));
     else app.say(words);
   };
   const take = () => {
     const now = folder();
-    const all = ticked.size > 0 ? open().filter(({ path }) => ticked.has(path)) : now ? [now] : [];
+    const all = ticked.size > 0 ? folders.filter(({ path }) => ticked.has(path)) : now ? [now] : [];
     if (taking !== null) {
       app.say("It is still taking some over.");
       return;
@@ -128,6 +130,7 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
         all.length === 1
           ? `They become threads in ${only!.title}${made === 1 ? ", a new project for this folder" : ""}.`
           : `They become threads in ${all.length} projects${made > 0 ? `, ${made} of them new` : ""}.`,
+        ...(made < all.length ? ["Those that are threads already stay as they are."] : []),
         `${agents.join(" and ")} ${agents.length === 1 ? "keeps its own copy" : "keep their own copies"}.`,
         "There is no undo, only deleting them in the list.",
       ].join(" "),
@@ -142,7 +145,7 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
     folder,
     tick: () => {
       const now = folder();
-      if (!now || now.done) return;
+      if (!now) return;
       if (!ticked.delete(now.path)) ticked.add(now.path);
       app.redraw();
     },
@@ -182,17 +185,10 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
           : [
               {
                 id: "page.enter",
-                label:
-                  list.mark() === DONE
-                    ? isOpen
-                      ? "close"
-                      : "open"
-                    : now?.done === true
-                      ? "its threads"
-                      : "take over",
+                label: list.mark() === KNOWN ? (isOpen ? "close" : "open") : "take over",
               },
             ]),
-        ...(now && !now.done ? ["earlier.tick"] : []),
+        ...(now ? ["earlier.tick"] : []),
         "earlier.host",
         "page.back",
       ];
@@ -209,15 +205,13 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
     body: (surface, view) => list.body(surface, view),
     foot: () => {
       const now = folder();
-      if (!now) return list.mark() === DONE ? [quiet("Enter opens or closes this part")] : [];
+      if (!now) return list.mark() === KNOWN ? [quiet("Enter opens or closes this part")] : [];
       return [
         { text: shortFolder(now.path) },
         quiet(
-          now.done
-            ? "   All of them are here."
-            : now.projectId === null
-              ? "   A project is made for them."
-              : "   They go into the project you have.",
+          isKnown(now)
+            ? "   Those that are not here yet go into its project."
+            : "   A project is made for them.",
         ),
       ];
     },
@@ -244,14 +238,9 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
         ? `Looking through what the agents of ${host.label} kept. This takes some seconds.`
         : `Nobody had conversations with an agent on ${host.label} outside of T3.`,
     enter: () => {
-      const now = folder();
-      if (list.mark() === DONE) {
+      if (list.mark() === KNOWN) {
         isOpen = !isOpen;
         app.redraw();
-      } else if (now?.done === true && ticked.size === 0) {
-        app.leave(page);
-        app.toList();
-        (app.page() as ThreadList).narrow(now.title);
       } else take();
     },
   });

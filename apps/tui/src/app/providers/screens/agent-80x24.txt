@@ -6,6 +6,7 @@
 ▎  Signed in as                                someone@example.com, ChatGPT Pro
    API key                                                                 none
    Name                                                                   Codex
+   Show in Usage                                                             on
    Turned on                                                                yes
    In projects                                                          as here
 
@@ -20,8 +21,7 @@
 
 
 
-
- 2 changed ──────────────────────────────────────────────────────── 14 settings
+ 3 changed ──────────────────────────────────────────────────────── 15 settings
 
  ↑↓ move   Enter sign out   o other agent   f filter   Esc back      ? all keys
 --------------------------------------------------------------------------------
@@ -31,6 +31,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 
+                                                                             aa
 
 
 
@@ -38,7 +39,6 @@ efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
 
 
 

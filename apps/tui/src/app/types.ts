@@ -429,6 +429,8 @@ export interface App {
       readonly undoes?: string;
       /** What the status rule says when the answer takes its time. */
       readonly busy?: string;
+      /** From a form that stays open: its last row tries again, with what was put right. */
+      readonly inForm?: boolean;
     },
   ) => Promise<boolean>;
   /** `amount`, such as `12 lines`, is said with it. */

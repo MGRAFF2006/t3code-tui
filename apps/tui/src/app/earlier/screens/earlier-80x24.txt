@@ -2,11 +2,11 @@
 --------------------------------------------------------------------------------
  Earlier sessions   homelab-dev                                   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
-▎  scoreboard                              Claude, Codex  14 conversations   5h
-   lab-protocols                                  Claude   3 conversations   2d
+▎  lab-protocols                                  Claude   3 conversations   2d
 
- ▸ 1 folder is in T3 already
-
+ ▾ 2 folders with a project in T3 already
+   scoreboard                              Claude, Codex  14 conversations   5h
+   judo-club-site                                  Codex   6 conversations  16d
 
 
 
@@ -22,16 +22,16 @@
 
 
 ───────────────────────────────────────────────────────────────────── 3 folders
- ~/Projects/scoreboard   They go into the project you have.
+ ~/Projects/lab-protocols   A project is made for them.
  ↑↓ move   Enter take over   v tick   Esc back                       ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-effffffffffffffffffffffffffffffffffffffffffgggggggggggggfffffffffffffffffffffggf
-                                                  bbbbbb                     bb
+efffffffffffffffffffffffffffffffffffffffffffffffffggggggfffffffffffffffffffffggf
 
- bbbbbbbbbbbbbbbbbbbbbbbbbbb
-
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                           bbbbbbbbbbbbb                     bb
+                                                   bbbbb                    bbb
 
 
 
@@ -47,7 +47,7 @@ effffffffffffffffffffffffffffffffffffffffffgggggggggggggfffffffffffffffffffffggf
 
 
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
-                      bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbbbbbb   abbbbb   aaabbbbb                       abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

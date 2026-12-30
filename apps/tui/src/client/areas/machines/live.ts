@@ -192,6 +192,13 @@ export function createMachineList(
           connectedTarget: active !== null && active._tag === "Some" ? active.value.target : null,
         }),
         pullRequests: sharingOf(get, entry),
+        icon:
+          serverConfig === null
+            ? null
+            : {
+                chosen: serverConfig.settings.environmentIcon,
+                own: serverConfig.environment.platform.machine ?? "server",
+              },
         system: serverConfig === null ? null : systemOf(serverConfig.environment.platform),
         version,
         track: version === null ? null : trackOf(version),

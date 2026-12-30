@@ -6,7 +6,7 @@
 ▎! feat(display): names in 日本語 and Umlaute        scoreboard        #43   2h
  ✎ chore: update the build                           scoreboard        #38   1d
 
- ▸ 1 project could not be read
+ ▸ homelab could not be read
 
 
 
@@ -31,7 +31,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhjjjjjjjjjjhhhhhhhhjjjhhhjjh
  b bbbbbbbbbbbbbbbbbbbbbbb                           bbbbbbbbbb        bbb   bb
 
- bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 

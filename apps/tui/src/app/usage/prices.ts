@@ -56,7 +56,7 @@ export function clearPrice(app: App, model: string, changed: () => void): void {
   const before = ownPrices(app).get(model);
   void app
     .act(() => put(app, model, undefined), {
-      say: `${model} has the usual price again.`,
+      say: `${model} has the usual price again. ^Z undoes`,
       undo: () => put(app, model, before),
     })
     .then((ok) => {

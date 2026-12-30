@@ -6,18 +6,16 @@
  ! Add keyboard control for penalti…  11m │▎  Signed in as                             someone@example.com, ChatGPT Pro
  ? Which date format for the traini…  19m │   API key                                                              none
  ○ Watch the restore run               5m │   Name                                                                Codex
- ○ Nightly backup check fails on pr…  43m │   Turned on                                                             yes
- ✓ Golden score timer drifts after…   30m │   In projects                                                       as here
- ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │   Models
- ○ Refactor the alert rules            1d │   Offered                                3, 1 of them a favourite, 1 hidden
-                                          │
-   Working, nothing known of laptop       │ ▸ Program, folders and variables, 2 changed
-                                          │
- ▸ Snoozed 1   ▸ Settled 61               │   Set Codex back
-                                          │
-                                          │
-                                          │
+ ○ Nightly backup check fails on pr…  43m │   Show in Usage                                                          on
+ ✓ Golden score timer drifts after…   30m │   Turned on                                                             yes
+ ○ Plan the switch to ZFS mirrors      2d │   In projects                                                       as here
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │   Models
+                                          │   Offered                                3, 1 of them a favourite, 1 hidden
+   Working, nothing known of laptop       │
+                                          │ ▸ Program, folders and variables, 2 changed
+ ▸ Snoozed 1   ▸ Settled 61               │
+                                          │   Set Codex back
                                           │
                                           │
                                           │
@@ -37,7 +35,9 @@
                                           │
                                           │
                                           │
-─────────────────────────────── 9 threads │ 2 changed ───────────────────────────────────────────────────── 14 settings
+                                          │
+                                          │
+─────────────────────────────── 9 threads │ 3 changed ───────────────────────────────────────────────────── 15 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter sign out   o other agent   f filter   Esc back                                              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -47,14 +47,14 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  h bbbbbbbbbbbbbbbbbbbbb               bb d
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                                          aa
  i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbb
- h bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbbb
                                           d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
+                                          d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d

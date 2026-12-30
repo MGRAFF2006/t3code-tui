@@ -8,7 +8,7 @@ const KEYS = 9;
 /** Says the new value once it is there. */
 const say = (app: App, { name, back }: Setting, value: string, done: Done) => {
   const words = (undo: string | undefined) =>
-    app.say(`${name}: ${value}${undo === undefined ? "" : `. ${undo}`}`);
+    app.say(`${name}: ${value.replace(/[.\s]+$/u, "")}${undo === undefined ? "" : `. ${undo}`}`);
   if (done === undefined) words(back);
   else
     void done.then((ok) => {

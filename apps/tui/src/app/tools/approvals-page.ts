@@ -81,7 +81,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
         kind: "heading",
         text:
           approvals.length === 0
-            ? "Nothing is allowed for good. p on a request of Codex for a tool of T3 does it."
+            ? "Nothing is always allowed. p on a request of Codex for a tool of T3 does."
             : "Always allowed, until taken back",
       },
       ...approvals.map(({ id, title, projectTitle, agent }): Item => ({
@@ -105,6 +105,11 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
       if (now)
         void app.act(() => tools().forgetApproval(now.id), {
           say: `${now.agent} asks again the next time.`,
+          // T3 lets nobody but the agent's own request allow it. An undo must not reach what was done before.
+          undo: async () => ({
+            ok: false,
+            message: `Only p on the next request of ${now.agent} allows it again.`,
+          }),
         });
     },
     canSwitch: () => connectedHosts(app).length > 1,

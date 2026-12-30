@@ -2,7 +2,7 @@
 import type { AgentField, AgentVariable } from "../../client/areas/agent-settings/types.ts";
 import type { Result } from "../../client/types.ts";
 import { connectedHosts } from "../machine-list.ts";
-import { readWords, writeWords } from "../command-line.ts";
+import { openQuote, readWords, writeWords } from "../command-line.ts";
 import { createSettingsPage } from "../preferences/page.ts";
 import type { Change, Owner, Scope, Setting } from "../preferences/types.ts";
 import { confirmed, SILENT } from "../confirm.ts";
@@ -16,6 +16,7 @@ import { type Agent, setEnabled, signIn, signOut } from "./steps.ts";
 import { openSessions } from "./sessions-page.ts";
 import { openVariable, removeVariable } from "./variable.ts";
 
+const MAIN: ReadonlySet<string> = new Set(["displayName", "usageAccess"]);
 const FOLD = "Program, folders and variables";
 const NEXT_TURN = "It counts from the next turn";
 /** A change that can be taken back. What was said by then is not said again. */
@@ -78,6 +79,7 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
     const { id, kind, label } = field;
     if (kind.type === "secret") return secretRow({ ...field, kind });
     const isName = id === "displayName";
+    const isMain = MAIN.has(id);
     const { value } = kind;
     const usual = field.usual ?? "";
     const put = async (next: string | boolean) =>
@@ -85,7 +87,7 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
         app,
         () => live.set(id, next),
         () => live.set(id, value),
-      )) && (isName ? "^Z undoes" : NEXT_TURN);
+      )) && (isMain ? "^Z undoes" : NEXT_TURN);
     const words = (one: string | boolean) => {
       if (kind.type === "switch") return one === true ? "on" : "off";
       if (kind.type === "choice")
@@ -113,8 +115,8 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
             };
     return {
       id,
-      group: isName ? "Account" : FOLD,
-      folded: !isName,
+      group: isMain ? "Account" : FOLD,
+      folded: !isMain,
       name: label,
       value: words(value),
       about: field.explanation ?? (isName ? "What it is called in every app." : ""),
@@ -147,9 +149,9 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
   };
 
   const [names, secrets, others] = [
-    state.fields.filter(({ id }) => id === "displayName"),
+    state.fields.filter(({ id }) => MAIN.has(id)),
     state.fields.filter(({ kind }) => kind.type === "secret"),
-    state.fields.filter(({ id, kind }) => id !== "displayName" && kind.type !== "secret"),
+    state.fields.filter(({ id, kind }) => !MAIN.has(id) && kind.type !== "secret"),
   ];
   const favorites = state.models.filter(({ favorite }) => favorite).length;
   const hidden = state.models.filter((model) => model.hidden).length;
@@ -272,6 +274,8 @@ export function settingsOfAgent(app: App, agent: Agent): ReadonlyArray<Setting> 
               text: writeWords(args),
               placeholder: "--flag 'two words'",
               set: (text: string) => {
+                const problem = openQuote(text);
+                if (problem !== null) return problem;
                 const next = readWords(text);
                 return writeWords(next) === writeWords(args)
                   ? null

@@ -5,14 +5,15 @@ import type { Failure } from "../../types.ts";
 export interface EarlierFolder {
   readonly path: string;
   readonly title: string;
-  /** The project T3 has for this folder. null when `takeOverEarlier` has to make one. */
+  /**
+   * The project T3 has for this folder. null when `takeOverEarlier` has to make one. T3 does not say how many of the
+   * conversations are threads already.
+   */
   readonly projectId: ProjectId | null;
   /** "Claude", "Codex", "Pi". */
   readonly agents: ReadonlyArray<string>;
   readonly conversations: number;
   readonly lastAt: number | null;
-  /** All of them are in T3 already. */
-  readonly done: boolean;
 }
 
 export interface EarlierArea {

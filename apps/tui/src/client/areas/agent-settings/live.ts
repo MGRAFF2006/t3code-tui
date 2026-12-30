@@ -33,6 +33,7 @@ import {
   planProviderInstanceUpdate,
   type ProviderInstanceDescription,
   providerInstanceRemovalPrompt,
+  removedInstanceManagedAgent,
   settleProviderInstanceSave,
   withProviderConfig,
 } from "@t3tools/client-runtime/provider-instance-settings";
@@ -78,7 +79,7 @@ import { commandResult, done, failure, notConnected, onlyRead } from "../../erro
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import type { AgentKind, AgentSettings, AgentSettingsArea, AgentSettingsState } from "./types.ts";
-import { argumentsOf, draftOf, fieldsOf, variablesOf } from "./view.ts";
+import { argumentsOf, draftOf, fieldsOf, USAGE, variablesOf } from "./view.ts";
 
 const GONE = "This agent is not on that machine any more.";
 const NOT_SAVED = "The agent's settings could not be saved.";
@@ -365,6 +366,7 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
               field.kind.type === "switch" ? typeof value !== "boolean" : typeof value !== "string"
             )
               return "This value does not fit here.";
+            if (id === USAGE) return { ...is.instance, usageAccess: value ? "allowed" : "denied" };
             if (typeof value === "boolean") {
               const model = is.configFields.find(({ key }) => id === `config.${key}`);
               return model
@@ -572,11 +574,26 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
             if (removalDenial !== undefined) return failure(removalDenial);
             if (row.explicitInstance === undefined)
               return failure("It has no settings of its own.");
-            return commandResult(
+            const removed = commandResult(
               await mutate(environmentId, { operation: "remove", instanceId }),
               hostLabel(environmentId),
               "The agent could not be removed.",
             );
+            const agentId = removedInstanceManagedAgent(row.explicitInstance);
+            if (!removed.ok || agentId === null) return removed;
+            // T3 keeps the files while another one of its providers uses them.
+            const cleaned = await act(
+              services,
+              atoms.server.uninstallAcpRegistryManagedBinary,
+              environmentId,
+              { agentId },
+              "",
+            );
+            return cleaned.ok
+              ? removed
+              : failure(
+                  `It is removed, but what was downloaded for it stays on ${hostLabel(environmentId)}.`,
+                );
           }),
         close: stop,
       };

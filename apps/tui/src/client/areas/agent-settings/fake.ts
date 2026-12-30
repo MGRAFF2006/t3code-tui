@@ -64,6 +64,13 @@ function start(id: string, name: string | null): AgentSettingsState {
         kind: { type: "text", value: name ?? "" },
       }),
       field({
+        id: "usageAccess",
+        label: "Show in Usage",
+        explanation: "Counts its session history, and uses its sign-in to check limits.",
+        kind: { type: "switch", value: true },
+        usual: false,
+      }),
+      field({
         id: "environment.API_KEY",
         label: "API key",
         explanation: "Used in place of a sign-in. The usage is billed by the API.",

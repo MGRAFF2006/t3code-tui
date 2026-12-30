@@ -45,6 +45,13 @@ const days = (least: number): SettingKind => ({
   unit: "days",
   off: "Off",
 });
+const seconds = (least: number): SettingKind => ({
+  type: "number",
+  least,
+  most: 86_400,
+  unit: "seconds",
+  off: null,
+});
 const model = (off: string | null): SettingKind => ({ type: "model", off });
 
 const inGroup = (group: string, definitions: ReadonlyArray<Omit<Definition, "group">>) =>
@@ -258,6 +265,18 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
       explanation:
         "Add a guide to pull requests. An agent explains the changes and points out decisions that need review.",
     },
+    {
+      key: "reviewGuideModelSelection",
+      label: "Review guide model",
+      kind: model("Text generation model"),
+      explanation: "Only an agent that can look around in the code writes one.",
+    },
+    {
+      key: "reviewGuideInstructions",
+      label: "Review guide instructions",
+      kind: text("Nothing more", true),
+      explanation: "What every guide should also look at.",
+    },
   ]),
   ...inGroup("Projects", [
     {
@@ -334,6 +353,41 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
         "battery-saver": "Battery saver",
       }),
     },
+    ...[
+      {
+        field: "automaticGitFetchInterval",
+        label: "Git fetch interval",
+        kind: seconds(0),
+        explanation: "Refresh remote branch status in the background. 0 turns it off.",
+      },
+      {
+        field: "providerHealthRefreshInterval",
+        label: "Provider health interval",
+        kind: seconds(0),
+        explanation: "Refresh provider availability, versions, and auth state. 0 turns it off.",
+      },
+      {
+        field: "hostPowerMonitorActiveInterval",
+        label: "Host power monitor",
+        kind: seconds(5),
+        explanation: "Poll host power state while clients are active.",
+      },
+      {
+        field: "hostPowerMonitorIdleInterval",
+        label: "Idle host monitor",
+        kind: seconds(5),
+        explanation: "Poll host power state when no foreground client is active.",
+      },
+      { field: "pauseWhenHostLocked", label: "Pause when host is locked", kind: SWITCH },
+      { field: "pauseWhenHostLowPower", label: "Pause on host low power", kind: SWITCH },
+      { field: "pauseWhenClientLowPower", label: "Pause on client low power", kind: SWITCH },
+      { field: "pauseWhenOnBattery", label: "Pause on battery", kind: SWITCH },
+    ].map((part) => ({
+      explanation:
+        "Background work waits meanwhile. Another choice under Background activity takes this back.",
+      ...part,
+      key: "backgroundActivity" as const,
+    })),
     {
       key: "requireConnectDeviceApproval",
       label: "Require approval for new devices",

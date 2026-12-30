@@ -37,7 +37,6 @@ export function createEarlier(services: Asker, addProject: ProjectArea["addProje
           agents: folder.sources.map((source) => NAMES[source]),
           conversations: folder.threadCount,
           lastAt: time(folder.lastActiveAt),
-          done: folder.alreadyImported,
         }))
         .toSorted((left, right) => (right.lastAt ?? 0) - (left.lastAt ?? 0)),
     };

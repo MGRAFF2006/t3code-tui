@@ -19,12 +19,12 @@ it.each([
 it("takes over several folders, and one that fails does not stop the next", async () => {
   const client = createFakeClient();
   const test = createTestApp({ client, size: [120, 40] });
-  await test.play(OPEN, "v", "j", "v", "<enter>");
+  await test.play(OPEN, "v", "j", "j", "v", "<enter>");
   expect(test.screen.text()).toContain("Take over 17 conversations?");
-  expect(test.screen.text()).toContain("There is no undo");
+  expect(test.screen.text()).toContain("only deleting them");
   client.fake.failNext("earlier.take", "The folder cannot be read.");
   await test.play("y");
   await test.pass(50);
   expect(test.screen.text()).toContain("scoreboard: The folder cannot be read.");
-  expect(test.screen.text()).toContain("2 folders are in T3 already");
+  expect(test.screen.text()).toContain("3 folders with a project in T3 already");
 });

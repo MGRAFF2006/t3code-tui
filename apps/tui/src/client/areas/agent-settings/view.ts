@@ -1,5 +1,6 @@
 /** The settings of an agent as fields. Pure. */
 import type { ProviderInstanceDescription } from "@t3tools/client-runtime/provider-instance-settings";
+import { usageAccessReadsSentence } from "@t3tools/client-runtime/state/usage-access";
 import { savedProviderText } from "@t3tools/client-runtime/provider-instance-draft";
 import { providerSecretSettings } from "@t3tools/client-runtime/provider-secret-forms";
 import {
@@ -21,6 +22,9 @@ export const draftOf = (secret: NewSecret): SecretSettingDraft =>
   "value" in secret
     ? { sourceId: null, text: secret.value }
     : { sourceId: SecretProviderId.make(secret.source), text: secret.reference };
+
+/** Until somebody chose, Usage asks for it. */
+export const USAGE = "usageAccess";
 
 export function fieldsOf(is: ProviderInstanceDescription): ReadonlyArray<AgentField> {
   const { instance, configFields, locks, definition, row } = is;
@@ -80,15 +84,30 @@ export function fieldsOf(is: ProviderInstanceDescription): ReadonlyArray<AgentFi
       },
     ];
   });
+  const reads = usageAccessReadsSentence(row.driver);
   return [
     {
       id: "displayName",
       label: "Name",
       explanation: null,
-      example: definition?.label ?? row.driver,
+      // Of one from the registry only its own name helps, and that is what it has until somebody changes it.
+      example: row.driver === "acpRegistry" ? null : (definition?.label ?? row.driver),
       kind: { type: "text", value: instance.displayName ?? "" },
       locked: null,
     },
+    ...(reads === null
+      ? []
+      : [
+          {
+            id: USAGE,
+            label: "Show in Usage",
+            explanation: reads,
+            example: null,
+            kind: { type: "switch", value: instance.usageAccess === "allowed" },
+            usual: false,
+            locked: null,
+          } as const,
+        ]),
     // The key instead of a sign-in stands in front, as on T3's page.
     ...secrets.values(),
     ...fields,

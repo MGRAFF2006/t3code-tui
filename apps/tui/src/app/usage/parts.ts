@@ -279,6 +279,7 @@ function counted(state: UsageState, costs: Costs, now: number): ReadonlyArray<Pi
         { tight: true },
       ),
       ...problems,
+      ...priceParts(costs, now),
     ];
   const parts = [
     [total.input, "sent"],

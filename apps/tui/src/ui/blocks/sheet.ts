@@ -36,6 +36,8 @@ export interface PickState {
   readonly mark: number | null;
   /** The row the mark is on, so that it stays there when others come and go. Unset: nobody chose one yet. */
   readonly key?: string | undefined;
+  /** Its row went away without anybody moving the mark. When it comes back, so does the mark. */
+  readonly gone?: string | undefined;
   /** The person put it there. */
   readonly moved?: boolean;
   readonly top: number;
@@ -106,12 +108,22 @@ export function followPick(
     const first = firstMark(rows, asked);
     return { ...state, mark: first, key: first === null ? undefined : rows[first]!.key };
   }
+  const back = state.gone === undefined ? -1 : rows.findIndex((row) => row.key === state.gone);
+  if (back >= 0)
+    return {
+      ...state,
+      mark: back,
+      key: state.gone,
+      gone: undefined,
+      top: Math.max(0, top + back - mark),
+    };
   if (rows[mark]?.key === key) return state;
   const found = rows.findIndex((row) => row.key === key);
   if (found >= 0) return { ...state, mark: found, top: Math.max(0, top + found - mark) };
   for (let far = 0; far < rows.length + mark; far += 1)
     for (const index of [mark - far, mark + far])
-      if (isHarmless(rows[index])) return { ...state, mark: index, key: rows[index]!.key };
+      if (isHarmless(rows[index]))
+        return { ...state, mark: index, key: rows[index]!.key, gone: state.gone ?? key };
   return { ...state, mark: null, key: undefined };
 }
 
@@ -119,19 +131,27 @@ export function followPick(
 export function stepPick(state: PickState, rows: ReadonlyArray<SheetRow>, by: number): PickState {
   let { mark } = movePick(state, rows.length, by);
   if (mark !== null && rows[mark]?.gap) mark += Math.sign(by);
-  return { ...state, mark, key: mark === null ? undefined : rows[mark]?.key, moved: true };
+  return {
+    ...state,
+    mark,
+    key: mark === null ? undefined : rows[mark]?.key,
+    gone: undefined,
+    moved: true,
+  };
 }
 
 export const clickedRow = (state: PickState, index: number): PickState => ({
   ...state,
   mark: index,
   key: undefined,
+  gone: undefined,
 });
 /** New text: the best match is marked again. */
 export const restartPick = (state: PickState): PickState => ({
   ...state,
   mark: 0,
   key: undefined,
+  gone: undefined,
   moved: false,
   top: 0,
 });

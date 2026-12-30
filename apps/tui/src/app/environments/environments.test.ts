@@ -22,14 +22,14 @@ it("puts a way first, updates T3 Code after asking", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>environments<enter><enter>", "<down><enter>1");
   expect(test.screen.text()).toMatch(/Ways to it +Tailscale/u);
-  await test.play("<down><down><down><down><enter>");
+  await test.play("<down><down><down><down><down><enter>");
   expect(test.screen.text()).toContain("From 0.1.17 to 0.1.18.");
   await test.play("y");
   await test.play("<ctrl+k>environments<enter>");
   expect(test.screen.text()).toMatch(/homelab-dev +\d+ threads +0\.1\.18 +Connected/u);
 });
 
-const TO_RELEASES = "<down><down><down><down><down><enter>";
+const TO_RELEASES = "<down><down><down><down><down><down><enter>";
 
 it("moves a machine to the other releases after a look, and not back while its database forbids it", async () => {
   const test = createTestApp({ size: [100, 40] });

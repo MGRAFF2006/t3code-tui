@@ -5,7 +5,7 @@
 ▎! feat(display): names in 日本語 and Umlaute      #43   2h
  ✎ chore: update the build                         #38   1d
 
- ▸ 1 project could not be read
+ ▸ homelab could not be read
 
 
 
@@ -21,7 +21,7 @@
 efghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggiiigggiig
  c ccccccccccccccccccccccc                         ccc   cc
 
- ccccccccccccccccccccccccccccc
+ ccccccccccccccccccccccccccc
 
 
 

@@ -42,6 +42,9 @@ export interface Known {
 const NEEDS_SIGN_IN = "It wants a sign-in before agents can use it.";
 const agentsOf = (server: AgentMcpServer) => [...new Set(server.sources.map(({ agent }) => agent))];
 
+/** T3 has no way to try one. */
+const UNTRIED = "Whether it starts shows when an agent needs it.";
+
 function serverOf(
   known: Known,
   from: "machine" | "project",
@@ -72,7 +75,9 @@ function serverOf(
         ? "failed"
         : listed === undefined && config.transport.type === "http"
           ? "checking"
-          : "ready";
+          : config.transport.type === "stdio"
+            ? "untried"
+            : "ready";
   const here = from === "project" || known.projectId === undefined;
   return {
     id: `${from}:${name}`,
@@ -89,8 +94,10 @@ function serverOf(
         : failures.length > 0 && on
           ? `${[...new Set(failures.map(({ provider }) => provider))].join(" and ")} could not start it.`
           : copy
-            ? mSource(copy.detail)
-            : null,
+            ? [mSource(copy.detail), ...(state === "untried" ? [UNTRIED] : [])].join(" ")
+            : state === "untried"
+              ? UNTRIED
+              : null,
     signedIn: listed?.signIn === "signed-in",
     agents: [],
     can: {
@@ -142,7 +149,7 @@ export function serversOf(known: Known): ReadonlyArray<ToolServer> {
             ? "needs sign-in"
             : failures.length > 0
               ? "failed"
-              : "ready",
+              : "untried",
         note:
           server.unsupported === "sse"
             ? "It speaks an old protocol (SSE), so T3 cannot give it to other agents."

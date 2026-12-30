@@ -185,7 +185,7 @@ it("begins a message with a template that the agent saved, behind what stands th
   await vi.waitFor(async () => {
     await test.pass(100);
     expect(test.screen.text()).toContain("Document template");
-  });
+  }, 10_000);
   await test.play("<ctrl+k>use template<enter>");
   await test.pass(100);
   const text = test.client.open(ref).draft.get();

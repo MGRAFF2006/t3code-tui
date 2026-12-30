@@ -89,7 +89,11 @@ export function openVariable(
           secret,
           ...(value !== undefined && { to: value }),
         }),
-      { say: `${name} is kept. It counts from the next turn.`, busy: `Keeping ${name}` },
+      {
+        say: `${name} is kept. It counts from the next turn.`,
+        busy: `Keeping ${name}`,
+        inForm: true,
+      },
     );
     if (done) app.closeSheets();
   };

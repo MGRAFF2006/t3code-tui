@@ -25,6 +25,7 @@ import { modelLabel } from "../../models.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { notAnAddress } from "./address.ts";
+import { backgroundPart, backgroundPatch, backgroundPreset } from "./background.ts";
 import { CATALOGUE, type Definition } from "./catalogue.ts";
 import { readSnoozeTimes, writeSnoozeTimes } from "./snooze-times.ts";
 import type { Setting, Settings, SettingsArea, SettingsState, SettingValue } from "./types.ts";
@@ -40,6 +41,7 @@ function valueOf(settings: ServerSettings, { key, field }: Definition): SettingV
       : settings.compactIdleThreads
         ? "beforeCacheExpires"
         : "onReturn";
+  if (key === "backgroundActivity" && field !== "profile") return backgroundPart(settings, field!);
   const value = settings[key] as unknown;
   if (key === "usageHistoryRetentionDays" && value === "unlimited") return null;
   if (key === "snoozePresets") return writeSnoozeTimes(settings.snoozePresets);
@@ -47,6 +49,11 @@ function valueOf(settings: ServerSettings, { key, field }: Definition): SettingV
     field === undefined ? (value ?? null) : ((value as Record<string, unknown>)[field] ?? null)
   ) as SettingValue;
 }
+
+const standardOf = (settings: ServerSettings, definition: Definition): SettingValue =>
+  definition.key === "backgroundActivity" && definition.field !== "profile"
+    ? backgroundPreset(settings, definition.field!)
+    : valueOf(DEFAULT_SERVER_SETTINGS, definition);
 
 /** Older servers would drop these without a word. */
 const isKept = ({ environment, observability }: ServerConfig, { key, needs }: Definition) =>
@@ -97,6 +104,8 @@ function patchOf(
   value: SettingValue,
 ): ServerSettingsPatch {
   if (key === "idleCompaction") return idleCompactionPatch(settings, value as IdleCompactionMode);
+  if (key === "backgroundActivity" && field !== "profile")
+    return backgroundPatch(settings, field!, value);
   // Choosing a profile drops the intervals someone set by hand before.
   if (key === "backgroundActivity")
     return { backgroundActivity: { schemaVersion: 1, profile: value, overrides: {} } } as never;
@@ -131,7 +140,7 @@ export function createSettings(services: Asker): SettingsArea {
       ): Setting => {
         const { key, kind } = definition;
         const value = valueOf(of.settings, definition);
-        const standard = valueOf(DEFAULT_SERVER_SETTINGS, definition);
+        const standard = standardOf(of.settings, definition);
         const source = projectId ? of.sources[key] : undefined;
         const { managedPolicy } = config;
         const lock = key === "telemetryTier" ? config.observability.telemetry : undefined;
@@ -250,7 +259,7 @@ export function createSettings(services: Asker): SettingsArea {
                   projectId,
                   definition.key as ProjectScopedServerSettingKey,
                 )
-              : patchOf(settings, definition, valueOf(DEFAULT_SERVER_SETTINGS, definition)),
+              : patchOf(settings, definition, standardOf(settings, definition)),
           ),
         test: async (id) => {
           const config = registry.get(configAtom);
@@ -306,7 +315,10 @@ function words(config: ServerConfig, { kind, key }: Definition, value: SettingVa
     case "text":
       return typeof value === "string" && value !== "" ? value : "";
     case "number":
-      return value === null ? (kind.off ?? "") : `${String(value)} ${kind.unit}`;
+      if (value === null) return kind.off ?? "";
+      return kind.unit === "seconds" && Number(value) >= 120 && Number(value) % 60 === 0
+        ? `${Number(value) / 60} minutes`
+        : `${String(value)} ${kind.unit}`;
     case "model":
       return value === null
         ? (kind.off ?? "")

@@ -6,7 +6,7 @@ import { handOffActions } from "./hand-off.ts";
 import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
 import { addRoute, forget, openDiagnosis, turn, update } from "./machine.ts";
-import { openPorts } from "./ports.ts";
+import { openAnyPorts, openPorts } from "./ports.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
 
 const pageOf = (app: App): EnvironmentPage | null => {
@@ -39,6 +39,13 @@ export const environmentActions: ReadonlyArray<Action> = needing(
       terms: ["machines", "hosts", "servers", "connections", "remote"],
       when: (app) => pageOf(app) === null || OPEN_ALREADY,
       run: (app) => app.push(createEnvironments(app)),
+    },
+    {
+      id: "environment.forwards",
+      name: "Forwarded ports",
+      terms: ["tunnel", "dev server", "localhost", "machine", "environment"],
+      when: (app) => pageOf(app) === null,
+      run: openAnyPorts,
     },
     {
       id: "environment.retry",

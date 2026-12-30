@@ -20,8 +20,11 @@ export const usageActions: ReadonlyArray<Action> = [
     id: "usage.toPrices",
     name: "Prices of models",
     terms: ["price", "cost", "price list"],
-    when: (app) => usageOf(app) === null || OPEN_ALREADY,
-    run: (app) => app.push(createUsagePage(app, PRICES)),
+    run: (app) => {
+      const page = usageOf(app);
+      if (page) page.goTo(PRICES);
+      else app.push(createUsagePage(app, PRICES));
+    },
   },
   {
     id: "usage.period",

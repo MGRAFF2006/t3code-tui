@@ -2,6 +2,7 @@ import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import { notAnAddress } from "./address.ts";
+import { backgroundPart } from "./background.ts";
 import { CATALOGUE } from "./catalogue.ts";
 import type { Setting, SettingsArea, SettingsState, SettingValue } from "./types.ts";
 
@@ -29,8 +30,12 @@ export function fakeSettings(simulation: Simulation): SettingsArea {
     problem: null,
     settings: CATALOGUE.map(({ key, field, label, group, kind, explanation, takes }): Setting => {
       const whole = DEFAULT_SERVER_SETTINGS[key] as unknown;
-      const value = ((field === undefined ? whole : (whole as Record<string, unknown>)[field]) ??
-        (key === "idleCompaction" ? "onReturn" : null)) as SettingValue;
+      const value = (
+        key === "backgroundActivity" && field !== "profile"
+          ? backgroundPart(DEFAULT_SERVER_SETTINGS, field!)
+          : ((field === undefined ? whole : (whole as Record<string, unknown>)[field]) ??
+            (key === "idleCompaction" ? "onReturn" : null))
+      ) as SettingValue;
       return {
         id: field === undefined ? key : `${key}.${field}`,
         label,

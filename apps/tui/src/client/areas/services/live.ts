@@ -226,6 +226,12 @@ const presets = TEXT_GENERATOR_PRESETS.map(({ id, label, kind, baseUrl }) => ({
   needsKey: id !== "custom",
 }));
 
+/** T3 keeps no more than that it failed: nobody answered, or not in its format. */
+const whyUnread = (error: string | null) =>
+  error === "Could not read the HTTP quota source."
+    ? "It did not answer, refused, or sent something else than T3 reads."
+    : error;
+
 export function createServices(services: Asker): ServiceArea {
   const { atoms, registry } = services;
   const askModels = (
@@ -358,7 +364,7 @@ export function createServices(services: Asker): ServiceArea {
             key: keptOf(entry.managementKey, entry.managementKey !== ""),
             on: entry.enabled,
             problem: entry.enabled
-              ? (usageLimitSources?.find((reading) => reading.id === id)?.error ?? null)
+              ? whyUnread(usageLimitSources?.find((reading) => reading.id === id)?.error ?? null)
               : null,
           }),
           lock: (page, id) => {

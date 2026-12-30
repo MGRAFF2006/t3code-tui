@@ -1,6 +1,7 @@
 /** One machine as a form: the ways to it, T3 Code there, and whether this terminal uses it. */
 import type {
   Machine,
+  MachineIcon,
   MachineList,
   MachineRoute,
   PullRequestSharing,
@@ -100,7 +101,7 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
         ...(route.found && { note: "it comes back when it is found again" }),
         run: () =>
           void app.act(() => list.removeRoute(environmentId, route.id), {
-            say: `${route.name} is removed.`,
+            say: `The way ${address ?? route.name} is removed.`,
           }),
       },
       { key: "n", label: "Leave it", run: () => {} },
@@ -128,6 +129,42 @@ function rename(app: App, { environmentId, label }: Machine): void {
   });
 }
 
+const ICONS: ReadonlyArray<readonly [MachineIcon, name: string]> = [
+  ["server", "Server"],
+  ["cloud", "Cloud VM"],
+  ["linux", "Linux or WSL"],
+  ["desktop", "Desktop"],
+  ["laptop", "Laptop"],
+  ["mac-mini", "Mini PC"],
+  ["mac-studio", "Workstation"],
+];
+const iconName = (icon: MachineIcon) => ICONS.find(([each]) => each === icon)?.[1] ?? icon;
+function openIcon(app: App, { environmentId, label, icon }: Machine): void {
+  if (icon === null) return;
+  const { chosen, own } = icon;
+  const row = (key: string, title: string, to: MachineIcon | null): PickRow => ({
+    key,
+    title,
+    ...(to === chosen && { right: "now" }),
+    run: () =>
+      void app.act(() => app.client.setMachineIcon(environmentId, to), {
+        say: `The apps show ${label} as ${iconName(to ?? own)}. ^Z undoes`,
+        undo: () => app.client.setMachineIcon(environmentId, chosen),
+      }),
+  });
+  app.open({
+    kind: "pick",
+    title: `Picture of ${label} in the apps`,
+    placeholder: "Type to filter",
+    start: chosen ?? "own",
+    rows: (query) =>
+      [
+        row("own", `What it takes itself for: ${iconName(own)}`, null),
+        ...ICONS.map(([each, name]) => row(each, name, each)),
+      ].filter(({ title }) => title.toLowerCase().includes(query.trim().toLowerCase())),
+  });
+}
+
 /** What T3 found out about a connection that does not work, and what helps. */
 export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
   if (!diagnosis) return;
@@ -147,8 +184,8 @@ export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
 
 const SHARING: ReadonlyArray<readonly [PullRequestSharing, value: string, about: string]> = [
   ["off", "not shared", ""],
-  ["read", "read", "machines without a sign-in see them through this one"],
-  ["act", "read and act", "they may also comment and merge, under your name"],
+  ["read", "read", "what they show may be read through this one"],
+  ["act", "read and act", "they may also comment and merge through its sign-in"],
 ];
 const sharingWords = (allowed: PullRequestSharing) =>
   SHARING.find(([each]) => each === allowed)?.[1] ?? "";
@@ -161,7 +198,7 @@ function openSharing(app: App, { environmentId, label, pullRequests }: Machine):
   app.open({
     kind: "choose",
     title: `What may your other machines do with the pull requests of ${label}?`,
-    text: "They use its sign-in at GitHub or GitLab. It works between machines that both allow it, and only from this client.",
+    text: "T3 then takes whichever machine is nearest to this client. It works between machines that both allow it and are signed in as the same account, and only from this client.",
     answers: SHARING.map(([allowed, words, note], index) => ({
       key: String(index + 1),
       label: `${words}${allowed === pullRequests.allowed ? `  ${SYMBOLS.done}` : ""}`,
@@ -418,7 +455,22 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
         run: () => addRoute(app, list, machine),
       },
       ...(isConnected
-        ? [{ ...formRow("name", "Name", machine.label), run: () => rename(app, machine) }]
+        ? [
+            { ...formRow("name", "Name", machine.label), run: () => rename(app, machine) },
+            ...(machine.icon === null
+              ? []
+              : [
+                  {
+                    ...formRow(
+                      "icon",
+                      "Picture",
+                      iconName(machine.icon.chosen ?? machine.icon.own),
+                      "in the apps that show one",
+                    ),
+                    run: () => openIcon(app, machine),
+                  },
+                ]),
+          ]
         : []),
       {
         ...formRow(

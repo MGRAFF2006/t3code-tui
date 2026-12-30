@@ -6,7 +6,7 @@
  ! Add keyboard control for penal…  scoreboard      11m │                 ▎! feat(display): names in 日本語 and Umlaute                                    scoreboard        #43   2h
  ? Which date format for the trai…  judo-club-site  19m │                  ✎ chore: update the build                                                       scoreboard        #38   1d
  ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                  ▸ 1 project could not be read
+ ○ Nightly backup check fails on…   homelab         43m │                  ▸ homelab could not be read
  ✓ Golden score timer drifts afte…  scoreboard      30m │
  ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
@@ -57,7 +57,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkiiiiiiiikkkiiikki
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  b bbbbbbbbbbbbbbbbbbbbbbb                                                       bbbbbbbbbb        bbb   bb
  l bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  bbbbbbbbbbbbbbbbbbbbbbbbbbb
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d

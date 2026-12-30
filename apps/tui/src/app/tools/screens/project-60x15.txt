@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Tools                                        2 need you ^G
    Only agents in scoreboard get
- ✓ bouts                                              Ready
+   bouts                                                 On
    Add server
 
    Every agent on homelab-dev gets
@@ -18,7 +18,7 @@
 ------------------------------------------------------------
  aaaaa                                        bbbbbbbbbbccc
    ccccccccccccccccccccccccccccc
- d
+
    cccccccccc
 
    ccccccccccccccccccccccccccccccc
