@@ -7,6 +7,7 @@ import { editorCommand, editText } from "./editor.ts";
 import { setUnsaved, unsavedOf } from "./known.ts";
 import { changed, merge } from "./merge.ts";
 import { splitLines } from "./text.ts";
+import { undoOn } from "./undo.ts";
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
@@ -51,6 +52,7 @@ export function createEditing(
   };
 
   const save = async (path: string, base: string | null, text: string, over: string | null) => {
+    const page = app.page();
     setUnsaved(ref, path, { text, base: base ?? "" });
     const written = await app.busy(
       `Saving ${nameOf(path)}`,
@@ -59,13 +61,16 @@ export function createEditing(
     if (written.ok) {
       setUnsaved(ref, path, null);
       if (base === null) app.say(`${nameOf(path)} is there now.`);
+      // Whoever has left does not see what an undo would change on the disk.
+      else if (app.page() !== page || !page.places().includes("file"))
+        app.say(`${nameOf(path)} is saved.`);
       else {
-        app.undo.push(async () => {
+        undoOn(app, page, `Edit of ${nameOf(path)}`, async () => {
           const back = await client.writeFile(ref, path, base, written.revision);
           done(path);
           return back.ok ? back : { ok: false, message: back.message };
         });
-        app.say("Saved. ^Z undoes");
+        app.say(`${nameOf(path)} is saved. ^Z undoes`);
       }
       done(path);
       return;

@@ -3,7 +3,7 @@
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { readComments } from "../diff/comments.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
@@ -96,6 +96,19 @@ describe("the editor", () => {
     await play(test, "<ctrl+z>");
     await test.pass(0);
     expect(test.screen.text()).not.toContain("// neu");
+    expect(test.screen.text()).toContain("Edit of timer.ts undone.");
+  });
+
+  it("never changes the file on the disk from another page", async () => {
+    const client = createFakeClient();
+    const written = vi.spyOn(client, "writeFile");
+    const test = createTestApp({ client });
+    editor('echo "// neu" >> "$1"');
+    await play(test, timer, "e");
+    await expect.poll(() => test.screen.text()).toContain("// neu");
+    await play(test, "<ctrl+g>", "<ctrl+z>");
+    await test.pass(0);
+    expect(written).toHaveBeenCalledTimes(1);
   });
 
   it("asks when somebody else changed the file, and can keep both", async () => {

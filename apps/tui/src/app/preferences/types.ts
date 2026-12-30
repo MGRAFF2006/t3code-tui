@@ -49,6 +49,8 @@ export interface Setting {
   readonly usual: string;
   readonly change: Change;
   readonly reset: () => Done;
+  /** Said after a change: what Ctrl+Z does then. Left out where it does nothing. */
+  readonly back?: string;
   /** Why it does nothing here now. It can still be changed. */
   readonly idle?: string | null;
   /** Why it cannot be changed. */

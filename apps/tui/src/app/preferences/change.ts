@@ -1,4 +1,4 @@
-/** What Enter on a setting does, on the page and from Ctrl+K. */
+/** What Enter on a setting does. */
 import { SYMBOLS } from "../../ui/icons.ts";
 import type { App } from "../types.ts";
 import type { Done, Setting } from "./types.ts";
@@ -6,8 +6,8 @@ import type { Done, Setting } from "./types.ts";
 const KEYS = 9;
 
 /** Says the new value once it is there. */
-const say = (app: App, { name }: Setting, value: string, done: Done) => {
-  const words = () => app.say(`${name}: ${value}`);
+const say = (app: App, { name, back }: Setting, value: string, done: Done) => {
+  const words = () => app.say(`${name}: ${value}${back === undefined ? "" : `. ${back}`}`);
   if (done === undefined) words();
   else
     void done.then((ok) => {

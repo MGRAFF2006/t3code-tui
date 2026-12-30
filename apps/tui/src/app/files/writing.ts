@@ -3,6 +3,7 @@ import type { Draft } from "../../client/types.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { type Comment, readComments, withComment, withoutComment } from "../diff/comments.ts";
 import type { App } from "../types.ts";
+import { undoOn } from "./undo.ts";
 
 /** T3's own formatter. It brings a good part of T3 with it, so it comes with the first comment. */
 const formatter = () => import("@t3tools/shared/reviewCommentFormat");
@@ -127,7 +128,7 @@ export function createComments(app: App, draft: Draft, path: string): FileCommen
     },
     remove: (comment) => {
       draft.set(withoutComment(draft.get(), comment));
-      app.undo.push(async () => {
+      undoOn(app, app.page(), "Removal of the comment", async () => {
         draft.set(withComment(draft.get(), comment.source, null));
         return { ok: true };
       });

@@ -1,6 +1,5 @@
 /** The way to the settings, and each of them by its name in Ctrl+K. */
 import type { Action, App, Area } from "../types.ts";
-import { changeSetting } from "./change.ts";
 import { createSettingsPage, type SettingsPage } from "./page.ts";
 import { scopesOf } from "./sources.ts";
 
@@ -13,6 +12,13 @@ const withPage = (run: (page: SettingsPage) => void) => (app: App) => {
   const page = settingsOf(app);
   if (page) run(page);
 };
+
+/** The page with this setting marked. Nothing changes by that. */
+export function openSetting(app: App, scope: string, id: string): void {
+  const page = settingsOf(app);
+  if (page) page.show(scope, id);
+  else app.push(createSettingsPage(app, scope, id));
+}
 
 export const settingsActions: ReadonlyArray<Action> = [
   {
@@ -58,14 +64,15 @@ export const settingsActions: ReadonlyArray<Action> = [
   },
 ];
 
-/** Every setting under its own name. What applies to more than this terminal says to what. */
-export const settingCommands: NonNullable<Area["more"]> = (app) =>
-  scopesOf(app).flatMap((scope, index) =>
+/** Every setting under its own name leads to its row. With several machines it says of which one. */
+export const settingCommands: NonNullable<Area["more"]> = (app) => {
+  const several = app.overview().hosts.filter(({ phase }) => phase === "connected").length > 1;
+  return scopesOf(app).flatMap((scope) =>
     (scope.named === false ? [] : scope.settings()).map((setting): Action => ({
       id: `setting.${scope.key}.${setting.id}`,
-      name: `${setting.name}${index === 0 ? "" : `, ${scope.name}`}: ${setting.value}`,
-      terms: [setting.group, "setting", ...(setting.terms ?? [])],
-      when: () => setting.locked ?? true,
-      run: () => changeSetting(app, setting),
+      name: `${setting.name}${several && scope.key.startsWith("machine:") ? `, ${scope.name}` : ""}: ${setting.value}`,
+      terms: [setting.group, scope.name, "setting", ...(setting.terms ?? [])],
+      run: () => openSetting(app, scope.key, setting.id),
     })),
   );
+};

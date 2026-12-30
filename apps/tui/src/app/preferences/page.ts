@@ -30,15 +30,23 @@ export interface SettingsPage extends Page {
   /** Whether there is more than one thing they can apply to. */
   readonly canSwitch: () => boolean;
   readonly switchScope: () => void;
+  /** Marks one setting of a scope. */
+  readonly show: (scope: string, id: string) => void;
 }
 
-export function createSettingsPage(app: App, start: string | null = null): SettingsPage {
+export function createSettingsPage(
+  app: App,
+  start: string | null = null,
+  first: string | null = null,
+): SettingsPage {
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
   let height = 10;
   let filter: LineState | null = null;
   let typing = false;
   let key = start;
+  /** To mark as soon as it is listed. */
+  let wanted = first;
   let stop = () => {};
 
   const scope = (): Scope => {
@@ -68,6 +76,7 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
   const setting = () => shown().find(({ id }) => id === state.mark) ?? null;
   const set = (next: ListState) => {
     state = next;
+    wanted = null;
     app.redraw();
   };
   const change = () => {
@@ -131,6 +140,10 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
       if (now) resetSetting(app, now);
     },
     canSwitch: () => scopesOf(app).length > 1,
+    show: (next, id) => {
+      show(next);
+      wanted = id;
+    },
     switchScope: () => {
       const now = scope().key;
       app.open({
@@ -168,6 +181,10 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
       const problem = scope().problem?.() ?? null;
       list = arrange(problem === null ? items() : []);
       state = reconcile(state, list, height);
+      if (wanted !== null) {
+        state = markKey(state, list, height, wanted);
+        if (state.mark === wanted) wanted = null;
+      }
       if (list.body.length === 0) {
         surface.text(3, 1, problem ?? "No setting is called that.", QUIET, surface.width - 4);
         return { above: 0, below: 0 };
