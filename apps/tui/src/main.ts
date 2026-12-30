@@ -2,9 +2,10 @@
  * `t3-tui`: takes the keyboard, opens the terminal, paints what the last run saved, then connects. Only what the first
  * screen needs is loaded before it.
  */
-// oxlint-disable effecttsgo/global-console, effecttsgo/global-timers -- the outermost layer
+// oxlint-disable effecttsgo/global-console, effecttsgo/global-timers, effecttsgo/node-builtin-import -- the outermost layer
+import * as NodePath from "node:path";
 import { licenses, version } from "./about.ts";
-import { HELP, readArguments } from "./app/arguments.ts";
+import { type Command, HELP, readArguments } from "./app/arguments.ts";
 import { ownCommand, watchForUpdate } from "./update.ts";
 
 const code = await ownCommand(process.argv.slice(2));
@@ -18,7 +19,10 @@ else if (given.kind === "licenses") console.log(licenses);
 else if (given.kind === "wrong") {
   console.error(given.message);
   process.exitCode = 2;
-} else if (!process.stdin.isTTY || !process.stdout.isTTY) {
+} else if (given.kind === "command") process.exit(await withoutScreen(given));
+else if (given.kind === "window")
+  process.exitCode = (await import("./app/desktop/window.ts")).openWindow(given.rest);
+else if (!process.stdin.isTTY || !process.stdout.isTTY) {
   console.error(
     "T3 Code needs a terminal to draw in, but its input or output goes somewhere else.\nStart `t3-tui` without a pipe. Over SSH use `ssh -t HOST t3-tui`.",
   );
@@ -34,8 +38,32 @@ else if (given.kind === "wrong") {
   }
 }
 
+async function withoutScreen(command: Command): Promise<number> {
+  const [{ runCommand }, { createClient }] = await Promise.all([
+    import("./app/commands/run.ts"),
+    import("./client/index.ts"),
+  ]);
+  const client = createClient();
+  try {
+    return await runCommand(command, {
+      client,
+      folder: process.cwd(),
+      print: console.log,
+      tell: console.error,
+      input: async () => (await import("node:stream/consumers")).text(process.stdin),
+      later: (milliseconds, run) => {
+        const timer = setTimeout(run, milliseconds);
+        return () => clearTimeout(timer);
+      },
+    });
+  } finally {
+    await client.close();
+  }
+}
+
 async function start({
   thread,
+  folder,
   pair,
   demo,
   usualKeys,
@@ -86,7 +114,7 @@ async function start({
     client,
     clock,
     settings: file,
-    folder: process.cwd(),
+    folder: folder === null ? process.cwd() : NodePath.resolve(folder),
     // The made-up data leaves nothing behind.
     ...(demo === null && {
       note: (cause: unknown) => keepMistake(clientFolders().state, version, cause),
@@ -122,7 +150,9 @@ async function start({
   // Saved machines connect right away, and SSH may ask for a password then.
   answerSshQuestions(app);
   await connectAtStart(app, pair);
-  if (thread === null) firstThread(app);
+  if (folder !== null)
+    (await import("./app/open-thread.ts")).openFolder(app, NodePath.resolve(folder));
+  else if (thread === null) firstThread(app);
   if (file.problem !== null) app.whenQuiet(file.problem);
   if (plain) app.change({ plain: true });
   if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");

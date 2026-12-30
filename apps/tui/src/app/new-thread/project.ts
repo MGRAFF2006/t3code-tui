@@ -1,7 +1,7 @@
 /** Which project a new thread belongs to when nobody said so. */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Workspace } from "../../client/areas/projects/types.ts";
-import type { Project, ThreadRow } from "../../client/types.ts";
+import type { Overview, Project, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
 const inside = (folder: string, path: string) =>
@@ -13,6 +13,24 @@ export const projectOf = (app: App, row: ThreadRow | null): Project | null =>
     .projects.find(
       (project) => project.environmentId === row?.ref.environmentId && project.id === row.projectId,
     ) ?? null;
+
+/** The project a folder belongs to, the innermost one, or the worktree of a thread. */
+export function projectOfFolder(
+  { projects, threads }: Pick<Overview, "projects" | "threads">,
+  folder: string,
+): { readonly project: Project; readonly workspace: Workspace | null } | null {
+  const here = projects
+    .filter((each) => !each.scratch && !each.archived && inside(folder, each.path))
+    .toSorted((a, b) => b.path.length - a.path.length)[0];
+  if (here) return { project: here, workspace: null };
+  const row = threads.find(({ worktree }) => worktree !== null && inside(folder, worktree));
+  const project = projects.find(
+    ({ environmentId, id }) => environmentId === row?.ref.environmentId && id === row.projectId,
+  );
+  return row?.worktree && project
+    ? { project, workspace: { kind: "existing", path: row.worktree, branch: row.branch } }
+    : null;
+}
 
 /** The person chose it by where they stand. */
 export const FROM_FOLDER = "the folder you started in";
@@ -37,24 +55,10 @@ export function startingProject(
   const open = app.openKey() === null ? null : ofThread();
   if (open) return { project: open, why: "from the open thread" };
   if (begun) return { project: begun, why: "where you began this" };
-  const here =
-    folder === null
-      ? undefined
-      : own
-          .filter((project) => inside(folder, project.path))
-          .toSorted((a, b) => b.path.length - a.path.length)[0];
-  if (here) return { project: here, why: FROM_FOLDER };
-  const standsIn =
-    folder === null
-      ? undefined
-      : threads.find(({ worktree }) => worktree !== null && inside(folder, worktree));
-  const ofWorktree = standsIn && projectOf(app, standsIn);
-  if (standsIn?.worktree && ofWorktree)
-    return {
-      project: ofWorktree,
-      why: "the worktree you started in",
-      workspace: { kind: "existing", path: standsIn.worktree, branch: standsIn.branch },
-    };
+  const here = folder === null ? null : projectOfFolder(app.overview(), folder);
+  if (here?.workspace)
+    return { project: here.project, why: "the worktree you started in", workspace: here.workspace };
+  if (here) return { project: here.project, why: FROM_FOLDER };
   const marked = ofThread();
   if (marked) return { project: marked, why: "from the marked thread" };
   const last = threads[0] && ofThread(threads[0]);

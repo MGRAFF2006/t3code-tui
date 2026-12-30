@@ -6,6 +6,7 @@ import { browserActions } from "./browser/actions.ts";
 import { checkpointActions } from "./checkpoints/actions.ts";
 import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
+import { desktopActions } from "./desktop/actions.ts";
 import { deviceActions } from "./devices/actions.ts";
 import { diffActions } from "./diff/actions.ts";
 import { earlierActions } from "./earlier/actions.ts";
@@ -84,6 +85,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: browserActions },
   { actions: deviceActions },
   { actions: machineActions },
+  { actions: desktopActions },
   { actions: aboutActions },
   { actions: keysActions },
 ];

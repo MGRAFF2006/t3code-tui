@@ -25,6 +25,8 @@ const installed = () => {
     ? { command: parent, inside: NodePath.dirname(own) }
     : { command: own, inside: null };
 };
+/** What starts this program again, also after an update. null when it runs from source. */
+export const installedCommand = () => (installer === null ? null : installed().command);
 const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), ".t3-tui");
 
 const RELEASES = "/repos/MGRAFF2006/t3code-tui/releases?per_page=30";
@@ -79,6 +81,7 @@ async function uninstall(): Promise<number> {
     return 1;
   }
   console.log(`Removed ${program}.`);
+  await (await import("./app/desktop/entry.ts")).removeEntry();
   const { cache, config, state } = clientFolders();
   removeFile(cache);
   const kept = [config, state].filter((folder) => NodeFS.existsSync(folder));

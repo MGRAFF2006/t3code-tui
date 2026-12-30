@@ -392,12 +392,12 @@ Needs **1**, **9** for file/capture exchange and **13** for remote sharing. Runt
 | voice.listen | Have replies read aloud and control voice, playback and automatic reading. | W D M | day | Ctrl+K Read aloud and playback sheet | open |
 | os.capture | Capture a window or region with optional accessibility text into a draft and choose the capture shortcut and sound or flash feedback. | D | week | Ctrl+K Capture and OS capture picker or desktop SnapShot | open |
 | os.widget | View, place, interact with or remove a phone widget for activity, usage or an agent's data. | M | week | Conversation line and Open on phone for launcher placement | open |
-| os.shortcuts | Start or send a chat, check agents or run a scheduled task through a system shortcut. | M | week | Terminal launch commands and phone shortcut handoff | open |
+| os.shortcuts | Start or send a chat, check agents or run a scheduled task through a system shortcut. | M | week | `t3-tui list`, `new`, `send`, `run`; `--window` for a key of the desktop | open |
 | os.window | Change terminal size or arrangement, show or hide the client and manage its windows. | D | week | Terminal emulator window controls and Ctrl+K view actions | open |
-| os.tray | Keep T3 running when its window is closed and restore it from the system tray. | D | week | Keep host service running and relaunch, or open desktop tray controls | open |
+| os.tray | Keep T3 running when its window is closed and restore it from the system tray. | D | week | Ctrl+K This computer; `t3-tui list --json` for a status bar | open |
 | os.frontend | Try a custom frontend, reload it or return to the built-in desktop frontend. | D | rare | Ctrl+K Open desktop frontend settings because Electron owns the window | open |
-| os.links | Choose which app receives T3 or browser links and open external links with the default handler. | D | rare | Ctrl+K Open OS link settings and b | open |
-| os.cli | Install or repair the host's T3 command and open a project from another shell. | D | rare | Ctrl+K CLI setup instructions or existing host command | open |
+| os.links | Choose which app receives T3 or browser links and open external links with the default handler. | D | rare | Ctrl+K This computer and b | open |
+| os.cli | Install or repair the host's T3 command and open a project from another shell. | D | rare | Ctrl+K This computer; `t3-tui FOLDER` | open |
 | os.wsl | Choose and connect a WSL environment supported by desktop. | D | rare | Run inside the selected WSL distro or open desktop WSL setup | open |
 
 ### Maintenance and diagnostics

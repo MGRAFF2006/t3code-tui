@@ -22,6 +22,25 @@ t3-tui
 On a machine that runs a T3 server it signs in by itself. For another machine run `t3 pair` there and then
 `t3-tui --pair LINK` here. `t3-tui --fake` shows made-up threads, to look around without a server.
 
+`t3-tui .` begins a thread in the project of a folder. `t3-tui LINK` opens the link of a thread, a prompt or a pairing.
+
+## Scripts, status bars and keys of your desktop
+
+These do one thing, print it and end. With them goes everything that a shell can start:
+
+```sh
+t3-tui list                            # your threads and what they need
+t3-tui list --json | jq 'map(select(.needsYou)) | length'   # a number for a status bar
+t3-tui new "Update the dependencies"   # in the project of this folder, or --in PROJECT
+git diff | t3-tui new --in scoreboard -
+t3-tui send "Timer drifts" "Go on"
+t3-tui run "Nightly check"             # a scheduled task, now
+```
+
+They print the thread's ID, say the rest on the error output and end with 1 when something did not work. For a key of your
+desktop, let it run `t3-tui --window`, which opens a terminal of its own; `TERMINAL` names yours. `Ctrl+K`, "This computer"
+puts T3 Code into the menu of programs and lets `t3code://` links open here.
+
 ## The few things to know
 
 - **If you see the cursor, letters are text. If you don't, letters are commands.**
