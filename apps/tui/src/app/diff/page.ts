@@ -96,6 +96,10 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
           ...(truncated ? [CUT] : []),
         ];
       },
+      older: () => {
+        if (source.kind === "commit") return true;
+        return source.kind === "turn" && turnsOf(handle.get()).at(-1)?.runId !== source.runId;
+      },
       moved: (id, to) => {
         const { mark } = place;
         if (mark?.file !== id || mark.item === null) return;

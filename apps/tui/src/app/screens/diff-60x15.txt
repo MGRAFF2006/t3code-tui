@@ -1,0 +1,46 @@
+60x15, no cursor
+------------------------------------------------------------
+ Uncommitted                                  2 need you ^G
+ ▾ src/timer/timer.ts                                 +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+▎  13 +   timer.deadline = now + timer.left;
+   14 +   schedule(timer.deadline);
+   15   }
+   16
+   17   export function remaining(timer: Timer, now:
+      ↪ number) {
+   17 -   return timer.left;
+ File 1 of 4   ↓ 17 more ───────────────────────────────────
+ ❯ i to comment on this line
+ ↑↓ line   n p file   i comment   Esc back       ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaa                                  bbbbbbbbbbbcc
+ c aaaaaaaaaaaaaaaaaa                                 dddee
+        ffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccc
+ccccccgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+icccccjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+ccccccjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+cccccccc
+cccccccc
+cccccccc
+cccccccc
+ccccccgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+ ccccccccccccccccccccccc lllllllllllllllllllllllllllllllllll
+ l ccccccccccccccccccccccccc
+ aaccccc   aaaccccc   acccccccc   aaaccccc       accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  added
+e  removed
+f  quiet italic
+g  removed on removed
+h  text on removed
+i  accent
+j  added on added
+k  text on added
+l  rule

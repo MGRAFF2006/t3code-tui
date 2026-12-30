@@ -81,6 +81,11 @@ function key(host: RouteHost, event: KeyEvent): void {
 }
 
 export function route(host: RouteHost, event: TerminalEvent): void {
+  const { shell } = host.app.page();
+  if (shell?.typing() === true && host.sheet() === null && shell.send(event)) {
+    if (host.feedback.notice()?.kind !== "said") host.feedback.clear();
+    return;
+  }
   if (event.type === "key") {
     for (const each of pressed(event)) key(host, each);
     return;

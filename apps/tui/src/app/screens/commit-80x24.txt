@@ -1,0 +1,68 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Uncommitted   fix/golden-score ↑1   4 files +6 −4                2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ▾ src/timer/timer.ts                                  not in the commit  +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+   13 +   timer.deadline = now + timer.left;
+   14 +   schedule(timer.deadline);
+   15   }
+   16
+   17   export function remaining(timer: Timer, now: number) {
+   17 -   return timer.left;
+   18 +   return timer.pausedAt === null ? timer.deadline - now :
+      ↪ timer.deadline - timer.pausedAt;
+ Commit ────────────────────────────────────────────────────────────────────────
+▎  Files           3 of 4  v on a file takes it out
+   Message         written for you  from the changes
+   Branch          fix/golden-score
+   Then            stay here
+   Commit 3 files
+
+ File 1 of 4   1 file not in the commit ────────────────────────────────────────
+ ❯ i to comment on this line
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeeebb
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ b bbbbbbbbbbbbbbbbbb                                  bbbbbbbbbbbbbbbbbbbcccdd
+        gggggggggggggggggggggggggggggggggggggggggggggggggg
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+bbbbbbbb
+bbbbbbbb
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+bbbbbbllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+ aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+mnnooooooooooooooooppppppoooooooooooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+   bbbbbbbbbbbbbbbb               bbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   aaaaaaaaaaaaaa
+
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffff
+ f bbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  quiet italic
+h  removed on removed
+i  text on removed
+j  added on added
+k  text on added
+l  quiet on added
+m  accent on marked
+n  text on marked
+o  quiet on marked
+p  text bold on marked

@@ -84,6 +84,7 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     overview: () => client.overview.get(),
+    capabilities: () => renderer.capabilities,
     page: active,
     target: () => {
       const ref = active().thread?.();
@@ -189,9 +190,7 @@ export function createApp(options: AppOptions): RunningApp {
     quit: options.quit,
     table: createTable(
       () => app,
-      areas({ columns: () => terminal.columns, folder: options.folder }).flatMap(
-        (area) => area.actions,
-      ),
+      areas({ columns: () => terminal.columns, folder: options.folder }),
     ),
     history: { keys: () => visited },
     undo: {
@@ -263,8 +262,9 @@ export function createApp(options: AppOptions): RunningApp {
     return others === 0
       ? []
       : [
-          inked(`${others} ${others === 1 ? "needs" : "need"} you `, "needs", { bold: true }),
-          quiet("^G"),
+          inked(`${others} ${others === 1 ? "needs" : "need"} you`, "needs", { bold: true }),
+          // In a shell the key would go to the shell.
+          ...(page.shell?.typing() === true ? [] : [quiet(" ^G")]),
         ];
   };
 
@@ -359,6 +359,8 @@ export function createApp(options: AppOptions): RunningApp {
       typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys",
     );
     const right = (() => {
+      if (sheet === null && page.shell?.typing() === true)
+        return { keys: "", label: "all other keys go to the shell" };
       if (sheet?.sheet.kind === "pick" && sheet.sheet.right && width >= 80)
         return sheet.sheet.right;
       if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;

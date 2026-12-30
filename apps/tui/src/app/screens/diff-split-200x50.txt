@@ -1,0 +1,111 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Uncommitted   fix/golden-score ↑1   4 files +6 −4                                                                                                                                        2 need you ^G
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▎▾ src/timer/timer.ts                                                                                                                                                                             +3 −2
+        Loading
+
+ ▾ docs/Zeitmessung.md                                                                                                                                                                       new  +3 −0
+        Loading
+
+ ▾ src/timer/interval.ts                                                                                                                                                                 deleted  +0 −2
+        Loading
+
+ ▾ src/timer/clock.ts  from src/timer/zeit.ts                                                                                                                                            renamed  +0 −0
+        Loading
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ File 1 of 4 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯ i to comment on this line
+ ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file   o other changes                                                                               ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                                                                                                                                        eeeeeeeeeeebb
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+gb aaaaaaaaaaaaaaaaaa                                                                                                                                                                             cccdd
+        bbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaa                                                                                                                                                                       bbbbbcccdd
+        bbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaaaa                                                                                                                                                                 bbbbbbbbbcccdd
+        bbbbbbb
+
+ b aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbb                                                                                                                                            bbbbbbbbbcccdd
+        bbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ f bbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb   abbbbbbbbbb   aaaaabbbbbbbbbbb   abbbbbbbbbbbbbb                                                                               abbbbbbbbb
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  accent

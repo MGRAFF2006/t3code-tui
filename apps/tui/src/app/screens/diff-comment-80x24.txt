@@ -1,0 +1,67 @@
+80x24, cursor 13,22
+--------------------------------------------------------------------------------
+ Uncommitted   fix/golden-score ↑1   4 files +6 −4                2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ▾ src/timer/timer.ts                                                     +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+      │ You, goes with your next message
+      │ Bitte 日本語 prüfen, and keep the rest exact when it is paused twice.
+▎  13 +   timer.deadline = now + timer.left;
+   14 +   schedule(timer.deadline);
+   15   }
+   16
+   17   export function remaining(timer: Timer, now: number) {
+   17 -   return timer.left;
+   18 +   return timer.pausedAt === null ? timer.deadline - now :
+      ↪ timer.deadline - timer.pausedAt;
+   19   }
+   20
+
+ ▾ docs/Zeitmessung.md                                               new  +3 −0
+    1 + # Zeitmessung
+ Comment on line 13 of timer.ts   ↓ 9 more ─────────────────────────────────────
+ ❯ Second one
+ It goes with your next message.                                ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeeebb
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ b aaaaaaaaaaaaaaaaaa                                                     cccdd
+        gggggggggggggggggggggggggggggggggggggggggggggggggg
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+      b jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+      b
+kbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbbb
+bbbbbbbb
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbbb
+bbbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaa                                               bbbbbcccdd
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb fffffffffffffffffffffffffffffffffffff
+ o
+                                                                aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  quiet italic
+h  removed on removed
+i  text on removed
+j  woke
+k  accent
+l  added on added
+m  text on added
+n  quiet on added
+o  accent bold

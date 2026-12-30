@@ -1,0 +1,65 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Uncommitted   fix/golden-score ↑1   4 files +6 −4                2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ▾ src/timer/timer.ts                                                     +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);
+▎  13 +   timer.deadline = now + timer.left;
+   14 +   schedule(timer.deadline);
+   15   }
+   16
+   17   export function remaining(timer: Timer, now: number) {
+   17 -   return timer.left;
+   18 +   return timer.pausedAt === null ? timer.deadline - now :
+      ↪ timer.deadline - timer.pausedAt;
+   19   }
+   20
+
+ ▾ docs/Zeitmessung.md                                               new  +3 −0
+    1 + # Zeitmessung
+    2 +
+    3 + Der Timer speichert das Ende, nicht den Rest.
+ File 1 of 4   ↓ 7 more ────────────────────────────────────────────────────────
+ ❯ i to comment on this line
+ ↑↓ line   n p file   i comment   Esc back   m commit, push          ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeeebb
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ b aaaaaaaaaaaaaaaaaa                                                     cccdd
+        gggggggggggggggggggggggggggggggggggggggggggggggggg
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+jbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbb
+bbbbbbbb
+bbbbbbbb
+bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbmmlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbb
+bbbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaa                                               bbbbbcccdd
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+ bbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ f bbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb          abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  added
+d  removed
+e  needs bold
+f  rule
+g  quiet italic
+h  removed on removed
+i  text on removed
+j  accent
+k  added on added
+l  text on added
+m  quiet on added

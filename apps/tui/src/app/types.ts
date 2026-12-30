@@ -2,7 +2,7 @@
  * What pages and actions are made of. A new area brings a folder with its page and its actions and one line in
  * `areas.ts`. See README.md.
  */
-import type { TerminalEvent } from "../term/types.ts";
+import type { Capabilities, TerminalEvent } from "../term/types.ts";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Hint, Title } from "../ui/blocks/bars.ts";
@@ -158,6 +158,14 @@ export interface Page {
     readonly run: () => void;
     readonly still: () => boolean;
   } | null;
+  /**
+   * The page is the screen of another program. It gets everything between title and hints while it has no line. While
+   * somebody types in it every event goes to it first; what `send` does not take goes on to the table.
+   */
+  readonly shell?: {
+    readonly typing: () => boolean;
+    readonly send: (event: TerminalEvent) => boolean;
+  };
   /** `Esc`. False: there is nothing to step back from inside the page. */
   readonly back?: () => boolean;
   /** Stays open beside or behind the list when the keys go back there. */
@@ -285,6 +293,8 @@ export interface App {
   readonly settings: () => Settings;
   readonly change: (settings: Partial<Settings>) => void;
   readonly overview: () => Overview;
+  /** What the screen can show, after theme and wishes. The same object until it changes. */
+  readonly capabilities: () => Capabilities;
   /** The page the keys go to, sheets aside. */
   readonly page: () => Page;
   /** The thread that thread actions are about: marked in the list, or open. */
@@ -349,6 +359,8 @@ export interface App {
 
 export interface ActionTable {
   readonly all: ReadonlyArray<Action>;
+  /** Commands that come and go with the place. They have no keys. */
+  readonly more: () => ReadonlyArray<Action>;
   readonly find: (id: string) => Action | undefined;
   readonly nameOf: (action: Action) => string;
   readonly keyOf: (action: Action) => string;
@@ -363,4 +375,6 @@ export interface ThreadHistory {
 
 export interface Area {
   readonly actions: ReadonlyArray<Action>;
+  /** Commands for Ctrl+K that only exist here and now, such as those of the project. */
+  readonly more?: (app: App) => ReadonlyArray<Action>;
 }

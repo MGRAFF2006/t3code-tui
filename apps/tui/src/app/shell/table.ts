@@ -1,7 +1,7 @@
 /** Looks things up in the action table. Keys, hints, `?`, `m` and Ctrl+K all come from here. */
 import type { Hint } from "../../ui/blocks/bars.ts";
 import { shownKey } from "../keys.ts";
-import type { Action, ActionTable, App, HintEntry, Possible } from "../types.ts";
+import type { Action, ActionTable, App, Area, HintEntry, Possible } from "../types.ts";
 
 export const possible = (app: App, action: Action): Possible => action.when?.(app) ?? true;
 
@@ -34,7 +34,8 @@ export function actionFor(
   return best;
 }
 
-export function createTable(app: () => App, actions: ReadonlyArray<Action>): ActionTable {
+export function createTable(app: () => App, areas: ReadonlyArray<Area>): ActionTable {
+  const actions = areas.flatMap((area) => area.actions);
   const byId = new Map(actions.map((action) => [action.id, action]));
   if (byId.size !== actions.length) {
     const twice = actions.find((action) => byId.get(action.id) !== action);
@@ -42,6 +43,7 @@ export function createTable(app: () => App, actions: ReadonlyArray<Action>): Act
   }
   return {
     all: actions,
+    more: () => areas.flatMap((area) => area.more?.(app()) ?? []),
     find: (id) => byId.get(id),
     nameOf: (action) => nameOf(app(), action),
     keyOf,

@@ -59,6 +59,8 @@ export interface FilesHost {
   readonly isOut: (file: DiffFile) => boolean;
   readonly repository: () => string | null;
   readonly notes: () => ReadonlyArray<string>;
+  /** The files may have changed since, so nothing but the patch is known about them. */
+  readonly older: () => boolean;
   /** The lines of a file changed their places. */
   readonly moved: (id: string, to: (item: number) => number | null) => void;
 }
@@ -309,6 +311,8 @@ export function createFiles(app: App, ref: ThreadRef, source: DiffSource, host: 
     expand: async (id, where) => {
       const file = find(id);
       if (!file) return null;
+      if (host.older())
+        return "T3 has this file only as it is now, and these changes are older than that.";
       if (file.change === "deleted") return "The file is gone, so there are no other lines.";
       const entry = await load(id);
       if (entry.text === null) {

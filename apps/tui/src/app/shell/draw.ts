@@ -158,8 +158,9 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     boxed = sizedLine(line.state, column.width, Math.max(1, Math.floor(screen / 3)));
     if (boxed !== line.state) line.change(boxed);
   }
-  const foot = height - 1 - (line ? lineHeight(boxed) : 1);
-  const top = small && !ruled ? 1 : 2;
+  const bare = page.shell !== undefined && line === null && sheet === null;
+  const foot = bare ? height : height - 1 - (line ? lineHeight(boxed) : 1);
+  const top = small && !ruled && page.shell === undefined ? 1 : 2;
 
   const dock = page.dock?.() ?? null;
   let raised: Raised | null = sheet ? raise(sheet, column.width, options) : null;
@@ -187,14 +188,19 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       : NO_ROWS;
 
   drawTitle(surface, 0, column, page.title(), options.corner, page.beside?.());
-  if (top === 2)
+  if (active && page.shell?.typing() === true && sheet === null)
+    surface.text(0, 1, "━".repeat(width), { ink: "accent" });
+  else if (top === 2)
     drawRule(
       surface,
       1,
       column,
       [],
       seen.above > 0
-        ? [quiet(`↑ ${seen.above} ${ruled ? "more" : seen.above === 1 ? "line" : "lines"}`)]
+        ? [
+            quiet(`↑ ${seen.above} ${ruled ? "more" : seen.above === 1 ? "line" : "lines"}`),
+            ...(bare && seen.below > 0 ? [quiet(`  ↓ ${seen.below} more`)] : []),
+          ]
         : [],
     );
   if (sheet) {
@@ -208,6 +214,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     drawRule(surface, bottom, column, raised.title, raised.right);
     raised.draw(inColumn(bottom + 1, sheetRows));
   }
+  if (bare) return;
   const own = statusOf(options, column.width, raised ? 0 : seen.below);
   // Without a rule under the title the lower one says what is hidden above.
   const status =

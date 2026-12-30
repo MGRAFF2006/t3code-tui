@@ -19,6 +19,7 @@ const NAMES: Readonly<Record<string, string>> = {
   read: "Reading",
   write: "Writing",
   diff: "Diff",
+  terminal: "Terminal",
 };
 
 /** Every key of the place, also one that cannot work on the marked row. What is only for other places is left out. */

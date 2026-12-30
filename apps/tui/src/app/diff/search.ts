@@ -2,7 +2,7 @@
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import type { Desk } from "./desk.ts";
 import { findIn, type Match } from "./find.ts";
-import { goTo } from "./rows.ts";
+import { clampTop, goTo } from "./rows.ts";
 
 export interface Search {
   readonly line: () => LineState | null;
@@ -37,7 +37,14 @@ export function createSearch(desk: Desk): Search {
         !each.passed &&
         each.comment === null,
     );
-    desk.set(goTo(desk.place(), rows, desk.height(), row));
+    const height = desk.height();
+    const { top } = desk.place();
+    // A match out of sight comes with some lines before it, so it is clear where it stands.
+    const seen = row >= top && row < top + height;
+    const next = goTo(desk.place(), rows, height, row);
+    desk.set(
+      seen ? next : { ...next, top: clampTop(row - Math.floor(height / 3), rows.length, height) },
+    );
   };
 
   return {

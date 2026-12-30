@@ -61,7 +61,8 @@ function recentThreads(app: App): ReadonlyArray<ThreadRow> {
 
 export function openPalette(app: App): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
-  const commands = app.table.all.filter(
+  const offered = [...app.table.more(), ...app.table.all];
+  const commands = offered.filter(
     (action) => app.table.nameOf(action) !== "" && app.table.possible(action) !== false,
   );
   let search: Search | null = null;
