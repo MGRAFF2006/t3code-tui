@@ -120,4 +120,54 @@ describe("renderer", () => {
       "page wheel-down 4,2",
     ]);
   });
+
+  it("shows what is hidden as dots, and a selection still copies it", () => {
+    const chosen: Array<string> = [];
+    const screen = createTestScreen({
+      columns: 30,
+      rows: 2,
+      onSelect: (text) => chosen.push(text),
+    });
+    let mail = "kim@judo.club";
+    screen.renderer.setView((surface) => {
+      surface.selectable({ x: 0, y: 0, width: 30, height: 2 });
+      surface.text(0, 0, `日本 ${mail} 語`);
+    });
+    screen.send();
+    const seen: Array<ReadonlyArray<string>> = [];
+    screen.renderer.configure({
+      hide: (rows) => {
+        seen.push(rows);
+        return rows.flatMap((row, y) =>
+          [...row.matchAll(/\S+@\S+/gu)].map(({ index, 0: { length } }) => ({
+            x: index,
+            y,
+            width: length,
+          })),
+        );
+      },
+    });
+    screen.send();
+    expect(screen.row(0)).toBe("日本 ••••••••••••• 語");
+    expect(seen[0]![0]).toHaveLength(30);
+    // Another address of the same length leaves no trace on the screen.
+    mail = "jo.@judo.club";
+    const { length } = screen.frames;
+    screen.renderer.request("input");
+    screen.send();
+    expect(screen.frames).toHaveLength(length);
+    screen.send(mouse("press", 5, 0), mouse("drag", 17, 0), mouse("release", 17, 0));
+    expect(chosen).toEqual(["jo.@judo.club"]);
+    screen.renderer.configure({ hide: null });
+    screen.send();
+    expect(screen.row(0)).toBe("日本 jo.@judo.club 語");
+  });
+
+  it("never hides half of a wide character", () => {
+    const screen = createTestScreen({ columns: 10, rows: 1 });
+    screen.renderer.setView((surface) => void surface.text(0, 0, "a日本b"));
+    screen.renderer.configure({ hide: () => [{ x: 2, y: 0, width: 2 }] });
+    screen.send();
+    expect(screen.row(0)).toBe("a••••b");
+  });
 });

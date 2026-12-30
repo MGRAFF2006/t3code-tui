@@ -4,6 +4,7 @@ import { adapt, type Forced, forcedFrom, type ThemeOptions } from "./adapt.ts";
 import { Images } from "./image/images.ts";
 import { createLook, difference, type Look } from "./screen/difference.ts";
 import { Grid } from "./screen/grid.ts";
+import { type Hide, hideCells } from "./screen/hide.ts";
 import { exactGeneration } from "./screen/style.ts";
 import { MouseRouter } from "./screen/mouse.ts";
 import { contains, Selection } from "./screen/selection.ts";
@@ -51,7 +52,12 @@ export interface OwnRenderer extends Renderer {
   readonly capabilities: Capabilities;
   /** Who hears of an error that a click caused. Without anybody it is thrown on. */
   onMistake(listener: (cause: unknown) => void): void;
-  configure(options: { readonly theme?: ThemeOptions; readonly nerdFont?: boolean }): void;
+  configure(options: {
+    readonly theme?: ThemeOptions;
+    readonly nerdFont?: boolean;
+    /** Which cells the terminal shows as dots. A selection still copies what is really there. null: none, at no cost. */
+    readonly hide?: Hide | null;
+  }): void;
 }
 
 export function createRenderer(terminal: Terminal, options: RendererOptions = {}): OwnRenderer {
@@ -67,6 +73,9 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
   let view: ((surface: Surface) => void) | null = null;
   let front = new Grid(terminal.columns, terminal.rows);
   let spare = new Grid(terminal.columns, terminal.rows);
+  let hide: Hide | null = null;
+  /** With `hide`: what the terminal shows, and room for the next. `front` keeps what is really there. */
+  let hidden: readonly [shown: Grid, next: Grid] | null = null;
   /** The terminal shows something else than `front`. */
   let unknown = true;
   let cursor: Frame["cursor"] = null;
@@ -127,15 +136,25 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       paint(view);
     }
     if (selection?.apply(spare, frame.rows, frame.selectable) === false) dropSelection();
-    const known = unknown ? null : front;
+    if (hide !== null) {
+      if (hidden?.[0].width !== spare.width || hidden[0].height !== spare.height)
+        hidden = [new Grid(spare.width, spare.height), new Grid(spare.width, spare.height)];
+      hideCells(spare, hidden[1], hide);
+    }
+    const [shown, next] = hidden ?? [front, spare];
+    const known = unknown ? null : shown;
     const changes =
-      difference(known, spare, look) +
-      images.update(frame.images, known, spare, capabilities, encode);
+      difference(known, next, look) +
+      images.update(frame.images, known, next, capabilities, encode);
     const moved =
       cursor?.x !== frame.cursor?.x ||
       cursor?.y !== frame.cursor?.y ||
       cursor?.shape !== frame.cursor?.shape;
-    if (changes === "" && !moved) return;
+    if (changes === "" && !moved) {
+      // What is hidden changed without a trace on the screen. A selection copies it as it is now.
+      if (hidden !== null) [front, spare] = [spare, front];
+      return;
+    }
     if (!terminal.writeFrame(changes, frame.cursor)) {
       images.undo();
       behind = true;
@@ -143,6 +162,7 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
       return;
     }
     [front, spare] = [spare, front];
+    if (hidden !== null) hidden = [hidden[1], hidden[0]];
     cursor = frame.cursor;
     unknown = false;
   }
@@ -282,6 +302,10 @@ export function createRenderer(terminal: Terminal, options: RendererOptions = {}
     configure(next) {
       if (next.theme !== undefined) theme = next.theme;
       if (next.nerdFont !== undefined) nerdFont = next.nerdFont;
+      if (next.hide !== undefined) {
+        ({ hide } = next);
+        hidden = null;
+      }
       redraw();
     },
     selection: {
