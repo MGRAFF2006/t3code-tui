@@ -1,0 +1,89 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ pnpm dev   scoreboard, fix/golden-score                                                                  2 need you ^G
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
+Local: http://localhost:5173/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Esc back   Enter type in it   PgUp scroll   c copy   b open link   x close   t send ^T                      ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                                  cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ aaabbbbb   aaaaabbbbbbbbbbb   aaaabbbbbbb   abbbbb   abbbbbbbbbb   abbbbbb   abbbbbbbb                      abbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  text on marked

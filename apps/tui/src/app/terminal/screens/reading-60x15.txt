@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ pnpm dev                                     2 need you ^G
+────────────────────────────────────────────────────────────
+mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
+Local: http://localhost:5173/
+
+
+
+
+
+
+
+
+
+
+ Esc back   Enter type in it   PgUp scroll       ? all keys
+------------------------------------------------------------
+ aaaaaaaa                                     bbbbbbbbbbbcc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+
+
+
+
+
+
+
+
+
+ aaaccccc   aaaaaccccccccccc   aaaaccccccc       accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  text on marked

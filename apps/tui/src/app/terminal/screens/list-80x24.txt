@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Terminals                                                        2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎$ pnpm dev                                       ~/Projects/scoreboard     now
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1 command running ───────────────────────────────────────────────── 1 terminal
+ Running   Golden score timer drifts after a pause   /home/mathis/Projects/sco…
+ ↑↓ move   Enter open   Esc back                                     ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaa                                                        bbbbbbbbbbbcc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+efgggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhggggghhhg
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ccccccccccccccccc ddddddddddddddddddddddddddddddddddddddddddddddddd cccccccccc
+ iiiiiii                                          ccccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   aaaccccc                                     accccccccc
+--------------------------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent on marked
+f  running bold on marked
+g  text on marked
+h  quiet on marked
+i  running

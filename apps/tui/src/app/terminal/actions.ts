@@ -1,0 +1,152 @@
+/** The way to a terminal, what can be done with one, and the commands of the project. */
+import type { ProjectAction } from "../../client/areas/terminals/types.ts";
+import type { ThreadRef } from "../../client/types.ts";
+import type { Action, App } from "../types.ts";
+import { newId } from "./known.ts";
+import { createTerminalList } from "./list.ts";
+import { openTerminal, runInTerminal } from "./open.ts";
+import type { TerminalPage } from "./page.ts";
+
+const READ = ["terminal:read"];
+
+const terminalOf = (app: App): TerminalPage | null => {
+  const page = app.page();
+  return page.places().includes("terminal") ? (page as TerminalPage) : null;
+};
+const threadOf = (app: App): ThreadRef | null => app.page().thread?.() ?? null;
+const inTerminal = (app: App) => terminalOf(app) !== null;
+const withTerminal = (run: (page: TerminalPage) => void) => (app: App) => {
+  const page = terminalOf(app);
+  if (page) run(page);
+};
+const NO_THREAD = "Open a thread first. A terminal belongs to one.";
+
+export const terminalActions: ReadonlyArray<Action> = [
+  {
+    id: "terminal.toggle",
+    name: (app) => (inTerminal(app) ? "Hide Terminal" : "Terminal"),
+    terms: ["shell", "console", "command line", "bash"],
+    keys: ["ctrl+t"],
+    hint: (app) => (terminalOf(app)?.isTyping() ? "leave the shell" : "terminal"),
+    help: (app) => (inTerminal(app) ? "keys to the shell, and back" : "terminal"),
+    when: (app) => threadOf(app) !== null || NO_THREAD,
+    run: (app, key) => {
+      const page = terminalOf(app);
+      const ref = threadOf(app);
+      if (page && key === undefined) app.leave(page);
+      else if (page?.isTyping()) page.read();
+      else if (page) page.type();
+      else if (ref) openTerminal(app, ref);
+    },
+  },
+  {
+    id: "terminal.new",
+    name: "New Terminal",
+    terms: ["shell"],
+    on: "terminal",
+    when: (app) => threadOf(app) !== null || NO_THREAD,
+    run: (app) => {
+      const ref = threadOf(app);
+      if (!ref) return;
+      const page = terminalOf(app);
+      if (!page) {
+        openTerminal(app, ref, newId(app, ref));
+        return;
+      }
+      page.show(newId(app, ref));
+      page.type();
+    },
+  },
+  {
+    id: "terminal.end",
+    name: "Close Terminal",
+    keys: ["x"],
+    where: READ,
+    on: "terminal",
+    hint: "close",
+    help: "close this terminal",
+    when: inTerminal,
+    run: withTerminal((page) => page.end()),
+  },
+  {
+    id: "terminal.ctrlT",
+    keys: ["t"],
+    where: READ,
+    hint: "send ^T",
+    help: "send ^T to the shell",
+    when: inTerminal,
+    run: withTerminal((page) => page.sendCtrlT()),
+  },
+  {
+    id: "terminal.extend",
+    keys: ["shift+up", "shift+down"],
+    shown: "Shift ↑↓",
+    where: READ,
+    help: "mark several rows",
+    when: inTerminal,
+    run: (app, key) => terminalOf(app)?.extend(key === "shift+up" ? -1 : 1),
+  },
+  {
+    id: "terminal.browse",
+    name: "Open the link in this row",
+    keys: ["b"],
+    where: READ,
+    on: "terminal",
+    hint: "open link",
+    help: "open the link in the row",
+    when: (app) => terminalOf(app)?.link() != null,
+    run: withTerminal((page) => page.browse()),
+  },
+  {
+    id: "terminal.copyAll",
+    name: "Copy everything in this terminal",
+    on: "terminal",
+    when: inTerminal,
+    run: withTerminal((page) => page.copyAll()),
+  },
+  {
+    id: "terminal.clear",
+    name: "Clear Terminal",
+    on: "terminal",
+    when: inTerminal,
+    run: withTerminal((page) => page.clear()),
+  },
+  {
+    id: "terminal.list",
+    name: "Terminals",
+    terms: ["running commands", "shells"],
+    run: (app) => app.push(createTerminalList(app)),
+  },
+];
+
+/** What the project of a thread offers, asked once and again when somebody looks a minute later. */
+const offered = new WeakMap<
+  App["client"],
+  Map<string, { readonly at: number; actions: ReadonlyArray<ProjectAction> }>
+>();
+const KEEP_MS = 60_000;
+
+/** The commands of the project by name, as in the desktop app. */
+export function terminalCommands(app: App): ReadonlyArray<Action> {
+  const ref = threadOf(app);
+  if (!ref) return [];
+  const known = offered.get(app.client) ?? new Map();
+  offered.set(app.client, known);
+  const key = `${ref.environmentId}:${app.rowOf(ref)?.projectId ?? ref.threadId}`;
+  const now = app.clock.now();
+  const before = known.get(key);
+  if (!before || now - before.at > KEEP_MS) {
+    const next = { at: now, actions: before?.actions ?? [] };
+    known.set(key, next);
+    void app.client.projectActions(ref).then((found) => {
+      if (found.ok) next.actions = found.actions;
+      app.redraw("data");
+    });
+  }
+  return known.get(key)!.actions.map((action: ProjectAction): Action => ({
+    id: `project.run.${action.id}`,
+    name: `Run ${action.name}`,
+    terms: [action.command, "project action", "script"],
+    run: () => runInTerminal(app, ref, action),
+  }));
+}

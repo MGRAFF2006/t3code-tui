@@ -143,6 +143,19 @@ function statusOf(
 const titleText = (title: string | ReadonlyArray<Span>) =>
   typeof title === "string" ? title : title.map(({ text }) => text).join("");
 
+function hiddenWords(
+  { above, below }: { readonly above: number; readonly below: number },
+  ruled: boolean,
+  bare: boolean,
+): ReadonlyArray<Span> {
+  const words = [
+    ...(above > 0 ? [`↑ ${above} ${ruled ? "more" : above === 1 ? "line" : "lines"}`] : []),
+    // Other pages say this above their line.
+    ...(bare && below > 0 ? [`↓ ${below} more`] : []),
+  ];
+  return words.length > 0 ? [quiet(words.join("  "))] : [];
+}
+
 /** Draws a page into its part of the screen, down to the row above the hints. */
 export function drawPage(surface: Surface, options: DrawPage): void {
   const { page, active, sheet, small, screen, ruled } = options;
@@ -190,19 +203,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   drawTitle(surface, 0, column, page.title(), options.corner, page.beside?.());
   if (active && page.shell?.typing() === true && sheet === null)
     surface.text(0, 1, "━".repeat(width), { ink: "accent" });
-  else if (top === 2)
-    drawRule(
-      surface,
-      1,
-      column,
-      [],
-      seen.above > 0
-        ? [
-            quiet(`↑ ${seen.above} ${ruled ? "more" : seen.above === 1 ? "line" : "lines"}`),
-            ...(bare && seen.below > 0 ? [quiet(`  ↓ ${seen.below} more`)] : []),
-          ]
-        : [],
-    );
+  else if (top === 2) drawRule(surface, 1, column, [], hiddenWords(seen, ruled, bare));
   if (sheet) {
     // A click beside the sheet closes it, and does nothing else.
     surface.hit({ x: 0, y: top, width, height: Math.max(0, bottom - top) }, (event) => {

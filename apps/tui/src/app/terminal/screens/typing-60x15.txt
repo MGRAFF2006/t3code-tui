@@ -1,0 +1,38 @@
+60x15, cursor 0,4
+------------------------------------------------------------
+ pnpm dev                                        2 need you
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+mathis@homelab-dev:~/Projects/scoreboard$ pnpm dev
+Local: http://localhost:5173/
+
+
+
+
+
+
+
+
+
+
+ ^T leave the shell          all other keys go to the shell
+------------------------------------------------------------
+ aaaaaaaa                                        bbbbbbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+
+
+
+
+
+
+
+
+
+
+
+ aadddddddddddddddd         ddddddddddddddddddddddddddddddd
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  accent
+d  quiet

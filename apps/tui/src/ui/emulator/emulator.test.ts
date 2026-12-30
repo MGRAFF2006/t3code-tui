@@ -75,7 +75,9 @@ describe("emulator", () => {
     expect(screen.row(0)).toBe("edit");
     write(`${CSI}?1049l`);
     expect(screen.row(2)).toBe("row 19");
-    expect(emulator.text()).toContain("row 0\nrow 1\n");
+    expect(emulator.textOf(0, 1)).toBe("row 0\nrow 1");
+    expect(emulator.rows()[7]).toBe("row 7");
+    expect(emulator.rows()).toHaveLength(20);
   });
 
   it("answers a program only while it waits", async () => {

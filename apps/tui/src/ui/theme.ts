@@ -3,7 +3,7 @@
  * terminal's palette if it still means the same there and is as easy to see, otherwise it is ours.
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
-import { exactOf, meaningOf, type Meaning } from "./screen/style.ts";
+import { exactOf, meaningOf, type Meaning, styleNumber } from "./screen/style.ts";
 import type { Ink, Paper } from "./types.ts";
 
 /** What a style becomes for the terminal at hand. */
@@ -168,7 +168,13 @@ export function createTheme(capabilities: Capabilities, painted = false): Theme 
   const byMeaning = mixed
     ? mixedTheme(foreground, background, capabilities)
     : plainTheme(colors !== "none");
-  const theme: Theme = (style) => exactOf(style) ?? byMeaning(style);
+  const theme: Theme = (style) => {
+    const own = exactOf(style);
+    if (own === undefined) return byMeaning(style);
+    if (own.paper === null || own.bg !== null) return own;
+    const { bg, reverse } = byMeaning(styleNumber({ paper: own.paper }));
+    return { ...own, bg, reverse: own.reverse !== reverse };
+  };
   if (!painted) return theme;
   const ground = mixed ? { fg: foreground, bg: background } : PLAIN_GROUND[dark ? "dark" : "light"];
   return (style) => {

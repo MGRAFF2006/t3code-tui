@@ -1,0 +1,414 @@
+/**
+ * A shell of the thread. While its cursor is there every key but Ctrl+T goes to it. Then the letters are commands, and
+ * the shell goes on.
+ */
+import type { ProjectAction } from "../../client/areas/terminals/types.ts";
+import type { ThreadRef } from "../../client/types.ts";
+import type { TerminalEvent } from "../../term/types.ts";
+import { bold, inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { measure } from "../../ui/text/cells.ts";
+import type { Surface } from "../../ui/types.ts";
+import { browse } from "../conversation/browse.ts";
+import { count } from "../format.ts";
+import { nameOf } from "../keys.ts";
+import type { App, HintEntry, Page, PageView } from "../types.ts";
+import { createFind } from "./find.ts";
+import { remember, terminalsOf } from "./known.ts";
+import { type Mark, moveTo, rangeOf, scrollBy, topRow } from "./reading.ts";
+import { openShell, type Shell } from "./shell.ts";
+
+const WHEEL_ROWS = 3;
+const LOADING_AFTER_MS = 300;
+/** What a program gets for a real Ctrl+T, which is ours otherwise. */
+const CTRL_T = "\x14";
+const LINK = /https?:\/\/[^\s"'<>`|)\]}]+/u;
+
+export interface TerminalPage extends Page {
+  readonly thread: () => ThreadRef;
+  readonly id: () => string;
+  readonly isTyping: () => boolean;
+  readonly type: () => void;
+  readonly read: () => void;
+  /** Shows another shell of the thread, or a new one. */
+  readonly show: (id: string, action?: ProjectAction) => void;
+  readonly sendCtrlT: () => void;
+  readonly extend: (by: 1 | -1) => void;
+  readonly clear: () => void;
+  readonly end: () => void;
+  /** The address in the marked rows. */
+  readonly link: () => string | null;
+  readonly browse: () => void;
+  readonly copyAll: () => void;
+}
+
+export function createTerminalPage(
+  app: App,
+  ref: ThreadRef,
+  start: { readonly id: string; readonly action?: ProjectAction },
+): TerminalPage {
+  let { id, action } = start;
+  /** Made with the first frame, because only then its size is known. */
+  let shell: Shell | null = null;
+  let asked = app.clock.now();
+  let typing = true;
+  let mark: Mark = { row: 0, from: null };
+  let columns = 80;
+  let rows = 24;
+
+  const emulator = () => shell?.emulator() ?? null;
+  const height = () => emulator()?.lines().length ?? rows;
+  const set = (next: Mark) => {
+    mark = next;
+    app.redraw();
+  };
+  const find = createFind(
+    () => shell,
+    (row) => {
+      const screen = emulator();
+      if (screen) mark = moveTo(screen, height(), { row, from: null }, row);
+    },
+  );
+
+  const mine = () => terminalsOf(app, ref);
+  /** The list knows what runs in it. A shell that is just starting only knows its own name. */
+  const label = () =>
+    mine().find((row) => row.id === id)?.label ?? shell?.terminal.get().label ?? "Terminal";
+  const row = () => mine().find((each) => each.id === id) ?? null;
+
+  const drop = () => {
+    shell?.close();
+    shell = null;
+    find.leave();
+  };
+  const show = (next: string, run?: ProjectAction) => {
+    drop();
+    id = next;
+    action = run;
+    asked = app.clock.now();
+    mark = { row: 0, from: null };
+    remember(app, ref, id);
+    app.redraw();
+  };
+  const read = () => {
+    if (!typing) return;
+    typing = false;
+    const screen = emulator();
+    // The line somebody was in is what they mean.
+    const at = screen?.cursor()?.y ?? 0;
+    mark = { row: (screen ? topRow(screen) : 0) + at, from: null };
+    app.redraw();
+  };
+  const type = () => {
+    find.leave();
+    typing = true;
+    emulator()?.scrollToEnd();
+    app.focusPage();
+  };
+  /** The next shell of the thread, or back to where the page was opened from. */
+  const goOn = (words: string) => {
+    const others = mine().filter((each) => each.id !== id);
+    const next = others.findLast((each) => each.id < id) ?? others[0];
+    if (next) show(next.id);
+    else app.leave(page);
+    app.say(words);
+  };
+
+  const make = () =>
+    openShell(
+      app,
+      ref,
+      id,
+      { columns, rows },
+      { ...(action && { action }), onEnd: () => goOn(`${label()} ended.`) },
+    );
+
+  const away = () => {
+    const host = app.overview().hosts.find((each) => each.environmentId === ref.environmentId);
+    return host !== undefined && host.phase !== "connected";
+  };
+
+  const send = (event: TerminalEvent): boolean => {
+    if (event.type === "key" && nameOf(event) === "ctrl+t") return false;
+    const screen = emulator();
+    const data =
+      screen === null
+        ? ""
+        : event.type === "key"
+          ? screen.key(event)
+          : event.type === "paste"
+            ? screen.paste(event.text)
+            : "";
+    if (data === "" || shell === null) return event.type === "key" || event.type === "paste";
+    if (away()) {
+      app.fail("The machine is not connected. The shell goes on, but nothing reaches it now.");
+      return true;
+    }
+    screen?.scrollToEnd();
+    shell.terminal.write(data);
+    return true;
+  };
+
+  const textOfMark = () => {
+    const [first, last] = rangeOf(mark);
+    return emulator()?.textOf(first, last) ?? "";
+  };
+
+  const drawFound = (surface: Surface, from: number, top: number) => {
+    const { query, matches } = find.look();
+    const lines = emulator()?.lines() ?? [];
+    for (const match of matches) {
+      const y = match.row - top - from;
+      if (y < 0 || y >= surface.height) continue;
+      const text = (lines[match.row - top]?.spans ?? []).map((span) => span.text).join("");
+      surface.text(
+        measure(text.slice(0, match.at)),
+        y,
+        text.slice(match.at, match.at + query.length),
+        match === find.current() ? { paper: "selected", bold: true } : { underline: true },
+      );
+    }
+  };
+
+  const body = (surface: Surface, view: PageView) => {
+    // A sheet or the line of find covers a part for a while. The shell keeps its size.
+    if (app.isFree() && find.line() === null) ({ width: columns, height: rows } = surface);
+    if (shell === null) shell = make();
+    else shell.fit({ columns, rows });
+    shell.adapt();
+    const screen = emulator();
+    const problem = shell.problem();
+    if (screen === null) {
+      const slow = app.clock.now() - asked >= LOADING_AFTER_MS;
+      const words = problem ?? (away() ? "The machine is not connected." : slow ? "Loading" : "");
+      surface.text(3, 1, words, problem === null ? QUIET : { ink: "failed" }, surface.width - 4);
+      if (!slow) app.clock.later(LOADING_AFTER_MS, () => app.redraw("data"));
+      return { above: 0, below: 0 };
+    }
+    find.look();
+    const lines = screen.lines();
+    const { above, below } = screen.scrolled();
+    const cursor = screen.cursor();
+    const writes = typing && view.active;
+    // With less room than the shell has, the row that matters stays in sight.
+    const wanted = typing ? (cursor?.y ?? lines.length - 1) : mark.row - above;
+    const from = Math.max(0, Math.min(wanted - surface.height + 1, lines.length - surface.height));
+    const area = { x: 0, y: 0, width: surface.width, height: surface.height };
+    const [first, last] = rangeOf(mark);
+    lines.slice(from, from + surface.height).forEach((line, y) => {
+      const at = above + from + y;
+      const isMarked = !typing && view.active && at >= first && at <= last;
+      surface.line(y, isMarked ? { ...line, paper: "marked" } : line);
+    });
+    if (find.line()) drawFound(surface, from, above);
+    if (writes && cursor)
+      // A block is only what the program did not choose. Then the person's own cursor is right.
+      surface.cursor(
+        cursor.x,
+        cursor.y - from,
+        cursor.shape === "block" ? undefined : cursor.shape,
+      );
+    const toProgram = writes && screen.takesMouse();
+    if (!toProgram) surface.selectable(area);
+    surface.hit(area, (event) => {
+      const wheel = event.action === "wheel-up" ? -1 : event.action === "wheel-down" ? 1 : 0;
+      const data = writes ? screen.mouse({ ...event, y: event.y + from }) : null;
+      if (data !== null) {
+        shell?.terminal.write(data);
+        return true;
+      }
+      if (wheel !== 0) set(scrollBy(screen, lines.length, mark, wheel * WHEEL_ROWS));
+      else if (event.action === "press" && event.button === "left") {
+        app.focusPage();
+        if (!typing) set({ row: above + from + event.y, from: null });
+      }
+      return true;
+    });
+    return {
+      above: above + from,
+      below: below + Math.max(0, lines.length - from - surface.height),
+    };
+  };
+
+  const title = () => {
+    const all = mine();
+    const place = all.findIndex((each) => each.id === id);
+    const name = label();
+    const plain = /^Terminal \d+$/u.test(name);
+    const of = all.length > 1 && place >= 0 ? `${place + 1} of ${all.length}` : "";
+    const thread = app.rowOf(ref);
+    const size = shell?.terminal.get().size;
+    const isShared = size != null && (size.columns < columns || size.rows < rows);
+    return {
+      text: plain && of !== "" ? `Terminal ${of}` : name,
+      more: [
+        quiet([plain ? "" : of, thread?.projectTitle, thread?.branch].filter(Boolean).join(", ")),
+        ...(away() ? [inked("   not connected", "woke")] : []),
+        ...(isShared && !away()
+          ? [quiet(`   ${size.columns}x${size.rows}, as small as the smallest viewer`)]
+          : []),
+      ],
+    };
+  };
+
+  const hints = (): ReadonlyArray<HintEntry> => {
+    if (typing) return [{ id: "terminal.toggle", label: "leave the shell" }];
+    if (find.line())
+      return [
+        { id: "page.enter", label: "older" },
+        { keys: "↑↓", label: "older, newer" },
+        { id: "page.back", label: "back" },
+        { id: "page.other", label: "read from here" },
+      ];
+    return [
+      "page.back",
+      { id: "page.enter", label: "type in it" },
+      { keys: "PgUp", label: "scroll" },
+      "page.copy",
+      ...(mine().length > 1 ? [{ id: "page.jump", label: "other terminal" }] : []),
+      "terminal.browse",
+      "terminal.end",
+      "terminal.ctrlT",
+    ];
+  };
+
+  const step = (by: number) => {
+    const screen = emulator();
+    if (screen) set(moveTo(screen, height(), { ...mark, from: null }, mark.row + by));
+  };
+
+  const page: TerminalPage = {
+    key: `terminal:${ref.environmentId}:${ref.threadId}`,
+    place: "wide",
+    thread: () => ref,
+    id: () => id,
+    isTyping: () => typing,
+    type,
+    read,
+    show,
+    title,
+    hints,
+    body,
+    shell: { typing: () => typing, send },
+    places: () =>
+      typing
+        ? ["terminal:write", "terminal"]
+        : find.line()
+          ? ["terminal:find", "terminal"]
+          : ["terminal:read", "terminal", "read"],
+    marked: () => ["terminal"],
+    status: () => ({ left: [bold("Find"), quiet(`  ${find.words()}`)], right: [] }),
+    line: () => {
+      const state = find.line();
+      return state === null
+        ? null
+        : {
+            state,
+            placeholder: "Text in this terminal",
+            focused: true,
+            change: find.change,
+            focus: () => {},
+          };
+    },
+    moves: {
+      step: (by) => {
+        if (find.line()) find.go(by < 0 ? "older" : "newer");
+        else step(by);
+        app.redraw();
+      },
+      turn: (by) => {
+        const screen = emulator();
+        const turn = by * Math.max(1, height() - 2);
+        if (screen) set(scrollBy(screen, height(), { ...mark, from: null }, turn));
+      },
+      edge: (to) => {
+        const screen = emulator();
+        if (!screen) return;
+        if (to === "start") {
+          set(moveTo(screen, height(), { row: 0, from: null }, 0));
+          return;
+        }
+        screen.scrollToEnd();
+        set({ row: topRow(screen) + (screen.cursor()?.y ?? height() - 1), from: null });
+      },
+      jump: (by) => {
+        const all = mine();
+        const at = all.findIndex((each) => each.id === id);
+        const next = all[(at + by + all.length) % Math.max(1, all.length)];
+        if (next && next.id !== id) show(next.id);
+        else app.say("This thread has no other terminal. ^K “New terminal” starts one.");
+      },
+      enter: () => {
+        if (find.line()) find.go("older");
+        else type();
+        app.redraw();
+      },
+      other: () => {
+        find.leave();
+        app.redraw();
+      },
+      copy: () => {
+        const text = textOfMark();
+        const [first, last] = rangeOf(mark);
+        app.copy(text, first === last ? "Line" : count(last - first + 1, "row"));
+      },
+      find: () => {
+        find.begin();
+        app.redraw();
+      },
+    },
+    extend: (by) => {
+      const screen = emulator();
+      if (screen)
+        set(
+          moveTo(screen, height(), { row: mark.row, from: mark.from ?? mark.row }, mark.row + by),
+        );
+    },
+    sendCtrlT: () => {
+      shell?.terminal.write(CTRL_T);
+      type();
+    },
+    clear: () => {
+      const now = shell;
+      if (now) void app.act(() => now.terminal.clear(), { say: "Terminal cleared." });
+    },
+    end: () => {
+      const now = shell;
+      if (!now) return;
+      const name = label();
+      const run = () => void app.act(() => now.terminal.end(), { busy: `Closing ${name}` });
+      if (row()?.running !== true) {
+        run();
+        return;
+      }
+      app.open({
+        kind: "choose",
+        title: `Close terminal “${name}”?`,
+        text: "What runs in it is ended.",
+        answers: [
+          { key: "y", label: "Close it", run },
+          { key: "n", label: "Keep it", run: () => {} },
+        ],
+      });
+    },
+    link: () => LINK.exec(textOfMark())?.[0].replace(/[.,;:!?]+$/u, "") ?? null,
+    browse: () => browse(app, page.link()),
+    copyAll: () => app.copy(emulator()?.rows().join("\n").trimEnd() ?? "", "Everything"),
+    goOn: () =>
+      shell?.problem() == null ? null : { words: "try again", run: () => show(id, action) },
+    back: () => {
+      if (find.line() === null) return false;
+      find.leave();
+      return true;
+    },
+    shown: () => report(true),
+    hidden: () => report(false),
+    close: drop,
+  };
+  /** Programs that want to know whether somebody looks. */
+  const report = (focused: boolean) => {
+    const data = emulator()?.focus(focused) ?? "";
+    if (data !== "" && !away()) shell?.terminal.write(data);
+  };
+  remember(app, ref, id);
+  return page;
+}

@@ -126,6 +126,7 @@ export function fakeTerminals(
             .map((row) => row.id),
         );
       const shell = shellOf(ref, id, size);
+      shell.state.set({ ...shell.state.get(), size });
       const mine = new Set<(chunk: OutputChunk) => void>();
       const write = (data: string) => {
         if (simulation.lost.has(ref.environmentId) || shell.state.get().status !== "running")

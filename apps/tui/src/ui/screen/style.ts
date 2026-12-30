@@ -47,6 +47,8 @@ const UNDERLINE = 0x800;
 export const ICON = 0x1000;
 const LINK_SHIFT = 13;
 const LINKS_MAX = 0x3ffff;
+/** Colours of another program, on a paper of ours where it leaves the background to the terminal. */
+export type ExactStyle = CellStyle & { readonly paper: Paper | null };
 /** A style with exact colours: the rest of the number is its place in a table. */
 const EXACT = 0x80000000;
 const EXACT_MAX = 50_000;
@@ -62,13 +64,13 @@ function linkNumber(link: string): number {
   return links.length - 1;
 }
 
-let exact: Array<CellStyle> = [];
+let exact: Array<ExactStyle> = [];
 const exactNumbers = new Map<string, number>();
 const exactKnown = new WeakMap<Style, { readonly from: number; readonly number: number }>();
 /** Goes up when the table was emptied. Numbers from before mean nothing then, and the screen has to be drawn again. */
 export let exactGeneration = 0;
 
-function exactNumber(cell: CellStyle): number {
+function exactNumber(cell: ExactStyle): number {
   const key = JSON.stringify(cell);
   const known = exactNumbers.get(key);
   if (known !== undefined) return known;
@@ -99,16 +101,25 @@ function exactStyle(
     strike: style.strike === true,
     underline: style.underline === true ? "single" : "none",
     link: style.link ?? null,
+    paper: style.paper ?? null,
   });
   exactKnown.set(style, { from: exactGeneration, number });
   return number;
 }
 
 export const isExact = (value: number) => value >= EXACT;
-export const exactOf = (value: number): CellStyle | undefined =>
+export const exactOf = (value: number): ExactStyle | undefined =>
   value >= EXACT ? exact[value - EXACT] : undefined;
 
 const SELECTED = PAPER_NUMBER.selected;
+
+/** Exact text that comes to stand on a paper. */
+export function exactOnPaper(value: number, below: number): number {
+  const cell = exactOf(value);
+  const paper = exactOf(below)?.paper ?? PAPERS[isExact(below) ? 0 : (below & PAPER) >> 5]!;
+  if (cell === undefined || cell.paper !== null || paper === null) return value;
+  return exactNumber({ ...cell, paper });
+}
 
 /** The same text, selected. Exact colours are swapped instead. */
 export function selectedStyle(value: number): number {
@@ -148,10 +159,10 @@ export interface Meaning {
 export function meaningOf(value: number): Meaning {
   const cell = exactOf(value);
   if (cell !== undefined) {
-    const { bold, italic, strike, underline, link } = cell;
+    const { bold, italic, strike, underline, link, paper } = cell;
     return {
       ink: "text",
-      paper: null,
+      paper,
       bold,
       italic,
       strike,

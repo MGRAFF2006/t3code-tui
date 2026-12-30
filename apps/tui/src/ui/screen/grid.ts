@@ -1,6 +1,6 @@
 /** The cells of one frame. A glyph is a code point, or a number above all code points for longer clusters. */
 import { step, stepEnd, stepWidth } from "../text/cells.ts";
-import { ICON, isExact, PAPER } from "./style.ts";
+import { exactOnPaper, ICON, isExact, PAPER } from "./style.ts";
 
 export const BLANK = 32;
 /** The second cell of a wide character. */
@@ -63,8 +63,10 @@ export class Grid {
     const last = wide ? at + 1 : at;
     if (glyphs[last + 1] === REST) glyphs[last + 1] = BLANK;
     // Text on a marked row stays on the marked row.
-    const inherit = (style & PAPER) === 0 && !isExact(style) && !isExact(styles[at]!);
-    styles[at] = inherit ? style | (styles[at]! & PAPER) : style;
+    if (isExact(style)) styles[at] = exactOnPaper(style, styles[at]!);
+    else if ((style & PAPER) === 0 && !isExact(styles[at]!))
+      styles[at] = style | (styles[at]! & PAPER);
+    else styles[at] = style;
     glyphs[at] = glyph;
     if (!wide) return;
     styles[last] = styles[at]!;

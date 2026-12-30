@@ -49,8 +49,10 @@ export interface Emulator {
   focus(focused: boolean): string;
   /** What to send, or null if the program does not want it. x and y count from the top left of the screen. */
   mouse(event: MouseEvent): string | null;
-  /** Everything, scrollback included, with wrapped rows joined. */
-  text(): string;
+  /** The text of these rows, counted from the start of the scrollback, with wrapped rows joined. */
+  textOf(from: number, to: number): string;
+  /** Every row from the start of the scrollback, for searching. */
+  rows(): ReadonlyArray<string>;
   close(): void;
 }
 
@@ -60,6 +62,8 @@ const SHAPES = ["bar", "block", "underline", "block"] as const;
 /** A program that says "wait, more is coming" and then hangs does not freeze the picture. */
 const LONGEST_WAIT = 500;
 const WHEEL_ROWS = 3;
+/** Ghostty's name for coordinates that count from the start of the scrollback. */
+const SCREEN = 2;
 
 function themeOf({ foreground, background, dark, ...rest }: Capabilities): GhosttyTheme {
   const text = colorOf(foreground ?? (dark ? [228, 230, 235] : [32, 33, 39]));
@@ -68,7 +72,10 @@ function themeOf({ foreground, background, dark, ...rest }: Capabilities): Ghost
   return { foreground: text, background: ground, cursor: text, palette };
 }
 
+const runsFromSource = (url: string) => url.endsWith(".ts");
+
 export async function createEmulator(options: EmulatorOptions): Promise<Emulator> {
+  if (runsFromSource(import.meta.url)) await (await import("./source.ts")).teachImports();
   const { GhosttyTerminalCore } = await import("@t3tools/terminal-ghostty/core");
   let { columns, rows, capabilities } = options;
   let answers = true;
@@ -114,6 +121,14 @@ export async function createEmulator(options: EmulatorOptions): Promise<Emulator
     else if (next.dirtyRows.size === 0) return next;
     shown = next.rowData.map(readRow);
     return next;
+  }
+
+  /** Asks for the selected text and takes the selection away again. */
+  function selected(unwrap: boolean): string {
+    const text = core.selectionText({ unwrap });
+    core.clearSelection();
+    changed();
+    return text;
   }
 
   return {
@@ -210,12 +225,13 @@ export async function createEmulator(options: EmulatorOptions): Promise<Emulator
       // The oldest form has bytes that no text can carry. It ends at column 95, so nobody misses it.
       return report.binary ? "" : report.data;
     },
-    text() {
+    textOf(from, to) {
+      core.setSelection({ x: 0, y: from, tag: SCREEN }, { x: columns - 1, y: to, tag: SCREEN });
+      return selected(true);
+    },
+    rows() {
       core.selectAll();
-      const text = core.selectionText();
-      core.clearSelection();
-      changed();
-      return text;
+      return selected(false).split("\n");
     },
     close: () => core.dispose(),
   };
