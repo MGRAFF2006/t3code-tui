@@ -45,7 +45,7 @@
                                       │                                                                          │
                                       │   All 48 tests pass.                                                     │
                                       │                                                                          │
-                                      │ ± Changed 1 file  +1 −1                                          ^D diff │
+                                      │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
 ──────────────────────────────────────│────────────────────────────────────────────── Opus 5.5, High, Supervised │ File 1 of 4 ─────────────────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ ❯ i to comment on this line
@@ -96,7 +96,7 @@ d                                 ddd c                                         
                                       c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
-                                      c d                 eeeff                                          ddddddd c
+                                      c d                                  eeeff                         ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd c ddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c c ddddddddddddddddddddddddd

@@ -27,7 +27,7 @@
                                                         │
                                                         │                    All 48 tests pass.
                                                         │
-                                                        │                  ± Changed 1 file  +1 −1                                                                            ^D diff
+                                                        │                  ± 1 file changed during this turn  +1 −1                                                           ^D diff
                                                         │
                                                         │───────────────── Options for this thread ─────────────────────────────────────────────────────────────────────────────────────────────────────
                                                         │                    Model             ✓ Claude Opus 5.5
@@ -78,7 +78,7 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  d                 iiijj                                                                            ddddddd
+                                                        c                  d                                  iiijj                                                           ddddddd
                                                         c
                                                         cccccccccccccccccc aaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    ddddddddddddddddddaaaaaaaaaaaaaaaaa
