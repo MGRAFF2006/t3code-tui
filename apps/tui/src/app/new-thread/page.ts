@@ -1,10 +1,19 @@
 /** Ctrl+N: the box and the values a new thread starts with, taken from the thread that was open. */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
-import { choiceFor, fullName, modelGroups, optionWords } from "../options/groups.ts";
+import {
+  choiceFor,
+  fullName,
+  modelGroups,
+  optionWords,
+  PERMISSION_NOTES,
+  permissionGroup,
+  PERMISSIONS,
+} from "../options/groups.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { startingProject } from "./project.ts";
 
@@ -17,7 +26,9 @@ export function createNewThread(app: App, options: { readonly folder: string | n
   const from = startingProject(app, options.folder);
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
-  let model: ModelSelection | null = carried?.model ?? null;
+  let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
+  /** null: as the project is set. */
+  let permissions: RuntimeMode | null = carried?.runtimeMode ?? null;
   let workspace: Workspace = { kind: "project" };
   let branches: ReadonlyArray<Branch> = [];
   let models: Signal<ReadonlyArray<ModelChoice>> | null = null;
@@ -56,7 +67,9 @@ export function createNewThread(app: App, options: { readonly folder: string | n
   const workspaceWords = (): readonly [value: string, note: string] =>
     workspace.kind === "project"
       ? ["Current checkout", current()]
-      : ["New worktree", `from ${workspace.base ?? (mainBranch() || "the default branch")}`];
+      : workspace.kind === "existing"
+        ? ["Existing worktree", workspace.branch ?? workspace.path]
+        : ["New worktree", `from ${workspace.base ?? (mainBranch() || "the default branch")}`];
 
   const start = (stay: boolean) => {
     const text = lineText(line);
@@ -74,7 +87,14 @@ export function createNewThread(app: App, options: { readonly folder: string | n
     void app
       .busy(
         "Starting",
-        app.client.startThread({ environmentId, projectId, text, model, workspace }),
+        app.client.startThread({
+          environmentId,
+          projectId,
+          text,
+          model,
+          workspace,
+          ...(permissions === null ? {} : { runtimeMode: permissions }),
+        }),
       )
       .then((started) => {
         starting = false;
@@ -171,6 +191,15 @@ export function createNewThread(app: App, options: { readonly folder: string | n
               ]
             : []),
           ...branches
+            .filter((branch) => branch.worktree !== null && !branch.current)
+            .map((branch) => ({
+              key: `workspace:existing:${branch.name}`,
+              label: `Worktree of ${branch.name}`,
+              terms: "existing",
+              on: workspace.kind === "existing" && workspace.path === branch.worktree,
+              set: use({ kind: "existing", path: branch.worktree!, branch: branch.name }),
+            })),
+          ...branches
             .filter((branch) => !branch.isDefault)
             .map((branch) => ({
               key: `workspace:${branch.name}`,
@@ -222,6 +251,10 @@ export function createNewThread(app: App, options: { readonly folder: string | n
             app.redraw();
           },
         }),
+        permissionGroup(choice(), permissions, (next) => {
+          permissions = next;
+          app.redraw();
+        }),
       ],
     }),
     moves: {
@@ -239,6 +272,11 @@ export function createNewThread(app: App, options: { readonly folder: string | n
           "Model",
           picked ? fullName(picked) : models ? "Loading" : "",
           picked ? optionWords(picked, model) : "",
+        ],
+        [
+          "Permissions",
+          permissions === null ? "As the project is set" : PERMISSIONS[permissions],
+          permissions === null ? "" : PERMISSION_NOTES[permissions],
         ],
       ];
       const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));

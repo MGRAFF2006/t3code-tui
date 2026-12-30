@@ -1,0 +1,188 @@
+/** What a diff can show, by name, and the pick that changes it. */
+import type { Commit, DiffSource } from "../../client/areas/diffs/types.ts";
+import type { Entry, OpenThread } from "../../client/types.ts";
+import { padded, QUIET } from "../../ui/blocks/text.ts";
+import { SYMBOLS } from "../../ui/icons.ts";
+import { age, clockTime, count } from "../format.ts";
+import type { App, PickRow } from "../types.ts";
+
+type Turn = Extract<Entry, { kind: "changes" }>;
+
+export const turnsOf = ({ entries }: OpenThread): ReadonlyArray<Turn> =>
+  entries.filter((entry): entry is Turn => entry.kind === "changes");
+
+export const sameSource = (one: DiffSource, other: DiffSource): boolean =>
+  JSON.stringify(one) === JSON.stringify(other);
+
+/** The first words of the message a turn answered. */
+function asked({ entries }: OpenThread, turn: Turn): string {
+  const at = entries.indexOf(turn);
+  const message = entries
+    .slice(0, at)
+    .findLast((entry) => entry.kind === "message" && entry.from !== "agent");
+  return message?.kind === "message" ? message.text.trim().split("\n", 1)[0]! : "";
+}
+
+export function sourceTitle(
+  source: DiffSource,
+  base: string | null,
+  commits: ReadonlyArray<Commit>,
+): string {
+  switch (source.kind) {
+    case "turn":
+      return "Turn changes";
+    case "thread":
+      return "Thread changes";
+    case "working":
+      return "Uncommitted";
+    case "branch":
+      return `Against ${source.base ?? base ?? "the main branch"}`;
+    case "commit": {
+      const known = commits.find((commit) => commit.sha === source.sha);
+      return known
+        ? `${known.sha.slice(0, 7)} ${known.subject}`
+        : `Commit ${source.sha.slice(0, 7)}`;
+    }
+  }
+}
+
+const NAMES = 14;
+
+export function pickSource(
+  app: App,
+  input: {
+    readonly now: DiffSource;
+    readonly thread: () => OpenThread;
+    readonly commits: () => ReadonlyArray<Commit>;
+    readonly uncommitted: () => number | null;
+    /** Repositories of the diff that is open, when there are several. */
+    readonly repositories: () => ReadonlyArray<string>;
+    readonly repository: string | null;
+    readonly isRepository: boolean;
+    readonly choose: (source: DiffSource) => void;
+    readonly chooseRepository: (name: string | null) => void;
+    readonly chooseBranch: () => void;
+  },
+): void {
+  const { now, choose, chooseRepository } = input;
+  interface Choice {
+    readonly group: string;
+    readonly label: string;
+    readonly note?: string;
+    readonly right?: string;
+    readonly on: boolean;
+    readonly run: () => void;
+  }
+  const choices = (): ReadonlyArray<Choice> => {
+    const thread = input.thread();
+    const at = app.clock.now();
+    const turns = turnsOf(thread).toReversed();
+    const files = input.uncommitted();
+    const of = (
+      group: string,
+      label: string,
+      source: DiffSource,
+      more: Partial<Choice> = {},
+    ): Choice => ({
+      group,
+      label,
+      on: sameSource(now, source),
+      run: () => choose(source),
+      ...more,
+    });
+    const turnChoices = turns.map((turn, index) =>
+      of(
+        "Turns",
+        index === 0 ? "Last turn" : `Turn at ${clockTime(turn.at)}`,
+        { kind: "turn", runId: turn.runId },
+        {
+          note: asked(thread, turn),
+          right: `${count(turn.files, "file")}  ${age(turn.at, at)}`,
+        },
+      ),
+    );
+    return [
+      ...input.repositories().flatMap((name, index): ReadonlyArray<Choice> => [
+        ...(index === 0
+          ? [
+              {
+                group: "Repository",
+                label: "All of them",
+                on: input.repository === null,
+                run: () => chooseRepository(null),
+              },
+            ]
+          : []),
+        {
+          group: "Repository",
+          label: name === "" ? "This folder" : name,
+          on: input.repository === name,
+          run: () => chooseRepository(name),
+        },
+      ]),
+      ...turnChoices.slice(0, 1),
+      of("Thread", "Everything it changed", { kind: "thread" }),
+      ...(input.isRepository
+        ? [
+            of(
+              "Git",
+              "Uncommitted",
+              { kind: "working" },
+              files === null ? {} : { note: count(files, "file") },
+            ),
+            of("Git", "Against the main branch", { kind: "branch", base: null }),
+            {
+              group: "Git",
+              label: "Against another branch",
+              on: now.kind === "branch" && now.base !== null,
+              ...(now.kind === "branch" && now.base !== null && { note: now.base }),
+              run: input.chooseBranch,
+            },
+          ]
+        : []),
+      ...input.commits().map((commit) =>
+        of(
+          "Commits",
+          `${commit.sha.slice(0, 7)} ${commit.subject}`,
+          { kind: "commit", sha: commit.sha },
+          {
+            right: age(commit.committedAt, at),
+          },
+        ),
+      ),
+      ...turnChoices.slice(1),
+    ];
+  };
+  app.open({
+    kind: "pick",
+    title: "Changes to show",
+    placeholder: "Type to filter: turn, uncommitted, a commit",
+    enter: "show",
+    empty: "Nothing matches.",
+    rows: (query) => {
+      const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
+      let group = "";
+      return choices()
+        .filter(({ group: name, label, note = "" }) => {
+          const text = `${name} ${label} ${note}`.toLowerCase();
+          return words.every((word) => text.includes(word));
+        })
+        .map((choice, index): PickRow => {
+          const first = choice.group !== group;
+          group = choice.group;
+          return {
+            key: `${index}:${choice.label}`,
+            before: [
+              { text: padded(first ? choice.group : "", NAMES), style: QUIET },
+              { text: choice.on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } },
+            ],
+            title: choice.label,
+            bold: choice.on,
+            note: choice.note,
+            right: choice.right,
+            run: choice.run,
+          };
+        });
+    },
+  });
+}

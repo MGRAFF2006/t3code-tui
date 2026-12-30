@@ -34,6 +34,8 @@ export interface Title {
   readonly text: string;
   /** The project, or what else says where this is. */
   readonly where?: string;
+  /** Behind that, in colours of its own: `+42 −11`. */
+  readonly more?: ReadonlyArray<Span>;
 }
 
 /** Below this there is only room for the title itself. */
@@ -48,10 +50,16 @@ export function drawTitle(
 ): void {
   const { x, width } = column;
   const rightWidth = spansWidth(right);
-  const where = title.where && width >= WHERE_FROM ? title.where : "";
-  const room = width - 2 - (rightWidth ? rightWidth + 3 : 0) - (where ? measure(where) + 3 : 0);
+  const where: ReadonlyArray<Span> =
+    width >= WHERE_FROM && (title.where || title.more)
+      ? [quiet(title.where ?? ""), ...(title.more ?? [])]
+      : [];
+  // What stands behind the title may take half of the row, never more.
+  const most = Math.floor(width / 2);
+  const taken = where.length > 0 ? Math.min(most, spansWidth(where)) + 3 : 0;
+  const room = width - 2 - (rightWidth ? rightWidth + 3 : 0) - taken;
   const used = surface.text(x + 1, y, title.text, { bold: true }, room);
-  if (where) surface.text(x + 1 + used + 3, y, where, { ink: "quiet" });
+  if (taken > 0) surface.text(x + 1 + used + 3, y, where, undefined, taken - 3);
   if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
 }
 

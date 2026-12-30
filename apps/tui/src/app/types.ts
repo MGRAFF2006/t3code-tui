@@ -4,6 +4,7 @@
  */
 import type { TerminalEvent } from "../term/types.ts";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Hint, Title } from "../ui/blocks/bars.ts";
 import type { LineState } from "../ui/blocks/line.ts";
 import type { SheetRow } from "../ui/blocks/sheet.ts";
@@ -127,8 +128,8 @@ export interface Page {
   /** One sentence about the marked row, in place of the line. */
   readonly foot?: (width: number) => ReadonlyArray<Span>;
   readonly dock?: () => Dock | null;
-  /** `wide` pages cover the thread list below 160 columns and stand beside the page before them above that. */
-  readonly place?: "main" | "wide";
+  /** `full` pages always have the whole screen. `wide` pages cover the thread list below 160 columns and stand beside the page before them above that. */
+  readonly place?: "main" | "wide" | "full";
   /** The kinds of the marked thing, for `m`: `thread`, `message`. */
   readonly marked?: () => ReadonlyArray<string>;
   /** The thread the page belongs to. */
@@ -136,7 +137,10 @@ export interface Page {
   /** What `^O` can change here. */
   readonly options?: () => OptionSource | null;
   /** What a new thread takes over from this page. */
-  readonly carries?: () => { readonly model: ModelSelection } | null;
+  readonly carries?: () => {
+    readonly model: ModelSelection;
+    readonly runtimeMode?: RuntimeMode;
+  } | null;
   /** What is over the count at the top right, such as `offline`. */
   readonly corner?: () => ReadonlyArray<Span> | null;
   /** Events before anything else sees them. True: done. For suggestions and requests. */
@@ -234,6 +238,8 @@ export interface AskSheet extends SheetBase {
   readonly placeholder: string;
   readonly text?: string;
   readonly enter: string;
+  /** Ctrl+J begins a new line. */
+  readonly multiline?: boolean;
   /** Said above the line. */
   readonly about?: string;
   /** Returns a sentence when the text cannot be used. */
@@ -251,6 +257,12 @@ export interface TextSheet extends SheetBase {
   readonly kind: "text";
   readonly lines: (width: number) => ReadonlyArray<Line>;
   readonly status: string;
+  /** What a letter does here, such as copying it all. */
+  readonly keys?: ReadonlyArray<{
+    readonly key: string;
+    readonly label: string;
+    readonly run: () => void;
+  }>;
   /** Stands where the line is. */
   readonly foot: (width: number) => string;
 }
@@ -295,8 +307,8 @@ export interface App {
   readonly say: (text: string) => void;
   /** A failure stays until a key is pressed. `retry` is what Ctrl+R does. */
   readonly fail: (text: string, retry?: () => void) => void;
-  /** Work that takes time: shown in the status rule until it is done. */
-  readonly busy: <A>(words: string, work: Promise<A>) => Promise<A>;
+  /** Work that takes time. Words that change are asked again each second. Shown in the status rule until it is done. */
+  readonly busy: <A>(words: string | (() => string), work: Promise<A>) => Promise<A>;
   /** The words of `busy` while something takes time. */
   readonly working: () => string | null;
   /** Waits for a result and says what failed. */
@@ -317,7 +329,11 @@ export interface App {
   readonly table: ActionTable;
   readonly history: ThreadHistory;
   /** What Ctrl+Z takes back. */
-  readonly undo: { readonly possible: () => boolean; readonly run: () => void };
+  readonly undo: {
+    readonly possible: () => boolean;
+    readonly run: () => void;
+    readonly push: (step: () => Promise<Result>) => void;
+  };
   /** Two presses of Ctrl+C: the first says what the second will do. */
   readonly arm: (words: string, run: () => void, still: () => boolean) => void;
   /** The failure on the screen can be tried again. */

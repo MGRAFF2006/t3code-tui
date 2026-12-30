@@ -5,14 +5,14 @@
 
  ❯ Restore the snapshot and watch it.                 20:54
 
- ▸ Working                                            20:54
+ ▾ Ran 2 commands                             20:54      3s
+     Ran     zfs list -t snapshot tank/backup          1.5s
+     Ran     tail -n 20 /var/log/restore.log           1.5s
 
- ▸ Ran tail                                   20:54  5m 57s
-
- ▸ Tasks 1 of 3  Watch the restore
+ ▸ Tasks 1 of 3  Watch the restore            20:54
 
  ❯ When it is done, compare the checksums.           queued
- ○ Reconnecting to laptop ──────────────────────── Opus 5.5
+ ○ laptop is offline ───────────────────────────── Opus 5.5
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^S send later   ^R try now   Esc read
 ------------------------------------------------------------
@@ -21,14 +21,14 @@
 
  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ccccc
 
- c ccccccc                                            ccccc
+ c cccccccccccccc                             ccccccccccccc
+     cccccccc                                          cccc
+     cccccccc                                          cccc
 
- c cccccccc                                   ccccccccccccc
-
- c ccccccccccccccccccccccccccccccc
+ c             ccccccccccccccccccc            ccccccccccccc
 
  c ccccccccccccccccccccccccccccccccccccccc           cccccc
- dddddddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeee cccccccc
+ ddddddddddddddddddd eeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccc
  f
  aaaaaccccccccccc   aaccccccccccc   aacccccccc   aaaccccc
 ------------------------------------------------------------

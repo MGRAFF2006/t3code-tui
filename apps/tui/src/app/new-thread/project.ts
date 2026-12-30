@@ -1,9 +1,16 @@
 /** Which project a new thread belongs to when nobody said so. */
-import type { Project } from "../../client/types.ts";
+import type { Project, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
 const inside = (folder: string, path: string) =>
   folder === path || folder.startsWith(path.endsWith("/") ? path : `${path}/`);
+
+export const projectOf = (app: App, row: ThreadRow | null): Project | null =>
+  app
+    .overview()
+    .projects.find(
+      (project) => project.environmentId === row?.ref.environmentId && project.id === row.projectId,
+    ) ?? null;
 
 export function startingProject(
   app: App,
@@ -11,13 +18,7 @@ export function startingProject(
 ): { readonly project: Project; readonly why: string } | null {
   const { projects, threads } = app.overview();
   const own = projects.filter((project) => !project.scratch);
-  // A thread row only names its project, and names can repeat between machines.
-  const ofThread = (row = app.target()) =>
-    row &&
-    projects.find(
-      (project) =>
-        project.environmentId === row.ref.environmentId && project.title === row.projectTitle,
-    );
+  const ofThread = (row = app.target()) => projectOf(app, row);
   const open = app.openKey() === null ? null : ofThread();
   if (open) return { project: open, why: "from the open thread" };
   const here =

@@ -1,67 +1,64 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
-──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 5 lines
-   Größere Anzeige für 日本語 names…   1h │   The drift came from restarting the interval on every resume. Each restart
- ! Add keyboard control for penalti…  11m │   dropped the part of a second that had already passed.
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 10 lines
+   Größere Anzeige für 日本語 names…   1h │   - `Timer` now stores the deadline and derives the rest from it.
+ ! Add keyboard control for penalti…  11m │   - Pausing keeps the exact remainder in milliseconds.
  ? Which date format for the traini…  19m │
- $ Watch the restore run               5m │   - `Timer` now stores the deadline and derives the rest from it.
- ✗ Nightly backup check fails on pr…  43m │   - Pausing keeps the exact remainder in milliseconds.
-▎  Golden score timer drifts after…   30m │
- ◷ Plan the switch to ZFS mirrors      2d │     export function remaining(timer: Timer, now: number) {
-   Move member list to server rende…   2h │       return timer.pausedAt === null ? timer.deadline - now :
-   Refactor the alert rules            1d │   ↪ timer.deadline - timer.pausedAt;
-                                          │     }
- ▸ 1 snoozed   ▸ 61 settled               │
-                                          │   Case        Before   After
+ $ Watch the restore run               5m │     export function remaining(timer: Timer, now: number) {
+ ✗ Nightly backup check fails on pr…  43m │       return timer.pausedAt === null ? timer.deadline - now :
+▎  Golden score timer drifts after…   30m │   ↪ timer.deadline - timer.pausedAt;
+ ◷ Plan the switch to ZFS mirrors      2d │     }
+   Move member list to server rende…   2h │
+   Refactor the alert rules            1d │   Case        Before   After
                                           │   ──────────────────────────
-                                          │   1 pause      0.9 s    0 ms
+ ▸ 1 snoozed   ▸ 61 settled               │   1 pause      0.9 s    0 ms
                                           │   12 pauses   10.7 s    0 ms
                                           │
                                           │   All 48 tests pass.
                                           │
-                                          │ ± Changed 1 file  +1 −1
+                                          │ ± Changed 1 file  +1 −1                                             ^D diff
                                           │
                                           │ Keys ───────────────────────────────────────────────────────────────────────
                                           │   Everywhere                          Reading
                                           │   ^G      next that needs you         ↑↓      move (also j k)
                                           │   ^K      threads and commands        Enter   open or close
                                           │   ^N      new thread                  n p     next, previous that matters
-                                          │   ^O      model and options           Space   page (also PgUp PgDn)
-                                          │   ^Q      quit, agents go on          g G     start, end
-                                          │   ^Z      undo                        Tab     write, and back to reading
-                                          │   ^R      retry, resume, reconnect    c       copy
-                                          │                                       Esc     one place back
-                                          │                                       + -     width of the thread list
+                                          │   ^D      diff, and back              Space   page (also PgUp PgDn)
+                                          │   ^O      model and options           g G     start, end
+                                          │   ^F      find                        Tab     write, and back to reading
+                                          │   ^Q      quit, agents go on          c       copy
+                                          │   ^Z      undo                        Esc     one place back
+                                          │   ^R      retry, resume, reconnect    + -     width of the thread list
                                           │                                       w       hide or show the thread list
                                           │                                       m       all actions for the marked o…
                                           │                                       s z     settle, snooze
+                                          │                                       ^V      paste an image
+                                          │                                       a       open or close all calls of t…
+                                          │                                       b       open in the browser
                                           │
 ──────────────────────────────────────────│ ^ means Ctrl ───────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score             │ ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c   ddfffffff                aaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ g ddddddddddddddddddddd               dd c     hhhhhh hhhhhhhh
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c       hhhhhh
+d                                     ddd c   dd
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
    ddddddddddddddddddddddddddddddddd   dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- f ddddddddddddddddddddd               dd c   ddggggggg                aaaaaaaa
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   dd
-d                                     ddd c
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c     jjjjjj jjjjjjjj
-   ddddddddddddddddddddddddddddddddd   dd c       jjjjjj
-   dddddddddddddddddddddddd            dd c   dd
-                                          c
- ddddddddddd   dddddddddddd               c
-                                          c   aaaa        aaaaaa   aaaaa
+   dddddddddddddddddddddddd            dd c   aaaa        aaaaaa   aaaaa
                                           c   cccccccccccccccccccccccccc
+ ddddddddddd   dddddddddddd               c
                                           c
                                           c
                                           c
                                           c
-                                          c
-                                          c d
+                                          c d                 kkkll                                             ddddddd
                                           c
                                           c aaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   dddddddddd                          ddddddd
@@ -72,6 +69,9 @@ d                                     ddd c
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
+                                          c   aaaaaaaa                            aaaaaaaa
+                                          c   aaaaaaaa                            aaaaaaaa
+                                          c                                       aaaaaaaa
                                           c                                       aaaaaaaa
                                           c                                       aaaaaaaa
                                           c                                       aaaaaaaa
@@ -87,8 +87,10 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  running bold
-g  code
-h  failed bold
-i  woke bold
-j  keyword
+f  code
+g  running bold
+h  keyword
+i  failed bold
+j  woke bold
+k  added
+l  removed

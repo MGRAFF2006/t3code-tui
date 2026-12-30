@@ -132,7 +132,8 @@ function statusOf(
   const { left, right } = page.status(width);
   const state = busy === null ? left : [inked(busy, "working")];
   if (below === 0) return { left: state, right };
-  const more = `${state.length > 0 ? "   " : ""}↓ ${below} more, End for latest`;
+  const latest = page.stays ? ", End for latest" : "";
+  const more = `${state.length > 0 ? "   " : ""}↓ ${below} more${latest}`;
   return { left: [...state, quiet(more)], right };
 }
 
@@ -143,7 +144,8 @@ const titleText = (title: string | ReadonlyArray<Span>) =>
 export function drawPage(surface: Surface, options: DrawPage): void {
   const { page, active, sheet, small, screen, ruled } = options;
   const { width, height } = surface;
-  const column: Column = columnOf(width);
+  const column: Column =
+    page.place === "wide" || page.place === "full" ? { x: 0, width } : columnOf(width);
   const inColumn = (y: number, rows: number) =>
     surface.sub({ x: column.x, y, width: column.width, height: rows });
 

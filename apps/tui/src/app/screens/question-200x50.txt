@@ -34,22 +34,22 @@
                                                         │
                                                         │
                                                         │
+                                                        │
+                                                        │
                                                         │                  ❯ Build the training calendar page.                                                                  20:40
                                                         │
-                                                        │                  ▸ Working                                                                                            20:40
-                                                        │
-                                                        │                  ▸ How should training dates look? · Which groups get their own colour?                      20:40  19m 57s
+                                                        │                  ▸ How should training dates look? · Which groups get their own colour?                       20:40
                                                         │
                                                         │───────────────── ? Awaiting Input  1 of 2 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                         │                    How should training dates look?
                                                         │
-                                                        │                    1  Di, 14.01.  Short, as on the club's paper plan
-                                                        │                    2  2027-01-14  ISO, sorts well
-                                                        │                    3  Dienstag, 14. Januar  Long, best on phones
+                                                        │                    1  Di, 14.01.           Short, as on the club's paper plan
+                                                        │                    2  2027-01-14           ISO, sorts well
+                                                        │                    3  Dienstag, 14. Januar Long, best on phones
                                                         │
 ────────────────────────────────────────────────────────│───────────────── Waiting for you, 19m ─────────────────────────────────────────────────────────── GPT-5.4, High, Supervised ──────────────────
  judo-club-site  Awaiting Input                         │                  ❯ Tab to type your answer
- 1 2 3 answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
+ 1 2 3 answer   Tab type an answer   ←→ questions   ^C^C stop   Esc read                                                                                                                     ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddddddd                               eeeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -85,22 +85,22 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
                                                         c
                                                         c
                                                         c
+                                                        c
+                                                        c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                  ddddd
                                                         c
-                                                        c                  d ddddddd                                                                                            ddddd
-                                                        c
-                                                        c                  d dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd                      dddddddddddddd
+                                                        c                  d dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd                       ddddddddddddd
                                                         c
                                                         cccccccccccccccccc eeeeeeeeeeeeeeeedddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                                                         c
-                                                        c                    aaa          dddddddddddddddddddddddddddddddddddd
-                                                        c                    aaa          ddddddddddddddddd
-                                                        c                    aaa                    dddddddddddddddddddddd
+                                                        c                    aaa                     dddddddddddddddddddddddddddddddddd
+                                                        c                    aaa                     ddddddddddddddd
+                                                        c                    aaa                     dddddddddddddddddddd
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjj ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd cccccccccccccccccc
                jjjjjjjjjjjjjjjj                         c                  c ddddddddddddddddddddddd
- aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                                                                                                     addddddddd
+ aaaaaddddddd   aaaddddddddddddddd   aadddddddddd   aaaaddddd   aaaddddd                                                                                                                     addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

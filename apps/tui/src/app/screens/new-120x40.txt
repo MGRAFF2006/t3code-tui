@@ -21,9 +21,9 @@
                                           │   Project       scoreboard          from the marked thread
                                           │   Workspace     Current checkout    main
                                           │   Model         Claude Opus 5.5     High
+                                          │   Permissions   As the project is set
                                           │
                                           │   ^O changes any of these
-                                          │
                                           │
                                           │
                                           │
@@ -62,9 +62,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   eeeeeeeeeeeeee                    eeeeeeeeeeeeeeeeeeeeee
                                           c   eeeeeeeeeeeeee                    eeee
                                           c   eeeeeeeeeeeeee                    eeee
+                                          c   eeeeeeeeeeeeee
                                           c
                                           c   aaeeeeeeeeeeeeeeeeeeeee
-                                          c
                                           c
                                           c
                                           c

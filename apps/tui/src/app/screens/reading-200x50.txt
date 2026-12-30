@@ -21,35 +21,35 @@
                                                         │
                                                         │
                                                         │
-                                                        │
-                                                        │
                                                         │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
                                                         │                    it.
                                                         │
+                                                        │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
+                                                        │
                                                         │                  ▸ Worked for 16s                                                                                     20:29
                                                         │
-                                                        │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
-                                                        │                    that had already passed.
+                                                        │                 ▎  The drift came from restarting the interval on every resume. Each restart dropped the part of a second
+                                                        │                 ▎  that had already passed.
+                                                        │                 ▎
+                                                        │                 ▎  - `Timer` now stores the deadline and derives the rest from it.
+                                                        │                 ▎  - Pausing keeps the exact remainder in milliseconds.
+                                                        │                 ▎
+                                                        │                 ▎    export function remaining(timer: Timer, now: number) {
+                                                        │                 ▎      return timer.pausedAt === null ? timer.deadline - now : timer.deadline - timer.pausedAt;
+                                                        │                 ▎    }
+                                                        │                 ▎
+                                                        │                 ▎  Case        Before   After
+                                                        │                 ▎  ──────────────────────────
+                                                        │                 ▎  1 pause      0.9 s    0 ms
+                                                        │                 ▎  12 pauses   10.7 s    0 ms
+                                                        │                 ▎
+                                                        │                 ▎  All 48 tests pass.
                                                         │
-                                                        │                    - `Timer` now stores the deadline and derives the rest from it.
-                                                        │                    - Pausing keeps the exact remainder in milliseconds.
-                                                        │
-                                                        │                      export function remaining(timer: Timer, now: number) {
-                                                        │                        return timer.pausedAt === null ? timer.deadline - now : timer.deadline - timer.pausedAt;
-                                                        │                      }
-                                                        │
-                                                        │                    Case        Before   After
-                                                        │                    ──────────────────────────
-                                                        │                    1 pause      0.9 s    0 ms
-                                                        │                    12 pauses   10.7 s    0 ms
-                                                        │
-                                                        │                    All 48 tests pass.
-                                                        │
-                                                        │                 ▎± Changed 1 file  +1 −1
+                                                        │                  ± Changed 1 file  +1 −1                                                                            ^D diff
                                                         │
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
  scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
- ↑↓ move   Enter open   c copy   s settle   Tab write   Esc threads   n p your messages                                                                                                      ? all keys
+ ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -72,35 +72,35 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c
-                                                        c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
                                                         c                    aaa
                                                         c
+                                                        c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                                        c
                                                         c                  d dddddddddddddd                                                                                     ddddd
                                                         c
+                                                        c                 i
+                                                        c                 i
+                                                        c                 i
+                                                        c                 i  ddjjjjjjj                aaaaaaaa
+                                                        c                 i  dd
+                                                        c                 i
+                                                        c                 i    kkkkkk kkkkkkkk
+                                                        c                 i      kkkkkk
+                                                        c                 i
+                                                        c                 i
+                                                        c                 i  aaaa        aaaaaa   aaaaa
+                                                        c                 i  cccccccccccccccccccccccccc
+                                                        c                 i
+                                                        c                 i
+                                                        c                 i
+                                                        c                 i
                                                         c
-                                                        c
-                                                        c
-                                                        c                    ddiiiiiii                aaaaaaaa
-                                                        c                    dd
-                                                        c
-                                                        c                      jjjjjj jjjjjjjj
-                                                        c                        jjjjjj
-                                                        c
-                                                        c
-                                                        c                    aaaa        aaaaaa   aaaaa
-                                                        c                    cccccccccccccccccccccccccc
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c                 kd
+                                                        c                  d                 lllmm                                                                            ddddddd
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
            dddddddddddddddddd                           c                  c ddddddddddddddddddddddddddddddddddddddddddd
- aaddddd   aaaaaddddd   addddd   addddddd   aaadddddd   aaadddddddd   aaadddddddddddddd                                                                                                      addddddddd
+ aaddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                                                                                                      addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
@@ -110,6 +110,8 @@ e  needs bold
 f  running bold
 g  failed bold
 h  woke bold
-i  code
-j  keyword
-k  accent
+i  accent
+j  code
+k  keyword
+l  added
+m  removed

@@ -33,7 +33,12 @@ const PAGE = 8;
 export const openSheet = (sheet: Sheet): OpenSheet => ({
   sheet,
   pick: sheet.kind === "choose" ? CHOOSE_START : PICK_START,
-  line: hasLine(sheet) ? createLine({ text: sheet.text ?? "" }) : null,
+  line: hasLine(sheet)
+    ? createLine({
+        text: sheet.text ?? "",
+        multiline: sheet.kind === "ask" && sheet.multiline === true,
+      })
+    : null,
   problem: null,
 });
 
@@ -120,6 +125,10 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       submit(open, host);
       return true;
     }
+    if (sheet.kind === "text" && plain) {
+      sheet.keys?.find(({ key }) => key === event.key)?.run();
+      return true;
+    }
     if (sheet.kind === "choose" && plain) {
       const index = sheet.answers.findIndex((answer) => answer.key === event.key);
       if (index >= 0) choose(open, index, host);
@@ -148,9 +157,20 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
   const move: Hint = { keys: "↑↓", label: "move" };
   if (sheet.kind === "pick")
     return [enter(sheet.enter ?? "choose"), move, ...(sheet.hints ?? []), out];
-  if (sheet.kind === "ask") return [enter(sheet.enter), ...(sheet.hints ?? []), out];
+  if (sheet.kind === "ask")
+    return [
+      enter(sheet.enter),
+      ...(sheet.multiline ? [{ keys: "^J", label: "new line" }] : []),
+      ...(sheet.hints ?? []),
+      out,
+    ];
   if (sheet.kind === "form") return [enter("change"), move, ...(sheet.hints ?? []), out];
-  if (sheet.kind === "text") return [out, ...(sheet.hints ?? [])];
+  if (sheet.kind === "text")
+    return [
+      ...(sheet.keys ?? []).map(({ key, label, run }) => ({ keys: key, label, run })),
+      out,
+      ...(sheet.hints ?? []),
+    ];
   return [
     { keys: sheet.answers.map(({ key }) => key).join(" "), label: sheet.verb ?? "choose" },
     ...(sheet.hints ?? []),

@@ -7,11 +7,11 @@
  ? Which date format for the training…  judo-club-site  19m
    ↓ 6 more
  ▸ 1 snoozed   ▸ 61 settled
- Snooze until ──────────────────────────────────────────────
-   1  1 hour          22:00
-   2  3 hours         Tomorrow 00:00
-   3  Tomorrow        09:00
-   4  Next week       Monday 09:00
+ Snooze ────────────────────────────────────────────────────
+   1  In 1 hour     22:00
+   2  In 3 hours    00:00
+   3  Tomorrow      09:00
+   4  Indefinitely
 ────────────────────────────────────────────────────────────
  scoreboard  Pinned
  1 2 3 4 choose   Esc back                       ? all keys
@@ -23,11 +23,11 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd
    dddddddd
  ddddddddddd   dddddddddddd
- aaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccc
-   aaa              ddddddd
-   aaa              dddddddddddddddd
-   aaa              ddddddd
-   aaa              dddddddddddddd
+ aaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccc
+   aaa            ddddddd
+   aaa            ddddddd
+   aaa            ddddddd
+   aaa
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddd
  aaaaaaaddddddd   aaaddddd                       addddddddd

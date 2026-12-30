@@ -1,0 +1,98 @@
+/** The repository of a thread's folder, for actions that start on other pages too. */
+import type { Git, GitDone, GitState } from "../../client/areas/git/types.ts";
+import type { ThreadRef } from "../../client/types.ts";
+import type { Line } from "../../ui/types.ts";
+import { paragraph } from "../../ui/blocks/text.ts";
+import { running } from "../format.ts";
+import type { App } from "../types.ts";
+
+export interface Repository {
+  readonly state: () => GitState;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly git: Git;
+  /** Runs one step with its progress in the status rule and says what came of it. */
+  readonly run: (words: string, work: (git: Git) => Promise<GitDone>) => Promise<GitDone>;
+  /** Stops watching once nothing runs any more. */
+  readonly close: () => void;
+}
+
+/** `Pushing  pre-push: 41 tests passed  12s`: what runs, what its hook says, and how long already. */
+export function progress(app: App, state: GitState, words: string): string {
+  const now = state.running;
+  if (!now) return words;
+  const label = now.label.replace(/(?:\.{3}|…)$/u, "");
+  const hook = now.hook ? `, ${now.hook} hook` : "";
+  const spent = now.startedAt > 0 ? `  ${running(now.startedAt, app.clock.now())}` : "";
+  const output = now.output ? `  ${now.output.trim()}` : "";
+  return `${label}${hook}${spent}${output}`;
+}
+
+/** A refusing hook says why in its own words, so all of them are there to read and to copy. */
+function showOutput(app: App, title: string, output: string): void {
+  const text = output.trimEnd();
+  let known: { readonly width: number; readonly lines: ReadonlyArray<Line> } | null = null;
+  app.open({
+    kind: "text",
+    title,
+    status: "Nothing was committed or pushed by this step",
+    foot: () => "This is what the repository's own check printed.",
+    keys: [{ key: "c", label: "copy", run: () => app.copy(text, "Output") }],
+    lines: (width) => {
+      if (known?.width !== width) known = { width, lines: paragraph(text, width) };
+      return known.lines;
+    },
+  });
+}
+
+export function openRepository(app: App, ref: ThreadRef): Repository {
+  const git = app.client.git(ref);
+  let busy = false;
+  let closing = false;
+  const finish = () => {
+    if (closing && !busy) git.close();
+  };
+  return {
+    state: git.get,
+    subscribe: git.subscribe,
+    git,
+    run: async (words, work) => {
+      busy = true;
+      const done = await app.busy(() => progress(app, git.get(), words), work(git));
+      busy = false;
+      finish();
+      if (done.ok) app.say(done.detail ? `${done.title}  ${done.detail}` : done.title);
+      else if (done.output) {
+        showOutput(app, done.message, done.output);
+      } else app.fail(done.message);
+      return done;
+    },
+    close: () => {
+      closing = true;
+      finish();
+    },
+  };
+}
+
+/** Waits until the state of the repository is known, then goes on with it. */
+export function withRepository(
+  app: App,
+  ref: ThreadRef,
+  use: (repository: Repository) => Promise<unknown> | void,
+): void {
+  const repository = openRepository(app, ref);
+  let stop = () => {};
+  const look = () => {
+    const { loading, problem } = repository.state();
+    if (loading) return;
+    stop();
+    stop = () => {};
+    if (problem !== null) {
+      app.fail(problem);
+      repository.close();
+      return;
+    }
+    void Promise.resolve(use(repository)).finally(repository.close);
+  };
+  stop = repository.subscribe(look);
+  look();
+}

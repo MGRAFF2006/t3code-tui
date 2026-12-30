@@ -1,7 +1,12 @@
 80x24, cursor 3,22
 --------------------------------------------------------------------------------
  Golden score timer drifts after a pause   scoreboard                   offline
-───────────────────────────────────────────────────────────────────── ↑ 6 lines
+───────────────────────────────────────────────────────────────────── ↑ 3 lines
+   New since you left, 30m ago ────────────────────────────────────────────────
+
+ ▸ Worked for 16s                                                         20:29
+
+   The drift came from restarting the interval on every resume. Each restart
    dropped the part of a second that had already passed.
 
    - `Timer` now stores the deadline and derives the rest from it.
@@ -15,18 +20,18 @@
    Case        Before   After
    ──────────────────────────
    1 pause      0.9 s    0 ms
-   12 pauses   10.7 s    0 ms
 
-   All 48 tests pass.
-
- ± Changed 1 file  +1 −1
-
- ○ Reconnecting to homelab-dev ───────────────────── Opus 5.5, High, Supervised
+ ○ Reconnecting to homelab-dev   ↓ 5 more, End for late… ─── last contact 21:00
  ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^O options          ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                   ccccccc
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ b bbbbbbbbbbbbbb                                                         bbbbb
+
+
 
 
    bbeeeeeee                aaaaaaaa
@@ -41,12 +46,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    dddddddddddddddddddddddddd
 
 
-
-
-
- b
-
- ggggggggggggggggggggggggggggg ddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
+ gggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbb ddd bbbbbbbbbbbbbbbbbb
  h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbbbbb          aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------

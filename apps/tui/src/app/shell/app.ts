@@ -51,7 +51,8 @@ export function createApp(options: AppOptions): RunningApp {
   const redraw = (reason: "input" | "data" = "input") => renderer.request(reason);
   const feedback = createFeedback(clock, redraw);
   let sheets: ReadonlyArray<OpenSheet> = [];
-  let busy: string | null = null;
+  let busy: string | (() => string) | null = null;
+  const busyWords = () => (typeof busy === "function" ? busy() : busy);
   let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
   let title = "";
@@ -158,7 +159,7 @@ export function createApp(options: AppOptions): RunningApp {
         redraw();
       }
     },
-    working: () => busy,
+    working: busyWords,
     act: async (work, done = {}) => {
       const working = work();
       // Most answers come at once. Only what takes longer says so.
@@ -194,6 +195,7 @@ export function createApp(options: AppOptions): RunningApp {
     history: { keys: () => visited },
     undo: {
       possible: undo.possible,
+      push: undo.push,
       run: () => {
         const step = undo.take();
         if (step) void app.act(step, { say: "Undone." });
@@ -235,7 +237,8 @@ export function createApp(options: AppOptions): RunningApp {
   };
 
   const schedule = (pages: ReadonlyArray<Page>) => {
-    const every = pages.some((page) => page.ticking?.()) ? SECOND : MINUTE;
+    const every =
+      typeof busy === "function" || pages.some((page) => page.ticking?.()) ? SECOND : MINUTE;
     if (stopTick !== null && tickEvery === every) return;
     stopTick?.();
     tickEvery = every;
@@ -275,11 +278,13 @@ export function createApp(options: AppOptions): RunningApp {
     const inList = stack.focus() === "list";
     const top = stack.top();
     const wide = top?.place === "wide";
+    const full = top?.place === "full" && !inList;
     const before = stack.before();
     const bottom = noticeRows(width);
     const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
       wide,
+      full,
       before: before !== null,
     });
     const sheet = sheets.at(-1) ?? null;
@@ -294,7 +299,7 @@ export function createApp(options: AppOptions): RunningApp {
         small,
         screen: height,
         corner: layout.beside !== null && page === before ? [] : corner(page),
-        busy: options.active ? busy : null,
+        busy: options.active ? busyWords() : null,
         ruled: page === list,
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,
@@ -377,11 +382,17 @@ export function createApp(options: AppOptions): RunningApp {
   }
 
   const lost = new Set<string>();
+  const told = new Set<string>();
   const offOverview = client.overview.subscribe(() => {
     for (const { environmentId, label, phase } of client.overview.get().hosts)
       if (phase === "reconnecting") lost.add(environmentId);
       else if (phase === "connected" && lost.delete(environmentId) && !feedback.notice())
         app.say(`${label} is back.`);
+    for (const { environmentId, notice } of client.overview.get().hosts)
+      if (notice !== null && !told.has(environmentId) && !feedback.notice()) {
+        told.add(environmentId);
+        app.say(notice);
+      }
     redraw("data");
   });
   const offEvents = terminal.onEvent((event) => {

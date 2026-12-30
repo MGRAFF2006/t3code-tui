@@ -22,7 +22,7 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- scoreboard  Pinned
+ scoreboard  Opus 5.5  Pinned
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa                                                 bbbbbbbbbbbbbbbbbbbbbb
@@ -47,7 +47,7 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffeeeeeeeffe
 
 
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-           bbbbbbbb
+           bbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb     abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

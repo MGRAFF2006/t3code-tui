@@ -22,7 +22,7 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- judo-club-site  Awaiting Input
+ judo-club-site  Awaiting Input  GPT-5.4
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa                                                         bbbbbbbbbbbbbb
@@ -47,7 +47,7 @@ ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiikkkkkkkkkkkkkkiiiilllllllllllllliillli
 
 
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-               ffffffffffffffff
+               ffffffffffffffffddddddddd
  aaddddd   aaaaaddddd   addddddd   addddddd   aaddddd   addddddd     addddddddd
 --------------------------------------------------------------------------------
 a  text bold

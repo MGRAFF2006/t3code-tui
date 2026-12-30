@@ -1,9 +1,9 @@
 80x24, cursor 3,22
 --------------------------------------------------------------------------------
  Golden score timer drifts after a pause   scoreboard             2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 22 lines
+───────────────────────────────────────────────────────────────────── ↑ 3 lines
+   New since you left, 30m ago ────────────────────────────────────────────────
 
- ± Changed 1 file  +1 −1
 
  Options for this thread ───────────────────────────────────────────────────────
    Model             ✓ Claude Opus 5.5
@@ -26,9 +26,9 @@
  Enter choose   ↑↓ move   Esc back                              ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 
- b
 
  aaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa

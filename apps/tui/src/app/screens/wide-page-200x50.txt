@@ -20,10 +20,10 @@
                                       │                                                                          │
                                       │                                                                          │
                                       │                                                                          │
-                                      │                                                                          │
-                                      │                                                                          │
                                       │ ❯ The golden score timer loses about a second every time the       20:29 │
                                       │   referee pauses. Find out why and fix it.                               │
+                                      │                                                                          │
+                                      │   New since you left, 30m ago ────────────────────────────────────────── │
                                       │                                                                          │
                                       │ ▸ Worked for 16s                                                   20:29 │
                                       │                                                                          │
@@ -45,7 +45,7 @@
                                       │                                                                          │
                                       │   All 48 tests pass.                                                     │
                                       │                                                                          │
-                                      │ ± Changed 1 file  +1 −1                                                  │
+                                      │ ± Changed 1 file  +1 −1                                          ^D diff │
                                       │                                                                          │
 ──────────────────────────────────────│────────────────────────────────────────────── Opus 5.5, High, Supervised │ File 1 of 2 ─────────────────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ i to comment on this line
@@ -71,10 +71,10 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
                                       c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd c
                                       c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                               c
+                                      c                                                                          c
+                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc c
                                       c                                                                          c
                                       c d dddddddddddddd                                                   ddddd c
                                       c                                                                          c
@@ -96,7 +96,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
-                                      c d                                                                        c
+                                      c d                 kkkll                                          ddddddd c
                                       c                                                                          c
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd c ddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c ddddddddddddddddddddddddd
@@ -112,3 +112,5 @@ g  failed bold
 h  woke bold
 i  code
 j  keyword
+k  added
+l  removed

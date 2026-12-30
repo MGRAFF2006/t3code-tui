@@ -15,14 +15,14 @@
  ▸ 1 snoozed   ▸ 61 settled
 
 
- Snooze until ──────────────────────────────────────────────────────────────────
-   1  1 hour          22:00
-   2  3 hours         Tomorrow 00:00
-   3  Tomorrow        09:00
-   4  Next week       Monday 09:00
+ Snooze ────────────────────────────────────────────────────────────────────────
+   1  In 1 hour     22:00
+   2  In 3 hours    00:00
+   3  Tomorrow      09:00
+   4  Indefinitely
 
 ────────────────────────────────────────────────────────────────────────────────
- scoreboard  Pinned
+ scoreboard  Opus 5.5  Pinned
  1 2 3 4 choose   Esc back                                           ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa                                                         bbbbbbbbbbbbbb
@@ -40,14 +40,14 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  ddddddddddd   dddddddddddd
 
 
- aaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   aaa              ddddddd
-   aaa              dddddddddddddddd
-   aaa              ddddddd
-   aaa              dddddddddddddd
+ aaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   aaa            ddddddd
+   aaa            ddddddd
+   aaa            ddddddd
+   aaa
 
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-           dddddddd
+           dddddddddddddddddd
  aaaaaaaddddddd   aaaddddd                                           addddddddd
 --------------------------------------------------------------------------------
 a  text bold

@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
- ± Changed 1 file  +1 −1
- Keys ─────────────────────────────────────────── ↓ 10 more
+   New since you left, 30m ago ────────────────────────────
+ Keys ─────────────────────────────────────────── ↓ 15 more
    Reading
    ↑↓      move (also j k)
    Enter   open or close
@@ -17,7 +17,7 @@
  Esc back   ^K find any command by name
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
- c
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaa ddddddddddddddddddddddddddddddddddddddddddd ccccccccc
    ccccccc
    aaaaaaaa

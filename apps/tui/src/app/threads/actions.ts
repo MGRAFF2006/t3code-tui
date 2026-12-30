@@ -1,10 +1,14 @@
 /** What can be done with a thread, marked in the list or open. */
 import type { ThreadRow } from "../../client/types.ts";
 import type { Action, App } from "../types.ts";
-import { snoozeChoices } from "./snooze.ts";
 import { nextForYou } from "./state.ts";
 
 const BOTH = ["list", "read"];
+
+const isNews = (app: App) => {
+  const row = app.target();
+  return row !== null && (row.unread || row.woke);
+};
 
 const about = (test: (row: ThreadRow) => boolean | string) => (app: App) => {
   const row = app.target();
@@ -49,49 +53,28 @@ function snooze(app: App, row: ThreadRow) {
     });
     return;
   }
-  app.open({
-    kind: "choose",
-    title: "Snooze until",
-    answers: snoozeChoices(app.clock.now()).map(({ label, when, until }, index) => ({
-      key: String(index + 1),
-      label: label.padEnd(14),
-      note: when,
-      run: () =>
-        void app
-          .act(() => app.client.snooze(ref, until), {
-            say: `Snoozed until ${label === "Tomorrow" ? `tomorrow ${when}` : when}. ^Z undoes`,
-            undo: () =>
-              shelf === "settled" ? app.client.settle(ref, true) : app.client.snooze(ref, null),
-          })
-          .then((done) => {
-            if (done) moveOn(app, row);
-          }),
-    })),
+  void app.client.snoozeChoices(ref.environmentId).then((choices) => {
+    const names = Math.max(...choices.map(({ label }) => label.length));
+    app.open({
+      kind: "choose",
+      title: "Snooze",
+      answers: choices.slice(0, 9).map(({ label, when, until }, index) => ({
+        key: String(index + 1),
+        label: label.padEnd(names),
+        note: when,
+        run: () =>
+          void app
+            .act(() => app.client.snooze(ref, until), {
+              say: `Snoozed: ${[label, when].filter(Boolean).join(", ")}. ^Z undoes`,
+              undo: () =>
+                shelf === "settled" ? app.client.settle(ref, true) : app.client.snooze(ref, null),
+            })
+            .then((done) => {
+              if (done) moveOn(app, row);
+            }),
+      })),
+    });
   });
-}
-
-/** Reading is what makes a thread read, so it is opened for a moment without showing it. */
-function markRead(app: App, row: ThreadRow) {
-  const handle = app.client.open(row.ref);
-  const finish = () => {
-    stop();
-    handle.close();
-  };
-  const look = () => {
-    const { freshness, loading, problem, upTo } = handle.get();
-    if (problem !== null) {
-      app.fail(problem);
-      finish();
-    } else if (freshness === "live" && !loading) {
-      handle.seen(upTo);
-      handle.hidden();
-      finish();
-      app.say("Marked as read.");
-    }
-  };
-  let stop = () => {};
-  stop = handle.subscribe(look);
-  look();
 }
 
 const canChange = (row: ThreadRow, app: App) => {
@@ -152,21 +135,26 @@ export const threadActions: ReadonlyArray<Action> = [
   },
   {
     id: "thread.unread",
-    name: (app) => (app.target()?.unread ? "Mark read" : "Mark unread"),
+    name: (app) => (isNews(app) ? "Mark read" : "Mark unread"),
     keys: ["u"],
     where: ["list"],
     on: "thread",
-    hint: (app) => (app.target()?.unread ? "read" : "unread"),
+    hint: (app) => (isNews(app) ? "read" : "unread"),
     help: "read or unread",
     when: (app) => {
       const can = reachable(app);
       if (can !== true) return can;
       return about(
-        (row) => row.unread || row.status === "ready" || "Only a finished thread can be unread.",
+        (row) =>
+          row.unread ||
+          row.woke ||
+          row.status === "ready" ||
+          "Only a finished thread can be unread.",
       )(app);
     },
     run: withThread((app, row) => {
-      if (row.unread) markRead(app, row);
+      if (row.unread || row.woke)
+        void app.act(() => app.client.markRead(row.ref), { say: "Marked as read." });
       else void app.act(() => app.client.markUnread(row.ref), { say: "Marked as unread." });
     }),
   },

@@ -7,23 +7,23 @@
 
 
 
+
+
+
  ❯ Build the training calendar page.                                      20:40
 
- ▸ Working                                                                20:40
-
- ▸ How should training dates look? · Which groups get their own  20:40  19m 57s
-   colour?
+ ▸ How should training dates look? · Which groups get their own…  20:40
 
  ? Awaiting Input  1 of 2 ──────────────────────────────────────────────────────
    How should training dates look?
 
-   1  Di, 14.01.  Short, as on the club's paper plan
-   2  2027-01-14  ISO, sorts well
-   3  Dienstag, 14. Januar  Long, best on phones
+   1  Di, 14.01.           Short, as on the club's paper plan
+   2  2027-01-14           ISO, sorts well
+   3  Dienstag, 14. Januar Long, best on phones
 
  Waiting for you, 19m ─────────────────────────────── GPT-5.4, High, Supervised
  ❯ Tab to type your answer
- 1 2 3 answer   Tab write instead   ^C^C stop   Esc read             ? all keys
+ 1 2 3 answer   Tab type an answer   ←→ questions   Esc read         ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb   ccccccccccccbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -32,23 +32,23 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
 
+
+
+
  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                      bbbbb
 
- b bbbbbbb                                                                bbbbb
-
- b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb
-   bbbbbbb
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbb
 
  ccccccccccccccccbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
-   aaa          bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   aaa          bbbbbbbbbbbbbbbbb
-   aaa                    bbbbbbbbbbbbbbbbbbbbbb
+   aaa                     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   aaa                     bbbbbbbbbbbbbbb
+   aaa                     bbbbbbbbbbbbbbbbbbbb
 
  eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb             abbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aabbbbbbbbbb   aaabbbbb         abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

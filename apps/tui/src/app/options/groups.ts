@@ -12,6 +12,13 @@ export const PERMISSIONS: Readonly<Record<RuntimeMode, string>> = {
   "full-access": "Full access",
 };
 
+export const PERMISSION_NOTES: Readonly<Record<RuntimeMode, string>> = {
+  "approval-required": "asks before commands and file changes",
+  "auto-accept-edits": "edits freely, asks before other actions",
+  auto: "the provider approves routine actions",
+  "full-access": "runs commands without asking",
+};
+
 export const sameModel = (one: ModelSelection | null, other: ModelSelection | null) =>
   one?.instanceId === other?.instanceId && one?.model === other?.model;
 
@@ -82,12 +89,12 @@ export function modelGroups(input: {
 
 export function permissionGroup(
   choice: ModelChoice | null,
-  current: RuntimeMode,
+  current: RuntimeMode | null,
   set: (mode: RuntimeMode) => void,
 ): OptionGroup {
   return {
     name: "Permissions",
-    values: (choice?.runtimeModes ?? [current]).map((mode) => ({
+    values: (choice?.runtimeModes ?? (current === null ? [] : [current])).map((mode) => ({
       key: `permissions:${mode}`,
       label: PERMISSIONS[mode],
       on: mode === current,

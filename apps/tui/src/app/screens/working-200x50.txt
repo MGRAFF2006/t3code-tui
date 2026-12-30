@@ -39,15 +39,15 @@
                                                         │
                                                         │                  ❯ Restore the snapshot and watch it.                                                                 20:54
                                                         │
-                                                        │                  ▸ Working                                                                                            20:54
+                                                        │                  ▾ Ran 2 commands                                                                             20:54      3s
+                                                        │                      Ran     zfs list -t snapshot tank/backup                                                          1.5s
+                                                        │                      Ran     tail -n 20 /var/log/restore.log                                                           1.5s
                                                         │
-                                                        │                  ▸ Ran tail                                                                                   20:54  5m 57s
-                                                        │
-                                                        │                  ▸ Tasks 1 of 3  Watch the restore
+                                                        │                  ▸ Tasks 1 of 3  Watch the restore                                                            20:54
                                                         │
                                                         │                  ❯ When it is done, compare the checksums.                                                           queued
                                                         │
-────────────────────────────────────────────────────────│───────────────── ○ Reconnecting to laptop ────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
+────────────────────────────────────────────────────────│───────────────── ○ laptop is offline ─────────────────────────────────────────────────────────────────── last contact 21:00 ──────────────────
  homelab  Running command  laptop does not answer. Che… │                  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^S send later   ^R try now   ^C^C stop   Esc read   ^O options   ^J new line                                                                                        ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -90,15 +90,15 @@ dg                                  ddddddd          dd c
                                                         c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                 ddddd
                                                         c
-                                                        c                  d ddddddd                                                                                            ddddd
+                                                        c                  d dddddddddddddd                                                                             ddddddddddddd
+                                                        c                      dddddddd                                                                                          dddd
+                                                        c                      dddddddd                                                                                          dddd
                                                         c
-                                                        c                  d dddddddd                                                                                   ddddddddddddd
-                                                        c
-                                                        c                  d ddddddddddddddddddddddddddddddd
+                                                        c                  d             ddddddddddddddddddd                                                            ddddddddddddd
                                                         c
                                                         c                  d ddddddddddddddddddddddddddddddddddddddd                                                           dddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbb ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddd cccccccccccccccccc
         jjjjjjjjjjjjjjjjjdddddddddddddddddddddddddddddd c                  k
  aaaaaddddddddddd   aaddddddddddd   aadddddddd   aaaaddddd   aaaddddd   aadddddddd   aaddddddddd                                                                                        aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

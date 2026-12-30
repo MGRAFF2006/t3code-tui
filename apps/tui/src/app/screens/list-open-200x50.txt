@@ -27,16 +27,16 @@
                                                         │
                                                         │
                                                         │
-                                                        │                  ❯ Let the table official add shido with the keyboard.                                                20:48
                                                         │
-                                                        │                  ▸ Working                                                                                            20:48
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                  ❯ Let the table official add shido with the keyboard.                                                20:48
                                                         │
                                                         │                  ▸ Read 1 file and changed 1 file                                                             20:48      3s
                                                         │
-                                                        │                    The keys are in place. I want to run the display tests next.
-                                                        │
-                                                        │                 ▎  pnpm --filter @scoreboard/display exec vitest run --reporter=dot src/input/keys.test.ts && git diff
-                                                        │                 ▎  --stat
+                                                        │                 ▎  The keys are in place. I want to run the display tests next.
                                                         │
                                                         │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────────────────────────────────────
                                                         │                  $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot src/input/keys.test.ts && git diff
@@ -49,7 +49,7 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────── Waiting for you, 11m ────────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ Tab to decline and say what to do instead
- ↑↓ move   Enter open   c copy   s settle   Tab answer   Esc threads   n p your messages                                                                                                     ? all keys
+ ↑↓ move   c copy   s settle   Tab answer   Esc threads   a open all   n p your messages   ^C^C stop                                                                                         ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -78,16 +78,16 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                ddddd
                                                         c
-                                                        c                  d ddddddd                                                                                            ddddd
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                ddddd
                                                         c
                                                         c                  d dddddddddddddddddddddddddddddd                                                             ddddddddddddd
                                                         c
-                                                        c
-                                                        c
-                                                        c                 j  ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                                        c                 j  dddddd
+                                                        c                 j
                                                         c
                                                         cccccccccccccccccc eeeeeeeeeeeeeeeeee                    ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -100,7 +100,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc kkkkkkkkkkkkkkkkkkkk cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
            kkkkkkkkkkkkkkkkkkddddddddddddddddddd        c                  c ddddddddddddddddddddddddddddddddddddddddd
- aaddddd   aaaaaddddd   addddd   addddddd   aaaddddddd   aaadddddddd   aaadddddddddddddd                                                                                                     addddddddd
+ aaddddd   addddd   addddddd   aaaddddddd   aaadddddddd   addddddddd   aaadddddddddddddd   aaaaddddd                                                                                         addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

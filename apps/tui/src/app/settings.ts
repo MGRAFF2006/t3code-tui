@@ -13,6 +13,11 @@ export interface Settings {
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
   readonly bell: boolean;
+  /** Old and new side by side: where there is room for it, always, or never. */
+  readonly diffLayout: "auto" | "split" | "stacked";
+  readonly diffIgnoreWhitespace: boolean;
+  /** Which files of a diff are open at the start. `some`: the first ones, up to a few screens. */
+  readonly diffFiles: "some" | "open" | "closed";
 }
 
 export const DEFAULTS: Settings = {
@@ -22,6 +27,9 @@ export const DEFAULTS: Settings = {
   symbols: null,
   colours: "terminal",
   bell: false,
+  diffLayout: "auto",
+  diffIgnoreWhitespace: false,
+  diffFiles: "some",
 };
 
 export interface SettingsFile {
@@ -45,6 +53,9 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
     bell: raw.bell === true,
+    diffLayout: oneOf(raw.diffLayout, ["auto", "split", "stacked"], "auto"),
+    diffIgnoreWhitespace: raw.diffIgnoreWhitespace === true,
+    diffFiles: oneOf(raw.diffFiles, ["some", "open", "closed"], "some"),
   };
 }
 

@@ -1,39 +1,40 @@
 60x15, no cursor
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
-   ↪ now : timer.deadline - timer.pausedAt;
-     }
+   New since you left, 30m ago ────────────────────────────
 
-   Case        Before   After
-   ──────────────────────────
-   1 pause      0.9 s    0 ms
-   12 pauses   10.7 s    0 ms
+ ▸ Worked for 16s                                     20:29
 
-   All 48 tests pass.
-
-▎± Changed 1 file  +1 −1
-────────────────────────────────────────────────── Opus 5.5
+▎  The drift came from restarting the interval on every
+▎  resume. Each restart dropped the part of a second that
+▎  had already passed.
+▎
+▎  - `Timer` now stores the deadline and derives the rest
+▎    from it.
+▎  - Pausing keeps the exact remainder in milliseconds.
+ ↓ 14 more, End for latest ─────────────────────── Opus 5.5
  ❯ Ask anything. @ files, $ skills, / commands
- ↑↓ move   Enter open   c copy   Esc threads     ? all keys
+ ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
-   cc
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
 
+ c cccccccccccccc                                     ccccc
 
-   aaaa        aaaaaa   aaaaa
-   dddddddddddddddddddddddddd
-
-
-
-
-
-ec
-dddddddddddddddddddddddddddddddddddddddddddddddddd cccccccc
+e
+e
+e
+e
+e  ccfffffff                aaaaaaaa
+e
+e  cc
+ ccccccccccccccccccccccccc ddddddddddddddddddddddd cccccccc
  d ccccccccccccccccccccccccccccccccccccccccccc
- aaccccc   aaaaaccccc   accccc   aaacccccccc     accccccccc
+ aaccccc   accccc   accccccc   aaacccccccc       accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
 d  rule
 e  accent
+f  code

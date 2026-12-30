@@ -98,7 +98,12 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
 }
 
 /** One sentence about the marked row: where it is, why it has its symbol, and what helps to tell it apart. */
-export function aboutThread(row: ThreadRow, overview: Overview, now: number): ReadonlyArray<Span> {
+export function aboutThread(
+  row: ThreadRow,
+  overview: Overview,
+  now: number,
+  width: number,
+): ReadonlyArray<Span> {
   const state = stateOf(row);
   const host = overview.hosts.find((each) => each.environmentId === row.ref.environmentId);
   const parts: Array<Span> = [
@@ -115,7 +120,8 @@ export function aboutThread(row: ThreadRow, overview: Overview, now: number): Re
     );
   else if (row.shelf === "settled") parts.push(quiet("  Settled"));
   if (host && host.phase !== "connected" && host.problem) parts.push(quiet(`  ${host.problem}`));
-  else if (row.branch) parts.push(quiet(`  ${row.branch}`));
+  else if (row.modelLabel && width > 60) parts.push(quiet(`  ${row.modelLabel}`));
+  if (host?.phase === "connected" && row.branch) parts.push(quiet(`  ${row.branch}`));
   if (row.pinned) parts.push(quiet("  Pinned"));
   return parts;
 }

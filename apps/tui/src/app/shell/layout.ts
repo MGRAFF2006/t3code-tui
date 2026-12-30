@@ -44,6 +44,7 @@ export function layoutOf(
     /** The keys are in the list. */
     readonly inList: boolean;
     readonly wide: boolean;
+    readonly full: boolean;
     /** There is a page before the wide one. */
     readonly before: boolean;
   },
@@ -52,7 +53,7 @@ export function layoutOf(
   const part = (x: number, width: number): Rect => ({ x, y: 0, width, height });
   const whole = part(0, columns);
   const side = listFits(columns) && !settings.listHidden;
-  if (now.wide && !now.inList && columns < WIDE_FROM)
+  if (now.full || (now.wide && !now.inList && columns < WIDE_FROM))
     return { list: null, main: whole, beside: null, dividers: [] };
   if (now.wide && columns >= WIDE_FROM && (now.before || side)) {
     const list = side ? SIDE_NARROW : 0;

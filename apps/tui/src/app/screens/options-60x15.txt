@@ -1,7 +1,7 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
- ± Changed 1 file  +1 −1
+   New since you left, 30m ago ────────────────────────────
  Options for this thread ───────────────────────────────────
    Model             ✓ Claude Opus 5.5
 ▎                      Claude Sonnet 5.5
@@ -17,7 +17,7 @@
  Enter choose   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
- c
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddd
    ccccccccccccccccccaaaaaaaaaaaaaaaaa
 effgggggggggggggggggghhhhhhhhhhhhhhhhhhhffffffffffffffffffff

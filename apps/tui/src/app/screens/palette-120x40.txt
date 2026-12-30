@@ -11,21 +11,23 @@
  ◷ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
    Refactor the alert rules            1d │
-                                          │ ❯ Let the table official add shido with the keyboard.                 20:48
+                                          │
  ▸ 1 snoozed   ▸ 61 settled               │
-                                          │ ▸ Working                                                             20:48
+                                          │
+                                          │
+                                          │
+                                          │ ❯ Let the table official add shido with the keyboard.                 20:48
                                           │
                                           │ ▸ Read 1 file and changed 1 file                              20:48      3s
                                           │
                                           │   The keys are in place. I want to run the display tests next.
                                           │
-                                          │   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
-                                          │   src/input/keys.test.ts && git diff --stat
-                                          │
                                           │ Threads and commands ───────────────────────────────────────────────────────
                                           │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
                                           │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
                                           │   Move member list to server rendering  judo-club-site                   2h
+                                          │   Open all tool calls                                                     a
+                                          │   Open thread in the browser                                              b
                                           │   Connect
                                           │
                                           │
@@ -35,9 +37,7 @@
                                           │
                                           │
                                           │
-                                          │
-                                          │
-──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 4 of 33
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 6 of 46
  scoreboard  Pending Approval  feat/pena… │ ❯ se
  Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
 ------------------------------------------------------------------------------------------------------------------------
@@ -52,23 +52,23 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
    ddddddddddddddddddddddddddddddddd   dd c
    dddddddddddddddddddddddd            dd c
-                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
+                                          c
  ddddddddddd   dddddddddddd               c
-                                          c d ddddddd                                                             ddddd
+                                          c
+                                          c
+                                          c
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
                                           c
                                           c d dddddddddddddddddddddddddddddd                              ddddddddddddd
                                           c
                                           c
                                           c
-                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                          c   ddddddddddddddddddddddddddddddddddddddddd
-                                          c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           cjkklllllllllllllkkllllllllllllllllllllllllllllllllllllllllllllllllllllllllllk
                                           c h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
                                           c                                       dddddddddddddddd                   dd
-                                          c
-                                          c
+                                          c                                                                           d
+                                          c                                                                           d
                                           c
                                           c
                                           c

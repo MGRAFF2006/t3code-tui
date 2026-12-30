@@ -2,35 +2,35 @@
 ------------------------------------------------------------
  Which date format for the training calen…   1 needs you ^G
 
- ▸ Working                                            20:40
-
- ▸ How should training dates look? · Which   20:40  19m 57s
-   groups get their own colour?
+ ▸ How should training dates look? · Which…   20:40
  ? Awaiting Input  1 of 2 ──────────────────────────────────
    How should training dates look?
 
-   1  Di, 14.01.  Short, as on the club's paper plan
-   2  2027-01-14  ISO, sorts well
-   3  Dienstag, 14. Januar  Long, best on phones
+   1  Di, 14.01.
+      Short, as on the club's paper plan
+   2  2027-01-14
+      ISO, sorts well
+   3  Dienstag, 14. Januar
+      Long, best on phones
  Waiting for you, 19m ───────────────────────────── GPT-5.4
  ❯ Tab to type your answer
- 1 2 3 answer   Tab write instead   Esc read     ? all keys
+ 1 2 3 answer   Tab type an answer   Esc read    ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbcc
 
- c ccccccc                                            ccccc
-
- c ccccccccccccccccccccccccccccccccccccccc   cccccccccccccc
-   cccccccccccccccccccccccccccc
+ c cccccccccccccccccccccccccccccccccccccccc   ccccccccccccc
  bbbbbbbbbbbbbbbbcccccccc dddddddddddddddddddddddddddddddddd
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
-   aaa          cccccccccccccccccccccccccccccccccccc
-   aaa          ccccccccccccccccc
-   aaa                    cccccccccccccccccccccc
+   aaa
+      cccccccccccccccccccccccccccccccccc
+   aaa
+      ccccccccccccccc
+   aaa
+      cccccccccccccccccccc
  eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddd ccccccc
  d ccccccccccccccccccccccc
- aaaaaccccccc   aaacccccccccccccc   aaaccccc     accccccccc
+ aaaaaccccccc   aaaccccccccccccccc   aaaccccc    accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

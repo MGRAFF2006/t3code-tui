@@ -1,47 +1,47 @@
 80x24, cursor 5,22
 --------------------------------------------------------------------------------
  Add keyboard control for penalties   scoreboard                 1 needs you ^G
-───────────────────────────────────────────────────────────────────── ↑ 2 lines
- ▸ Working                                                                20:48
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+ ❯ Let the table official add shido with the keyboard.                    20:48
 
  ▸ Read 1 file and changed 1 file                                 20:48      3s
 
    The keys are in place. I want to run the display tests next.
 
-   pnpm --filter @scoreboard/display exec vitest run --reporter=dot
-   src/input/keys.test.ts && git diff --stat
-
  Threads and commands ──────────────────────────────────────────────────────────
 ▎  Settle thread   This thread waits for your approval. Answer it, then settle.
  ✓ Golden score timer drifts after a pause  scoreboard                      30m
    Move member list to server rendering  judo-club-site                      2h
+   Open all tool calls                                                        a
+   Open thread in the browser                                                 b
    Connect
 
 
 
-
-
-─────────────────────────────────────────────────────────────────────── 4 of 31
+─────────────────────────────────────────────────────────────────────── 6 of 44
  ❯ se
  Enter run   ↑↓ move   Esc back         the keys on the right are the short way
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccccbb
-ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
- b bbbbbbb                                                                bbbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                    bbbbb
 
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
 
 
 
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 effgggggggggggggfffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb                      bbb
                                        bbbbbbbbbbbbbbbb                      bb
-
-
+                                                                              b
+                                                                              b
 
 
 

@@ -186,9 +186,9 @@ export function createThreadList(app: App): Page {
             focus: () => {},
           }
         : null,
-    foot: () => {
+    foot: (width) => {
       const row = marked();
-      if (row) return aboutThread(row, app.overview(), app.clock.now());
+      if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
     moves: {

@@ -10,36 +10,36 @@
 ▎  Golden score timer drifts after…   30m │
  ◷ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
-   Refactor the alert rules            1d │
-                                          │
- ▸ 1 snoozed   ▸ 61 settled               │ ❯ The golden score timer loses about a second every time the referee  20:29
+   Refactor the alert rules            1d │ ❯ The golden score timer loses about a second every time the referee  20:29
                                           │   pauses. Find out why and fix it.
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │   New since you left, 30m ago ─────────────────────────────────────────────
                                           │
                                           │ ▸ Worked for 16s                                                      20:29
                                           │
-                                          │   The drift came from restarting the interval on every resume. Each restart
-                                          │   dropped the part of a second that had already passed.
+                                          │▎  The drift came from restarting the interval on every resume. Each restart
+                                          │▎  dropped the part of a second that had already passed.
+                                          │▎
+                                          │▎  - `Timer` now stores the deadline and derives the rest from it.
+                                          │▎  - Pausing keeps the exact remainder in milliseconds.
+                                          │▎
+                                          │▎    export function remaining(timer: Timer, now: number) {
+                                          │▎      return timer.pausedAt === null ? timer.deadline - now :
+                                          │▎  ↪ timer.deadline - timer.pausedAt;
+                                          │▎    }
+                                          │▎
+                                          │▎  Case        Before   After
+                                          │▎  ──────────────────────────
+                                          │▎  1 pause      0.9 s    0 ms
+                                          │▎  12 pauses   10.7 s    0 ms
+                                          │▎
+                                          │▎  All 48 tests pass.
                                           │
-                                          │   - `Timer` now stores the deadline and derives the rest from it.
-                                          │   - Pausing keeps the exact remainder in milliseconds.
-                                          │
-                                          │     export function remaining(timer: Timer, now: number) {
-                                          │       return timer.pausedAt === null ? timer.deadline - now :
-                                          │   ↪ timer.deadline - timer.pausedAt;
-                                          │     }
-                                          │
-                                          │   Case        Before   After
-                                          │   ──────────────────────────
-                                          │   1 pause      0.9 s    0 ms
-                                          │   12 pauses   10.7 s    0 ms
-                                          │
-                                          │   All 48 tests pass.
-                                          │
-                                          │▎± Changed 1 file  +1 −1
+                                          │ ± Changed 1 file  +1 −1                                             ^D diff
                                           │
 ──────────────────────────────────────────│───────────────────────────────────────────────── Opus 5.5, High, Supervised
  scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
- ↑↓ move   Enter open   c copy   s settle   Tab write   Esc threads   n p your messages                      ? all keys
+ ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                      ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -51,36 +51,36 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 d                                     ddd c
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      dd c
    ddddddddddddddddddddddddddddddddd   dd c
-   dddddddddddddddddddddddd            dd c
-                                          c
- ddddddddddd   dddddddddddd               c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+   dddddddddddddddddddddddd            dd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
                                           c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ ddddddddddd   dddddddddddd               c
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c d dddddddddddddd                                                      ddddd
                                           c
+                                          ci
+                                          ci
+                                          ci
+                                          ci  ddjjjjjjj                aaaaaaaa
+                                          ci  dd
+                                          ci
+                                          ci    kkkkkk kkkkkkkk
+                                          ci      kkkkkk
+                                          ci  dd
+                                          ci
+                                          ci
+                                          ci  aaaa        aaaaaa   aaaaa
+                                          ci  cccccccccccccccccccccccccc
+                                          ci
+                                          ci
+                                          ci
+                                          ci
                                           c
-                                          c
-                                          c
-                                          c   ddiiiiiii                aaaaaaaa
-                                          c   dd
-                                          c
-                                          c     jjjjjj jjjjjjjj
-                                          c       jjjjjj
-                                          c   dd
-                                          c
-                                          c
-                                          c   aaaa        aaaaaa   aaaaa
-                                          c   cccccccccccccccccccccccccc
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          ckd
+                                          c d                 lllmm                                             ddddddd
                                           c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd
            dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd
- aaddddd   aaaaaddddd   addddd   addddddd   aaadddddd   aaadddddddd   aaadddddddddddddd                      addddddddd
+ aaddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                      addddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
@@ -90,6 +90,8 @@ e  needs bold
 f  running bold
 g  failed bold
 h  woke bold
-i  code
-j  keyword
-k  accent
+i  accent
+j  code
+k  keyword
+l  added
+m  removed

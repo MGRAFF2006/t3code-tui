@@ -3,10 +3,10 @@
  Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
- ! Add keyboard control for penal…  scoreboard      11m │
- ? Which date format for the trai…  judo-club-site  19m │
- $ Watch the restore run            homelab          5m │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
- ✗ Nightly backup check fails on…   homelab         43m │                    it.
+ ! Add keyboard control for penal…  scoreboard      11m │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
+ ? Which date format for the trai…  judo-club-site  19m │                    it.
+ $ Watch the restore run            homelab          5m │
+ ✗ Nightly backup check fails on…   homelab         43m │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
 ▎  Golden score timer drifts afte…  scoreboard      30m │
  ◷ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ Worked for 16s                                                                                     20:29
    Move member list to server ren…  judo-club-site   2h │
@@ -27,7 +27,7 @@
                                                         │
                                                         │                    All 48 tests pass.
                                                         │
-                                                        │                  ± Changed 1 file  +1 −1
+                                                        │                  ± Changed 1 file  +1 −1                                                                            ^D diff
                                                         │
                                                         │───────────────── Options for this thread ─────────────────────────────────────────────────────────────────────────────────────────────────────
                                                         │                    Model             ✓ Claude Opus 5.5
@@ -54,10 +54,10 @@
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
- f ddddddddddddddddddddd            ddddddd          dd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c                    aaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    aaa
+ f ddddddddddddddddddddd            ddddddd          dd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd         ddd c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 d                                   dddddddddd      ddd c
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddd          dd c                  d dddddddddddddd                                                                                     ddddd
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
@@ -78,11 +78,11 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c
                                                         c
-                                                        c                  d
+                                                        c                  d                 kkkll                                                                            ddddddd
                                                         c
                                                         cccccccccccccccccc aaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                    ddddddddddddddddddaaaaaaaaaaaaaaaaa
-                                                        c                 kllmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                                        c                 mnnoooooooooooooooooopppppppppppppppppppnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
                                                         c                    ddddddddddddddddddaa
                                                         c                    ddddddddddddddddddaa
                                                         c                    ddddddddddddddddddaaddddddddddd          ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -99,7 +99,7 @@ d                                   dddddddddd      ddd c
                                                         c                    ddddddddddddddddddaa
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccc
-           dddddddddddddddddd                           c                  o ddddddddddddddddddddddddddddddddddddddddddddd
+           dddddddddddddddddd                           c                  q ddddddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddddd   aaddddd   aaaddddd                                                                                                                                                      aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -112,8 +112,10 @@ g  failed bold
 h  woke bold
 i  code
 j  keyword
-k  accent on marked
-l  text on marked
-m  quiet on marked
-n  text bold on marked
-o  accent bold
+k  added
+l  removed
+m  accent on marked
+n  text on marked
+o  quiet on marked
+p  text bold on marked
+q  accent bold

@@ -1,0 +1,183 @@
+/** The commit as a form: which files, the message, the branch, and what follows. */
+import type { GitAction, GitState } from "../../client/areas/git/types.ts";
+import { formAction, formRow } from "../../ui/blocks/sheet.ts";
+import { count } from "../format.ts";
+import type { App, PickRow } from "../types.ts";
+import type { Repository } from "./repository.ts";
+
+export type After = "commit" | "commit_push" | "commit_push_pr";
+
+const AFTER: ReadonlyArray<readonly [After, value: string, words: string]> = [
+  ["commit", "stay here", "Commit"],
+  ["commit_push", "push", "Commit and push"],
+  ["commit_push_pr", "push and create a pull request", "Commit, push and create pull request"],
+];
+
+/** What was filled in, kept for each thread until it was committed. */
+interface Filled {
+  message: string;
+  onNewBranch: boolean;
+}
+const filled = new WeakMap<App["client"], Map<string, Filled>>();
+
+/** Asks before something reaches the default branch, with T3's words. */
+export function confirmed(
+  app: App,
+  state: GitState,
+  action: GitAction,
+  run: (onNewBranch: boolean) => void,
+  /** The question was closed, after an answer too. */
+  closed?: () => void,
+): void {
+  const question = state.confirm[action];
+  if (!question) {
+    run(false);
+    return;
+  }
+  app.open({
+    kind: "choose",
+    title: question.title,
+    text: question.text,
+    ...(closed && { closed: () => queueMicrotask(closed) }),
+    answers: [
+      { key: "y", label: question.proceed, run: () => run(false) },
+      { key: "b", label: "Do it on a new branch instead", run: () => run(true) },
+      { key: "n", label: "Leave it", run: () => {} },
+    ],
+  });
+}
+
+export function openCommit(
+  app: App,
+  input: {
+    readonly key: string;
+    readonly repository: Repository;
+    /** Paths that go in. null: all of them. */
+    readonly files: ReadonlyArray<string> | null;
+    readonly total: number;
+    readonly after?: After;
+    readonly close: () => void;
+    readonly done: () => void;
+  },
+): void {
+  const { key, repository, files, total } = input;
+  const all = filled.get(app.client) ?? new Map<string, Filled>();
+  filled.set(app.client, all);
+  const values = all.get(key) ?? { message: "", onNewBranch: false };
+  all.set(key, values);
+  let after: After = input.after ?? "commit";
+  const words = () => AFTER.find(([value]) => value === after)!;
+
+  const commit = () => {
+    const state = repository.state();
+    const go = (onNewBranch: boolean) => {
+      app.closeSheets();
+      void repository
+        .run("Committing", (git) =>
+          git.run(after, {
+            ...(values.message.trim() === "" ? {} : { message: values.message }),
+            ...(files === null ? {} : { files }),
+            ...(onNewBranch ? { onNewBranch: true } : {}),
+          }),
+        )
+        .then((result) => {
+          // A refused commit keeps what was written, so it only has to be started again.
+          if (result.ok) {
+            all.delete(key);
+            input.done();
+          }
+          input.close();
+        });
+    };
+    if (values.onNewBranch) go(true);
+    else confirmed(app, state, after, go);
+  };
+  const cycle = () => {
+    const at = AFTER.findIndex(([value]) => value === after);
+    const { remote } = repository.state();
+    after = remote ? AFTER[(at + 1) % AFTER.length]![0] : "commit";
+    if (!remote) app.fail("There is no remote to push to. ^K “Publish repository” makes one.");
+    app.redraw();
+  };
+  const rows = (): ReadonlyArray<PickRow> => {
+    const { branch } = repository.state();
+    const { message } = values;
+    const first = message.trim().split("\n", 1)[0] ?? "";
+    return [
+      {
+        ...formRow(
+          "files",
+          "Files",
+          files === null ? `all ${total}` : `${files.length} of ${total}`,
+          "v on a file takes it out",
+        ),
+        run: () => app.closeSheets(),
+      },
+      {
+        ...formRow(
+          "message",
+          "Message",
+          first === "" ? "written for you" : first,
+          first === ""
+            ? "from the changes"
+            : message.trim().includes("\n")
+              ? "and more"
+              : undefined,
+        ),
+        run: () =>
+          app.open({
+            kind: "ask",
+            title: "Commit message",
+            placeholder: "Leave it empty and T3 writes one from the changes",
+            text: message,
+            multiline: true,
+            enter: "keep",
+            run: (text) => {
+              values.message = text;
+              return null;
+            },
+          }),
+      },
+      {
+        ...formRow(
+          "branch",
+          "Branch",
+          values.onNewBranch ? "a new one" : (branch ?? "none"),
+          values.onNewBranch ? "named after the changes" : undefined,
+        ),
+        run: () => {
+          values.onNewBranch = !values.onNewBranch;
+          app.redraw();
+        },
+      },
+      { ...formRow("after", "Then", words()[1]), run: cycle },
+      {
+        ...formAction(
+          "go",
+          `${words()[2]}${files === null ? "" : ` ${count(files.length, "file")}`}`,
+        ),
+        run: commit,
+      },
+    ];
+  };
+  let committing = false;
+  app.open({
+    kind: "form",
+    title: "Commit",
+    rows: () =>
+      rows().map((row) =>
+        row.key === "go"
+          ? {
+              ...row,
+              run: () => {
+                committing = true;
+                row.run();
+              },
+            }
+          : row,
+      ),
+    closed: () => {
+      if (!committing) input.close();
+    },
+  });
+}
