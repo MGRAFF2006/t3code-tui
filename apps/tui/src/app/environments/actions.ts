@@ -1,8 +1,10 @@
 import type { Machine } from "../../client/areas/machines/types.ts";
 import type { Action, App } from "../types.ts";
 import { handOffActions } from "./hand-off.ts";
+import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
-import { addRoute, forget, turn, update } from "./machine.ts";
+import { addRoute, forget, openDiagnosis, turn, update } from "./machine.ts";
+import { openPorts } from "./ports.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
 import { openSsh } from "./ssh.ts";
 
@@ -17,6 +19,11 @@ const withMachine =
     const machine = page?.machine();
     if (page && machine) run(app, page.list, machine);
   };
+
+const connected = (app: App) => {
+  const machine = machineOf(app);
+  return machine !== null && (machine.phase === "connected" || "It is not connected.");
+};
 
 export const environmentActions: ReadonlyArray<Action> = [
   {
@@ -62,6 +69,30 @@ export const environmentActions: ReadonlyArray<Action> = [
     on: "machine",
     when: (app) => machineOf(app) !== null,
     run: withMachine(addRoute),
+  },
+  {
+    id: "environment.access",
+    name: "Who may use it",
+    terms: ["pair", "clients", "sessions", "devices", "revoke"],
+    on: "machine",
+    when: connected,
+    run: withMachine((app, _list, machine) => openAccess(app, machine)),
+  },
+  {
+    id: "environment.ports",
+    name: "Its ports on this computer",
+    terms: ["forward", "dev server", "localhost"],
+    on: "machine",
+    when: connected,
+    run: withMachine((app, _list, machine) => openPorts(app, machine)),
+  },
+  {
+    id: "environment.diagnosis",
+    name: "Why it does not answer",
+    terms: ["problem", "report", "offline"],
+    on: "machine",
+    when: (app) => machineOf(app)?.diagnosis != null,
+    run: withMachine((app, _list, machine) => openDiagnosis(app, machine)),
   },
   {
     id: "environment.links",

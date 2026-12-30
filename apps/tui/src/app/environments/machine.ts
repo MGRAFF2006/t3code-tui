@@ -1,7 +1,10 @@
 /** One machine as a form: the ways to it, T3 Code there, and whether this terminal uses it. */
 import type { Machine, MachineList, MachineRoute } from "../../client/areas/machines/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
+import { paragraph } from "../../ui/blocks/text.ts";
+import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
+import { openPorts } from "./ports.ts";
 import type { App, PickRow } from "../types.ts";
 
 export const PHASES: Readonly<Record<Machine["phase"], string>> = {
@@ -79,6 +82,43 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
             say: `${route.name} is removed.`,
           }),
       },
+    ],
+  });
+}
+
+function rename(app: App, { environmentId, label }: Machine): void {
+  app.open({
+    kind: "ask",
+    title: "Name of the machine",
+    about: "Every app shows it. Empty gives the machine its own name back.",
+    placeholder: "Its own name",
+    text: label,
+    enter: "rename",
+    run: (text) => {
+      const name = text.trim();
+      if (name !== label)
+        void app.act(() => app.client.renameMachine(environmentId, name), {
+          say: "Renamed. ^Z undoes",
+          undo: () => app.client.renameMachine(environmentId, label),
+        });
+      return null;
+    },
+  });
+}
+
+/** What T3 found out about a connection that does not work, and what helps. */
+export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
+  if (!diagnosis) return;
+  const { headline, steps, report } = diagnosis;
+  app.open({
+    kind: "text",
+    title: `Why ${label} does not answer`,
+    status: "The report has more than this page",
+    foot: () => "c copies everything T3 found out, for a report.",
+    keys: [{ key: "c", label: "copy the report", run: () => app.copy(report, "Report") }],
+    lines: (width) => [
+      ...paragraph(headline, width, { style: { bold: true } }),
+      ...steps.flatMap((step) => paragraph(step, width, { symbol: { text: "-" } })),
     ],
   });
 }
@@ -182,7 +222,16 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
   const stop = list.subscribe(() => app.redraw("data"));
   const rows = (machine: Machine): ReadonlyArray<PickRow> => {
     const { routes, version, update: now, connect, on } = machine;
+    const isConnected = machine.phase === "connected";
     return [
+      ...(machine.diagnosis
+        ? [
+            {
+              ...formRow("why", "Not reached", machine.diagnosis.headline),
+              run: () => openDiagnosis(app, machine),
+            },
+          ]
+        : []),
       ...routes.map((route, index) => ({
         ...formRow(
           `route:${route.id}`,
@@ -196,6 +245,9 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
         ...formRow("add", routes.length === 0 ? "Ways to it" : "", "add another"),
         run: () => addRoute(app, list, machine),
       },
+      ...(isConnected
+        ? [{ ...formRow("name", "Name", machine.label), run: () => rename(app, machine) }]
+        : []),
       {
         ...formRow(
           "version",
@@ -220,12 +272,28 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
             },
           ]
         : []),
-      ...(machine.phase === "connected"
+      ...(isConnected
         ? [
+            {
+              ...formRow("access", "Who may use it", "clients, links and requests"),
+              run: () => openAccess(app, machine),
+            },
+            {
+              ...formRow("ports", "Its ports", "open them on this computer"),
+              run: () => openPorts(app, machine),
+            },
             {
               ...formRow("links", "Its agents", "also work on other machines"),
               run: () => openLinks(app, machine),
             },
+            ...(machine.mcpUrl === null
+              ? []
+              : [
+                  {
+                    ...formRow("mcp", "Other agents", machine.mcpUrl, "Enter copies it"),
+                    run: () => app.copy(machine.mcpUrl!, "MCP address"),
+                  },
+                ]),
           ]
         : []),
       {
