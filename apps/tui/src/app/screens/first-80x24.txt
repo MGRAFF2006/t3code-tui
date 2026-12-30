@@ -10,7 +10,7 @@
    What should the agent do?
    Connected to homelab-dev. There are no threads yet.
 
-   Project       scoreboard          the folder you started in
+   Project       scoreboard          on homelab-dev, the folder you started in
    Workspace     Current checkout    main
    Model         Claude Opus 5.5     High
    Permissions   Full access         from the project
@@ -35,7 +35,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaa
    ccccccccccccccccccccccccccccccccccccccccccccccccccc
 
-   cccccccccccccc                    ccccccccccccccccccccccccc
+   cccccccccccccc                    ccccccccccccccccccccccccccccccccccccccccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccccccccccccccc

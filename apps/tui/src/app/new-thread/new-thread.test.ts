@@ -113,7 +113,7 @@ it.each([
   {
     where: "a worktree of a thread",
     folder: "/home/mathis/.t3/worktrees/scoreboard/penalty-keys/src",
-    row: /Project +scoreboard +the worktree you started in/u,
+    row: /Project +scoreboard +on homelab-dev, the worktree you/u,
   },
 ])("begins with the project of $where", async ({ folder, row }) => {
   const client = createFakeClient();
@@ -332,4 +332,19 @@ it("does nothing to a row with letters that were typed before there were rows", 
   await test.pass(600);
   await test.play("r");
   expect(test.app.isFree()).toBe(false);
+});
+
+it("names the machine it starts on, also when there is only one", async () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const { environmentId, label } = all.hosts[0]!;
+  const overview = createSignal({
+    ...all,
+    hosts: all.hosts.slice(0, 1),
+    projects: all.projects.filter((project) => project.environmentId === environmentId),
+    threads: all.threads.filter(({ ref }) => ref.environmentId === environmentId),
+  });
+  const test = createTestApp({ client: { ...client, overview }, size: [80, 24] });
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toMatch(new RegExp(`Project +\\S+ +on ${label}, `, "u"));
 });

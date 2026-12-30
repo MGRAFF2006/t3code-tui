@@ -3,9 +3,9 @@
  New thread                                   2 need you ^G
 
    What should the agent do?
-   On homelab-dev.
 
-   Project       scoreboard          from the marked thread
+
+   Project       scoreboard          on homelab-dev, from…
    Workspace     Current checkout    main
    Model         Claude Opus 5.5     High
    Permissions   Full access         from the project
@@ -19,9 +19,9 @@
  aaaaaaaaaa                                   bbbbbbbbbbccc
 
    aaaaaaaaaaaaaaaaaaaaaaaaa
-   ccccccccccccccc
 
-   cccccccccccccc                    cccccccccccccccccccccc
+
+   cccccccccccccc                    ccccccccccccccccccccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccccccccccccccc

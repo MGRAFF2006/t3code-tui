@@ -73,13 +73,19 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
       ? ["Loading", ""]
       : ["not known", `until ${here?.label ?? "its machine"} is connected`];
   const none = noProject(app);
+  const isPlaced = values.isPlaced && hosts.length > 1;
   const rows: ReadonlyArray<readonly [name: string, ...Words]> = [
     [
       "Project",
       project?.title ?? none[0],
       project === null
         ? none[1]
-        : [project && why !== project.path ? folderHint(app, project) : null, why]
+        : [
+            // The same project can be on several machines.
+            here && !isPlaced ? `on ${here.label}` : null,
+            why !== project.path ? folderHint(app, project) : null,
+            why,
+          ]
             .filter(Boolean)
             .join(", "),
     ],
@@ -95,8 +101,7 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
     if (!here) return "";
     if (here.phase !== "connected") return here.problem ?? `Connecting to ${here.label}`;
     if (threads.length === 0) return `Connected to ${here.label}. There are no threads yet.`;
-    if (hosts.length < 2) return "";
-    return values.isPlaced ? "On the machine with the most free room." : `On ${here.label}.`;
+    return isPlaced ? "On the machine with the most free room." : "";
   };
   const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
   surface.text(3, y, [bold("What should the agent do?")]);
