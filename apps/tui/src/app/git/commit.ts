@@ -137,6 +137,9 @@ export function openCommit(
               values.message = text;
               return null;
             },
+            left: (text) => {
+              values.message = text;
+            },
           }),
       },
       {

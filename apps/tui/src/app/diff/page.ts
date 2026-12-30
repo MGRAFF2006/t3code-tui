@@ -47,6 +47,8 @@ export interface DiffPage extends Page {
   /** Files that go into the commit. null: all of them. */
   readonly included: () => ReadonlyArray<string> | null;
   readonly isOut: (file: DiffFile) => boolean;
+  /** The folder is no repository itself, but there are some in it. */
+  readonly several: () => boolean;
   /** Files that go into the commit, and all of them, as they stand on the page. */
   readonly counts: () => { readonly going: number; readonly all: number };
   /** What was left out is what is left now, and may well go into the next one. */
@@ -421,6 +423,8 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     file: () => fileAt(desk),
     comment: () => commentAt(desk),
     included,
+    several: () =>
+      !repository.state().repository && files.state().files.some((file) => file.repository),
     isOut,
     committed: () => {
       out.clear();

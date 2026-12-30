@@ -157,6 +157,10 @@ export function createNewThread(app: App, options: { readonly folder: string | n
                     title: "No project",
                     path: "",
                     scratch: true,
+                    pinned: false,
+                    archived: false,
+                    threads: 0,
+                    repository: false,
                   },
                   "a folder of its own",
                 );

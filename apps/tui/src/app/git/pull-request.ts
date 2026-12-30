@@ -99,6 +99,9 @@ function openWriting(
                 own.text = text;
                 return null;
               },
+              left: (text) => {
+                own.text = text;
+              },
             }),
         },
         {

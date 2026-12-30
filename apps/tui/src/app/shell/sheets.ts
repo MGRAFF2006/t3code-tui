@@ -112,6 +112,7 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
     const move = MOVES[event.key];
     const plain = !event.ctrl && !event.alt;
     if (event.key === "escape") {
+      if (sheet.kind === "ask" && line) sheet.left?.(lineText(line));
       host.cancel(open);
       return true;
     }

@@ -15,6 +15,8 @@ const diffOf = (app: App): DiffPage | null => {
   const page = app.page();
   return page.places().includes("diff") ? (page as DiffPage) : null;
 };
+const SEVERAL =
+  "This folder holds several repositories. ^K “Terminal” is the way to Git in one of them.";
 const refOf = (app: App): ThreadRef | null => app.page().thread?.() ?? null;
 
 const NO_REPOSITORY = "This folder has no Git repository. “Make it a repository” in m makes one.";
@@ -27,7 +29,7 @@ const possible =
     const state = diffOf(app)?.repository.state();
     if (!state || state.loading) return true;
     if (state.running) return `${state.running.label.replace(/\.+$/u, "")} is still running.`;
-    if (!state.repository) return NO_REPOSITORY;
+    if (!state.repository) return diffOf(app)?.several() ? SEVERAL : NO_REPOSITORY;
     return reason(state) ?? true;
   };
 const unavailable = (does: GitState["steps"][number]["does"]) => (state: GitState) =>
@@ -237,8 +239,9 @@ export const gitActions: ReadonlyArray<Action> = [
     terms: ["git", "init"],
     on: "diff",
     when: (app) => {
-      const state = diffOf(app)?.repository.state();
-      return state !== undefined && !state.loading && !state.repository;
+      const page = diffOf(app);
+      const state = page?.repository.state();
+      return state !== undefined && !state.loading && !state.repository && !page?.several();
     },
     run: (app) => {
       const repository = diffOf(app)?.repository;

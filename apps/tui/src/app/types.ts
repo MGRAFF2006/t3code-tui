@@ -264,6 +264,8 @@ export interface AskSheet extends SheetBase {
   readonly enter: string;
   /** Ctrl+J begins a new line. */
   readonly multiline?: boolean;
+  /** Esc gives the text here, for what took a while to write. */
+  readonly left?: (text: string) => void;
   /** Said above the line. */
   readonly about?: string;
   /** Returns a sentence when the text cannot be used. */
