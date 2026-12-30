@@ -307,10 +307,17 @@ export function createTerminalPage(
     const isShared = size != null && (size.columns < columns || size.rows < rows);
     return {
       text: plain && of !== "" ? `Terminal ${of}` : name,
+      always: true,
+      // Before the place, which a narrow window cuts.
+      where: away() ? "" : placeName(app, thread),
       more: [
-        // Before the place, which a narrow window cuts.
-        ...(away() ? [inked(`${away()}   `, "woke")] : []),
-        quiet([plain ? "" : of, placeName(app, thread), thread?.branch].filter(Boolean).join(", ")),
+        ...(away() ? [inked(`${away()}   `, "woke"), quiet(placeName(app, thread))] : []),
+        quiet(
+          [plain ? "" : of, thread?.branch]
+            .filter(Boolean)
+            .map((each) => `, ${each}`)
+            .join(""),
+        ),
         ...(isShared && away() === null
           ? [quiet(`   ${size.columns}x${size.rows}, as small as the smallest viewer`)]
           : []),

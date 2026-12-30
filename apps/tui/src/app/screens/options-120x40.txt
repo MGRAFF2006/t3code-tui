@@ -1,6 +1,6 @@
 120x40, cursor 46,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard on ho…   2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 10 lines
    Größere Anzeige für 日本語 names…   1h │   - `Timer` now stores the deadline and derives the rest from it.
  ! Add keyboard control for penalti…  11m │   - Pausing keeps the exact remainder in milliseconds.
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back                                                                      ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbfffffff                aaaaaaaa
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bb

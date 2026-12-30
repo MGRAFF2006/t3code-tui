@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard on ho…   2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 6 lines
 ▎! Golden score timer drifts after…   11m │   with a time zone. Two snapshots are therefore reported as missing
    Größere Anzeige für 日本語 names…   1h │   although they exist:
@@ -41,7 +41,7 @@
  scoreboard  Pending Approval  fix/golde… │ ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
 be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d

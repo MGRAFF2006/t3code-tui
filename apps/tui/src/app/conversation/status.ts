@@ -304,11 +304,11 @@ export function titleOf({ app, handle, row }: Desk): ReturnType<Page["title"]> {
   if (parent !== null)
     return {
       text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
-      ...(where !== "" && { where }),
+      ...(where !== "" && { where, always: true }),
     };
   return {
     text: now?.title ?? handle.get().title,
-    ...(where !== "" && { where }),
+    ...(where !== "" && { where, always: true }),
   };
 }
 

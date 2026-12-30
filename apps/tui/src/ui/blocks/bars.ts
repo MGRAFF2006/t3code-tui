@@ -1,5 +1,5 @@
 /** The fixed rows of every page: title line, rules with words in them, and the hints. */
-import { measure } from "../text/cells.ts";
+import { measure, shorten } from "../text/cells.ts";
 import type { Span, Surface } from "../types.ts";
 import { spansWidth } from "../text/wrap.ts";
 import { bold, quiet } from "./text.ts";
@@ -46,6 +46,15 @@ const WHERE_FROM = 61;
 /** Less than this of a project or machine name says nothing. */
 const LEAST = 6;
 
+/** `scoreb… on laptop`: of a project and its machine the project gives way, because the machine is what differs. */
+function placeIn(where: string, room: number): string {
+  const at = where.lastIndexOf(" on ");
+  if (at < 0 || measure(where) <= room) return where;
+  const machine = where.slice(at);
+  const left = room - measure(machine);
+  return left < 4 ? machine.trim() : `${shorten(where.slice(0, at), left)}${machine}`;
+}
+
 /** `right` always has its place. The title comes next, then `beside` it, then `soft`, such as the machine. */
 export function drawTitle(
   surface: Surface,
@@ -61,13 +70,13 @@ export function drawTitle(
   const used = surface.text(x + 1, y, title.text, { bold: true }, room);
   if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
   let left = room - used;
-  const where: ReadonlyArray<Span> =
-    (width >= WHERE_FROM || title.always === true) && (title.where || title.more)
-      ? [quiet(title.where ?? ""), ...(title.more ?? [])]
-      : [];
   // A name that always stands there leaves room for what is wrong.
   const kept = title.always === true && soft.length > 0 ? spansWidth(soft) + 3 : 0;
   const most = left - 3 - kept;
+  const where: ReadonlyArray<Span> =
+    (width >= WHERE_FROM || title.always === true) && (title.where || title.more)
+      ? [quiet(placeIn(title.where ?? "", most)), ...(title.more ?? [])]
+      : [];
   if (where.length > 0 && most >= LEAST)
     left -= 3 + surface.text(x + 1 + used + 3, y, where, undefined, most);
   const softWidth = Math.min(spansWidth(soft), left - 3);

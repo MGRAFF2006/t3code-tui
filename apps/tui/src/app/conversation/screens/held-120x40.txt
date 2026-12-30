@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   scoreboard on ho…   2 need you ^G
+ Threads   homelab-dev,…   laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 2 lines
 ▎  Golden score timer drifts after…   now │
    Größere Anzeige für 日本語 names…   1h │ ▸ Worked for 1m 20s                                                   13:42
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ A new message starts the queue again too
  ^R resume   Enter send now   e edit   x remove   c copy   Tab write   Esc threads   a open all              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb   eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
 b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d b bbbbbbbbbbbbbbbbb                                                   bbbbb

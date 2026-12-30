@@ -1,6 +1,6 @@
 80x24, cursor 8,22
 --------------------------------------------------------------------------------
- Add keyboard control for penalties   scoreboard on homelab-d…   1 needs you ^G
+ Add keyboard control for penalties   scoreboa… on homelab-dev   1 needs you ^G
 ────────────────────────────────────────────────────────────────────────────────
 
 

@@ -1,6 +1,6 @@
 80x24, cursor 73,22
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
+ Golden score timer drifts after a pause   scor… on homelab-dev   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
  ❯ The nightly backup check on proxmox fails since the ZFS upgrade.       03:12
    Please find the reason and repair it.
