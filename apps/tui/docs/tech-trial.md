@@ -136,8 +136,28 @@ What was repaired:
 - 7c664cdb3f8 and eab5e0ba315: the saved list and the saved state of a machine were written after every change, now once a minute.
 - Tried and left out: keeping the rows in the worker as well. 21.9 and 21.8 % CPU, then 20.2 and 19.6 %: nothing to see.
 
-So we are not slower than 0.2.0, except for ^K, by 2 ms, and for a change of one thread, by half a millisecond. What stays open is the
-worker with very many threads: 10 % of a core with 2,000 of them, in 0.2.0 too. Where that goes was not traced.
+So we are not slower than 0.2.0, except for ^K, by 2 ms, and for a change of one thread, by half a millisecond. With 2,000
+threads the worker needed 10 % of a core, in 0.2.0 too. Most of that was the waste described next, found on the same evening.
+
+**Thirteen agents at work**, two machines, 450 threads of which 400 are settled: what a battery pays. Before and after side by side
+for five minutes with [`bench/day.py`](../bench/day.py), which says how to start it. CPU in % of a core, wake-ups per second in
+brackets:
+
+| | before | after |
+| --- | --- | --- |
+| List, in front | 4.9 (28) | 2.4 (15) |
+| A thread at work, in front | 11.0 (55) | 8.6 (44) |
+| the same without focus | 11.6 (57) | 7.1 (54) |
+| the same in a detached tmux | 11.7 (77) | 6.5 (39) |
+
+- 4fce3f3a2f9: the list was made anew 320 times a minute and came out the same nearly every time. It asked whether a machine is live
+  from a state that changes with every step of every agent. Now it is three or four times a minute.
+- 158258eb46d: a window nobody sees changes an open thread every two seconds and counts no seconds. Not less, because a window
+  without focus is often still in sight beside another one. A terminal that says nothing about focus counts as left after two minutes.
+- What is left in the worker is reading what the server sends and T3's shared client code, in many small parts.
+- T3's web client in Chromium 1200x800, without a screen, on the same evening: 9.1 % with its list, connected to only one of the two
+  machines (7 of the 13 agents). Without graphics hardware its drawing is not comparable, but 7.1 % of it is the page itself.
+- Compare only what ran side by side. The machine had other work, and the same program needed up to twice as much an hour later.
 
 ## Protocols
 
