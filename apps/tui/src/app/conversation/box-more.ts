@@ -1,4 +1,5 @@
 /** Commands of the box without a key of their own, for Ctrl+K. */
+import { whenBack } from "./came-late.ts";
 import type { ModelChoice } from "../../client/types.ts";
 import { type Document, fromText, type Piece } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
@@ -29,19 +30,23 @@ function lastPaste({
   }
   return found;
 }
-async function pasteToFile({ app, box, go }: Desk): Promise<void> {
+async function pasteToFile(desk: Desk): Promise<void> {
+  const { app, box, go } = desk;
   const found = lastPaste(box.line().document);
   if (!found) return;
   const { piece } = found;
   const bytes = new TextEncoder().encode(piece.text);
+  const { isHere, isSameBox } = whenBack(desk);
   if (!(await box.attach({ name: "pasted-text.txt", bytes }))) return;
+  if (!isSameBox())
+    return app.fail("The paste is attached as a file, and its text still stands in the message.");
   // The file has its own place in the text by now, so the paste is looked for again.
   const { document } = box.line();
   const index = document.pieces.findIndex(({ id }) => id === piece.id);
   let at = -1;
   for (let nth = 0; nth <= index; nth += 1) at = document.text.indexOf(PIECE, at + 1);
   if (at >= 0) box.change(edit(box.line(), { start: at, end: at + 1 }, fromText("")));
-  go("write");
+  if (isHere()) go("write");
   app.say("The agent gets it as a file.");
 }
 

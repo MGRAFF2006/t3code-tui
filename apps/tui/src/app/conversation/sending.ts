@@ -2,6 +2,7 @@
 import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
+import { whenBack } from "./came-late.ts";
 import type { Commands } from "./commands.ts";
 import { beginsAnew, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
@@ -148,11 +149,14 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       return { ok: true };
     };
     reader.toEnd();
+    const { isHere } = whenBack(desk);
     void app.busy(`Going back to ${clockTime(entry.at)}`, work()).then((result) => {
       box.putBack(draft);
       if (result.ok) return;
-      box.enter({ kind: "from", key, text });
-      desk.go("write");
+      if (isHere()) {
+        box.enter({ kind: "from", key, text });
+        desk.go("write");
+      } else box.putBack(box.made(text));
       app.fail(result.message);
     });
   };
@@ -165,11 +169,14 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       app.fail("There is nothing to send. Esc goes back.");
       return;
     }
+    const { isHere } = whenBack(desk);
     void handle.canRewind(entry.id).then((can) => {
       if (can === null) {
         app.fail("The thread cannot go back to this message any more.");
         return;
       }
+      if (!isHere("Not sent from there, because you went on. Your change is still in its box."))
+        return;
       const later = entries
         .slice(index + 1)
         .filter((each) => each.kind === "message" && each.from !== "agent").length;

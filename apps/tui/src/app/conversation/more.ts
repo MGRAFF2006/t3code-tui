@@ -1,4 +1,5 @@
 /** Commands of the conversation without a key of their own, for `m` and Ctrl+K. */
+import { whenBack } from "./came-late.ts";
 import { fromText, join, ofPiece } from "../../ui/editor/document.ts";
 import { icon } from "../../ui/icons.ts";
 import { needing } from "../rights.ts";
@@ -6,6 +7,7 @@ import type { AgentRow } from "../../client/areas/agents/types.ts";
 import type { App, PickRow } from "../types.ts";
 import { pickFile } from "./attach-file.ts";
 import { deskOf, type Conversation, type Desk } from "./types.ts";
+import { SIDE_CHAT_WAITS } from "./commands.ts";
 import { openGoal } from "./goal.ts";
 import { attachOutput, hasTerminals } from "./terminal-output.ts";
 import { AGENT_SYMBOL } from "./blocks.ts";
@@ -53,12 +55,14 @@ async function quoteCall(app: App): Promise<void> {
   const entry = marksCall(app);
   const desk = deskOf(app);
   if (!entry || !desk) return;
+  const { isHere, isSameBox } = whenBack(desk);
   const text = desk.opens.detail(entry.key)?.full ?? (await desk.handle.detail(entry.key));
   if (!text) return app.fail("T3 has kept no more about this.");
   const longest = Math.max(2, ...(text.match(/`+/gu) ?? []).map(({ length }) => length));
   const fence = "`".repeat(longest + 1);
   const lines = text.trimEnd().split("\n").length;
-  desk.go("write");
+  if (!isSameBox()) return app.fail("The output was not quoted, because you went on.");
+  if (isHere()) desk.go("write");
   desk.box.put(
     join(
       ofPiece({
@@ -136,9 +140,10 @@ function openAgents(app: App, desk: Desk) {
 }
 
 async function sideChat(app: App, desk: Desk) {
+  const isHere = app.here();
   const made = await app.busy("Opening a side chat", app.client.sideChat(desk.ref));
-  if (made.ok) app.openThread(made.ref, { aside: true });
-  else app.fail(made.message);
+  if (!made.ok) app.fail(made.message);
+  else if (isHere(SIDE_CHAT_WAITS)) app.openThread(made.ref, { aside: true });
 }
 
 export const moreActions = needing(

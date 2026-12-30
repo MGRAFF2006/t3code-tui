@@ -50,10 +50,12 @@ function showLink(app: App, url: string, expiresAt: number): void {
 }
 
 async function share(app: App, ref: ThreadRef): Promise<void> {
+  const isHere = app.here();
   const [check, old] = await app.busy(
     "Looking whether this can be shared",
     Promise.all([app.client.canShare(ref), shareOf(app, ref)]),
   );
+  if (!isHere("Nothing was shared, because you went on.")) return;
   if (!check.ok) return cannotShare(app, ref, check);
   const also = old?.guest ? `, also for ${old.guest}, who has it open` : "";
   app.open({
@@ -68,12 +70,14 @@ async function share(app: App, ref: ThreadRef): Promise<void> {
       {
         key: "y",
         label: "Make the link and copy it",
-        run: () =>
+        run: () => {
+          const stays = app.here();
           void app.busy("Making the link", app.client.shareThread(ref)).then((made) => {
             if (!made.ok) return app.fail(made.message);
-            showLink(app, made.url, made.expiresAt);
+            if (stays()) showLink(app, made.url, made.expiresAt);
             copyKey(app, made.url);
-          }),
+          });
+        },
       },
     ],
   });

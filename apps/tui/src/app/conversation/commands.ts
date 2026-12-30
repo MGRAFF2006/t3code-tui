@@ -1,5 +1,6 @@
 /** `/plan`, `/model` and the others that T3 answers itself, and whether the agent knows the rest. */
 import type { Suggester, Suggestion } from "../../client/areas/suggest/types.ts";
+import type { Delivery } from "../../client/types.ts";
 import type { App } from "../types.ts";
 import { setFresh, toggleFresh } from "./fresh.ts";
 import { goalOrder } from "./goal.ts";
@@ -26,6 +27,7 @@ const COMMANDS: ReadonlyArray<Command> = [
   { name: "side", about: "Opens a side chat", takesText: true, also: ["btw"] },
   { name: "usage", about: "Limits and what was used" },
 ];
+export const SIDE_CHAT_WAITS = "The side chat is ready. It stands in the list of threads.";
 const WORD = /^\/([\w:-]+)(?=\s|$)[^\S\n]*/u;
 
 const find = (word: string) =>
@@ -77,35 +79,37 @@ export function createCommands(host: {
   let suggester: Suggester | null = null;
   let stop = () => {};
 
-  const mode = async (to: "plan" | "default", rest: string) => {
+  /** Whatever was typed since stays in the box. */
+  const send = async (text: string, delivery: Delivery, fresh: boolean) => {
     const { handle, box, reader } = host.desk();
+    const sent = box.made(text);
+    reader.toEnd();
+    const result = await handle.send(sent.text, delivery, { fresh });
+    return result.ok ? null : host.failed(sent, result.message);
+  };
+
+  const mode = async (to: "plan" | "default", rest: string) => {
+    const { handle, box } = host.desk();
     const done = await app.act(() => handle.setInteractionMode(to), {
       say: to === "plan" ? "Plan mode. Nothing is changed." : "Build mode.",
     });
-    if (!done || rest === "") return;
-    box.replace(rest);
-    const sent = box.take();
-    reader.toEnd();
+    if (rest === "") return;
     // Like any message: while the agent works it waits or steers, as Enter is set.
-    const result = await handle.send(sent.text, deliveryOf(host.desk(), "enter"));
-    if (!result.ok) host.failed(sent, result.message);
+    if (done) await send(rest, deliveryOf(host.desk(), "enter"), false);
+    else box.putBack(box.made(`/${to === "plan" ? "plan" : "build"} ${rest}`));
   };
 
   const anew = async (text: string) => {
-    const { handle, box, reader } = host.desk();
-    box.replace(text);
-    const sent = box.take();
-    reader.toEnd();
-    const { running } = handle.get();
-    const result = await handle.send(sent.text, running ? "queue" : "send", { fresh: true });
-    if (result.ok) setFresh(host.desk(), false);
-    else if (host.failed(sent, result.message) === "back") setFresh(host.desk(), true);
+    const { running } = host.desk().handle.get();
+    const refused = await send(text, running ? "queue" : "send", true);
+    if (refused !== "kept") setFresh(host.desk(), refused === "back");
   };
 
   const aside = async (text: string) => {
+    const isHere = app.here();
     const made = await app.busy("Opening a side chat", app.client.sideChat(host.desk().ref));
     if (!made.ok) return app.fail(made.message);
-    app.openThread(made.ref, { aside: true });
+    if (isHere(SIDE_CHAT_WAITS)) app.openThread(made.ref, { aside: true });
     const handle = app.client.open(made.ref);
     const sent = await handle.send(text, "send");
     if (!sent.ok) {

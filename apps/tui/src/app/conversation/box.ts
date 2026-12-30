@@ -69,7 +69,10 @@ export interface Box {
   readonly change: (next: LineState) => void;
   /** Empties the box and leaves the text in the draft, where the client takes it from. */
   readonly take: () => Sent;
+  /** Before what was typed since. */
   readonly putBack: (sent: Sent) => void;
+  /** The same for words that do not stand in the box. */
+  readonly made: (text: string) => Sent;
   /** Other words for the same files. */
   readonly replace: (text: string) => void;
   /** Forgets the text for good. */
@@ -81,6 +84,7 @@ export interface Box {
   /** Files that did not get to the machine, to try again. */
   readonly failedUploads: () => { readonly why: string; readonly retry: () => void } | null;
   readonly rich: () => Rich | null;
+  readonly isClosed: () => boolean;
   readonly close: () => void;
 }
 
@@ -125,6 +129,8 @@ export function createBox(
   /** The text was just read and nobody has touched it. Then this is where its next file goes. */
   let freshFiles: number | null = null;
   let sentTexts: ReadonlyArray<string> = [];
+  /** The draft belongs to whoever opened the thread since. */
+  let closed = false;
 
   const plainOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
   const documentOf = (text: string): Document =>
@@ -207,6 +213,7 @@ export function createBox(
   };
 
   const change = (next: LineState) => {
+    if (closed) return;
     const before = line.document;
     line = next;
     if (next.document === before) return;
@@ -341,11 +348,33 @@ export function createBox(
       return sent;
     },
     putBack: (sent) => {
-      if (!isEmpty(line.document)) return;
-      line = sent.line;
+      if (isEmpty(sent.line.document)) return;
+      if (closed) {
+        mode = null;
+        line = insert(createLine({ multiline: true }), documentOf(draft.get()));
+      }
+      // While an earlier message is edited, the draft waits aside.
+      const edited = mode === null ? null : line;
+      if (edited !== null) line = aside ?? createLine({ multiline: true });
+      if (isEmpty(line.document)) line = sent.line;
+      else {
+        withoutFiles(inText(sent.line));
+        const before = join(sent.line.document, fromText("\n\n"));
+        const at = line.caret.at + before.text.length;
+        line = edit(line, { start: 0, end: 0 }, before);
+        line = { ...line, caret: { ...line.caret, at, anchor: at } };
+      }
       store(textOf(line.document));
+      if (edited !== null) {
+        aside = line;
+        line = edited;
+      }
       host.changed();
     },
+    made: (text) => ({
+      line: insert(createLine({ multiline: true }), documentOf(text)),
+      text: text.trim(),
+    }),
     replace: (text) => {
       const files = line.document.pieces.filter((piece) => attachmentOf(piece) !== null);
       line = insert(
@@ -413,7 +442,9 @@ export function createBox(
       };
     },
     rich: () => rich,
+    isClosed: () => closed,
     close: () => {
+      closed = true;
       stopMode();
       dropRemoved();
       for (const stop of stops) stop();

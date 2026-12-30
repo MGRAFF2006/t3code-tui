@@ -1,4 +1,5 @@
 /** What can be done with the marked thing: open, answer, change, remove, copy. */
+import { whenBack } from "./came-late.ts";
 import type { Entry, Result } from "../../client/types.ts";
 import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
@@ -195,11 +196,13 @@ export function actsOf(
               ? null
               : `This thread cannot go back to ${clockTime(entry.at)}.`),
       run: () => {
+        const { isHere } = whenBack(desk);
         void handle.canRewind(entry.id).then((can) => {
           if (can === null) {
             app.fail(`This thread cannot go back to ${clockTime(entry.at)}.`);
             return;
           }
+          if (!isHere()) return;
           box.enter({ kind: "from", key: entry.key, text: entry.text });
           desk.go("write");
         });

@@ -89,15 +89,17 @@ function chooseAccess(
       key: String(index + 1),
       label: words.padEnd(18),
       note: access === suggested ? `${note}, as the agent asks` : note,
-      run: () =>
+      run: () => {
+        const isHere = desk.app.here();
         void answer(
           desk,
           offer,
           { type: "link", target, access },
           `Linked with ${name}: ${words}.`,
         ).then((ok) => {
-          if (!ok && desk.app.isFree()) again();
-        }),
+          if (!ok && desk.app.isFree() && isHere()) again();
+        });
+      },
     })),
   });
 }
@@ -151,8 +153,10 @@ function acceptLink(desk: Desk, offer: Extract<Offer, { kind: "link" }>): void {
 
 async function acceptMove(desk: Desk, offer: Extract<Offer, { kind: "move" }>): Promise<void> {
   const { app, ref } = desk;
+  const isHere = app.here();
   const found = await app.busy("Asking the linked machines", app.client.handOffTargets(ref));
   if (!found.ok) return app.fail(found.message);
+  if (!isHere("Nothing was moved, because you went on. The offer still waits.")) return;
   const go = ({ environmentId, label }: HandOffTarget, projectId?: OfferProject) =>
     answer(
       desk,

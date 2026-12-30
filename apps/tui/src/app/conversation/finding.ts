@@ -14,7 +14,12 @@ export interface Finding {
   readonly close: () => void;
 }
 
-export function createFinding(desk: Desk, hit: ConversationOptions["find"]): Finding {
+export function createFinding(
+  desk: Desk,
+  hit: ConversationOptions["find"],
+  /** Somebody has pressed a key here since the thread was opened. */
+  wentOn: () => boolean,
+): Finding {
   const { app, box, find, go, handle, reader, requests } = desk;
   let backTo: { readonly where: Where; readonly scroll: () => void } | null = null;
   const startFind = (text = "", at: string | null = null) => {
@@ -43,6 +48,7 @@ export function createFinding(desk: Desk, hit: ConversationOptions["find"]): Fin
   const stopHit = hit
     ? openHit(handle, hit, {
         show: (key, words) => {
+          if (wentOn()) return app.say(`“${words}” is loaded now. ^F finds it.`);
           if (key !== null) reader.show(key);
           startFind(words, key);
         },

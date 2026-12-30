@@ -1,4 +1,5 @@
 /** Editing a message that still waits. It can start, change or go meanwhile, and what was typed must outlive all of that. */
+import { whenBack } from "./came-late.ts";
 import type { Attachment, Entry } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { LineState } from "../../ui/blocks/line.ts";
@@ -191,6 +192,7 @@ export function createQueuedEdit(
       box.leave("keep");
       go(back);
       if (entry) saved.set(key, { old: entry.text, now: text });
+      const { isHere } = whenBack(desk);
       void handle.editQueued(key, text, files).then((result) => {
         if (result.ok) {
           if (box.mode()?.key !== key) {
@@ -203,7 +205,7 @@ export function createQueuedEdit(
         }
         saved.delete(key);
         // Something else is edited by now. The change is kept with the message until the thread is opened again.
-        if (box.mode() !== null) return app.fail(result.message);
+        if (box.mode() !== null || !isHere()) return app.fail(result.message);
         enter(key, back, line);
         go("write");
         const isWaiting = waiting(key) !== undefined;

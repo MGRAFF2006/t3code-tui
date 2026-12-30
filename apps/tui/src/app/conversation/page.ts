@@ -331,7 +331,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   look();
   void loadReferences().then(dataCame);
 
-  const finding = createFinding(desk, options.find);
+  const finding = createFinding(desk, options.find, () => place.touched);
   const { leaveMode } = finding;
 
   const openInBrowser = () => {

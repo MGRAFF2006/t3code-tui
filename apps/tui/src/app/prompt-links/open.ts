@@ -97,8 +97,9 @@ export async function openPromptLink(app: App, address: string): Promise<void> {
   const { link } = read;
   const withoutProject = async () => {
     if (machine === null) return app.fail("No machine is connected.");
+    const stays = app.here();
     const project = await scratchProject(app, machine);
-    if (project) write(app, project, link, null);
+    if (project && stays(AGAIN)) write(app, project, link, null);
   };
   if (link.thread !== null) {
     if (app.rowOf(link.thread) === null)

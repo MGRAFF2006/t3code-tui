@@ -191,10 +191,13 @@ export function createAnswering(input: {
           await handle.setInteractionMode("plan");
         return started;
       };
+      const isHere = app.here();
       const started = await app.busy("Starting", work());
       if (!started.ok) app.fail(started.message);
-      else if (at === "new thread") app.openThread(started.ref);
-      else input.implemented();
+      else if (at === "new thread") {
+        if (isHere("The new thread works on the plan. It stands in the list."))
+          app.openThread(started.ref);
+      } else if (isHere()) input.implemented();
       return started.ok;
     },
   });

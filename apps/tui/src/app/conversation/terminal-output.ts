@@ -1,4 +1,5 @@
 /** "Attach terminal output": the end of what a shell of the thread printed, as a piece in the message. */
+import { whenBack } from "./came-late.ts";
 import type { TerminalRow } from "../../client/areas/terminals/types.ts";
 import { ofPiece } from "../../ui/editor/document.ts";
 import { icon } from "../../ui/icons.ts";
@@ -48,9 +49,11 @@ async function endOf(app: App, { ref, id, label }: TerminalRow): Promise<Termina
 
 async function attach(desk: Desk, row: TerminalRow): Promise<void> {
   const { app, box } = desk;
+  const { isHere, isSameBox } = whenBack(desk);
   const part = await app.busy(`Reading ${row.label}`, endOf(app, row));
   if (typeof part === "string") return app.fail(part);
-  desk.go("write");
+  if (!isSameBox()) return app.fail("The output was not attached, because you went on.");
+  if (isHere()) desk.go("write");
   box.put(ofPiece(terminalPiece(part)));
 }
 

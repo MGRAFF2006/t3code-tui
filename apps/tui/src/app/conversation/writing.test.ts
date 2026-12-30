@@ -167,6 +167,34 @@ it("puts words behind /clear that were refused in one place only", async () => {
   }
 });
 
+it.each(["/clear", "/plan"])(
+  "keeps what was typed while %s with words was refused",
+  async (name) => {
+    const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })]);
+    const { ref } = scene.client.overview.get().threads[0]!;
+    let refuse = () => {};
+    const answer = new Promise<{ ok: false; message: string }>((resolve) => {
+      refuse = () => resolve({ ok: false, message: "T3 did not take it." });
+    });
+    const test = createTestApp({
+      client: {
+        ...scene.client,
+        open: (at) => ({
+          ...scene.client.open(at),
+          send: () => answer,
+          setInteractionMode: () => answer,
+        }),
+      },
+    });
+    await test.play(scene.keys, `${name} Look at the clock<enter>`, "And the bell");
+    refuse();
+    await test.pass(100);
+    await test.play("!");
+    const first = name === "/plan" ? "/plan Look at the clock" : "Look at the clock";
+    expect(scene.client.open(ref).draft.get()).toBe(`${first}\n\nAnd the bell!`);
+  },
+);
+
 describe("/clear", () => {
   const golden = async () => {
     const test = createTestApp();
