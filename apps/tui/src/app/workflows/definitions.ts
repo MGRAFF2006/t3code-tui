@@ -10,7 +10,8 @@ import { plainly } from "../../client/secrets.ts";
 import type { Host, Result } from "../../client/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { count } from "../format.ts";
-import { editorCommand, editText } from "../files/editor.ts";
+import { editorName, editText } from "../files/editor.ts";
+import { askToDrop } from "../files/edit.ts";
 import { merge } from "../files/merge.ts";
 import { textsNamed } from "../files/unsaved.ts";
 import { mayNot } from "../rights.ts";
@@ -42,6 +43,8 @@ export interface Definitions {
   readonly edit: (name: string) => Promise<void>;
   readonly create: () => void;
   readonly remove: (file: DefinitionFile) => void;
+  /** Drops a text that is not saved yet, after a question. */
+  readonly drop: (name: string) => void;
 }
 
 export function editDefinitions(app: App, host: Host, done: () => void): Definitions {
@@ -101,7 +104,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
         ...(problems.length === 0 ? [`T3 Code on ${label} refused it and named no reason.`] : []),
       ].join("\n"),
       answers: [
-        { key: "n", label: "Later", run: () => app.say(say) },
+        { key: "n", label: "Later", run: () => app.say(`${say}.`) },
         {
           key: "1",
           label: "Back to the editor",
@@ -121,7 +124,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     say: string,
   ) => {
     done();
-    const later = { key: "n", label: "Decide later", run: () => app.say(say) };
+    const later = { key: "n", label: "Decide later", run: () => app.say(`${say}.`) };
     if (theirs === null) {
       app.open({
         kind: "choose",
@@ -226,7 +229,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     );
     done();
     if (!saved.ok) {
-      app.fail(`${saved.message} ${say}`, () => void save(name, base, text, canUndo));
+      app.fail(`${saved.message} ${say}.`, () => void save(name, base, text, canUndo));
       return;
     }
     if (!saved.written) {
@@ -257,8 +260,8 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     if (next === null)
       app.fail(
         kept === null
-          ? `${editorCommand()} did not end well. Nothing was saved.`
-          : `${editorCommand()} was ended before it was done. ${kept}`,
+          ? `${editorName()} did not end well. Nothing was saved.`
+          : `${editorName()} was ended before it was done. ${kept}.`,
       );
     else if (next === (base ?? startOf(name)) || next.trim() === "") {
       unsaved.drop(name);
@@ -309,6 +312,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
 
   return {
     edit,
+    drop: (name) => askToDrop(app, name, () => discard(name)),
     create: () => {
       const locked = cannotSave(app, host);
       if (locked !== null) {

@@ -12,7 +12,7 @@ import { count } from "../format.ts";
 import { openRepository } from "../git/repository.ts";
 import type { App, Page, PageView } from "../types.ts";
 import { type Content, contentOf, type Loaded, loadFile } from "./content.ts";
-import { cannotEdit, createEditing } from "./edit.ts";
+import { askToDrop, cannotEdit, createEditing } from "./edit.ts";
 import { createFind } from "./find.ts";
 import { wasClosed, wasRead } from "./known.ts";
 import {
@@ -73,6 +73,9 @@ export interface FilePage extends Page {
   readonly removeComment: () => void;
   readonly extend: (by: 1 | -1) => void;
   readonly edit: () => void;
+  /** Text of the person waits that is not in the file. */
+  readonly hasUnsaved: () => boolean;
+  readonly dropText: () => void;
   readonly inBrowser: () => void;
   readonly again: () => void;
   /** The marked lines, from 1. */
@@ -425,6 +428,8 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
       if (!isText() || line < 0 || line >= lines().length) return;
       set({ line, comment: null, from: mark.from ?? mark.line });
     },
+    hasUnsaved: () => editing.waiting(path),
+    dropText: () => askToDrop(app, name(), () => editing.discard(path)),
     edit: () => {
       const file = loaded?.file;
       if (!file) return;

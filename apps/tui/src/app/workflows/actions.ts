@@ -74,6 +74,16 @@ export const workflowActions: ReadonlyArray<Action> = [
     run: (app) => listOf(app)?.create(),
   },
   {
+    id: "workflow.drop",
+    name: "Drop my text",
+    terms: ["discard", "unsaved"],
+    where: ["workflows"],
+    on: "definition",
+    danger: true,
+    when: (app) => listOf(app)?.hasUnsaved() === true,
+    run: (app) => listOf(app)?.dropText(),
+  },
+  {
     id: "workflow.remove",
     name: "Delete this file",
     terms: ["definition", "remove"],

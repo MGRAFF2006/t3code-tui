@@ -125,7 +125,7 @@ describe("the files that define workflows", () => {
     await shows(test, "hello.ts was not saved");
     expect(test.screen.text()).toContain("Line 3: Unexpected token.");
     await test.play("n");
-    expect(test.screen.text()).toContain("Your text is kept. Enter goes on with it");
+    expect(test.screen.text()).toContain("Your text is kept, Enter goes on.");
     expect(await sourceOf(test, "hello.ts")).toBe(old);
 
     const next = await start(client, test.file);

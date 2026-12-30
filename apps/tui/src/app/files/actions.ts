@@ -146,7 +146,7 @@ export const fileActions: ReadonlyArray<Action> = [
   },
   {
     id: "file.edit",
-    name: "Edit this file",
+    name: (app) => (fileOf(app)?.hasUnsaved() ? "Go on with my text" : "Edit this file"),
     terms: ["$EDITOR", "vim", "nano", "helix", "write"],
     keys: ["e"],
     where: READ,
@@ -159,6 +159,16 @@ export const fileActions: ReadonlyArray<Action> = [
       return cannotEdit(file) ?? true;
     }),
     run: withFile((page) => page.edit()),
+  },
+  {
+    id: "file.drop",
+    name: "Drop my text",
+    terms: ["discard", "unsaved", "edit"],
+    where: READ,
+    on: "file:any",
+    danger: true,
+    when: onFile((page) => page.hasUnsaved()),
+    run: withFile((page) => page.dropText()),
   },
   {
     id: "file.editComment",

@@ -161,7 +161,7 @@ describe("the editor", () => {
       await play(test, "e");
       await expect.poll(() => test.screen.text()).toContain("was changed while you edited it");
       await play(test, "n");
-      expect(test.screen.text()).toContain("Your text is kept. e goes on with it");
+      expect(test.screen.text()).toContain("Your text is kept, e goes on.");
     };
 
     it("for the next start, until it is saved", async () => {
@@ -182,6 +182,20 @@ describe("the editor", () => {
       editor("exit 0");
       await play(last, timer, "e");
       await expect.poll(() => last.screen.text()).toContain("Nothing was changed.");
+    });
+
+    it("until somebody drops it on purpose", async () => {
+      const client = createFakeClient();
+      const test = createTestApp({ client });
+      editor('echo "// mine" >> "$1"');
+      await putOff(test, client);
+      await play(test, "m", "go on with my");
+      expect(test.screen.text()).toContain("Go on with my text");
+      await play(test, "<ctrl+u>drop my text<enter>", "n");
+      expect(unsavedTexts(test.app, golden(test)).look(path)).not.toBeNull();
+      await play(test, "m", "drop my text<enter>", "y");
+      expect(unsavedTexts(test.app, golden(test)).look(path)).toBeNull();
+      expect(test.screen.text()).not.toContain("not saved");
     });
 
     it("beside the one of another window", async () => {
@@ -215,7 +229,7 @@ describe("the editor", () => {
         editor(script);
         await play(test, "e");
         await expect.poll(() => unsaved.look(path)?.text).toBe(left);
-        await expect.poll(() => test.screen.text()).toContain("Your text is kept.");
+        await expect.poll(() => test.screen.text()).toContain("Your text is kept, e goes on.");
       }
     });
 

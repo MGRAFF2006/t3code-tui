@@ -56,15 +56,29 @@ export function createScriptsPage(app: App, project: Project): ScriptsPage {
   const list = createList(app, {
     id: `scripts:${environmentId}:${id}`,
     items: () => {
-      const { loading, problem: wrong, scripts: all } = scripts.get();
+      const { loading, problem: wrong, scripts: all, locked } = scripts.get();
       if (loading || wrong !== null) return [{ kind: "heading", text: wrong ?? "Loading" }];
+      // T3 leaves them out for whoever may only read, so an empty list says nothing of the project.
+      if (locked !== null && all.length === 0)
+        return [{ kind: "heading", text: `You may not see the scripts of ${title}. ${locked}` }];
       return [
         ...all.map((script) => rowOf(`script:${script.id}`, script, "normal")),
         ...(offered.length > 0
           ? [{ kind: "heading" as const, text: "Offered by t3.json, not taken over" }]
           : []),
         ...offered.map((script, index) => rowOf(`offer:${index}`, script, "quiet")),
-        { kind: "row", key: NEW, icon: null, title: "New script", tone: "quiet", columns: [] },
+        ...(locked === null
+          ? [
+              {
+                kind: "row" as const,
+                key: NEW,
+                icon: null,
+                title: "New script",
+                tone: "quiet" as const,
+                columns: [],
+              },
+            ]
+          : []),
       ];
     },
     empty: () => "",
@@ -152,10 +166,14 @@ export function createScriptsPage(app: App, project: Project): ScriptsPage {
     marked: () => [...(script() ? ["script"] : []), "scripts"],
     hints: (): ReadonlyArray<HintEntry> => [
       "page.step",
-      {
-        id: "page.enter",
-        label: offer() ? "read it" : list.mark() === NEW ? "write one" : "change",
-      },
+      ...(script() || offer() || list.mark() === NEW
+        ? [
+            {
+              id: "page.enter",
+              label: offer() ? "read it" : list.mark() === NEW ? "write one" : "change",
+            },
+          ]
+        : []),
       "script.remove",
       "app.menu",
       "page.back",
@@ -176,6 +194,7 @@ export function createScriptsPage(app: App, project: Project): ScriptsPage {
       },
     },
     foot: () => {
+      if (scripts.get().locked !== null && script() === null && offer() === null) return [];
       const now = script() ?? offer();
       if (problem !== null && now === null) return [inked(`t3.json: ${problem}`, "woke")];
       if (now === null) return [];

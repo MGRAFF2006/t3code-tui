@@ -8,6 +8,12 @@ import type { App } from "../types.ts";
 
 export const editorCommand = () => process.env.VISUAL || process.env.EDITOR || "nano";
 
+/** `nano` for `/usr/bin/nano -w`, for a sentence. */
+export const editorName = () => {
+  const [program = "The editor"] = editorCommand().trim().split(/\s+/u);
+  return program.split("/").at(-1) || "The editor";
+};
+
 /** Most editors of the terminal take the line this way. Others would take it for a file. */
 const TAKES_LINE = /^(?:\S*\/)?(?:n?vim?|vim\.\w+|nano|micro|emacs(?:client)?|kak|joe|mcedit|ne)$/u;
 

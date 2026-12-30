@@ -89,3 +89,19 @@ it("changes, adds, moves and removes a script", async () => {
   );
   expect(scriptsOf(test).at(-1)).toMatchObject({ name: "Lint", command: "pnpm lint" });
 });
+
+it("says in one line that they may not be seen, with nothing to add", async () => {
+  const client = createFakeClient();
+  const { scripts } = client;
+  client.scripts = (...where) => {
+    const all = scripts(...where);
+    return {
+      ...all,
+      get: () => ({ ...all.get(), scripts: [], locked: "You may only read there." }),
+    };
+  };
+  client.suggestedScripts = async () => ({ ok: false, message: "No." });
+  const test = await openPage([80, 24], client);
+  expect(test.screen.text()).toContain("You may not see the scripts of scoreboard.");
+  expect(test.screen.text()).not.toContain("New script");
+});

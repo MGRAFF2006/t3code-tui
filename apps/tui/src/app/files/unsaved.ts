@@ -85,10 +85,10 @@ export function textsNamed(app: App, key: string, nameOf: (path: string) => stri
         all.length > MOST ? "It is too large to be kept on the disk." : kept.write(name, all);
       if (problem === null) {
         loose.delete(name);
-        return `Your text is kept. ${key} goes on with it`;
+        return `Your text is kept, ${key} goes on`;
       }
       loose.set(name, mine);
-      return `${problem} Your text is only in this window and gone when you quit. ${key} goes on with it`;
+      return `${problem} Your text is only in this window and gone when you quit, ${key} goes on`;
     },
     drop: (path) => {
       const name = nameOf(path);

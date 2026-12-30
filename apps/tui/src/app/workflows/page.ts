@@ -25,6 +25,8 @@ export interface WorkflowsPage extends Page {
   readonly file: () => DefinitionFile | null;
   readonly create: () => void;
   readonly remove: () => void;
+  readonly hasUnsaved: () => boolean;
+  readonly dropText: () => void;
 }
 
 interface Files {
@@ -231,6 +233,14 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
                 run: () => definitionsOf(host).create(),
               })),
         });
+    },
+    hasUnsaved: () => {
+      const marked = fileAt();
+      return marked !== null && textsOf(app, marked.host).has(marked.file.name);
+    },
+    dropText: () => {
+      const marked = fileAt();
+      if (marked) definitionsOf(marked.host).drop(marked.file.name);
     },
     remove: () => {
       const marked = fileAt();

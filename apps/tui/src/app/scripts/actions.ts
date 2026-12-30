@@ -26,7 +26,7 @@ export const scriptActions: ReadonlyArray<Action> = [
       const project = targetProject(app);
       return project && !projectPage(app) ? `Project scripts: ${project.title}` : "Project scripts";
     },
-    terms: ["actions", "commands", "t3.json", "import", "setup script", "run"],
+    terms: ["take over", "actions", "commands", "t3.json", "import", "setup script", "run"],
     on: "project",
     when: (app) => pageOf(app) === null && targetProject(app) !== null,
     run: (app) => {

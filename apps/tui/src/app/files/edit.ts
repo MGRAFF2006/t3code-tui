@@ -3,7 +3,7 @@ import type { WorkspaceFile } from "../../client/areas/files/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import type { Line } from "../../ui/types.ts";
 import type { App } from "../types.ts";
-import { editorCommand, editText } from "./editor.ts";
+import { editorName, editText } from "./editor.ts";
 import { changed, merge } from "./merge.ts";
 import type { FilePage } from "./page.ts";
 import { splitLines } from "./text.ts";
@@ -18,6 +18,18 @@ export function cannotEdit(file: WorkspaceFile): string | null {
   if (file.truncated) return "Only the start of this file is here, so it cannot be edited.";
   return file.readOnly ? "T3 only changes files inside of this folder." : null;
 }
+
+/** The only text of its kind is gone then. */
+export const askToDrop = (app: App, name: string, run: () => void): void =>
+  app.open({
+    kind: "choose",
+    title: `Drop your text for ${name}?`,
+    text: "What you wrote and is not in the file is lost.",
+    answers: [
+      { key: "y", label: "Drop it", run },
+      { key: "n", label: "Keep it", run: () => {} },
+    ],
+  });
 
 export interface Editing {
   readonly edit: (file: WorkspaceFile, line: number) => Promise<void>;
@@ -81,7 +93,7 @@ export function createEditing(
       return;
     }
     if (!written.conflict) {
-      app.fail(`${written.message} ${say}`, () => void save(path, base, text, over));
+      app.fail(`${written.message} ${say}.`, () => void save(path, base, text, over));
       done(path);
       return;
     }
@@ -111,7 +123,7 @@ export function createEditing(
           },
           { key: "2", label: "Leave it as it is and drop your text", run: () => discard(path) },
         ],
-        closed: () => unsaved.has(path) && app.say(say),
+        closed: () => unsaved.has(path) && app.say(`${say}.`),
       });
       return;
     }
@@ -123,7 +135,7 @@ export function createEditing(
       title: `${name} was changed while you edited it`,
       text: "Nothing was saved. Which one stays?",
       answers: [
-        { key: "n", label: "Decide later", run: () => app.say(say) },
+        { key: "n", label: "Decide later", run: () => app.say(`${say}.`) },
         {
           key: "1",
           label: "Yours",
@@ -164,8 +176,8 @@ export function createEditing(
   const notWell = (kept: string | null) =>
     app.fail(
       kept === null
-        ? `${editorCommand()} did not end well. Nothing was saved.`
-        : `${editorCommand()} was ended before it was done. ${kept}`,
+        ? `${editorName()} did not end well. Nothing was saved.`
+        : `${editorName()} was ended before it was done. ${kept}.`,
     );
   const lineOfMarks = (text: string) =>
     text.split("\n").findIndex((line) => line.startsWith("<<<<<<< ")) + 1;
@@ -226,7 +238,7 @@ export function createEditing(
       const before = unsaved.look(path)?.text ?? "";
       const text = await editText(app, { name: path, text: before, line: 1 }, (left) => {
         // There is no file yet to press e on.
-        kept = unsaved.keep(path, left, "").replace("e goes on", "A new file of this name goes on");
+        kept = unsaved.keep(path, left, "").replace("e goes on", "a new file of this name goes on");
       });
       if (text === null) notWell(kept);
       else if (text === "") app.say("Nothing was written, so there is no new file.");
