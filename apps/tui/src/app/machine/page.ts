@@ -127,7 +127,11 @@ export function createMachinePage<State, Handle extends Live<State>, About>(
               },
             })),
       }),
-    title: () => ({ text: options.title, where: host()?.label ?? "" }),
+    title: () => ({
+      text: options.title,
+      where: host()?.label ?? "",
+      always: app.overview().hosts.length > 1,
+    }),
     places: () => [options.place, "machine", "read"],
     marked: () => options.kinds(shown.reader.about()),
     hints: () => {

@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Scheduled tasks                              2 need you ^G
+ Scheduled tasks   homelab-dev                2 need you ^G
  ✗ Update the dependencies                   Thursday 13:00
  Update the dependencies ───────────────────────────────────
    Project         scoreboard                         stays
@@ -16,25 +16,25 @@
  Failed 1d ago. The worktree could not be created: the dis…
  Enter change   ↑↓ move   Esc back               ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                ccccccccccbbb
  d aaaaaaaaaaaaaaaaaaaaaaa
  aaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   cccccccccccccccccccccccccc                         ccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbb                         bbbbb
 fgghhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiigggggggggggggggggg
-   cccccccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc            ccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc
- cccccccc eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee ccccccc
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb            bbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+ bbbbbbbb eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
  dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+ aaaaabbbbbbb   aabbbbb   aaabbbbb               abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  failed
 e  rule
 f  accent on marked

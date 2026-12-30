@@ -160,7 +160,7 @@ export function createUsagePage(app: App, start?: string): UsagePage {
       if (now?.kind === "model") clearPrice(app, now.model, recount);
     },
     fetchPrices: newest,
-    title: () => ({ text: "Usage", where: PERIODS[usage.get().days] }),
+    title: () => ({ text: "Usage", where: PERIODS[usage.get().days], always: true }),
     places: () => ["usage", "read"],
     marked: () => {
       const now = about();

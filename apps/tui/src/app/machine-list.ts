@@ -7,7 +7,7 @@ import type { App } from "./types.ts";
 export interface MachineList extends RowList {
   readonly hosts: () => ReadonlyArray<Host>;
   /** The machine for the title, when there is only one. */
-  readonly where: () => { readonly where?: string };
+  readonly where: () => { readonly where?: string; readonly always?: boolean };
 }
 
 export const connectedHosts = (app: App) =>
@@ -67,7 +67,9 @@ export function createMachineList(
     hosts,
     where: () => {
       const [only, ...others] = hosts();
-      return only && others.length === 0 ? { where: only.label } : {};
+      return only && others.length === 0
+        ? { where: only.label, always: app.overview().hosts.length > 1 }
+        : {};
     },
   };
 }

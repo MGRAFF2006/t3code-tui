@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Sign in to Cursor   homelab-dev                               2 need you ^G
+ Threads   2 machines      laptop offline │ Sign in to Cursor   homelab-dev                               2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │   Open this page, on any device:
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │
  b browser   c copy   Esc cancel                                                                             ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaa   bbbbbbbbbbb                               eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaa   bbbbbbbbbbb                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

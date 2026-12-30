@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Which date format for the training calendar?   judo-club-…   1 needs you ^G
+ Threads   2 machines      laptop offline │ Which date format for the training calendar?   judo-club-…   1 needs you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │
@@ -41,7 +41,7 @@
  judo-club-site  Awaiting Input           │ ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   Esc read                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb   eeeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb   eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

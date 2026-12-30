@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Pull requests   open, all projects                            2 need you ^G
+ Threads   2 machines      laptop offline │ Pull requests   open, all projects                            2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │ ? fix(timer): keep the exact rest                scoreboard        #41   1h
  ! Add keyboard control for penalti…  11m │▎! feat(display): names in 日本語 and Umlaute     scoreboard        #43   2h
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Waits for your review   kanako, branch feat/names
  ↑↓ move   Enter open   f filter   m actions   o other views   Esc back   b browser                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbb                            eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbb                            eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                bbbbbbbbbb        bbb   bb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiikkkkkkkkkkiiiiiiiikkkiiikki

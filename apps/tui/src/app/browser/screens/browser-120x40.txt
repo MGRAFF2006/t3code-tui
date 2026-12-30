@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Browser   Golden score timer drifts after a pause             2 need you ^G
+ Threads   2 machines      laptop offline │ Browser   Golden score timer drifts after a pause             2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Tabs
  ! Add keyboard control for penalti…  11m │▎● Scoreboard                                         http://localhost:5173/
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ The agent uses it   http://localhost:5173/
  ↑↓ move   Enter open   x close   e address   c copy   m actions   Esc back                                  ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb             eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb             eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih

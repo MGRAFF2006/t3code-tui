@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Settings   This terminal                                      2 need you ^G
+ Threads   2 machines      laptop offline │ Settings   This terminal                                      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Alerts while the terminal is not in front
  ! Add keyboard control for penalti…  11m │▎  Bell                                                                   on
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg

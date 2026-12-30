@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Providers                                    2 need you ^G
+ Providers   homelab-dev                      2 need you ^G
  ✓ Codex                            Signed in · ChatGPT Pro
 ▎✓ Claude                            Signed in · Claude Max
  ? Cursor                                     Not signed in
@@ -16,25 +16,25 @@
  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back   ? all keys
 ------------------------------------------------------------
- aaaaaaaaa                                    bbbbbbbbbbccc
+ aaaaaaaaa   bbbbbbbbbbb                      ccccccccccbbb
  d
 efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
  h aaaaaa
-   cc
-   cccccccc
-   cccccccccccccccccccccccc
+   bb
+   bbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbb
 
- ccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbbb
 
- ccccccccccccccc
-   cccccccc
- cccccccccccccccccccccc iiiiiiiiiiiiiiiiiiiiiii ccccccccccc
+ bbbbbbbbbbbbbbb
+   bbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbb iiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbb
 
- aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  done
 e  accent on marked
 f  done on marked

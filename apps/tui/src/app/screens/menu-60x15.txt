@@ -1,7 +1,7 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
- Threads   homelab-dev, l…   laptop offline   2 need you ^G
-────────────────────────────────────────────────────────────
+ Threads   2 machines        laptop offline   2 need you ^G
+   Größere Anzeige für 日本語 names…                     1h
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────
 ▎  Settle thread                                          s
    Snooze thread                                          z
@@ -16,8 +16,8 @@
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
                                                           b

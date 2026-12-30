@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Usage                                        2 need you ^G
+ Usage   Last 7 days                          2 need you ^G
    Limits
 ▎  Claude, session           62 %   resets 23:05
 ▎  Claude, weekly            81 %   resets Friday 21:00
@@ -16,25 +16,25 @@
  Max 20x, on homelab-dev, read 1m ago
  ↑↓ move   o period   Esc back                   ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
    aaaaaa
-d                                cccccccccccccccccccccccccc
-d                         eeeeeeecccccccccccccccccccccccccc
-d                                cccccccccccccccccccccccccc
+d                                bbbbbbbbbbbbbbbbbbbbbbbbbb
+d                         eeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbb
+d                                bbbbbbbbbbbbbbbbbbbbbbbbbb
 
- e                        fffffffcccccccccccccccccccccccccc
-                                 cccccccccccccccccccccccccc
-   cccccccccccccccccccccccccccccccccccccccccccccc
+ e                        fffffffbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                 bbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-   cccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
- ccccccccc ggggggggggggggggggggggggggggggggggggggggggggggggg
- cccccccccccccccccccccccccccccccccccc
- aaccccc   accccccc   aaaccccc                   accccccccc
+ bbbbbbbbb ggggggggggggggggggggggggggggggggggggggggggggggggg
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   abbbbbbb   aaabbbbb                   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent
 e  woke
 f  failed

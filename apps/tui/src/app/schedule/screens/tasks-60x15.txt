@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Scheduled tasks                              2 need you ^G
+ Scheduled tasks   homelab-dev                2 need you ^G
  ◷ Look at the backups                       Tomorrow 06:00
 ▎✗ Update the dependencies                   Thursday 13:00
  ◷ Backup alerts                                when called
@@ -16,25 +16,25 @@
  Failed 1d ago. The worktree could not be created: the dis…
  ↑↓ move   Enter change   m actions   Esc back   ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                ccccccccccbbb
  d
 efghhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggg
  d
-   ccccccccccccccccccccccccc                         cccccc
-   cccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbb                         bbbbbb
+   bbbbbbbb
 
 
 
 
 
 
- cccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccc
+ bbbbbbbb iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbb
  jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
- aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  woke
 e  accent on marked
 f  failed on marked

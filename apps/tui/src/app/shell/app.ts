@@ -15,7 +15,7 @@ import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import { setClock } from "../format.ts";
-import { hiddenIn } from "../hiding.ts";
+import { hiddenIn, hide } from "../hiding.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
@@ -312,7 +312,11 @@ export function createApp(options: AppOptions): RunningApp {
       void terminal.copy(text).then((how) => {
         if (how === "failed")
           app.fail("This terminal does not let programs copy. Mark the text with the mouse.");
-        else app.say(`${what} copied${amount === undefined ? "" : `, ${amount}`}.`);
+        else {
+          const isHidden = settings.broadcast && hide(text) !== text;
+          const more = isHidden ? " With the parts that are hidden here." : "";
+          app.say(`${what} copied${amount === undefined ? "" : `, ${amount}`}.${more}`);
+        }
       });
     },
     suspend: async (run) => {
@@ -472,7 +476,7 @@ export function createApp(options: AppOptions): RunningApp {
         },
         onSettings: page.options?.() ? () => app.table.run("app.options") : undefined,
         busy: options.active ? busyWords() : null,
-        ruled: page === list,
+        isList: page === list,
         wide: settings.textWidth === "all",
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,

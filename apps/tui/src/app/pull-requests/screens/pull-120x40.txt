@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ #41 fix(timer): keep the exact rest   scoreboard              2 need you ^G
+ Threads   2 machines      laptop offline │ #41 fix(timer): keep the exact rest   scoreboard              2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │▎  Open  humunkulud wants to merge fix/golden-score into main             6h
  ! Add keyboard control for penalti…  11m │▎? Changes were requested, asked: kanako
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ ❯ Tab to comment
  ↑↓ move   ^D changes   m review, merge   b browser   Esc back   n p next, previous                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb              eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb              eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df  ggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb             bb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfh                       bbbbbbbbbbbbbbb

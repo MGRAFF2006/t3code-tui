@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Settings   scoreboard                                         2 need you ^G
+ Threads   2 machines      laptop offline │ Settings   scoreboard                                         2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   New threads
  ! Add keyboard control for penalti…  11m │▎  Default model                                                   Automatic
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ As homelab-dev has it.
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbb                                         eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

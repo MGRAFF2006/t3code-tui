@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Timer drifts after a pause   issue-to-pr                      2 need you ^G
+ Threads   2 machines      laptop offline │ Timer drifts after a pause   issue-to-pr                      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │▎? Waits for you: Which way?                                   since 20m 00s
  ! Add keyboard control for penalti…  11m │▎  About Timer drifts after a pause
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │
  ↑↓ move   Enter open   i answer   m actions   Esc back                                                      ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb                      eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfg                                                             bbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

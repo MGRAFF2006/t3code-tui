@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Usage                                        2 need you ^G
+ Usage   Last 7 days                          2 need you ^G
    Prices
    What T3 knows
 
@@ -16,24 +16,24 @@
 
  ↑↓ move   o period   Esc back                   ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
    aaaaaa
 
 
    aaaaaa
 d                  dddddddddddddddd
 d                  dddddd
-d  cccccccccccccc
-d  cccccccccccccc
+d  bbbbbbbbbbbbbb
+d  bbbbbbbbbbbbbb
 d                  ddddddd
 d                  ddddddddddddd
 d                  ddd
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccccc
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbbb
 
- aaccccc   accccccc   aaaccccc                   accccccccc
+ aabbbbb   abbbbbbb   aaabbbbb                   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent
 e  rule

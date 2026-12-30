@@ -1,6 +1,6 @@
 120x40, cursor 7,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │                                                               2 need you ^G
+ Threads   2 machines      laptop offline │                                                               2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎? Which date format for the traini…  19m │
    Move member list to server rende…   2h │
@@ -41,7 +41,7 @@
  ❯ judo                                   │
  Enter open   Tab keep the filter   ↑↓ move   Esc clear                                                 ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d                                                               eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d

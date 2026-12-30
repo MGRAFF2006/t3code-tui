@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Without asking   homelab-dev                                  2 need you ^G
+ Threads   2 machines      laptop offline │ Without asking   homelab-dev                                  2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Permissions of new threads
  ! Add keyboard control for penalti…  11m │   homelab-dev                                                   Full access
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Enter opens or closes this part
  ↑↓ move   Enter open   Esc back                                                                             ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaa   bbbbbbbbbbb                                  eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaa   bbbbbbbbbbb                                  eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

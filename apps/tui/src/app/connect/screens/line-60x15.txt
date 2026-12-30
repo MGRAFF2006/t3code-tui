@@ -1,11 +1,11 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   laptop
-────────────────────────────────────────────────────────────
  ○ homelab-dev is not connected                a connect it
  ▾ Working 1
-▎● Look around                          notes           now
+▎● Look around                        Working           now
  ▸ Settled 61
+
 
 
 
@@ -17,10 +17,9 @@
  ↑↓ move   Enter open   f filter   s settle      ? all keys
 ------------------------------------------------------------
  aaaaaaa   bbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                abbbbbbbbbbb
- bdddddddddd
-efgggggggggggggggggggggggggggggggggggggghhhhhggggggggggghhhg
+ bcccccccccc
+deffffffffffffffffffffffffffffffffffffgggggggfffffffffffhhhf
  bbbbbbbbbbbb
 
 
@@ -28,15 +27,17 @@ efgggggggggggggggggggggggggggggggggggggghhhhhggggggggggghhhg
 
 
 
- ddddddddd ccccccccccccccccccccccccccccccccccccccc bbbbbbbb
-      ddddddddd
+
+ ccccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbb
+      ccccccccc
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb      abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
-c  rule
-d  working
-e  accent on marked
-f  working bold on marked
-g  text on marked
+c  working
+d  accent on marked
+e  working bold on marked
+f  text on marked
+g  working on marked
 h  quiet on marked
+i  rule

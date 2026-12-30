@@ -283,8 +283,13 @@ it("in broadcast mode shows dots, and a request says how many of its parts nobod
   expect(text).toContain("Write to ••••••••••••");
   expect(text).toContain("2 parts of it are hidden by broadcast mode.");
   expect(test.screen.row(0)).toMatch(/ hidden/u);
-  test.app.change({ broadcast: false });
+  test.app.copy("Write to jo@judo.club", "Message");
   await settled(test);
+  expect(test.screen.copied.at(-1)).toBe("Write to jo@judo.club");
+  expect(test.screen.text()).toContain("Message copied. With the parts that are hidden here.");
+  test.app.change({ broadcast: false });
+  // What was said about the copy is gone after a moment.
+  await test.pass(5_000);
   expect(test.screen.text()).toContain("192.0.2.14");
   expect(test.screen.text()).not.toContain("hidden");
 });

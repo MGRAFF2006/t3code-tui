@@ -1,11 +1,11 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
  Threads   laptop
-────────────────────────────────────────────────────────────
    Nothing is open here. This is laptop, your computer.
    Is your work on another machine?
    homelab-dev                              laptop knows it
-   ↓ 4 more
+   judo-pi                             in your SSH settings
+   ↓ 3 more
  ▸ Settled 61
  Connect a machine ─────────────────────────────────────────
 ▎  homelab-dev                              laptop knows it
@@ -17,10 +17,10 @@
  Enter connect   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaa   bbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                             bbbbbbbbbbbbbbb
+                                       bbbbbbbbbbbbbbbbbbbb
    bbbbbbbb
  bbbbbbbbbbbb
  aaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccc

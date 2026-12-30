@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Tools   homelab-dev                                           2 need you ^G
+ Threads   2 machines      laptop offline │ Tools   homelab-dev                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Every agent here gets
  ! Add keyboard control for penalti…  11m │ ✓ docs                                                                Ready
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex could not start i…
  Enter change   ↑↓ move   Esc back                                                                           ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d f

@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Diagnostics                                  2 need you ^G
+ Diagnostics   homelab-dev                    2 need you ^G
 ▎▲ homelab-dev: 16 things failed in the last day, 1 error
 ▎  in its log
 
@@ -16,25 +16,25 @@
 
  ↑↓ move   c copy   m actions   Esc back         ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaa                                  bbbbbbbbbbccc
+ aaaaaaaaaaa   bbbbbbbbbbb                    ccccccccccbbb
 de aaaaaaaaaaa
 d
 
-   ccccccccccc
-   ccccccccccc
+   bbbbbbbbbbb
+   bbbbbbbbbbb
 
    aaaaaaaaaaa
- c                                                ccccccccc
- c                                                 cccccccc
+ b                                                bbbbbbbbb
+ b                                                 bbbbbbbb
 
    aaaaaaaa
- ccccccccc ffffffffffffffffffffffffffffffffff ccccccccccccc
+ bbbbbbbbb ffffffffffffffffffffffffffffffffff bbbbbbbbbbbbb
 
- aaccccc   accccc   acccccccc   aaaccccc         accccccccc
+ aabbbbb   abbbbb   abbbbbbbb   aaabbbbb         abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent
 e  woke
 f  rule

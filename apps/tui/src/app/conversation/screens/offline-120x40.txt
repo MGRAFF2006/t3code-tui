@@ -1,6 +1,6 @@
 120x40, cursor 46,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-…   2 machines offline │ Golden score timer drifts after a pause   scoreboard on homelab-…   offline
+ Threads               2 machines offline │ Golden score timer drifts after a pause   scoreboard on homelab-…   offline
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎○ Golden score timer drifts after…   now │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
  ○ Größere Anzeige für 日本語 names…   1h │   the clock.
@@ -41,51 +41,51 @@
  scoreboard  Offline  The connection dro… │ ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff   ^O options   ^J new line   ^N new thread          ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbb   cccccccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbb   eeeeeee
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-bf                                    bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaa
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                    gggggggggggggggggg
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d b                                  hhhhii
-                                          d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
-                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaa
-                                          d
-                                          d b bbbbbbbbbbbbbbbbb                                                   bbbbb
-                                          d
-                                          d                              ggggggggggggggg
-                                          d
-                                          d          aaaaaaaaaaaaaaaaaaaaaa
-                                          d
-                                          d     jjjjj
-                                          d     jjjjjj                                          kkkkk
-                                          d
-                                          d   aaaa                     aaaaaa   aaaaa
-                                          d   ddddddddddddddddddddddddddddddddddddddd
-                                          d
-                                          d
-                                          d
-                                          d
-                                          d
-                                          d
-                                          d b                                   hhhhiii                         bbbbbbb
-                                          d
-                                          d b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa               cccccccccccc
-                                          d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d ccccccccccccccccccccccccccccc dddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
-           bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb d l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb   aabbbbbbbbbbb          aabbbbbbbbbbbbb
+ aaaaaaa               bbbbbbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddd   eeeeeee
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+df                                    ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
+ f ddddddddddddddddddddddddddddddddd   dd c   aaaaaaaaaa
+ f ddddddddddddddddddddddddddddddddd  ddd c
+ f ddddddddddddddddddddddddddddddddd  ddd c d ddddddddddddddddd                                                   ddddd
+ f ddddddddddddddddddddd               dd c
+ f ddddddddddddddddddddddddddddddddd  ddd c                                    gggggggggggggggggg
+ f dddddddddddddddddddddddddddddd      dd c
+ f ddddddddddddddddddddddddddddddddd   dd c
+ f dddddddddddddddddddddddd            dd c d                                  hhhhii
+                                          c
+   dddddddddddddddddddddddddddddddddddd   c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ ddddddddddd   dddddddddddd               c   aaaaaaaaaaaa
+                                          c
+                                          c d ddddddddddddddddd                                                   ddddd
+                                          c
+                                          c                              ggggggggggggggg
+                                          c
+                                          c          aaaaaaaaaaaaaaaaaaaaaa
+                                          c
+                                          c     jjjjj
+                                          c     jjjjjj                                          kkkkk
+                                          c
+                                          c   aaaa                     aaaaaa   aaaaa
+                                          c   ccccccccccccccccccccccccccccccccccccccc
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c d                                   hhhhiii                         ddddddd
+                                          c
+                                          c d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa               bbbbbbbbbbbb
+                                          c
+ccccccccccccccccccccccccccccccc ddddddddd c bbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccc dddddddddddddddddd
+           dddddddddddddddddddddddddddddd c l ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaaaaddddddddddd   aadddddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd   aaddddddddddd          aaddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
-b  quiet
-c  woke
-d  rule
+b  woke
+c  rule
+d  quiet
 e  woke bold
 f  quiet bold
 g  code

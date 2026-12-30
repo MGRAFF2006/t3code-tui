@@ -17,6 +17,8 @@ import { INDENT, quiet, QUIET } from "./text.ts";
 export interface ColumnSpec {
   /** Without a width the column is as wide as its longest text, and right-aligned. */
   readonly width?: number;
+  /** Goes after the others when space runs out. */
+  readonly stays?: boolean;
 }
 
 const GAP = 2;
@@ -31,28 +33,37 @@ interface Placed {
   readonly right: boolean;
 }
 
-/** Columns from the right edge. When space runs out they go from the left, never the last one. */
+/** Columns from the right edge. When space runs out they go from the left, never the last one, and those that stay late. */
 function placeColumns(
   width: number,
   specs: ReadonlyArray<ColumnSpec>,
   rows: ReadonlyArray<Item | null>,
 ): { readonly columns: ReadonlyArray<Placed>; readonly title: number } {
-  const columns: Array<Placed> = [];
-  let end = width - 1;
-  for (let index = specs.length - 1; index >= 0; index -= 1) {
-    const spec = specs[index]!;
+  const cellsOf = specs.map((spec, index) => {
     // One that says nothing in any row takes no room.
     const isEmpty =
       spec.width === undefined &&
       rows.every((row) => row?.kind !== "row" || (row.columns[index]?.text ?? "") === "");
-    if (isEmpty) continue;
+    if (isEmpty) return null;
     let cells = spec.width ?? 3;
     if (spec.width === undefined)
       for (const row of rows)
         if (row?.kind === "row") cells = Math.max(cells, measure(row.columns[index]?.text ?? ""));
+    return cells;
+  });
+  let kept = specs.flatMap((_, index) => (cellsOf[index] === null ? [] : [index]));
+  const titleOf = () =>
+    kept.reduce((left, index) => left - cellsOf[index]! - GAP, width - 1) - INDENT;
+  while (kept.length > 1 && titleOf() < TITLE) {
+    const gone = kept.slice(0, -1).find((index) => specs[index]!.stays !== true) ?? kept[0]!;
+    kept = kept.filter((index) => index !== gone);
+  }
+  const columns: Array<Placed> = [];
+  let end = width - 1;
+  for (const index of kept.toReversed()) {
+    const cells = cellsOf[index]!;
     const x = end - cells;
-    if (index < specs.length - 1 && x - GAP - INDENT < TITLE) break;
-    columns.push({ index, x, width: cells, right: spec.width === undefined });
+    columns.push({ index, x, width: cells, right: specs[index]!.width === undefined });
     end = x - GAP;
   }
   return { columns, title: end - INDENT };

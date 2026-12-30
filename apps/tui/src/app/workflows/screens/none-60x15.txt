@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Workflows                                    2 need you ^G
+ Workflows   homelab-dev                      2 need you ^G
    No workflow yet. Each is a file in ~/.t3/workflows on
    homelab-dev, for example hello.ts. Enter writes it in
    your editor, m copies it:
@@ -16,7 +16,7 @@
 
  ↑↓ move   Enter write one   Esc back            ? all keys
 ------------------------------------------------------------
- aaaaaaaaa                                    bbbbbbbbbbccc
+ aaaaaaaaa   bbbbbbbbbbb                      ccccccccccbbb
 
 
 
@@ -30,9 +30,9 @@
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
- aaccccc   aaaaacccccccccc   aaaccccc            accccccccc
+ aabbbbb   aaaaabbbbbbbbbb   aaabbbbb            abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  rule

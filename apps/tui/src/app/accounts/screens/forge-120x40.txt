@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ GitHub   homelab-dev                                          2 need you ^G
+ Threads   2 machines      laptop offline │ GitHub   homelab-dev                                          2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   github.com
  ! Add keyboard control for penalti…  11m │   Account                                             someone, as gh has it
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ For every repository of judo-club, unless one has its own.
  ↑↓ move   Enter change   x take away   o other   f filter   Esc back                                        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaa   bbbbbbbbbbb                                          eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaa   bbbbbbbbbbb                                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

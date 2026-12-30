@@ -240,8 +240,8 @@ it("the wheel takes the mark along, so no key acts on a row nobody sees", async 
   const test = createTestApp({ size: [80, 14] });
   await test.send(mouse("wheel-down", 20, 5));
   const mark = test.screen.find("▎");
-  expect(mark?.y).toBe(2);
-  expect(test.screen.row(2)).not.toContain("Größere Anzeige");
+  expect(mark?.y).toBe(1);
+  expect(test.screen.row(1)).not.toContain("Größere Anzeige");
 });
 
 it("undo in a text box never touches a thread, and brings its row back outside of one", async () => {
@@ -298,7 +298,7 @@ it("begins at what waits, and says so when it is out of sight", async () => {
   await test.pass(0);
   expect(test.screen.row(test.screen.find("▎")!.y)).toContain("Pending Approval");
   await test.play("<end>");
-  expect(test.screen.row(1)).toMatch(/↑ \d more, \d needs? you/u);
+  expect(test.screen.text()).toMatch(/─ ↑ \d more, \d needs? you/u);
 });
 
 it("an opened part of the list comes into sight", async () => {

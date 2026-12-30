@@ -6,6 +6,8 @@ import { ticked } from "../threads/many.ts";
 import { openPalette } from "./palette.ts";
 import { openSearches, recentSearches } from "./searches.ts";
 
+const copies = ({ keys = [] }: Action) => keys.includes("c");
+
 function openMenu(app: App) {
   const kinds = app.page().marked?.() ?? [];
   const target = app.target();
@@ -22,12 +24,15 @@ function openMenu(app: App) {
     enter: "run",
     rows: (query) => {
       const known = kinds.flatMap((kind) => app.table.all.filter((action) => action.on === kind));
+      // The hints name `c` on every page that can copy, so its menu has it too, unless the page says it in its own words.
+      const copy = app.table.find("page.copy");
+      if (copy && together === 0 && app.page().moves?.copy && !known.some(copies)) known.push(copy);
       const listed = known.flatMap((action) => {
         const possible =
           together > 1 && action.many !== true
             ? app.table.possible(action) !== false && "only for one thread at a time"
             : app.table.possible(action);
-        const name = app.table.nameOf(action);
+        const name = action === copy ? "Copy" : app.table.nameOf(action);
         return possible === false || name === "" ? [] : [{ action, possible, name }];
       });
       return matching(listed, query.trim(), ({ action, name }) => [name, ...(action.terms ?? [])])

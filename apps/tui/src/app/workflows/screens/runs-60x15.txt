@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Workflows                                    2 need you ^G
+ Workflows   homelab-dev                      2 need you ^G
 ▎? Timer drifts after a pause                            1m
  ▲ Check of 2026-12-29                                   1m
  ● Export the results as CSV                             1m
@@ -16,25 +16,25 @@
  Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   Esc back      ? all keys
 ------------------------------------------------------------
- aaaaaaaaa                                    bbbbbbbbbbccc
+ aaaaaaaaa   bbbbbbbbbbb                      ccccccccccbbb
 defggggggggggggggggggggggggggffffffffffffffffffffffffffffhhf
- i aaaaaaaaaaaaaaaaaaa                                   cc
- j                                                       cc
- k ccccccccccccccccccc                                   cc
+ i aaaaaaaaaaaaaaaaaaa                                   bb
+ j                                                       bb
+ k bbbbbbbbbbbbbbbbbbb                                   bb
 
-   cccccccccccccccc
-   ccccccccccc                               cccccccccccccc
-   ccccccccccccc                             cccccccccccccc
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbb                               bbbbbbbbbbbbbb
+   bbbbbbbbbbbbb                             bbbbbbbbbbbbbb
 
-   cccccccccccccccccccccccccccccccccccccccccccccccccccc
-   cccccccc
- llllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm cccccc
-                          ccccccccccccccc
- aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbb
+ llllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm bbbbbb
+                          bbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   aaabbbbb      abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  needs on marked
 f  text on marked

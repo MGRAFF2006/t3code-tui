@@ -284,11 +284,13 @@ export function createThreadList(app: App): ThreadList {
   };
 
   /** Whose threads these are. */
-  const machines = (): string => {
+  const machines = () => {
     const names = present().map(({ label }) => shorten(label, NAME));
-    return names.length < 3
-      ? names.toSorted((a, b) => a.localeCompare(b)).join(", ")
-      : count(names.length, "machine");
+    const short = count(names.length, "machine");
+    if (names.length < 2) return { where: names[0] ?? "" };
+    return names.length > 2
+      ? { where: short }
+      : { where: names.toSorted((a, b) => a.localeCompare(b)).join(", "), short };
   };
 
   /** `homelab-dev is not connected`, in a line above the rows that nobody has to pass. */
@@ -392,7 +394,7 @@ export function createThreadList(app: App): ThreadList {
       heldUntil = -Infinity;
     },
     key: "threads",
-    title: () => ({ text: "Threads", where: machines(), always: true }),
+    title: () => ({ text: "Threads", ...machines(), always: true }),
     places: () => ["list"],
     hints: () =>
       app.overview().threads.length === 0 && !isFirstRow(state.mark)

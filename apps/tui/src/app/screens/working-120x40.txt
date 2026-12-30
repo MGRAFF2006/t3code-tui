@@ -1,6 +1,6 @@
 120x40, cursor 91,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Watch the restore run   homelab on laptop                           offline
+ Threads   2 machines      laptop offline │ Watch the restore run   homelab on laptop                           offline
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │
  ! Add keyboard control for penalti…  11m │
@@ -41,7 +41,7 @@
  homelab  Offline  laptop does not answe… │ ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line              ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb                           eeeeeee
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb                           eeeeeee
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

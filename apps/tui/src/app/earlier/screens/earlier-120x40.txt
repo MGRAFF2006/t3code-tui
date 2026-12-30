@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Earlier sessions   homelab-dev                                2 need you ^G
+ Threads   2 machines      laptop offline │ Earlier sessions   homelab-dev                                2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │▎  scoreboard                           Claude, Codex  14 conversations   5h
  ! Add keyboard control for penalti…  11m │   lab-protocols                               Claude   3 conversations   2d
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ ~/Projects/scoreboard   They go into the project you have.
  ↑↓ move   Enter take over   v tick   Esc back                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhggggggggggggggggggggghhg
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                               bbbbbb                     bb

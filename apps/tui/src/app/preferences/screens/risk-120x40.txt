@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Settings   homelab-dev                                        2 need you ^G
+ Threads   2 machines      laptop offline │ Settings   homelab-dev                                        2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 53 lines
    Größere Anzeige für 日本語 names…   1h │   Delete settled worktrees                                              off
  ! Add keyboard control for penalti…  11m │   Delete unchanged worktrees                                            off
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaa   bbbbbbbbbbb                                        eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbb                                        eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

@@ -17,6 +17,8 @@ const PROJECT = 14;
 /** `#1234 merged` */
 const PULL = 13;
 const PROJECT_AND_HOST = 20;
+/** A list this wide has the window to itself, where the state in words says more than the project. */
+const ALONE_FROM = 60;
 /** From here there is room for the machine behind the project. */
 const HOST_FROM = 72;
 
@@ -90,7 +92,8 @@ export const threadColumns = (
       column === "project" && hosts && look.listColumns.includes("machine")
         ? PROJECT_AND_HOST
         : WIDTHS[column];
-    return cells === null ? {} : { width: cells };
+    if (cells === null) return {};
+    return { width: cells, ...(column === "state" && width >= ALONE_FROM && { stays: true }) };
   });
 };
 

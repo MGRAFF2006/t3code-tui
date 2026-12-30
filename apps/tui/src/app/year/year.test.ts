@@ -36,3 +36,10 @@ it("says what is missing instead of a summary, and never prints the control char
   );
   expect(words({ unasked: 2 })).toContain("2 agents wait for your word");
 });
+
+it("copies from its menu too, as the hints say", async () => {
+  const test = createTestApp({ size: [100, 40] });
+  await test.play("<ctrl+k>wrapped<enter>", "m", "copy<enter>");
+  await test.pass(100);
+  expect(test.screen.copied).toHaveLength(1);
+});

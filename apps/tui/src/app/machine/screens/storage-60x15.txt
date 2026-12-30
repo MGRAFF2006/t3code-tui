@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Storage                                      2 need you ^G
+ Storage   homelab-dev                        2 need you ^G
    Disks
 ▎▲ /  T3 Code is here                40.8 GB free of 515 GB
    Samsung T7                       1299 GB free of 1997 GB
@@ -16,25 +16,25 @@
 
  ↑↓ move   m actions   Esc back                  ? all keys
 ------------------------------------------------------------
- aaaaaaa                                      bbbbbbbbbbccc
+ aaaaaaa   bbbbbbbbbbb                        ccccccccccbbb
    aaaaa
-de  ccccccccccccccccc                eeeeeeeeeeeecccccccccc
-                                                ccccccccccc
+de  bbbbbbbbbbbbbbbbb                eeeeeeeeeeeebbbbbbbbbb
+                                                bbbbbbbbbbb
 
    aaaaaaaaaaaaaaaaa
 
-   cccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbb
 
    aaaaaaaaaaaa
-                                                     cccccc
+                                                     bbbbbb
 
- ccccccccc fffffffffffffffffffffffffffffffffffffffffffffffff
+ bbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffff
 
- aaccccc   acccccccc   aaaccccc                  accccccccc
+ aabbbbb   abbbbbbbb   aaabbbbb                  abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent
 e  woke
 f  rule

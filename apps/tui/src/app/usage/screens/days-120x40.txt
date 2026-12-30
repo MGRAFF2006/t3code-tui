@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Usage   Last 7 days                                           2 need you ^G
+ Threads   2 machines      laptop offline │ Usage   Last 7 days                                           2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 11 lines
    Größere Anzeige für 日本語 names…   1h │ ✗ quota.lan could not be read. What it said last stays.
  ! Add keyboard control for penalti…  11m │
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │
  ↑↓ move   o period   n p next, previous   Esc back                                                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

@@ -31,8 +31,8 @@ export interface DrawPage {
   readonly onMachine: () => void;
   readonly onSettings: (() => void) | undefined;
   readonly busy: string | null;
-  /** The list keeps the rule under its title at every size. */
-  readonly ruled: boolean;
+  /** The list, whose hidden rows are counted as rows and by who needs the person. */
+  readonly isList: boolean;
   /** Text takes all the width there is. */
   readonly wide: boolean;
   readonly copy: (text: string) => void;
@@ -165,11 +165,11 @@ const titleText = (title: string | ReadonlyArray<Span>) =>
 
 function hiddenWords(
   { above, below, aboveMore = [] }: ReturnType<Page["body"]>,
-  ruled: boolean,
+  isList: boolean,
   bare: boolean,
 ): ReadonlyArray<Span> {
   const words = [
-    ...(above > 0 ? [`↑ ${above} ${ruled ? "more" : above === 1 ? "line" : "lines"}`] : []),
+    ...(above > 0 ? [`↑ ${above} ${isList ? "more" : above === 1 ? "line" : "lines"}`] : []),
     // Other pages say this above their line.
     ...(bare && below > 0 ? [`↓ ${below} more`] : []),
   ];
@@ -178,7 +178,7 @@ function hiddenWords(
 
 /** Draws a page into its part of the screen, down to the row above the hints. */
 export function drawPage(surface: Surface, options: DrawPage): void {
-  const { page, active, sheet, small, screen, ruled } = options;
+  const { page, active, sheet, small, screen, isList } = options;
   const { width, height } = surface;
   const column: Column =
     options.wide || page.place === "wide" || page.place === "full"
@@ -195,7 +195,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   }
   const bare = page.shell !== undefined && line === null && sheet === null;
   const foot = bare ? height : height - 1 - (line ? lineHeight(boxed) : 1);
-  const top = small && !ruled && page.shell === undefined ? 1 : 2;
+  const top = small && page.shell === undefined ? 1 : 2;
 
   const dock = page.dock?.() ?? null;
   let raised: Raised | null = sheet ? raise(sheet, column.width, options) : null;
@@ -225,7 +225,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   drawTitle(surface, 0, column, page.title(), options.corner, page.beside?.());
   if (active && page.shell?.typing() === true && sheet === null)
     surface.text(0, 1, "━".repeat(width), { ink: "accent" });
-  else if (top === 2) drawRule(surface, 1, column, [], hiddenWords(seen, ruled, bare));
+  else if (top === 2) drawRule(surface, 1, column, [], hiddenWords(seen, isList, bare));
   if (sheet) {
     // A click beside the sheet closes it, and does nothing else.
     surface.hit({ x: 0, y: top, width, height: Math.max(0, bottom - top) }, (event) => {
@@ -244,7 +244,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   // Without a rule under the title the lower one says what is hidden above.
   const status: StatusRow =
     top === 1 && seen.above > 0 && sheet === null
-      ? { ...own, right: [quiet(`↑ ${seen.above} ${seen.above === 1 ? "line" : "lines"}`)] }
+      ? { ...own, right: hiddenWords({ ...seen, below: 0 }, isList, bare) }
       : own;
   const { more = [] } = status;
   const left = [...status.left, ...more];

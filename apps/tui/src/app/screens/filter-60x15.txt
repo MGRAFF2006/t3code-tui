@@ -1,12 +1,12 @@
 60x15, cursor 7,13
 ------------------------------------------------------------
- Threads   homelab-dev, l…   laptop offline   2 need you ^G
-────────────────────────────────────────────────────────────
-▎? Which date format for the training…  judo-club-site  19m
-   Move member list to server renderi…  judo-club-site   2h
+ Threads   2 machines        laptop offline   2 need you ^G
+▎? Which date format for the traini…  Awaiting Input    19m
+   Move member list to server rende…                     2h
  ▾ Snoozed 1
-   Trainer-Login mit Passkeys prüfen    judo-club-site   1d
+   Trainer-Login mit Passkeys prüfen                     1d
    ^K finds 60 older settled threads too
+
 
 
 
@@ -16,30 +16,31 @@
  ❯ judo
  Enter open   Tab keep the filter   ↑↓ move   Esc clear
 ------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbbbb   cccccccccccccc   ddddddddddbbb
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjh
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb
+ aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+efghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggiiiiiiiiiiiiiiggggjjjg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
  bbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb    bbbbbbbbbbbbbb   bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 
 
 
- aaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
- k
+
+ aaaaaa kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk bbbbbbb
+ l
  aaaaabbbbb   aaabbbbbbbbbbbbbbbb   aabbbbb   aaabbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
 c  woke
 d  needs bold
-e  rule
-f  accent on marked
-g  needs bold on marked
-h  text on marked
-i  text bold on marked
+e  accent on marked
+f  needs bold on marked
+g  text on marked
+h  text bold on marked
+i  needs on marked
 j  quiet on marked
-k  accent bold
+k  rule
+l  accent bold

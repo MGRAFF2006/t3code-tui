@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Linear judo-club   homelab-dev                                2 need you ^G
+ Threads   2 machines      laptop offline │ Linear judo-club   homelab-dev                                2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Account
  ! Add keyboard control for penalti…  11m │   Signed in as                                           Someone, judo-club
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Issues of agents go to SCO, Scoreboard.
  ↑↓ move   Enter choose teams   x disconnect   f filter   Esc back                                           ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

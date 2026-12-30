@@ -16,6 +16,8 @@ import type { FoundTitle, SearchHit } from "../../client/areas/search/types.ts";
 export interface Command<T> {
   readonly item: T;
   readonly terms: readonly [name: string, ...keywords: ReadonlyArray<string>];
+  /** The name with the branch, project or thread it is about, which are left out of `terms`. */
+  readonly filled?: string;
   readonly kind: "command" | "setting";
   readonly danger: boolean;
 }
@@ -46,6 +48,12 @@ export function placed<T>(
   // The first row is what Enter takes.
   const safe = doing.findIndex(({ item }) => !item.danger);
   if (safe > 0) doing.unshift(...doing.splice(safe, 1));
+  // Found only by what it is about: whoever types that means the thread.
+  const own = new Set(ranked.map(({ item }) => item));
+  const about = rankSearchItems(
+    commands.filter((each) => each.filled !== undefined && !own.has(each)),
+    ({ filled, terms }) => scoreSearchTerms(folded, [filled!, ...terms.slice(1)]),
+  ).toSorted((a, b) => Number(a.item.danger) - Number(b.item.danger));
   const settings = ranked.filter(({ item }) => item.kind === "setting");
   const at = (...places: ReadonlyArray<SearchHit["place"]>) =>
     hits
@@ -78,6 +86,7 @@ export function placed<T>(
     ...inOrder(at("name"), named),
     ...phrases,
     ...inOrder(at("title"), others.slice(0, most)),
+    ...about.map(asCommand),
     ...at("message"),
     ...others.slice(most).map(asCommand),
     ...settings.map(asCommand),

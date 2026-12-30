@@ -1,7 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   laptop
-────────────────────────────────────────────────────────────
    Nothing is open here. This is laptop, your computer.
    Is your work on another machine?
 ▎  homelab-dev                              laptop knows it
@@ -12,15 +11,15 @@
  ▸ Settled 61
 
 
+
 ─────────────────────────────────────────── no open threads
  Enter connects it and shows what is open there.
  ↑↓ move   Enter connect   ^K all commands       ? all keys
 ------------------------------------------------------------
  aaaaaaa   bbbbbb
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffe
+cdddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeed
                                        bbbbbbbbbbbbbbbbbbbb
                                        bbbbbbbbbbbbbbbbbbbb
                                       bbbbbbbbbbbbbbbbbbbbb
@@ -28,13 +27,14 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffe
  bbbbbbbbbbbb
 
 
-ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbb
+
+fffffffffffffffffffffffffffffffffffffffffff bbbbbbbbbbbbbbb
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbbbb   aabbbbbbbbbbbbb       abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
-c  rule
-d  accent on marked
-e  text on marked
-f  quiet on marked
+c  accent on marked
+d  text on marked
+e  quiet on marked
+f  rule

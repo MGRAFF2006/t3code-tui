@@ -37,6 +37,8 @@ export interface Title {
   readonly where?: string;
   /** Behind that, in colours of its own: `+42 −11`. */
   readonly more?: ReadonlyArray<Span>;
+  /** Stands for `where` when that does not fit. */
+  readonly short?: string;
   /** `where` also stands in a narrow window. */
   readonly always?: boolean;
 }
@@ -46,6 +48,8 @@ const WHERE_FROM = 61;
 
 /** Less than this of a project or machine name says nothing. */
 const LEAST = 6;
+/** In a narrow window it only stands if this much of it does. */
+const LEAST_NARROW = 12;
 
 /** `right` always has its place. The title comes next, then `beside` it, then `soft`, such as the machine. */
 export function drawTitle(
@@ -62,14 +66,17 @@ export function drawTitle(
   const used = surface.text(x + 1, y, title.text, { bold: true }, room);
   if (rightWidth) surface.text(x + width - 1 - rightWidth, y, right);
   let left = room - used;
-  const where: ReadonlyArray<Span> =
-    (width >= WHERE_FROM || title.always === true) && (title.where || title.more)
-      ? [quiet(title.where ?? ""), ...(title.more ?? [])]
-      : [];
   // A name that always stands there leaves room for what is wrong.
   const kept = title.always === true && soft.length > 0 ? spansWidth(soft) + 3 : 0;
   const most = left - 3 - kept;
-  if (where.length > 0 && most >= LEAST)
+  const isNarrow = width < WHERE_FROM;
+  const fits = title.short === undefined || measure(title.where ?? "") <= most;
+  const place = (fits ? title.where : title.short) ?? "";
+  const where: ReadonlyArray<Span> =
+    (!isNarrow || title.always === true) && (place !== "" || title.more)
+      ? [quiet(place), ...(title.more ?? [])]
+      : [];
+  if (where.length > 0 && most >= (isNarrow ? Math.min(spansWidth(where), LEAST_NARROW) : LEAST))
     left -= 3 + surface.text(x + 1 + used + 3, y, where, undefined, most);
   const softWidth = Math.min(spansWidth(soft), left - 3);
   if (softWidth >= LEAST) surface.text(x + 1 + room - softWidth, y, soft, undefined, softWidth);

@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Project scripts   scoreboard                                  2 need you ^G
+ Threads   2 machines      laptop offline │ Project scripts   scoreboard                                  2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   Test                                                            pnpm test
  ! Add keyboard control for penalti…  11m │   Set up                           in new worktrees          pnpm install …
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ It runs by itself in every new worktree, and the agent waits for it.
  Enter change   ↑↓ move   Esc back                                                                           ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbb                                  eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbb                                  eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                   bbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb

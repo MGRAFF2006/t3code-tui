@@ -122,6 +122,23 @@ export function openPalette(app: App, text = ""): void {
     known = null;
   };
 
+  /** What the names of commands are filled in with here. */
+  const target = app.target();
+  const outside = [
+    target?.title,
+    target?.branch,
+    target?.projectTitle,
+    target?.group?.name,
+    target?.hostLabel,
+  ].filter((words): words is string => !!words);
+  const namesOf = (action: Action) => {
+    const [name, ...terms] = termsOf(action);
+    const own =
+      typeof action.name === "function"
+        ? outside.reduce((text, words) => text.replaceAll(words, ""), name)
+        : name;
+    return { terms: [own, ...terms] as const, ...(own !== name && { filled: name }) };
+  };
   const start = () => {
     if (search !== null) return search;
     const open = openThread(app);
@@ -155,7 +172,7 @@ export function openPalette(app: App, text = ""): void {
     const rank = ranking();
     const all = commands.map((item) => ({
       item,
-      terms: termsOf(item),
+      ...namesOf(item),
       kind: isSetting(item) ? ("setting" as const) : ("command" as const),
       danger: item.danger === true,
     }));

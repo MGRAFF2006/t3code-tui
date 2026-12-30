@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Providers   homelab-dev                                       2 need you ^G
+ Threads   2 machines      laptop offline │ Providers   homelab-dev                                       2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │ ✓ Codex                                    v0.92.0  Signed in · ChatGPT Pro
  ! Add keyboard control for penalti…  11m │▎✓ Claude                                    v3.1.2   Signed in · Claude Max
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   f filter   Esc back                                                    ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f                                          bbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii

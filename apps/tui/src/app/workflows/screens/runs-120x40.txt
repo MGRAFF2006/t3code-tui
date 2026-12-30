@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Workflows   homelab-dev                                       2 need you ^G
+ Threads   2 machines      laptop offline │ Workflows   homelab-dev                                       2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │▎? Timer drifts after a pause                   issue-to-pr               1m
  ! Add keyboard control for penalti…  11m │ ▲ Check of 2026-12-29                        nightly-check               1m
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   m actions   Esc back                                                      ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d c aaaaaaaaaaaaaaaaaaa                        bbbbbbbbbbbbb               bb

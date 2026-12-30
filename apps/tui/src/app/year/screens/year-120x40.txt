@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Year summary   2026                                           2 need you ^G
+ Threads   2 machines      laptop offline │ Year summary   2026                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │▎  Your job in 2026: Air Traffic Controller
  ! Add keyboard control for penalti…  11m │▎  4,812 messages since 2026-01-12, 391 threads settled.
@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │
  ↑↓ move   c copy   b browser, to share   m actions   Esc back                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaa   bbbb                                           eeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaa   bbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df              aaaa  ffffffffffffffffffffff
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df
