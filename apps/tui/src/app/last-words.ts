@@ -7,6 +7,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { privateFolder, writeText } from "../client/files.ts";
+import { outlivesRejections } from "../term/lifecycle.ts";
 import { plainly, withoutSecrets } from "../client/secrets.ts";
 
 const MOST = 40_000;
@@ -60,7 +61,9 @@ export function keepLastWords(folder: string, version: string): void {
     words = `T3 Code ended because of a mistake in this client. What you typed is safe.${file === null ? "" : `\nWhy stands in ${file}`}`;
   };
   process.on("uncaughtException", note);
-  process.on("unhandledRejection", note);
+  process.on("unhandledRejection", (cause) => {
+    if (!outlivesRejections()) note(cause);
+  });
   process.on("exit", (code) => {
     if (words !== null) console.error(words);
     else if (code !== 0)

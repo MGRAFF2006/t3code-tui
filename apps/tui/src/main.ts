@@ -96,6 +96,7 @@ async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { 
       void client.close().finally(() => process.exit(0));
     },
   });
+  (await import("./term/lifecycle.ts")).outliveRejections(app.broke);
   const [
     { connectAtStart, firstThread },
     { loadMatching },

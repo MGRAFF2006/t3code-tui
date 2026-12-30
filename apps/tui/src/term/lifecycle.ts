@@ -3,6 +3,13 @@ import { printable } from "./printable.ts";
 
 const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGTERM: 15 } as const;
 
+let outlived: ((error: unknown) => void) | null = null;
+/** From now on a promise that fails without anybody listening is told to `tell`, and the program goes on. */
+export const outliveRejections = (tell: (error: unknown) => void): void => {
+  outlived = tell;
+};
+export const outlivesRejections = () => outlived !== null;
+
 /**
  * Puts the terminal back however the program ends. Only a kill that cannot be caught gets past this.
  * Returns a function that takes the handlers away again.
@@ -30,7 +37,7 @@ export function guard(terminal: {
   };
   on("exit", terminal.restore);
   on("uncaughtException", crash);
-  on("unhandledRejection", crash);
+  on("unhandledRejection", (error) => (outlived === null ? crash(error) : outlived(error)));
   for (const [signal, number] of Object.entries(SIGNALS))
     on(signal, () => {
       terminal.restore();

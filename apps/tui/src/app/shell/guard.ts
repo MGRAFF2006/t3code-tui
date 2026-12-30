@@ -1,5 +1,5 @@
 /**
- * What is thrown while a key, a click or a timer does its work is a mistake of this client. It must not take the program
+ * What is thrown while a key, a click, a timer or a promise does its work is a mistake of this client. It must not take the program
  * with it: the person reads a sentence, and the page they were on is still there.
  */
 import type { Clock, Page } from "../types.ts";

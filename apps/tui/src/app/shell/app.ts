@@ -50,6 +50,8 @@ export interface AppOptions {
 
 export interface RunningApp extends App {
   readonly stop: () => void;
+  /** For a mistake nobody else hears of: says so and goes on. */
+  readonly broke: (cause: unknown) => void;
 }
 
 const keyOf = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
@@ -533,6 +535,7 @@ export function createApp(options: AppOptions): RunningApp {
 
   return {
     ...app,
+    broke: guard.broke,
     stop: () => {
       offMachines();
       offEvents();
