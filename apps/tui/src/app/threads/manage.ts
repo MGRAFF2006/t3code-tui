@@ -7,6 +7,7 @@ import { mayNot } from "../rights.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
 import type { ThreadList } from "./page.ts";
+import { whatRuns } from "./shells.ts";
 
 const onlyInList = ["list"];
 
@@ -117,17 +118,41 @@ const archive = (app: App) =>
     leave(app),
   );
 
-function remove(app: App): void {
+/** The ticked threads, or the one it is about. */
+const meantOf = (app: App): ReadonlyArray<ThreadRow> => {
   const rows = ticked(app);
   const one = app.target();
-  const meant = rows.length > 0 ? rows : one ? [one] : [];
+  return rows.length > 0 ? rows : one ? [one] : [];
+};
+/** What runs in a terminal ends with it, so that is asked whatever the settings say. */
+function askToArchive(app: App): void {
+  const rows = meantOf(app);
+  const runs = whatRuns(app, rows);
+  if (runs === null) {
+    unlessUnasked(app, "archive", () => archive(app));
+    return;
+  }
+  const several = rows.length > 1;
+  confirmed(
+    app,
+    `Archive ${several ? count(rows.length, "thread") : rows[0]!.title}?`,
+    `${runs} Archiving ends that, and ^Z only brings the ${several ? "threads" : "thread"} back.`,
+    `Archive ${several ? "them" : "it"}`,
+    () => archive(app),
+  );
+}
+
+function remove(app: App): void {
+  const rows = ticked(app);
+  const meant = meantOf(app);
   const first = meant[0];
   if (!first) return;
   const deleteFirst = () =>
     void app
       .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
       .then((done) => done && leave(app)());
-  if (rows.length === 0 && !app.settings().askBefore.includes("delete")) {
+  const runs = whatRuns(app, meant);
+  if (rows.length === 0 && runs === null && !app.settings().askBefore.includes("delete")) {
     deleteFirst();
     return;
   }
@@ -135,7 +160,7 @@ function remove(app: App): void {
   app.open({
     kind: "choose",
     title: `Delete ${what}?`,
-    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.`,
+    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.${runs === null ? "" : ` ${runs} That ends too.`}`,
     answers: [
       { key: "a", label: "Archive instead", run: () => archive(app) },
       {
@@ -270,7 +295,7 @@ export const manageActions: ReadonlyArray<Action> = [
     on: "thread",
     many: true,
     when: (app) => anyCan(app, (row) => idle(app, row)),
-    run: (app) => unlessUnasked(app, "archive", () => archive(app)),
+    run: askToArchive,
   },
   {
     id: "thread.delete",

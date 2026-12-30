@@ -1,13 +1,18 @@
 /** Threads that belong together, across projects and machines. */
+import { ProjectIconColor } from "@t3tools/contracts/project";
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { ThreadRef, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import { createNewThread } from "../new-thread/page.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { needing } from "../rights.ts";
-import type { Action, App, PickRow } from "../types.ts";
+import type { Action, App, PickRow, Possible } from "../types.ts";
 import { ticked } from "./many.ts";
 import type { ThreadList } from "./page.ts";
+import { groupKey } from "./rows.ts";
+
+/** The palette of T3. */
+const COLOURS = ProjectIconColor.literals;
 
 const list = (app: App): ThreadList | null =>
   app.page().places().includes("list") ? (app.page() as ThreadList) : null;
@@ -62,11 +67,58 @@ function set(
       },
       {
         say: `${say} ^Z undoes`,
-        undoes: `the group of ${rows.length === 1 ? `“${rows[0]!.title}”` : count(rows.length, "thread")}`,
+        undoes: `The group of ${rows.length === 1 ? `“${rows[0]!.title}”` : count(rows.length, "thread")}`,
         undo: () => putBack(app, rows),
       },
     )
     .then((done) => done && list(app)?.untick(rows));
+}
+
+/** Whether a step does something: T3 counts a group as one, at the place of its first thread. */
+const canMove =
+  (to: "up" | "down") =>
+  (app: App): Possible => {
+    const group = markedGroup(app);
+    if (!group) return false;
+    const first = group.rows[0]!;
+    if (!first.pinned && app.settings().listOrder === "created")
+      return "The list is in the order of age. Settings, “Order” changes that.";
+    return (
+      (to === "up" ? first : group.rows.at(-1)!).moves[to] ||
+      `It is the ${to === "up" ? "first" : "last"} here already.`
+    );
+  };
+const moveTo = (to: "up" | "down" | "top") => (app: App) => {
+  const group = markedGroup(app);
+  if (!group) return;
+  list(app)?.mark(groupKey(group.rows[0]!)!);
+  void app.act(() => app.client.moveGroup(group.rows[0]!.ref, to));
+};
+
+function chooseColour(app: App): void {
+  const group = markedGroup(app);
+  if (!group) return;
+  const put = (color: (typeof COLOURS)[number]) => app.client.colorGroup(group.id, color);
+  const before = COLOURS.find((color) => color === group.color);
+  app.open({
+    kind: "pick",
+    title: `Colour of ${group.name}`,
+    placeholder: "For T3's other apps. Here colours say how a thread stands",
+    enter: "take it",
+    rows: (query) =>
+      COLOURS.filter((color) => color.includes(query.trim().toLowerCase())).map((color) => ({
+        key: color,
+        title: color,
+        bold: color === before,
+        ...(color === before && { right: "now" }),
+        run: () =>
+          void app.act(() => put(color), {
+            say: `${group.name} is ${color} now.${before === undefined ? "" : " ^Z undoes"}`,
+            // T3 has no way back to none.
+            ...(before !== undefined && { undo: () => put(before) }),
+          }),
+      })),
+  });
 }
 
 function chooseGroup(app: App): void {
@@ -113,6 +165,10 @@ export const groupActions: ReadonlyArray<Action> = needing(
     "group.rename": "orchestration:operate",
     "group.new": "orchestration:operate",
     "group.disband": "orchestration:operate",
+    "group.up": "orchestration:operate",
+    "group.down": "orchestration:operate",
+    "group.top": "orchestration:operate",
+    "group.color": "orchestration:operate",
   },
   [
     {
@@ -175,6 +231,44 @@ export const groupActions: ReadonlyArray<Action> = needing(
           },
         });
       },
+    },
+    {
+      id: "group.up",
+      name: "Move group up",
+      terms: ["order", "arrange"],
+      keys: ["shift+up"],
+      shown: "Shift+↑",
+      where: ["list"],
+      on: "group",
+      when: canMove("up"),
+      run: moveTo("up"),
+    },
+    {
+      id: "group.down",
+      name: "Move group down",
+      terms: ["order", "arrange"],
+      keys: ["shift+down"],
+      shown: "Shift+↓",
+      where: ["list"],
+      on: "group",
+      when: canMove("down"),
+      run: moveTo("down"),
+    },
+    {
+      id: "group.top",
+      name: "Move group to the top",
+      terms: ["order", "first"],
+      on: "group",
+      when: canMove("up"),
+      run: moveTo("top"),
+    },
+    {
+      id: "group.color",
+      name: "Colour of the group",
+      terms: ["color", "icon"],
+      on: "group",
+      when: (app) => markedGroup(app) !== null,
+      run: chooseColour,
     },
     {
       id: "group.tick",

@@ -66,6 +66,12 @@ Everything else lives in `apps/tui`.
   setting. It also keeps no width with the lines, so a prompt that was redrawn at another width can lose a line when somebody
   attaches again.
 
+- **Archive a thread and leave its terminals.** On archiving and on deleting T3 closes all of them at once, whatever runs there,
+  and drops their text (`terminal.cleanup` in `orchestration-v2/EffectWorker.ts`, with `deleteHistory`). Tried on 2026-12-30 with
+  `sleep` in a terminal, a few seconds, a minute and a good minute and a half after its start: the process was gone within two seconds, whether its page
+  was open or not, and `^Z` brings back the thread with an empty terminal. So we ask before, by the name of the command. Settling
+  is different: it closes idle terminals and those of scripts that ask for it, and a running command goes on.
+
 ## Licences of what the program contains
 
 `scripts/build` collects them, `t3-tui --licenses` prints them, and every release has them as `LICENSES.txt`.

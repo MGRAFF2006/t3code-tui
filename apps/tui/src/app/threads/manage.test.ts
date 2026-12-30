@@ -136,3 +136,46 @@ it("quits at the second press where a setting wants two, and another key takes t
   await test.play("<ctrl+q>");
   expect(test.hasQuit()).toBe(true);
 });
+
+it("moves a whole group, and gives it a colour for the other apps", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<down><down>vv", "mgroup<enter>Verein<enter>");
+  const order = () => test.app.overview().threads.map(({ group, key }) => group?.name ?? key);
+  const at = order().indexOf("Verein");
+  while (!test.screen.text().split("\n")[test.screen.find("▎")!.y]!.includes("▾ Verein"))
+    await test.play("<up>");
+  await test.play("<shift+down>");
+  expect(order().indexOf("Verein")).toBe(at + 1);
+  expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain("▾ Verein");
+  await test.play("<shift+up>");
+  expect(order().indexOf("Verein")).toBe(at);
+  await test.pass(3_000);
+  await test.play("m", "colour of<enter>", "teal<enter>");
+  expect(test.app.overview().threads.find(({ group }) => group)?.group?.color).toBe("teal");
+});
+
+it("asks before archiving ends what runs in a terminal of the thread, and only then", async () => {
+  const client = createFakeClient();
+  const thread = client.overview
+    .get()
+    .threads.find(({ title }) => title.startsWith("Move member"))!;
+  const shell = {
+    ref: thread.ref,
+    id: "term-1",
+    label: "sleep 777",
+    folder: "/",
+    running: true,
+    ended: false,
+    updatedAt: 0,
+  };
+  const terminals = createSignal({ terminals: [shell] });
+  const test = createTestApp({ client: { ...client, terminals }, size: [100, 30] });
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>archive thread<enter>");
+  expect(test.screen.text()).toMatch(/“sleep 777” runs in a terminal of this\s+thread/u);
+  await test.play("n");
+  expect(test.app.rowOf(thread.ref)?.shelf).toBe("active");
+  // A shell that only waits needs no word.
+  terminals.set({ terminals: [{ ...shell, label: "Terminal 1", running: false }] });
+  await test.play("<ctrl+k>archive thread<enter>");
+  expect(test.app.rowOf(thread.ref)).toBe(null);
+});
