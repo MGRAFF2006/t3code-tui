@@ -1,5 +1,5 @@
 /** `f` on a page with a list: a line whose words the rows have to have. */
-import { createLine, type LineState, lineText } from "../ui/blocks/line.ts";
+import { lineAgain, type LineState, lineText } from "../ui/blocks/line.ts";
 import type { App, HintEntry, Moves, PageLine } from "./types.ts";
 
 export interface Filter {
@@ -21,7 +21,7 @@ export function createFilter(app: App, placeholder: string): Filter {
   let typing = false;
   const query = () => (state ? lineText(state).trim().toLowerCase() : "");
   const open = () => {
-    state ??= createLine();
+    state = lineAgain(state);
     typing = true;
     app.redraw();
   };

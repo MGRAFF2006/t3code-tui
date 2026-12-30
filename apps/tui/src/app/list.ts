@@ -36,6 +36,8 @@ export function createList(
     readonly enter: () => void;
     /** How many a row has at its right. */
     readonly columns?: number;
+    /** What is looked for. Other words lead back to the first row. */
+    readonly query?: () => string;
   },
 ): RowList {
   const marks = left.get(app) ?? new Map<string, string>();
@@ -46,6 +48,7 @@ export function createList(
   let wanted: string | null = marks.get(options.id) ?? null;
   /** Until somebody moves the bar it is on the first row, also when better ones arrive a moment later. */
   let touched = false;
+  let looked = "";
   const set = (next: ListState) => {
     state = next;
     touched = true;
@@ -62,6 +65,11 @@ export function createList(
     body: (surface, view) => {
       height = surface.height;
       const shown = options.items();
+      const query = options.query?.() ?? "";
+      if (query !== looked) {
+        looked = query;
+        touched = false;
+      }
       const words =
         shown.length === 0
           ? [options.empty()]
