@@ -1,5 +1,6 @@
 /** The runs of a machine's workflows, grouped and worded by T3's own rules. */
 import {
+  allWorkflowRunNodes,
   groupWorkflowRuns,
   listedWorkflowRuns,
   readWorkflowQuestion,
@@ -8,12 +9,15 @@ import {
   workflowResultLines,
   type WorkflowRunNode,
   workflowRunNow,
+  workflowRunsAboutIssue,
+  workflowRunsAboutPullRequest,
 } from "@t3tools/client-runtime/workflows";
 import {
   type EnvironmentId,
   ThreadId,
   EnvironmentId as Environments,
 } from "@t3tools/contracts/baseSchemas";
+import { IssueTrackerKind } from "@t3tools/contracts/issue";
 import type {
   WorkflowQuestion as AskedQuestion,
   WorkflowRunDetail,
@@ -22,10 +26,11 @@ import type {
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { act, type Asker } from "../../ask.ts";
+import { act, askQuery, type Asker } from "../../ask.ts";
 import { errorSentence, failure } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { ThreadRef } from "../../types.ts";
+import type { WorkflowAboutArea } from "./about.ts";
 import type {
   OpenWorkflowRun,
   WorkflowArea,
@@ -50,7 +55,7 @@ const text = (result: StoredStep["result"]): string | null => {
   return lines.length === 0 ? null : lines.join("\n");
 };
 
-export function createWorkflows(services: Asker): WorkflowArea {
+export function createWorkflows(services: Asker): WorkflowArea & WorkflowAboutArea {
   const { atoms, registry, hostLabel } = services;
 
   const threadIn = (
@@ -151,6 +156,43 @@ export function createWorkflows(services: Asker): WorkflowArea {
   };
 
   return {
+    workflowRunsAbout: async (item) => {
+      const input =
+        "issue" in item
+          ? workflowRunsAboutIssue(
+              { ...item.issue, tracker: IssueTrackerKind.make(item.issue.tracker) },
+              { url: item.url, host: item.issue.host },
+            )
+          : workflowRunsAboutPullRequest(item.pullRequest, item.url);
+      // Runs belong to the item and not to a project, so another machine may have worked on it.
+      const machines = [...registry.get(atoms.catalog.catalogValueAtom).entries.keys()].filter(
+        (id) =>
+          registry.get(atoms.presentations.connectionPhaseAtom(id)) === "connected" &&
+          registry.get(atoms.server.settingsValueAtom(id))?.workflowsEnabled === true,
+      );
+      const answers = await Promise.all(
+        machines.map(async (environmentId) => ({
+          environmentId,
+          answer: await askQuery(
+            services,
+            atoms.server.workflowRunsAbout({ environmentId, input }),
+            environmentId,
+            "The workflow runs could not be read.",
+          ),
+        })),
+      );
+      const runs = answers.flatMap(({ environmentId, answer }) =>
+        answer.ok
+          ? allWorkflowRunNodes(
+              groupWorkflowRuns([], answer.value.runs, answer.value.questions),
+            ).map((node) => ({ ...runOf(environmentId, node), environmentId }))
+          : [],
+      );
+      const failed = answers.find(({ answer }) => !answer.ok)?.answer;
+      return runs.length === 0 && failed && !failed.ok
+        ? failed
+        : { ok: true, runs: runs.toSorted((left, right) => right.startedAt - left.startedAt) };
+    },
     workflows: (environmentId): Workflows => {
       const liveAtom = atoms.server.workflowsLive({ environmentId, input: {} });
       const stateAtom = Atom.make((get): WorkflowsState => {

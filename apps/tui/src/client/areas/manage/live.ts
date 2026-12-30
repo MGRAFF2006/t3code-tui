@@ -5,15 +5,9 @@ import {
   makeArchivedThreadsEnvironmentKey,
 } from "@t3tools/client-runtime/state/threads";
 import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
-import {
-  type EnvironmentThreadShell,
-  threadRuntimeIsActive,
-} from "@t3tools/client-runtime/state/models";
+import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import {
-  threadGroupEditTargets,
-  threadGroupName,
-} from "@t3tools/client-runtime/state/thread-groups";
+import { threadGroupName } from "@t3tools/client-runtime/state/thread-groups";
 import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/thread-list";
 import {
   createThreadMovePlanner,
@@ -29,6 +23,7 @@ import { act, type Asker } from "../../ask.ts";
 import { commandResult, done, failure } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result, ThreadRef } from "../../types.ts";
+import { createGroups, type GroupArea } from "./groups.ts";
 import { type UndoSteps, undoWith } from "./undo.ts";
 import type { ArchivedThread, ArchivedThreads, ManageArea, TagFilter } from "./types.ts";
 
@@ -37,7 +32,11 @@ const QUIET = { reportFailure: false } as const;
 const sorted = (tags: Iterable<string>) =>
   [...new Set(tags)].toSorted((a, b) => a.localeCompare(b));
 
-export function createManage(services: Asker, steps: UndoSteps): ManageArea {
+export function createManage(
+  services: Asker,
+  steps: UndoSteps,
+  groups = createGroups(services),
+): ManageArea & GroupArea {
   const { atoms, registry, hostLabel } = services;
   const { commands, threadShells } = atoms;
   const archive = createArchivedThreadSnapshotsAtomFamily({
@@ -106,33 +105,7 @@ export function createManage(services: Asker, steps: UndoSteps): ManageArea {
     return done;
   };
 
-  const groupsOff = (environmentId: EnvironmentId): string | null => {
-    const config = registry.get(atoms.server.configValueAtom(environmentId));
-    return config?.environment.capabilities.threadGroups !== true
-      ? `T3 on ${hostLabel(environmentId)} is too old for groups.`
-      : config.settings.threadGroupsEnabled
-        ? null
-        : `Thread groups are off on ${hostLabel(environmentId)}. Turn them on in its settings.`;
-  };
-  const putInGroup = async (
-    threads: ReadonlyArray<EnvironmentThreadShell>,
-    group: ThreadGroup | null,
-  ): Promise<Result> => {
-    for (const { environmentId } of threads) {
-      const off = groupsOff(environmentId);
-      if (off !== null) return failure(off);
-    }
-    for (const thread of threads) {
-      const result = await run(
-        commands.setGroup,
-        { environmentId: thread.environmentId, threadId: thread.id },
-        { group, expectedGroup: thread.group ?? null },
-        "The group could not be changed.",
-      );
-      if (!result.ok) return result;
-    }
-    return done;
-  };
+  const { putInGroup, membersOf } = groups;
 
   const tagFilterAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get): TagFilter => {
@@ -288,11 +261,12 @@ export function createManage(services: Asker, steps: UndoSteps): ManageArea {
     renameGroup: async (id, name) => {
       const title = threadGroupName(name);
       if (title === null) return failure("A group needs a name.");
-      const members = threadGroupEditTargets(registry.get(threadShells.threadShellsAtom), id);
+      const members = membersOf(id);
       const group = members.find((thread) => thread.group?.icon)?.group ?? members[0]?.group;
       if (!group) return failure("This group is not there any more.");
       return putInGroup(members, { ...group, name: title });
     },
+    ...groups.area,
     setTags: async (ref, tags) => {
       const thread = shellOf(ref);
       if (thread === null) return failure(GONE);

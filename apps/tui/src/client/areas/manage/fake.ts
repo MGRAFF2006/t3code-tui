@@ -1,6 +1,7 @@
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { Result, ThreadRef, ThreadRow } from "../../types.ts";
+import type { GroupArea } from "./groups.ts";
 import type { ArchivedThread, ManageArea, ManagedRow, TagFilter } from "./types.ts";
 
 export const PLAIN: ManagedRow = {
@@ -42,7 +43,7 @@ export interface ManageWorld {
 
 const ok: Result = { ok: true };
 
-export function fakeManage(simulation: Simulation, world: ManageWorld): ManageArea {
+export function fakeManage(simulation: Simulation, world: ManageWorld): ManageArea & GroupArea {
   const archived = createSignal<{
     readonly loading: boolean;
     readonly problem: string | null;
@@ -167,6 +168,18 @@ export function fakeManage(simulation: Simulation, world: ManageWorld): ManageAr
         for (const { ref, group } of world.rows())
           if (group?.id === id) world.change(ref, { group: { ...group, name } });
         return ok;
+      }),
+    colorGroup: (id, color) =>
+      simulation.act("colorGroup", null, () => {
+        const members = world.rows().filter(({ group }) => group?.id === id);
+        for (const { ref, group } of members) world.change(ref, { group: { ...group!, color } });
+        return members.length > 0 ? ok : fail("This group is not there any more.");
+      }),
+    disbandGroup: (id) =>
+      simulation.act("disbandGroup", null, () => {
+        const members = world.rows().filter(({ group }) => group?.id === id);
+        for (const { ref } of members) world.change(ref, { group: null });
+        return members.length > 0 ? ok : fail("This group is not there any more.");
       }),
     setTags: (ref, tags) =>
       on("setTags", ref, () => {

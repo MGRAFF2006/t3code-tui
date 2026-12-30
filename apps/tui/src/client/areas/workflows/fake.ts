@@ -2,6 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { ThreadRef } from "../../types.ts";
+import type { WorkflowAboutArea } from "./about.ts";
 import type { WorkflowArea, WorkflowRun, WorkflowsState, WorkflowStep } from "./types.ts";
 
 const MINUTE = 60_000;
@@ -34,7 +35,7 @@ export function fakeWorkflows(
   simulation: Simulation,
   now: number,
   thread: (environmentId: EnvironmentId) => ThreadRef | null,
-): WorkflowArea {
+): WorkflowArea & WorkflowAboutArea {
   const machines = new Map<EnvironmentId, Source<WorkflowsState>>();
   const machine = (environmentId: EnvironmentId) => {
     const state =
@@ -132,6 +133,21 @@ export function fakeWorkflows(
             ],
     );
   return {
+    // Issue 12 has the run that asks, 15 the one at work, and pull request 41 came out of the first.
+    workflowRunsAbout: (item) => {
+      const { environmentId } = "issue" in item ? item.issue : item.pullRequest;
+      return simulation.act("workflows.about", environmentId, () => ({
+        ok: true as const,
+        runs: machine(environmentId)
+          .get()
+          .runs.filter(({ id, about }) =>
+            "issue" in item
+              ? about?.url?.endsWith(`/${item.issue.key}`) === true
+              : id === "run-ask" && item.pullRequest.number === 41,
+          )
+          .map((one) => ({ ...one, environmentId })),
+      }));
+    },
     workflows: (environmentId) => {
       const state = machine(environmentId);
       const on = (action: string, id: string, change: (one: WorkflowRun) => Partial<WorkflowRun>) =>
