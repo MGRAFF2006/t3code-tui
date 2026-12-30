@@ -194,10 +194,14 @@ export function createReviewDesk(
     // From a row of the guide, on to the file that comes after it.
     const file = now && all.slice(from).find((row) => !row.passed && files.find(row.file))?.file;
     if (file) place = { ...place, mark: { file, item: null, comment: null } };
-    const isAtStart = all.findIndex((row) => !row.passed) === from;
+    const first = (rows: ReadonlyArray<Row>) => rows.findIndex((row) => !row.passed);
+    const isAtStart = first(all) === from || place.mark === null;
     order?.choose(on);
     const next = rows();
-    place = isAtStart && on ? TOP : goTo(place, next, height, findMark(next, place.mark), "top");
+    place =
+      isAtStart && on
+        ? { ...goTo(place, next, height, first(next)), top: 0 }
+        : goTo(place, next, height, findMark(next, place.mark), "top");
     app.redraw();
   };
   const goToExcerpt = async (excerpt: GuideExcerpt) => {

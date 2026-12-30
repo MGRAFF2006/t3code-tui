@@ -29,22 +29,28 @@ const OFF =
   "Review guides are off on this machine. Turn them on in the settings under source control.";
 const UNREADABLE = "The review guide could not be read.";
 
+/** T3 puts what the agent left out into a last stop of its own. Here the page says that itself, of all files there are now. */
+const isLeftOver = ({ title, summary }: PullRequestReviewGuide["stops"][number]) =>
+  title === "Other files" && summary === "Changed files the tour does not otherwise cover.";
+
 const stopsOf = (guide: PullRequestReviewGuide): ReadonlyArray<GuideStop> =>
-  guide.stops.map((stop) => ({
-    title: stop.title,
-    summary: stop.summary,
-    attention: stop.attention,
-    excerpts: stop.excerpts,
-    files: stop.files.map(({ path, note }) => ({ path, note: note?.trim() || null })),
-    notes: letterStopNotes(stop).lettered.map(({ marker, note }) => ({
-      mark: marker,
-      path: note.path,
-      line: note.line,
-      title: note.title,
-      text: note.body,
-    })),
-    questions: stop.questions,
-  }));
+  guide.stops
+    .filter((stop, index, all) => index < all.length - 1 || !isLeftOver(stop))
+    .map((stop) => ({
+      title: stop.title,
+      summary: stop.summary,
+      attention: stop.attention,
+      excerpts: stop.excerpts,
+      files: stop.files.map(({ path, note }) => ({ path, note: note?.trim() || null })),
+      notes: letterStopNotes(stop).lettered.map(({ marker, note }) => ({
+        mark: marker,
+        path: note.path,
+        line: note.line,
+        title: note.title,
+        text: note.body,
+      })),
+      questions: stop.questions,
+    }));
 
 export function createGuides(services: Asker): GuideArea {
   const { atoms, registry, hostLabel } = services;
