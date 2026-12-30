@@ -19,8 +19,6 @@
                                           │
                                           │
                                           │
-                                          │
-                                          │
                                           │ Backup alerts ──────────────────────────────────────────────────────────────
                                           │   Project         scoreboard                                          stays
                                           │   Title           Backup alerts
@@ -36,6 +34,8 @@
                                           │   Only requests   with body.action in opened, reopened
                                           │                   add a filter
                                           │▎  Duplicate key   {{headers.x-github-delivery}}  the same one runs once in…
+                                          │   Coalesce key    none  every request runs
+                                          │   Old requests    run too
                                           │
 ──────────────────────────────────────────│ 1 failed ────────────────────────────────────────────────────────── 4 tasks
  scoreboard  Pinned                       │ https://homelab.example.ts.net/api/hooks/••••   l shows it   ran 3h ago
@@ -60,8 +60,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
-                                          c
-                                          c
                                           c aaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   dddddddddddddddddddddddddd                                          ddddd
                                           c   dddddddddddddddd
@@ -77,6 +75,8 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   dddddddddddddddd
                                           c   dddddddddddddddd
                                           cijjkkkkkkkkkkkkkkkklllllllllllllllllllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkj
+                                          c   dddddddddddddddd    dddddddddddddddddddd
+                                          c   dddddddddddddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
            dddddddd                       c                                              dddddddddddddddddddddddddd

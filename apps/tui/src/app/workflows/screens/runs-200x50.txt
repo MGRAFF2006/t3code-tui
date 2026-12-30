@@ -11,7 +11,7 @@
  ○ Plan the switch to ZFS mirrors   homelab          2d │                    issue-to-pr                                                                               webhook issues
    Move member list to server ren…  judo-club-site   2h │                    nightly-check                                                                             daily at 03:00
  ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Files
+                                                        │                    Files: T3 runs the code of every file in this folder
  ▸ 1 snoozed   ▸ 61 settled                             │                    hello.ts                                                                                         hello@1
                                                         │                  ✗ nightly.ts                                                                does not load  nightly-check@3
                                                         │                    New workflow
@@ -62,7 +62,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  l dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddddd                                                                               dddddddddddddd
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    ddddddddddddd                                                                             dddddddddddddd
  l dddddddddddddddddddddddd         ddddddd          dd c
-                                                        c                    ddddd
+                                                        c                    dddddddddddddddddddddddddddddddddddddddddddddddddddd
  ddddddddddd   dddddddddddd                             c                                                                                                                     ddddddd
                                                         c                  o                                                                           ooooooooooooo  ddddddddddddddd
                                                         c                    dddddddddddd

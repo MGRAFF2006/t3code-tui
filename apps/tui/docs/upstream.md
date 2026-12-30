@@ -54,6 +54,8 @@ Everything else lives in `apps/tui`.
 - **Notice that a workflow file changed while it was edited.** `workflows.saveDefinition` takes a name and a text, but not
   what the text was made from, as `writeFile` does with its revision. We read the file again right before saving and ask when
   it is another one. A change in the moment between the two is overwritten without a word.
+- **Look at a workflow file before its code runs.** T3 watches the folder of the workflows and loads every file in it as soon as
+  it is there or changes, whoever wrote it. We load none by reading, and the page says so, but only T3 could wait for a yes.
 - **Keep more of a terminal than 5,000 lines.** That is a fixed limit of the server (`terminal/Manager.ts`), without a
   setting. It also keeps no width with the lines, so a prompt that was redrawn at another width can lose a line when somebody
   attaches again.

@@ -49,6 +49,29 @@ export function readFilter(
   return { ok: true, filter: { path, op, value } };
 }
 
+const OLDEST = 24 * 60;
+/** `30`, `30m` or `2h` as minutes. Empty: null, no limit. A sentence when it is neither. */
+export function readAge(text: string): number | null | string {
+  const typed = text.trim().toLowerCase();
+  if (typed === "") return null;
+  const [, number, unit] = /^(\d+)\s*(m|min|minutes?|h|hours?)?$/u.exec(typed) ?? [];
+  const minutes = Number(number) * (unit?.startsWith("h") ? 60 : 1);
+  return Number.isInteger(minutes) && minutes >= 1 && minutes <= OLDEST
+    ? minutes
+    : "Write minutes or hours, from 1 minute to 24 hours, such as 30 or 2h.";
+}
+export const ageWords = (minutes: number) =>
+  minutes % 60 === 0
+    ? `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}`
+    : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+
+/** Seconds that requests with the same key are gathered. */
+export const USUAL_WINDOW = 120;
+export function readWindow(text: string): number | null {
+  const seconds = Number(text.trim().replace(/\s*(?:s|seconds?)$/iu, ""));
+  return Number.isInteger(seconds) && seconds >= 10 && seconds <= 3_600 ? seconds : null;
+}
+
 const PART = /\{\{([^{}]*)\}\}/gu;
 const KNOWN = /^(?:(?:body|headers|query)(?:\.\s*[^.\s][^.]*)*|request)$/u;
 

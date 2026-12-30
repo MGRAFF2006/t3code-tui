@@ -83,7 +83,7 @@ export function createWorkflowsPage(app: App): WorkflowsPage {
     if (!all) return [];
     const texts = textsOf(app, host);
     return [
-      { kind: "heading", text: "Files" },
+      { kind: "heading", text: "Files: T3 runs the code of every file in this folder" },
       ...all.files.map(({ name, workflows, problems }): Item => ({
         kind: "row",
         key: `${host.environmentId}:file:${name}`,

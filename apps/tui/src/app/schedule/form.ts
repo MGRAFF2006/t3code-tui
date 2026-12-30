@@ -18,7 +18,17 @@ import {
 } from "../options/groups.ts";
 import type { App, OptionGroup, PickRow } from "../types.ts";
 import { tasksOf } from "./known.ts";
-import { FILTER_HELP, filterWords, MOST_FILTERS, problemWithKey, readFilter } from "./filters.ts";
+import {
+  ageWords,
+  FILTER_HELP,
+  filterWords,
+  MOST_FILTERS,
+  problemWithKey,
+  readAge,
+  readFilter,
+  readWindow,
+  USUAL_WINDOW,
+} from "./filters.ts";
 import { callersOf, setSignature } from "./webhook.ts";
 import { readSchedule, WHEN_HELP } from "./when.ts";
 import { whenOf } from "./words.ts";
@@ -239,7 +249,33 @@ export function openTask(
   const requestRows = ({ schedule }: Draft): ReadonlyArray<PickRow> => {
     if (schedule.type !== "webhook") return [];
     const filters = schedule.filters ?? [];
-    const { replayKey, ...others } = schedule.dedupe ?? {};
+    const { dedupe = {}, maxDeliveryAgeMinutes: oldest = null } = schedule;
+    const { replayKey, coalesceKey, coalesceWindowSeconds: gathered = USUAL_WINDOW } = dedupe;
+    /** Left out it would stay as it is, so what is empty is sent without the key. */
+    const askKey = (
+      field: "replayKey" | "coalesceKey",
+      title: string,
+      about: string,
+      hint: string,
+    ) =>
+      app.open({
+        kind: "ask",
+        title,
+        about,
+        text: dedupe[field] ?? "",
+        placeholder: hint,
+        enter: "keep",
+        run: (typed) => {
+          const key = typed.trim();
+          const problem = key === "" ? null : problemWithKey(key);
+          if (problem !== null) return problem;
+          const { [field]: _, ...others } = dedupe;
+          change({
+            schedule: { ...schedule, dedupe: { ...others, ...(key !== "" && { [field]: key }) } },
+          });
+          return null;
+        },
+      });
     const askFilter = (index: number) => {
       const before = filters[index];
       const text = before ? filterWords(before) : "";
@@ -295,25 +331,74 @@ export function openTask(
             : "the same one runs once in 7 days",
         ),
         run: () =>
+          askKey(
+            "replayKey",
+            "Duplicate request key",
+            "Requests with the same key run only once within 7 days. GitHub sends {{headers.x-github-delivery}}. Empty: none.",
+            "{{headers.x-github-delivery}}",
+          ),
+      },
+      {
+        ...formRow(
+          "coalesce",
+          "Coalesce key",
+          coalesceKey ?? "none",
+          coalesceKey === undefined ? "every request runs" : "only the last one of them runs",
+        ),
+        run: () =>
+          askKey(
+            "coalesceKey",
+            "Coalesce key",
+            "Requests with the same key are gathered for a while, and only the last one runs. {{body.id}} gathers them by what they are about. Empty: none.",
+            "{{body.id}}",
+          ),
+      },
+      ...(coalesceKey === undefined
+        ? []
+        : [
+            {
+              ...formRow("window", "Gathered for", `${gathered} seconds`, "from the first one on"),
+              run: () =>
+                app.open({
+                  kind: "ask" as const,
+                  title: "How long they are gathered",
+                  about: `From the first request on. Usually ${USUAL_WINDOW} seconds.`,
+                  text: String(gathered),
+                  placeholder: "10 to 3600 seconds",
+                  enter: "keep",
+                  run: (typed: string) => {
+                    const seconds = typed.trim() === "" ? USUAL_WINDOW : readWindow(typed);
+                    if (seconds === null) return "Write seconds from 10 to 3600.";
+                    change({
+                      schedule: {
+                        ...schedule,
+                        dedupe: { ...dedupe, coalesceWindowSeconds: seconds },
+                      },
+                    });
+                    return null;
+                  },
+                }),
+            },
+          ]),
+      {
+        ...formRow(
+          "oldest",
+          "Old requests",
+          oldest === null ? "run too" : `skipped after ${ageWords(oldest)}`,
+        ),
+        run: () =>
           app.open({
             kind: "ask",
-            title: "Duplicate request key",
+            title: "Skip requests older than",
             about:
-              "Requests with the same key run only once within 7 days. GitHub sends {{headers.x-github-delivery}}. Empty: none.",
-            text: replayKey ?? "",
-            placeholder: "{{headers.x-github-delivery}}",
+              "While the machine is away, T3 Connect can hold a request for up to 24 hours. Empty: all of them run then.",
+            text: oldest === null ? "" : String(oldest),
+            placeholder: "30 minutes, or 2h",
             enter: "keep",
             run: (typed) => {
-              const key = typed.trim();
-              const problem = key === "" ? null : problemWithKey(key);
-              if (problem !== null) return problem;
-              // Left out it would stay as it is, so an empty one is sent.
-              change({
-                schedule: {
-                  ...schedule,
-                  dedupe: { ...others, ...(key !== "" && { replayKey: key }) },
-                },
-              });
+              const minutes = readAge(typed);
+              if (typeof minutes === "string") return minutes;
+              change({ schedule: { ...schedule, maxDeliveryAgeMinutes: minutes } });
               return null;
             },
           }),

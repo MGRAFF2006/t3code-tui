@@ -129,7 +129,7 @@ it("shows the address of a webhook task and who may call it, and does not offer 
   await test.play("<escape>", "<enter>");
   expect(test.screen.text()).toContain("everybody who knows the address");
   expect(test.screen.text()).not.toContain("3f9c1e7a2b");
-  await test.play("<pagedown><pagedown><up><up><enter>");
+  await test.play("<pagedown><pagedown><up><up><up><up><enter>");
   expect(test.screen.text()).toContain("Everybody who knows the address  ✓");
 });
 
@@ -170,17 +170,31 @@ it("sets filters and the key of duplicates for a webhook, and takes them away ag
   const go = async (...steps: ReadonlyArray<string>) => {
     await test.play("<pagedown><pagedown>", ...steps);
   };
-  await go("<up><enter>", "action = opened<enter>");
+  await go("<up><up><up><enter>", "action = opened<enter>");
   expect(test.screen.text()).toContain("The part begins with body");
   await test.play("<ctrl+u>body.action in opened, reopened<enter>");
   expect(rules()?.[0]).toEqual([{ path: "body.action", op: "in", value: ["opened", "reopened"] }]);
   expect(test.screen.text()).toContain("with body.action in opened, reopened");
-  await go("<enter>", "delivery<enter>");
+  await go("<up><up><enter>", "delivery<enter>");
   expect(test.screen.text()).toContain("It needs a part of the request");
   await test.play("<ctrl+u>{{headers.x-github-delivery}}<enter>");
   expect(rules()?.[1]).toEqual({ replayKey: "{{headers.x-github-delivery}}" });
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/webhook-120x40.txt");
+  await go("<up><enter>", "{{body.id}}<enter>");
+  await go("<up><enter>", "<ctrl+u>5<enter>");
+  expect(test.screen.text()).toContain("Write seconds from 10 to 3600.");
+  await test.play("<ctrl+u>60<enter>");
+  expect(rules()?.[1]).toEqual({
+    replayKey: "{{headers.x-github-delivery}}",
+    coalesceKey: "{{body.id}}",
+    coalesceWindowSeconds: 60,
+  });
+  await go("<enter>", "2h<enter>");
+  expect(test.screen.text()).toContain("skipped after 2 hours");
   await go("<enter>", "<ctrl+u><enter>");
+  expect(tasksIn(test)[2]!.schedule).toMatchObject({ maxDeliveryAgeMinutes: null });
   await go("<up><up><enter>", "<ctrl+u><enter>");
-  expect(rules()).toEqual([[], {}]);
+  await go("<up><up><enter>", "<ctrl+u><enter>");
+  await go("<up><up><up><up><enter>", "<ctrl+u><enter>");
+  expect(rules()).toEqual([[], { coalesceWindowSeconds: 60 }]);
 });
