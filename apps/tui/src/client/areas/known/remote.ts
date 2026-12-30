@@ -73,6 +73,14 @@ for one in "$HOME/.t3"/runtime/versions/*/t3; do
   folder="\${one%/t3}"
   [ "$(cat "$folder/.install-complete" 2>/dev/null)" = "\${folder##*/}" ] && say installed "\${folder##*/}"
 done
+# What ran on the data before. A database that a newer one wrote is of no use to an older one, and only T3 can read it.
+for one in statev2 state; do [ -s "$t3_home/userdata/$one.sqlite" ] && { say data yes; break; }; done
+for one in "$t3_home"/runtime/versions/*/; do one="\${one%/}"; say wrote "\${one##*/}"; done
+{
+  cat "$t3_home/runtime/service-state.json" 2>/dev/null
+  tail -c 200000 "$t3_home/userdata/logs/boot-service.log" 2>/dev/null
+} | grep -aoE '(activeVersion": *"|runtime/versions/)[0-9]+[.][0-9]+[.][0-9]+[-.0-9A-Za-z]*' | sed 's|.*["/]||' | sort -u | tail -n 20 |
+  while read -r one; do say wrote "$one"; done
 printf 'T3 Code does not run there.\\n' >&2
 exit 3
 }
@@ -128,6 +136,10 @@ export interface Remote {
   readonly version: string | null;
   /** The program that would be started, or null when none is there. */
   readonly idleVersion: string | null;
+  /** Threads and projects are there. */
+  readonly hasData: boolean;
+  /** The newest T3 Code that is known to have run on that data, as far as that can be told without opening it. */
+  readonly wrote: string | null;
   /** Its files are not in `~/.t3`, where alone T3's launch script starts one. */
   readonly elsewhere: boolean;
   /** Where it could be reached from other computers, the best first. Nobody has tried them. */
@@ -172,6 +184,21 @@ function tailnet(
   return [...served, ...(open ? own.map((host) => `http://${inUrl(host)}:${port}`) : [])];
 }
 
+const newest = (versions: ReadonlyArray<string | undefined>): string | null =>
+  versions
+    .filter((one) => one !== undefined && /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/u.test(one))
+    .toSorted((a, b) => compareSemverVersions(b!, a!))[0] ?? null;
+
+/** Which T3 Code can start there: the one that is there, unless a newer one has run on the data. Never one older than that. */
+export function offerFor(
+  { idleVersion, wrote }: Pick<Remote, "idleVersion" | "wrote">,
+  ours: string,
+): { readonly version: string; readonly installs: boolean } {
+  return idleVersion !== null && (wrote === null || compareSemverVersions(idleVersion, wrote) >= 0)
+    ? { version: idleVersion, installs: false }
+    : { version: newest([ours, wrote ?? undefined]) ?? ours, installs: true };
+}
+
 /** null when our script did not run at all. `sshHost` is how `ssh` reached it, which other programs may use as well. */
 export function readRemote(output: string, sshHost: string | null = null): Remote | null {
   const said = output.split("\n").flatMap((line) => {
@@ -184,12 +211,13 @@ export function readRemote(output: string, sshHost: string | null = null): Remot
     said.flatMap(([key, value]) => (key === name && value ? [value] : []));
   const port = one("port");
   const open = one("open") !== undefined;
-  const installed = all("installed").toSorted((a, b) => compareSemverVersions(b, a));
   return {
     state: port !== undefined ? "runs" : one("silent") !== undefined ? "silent" : "idle",
     environmentId: one("id") ?? null,
     version: one("version") ?? null,
-    idleVersion: one("command") ?? installed[0] ?? null,
+    idleVersion: newest([one("command"), ...all("installed")]),
+    hasData: one("data") !== undefined,
+    wrote: newest([one("version"), ...all("wrote")]),
     elsewhere: one("elsewhere") !== undefined,
     addresses:
       port === undefined
