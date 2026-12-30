@@ -3,7 +3,16 @@
  * half translated would say something else, so then all of it stays as it was written. Pure.
  */
 
-type Kind = "atom" | "operator" | "relation" | "open" | "close" | "punctuation" | "fraction" | "root" | "name";
+type Kind =
+  | "atom"
+  | "operator"
+  | "relation"
+  | "open"
+  | "close"
+  | "punctuation"
+  | "fraction"
+  | "root"
+  | "name";
 interface Token {
   readonly text: string;
   readonly kind: Kind;
@@ -60,7 +69,15 @@ const LAYOUT = new Set([
   "qquad",
 ]);
 const PLAIN = new Set(["text", "mathrm", "textrm", "operatorname", "mathit"]);
-const DOUBLE: Readonly<Record<string, string>> = { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" };
+const DOUBLE: Readonly<Record<string, string>> = {
+  C: "ℂ",
+  H: "ℍ",
+  N: "ℕ",
+  P: "ℙ",
+  Q: "ℚ",
+  R: "ℝ",
+  Z: "ℤ",
+};
 /** One of these behind a letter stands above it. */
 const ABOVE: Readonly<Record<string, string>> = {
   hat: "\u0302",
@@ -79,13 +96,24 @@ const UP = pairs(
   "0123456789+−=()abcdefghijklmnoprstuvwxyzABDEGHIJKLMNOPRTUVWβγδθ",
   "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵝᵞᵟᶿ",
 );
-const DOWN = pairs("0123456789+−=()aehijklmnoprstuvxβγρφχ", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ");
+const DOWN = pairs(
+  "0123456789+−=()aehijklmnoprstuvxβγρφχ",
+  "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ",
+);
 const HALVES: Readonly<Record<string, string>> = {
-  "1/2": "½", "1/3": "⅓", "2/3": "⅔", "1/4": "¼", "3/4": "¾", "1/5": "⅕", "1/6": "⅙", "1/8": "⅛",
+  "1/2": "½",
+  "1/3": "⅓",
+  "2/3": "⅔",
+  "1/4": "¼",
+  "3/4": "¾",
+  "1/5": "⅕",
+  "1/6": "⅙",
+  "1/8": "⅛",
 };
 
 const LONGEST = 400;
-class NoForm extends Error {}
+/** Thrown by any part that has no exact form. */
+const NO_FORM = new Error("no exact form");
 
 /** Nothing around it can be read as a part of it. */
 const isWhole = (tokens: ReadonlyArray<Token>, text: string) =>
@@ -101,7 +129,7 @@ function read(tex: string): ReadonlyArray<Token> {
     skip();
     if (tex[at] !== "{") {
       const [one] = /^(?:\\(?:[a-zA-Z]+|.)|[^\\{}^_])/su.exec(tex.slice(at)) ?? [];
-      if (one === undefined) throw new NoForm();
+      if (one === undefined) throw NO_FORM;
       at += one.length;
       return one;
     }
@@ -115,7 +143,7 @@ function read(tex: string): ReadonlyArray<Token> {
         return inside;
       }
     }
-    throw new NoForm();
+    throw NO_FORM;
   };
   const tokens: Array<Token> = [];
   const add = (text: string, kind: Kind) => tokens.push({ text, kind });
@@ -124,13 +152,13 @@ function read(tex: string): ReadonlyArray<Token> {
     const inside = read(group());
     const text = inside.map((token) => token.text).join("");
     const before = tokens.pop();
-    if (!before || inside.length === 0) throw new NoForm();
+    if (!before || inside.length === 0) throw NO_FORM;
     if (isUp && (text === "∘" || text === "°")) return add(`${before.text}°`, before.kind);
     if (isUp && /^′+$/u.test(text)) return add(before.text + text, before.kind);
     const small = [...text].map((letter) => map.get(letter));
     // A script on a fraction or a root needs brackets, which are not in the source.
     if (small.includes(undefined) || before.kind === "fraction" || before.kind === "root")
-      throw new NoForm();
+      throw NO_FORM;
     add(before.text + small.join(""), before.kind);
   };
   const command = (name: string) => {
@@ -144,20 +172,20 @@ function read(tex: string): ReadonlyArray<Token> {
     }
     if (PLAIN.has(name)) {
       const words = group();
-      if (/[\\{}$^_]/u.test(words)) throw new NoForm();
+      if (/[\\{}$^_]/u.test(words)) throw NO_FORM;
       add(name === "text" || name === "textrm" ? words : words.trim(), "name");
       return;
     }
     if (name === "mathbb") {
       const letter = DOUBLE[group()];
-      if (letter === undefined) throw new NoForm();
+      if (letter === undefined) throw NO_FORM;
       add(letter, "atom");
       return;
     }
     const above = ABOVE[name];
     if (above !== undefined) {
       const [one, ...more] = read(group());
-      if (!one || more.length > 0 || [...one.text].length !== 1) throw new NoForm();
+      if (!one || more.length > 0 || [...one.text].length !== 1) throw NO_FORM;
       add(one.text + above, "atom");
       return;
     }
@@ -176,10 +204,10 @@ function read(tex: string): ReadonlyArray<Token> {
     if (name === "sqrt") {
       skip();
       const [index, digit] = /^\[\s*(\d)\s*\]/u.exec(tex.slice(at)) ?? [];
-      if (tex[at] === "[" && index === undefined) throw new NoForm();
+      if (tex[at] === "[" && index === undefined) throw NO_FORM;
       at += index?.length ?? 0;
       const sign = { "2": "√", "3": "∛", "4": "∜" }[digit ?? "2"];
-      if (sign === undefined) throw new NoForm();
+      if (sign === undefined) throw NO_FORM;
       const inside = read(group());
       const text = join(inside);
       if (isWhole(inside, text)) add(sign + text, "root");
@@ -187,7 +215,7 @@ function read(tex: string): ReadonlyArray<Token> {
       return;
     }
     const known = COMMANDS.get(name);
-    if (!known) throw new NoForm();
+    if (!known) throw NO_FORM;
     tokens.push(known);
   };
 
@@ -217,7 +245,7 @@ function read(tex: string): ReadonlyArray<Token> {
       // Words between dollar signs are a sentence about money, not a formula.
       const [word] = /^\p{L}+/u.exec(rest)!;
       const next = /^\s+(\p{L}+)/u.exec(rest.slice(word.length))?.[1] ?? "";
-      if (word.length > 2 || (next !== "" && word.length + next.length > 2)) throw new NoForm();
+      if (word.length > 2 || (next !== "" && word.length + next.length > 2)) throw NO_FORM;
       at += letter.length;
       add(letter, "atom");
     } else {
@@ -231,10 +259,10 @@ function read(tex: string): ReadonlyArray<Token> {
       else if (",;:!".includes(letter)) add(letter, letter === "!" ? "close" : "punctuation");
       else if (letter === "'") {
         const before = tokens.pop();
-        if (!before) throw new NoForm();
+        if (!before) throw NO_FORM;
         add(`${before.text}′`, before.kind);
       } else if ("/|.".includes(letter)) add(letter, "atom");
-      else throw new NoForm();
+      else throw NO_FORM;
     }
   }
   return tokens;
@@ -262,7 +290,10 @@ function join(tokens: ReadonlyArray<Token>): string {
     }
     const isLoose =
       (token.kind === "fraction" || token.kind === "root") &&
-      (isPart(next) || (before !== undefined && (isPart(before) || before.kind === "close") && before.kind !== "open"));
+      (isPart(next) ||
+        (before !== undefined &&
+          (isPart(before) || before.kind === "close") &&
+          before.kind !== "open"));
     // `sin x`, but `sin(x)` and `xᵢ`.
     const isApart =
       text !== "" &&
@@ -280,7 +311,7 @@ export function formula(tex: string): string | null {
     const text = join(read(tex));
     return text === "" ? null : text.replace(/ {2,}/gu, " ");
   } catch (error) {
-    if (error instanceof NoForm) return null;
+    if (error === NO_FORM) return null;
     throw error;
   }
 }

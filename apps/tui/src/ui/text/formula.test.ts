@@ -61,19 +61,32 @@ describe("in Markdown", () => {
   it("shows a formula in a sentence and one of its own, or all of it as written", () => {
     expect(draw("So $a_1 * b_1 * c$ is it.")).toBe("So $a_1 * b_1 * c$ is it.");
     expect(draw("So $a_1 \\le b_1$ is it.", { formula })).toBe("So a₁ ≤ b₁ is it.");
-    expect(draw("So $a_{i,j} * b_{i,j}$ is it.", { formula })).toBe("So $a_{i,j} * b_{i,j}$ is it.");
-    expect(draw("Then\n\n$$\nx^2\n= 4\n$$\n\nand on.", { formula })).toBe("Then\n\nx² = 4\n\nand on.");
+    expect(draw("So $a_{i,j} * b_{i,j}$ is it.", { formula })).toBe(
+      "So $a_{i,j} * b_{i,j}$ is it.",
+    );
+    expect(draw("Then\n\n$$\nx^2\n= 4\n$$\n\nand on.", { formula })).toBe(
+      "Then\n\nx² = 4\n\nand on.",
+    );
     expect(draw("$$\na_{i,j}\n= 4\n$$")).toBe("$$\na_{i,j}\n= 4\n$$");
   });
 
   it("leaves money and code alone", () => {
-    for (const text of ["It costs $5 or $10 a day.", "From $5/$10 on", "US$ and $x", "`$x^2$` is code"])
+    for (const text of [
+      "It costs $5 or $10 a day.",
+      "From $5/$10 on",
+      "US$ and $x",
+      "`$x^2$` is code",
+    ])
       expect(draw(text, { formula })).toBe(text);
   });
 
   it("does not take a formula for one before its end is there", () => {
     const block = createMarkdown("a", { gutter: 0, formula });
-    const text = () => block.lines(60).map(({ spans }) => spans.map((span) => span.text).join("")).join("\n");
+    const text = () =>
+      block
+        .lines(60)
+        .map(({ spans }) => spans.map((span) => span.text).join(""))
+        .join("\n");
     block.update("See $x^2", true);
     expect(text()).toBe("See $x^2");
     block.update("See $x^2$ there", true);

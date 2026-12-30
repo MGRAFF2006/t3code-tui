@@ -145,7 +145,10 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
     }
     if (/^ {0,3}\$\$/u.test(line)) {
       let end = i;
-      const isEnd = (at: number) => lines[at]!.trimEnd().slice(at === start ? line.indexOf("$$") + 2 : 0).endsWith("$$");
+      const isEnd = (at: number) =>
+        lines[at]!.trimEnd()
+          .slice(at === start ? line.indexOf("$$") + 2 : 0)
+          .endsWith("$$");
       while (end < lines.length && !isBlank(lines[end]!) && !isEnd(end)) end++;
       if (end < lines.length && !isBlank(lines[end]!)) {
         const body = lines.slice(start, end + 1);

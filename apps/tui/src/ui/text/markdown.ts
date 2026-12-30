@@ -142,7 +142,10 @@ function nodeLines(node: Node, width: number, context: Context): Array<Line> {
       return context.code(node, width);
     case "formula": {
       const shown = inline.formula?.(node.tex) ?? node.lines.join("\n");
-      return wrap([inline.style === undefined ? { text: shown } : { text: shown, style: inline.style }], width);
+      return wrap(
+        [inline.style === undefined ? { text: shown } : { text: shown, style: inline.style }],
+        width,
+      );
     }
     case "table": {
       const cell = (text: string) =>

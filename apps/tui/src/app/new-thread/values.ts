@@ -2,7 +2,7 @@
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ModelChoice, NewThreadDefaults, Project } from "../../client/types.ts";
-import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { bold, padded, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Surface } from "../../ui/types.ts";
 import { fullName, optionWords, PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
 import { folderHint } from "../projects/names.ts";
@@ -10,6 +10,8 @@ import type { App } from "../types.ts";
 
 const NAMES = 14;
 const VALUES = 20;
+const EARLIER =
+  "You worked with an agent here before? ^K “Take over earlier sessions” brings those conversations in.";
 
 export interface Values {
   readonly project: Project | null;
@@ -106,6 +108,15 @@ export function drawValues(surface: Surface, app: App, values: Values): void {
     );
   });
   surface.text(3, y + 4 + rows.length, [bold("^O"), quiet(" changes any of these")]);
+  // Where nobody has worked with T3 yet. Later there is nothing to miss.
+  const isFirst =
+    here?.phase === "connected" &&
+    app.client.older.get().count === 0 &&
+    !threads.some(({ ref }) => ref.environmentId === here.environmentId);
+  if (isFirst && app.table.find("earlier.open"))
+    paragraph(EARLIER, width - 4, { style: QUIET }).forEach((line, index) =>
+      surface.line(y + 6 + rows.length + index, line),
+    );
   surface.hit({ x: 0, y: y + 3, width, height: rows.length }, (event) => {
     if (event.action !== "press") return false;
     app.table.run("app.options");

@@ -2,7 +2,6 @@
 --------------------------------------------------------------------------------
  Settings   This terminal                                         2 need you ^G
 ──────────────────────────────────────────────────────────────────── ↑ 23 lines
-
    Alerts while the terminal is not in front
 ▎  Bell                                                                      on
    Notifications                                                            off
@@ -11,28 +10,32 @@
    When a turn is done                                                       on
    Progress in the tab                                                       on
 
+   Asking
+   Ask before                                                            2 of 4
+   ^Q quits                                                             at once
+
    Terminals
    Shell                                                    that of the machine
    New terminals begin                                   where the thread works
 
    Files
    Editor for “Open in editor”                                             asks
-
-   Program
-   Look for new versions                                             once a day
-
- 1 changed ──────────────────────────────────────────────────────── 29 settings
+   ↓ 2 more
+ 1 changed ──────────────────────────────────────────────────────── 31 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbb                                         ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
 
 
+
+
+
+   bbbbbb
 
 
 
@@ -42,10 +45,7 @@ effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
    bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbb                                             bbbb
-
-   bbbbbbb
-
-
+   bbbbbbbb
  bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
  bbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbbbb   aaabbbbb          abbbbbbbbb

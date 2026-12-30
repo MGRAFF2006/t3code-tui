@@ -1,22 +1,18 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads                                 laptop offline │                  Settings   This terminal                                                                     2 need you ^G
-────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Conversation
- ! Add keyboard control for penal…  scoreboard      11m │                    Open a thread                                                                                 at the end
- ? Which date format for the trai…  judo-club-site  19m │                    Tool calls                                                                                           all
- ○ Watch the restore run            homelab          5m │                    Background updates                                                                                 shown
- ○ Nightly backup check fails on…   homelab         43m │                    Formulas                                                                                      as written
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Enter in the box                                                                                   sends
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    While the agent works, Enter                                                                      queues
-   Move member list to server ren…  judo-club-site   2h │                    Large pictures are sent                                                                          smaller
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Thread list
- ▸ 1 snoozed   ▸ 61 settled                             │                    Columns                                                                                           4 of 7
-                                                        │                    Order                                                                                     by last change
-                                                        │                    Parts                                                                                               none
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 4 lines ──────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Formulas                                                                                      as written
+ ! Add keyboard control for penal…  scoreboard      11m │                    Enter in the box                                                                                   sends
+ ? Which date format for the trai…  judo-club-site  19m │                    While the agent works, Enter                                                                      queues
+ ○ Watch the restore run            homelab          5m │                    Large pictures are sent                                                                          smaller
+ ○ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    Thread list
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Columns                                                                                           4 of 7
+   Move member list to server ren…  judo-club-site   2h │                    Order                                                                                     by last change
+ ○ Refactor the alert rules         homelab          1d │                    Parts                                                                                               none
                                                         │                    Hidden tags                                                                                         none
-                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
                                                         │                    Look
                                                         │                    Symbols                                                                                            plain
                                                         │                    Light or dark                                                                          like the terminal
@@ -37,6 +33,10 @@
                                                         │                    When a turn is done                                                                                   on
                                                         │                    Progress in the tab                                                                                   on
                                                         │
+                                                        │                    Asking
+                                                        │                    Ask before                                                                                        2 of 4
+                                                        │                    ^Q quits                                                                                         at once
+                                                        │
                                                         │                    Terminals
                                                         │                    Shell                                                                                that of the machine
                                                         │                    New terminals begin                                                               where the thread works
@@ -47,27 +47,23 @@
                                                         │                    Program
                                                         │                    Look for new versions                                                                         once a day
                                                         │
-────────────────────────────────────────────────────────│───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 29 settings ──────────────────
+────────────────────────────────────────────────────────│───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 31 settings ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaa   ddddddddddddd                                                                     eeeeeeeeeeddd
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                    dddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
  f ddddddddddddddddddddd            ddddddd          dd c
  f dddddddddddddddddddddddddddddd   ddddddd         ddd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    ddddddddddd
  f dddddddddddddddddddddddddddddd   ddddddd          dd c
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
  f dddddddddddddddddddddddd         ddddddd          dd c
-                                                        c                    ddddddddddd
+                                                        c
  ddddddddddd   dddddddddddd                             c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
                                                         c                    dddd
                                                         c
                                                         c
@@ -85,6 +81,10 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                    dddddd
                                                         c
                                                         c
                                                         c
