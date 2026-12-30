@@ -2,7 +2,7 @@
 import type { Agents } from "../../client/areas/agents/types.ts";
 import { count } from "../format.ts";
 import type { Page } from "../types.ts";
-import { type ArrangeOptions, waits } from "./arrange.ts";
+import { type ArrangeOptions, isRestart, waits } from "./arrange.ts";
 import { goneFrom } from "./moved.ts";
 import type { Desk } from "./types.ts";
 
@@ -16,8 +16,22 @@ export interface Running {
   readonly close: () => void;
 }
 
+const GO_ON = "Go on.";
+
 export const lastTurn = ({ handle }: Pick<Desk, "handle">) =>
   handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
+
+/** T3 resumes no turn that a restart ended, so a message has to. It takes the files of the box along, if there are any. */
+export const canAskToGoOn = ({ handle, box }: Desk) => {
+  const { running, requests, parent, entries } = handle.get();
+  return (
+    !running &&
+    requests.length === 0 &&
+    parent?.readOnly !== true &&
+    box.files().length === 0 &&
+    isRestart(entries.findLast((entry) => !waits(entry) && entry.kind !== "changes"))
+  );
+};
 
 export function createRunning(desk: Desk): Running {
   const { app, handle, ref } = desk;
@@ -86,6 +100,14 @@ export function createRunning(desk: Desk): Running {
         return {
           words: "try again",
           run: () => void app.act(handle.retryTurn, { say: "Sent once more." }),
+        };
+      if (resumable === null && canAskToGoOn(desk))
+        return {
+          words: `send “${GO_ON}”`,
+          run: () => {
+            desk.reader.toEnd();
+            void app.act(() => handle.send(GO_ON, "send"));
+          },
         };
       if (resumable === null) return null;
       return {

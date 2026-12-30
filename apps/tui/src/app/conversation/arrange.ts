@@ -121,6 +121,8 @@ const UNSAID: ReadonlySet<string> = new Set([
 /** T3's notices about an answered approval: `Declined: rm -rf build`. */
 /** T3 ends a turn that waits for an answer when its server starts again, and says so in a notice. */
 const RESTARTED = /^Cancelled because the server (?:restarted|shut down)/u;
+export const isRestart = (entry: Entry | undefined) =>
+  entry?.kind === "notice" && RESTARTED.test(entry.text);
 const DECIDED = /^(?:Approved[^:]*|Declined|Not answered): /u;
 const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
   entries.findLast(
@@ -158,11 +160,7 @@ export function arrange(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
   );
   const ends = endsOf(entries);
-  const restarted = new Set(
-    entries.flatMap((entry) =>
-      entry.kind === "notice" && RESTARTED.test(entry.text) ? [entry.runId] : [],
-    ),
-  );
+  const restarted = new Set(entries.flatMap((entry) => (isRestart(entry) ? [entry.runId] : [])));
   const refusals = new Set(
     entries.flatMap((entry) =>
       entry.kind === "notice" && entry.text.startsWith("Declined: ")
@@ -273,8 +271,8 @@ export function arrange(
           (DECIDED.test(entry.text) && callFor(entries, entry) !== null)
         )
           break;
-        if (entry.text === "Interrupted" || RESTARTED.test(entry.text)) {
-          const byRestart = entry.text !== "Interrupted";
+        if (entry.text === "Interrupted" || isRestart(entry)) {
+          const byRestart = isRestart(entry);
           const fold = folds.get(entry.runId);
           // The line of the folded turn says it.
           if (byRestart && fold && fold !== live) break;

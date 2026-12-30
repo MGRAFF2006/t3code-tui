@@ -10,6 +10,7 @@ import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
 import { shareWords } from "./share.ts";
 import { goneFrom, moveWords } from "./moved.ts";
+import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
@@ -191,7 +192,9 @@ function goesOn(desk: Desk): boolean {
   const { handle, away } = desk;
   if (goneFrom(desk) !== null) return goneFrom(desk)?.open != null;
   const { resumable, setup, canRetryTurn } = handle.get();
-  return away() || resumable !== null || setup?.canRetry === true || canRetryTurn;
+  return (
+    away() || resumable !== null || setup?.canRetry === true || canRetryTurn || canAskToGoOn(desk)
+  );
 }
 
 export function hintsOf(

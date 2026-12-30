@@ -159,7 +159,8 @@ export function createScene(
     seen: (upTo) => void calls.push(`seen ${upTo}`),
     send: async (text, delivery) => {
       calls.push(`send ${text} ${delivery}`);
-      real.draft.set("");
+      // As in the client: what was typed beside it stays.
+      if (real.draft.get() === text) real.draft.set("");
       return { ok: true, id: "sent", state: "delivered", delivery };
     },
     redirect: async (text) => {
