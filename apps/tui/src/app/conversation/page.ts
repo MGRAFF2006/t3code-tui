@@ -35,7 +35,6 @@ import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { readsOnly } from "./moved.ts";
 import { toDraft, withSpoken } from "../voice/spoken.ts";
-import { followEdit } from "./started-edit.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
