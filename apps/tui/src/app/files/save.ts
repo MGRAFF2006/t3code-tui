@@ -3,9 +3,8 @@
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import * as NodeStream from "node:stream";
-import type * as NodeStreamWeb from "node:stream/web";
-import type { Result, ThreadRef } from "../../client/types.ts";
+import type { Failure, Result, ThreadRef } from "../../client/types.ts";
+import { type Content, saveFile } from "../save-file.ts";
 import type { App } from "../types.ts";
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
@@ -17,44 +16,42 @@ function suggested(name: string): string {
   return short(NodePath.join(NodeFS.existsSync(downloads) ? downloads : NodeOS.homedir(), name));
 }
 
+async function contentOf(
+  app: App,
+  ref: ThreadRef,
+  path: string,
+): Promise<{ readonly ok: true; readonly content: Content } | Failure> {
+  const address = await app.client.fileAddress(ref, path, "keep");
+  if (!address.ok) return address;
+  const response = await fetch(address.url, { redirect: "error" });
+  if (!response.ok || response.body === null)
+    return { ok: false, message: `${nameOf(path)} could not be loaded.` };
+  return { ok: true, content: response.body };
+}
+
 async function load(
   app: App,
   ref: ThreadRef,
   path: string,
-  to: string,
+  to: { readonly path: string; readonly replace: boolean },
   bytes: Uint8Array | null,
 ): Promise<Result> {
-  if (bytes !== null)
-    try {
-      NodeFS.writeFileSync(to, bytes);
-      return { ok: true };
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "";
-      return { ok: false, message: `The copy could not be saved. ${reason}`.trim() };
-    }
-  const address = await app.client.fileAddress(ref, path, "keep");
-  if (!address.ok) return address;
-  const part = `${to}.part`;
   try {
-    const response = await fetch(address.url, { redirect: "error" });
-    if (!response.ok || response.body === null)
-      return { ok: false, message: `${nameOf(path)} could not be loaded.` };
-    await NodeStream.promises.pipeline(
-      NodeStream.Readable.fromWeb(response.body as NodeStreamWeb.ReadableStream<Uint8Array>),
-      NodeFS.createWriteStream(part, { flags: "w" }),
-    );
-    NodeFS.renameSync(part, to);
-    return { ok: true };
+    const found =
+      bytes === null ? await contentOf(app, ref, path) : ({ ok: true, content: bytes } as const);
+    if (!found.ok) return found;
+    return (await saveFile(to.path, found.content, to))
+      ? { ok: true }
+      : { ok: false, message: `${short(to.path)} is there meanwhile, so nothing was saved.` };
   } catch (error) {
-    NodeFS.rmSync(part, { force: true });
     const reason = error instanceof Error ? error.message : "";
     return { ok: false, message: `The copy could not be saved. ${reason}`.trim() };
   }
 }
 
 export function saveCopy(app: App, ref: ThreadRef, path: string, bytes: Uint8Array | null): void {
-  const save = (to: string) =>
-    void app.act(() => load(app, ref, path, to, bytes), {
+  const save = (to: string, replace: boolean) =>
+    void app.act(() => load(app, ref, path, { path: to, replace }, bytes), {
       say: `Saved as ${short(to)}`,
       busy: `Loading ${nameOf(path)}`,
     });
@@ -71,16 +68,18 @@ export function saveCopy(app: App, ref: ThreadRef, path: string, bytes: Uint8Arr
       const to = NodePath.resolve(given);
       if (!NodeFS.existsSync(NodePath.dirname(to)))
         return `${short(NodePath.dirname(to))} is not there.`;
-      if (NodeFS.existsSync(to) && NodeFS.statSync(to).isDirectory())
+      // A link that leads nowhere has the name too.
+      const there = NodeFS.lstatSync(to, { throwIfNoEntry: false });
+      if (there && NodeFS.statSync(to, { throwIfNoEntry: false })?.isDirectory())
         return `${short(to)} is a folder.`;
-      if (!NodeFS.existsSync(to)) save(to);
+      if (!there) save(to, false);
       else
         app.open({
           kind: "choose",
           title: `Replace ${short(to)}?`,
           text: "There is a file with this name. It cannot be brought back.",
           answers: [
-            { key: "y", label: "Replace it", run: () => save(to) },
+            { key: "y", label: "Replace it", run: () => save(to, true) },
             { key: "n", label: "Keep it", run: () => {} },
           ],
         });

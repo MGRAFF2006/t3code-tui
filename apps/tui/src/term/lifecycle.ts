@@ -1,4 +1,6 @@
 // oxlint-disable effecttsgo/global-timers -- no Effect in this layer
+import { printable } from "./printable.ts";
+
 const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGTERM: 15 } as const;
 
 /**
@@ -19,7 +21,11 @@ export function guard(terminal: {
   const crash = (error: unknown) => {
     terminal.restore();
     // oxlint-disable-next-line effecttsgo/global-console -- the last words, on the normal screen
-    console.error(error);
+    console.error(
+      printable(
+        error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error),
+      ),
+    );
     process.exit(1);
   };
   on("exit", terminal.restore);

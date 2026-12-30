@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { sixel } from "../../term/pictures.ts";
 import type { Capabilities } from "../../term/types.ts";
 import { createTestScreen } from "../testing.ts";
-import { imageCells } from "./images.ts";
+import { imageCells, Images } from "./images.ts";
 import { decodePng, scale } from "./png.ts";
 
 const chunk = (name: string, body: ReadonlyArray<number> | Uint8Array) => {
@@ -104,6 +104,15 @@ describe("images", () => {
     expect(moved).toContain("a=p");
     expect(moved).not.toContain("a=t");
     expect(page.change({ y: -1 })).toContain("a=d");
+  });
+
+  it("does not hand on a small file that unpacks to more than any screen", () => {
+    const page = showing({ images: "kitty" });
+    const huge = Uint8Array.from(SMALL);
+    new DataView(huge.buffer).setUint32(16, 60_000);
+    const { capabilities } = page.screen.renderer;
+    expect(new Images().canShow(SMALL, capabilities)).toBe(true);
+    expect(new Images().canShow(huge, capabilities)).toBe(false);
   });
 
   it("draws nothing where only text is possible", () => {

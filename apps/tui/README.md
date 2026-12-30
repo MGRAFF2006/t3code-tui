@@ -9,8 +9,9 @@ and questions, diffs with Git, files, shells and pull requests. It is part of a 
 curl -fsSL https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/tui/next/apps/tui/scripts/install.sh | sh
 ```
 
-Linux with glibc, x64 or arm64. One file goes to `~/.local/bin/t3-tui`; nothing else is needed. `t3-tui update` brings the
-newest version, `t3-tui --uninstall` takes it away again.
+Linux with glibc, x64 or arm64. It goes to `~/.local/bin/t3-tui` and a hidden folder beside it; nothing else is needed.
+`t3-tui update` brings the newest version, `t3-tui --uninstall` takes it away again. The files are not signed: as with every
+`curl | sh`, you trust GitHub, its HTTPS and this repository, and the checksums only find a damaged download.
 
 ## Start
 

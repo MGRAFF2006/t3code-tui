@@ -22,6 +22,9 @@ const MOST_BYTES = 4_000_000;
 const MOST_KEPT = 24;
 /** Reading pixels stops the keyboard, about a fifth of a second for a million. Only needed without Kitty or iTerm2. */
 const MOST_PIXELS = 4_000_000;
+/** Kitty and iTerm2 unpack the file themselves. A small file can hold a picture that fills all of their memory. */
+const MOST_UNPACKED = 40_000_000;
+const LONGEST_SIDE = 10_000;
 /** Any number that other programs in the same terminal are unlikely to use. */
 const FIRST_NUMBER = 7_433_000;
 
@@ -73,7 +76,9 @@ export class Images {
     const form = formFor(capabilities);
     const size = pngSize(png);
     if (form === null || size === null || png.length > MOST_BYTES) return false;
-    return form === "kitty" || form === "iterm2" || size.width * size.height <= MOST_PIXELS;
+    if (Math.max(size.width, size.height) > LONGEST_SIDE) return false;
+    const isPassedOn = form === "kitty" || form === "iterm2";
+    return size.width * size.height <= (isPassedOn ? MOST_UNPACKED : MOST_PIXELS);
   }
 
   /** What to write behind the text of a frame. `front` is null if the screen was cleared. */

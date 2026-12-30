@@ -87,27 +87,85 @@ static const char RESET[] =
   "\33[?2026l\33[<u\33[>4m\33[?1006l\33[?1003l\33[?1002l\33[?1000l\33[?1004l\33[?2004l\33[?2031l\33[?2048l\33]8;;\33\\"
   "\33[0m\33[?7h\33[?25h\33[0 q\33[?1049l\33[23;0t";
 
+/*
+ * What the program says can hold text from anywhere, such as a file name in an error. Control characters stand as \x1b, so that it
+ * cannot move the cursor, set the title or fill the clipboard. Colours are left out. It comes in parts, so what is not
+ * finished is kept for the next one.
+ */
+typedef struct { char wait[32]; int size, more; } Unfinished;
+typedef void (*Taker)(void *where, const char *text, int size);
+static void escaped(Taker take, void *where, const char *from, int size) {
+  static const char digits[] = "0123456789abcdef";
+  for (int i = 0; i < size; i++) {
+    unsigned char byte = (unsigned char)from[i];
+    char shown[4] = { '\\', 'x', digits[byte >> 4], digits[byte & 15] };
+    if ((byte >= 0x20 && byte < 0x7f) || byte == '\n' || byte == '\t') take(where, from + i, 1);
+    else take(where, shown, 4);
+  }
+}
+static void clean(Unfinished *left, Taker take, void *where, const char *from, long size) {
+  for (long i = 0; i < size; i++) {
+    unsigned char byte = (unsigned char)from[i];
+    char *wait = left->wait;
+    if (left->size > 0 && wait[0] == '\33') {
+      /* Only `ESC [ numbers m` is a colour. */
+      int fits = left->size == 1 ? byte == '[' : (byte >= '0' && byte <= '9') || byte == ';' || byte == 'm';
+      if (fits && left->size < (int)sizeof left->wait) {
+        if (left->size > 1 && byte == 'm') left->size = 0;
+        else wait[left->size++] = (char)byte;
+        continue;
+      }
+      escaped(take, where, wait, left->size), left->size = 0;
+    } else if (left->size > 0) {
+      if ((byte & 0xc0) == 0x80) {
+        wait[left->size++] = (char)byte;
+        if (--left->more > 0) continue;
+        /* 0x80 to 0x9f are control characters too, written as two bytes. */
+        if ((unsigned char)wait[0] == 0xc2 && byte < 0xa0) escaped(take, where, wait + 1, 1);
+        else take(where, wait, left->size);
+        left->size = 0;
+        continue;
+      }
+      escaped(take, where, wait, left->size), left->size = 0;
+    }
+    left->more = byte >= 0xf0 && byte < 0xf8 ? 3 : byte >= 0xe0 ? 2 : byte >= 0xc2 ? 1 : 0;
+    if (byte >= 0xf8) left->more = 0;
+    if (byte == '\33' || left->more > 0) wait[0] = (char)byte, left->size = 1;
+    else escaped(take, where, from + i, 1);
+  }
+}
+
 typedef struct { char text[HELD]; int size; } Text;
 /* Said while the keyboard was as usual, so somebody could read it at once, and while the program drew. */
 static Text seen, hidden;
-static void keep(Text *in, const char *part, int size) {
+static void keep(void *where, const char *part, int size) {
+  Text *in = where;
   if (in->size + size > HELD) {
-    int left = HELD - size, gone = in->size - left;
+    /* A good part at once, or every further letter would move all of them. */
+    int left = HELD / 2, gone = in->size - left;
     for (int i = 0; i < left; i++) in->text[i] = in->text[i + gone];
     in->size = left;
   }
   for (int i = 0; i < size; i++) in->text[in->size++] = part[i];
 }
+static Text now_shown;
+static void show(void *where, const char *part, int size) {
+  if (now_shown.size + size > HELD) write_all(2, now_shown.text, now_shown.size), now_shown.size = 0;
+  keep(&now_shown, part, size);
+  keep(where, part, size);
+}
 static void take(int from) {
   static char part[4096];
+  static Unfinished left;
   for (;;) {
     long size = call(READ, from, (long)part, sizeof part, 0, 0);
     if (size == -4) continue;
     if (size <= 0) return;
     Keyboard now;
     int usual = call(IOCTL, 0, GET_KEYBOARD, (long)&now, 0, 0) != 0 || (now.lflag & CANONICAL);
-    if (usual) write_all(2, part, size);
-    keep(usual ? &seen : &hidden, part, (int)size);
+    if (usual) clean(&left, show, &seen, part, size);
+    else clean(&left, keep, &hidden, part, size);
+    write_all(2, now_shown.text, now_shown.size), now_shown.size = 0;
   }
 }
 
