@@ -26,9 +26,10 @@ import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { knownIn, missing, noteWork } from "../connect/known.ts";
 import { connecting, stopConnecting } from "../connect/setup.ts";
+import { createArrival } from "./arrival.ts";
 import { aboutFirst, enterFirst, firstItems, firstMark, isEmpty, isFirstRow } from "./first.ts";
-import { waiting } from "./state.ts";
-import { HOLD_MS, isWorking, place, type Placed, WORKING } from "./working.ts";
+import { createHold } from "./hold.ts";
+import { isWorking, place, type Placed, WORKING } from "./working.ts";
 import { isAway } from "./steady.ts";
 import {
   aboutThread,
@@ -45,8 +46,6 @@ const OPENED_ROWS = 5;
 /** Cells for the name of a machine beside the title. */
 const NAME = 20;
 const needWords = (threads: number) => `${threads} ${threads === 1 ? "needs" : "need"} you`;
-/** So long the bar still goes to a thread that waits, after a machine connected. */
-const ARRIVE_MS = 3_000;
 const CLOSED = "closed-groups";
 const MOST_CLOSED = 100;
 const EMPTY: Arranged = { body: [], pinned: [] };
@@ -86,41 +85,20 @@ export function createThreadList(app: App): ThreadList {
   let typing = false;
   let open: ReadonlySet<string> = new Set();
   let closed: ReadonlySet<string> = readClosed(app);
-  let followed: string | null = null;
-  /** The bar begins at what needs the person, not at the top. */
-  let begun = false;
+  const arrival = createArrival(app);
+  const hold = createHold(app);
   /** A part that was just opened. Its first rows come into sight. */
   let opened: string | null = null;
-  /** A row to mark as soon as it is there. */
-  let wanted: string | null = null;
   let placed: Placed = { rest: [], working: [], hidden: [] };
   /** What the places and the rows were made from. */
   let placedFrom: ReadonlyArray<unknown> | null = null;
   let listFrom: ReadonlyArray<unknown> | null = null;
-  /** Rows keep their places under somebody who moves or looks for something. */
-  let heldUntil = -Infinity;
-  let isTimed = false;
-  const hold = () => {
-    heldUntil = app.clock.now() + HOLD_MS;
-    if (isTimed) return;
-    isTimed = true;
-    const look = () => {
-      const left = heldUntil - app.clock.now();
-      isTimed = left > 0;
-      if (left > 0) app.clock.later(left, look);
-      else app.redraw("data");
-    };
-    app.clock.later(HOLD_MS, look);
-  };
   /** Where "Working" is, when none of it is in sight. */
   let working: "above" | "below" | null = null;
-  let wasFirst = false;
   /** Something was looked for and the bar not moved since, so it stands on the best thread and never on a heading. */
   let best = false;
   let shape = { width: 80, small: false };
   let columns: ReadonlyArray<ColumnSpec> = [];
-  let led: string | null = null;
-  let arrivesUntil = -Infinity;
 
   const known = knownIn(app);
   known.subscribe(() => app.redraw("data"));
@@ -144,10 +122,8 @@ export function createThreadList(app: App): ThreadList {
   };
   const set = (next: ListState) => {
     // Whoever moves the mark does not want it back at the open thread.
-    followed = app.openKey();
-    led = null;
+    arrival.moved();
     best = false;
-    arrivesUntil = -Infinity;
     state = next;
     app.redraw();
   };
@@ -171,7 +147,7 @@ export function createThreadList(app: App): ThreadList {
   };
 
   const toggle = (key: string) => {
-    followed = app.openKey();
+    arrival.follow();
     if (key === OLDER) {
       loadOlder();
       return;
@@ -206,7 +182,7 @@ export function createThreadList(app: App): ThreadList {
     const usual = threadColumns(overview, width, app.settings());
     // The last one says how a machine is known, whatever it is for threads.
     columns = first ? [...usual.slice(0, -1), {}] : usual;
-    const held = app.clock.now() < heldUntil;
+    const held = hold.isOn();
     const look = app.settings();
     const origin = [overview, look, held];
     if (!same(placedFrom, origin)) {
@@ -337,7 +313,7 @@ export function createThreadList(app: App): ThreadList {
 
   /** The first thread of the next part, or of this one. A closed part is marked itself. */
   const toPart = (by: 1 | -1, only?: string) => {
-    hold();
+    hold.begin();
     const starts: Array<{ readonly key: string; readonly part: string }> = [];
     let part: string | null = "";
     for (const item of [...list.body, ...list.pinned]) {
@@ -395,9 +371,9 @@ export function createThreadList(app: App): ThreadList {
       return list.body.flatMap((item) => (item?.kind === "row" && rows.get(item.key)) || []);
     },
     mark: (key) => {
-      wanted = key;
+      arrival.want(key);
       // The person moved it, so it goes there at once.
-      heldUntil = -Infinity;
+      hold.end();
     },
     key: "threads",
     title: () => ({ text: "Threads", ...machines(), always: true }),
@@ -445,7 +421,6 @@ export function createThreadList(app: App): ThreadList {
     marked: () => (marked() || ticked().length > 0 ? ["thread"] : markedGroup() ? ["group"] : []),
     thread: () => marked()?.ref ?? null,
     body: (whole, view) => {
-      const overview = app.overview();
       const { width } = whole;
       const line = absence(width);
       const above = line === null ? 0 : view.small ? 1 : 2;
@@ -468,43 +443,20 @@ export function createThreadList(app: App): ThreadList {
       height = surface.height;
       const first = isFirst();
       // The row it leads to can go while its machine connects.
-      const isLed = led !== null && state.mark === led;
+      const isLed = arrival.isLed(state.mark);
       shape = { width, small: view.small };
       fit();
-      if (!begun && list.body.length > 0) {
-        begun = true;
-        wanted ??= waiting(overview)[0]?.key ?? null;
-      }
-      // The bar is where Enter leads to the work, also when that is known a moment later, until the person moves it.
-      if (first && (!wasFirst || isLed)) wanted = led = firstMark(app, known.get().machines);
-      // The work is there: it begins as the list always does.
-      if (!first && wasFirst) {
-        state = reconcile(LIST_START, list, height);
-        arrivesUntil = app.clock.now() + ARRIVE_MS;
-      }
-      // The threads of a machine come one after the other, and the first that waits may not be the first.
-      const waits = app.clock.now() < arrivesUntil ? waiting(overview)[0] : undefined;
-      if (waits) {
-        wanted = waits.key;
-        arrivesUntil = -Infinity;
-      }
-      wasFirst = first;
       if (opened !== null) {
         const at = list.body.findIndex((item) => item?.kind === "fold" && item.key === opened);
         opened = null;
         if (at >= 0) state = showFrom(state, list, height, at, OPENED_ROWS);
       }
-      if (wanted !== null) {
-        state = markKey(state, list, height, wanted);
-        if (state.mark === wanted) wanted = null;
-      }
-      // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
-      const beside = app.openKey();
-      if (beside !== followed) {
-        // A thread that was just started can be open before its row is here.
-        if (beside !== null) state = markKey(state, list, height, beside);
-        if (beside === null || state.mark === beside) followed = beside;
-      }
+      state = arrival.place(state, {
+        list,
+        height,
+        isLed,
+        first: first ? () => firstMark(app, known.get().machines) : null,
+      });
       if (list.body.length + list.pinned.length === 0) {
         for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())
           surface.text(0, row + 1, line.spans, undefined, width);
@@ -590,7 +542,7 @@ export function createThreadList(app: App): ThreadList {
             change: (next) => {
               const before = query();
               filter = next;
-              hold();
+              hold.begin();
               // The best row is on top again, not the one that was marked before.
               if (before === query()) return;
               state = LIST_START;
@@ -600,16 +552,7 @@ export function createThreadList(app: App): ThreadList {
           }
         : null,
     foot: (width) => {
-      const beside = app.openKey();
-      const { threads } = app.overview();
-      // A thread that was just started and has no row yet: the bar is still at the one before.
-      if (
-        beside !== null &&
-        beside !== followed &&
-        beside !== state.mark &&
-        !threads.some(({ key }) => key === beside)
-      )
-        return [];
+      if (arrival.isBehind(state.mark)) return [];
       const row = marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
       if (isFirstRow(state.mark)) return [quiet(aboutFirst(state.mark!).foot)];
@@ -617,16 +560,16 @@ export function createThreadList(app: App): ThreadList {
     },
     moves: {
       step: (by) => {
-        hold();
+        hold.begin();
         set(move(state, list, height, by));
       },
       turn: (by) => {
-        hold();
+        hold.begin();
         set(turnList(state, list, height, by));
       },
       jump: (by) => toPart(by),
       edge: (to) => {
-        hold();
+        hold.begin();
         // The end is the last thread. The folds below it are one more step away.
         const last = list.body.findLast((item) => item?.kind === "row");
         if (to === "end" && last?.kind === "row" && last.key !== state.mark)
