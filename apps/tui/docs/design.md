@@ -140,7 +140,8 @@ that is how a word begins.
 - **At once, as before:** everything that only moves or shows (`j` `k` `n` `p` `g` `G` Space `a` `?`), and what opens
   a line to type in (`f` `/` `i` `m` `o`), because what follows is text there.
 - **No wait on purpose:** the same letter again, `j`, an arrow, Enter, `Esc` or a Ctrl key after such a letter means
-  it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. While it
+  it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. What came
+  before such a letter does not count: `j` `s` and `g` `j` `s` typed fast are three commands and no word. While it
   waits its hint is bold, so the key is seen to have arrived.
 - **A letter that means nothing here** begins a word too, also when it is typed slowly. This is the rule that requests
   already have.
@@ -196,8 +197,9 @@ that is how a word begins.
 ```
 
 It holds on every page. Where neither a box nor `^N` fits, such as in the settings, the line only says `Letters are
-commands here, nothing was done.` In a request the words go into the box with `Tab` too, and there Enter does what the
-rule says.
+commands here, nothing was done.` A request keeps what it has: its letters wait up to 0.7 s, because an answer cannot
+be taken back, and words go into the box by themselves, because there they are an answer in words. An Enter that comes
+less than a second after them sends nothing and says `Enter again sends this`.
 
 **What it costs:** a quarter of a second for each change that is not followed by a move, and nothing for moving,
 reading, filtering and menus. vim waits a full second where a key could be the beginning of a longer one, lazygit does
