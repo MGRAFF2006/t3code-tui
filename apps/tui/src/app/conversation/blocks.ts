@@ -23,7 +23,7 @@ import {
   timed,
   verbColumn,
 } from "./rows.ts";
-import { answersIn, callOf, groupWords, whatRan, withoutUpdates } from "./words.ts";
+import { answersIn, callOf, groupWords, whatRan, withoutShell, withoutUpdates } from "./words.ts";
 
 export const AGENT_SYMBOL: Readonly<Record<WorkState | "waiting", SymbolName>> = {
   running: "working",
@@ -95,7 +95,9 @@ function agentRow(entry: Subagent, names: number, { now, agentOf }: BlockContext
   const { label, state, startedAt, endedAt } = entry;
   // Many begin their answer with the name of their task, which already stands there.
   const progress = entry.progress ?? "";
-  const words = progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress;
+  const words = withoutShell(
+    progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress,
+  );
   const agent = agentOf(entry);
   const asks = agent?.state === "waiting";
   const said = [agent?.model, asks ? "needs an answer" : words].filter(Boolean).join("  ");

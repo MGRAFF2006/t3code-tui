@@ -36,6 +36,16 @@ const USUAL: Partial<Record<Tool["action"], readonly [running: string, done: str
   read: ["Reading", "Read"],
 };
 
+/** Codex names the shell around a command while it runs. A long one may be cut, then its last quote is missing. */
+export function withoutShell(command: string): string {
+  const [, quote, rest] =
+    /^(?:\/\S*\/)?(?:ba|z|da)?sh -l?c (["'])(.*)$/su.exec(command.trim()) ?? [];
+  if (quote === undefined || rest === undefined) return command;
+  if (!rest.endsWith(quote) && !rest.endsWith("…")) return command;
+  const inner = rest.endsWith(quote) ? rest.slice(0, -1) : rest;
+  return quote === "'" ? inner.replaceAll("'\\''", "'") : inner.replace(/\\(["\\$`])/gu, "$1");
+}
+
 /** Files are named as seen from the project. */
 export function fromProject(path: string, folder: string | null): string {
   if (folder !== null && path.startsWith(`${folder}/`)) return path.slice(folder.length + 1);
@@ -175,8 +185,8 @@ export function readDetail(entry: Entry, raw: string | null): Detail | null {
         ? /^.*?\n\n/su
         : /^$/u;
   const output = full.replace(call, "").replace(/^\n+/u, "");
-  const command =
-    entry.action === "command" ? (call.exec(full)?.[0].trim().replace(/^\$ /u, "") ?? null) : null;
+  const line = entry.action === "command" ? call.exec(full)?.[0].trim().replace(/^\$ /u, "") : null;
+  const command = line == null ? null : withoutShell(line);
   return { full, command, output: output === "" ? [] : output.split("\n") };
 }
 
