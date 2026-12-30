@@ -14,7 +14,7 @@ import type { App, Page, PageView } from "../types.ts";
 import { type Content, contentOf, type Loaded, loadFile } from "./content.ts";
 import { cannotEdit, createEditing } from "./edit.ts";
 import { createFind } from "./find.ts";
-import { wasRead } from "./known.ts";
+import { wasClosed, wasRead } from "./known.ts";
 import {
   clamp,
   type Heights,
@@ -28,6 +28,8 @@ import {
 import { hintsOf, type Situation, statusOf } from "./status.ts";
 import { drawStill, drawWords } from "./still.ts";
 import { follow } from "./text.ts";
+import { openArchive } from "./archive.ts";
+import { isArchive } from "./kinds.ts";
 import { createComments } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
@@ -45,6 +47,8 @@ export interface Target {
   readonly find?: string;
   /** A text named it, perhaps without its folder. */
   readonly named?: boolean;
+  /** It is not in the workspace but here, such as a file of an archive. */
+  readonly bytes?: Uint8Array<ArrayBuffer>;
 }
 
 interface Mark {
@@ -58,6 +62,8 @@ export interface FilePage extends Page {
   readonly thread: () => ThreadRef;
   readonly path: () => string;
   readonly file: () => WorkspaceFile | null;
+  /** Of a file that is not in the workspace. */
+  readonly bytes: () => Uint8Array | null;
   readonly comment: () => Comment | null;
   readonly isText: () => boolean;
   /** Laid out instead of as it is written, or null when there is only one way. */
@@ -134,7 +140,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     }
     loaded = next;
     show();
-    wasRead(ref, path);
+    if (!target.bytes) wasRead(ref, path);
     if (before === null) return;
     news = mine ? null : clock.now();
     mine = false;
@@ -157,7 +163,11 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
       return;
     }
     reading = true;
-    const found = await loadFile(app, ref, loaded === null ? target : { path, line: null });
+    const found = await loadFile(
+      app,
+      ref,
+      loaded === null || target.bytes ? target : { path, line: null },
+    );
     reading = false;
     if (closed) return;
     problem = found.ok ? null : found.message;
@@ -253,9 +263,15 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     else if (find.line()) find.next(1);
     else if (at) comments.edit(at, mark.line);
     else if (isText()) beginComment();
+    else if (content?.kind === "other" && isArchive(path) && !target.bytes)
+      void openArchive(app, ref, path);
     else if (content?.kind === "picture" || content?.kind === "other") inBrowser();
   };
   const inBrowser = () => {
+    if (target.bytes) {
+      app.fail("This file is only in the archive. m has “Save a copy”.");
+      return;
+    }
     void client.fileAddress(ref, path, "look").then((address) => {
       if (address.ok) browse(app, address.url);
       else app.fail(`${address.message} m has “Save a copy”.`);
@@ -389,6 +405,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     thread: () => ref,
     path: () => path,
     file: () => loaded?.file ?? null,
+    bytes: () => target.bytes ?? null,
     comment,
     isText,
     formatted: () =>
@@ -522,6 +539,8 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     hidden: () => stopLooking(),
     close: () => {
       closed = true;
+      if (!target.bytes && loaded !== null)
+        wasClosed({ ref, path, line: isText() ? mark.line + 1 : null });
       stopLooking();
       for (const stop of stops) stop();
       repository.close();

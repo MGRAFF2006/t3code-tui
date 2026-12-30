@@ -1,0 +1,197 @@
+/** What is in a ZIP, as a list of folders and files. Enter opens a file of it to read. */
+import type { ZipEntry, ZipTreeRow } from "@t3tools/client-runtime/zip/tree";
+import type { ThreadRef } from "../../client/types.ts";
+import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { drawList } from "../../ui/blocks/list-draw.ts";
+import {
+  type Arranged,
+  arrange,
+  LIST_START,
+  type ListState,
+  markKey,
+  move,
+  page as turnList,
+  reconcile,
+  scroll,
+} from "../../ui/blocks/list.ts";
+import { quiet, QUIET } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
+import { count } from "../format.ts";
+import type { App, Page } from "../types.ts";
+import { loadBytes } from "./bytes.ts";
+import { sizeOf } from "./kinds.ts";
+import { openFile } from "./open.ts";
+import { unzip } from "./unzip.ts";
+
+const LARGEST = 50 * 1024 * 1024;
+const EMPTY: Arranged = { body: [], pinned: [] };
+
+async function createArchivePage(
+  app: App,
+  ref: ThreadRef,
+  path: string,
+  entries: ReadonlyArray<ZipEntry>,
+): Promise<Page> {
+  const { buildZipTree, flattenZipTree } = await import("@t3tools/client-runtime/zip/tree");
+  const tree = buildZipTree(entries);
+  const files = entries.filter((entry) => !entry.isDirectory);
+  let state: ListState = LIST_START;
+  let list: Arranged = EMPTY;
+  let height = 10;
+  let filter: LineState | null = null;
+  let typing = false;
+  const folded = new Set<string>();
+  const rows = (): ReadonlyArray<ZipTreeRow> =>
+    flattenZipTree(tree, folded, filter ? lineText(filter) : "");
+  const marked = () => rows().find(({ node }) => node.path === state.mark) ?? null;
+  const set = (next: ListState) => {
+    state = next;
+    app.redraw();
+  };
+  const enter = () => {
+    const node = marked()?.node;
+    if (!node) return;
+    if (node.entry === null) {
+      if (!folded.delete(node.path)) folded.add(node.path);
+      app.redraw();
+      return;
+    }
+    openFile(app, ref, { path: `${path}/${node.path}`, line: null, bytes: node.entry.bytes });
+  };
+  const beginFilter = () => {
+    filter ??= createLine();
+    typing = true;
+    app.redraw();
+  };
+
+  return {
+    key: `archive:${ref.environmentId}:${ref.threadId}:${path}`,
+    place: "wide",
+    thread: () => ref,
+    title: () => ({ text: path.slice(path.lastIndexOf("/") + 1), where: "what is inside" }),
+    places: () => (typing ? ["archive:write", "archive", "write"] : ["archive", "read"]),
+    hints: () =>
+      typing
+        ? [
+            { id: "page.enter", label: "to the rows" },
+            { id: "page.back", label: "all" },
+          ]
+        : ["page.step", { id: "page.enter", label: "open" }, "page.filter", "page.back"],
+    status: () => ({
+      left: [quiet(count(files.length, "file"))],
+      right: [quiet(sizeOf(files.reduce((sum, file) => sum + file.sizeBytes, 0)))],
+    }),
+    body: (surface, view) => {
+      height = surface.height;
+      list = arrange(
+        rows().map(({ node, depth }) => ({
+          kind: "row" as const,
+          key: node.path,
+          icon: null,
+          title: `${"  ".repeat(depth)}${node.label}${node.entry === null ? "/" : ""}`,
+          tone: node.entry === null ? ("quiet" as const) : ("normal" as const),
+          columns: [
+            quiet(
+              node.entry === null ? count(node.fileCount, "file") : sizeOf(node.entry.sizeBytes),
+            ),
+          ],
+        })),
+      );
+      state = reconcile(state, list, height);
+      if (list.body.length === 0) {
+        surface.text(
+          3,
+          1,
+          files.length === 0 ? "It is empty." : "No file in it is called that.",
+          QUIET,
+        );
+        return { above: 0, below: 0 };
+      }
+      const { above } = drawList(surface, {
+        list,
+        state,
+        columns: [{}],
+        focused: view.active,
+        callingWords: () => "",
+        onClick: (key) => {
+          app.focusPage();
+          typing = false;
+          state = markKey(state, list, height, key);
+          enter();
+        },
+        onWheel: (by) => set(scroll(state, list, height, by)),
+      });
+      return { above, below: 0 };
+    },
+    foot: () => {
+      const node = marked()?.node;
+      return node
+        ? [...(node.entry === null ? [icon("open"), { text: " " }] : []), { text: node.path }]
+        : [];
+    },
+    line: () =>
+      typing && filter
+        ? {
+            state: filter,
+            placeholder: "A part of the name",
+            focused: true,
+            focus: () => {},
+            change: (next) => {
+              filter = next;
+            },
+          }
+        : null,
+    moves: {
+      step: (by) => set(move(state, list, height, by)),
+      turn: (by) => set(turnList(state, list, height, by)),
+      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
+      enter: () => {
+        if (typing) {
+          typing = false;
+          app.redraw();
+        } else enter();
+      },
+      copy: () => {
+        const node = marked()?.node;
+        if (node) app.copy(node.path, "Path");
+      },
+      filter: beginFilter,
+      find: beginFilter,
+    },
+    back: () => {
+      if (filter === null) return false;
+      filter = null;
+      typing = false;
+      return true;
+    },
+  };
+}
+
+export async function openArchive(app: App, ref: ThreadRef, path: string): Promise<void> {
+  const loaded = await app.busy("Opening the archive", loadBytes(app, ref, path, LARGEST));
+  if (!loaded.ok) {
+    app.fail(`${loaded.message} m has “Save a copy”.`);
+    return;
+  }
+  const tryOpen = async (password?: string): Promise<void> => {
+    const opened = await app.busy("Opening the archive", unzip(loaded.bytes, password));
+    if (opened.ok) app.push(await createArchivePage(app, ref, path, opened.entries));
+    else if (opened.password === null) app.fail(opened.message);
+    else {
+      if (opened.password === "wrong") app.fail("That is not its password.");
+      app.open({
+        kind: "ask",
+        title: "Password of the archive",
+        about: "It is only used to open it now and is not kept.",
+        placeholder: "Password",
+        enter: "open",
+        run: (text) => {
+          if (text === "") return "Write the password.";
+          void tryOpen(text);
+          return null;
+        },
+      });
+    }
+  };
+  await tryOpen();
+}

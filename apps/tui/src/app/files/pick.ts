@@ -14,6 +14,14 @@ const SEARCH_AFTER_MS = 150;
 const LEAST_LETTERS = 2;
 const FEW_CHANGED = 12;
 
+/** How the words of a search in files are meant. */
+type How = "plain" | "word" | "pattern";
+const HOW: Readonly<Record<How, readonly [next: How, words: string, change: string]>> = {
+  plain: ["word", "", "whole words"],
+  word: ["pattern", ", whole words", "as a pattern"],
+  pattern: ["plain", ", as a pattern", "plain"],
+};
+
 type Mode = "names" | "text";
 
 /** A question to the machine whose answer comes later. Only the newest one counts. */
@@ -39,13 +47,18 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       answer: null,
       problem: null,
     };
-  let inside: Asked<{ readonly matches: ReadonlyArray<TextMatch>; readonly truncated: boolean }> = {
+  let inside: Asked<{
+    readonly matches: ReadonlyArray<TextMatch>;
+    readonly truncated: boolean;
+    readonly note: string | null;
+  }> = {
     query: "",
     answer: null,
     problem: null,
   };
   let mode: Mode = start.mode ?? "names";
   let query = start.text ?? "";
+  let how: How = "plain";
   let showIgnored = false;
   let isOpen = false;
   let shown = 0;
@@ -90,7 +103,12 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     if (wanted.trim().length < LEAST_LETTERS) return;
     stopWaiting = clock.later(SEARCH_AFTER_MS, () => {
       void client
-        .searchText(ref, { query: wanted, caseSensitive: wanted !== wanted.toLowerCase() })
+        .searchText(ref, {
+          query: wanted,
+          caseSensitive: wanted !== wanted.toLowerCase(),
+          wholeWord: how === "word",
+          regex: how === "pattern",
+        })
         .then((found) => {
           if (inside.query !== wanted) return;
           inside = found.ok
@@ -221,10 +239,13 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     get title() {
       const cut =
         mode === "names" ? named.answer?.truncated && answered !== "" : inside.answer?.truncated;
+      const note = mode === "text" ? (inside.answer?.note ?? null) : null;
       const where = [project, branch()].filter(Boolean).join(", ");
       return [
         bold(mode === "names" ? "Files" : "Search in files"),
-        quiet(`  ${where}${cut ? ", only the first ones" : ""}`),
+        quiet(
+          `  ${where}${mode === "text" ? HOW[how][1] : ""}${note === null ? "" : `, not a pattern: ${note}`}${cut ? ", only the first ones" : ""}`,
+        ),
       ];
     },
     placeholder: mode === "names" ? "Name, folder/ or path:line" : "Text in the files",
@@ -239,6 +260,19 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
           show(query);
         },
       },
+      ...(mode === "names"
+        ? []
+        : [
+            {
+              keys: "Shift+Tab",
+              label: HOW[how][2],
+              run: () => {
+                [how] = HOW[how];
+                inside = { query: "", answer: null, problem: null };
+                show(query);
+              },
+            },
+          ]),
     ],
     get empty() {
       return empty();

@@ -5,17 +5,25 @@ import { createMarkdown, createText } from "../../ui/text/markdown.ts";
 import type { Line } from "../../ui/types.ts";
 import type { Comment } from "../diff/comments.ts";
 import type { App } from "../types.ts";
+import { loadBytes } from "./bytes.ts";
 import { isFormatted, isPng, markdownOf } from "./kinds.ts";
+import { hasWords, readWords } from "./office.ts";
 import type { Target } from "./page.ts";
 import { createTextRows } from "./text.ts";
 
 /** A larger picture would hold up the keys on its way to the terminal. */
 const LARGEST_PICTURE = 4_000_000;
+/** Reading a document stops the keyboard for a moment. */
+const LARGEST_DOCUMENT = 10_000_000;
 const COMMENT_INDENT = 7;
 
 export interface Loaded {
   readonly file: WorkspaceFile;
   readonly png: Uint8Array | null;
+  /** The words of a document as Markdown. */
+  readonly document: string | null;
+  /** Of a file that is only here, not in the workspace. */
+  readonly bytes: Uint8Array | null;
   readonly canFormat: boolean;
 }
 
@@ -39,25 +47,35 @@ export interface Content {
 
 type Found = { readonly ok: true; readonly loaded: Loaded } | Failure;
 
-async function picture(app: App, ref: ThreadRef, path: string): Promise<Uint8Array | null> {
-  const small = await app.client.readFileBytes(ref, path);
-  if (small.ok) return small.bytes;
-  const address = await app.client.fileAddress(ref, path, "look");
-  if (!address.ok) return null;
-  try {
-    // oxlint-disable-next-line effecttsgo/global-fetch -- a signed address, outside of any Effect runtime
-    const response = await fetch(address.url, { redirect: "error" });
-    if (!response.ok || Number(response.headers.get("content-length")) > LARGEST_PICTURE)
-      return null;
-    return new Uint8Array(await response.arrayBuffer());
-  } catch {
-    return null;
-  }
+const NOT_WORDS = { document: null, canFormat: false } as const;
+
+/** Bytes that are here already, such as those of a file in an archive. */
+async function fromBytes(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<Loaded> {
+  const isText = !bytes.subarray(0, 8_000).includes(0);
+  const text = isText ? new TextDecoder().decode(bytes) : null;
+  const file: WorkspaceFile = {
+    path,
+    fullPath: path,
+    text,
+    bytes: bytes.length,
+    truncated: false,
+    readOnly: true,
+    revision: null,
+  };
+  return {
+    file,
+    bytes,
+    png: text === null && isPng(path) && bytes.length <= LARGEST_PICTURE ? bytes : null,
+    ...(text === null && hasWords(path)
+      ? { document: await readWords(path, bytes), canFormat: false }
+      : { ...NOT_WORDS, canFormat: text !== null && text !== "" && isFormatted(path) }),
+  };
 }
 
 export async function loadFile(app: App, ref: ThreadRef, target: Target): Promise<Found> {
   const { client } = app;
   let { path } = target;
+  if (target.bytes) return { ok: true, loaded: await fromBytes(path, target.bytes) };
   if (path.startsWith("/")) {
     const folder = await client.folderPath(ref);
     // Inside of the folder it is one of its files, which can be changed.
@@ -78,15 +96,22 @@ export async function loadFile(app: App, ref: ThreadRef, target: Target): Promis
   }
   if (!read.ok) return read;
   const { file } = read;
-  const png = file.text === null && isPng(file.path) ? await picture(app, ref, file.path) : null;
-  return {
-    ok: true,
-    loaded: {
-      file,
-      png,
-      canFormat: file.text !== null && file.text !== "" && isFormatted(file.path),
-    },
-  };
+  if (file.text !== null)
+    return {
+      ok: true,
+      loaded: {
+        file,
+        bytes: null,
+        png: null,
+        document: null,
+        canFormat: file.text !== "" && isFormatted(file.path),
+      },
+    };
+  const most = isPng(file.path) ? LARGEST_PICTURE : hasWords(file.path) ? LARGEST_DOCUMENT : 0;
+  const loaded = most > 0 ? await loadBytes(app, ref, file.path, most) : null;
+  if (!loaded?.ok) return { ok: true, loaded: { file, bytes: null, png: null, ...NOT_WORDS } };
+  const known = await fromBytes(file.path, loaded.bytes);
+  return { ok: true, loaded: { ...known, file: { ...file, bytes: loaded.bytes.length } } };
 }
 
 function commentRows(comments: ReadonlyArray<Comment>, width: number): ReadonlyArray<Row> {
@@ -114,15 +139,18 @@ const NOTHING: Pick<Content, "lines" | "rows" | "gutters"> = {
 
 /** `ready` is called when something that takes time is there. */
 export function contentOf(
-  { file, png, canFormat }: Loaded,
+  { file, png, document, canFormat }: Loaded,
   formatted: boolean,
   ready: () => void,
 ): Content {
-  if (file.text === null) return { kind: png ? "picture" : "other", ...NOTHING };
-  if (canFormat && formatted) {
+  if (file.text === null && document === null)
+    return { kind: png ? "picture" : "other", ...NOTHING };
+  if (document !== null || file.text === null || (canFormat && formatted)) {
     const block = createMarkdown("file", { gutter: 3 });
     block.update("Loading");
-    void markdownOf(file.path, file.text).then((text) => {
+    void (
+      document === null ? markdownOf(file.path, file.text ?? "") : Promise.resolve(document)
+    ).then((text) => {
       block.update(text);
       ready();
     });

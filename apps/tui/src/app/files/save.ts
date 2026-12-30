@@ -17,7 +17,21 @@ function suggested(name: string): string {
   return short(NodePath.join(NodeFS.existsSync(downloads) ? downloads : NodeOS.homedir(), name));
 }
 
-async function load(app: App, ref: ThreadRef, path: string, to: string): Promise<Result> {
+async function load(
+  app: App,
+  ref: ThreadRef,
+  path: string,
+  to: string,
+  bytes: Uint8Array | null,
+): Promise<Result> {
+  if (bytes !== null)
+    try {
+      NodeFS.writeFileSync(to, bytes);
+      return { ok: true };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "";
+      return { ok: false, message: `The copy could not be saved. ${reason}`.trim() };
+    }
   const address = await app.client.fileAddress(ref, path, "keep");
   if (!address.ok) return address;
   const part = `${to}.part`;
@@ -38,9 +52,9 @@ async function load(app: App, ref: ThreadRef, path: string, to: string): Promise
   }
 }
 
-export function saveCopy(app: App, ref: ThreadRef, path: string): void {
+export function saveCopy(app: App, ref: ThreadRef, path: string, bytes: Uint8Array | null): void {
   const save = (to: string) =>
-    void app.act(() => load(app, ref, path, to), {
+    void app.act(() => load(app, ref, path, to, bytes), {
       say: `Saved as ${short(to)}`,
       busy: `Loading ${nameOf(path)}`,
     });

@@ -10,6 +10,24 @@ export function wasRead(ref: ThreadRef, path: string): void {
   read.set(keyOf(ref), [path, ...filesRead(ref).filter((each) => each !== path)].slice(0, MOST));
 }
 
+/** Files that were closed, the last one first. */
+export interface ClosedFile {
+  readonly ref: ThreadRef;
+  readonly path: string;
+  readonly line: number | null;
+}
+let closed: ReadonlyArray<ClosedFile> = [];
+export const lastClosed = (): ClosedFile | null => closed[0] ?? null;
+export function wasClosed(file: ClosedFile): void {
+  closed = [file, ...closed.filter((each) => each.path !== file.path)].slice(0, MOST);
+}
+/** The last one, which is open again then. */
+export function takeClosed(): ClosedFile | null {
+  const file = lastClosed();
+  closed = closed.slice(1);
+  return file;
+}
+
 /** Text from the editor that has not reached the file yet. */
 export interface Unsaved {
   readonly text: string;

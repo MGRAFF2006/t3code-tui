@@ -2,9 +2,12 @@
 import type { ThreadRef } from "../../client/types.ts";
 import type { Conversation } from "../conversation/types.ts";
 import type { Action, App } from "../types.ts";
+import { openArchive } from "./archive.ts";
+import { isArchive } from "./kinds.ts";
 import { cannotEdit } from "./edit.ts";
+import { lastClosed, takeClosed } from "./known.ts";
 import { filesIn } from "./named.ts";
-import { openNamed } from "./open.ts";
+import { openFile, openNamed } from "./open.ts";
 import type { FilePage } from "./page.ts";
 import { openFiles } from "./pick.ts";
 import type { FileReference } from "./references.ts";
@@ -98,6 +101,26 @@ export const fileActions: ReadonlyArray<Action> = [
       const ref = threadOf(app);
       if (ref) openFiles(app, ref, { mode: "text" });
     },
+  },
+  {
+    id: "file.reopen",
+    name: () => `Reopen ${lastClosed()?.path.split("/").at(-1) ?? "the last file"}`,
+    terms: ["closed", "view", "file", "back"],
+    when: () => lastClosed() !== null,
+    run: (app) => {
+      const file = takeClosed();
+      if (file) openFile(app, file.ref, { path: file.path, line: file.line });
+    },
+  },
+  {
+    id: "file.archive",
+    name: "Look inside",
+    terms: ["zip", "archive", "unpack"],
+    where: READ,
+    on: "file:any",
+    hint: "look inside",
+    when: onFile((page) => isArchive(page.path()) && page.bytes() === null),
+    run: withFile((page, app) => void openArchive(app, page.thread(), page.path())),
   },
   {
     id: "file.named",
@@ -248,7 +271,7 @@ export const fileActions: ReadonlyArray<Action> = [
     where: READ,
     on: "file:any",
     when: onFile(() => true),
-    run: withFile((page, app) => saveCopy(app, page.thread(), page.path())),
+    run: withFile((page, app) => saveCopy(app, page.thread(), page.path(), page.bytes())),
   },
   {
     id: "file.folder",

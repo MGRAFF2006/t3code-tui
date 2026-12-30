@@ -1,3 +1,5 @@
+import { notebookText } from "./office.ts";
+
 /** What can be done with a file, by its ending. Only a hint: whether it is text the machine decides by its bytes. */
 const endingOf = (path: string) => /\.([^./]+)$/u.exec(path)?.[1]?.toLowerCase() ?? "";
 
@@ -21,16 +23,18 @@ export function kindName(path: string): string | null {
   const ending = endingOf(path);
   return BROWSER.find(([endings]) => endings.split(" ").includes(ending))?.[1] ?? null;
 }
+export const isArchive = (path: string) => /^(?:zip|jar)$/u.test(endingOf(path));
 export const isPng = (path: string) => endingOf(path) === "png";
 /** What reads better laid out than as it is written. */
 export const isFormatted = (path: string) =>
-  /^(?:md|markdown|mdown|mkd|mdx|csv|tsv)$/u.test(endingOf(path));
+  /^(?:md|markdown|mdown|mkd|mdx|csv|tsv|ipynb)$/u.test(endingOf(path));
 
 const MOST_ROWS = 1_000;
 
 /** A table of values as Markdown, or the Markdown itself. */
 export async function markdownOf(path: string, text: string): Promise<string> {
   const ending = endingOf(path);
+  if (ending === "ipynb") return notebookText(text) ?? text;
   if (ending !== "csv" && ending !== "tsv") return text.replace(/^---\n[\s\S]*?\n---\n/u, "");
   const { parseDelimitedPreview } = await import("@t3tools/shared/delimitedPreview");
   const { rows } = parseDelimitedPreview(text, ending === "tsv" ? "\t" : ",", {

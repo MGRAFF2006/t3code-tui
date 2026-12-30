@@ -49,7 +49,7 @@ export function hintsOf(now: Situation): ReadonlyArray<HintEntry> {
   return [
     ...(now.content === "formatted"
       ? [{ id: "page.turn", label: "page" }, "file.formatted", "file.edit"]
-      : ["file.browser"]),
+      : [{ id: "page.enter", label: "open" }, "file.browser"]),
     { id: "page.copy", label: now.content === "formatted" ? "copy" : "copy path" },
     "page.back",
     "app.menu",
