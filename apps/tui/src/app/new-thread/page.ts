@@ -19,7 +19,17 @@ import type { App, OptionGroup, Page } from "../types.ts";
 import { openAdd } from "../projects/add.ts";
 import { cloningOf } from "../projects/clones.ts";
 import { withLayout } from "./layout.ts";
-import { begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
+import {
+  endFlight,
+  type Flight,
+  flightOf,
+  handOver,
+  keepFlight,
+  putBack,
+  recoverFlight,
+  together,
+} from "./flight.ts";
+import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
 import { startingProject } from "./project.ts";
 import { pickModels } from "./several.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
@@ -32,6 +42,8 @@ const SAVE_AFTER_MS = 300;
 export interface NewThreadPage extends Page {
   readonly startAnother: () => void;
   readonly chooseSeveral: () => void;
+  /** A start that was left alone failed, and its text comes back before what stands here. */
+  readonly takeBack: (sent: Begun, text: string) => void;
 }
 
 export function createNewThread(
@@ -43,6 +55,7 @@ export function createNewThread(
     readonly workspace?: Workspace | null;
   },
 ): NewThreadPage {
+  recoverFlight(app);
   const carried = app.page().carries?.() ?? null;
   const from = options.project
     ? { project: options.project, why: options.project.path }
@@ -62,7 +75,6 @@ export function createNewThread(
   let stopModels = () => {};
   let draft: Draft | null = null;
   let line: LineState = createLine({ multiline: true });
-  let starting = false;
   /** One message for all of these, if there are any. */
   let several: ReadonlyArray<ModelSelection> = [];
   /** The model was chosen here or comes back with a text, so another one must not take its place unasked. */
@@ -70,26 +82,37 @@ export function createNewThread(
   /** Somebody changed a value, which is worth keeping without a text too. */
   let touched = false;
   let stopSaving: (() => void) | null = null;
+  /** The message this page has sent and not heard of yet. */
+  let flight: Flight | null = null;
+  let isClosed = false;
+  /** Why the last start came to nothing. It stays on the page, because the next letter takes the notice away. */
+  let refused: string | null = null;
 
+  const begunHere = (from: Project, text: string): Begun => ({
+    environmentId: from.environmentId,
+    projectId: from.id,
+    text,
+    model,
+    several,
+    permissions,
+    mode,
+    workspace: chosen,
+  });
   const save = () => {
     stopSaving?.();
     stopSaving = null;
     if (!project) return;
-    const text = lineText(line);
-    if (text === "" && !touched) {
-      if (begunFor(app, project)) forgetBegun(app, project);
+    if (flight) {
+      keepFlight(app, flight);
       return;
     }
-    keepBegun(app, {
-      environmentId: project.environmentId,
-      projectId: project.id,
-      text,
-      model,
-      several,
-      permissions,
-      mode,
-      workspace: chosen,
-    });
+    const text = lineText(line);
+    if (text !== "" || touched) keepBegun(app, begunHere(project, text));
+    else if (begunFor(app, project)) forgetBegun(app, project);
+  };
+  /** The client's copy is what a message on its way was sent from, and it is only taken away with that message. */
+  const toDraft = (text: string) => {
+    if (!flightOf(app)) draft?.set(text);
   };
   const saveSoon = () => {
     stopSaving ??= app.clock.later(SAVE_AFTER_MS, save);
@@ -105,7 +128,7 @@ export function createNewThread(
     const moved = project !== next && typed !== "" ? project : null;
     project = next;
     why = note;
-    draft?.set("");
+    toDraft("");
     draft = app.client.newDraft(next.environmentId, next.id);
     chosen = null;
     const begun = moved ? null : begunFor(app, next);
@@ -114,8 +137,9 @@ export function createNewThread(
       isWanted = model !== null;
       touched = true;
     }
-    if (!moved) line = createLine({ text: begun?.text ?? draft.get(), multiline: true });
-    draft.set(lineText(line));
+    const kept = begun?.text ?? (flightOf(app) ? "" : draft.get());
+    if (!moved) line = createLine({ text: kept, multiline: true });
+    toDraft(lineText(line));
     if (moved) {
       forgetBegun(app, moved);
       save();
@@ -190,9 +214,38 @@ export function createNewThread(
     return null;
   };
 
-  const start = (stay: boolean, isApproved = false) => {
-    const text = lineText(line);
-    if (starting) return;
+  /** The page is what the keys go to, sheets aside. */
+  const isInFront = () => !isClosed && app.page() === page;
+
+  /** The start came to nothing: the text is back before what was typed since, wherever that is now. */
+  const giveBack = (sent: Begun, typed: string, reason: string | null, again: () => void) => {
+    endFlight(app);
+    flight = null;
+    const text = together(sent.text, typed);
+    const open = app.page();
+    if (!isClosed) {
+      // Somebody may type on without having seen it, and that must not run into the text that came back.
+      const rest = reason !== null && typed === "" ? "\n" : "";
+      line = createLine({ text: `${text}${rest}`, multiline: true });
+      toDraft(lineText(line));
+      save();
+    } else if (open.key === "new-thread") (open as NewThreadPage).takeBack(sent, text);
+    else putBack(app, sent, text);
+    if (reason !== null) {
+      refused = reason;
+      const where = isInFront() ? "" : " What you wrote is in “New thread” again.";
+      // Trying again would also send what was only begun.
+      app.fail(`${reason}${where}`, isInFront() && typed === "" ? again : undefined);
+    }
+    app.redraw();
+  };
+
+  const start = (stay: boolean) => {
+    const text = lineText(line).trimEnd();
+    if (flightOf(app)) {
+      app.say("The last one is still starting. Your text stays here.");
+      return;
+    }
     if (!project) {
       app.fail("Choose a project first, with ^O.");
       return;
@@ -201,7 +254,8 @@ export function createNewThread(
       app.fail("Write what the agent should do first.");
       return;
     }
-    const { environmentId, id: projectId } = project;
+    const from = project;
+    const { environmentId, id: projectId } = from;
     const cloning = cloningOf(app, environmentId, projectId);
     if (cloning !== null) {
       app.fail(`${cloning}. Your text stays here until it is done.`);
@@ -216,66 +270,95 @@ export function createNewThread(
       app.fail("Several models need a project with Git, so that each gets a worktree of its own.");
       return;
     }
-    if (!isApproved && (ownWorktrees() ?? workspace()).kind === "worktree") {
-      starting = true;
-      const go = () => {
-        starting = false;
-        start(stay, true);
-      };
-      void withLayout(app, environmentId, projectId, go, () => {
-        starting = false;
-      });
-      return;
-    }
-    starting = true;
-    const startWith = (one: ModelSelection | null) => {
+    // What was chosen at this moment counts, whatever somebody changes while it is on its way.
+    const place = ownWorktrees() ?? workspace();
+    const chosenModels =
+      several.length > 1 ? several : [isWanted ? model : (choice()?.selection ?? null)];
+    const inputs = chosenModels.map((one) => {
       const runtimeMode = permissionOf(choiceFor(choices(), one));
-      return app.client.startThread({
+      return {
         environmentId,
         projectId,
         text,
         model: one,
-        workspace: ownWorktrees() ?? workspace(),
+        workspace: place,
         interactionMode: mode,
         ...(runtimeMode === null ? {} : { runtimeMode }),
-      });
+      };
+    });
+
+    refused = null;
+    const sent = begunHere(from, text);
+    toDraft(text);
+    line = clearedLine(line);
+    let left: string | null = null;
+    const typed = () => left ?? lineText(line);
+    flight = {
+      begun: sent,
+      typed: () => {
+        // The page can go while the message is on its way. Then this is all there will be.
+        if (isClosed) left ??= lineText(line);
+        return typed();
+      },
     };
-    const sent = () => {
-      // Only what was sent goes. More may have been typed meanwhile.
-      if (lineText(line) === text) line = clearedLine(line);
-      if (!stay) touched = false;
-      save();
-    };
-    if (several.length > 1) {
-      const wanted = several.length;
+    forgetBegun(app, from);
+    keepFlight(app, flight);
+    const again = () => start(stay);
+
+    const launch = () => {
+      const count = inputs.length;
       void app
-        .busy(`Starting ${wanted} threads`, Promise.all(several.map(startWith)))
+        .busy(
+          count === 1 ? "Starting" : `Starting ${count} threads`,
+          Promise.all(inputs.map((input) => app.client.startThread(input))),
+        )
         .then((all) => {
-          starting = false;
           const failed = all.find((each) => !each.ok);
-          const begun = all.filter((each) => each.ok).length;
-          if (begun > 0) sent();
-          if (failed && !failed.ok) {
-            app.fail(`${begun} of ${wanted} threads started. ${failed.message}`);
+          const started = all.flatMap((each) => (each.ok ? [each.ref] : []));
+          const since = typed();
+          if (started.length === 0) {
+            giveBack(sent, since, failed && !failed.ok ? failed.message : null, again);
             return;
           }
-          if (!stay) app.leave(page);
-          app.say(`${wanted} threads started, one for each model.`);
+          endFlight(app);
+          flight = null;
+          const wasInFront = isInFront();
+          const [ref] = started;
+          if (stay || count > 1) {
+            if (isClosed) putBack(app, sent, since);
+            else {
+              toDraft(since);
+              save();
+            }
+          } else {
+            handOver(app, ref!, since);
+            line = clearedLine(line);
+            touched = false;
+            toDraft("");
+            save();
+          }
+          if (failed && !failed.ok) {
+            app.fail(`${started.length} of ${count} threads started. ${failed.message}`);
+            return;
+          }
+          if (count > 1) {
+            if (!stay && since === "" && !isClosed) app.leave(page);
+            app.say(`${count} threads started, one for each model.`);
+          } else if (stay) app.say("Started. The box is free for the next one.");
+          else if (wasInFront) app.openThread(ref!);
+          else {
+            // Whoever went on to something else is not pulled away from it.
+            if (!isClosed) app.leave(page);
+            app.whenQuiet("Started. The thread is in the list.");
+          }
         });
-      return;
-    }
-    void app
-      .busy("Starting", startWith(isWanted ? model : (choice()?.selection ?? null)))
-      .then((started) => {
-        starting = false;
-        if (!started.ok) {
-          app.fail(started.message, () => start(stay));
-          return;
-        }
-        sent();
-        if (!stay) app.openThread(started.ref);
-        else app.say("Started. The box is free for the next one.");
-      });
+    };
+    if (place.kind === "worktree")
+      void withLayout(app, environmentId, projectId, launch, () =>
+        giveBack(sent, typed(), null, again),
+      );
+    else launch();
+    app.redraw();
   };
 
   const projectGroup = (): OptionGroup => {
@@ -372,6 +455,15 @@ export function createNewThread(
   };
 
   const page: NewThreadPage = {
+    takeBack: (sent, text) => {
+      if (project?.environmentId !== sent.environmentId || project.id !== sent.projectId) {
+        putBack(app, sent, text);
+        return;
+      }
+      line = createLine({ text: together(text, lineText(line)), multiline: true });
+      toDraft(lineText(line));
+      save();
+    },
     startAnother: () => start(true),
     chooseSeveral: () =>
       pickModels(app, {
@@ -405,7 +497,7 @@ export function createNewThread(
         const changed = next.document !== line.document;
         line = next;
         if (!changed) return;
-        draft?.set(lineText(line));
+        toDraft(lineText(line));
         saveSoon();
       },
       focus: () => {},
@@ -476,7 +568,8 @@ export function createNewThread(
             : hosts.length > 1 && here
               ? `On ${here.label}.`
               : "";
-      surface.text(3, y + 1, said, QUIET, width - 4);
+      if (refused === null) surface.text(3, y + 1, said, QUIET, width - 4);
+      else surface.text(3, y + 1, `It did not start. ${refused}`, { ink: "failed" }, width - 4);
       rows.forEach(([name, value, about], index) => {
         surface.text(
           3,
@@ -495,6 +588,7 @@ export function createNewThread(
       return { above: 0, below: 0 };
     },
     close: () => {
+      isClosed = true;
       save();
       stopModels();
     },
