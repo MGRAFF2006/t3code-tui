@@ -15,6 +15,7 @@
  ▸ 1 snoozed   ▸ 61 settled               │   Old and new side by side                               when there is room
                                           │   Files open at the start                                    the first ones
                                           │   Changes of blanks only                                              shown
+                                          │   Colours of changes                                          red and green
                                           │
                                           │   Alerts while the terminal is not in front
                                           │▎  Bell                                                                   on
@@ -36,8 +37,7 @@
                                           │
                                           │
                                           │
-                                          │
-──────────────────────────────────────────│ 1 changed ───────────────────────────────────────────────────── 16 settings
+──────────────────────────────────────────│ 1 changed ───────────────────────────────────────────────────── 17 settings
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -57,6 +57,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
+                                          c
                                           c   ddddddddddddddddddddddddddddddddddddddddd
                                           chiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
                                           c
@@ -69,7 +70,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c   ddddddddddddddddddddddddddd                                          dddd
                                           c
                                           c   ddddddd
-                                          c
                                           c
                                           c
                                           c
