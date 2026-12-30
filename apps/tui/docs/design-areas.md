@@ -1147,12 +1147,12 @@ there.
    Issues from                                            Linear judo-club: SCO
 
    Accounts
- ✓  GitHub  2 accounts, 1 exception                                      someone
- ?  GitLab  git.club.lan                                                 refused
+ ✓ GitHub  2 accounts, 1 exception                                      someone
+ ? GitLab  git.club.lan                                                 refused
 
    Issue trackers
- ✓  Linear judo-club  1 project                                          Someone
- ✓  Linear second-club  no project yet                              Someone else
+ ✓ Linear judo-club  1 project                                          Someone
+ ✓ Linear second-club  no project yet                              Someone else
 
  ▸ Connect Bitbucket, Jira or 6 others
 
