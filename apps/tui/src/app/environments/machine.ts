@@ -1,7 +1,13 @@
 /** One machine as a form: the ways to it, T3 Code there, and whether this terminal uses it. */
-import type { Machine, MachineList, MachineRoute } from "../../client/areas/machines/types.ts";
+import type {
+  Machine,
+  MachineList,
+  MachineRoute,
+  PullRequestSharing,
+} from "../../client/areas/machines/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
+import { SYMBOLS } from "../../ui/icons.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import { count } from "../format.ts";
 import { openAccess } from "./access.ts";
@@ -123,6 +129,36 @@ export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
       ...paragraph(headline, width, { style: { bold: true } }),
       ...steps.flatMap((step) => paragraph(step, width, { symbol: { text: "-" } })),
     ],
+  });
+}
+
+const SHARING: ReadonlyArray<readonly [PullRequestSharing, value: string, about: string]> = [
+  ["off", "not shared", ""],
+  ["read", "read", "machines without a sign-in see them through this one"],
+  ["act", "read and act", "they may also comment and merge, under your name"],
+];
+const sharingWords = (allowed: PullRequestSharing) =>
+  SHARING.find(([each]) => each === allowed)?.[1] ?? "";
+function openSharing(app: App, { environmentId, label, pullRequests }: Machine): void {
+  if (pullRequests === null) return;
+  if (pullRequests.why !== null) {
+    app.fail(pullRequests.why);
+    return;
+  }
+  app.open({
+    kind: "choose",
+    title: `What may your other machines do with the pull requests of ${label}?`,
+    text: "They use its sign-in at GitHub or GitLab. It works between machines that both allow it, and only from this client.",
+    answers: SHARING.map(([allowed, words, note], index) => ({
+      key: String(index + 1),
+      label: `${words}${allowed === pullRequests.allowed ? `  ${SYMBOLS.done}` : ""}`,
+      note,
+      run: () =>
+        void app.act(() => app.client.setPullRequestSharing(environmentId, allowed), {
+          say: `Pull requests of ${label}: ${words}. ^Z undoes`,
+          undo: () => app.client.setPullRequestSharing(environmentId, pullRequests.allowed),
+        }),
+    })),
   });
 }
 
@@ -343,6 +379,19 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
               ...formRow("links", "Its agents", "also work on other machines"),
               run: () => openLinks(app, machine),
             },
+            ...(machine.pullRequests === null
+              ? []
+              : [
+                  {
+                    ...formRow(
+                      "pulls",
+                      "Pull requests",
+                      sharingWords(machine.pullRequests.allowed),
+                      machine.pullRequests.why ?? "for your other machines",
+                    ),
+                    run: () => openSharing(app, machine),
+                  },
+                ]),
             ...(machine.mcpUrl === null
               ? []
               : [

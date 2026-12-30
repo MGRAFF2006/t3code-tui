@@ -8,7 +8,7 @@ import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Hint, Title } from "../ui/blocks/bars.ts";
 import type { LineState } from "../ui/blocks/line.ts";
 import type { SheetRow } from "../ui/blocks/sheet.ts";
-import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, MessageId } from "@t3tools/contracts/baseSchemas";
 import type { Line, Span, Surface } from "../ui/types.ts";
 import type { Overview, Project, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
 import type { Kept } from "./kept.ts";
@@ -147,6 +147,8 @@ export interface Page {
   readonly marked?: () => ReadonlyArray<string>;
   /** The thread the page belongs to. */
   readonly thread?: () => ThreadRef | null;
+  /** The machine that lends its link to the one this page is about. */
+  readonly through?: () => EnvironmentId;
   /** What `^O` can change here. */
   readonly options?: () => OptionSource | null;
   /** What a new thread takes over from this page. */

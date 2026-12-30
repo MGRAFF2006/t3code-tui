@@ -11,7 +11,7 @@
    Unpin thread
    Regenerate title
    Never settle by itself
-   ↓ 12 more
+   ↓ 13 more
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back

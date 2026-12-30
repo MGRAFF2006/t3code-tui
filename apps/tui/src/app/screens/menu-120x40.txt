@@ -6,14 +6,13 @@
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   Enter opens the marked thread
- ○ Plan the switch to ZFS mirrors      2d │   ^N    starts a new one
-   Move member list to server rende…   2h │   ^K    finds threads and commands
+ ○ Nightly backup check fails on pr…  43m │   Enter opens the marked thread
+ ✓ Golden score timer drifts after…   30m │   ^N    starts a new one
+ ○ Plan the switch to ZFS mirrors      2d │   ^K    finds threads and commands
+   Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
-                                          │
                                           │
                                           │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
                                           │▎  Settle thread                                                           s
@@ -32,6 +31,7 @@
                                           │   Copy link
                                           │   Copy path
                                           │   Copy the command that opens it in another terminal
+                                          │   Share with guest
                                           │   Change where this thread works
                                           │   Continue on another environment
                                           │
@@ -47,20 +47,20 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
  f eeeeeeeeeeeeeeeeeeeee               ee c
- f eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eee c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
- f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee      ee c   aaeeeeeeeeeeeeeeeeeeee
-   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ f eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eee c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c   aaeeeeeeeeeeeeeeeeeeee
+ f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee      ee c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
  f eeeeeeeeeeeeeeeeeeeeeeee            ee c
                                           c
  eeeeeeeeeee   eeeeeeeeeeee               c
-                                          c
                                           c
                                           c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccc
                                           chiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
                                           c                                                                           e
                                           c                                                                           e
                                           c                                                                           e
+                                          c
                                           c
                                           c
                                           c

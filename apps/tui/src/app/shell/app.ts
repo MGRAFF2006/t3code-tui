@@ -11,6 +11,7 @@ import type { Result, T3Client, ThreadRef } from "../../client/types.ts";
 import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
 import { createConversation } from "../conversation/page.ts";
+import { createLinkedThread } from "../environments/linked-thread.ts";
 import { createNothing } from "../threads/nothing.ts";
 import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
@@ -155,6 +156,13 @@ export function createApp(options: AppOptions): RunningApp {
     },
     openThread: (ref, { over = false, find } = {}) => {
       app.closeSheets();
+      const { hosts } = app.overview();
+      const from = active().through?.() ?? active().thread?.()?.environmentId;
+      const isKnown = hosts.some(({ environmentId }) => environmentId === ref.environmentId);
+      if (!isKnown && from !== undefined && from !== ref.environmentId) {
+        app.push(createLinkedThread(app, from, ref));
+        return;
+      }
       const key = keyOf(ref);
       const known = stack.find(`thread:${key}`);
       if (known && known === stack.top() && find === undefined) {

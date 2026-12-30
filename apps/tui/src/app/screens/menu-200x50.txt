@@ -11,9 +11,8 @@
  ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
-                                                        │
- ▸ 1 snoozed   ▸ 61 settled                             │                    Enter opens the marked thread
-                                                        │                    ^N    starts a new one
+                                                        │                    Enter opens the marked thread
+ ▸ 1 snoozed   ▸ 61 settled                             │                    ^N    starts a new one
                                                         │                    ^K    finds threads and commands
                                                         │
                                                         │
@@ -42,6 +41,7 @@
                                                         │                    Copy link
                                                         │                    Copy path
                                                         │                    Copy the command that opens it in another terminal
+                                                        │                    Share with guest
                                                         │                    Change where this thread works
                                                         │                    Continue on another environment
                                                         │
@@ -62,9 +62,8 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee   eeeeeee          ee c
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
  f eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
-                                                        c
- eeeeeeeeeee   eeeeeeeeeeee                             c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
-                                                        c                    aaeeeeeeeeeeeeeeeeeeee
+                                                        c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+ eeeeeeeeeee   eeeeeeeeeeee                             c                    aaeeeeeeeeeeeeeeeeeeee
                                                         c                    aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
                                                         c
                                                         c
@@ -81,6 +80,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
                                                         c                                                                                                                           e
+                                                        c
                                                         c
                                                         c
                                                         c

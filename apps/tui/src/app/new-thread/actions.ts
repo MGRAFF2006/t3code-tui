@@ -2,6 +2,7 @@ import { projectPage } from "../projects/target.ts";
 import type { Action, App } from "../types.ts";
 import { createFirstProject } from "./first-project.ts";
 import { createNewThread, type NewThreadPage } from "./page.ts";
+import { openPlacement } from "./placement.ts";
 import { projectOf } from "./project.ts";
 
 const newPage = (app: App): NewThreadPage | null =>
@@ -28,6 +29,13 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
           : createFirstProject(app, folder()),
       );
     },
+  },
+  {
+    id: "new.placement",
+    name: "Where new threads start",
+    terms: ["load balancing", "machine", "environment", "automatic", "prefer"],
+    when: (app) => app.client.placement.get().machines.length > 1,
+    run: openPlacement,
   },
   {
     id: "new.onBranch",

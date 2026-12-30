@@ -46,7 +46,7 @@ export interface View {
 
 export function createView(input: {
   readonly app: App;
-  readonly handle: ThreadHandle;
+  readonly handle: Pick<ThreadHandle, "get">;
   readonly ref: ThreadRef;
   readonly opens: Opens;
   readonly agents: KnownAgents;

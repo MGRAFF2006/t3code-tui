@@ -20,7 +20,7 @@
    Thread details
    Export as Markdown
    Copy link
-   ↓ 6 more
+   ↓ 7 more
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands

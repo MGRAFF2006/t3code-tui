@@ -31,6 +31,7 @@ import {
   together,
 } from "./flight.ts";
 import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
+import { canMove, placed, type Spot } from "./placement.ts";
 import { scratchProject, startingProject } from "./project.ts";
 import { pickModels } from "./several.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
@@ -59,6 +60,7 @@ export function createNewThread(
   },
 ): NewThreadPage {
   recoverFlight(app);
+  const { client } = app;
   const carried = app.page().carries?.() ?? null;
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
@@ -82,6 +84,8 @@ export function createNewThread(
   let several: ReadonlyArray<ModelSelection> = [];
   /** The model was chosen here or comes back with a text, so another one must not take its place unasked. */
   let isWanted = false;
+  /** The person named the machine, so T3 chooses none. */
+  let isMachineNamed = options.project != null;
   /** Somebody changed a value, which is worth keeping without a text too. */
   let touched = false;
   let stopSaving: (() => void) | null = null;
@@ -219,6 +223,12 @@ export function createNewThread(
     return null;
   };
 
+  /** T3 looks for the machine once it starts. */
+  const movesOn = (at: Project, place: Workspace) =>
+    !isMachineNamed &&
+    several.length < 2 &&
+    canMove(app, at, place, draft?.attachments.get().length ?? 0);
+
   /** The page is what the keys go to, sheets aside. */
   const isInFront = () => !isClosed && app.page() === page;
 
@@ -318,19 +328,43 @@ export function createNewThread(
       return started;
     };
 
-    const launch = () => {
+    const launch = (at: Spot) => {
+      const isMoved = at.environmentId !== environmentId;
+      if (isMoved && flight) {
+        // The client sends what stands in the box of the place it starts in.
+        client.newDraft(environmentId, projectId).set("");
+        client.newDraft(at.environmentId, at.projectId).set(text);
+        flight = { ...flight, begun: { ...sent, ...at } };
+        keepFlight(app, flight);
+      }
+      const cameBack = (since: string, reason: string | null) => {
+        if (isMoved) client.newDraft(at.environmentId, at.projectId).set("");
+        giveBack(sent, since, reason, again);
+      };
+      if (place.kind === "worktree")
+        void withLayout(
+          app,
+          at.environmentId,
+          at.projectId,
+          () => send(at, cameBack),
+          () => cameBack(typed(), null),
+        );
+      else send(at, cameBack);
+      app.redraw();
+    };
+    const send = (at: Spot, cameBack: (since: string, reason: string | null) => void) => {
       const count = inputs.length;
       void app
         .busy(
           count === 1 ? "Starting" : `Starting ${count} threads`,
-          Promise.all(inputs.map((input) => app.client.startThread(input).then(join))),
+          Promise.all(inputs.map((input) => client.startThread({ ...input, ...at }).then(join))),
         )
         .then((all) => {
           const failed = all.find((each) => !each.ok);
           const started = all.flatMap((each) => (each.ok ? [each.ref] : []));
           const since = typed();
           if (started.length === 0) {
-            giveBack(sent, since, failed && !failed.ok ? failed.message : null, again);
+            cameBack(since, failed && !failed.ok ? failed.message : null);
             return;
           }
           endFlight(app);
@@ -366,12 +400,10 @@ export function createNewThread(
           }
         });
     };
-    if (place.kind === "worktree")
-      void withLayout(app, environmentId, projectId, launch, () =>
-        giveBack(sent, typed(), null, again),
-      );
-    else launch();
-    app.redraw();
+    const [only] = chosenModels;
+    const here = { environmentId, projectId };
+    if (movesOn(from, place) && only !== undefined) void placed(app, here, only).then(launch);
+    else launch(here);
   };
 
   const projectGroup = (): OptionGroup => {
@@ -390,7 +422,10 @@ export function createNewThread(
             label: each.title,
             note: [folderHint(app, each), label(each)].filter(Boolean).join("  "),
             on: each === project,
-            set: () => useProject(each, each.path),
+            set: () => {
+              isMachineNamed = true;
+              useProject(each, each.path);
+            },
           })),
         ...hosts
           .filter((host) => host.phase === "connected")
@@ -570,7 +605,9 @@ export function createNewThread(
           : threads.length === 0 && here
             ? `Connected to ${here.label}. There are no threads yet.`
             : hosts.length > 1 && here
-              ? `On ${here.label}.`
+              ? project && movesOn(project, workspace())
+                ? "On the machine with the most free room."
+                : `On ${here.label}.`
               : "";
       if (refused === null) surface.text(3, y + 1, said, QUIET, width - 4);
       else surface.text(3, y + 1, `It did not start. ${refused}`, { ink: "failed" }, width - 4);

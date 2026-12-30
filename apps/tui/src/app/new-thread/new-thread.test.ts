@@ -126,12 +126,28 @@ it.each([
   expect(test.screen.text()).toMatch(row);
 });
 
-it("two projects of one name say which folder they are", async () => {
+it("starts on the machine with more room once that is switched on", async () => {
   const client = createFakeClient();
-  const [own, ...others] = client.overview.get().projects;
-  const other = others.find(({ environmentId }) => environmentId !== own!.environmentId)!;
-  await client.updateProject(other.environmentId, other.id, { title: own!.title });
-  const test = createTestApp({ client, size: [110, 40] });
+  const [here] = client.overview.get().hosts;
+  const own = client.overview
+    .get()
+    .projects.find(({ environmentId }) => environmentId === here!.environmentId)!;
+  const other = client.overview
+    .get()
+    .projects.find(({ environmentId }) => environmentId !== here!.environmentId)!;
+  await client.updateProject(other.environmentId, other.id, { title: own.title });
+  client.fake.reconnect(other.environmentId);
+  const test = createTestApp({ client, folder: own.path, size: [110, 40] });
+  const startedOn = () => test.app.page().thread?.()?.environmentId;
+  // Two projects of one name say which folder they are.
   await test.play("<ctrl+k>projects<enter>");
   expect(test.screen.text().match(/scoreboard +~\/Projects\/\w+/gu)?.length).toBe(2);
+  await test.play("<escape>");
+  await client.setPlacement({ on: true });
+  await test.play("<ctrl+n>");
+  expect(test.screen.text()).toContain("On the machine with the most free room.");
+  await test.play("Look at the clock<enter>");
+  expect(startedOn()).toBe(other.environmentId);
+  expect(client.newDraft(own.environmentId, own.id).get()).toBe("");
+  expect(client.newDraft(other.environmentId, other.id).get()).toBe("");
 });

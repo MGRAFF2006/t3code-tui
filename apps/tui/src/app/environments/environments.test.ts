@@ -1,3 +1,4 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 import { answerSshQuestions } from "./ssh.ts";
 import { createTestApp } from "../testing.ts";
@@ -65,4 +66,36 @@ it("opens a port of another machine here, by its number, and closes it again", a
   expect(test.screen.text()).toMatch(/4321 +http:\/\/localhost:4321 +open here/u);
   await test.play("<enter>x", "m", "ports<enter>", "4321");
   expect(test.screen.text()).not.toContain("open here");
+});
+
+it("reads a thread of a machine it is not connected to through the one that is linked", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  const { hosts, threads } = test.client.overview.get();
+  const near = threads.find(({ ref }) => ref.environmentId === hosts[0]!.environmentId)!;
+  test.app.openThread(near.ref);
+  const other = {
+    environmentId: EnvironmentId.make("elsewhere"),
+    threadId: ThreadId.make("far-away"),
+  };
+  test.app.openThread(other, { over: true });
+  await test.pass(0);
+  expect(test.app.page().key).toBe("linked:elsewhere:far-away");
+  expect(test.screen.text()).toContain("Rotate the backups");
+  expect(test.screen.text()).toContain(`Read through ${hosts[0]!.label}`);
+  // Letters write nothing, and one step back leads to the thread it came from.
+  await test.play("jkgGnp<escape>");
+  expect(test.app.page().key).toMatch(/^thread:/u);
+});
+
+it("shares the pull requests of a machine, and takes that back", async () => {
+  const test = createTestApp({ size: [100, 40] });
+  await test.play("<ctrl+k>environments<enter><enter>");
+  const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+  for (let at = 0; at < 30 && !marked().includes("Pull requests"); at += 1)
+    await test.play("<down>");
+  await test.play("<enter>3");
+  expect(marked()).toMatch(/Pull requests +read and act/u);
+  await test.play("<escape><ctrl+z>");
+  await test.play("<enter>");
+  expect(test.screen.text()).toMatch(/Pull requests +not shared/u);
 });
