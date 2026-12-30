@@ -167,7 +167,9 @@ export function arrange(
       own.filter(({ state }) => state === "running").length,
       counts?.active ?? 0,
     );
-    const open = own.length > 0 && agentsOpen(key, active);
+    // With a closed fold T3 only leaves those in sight that need a look.
+    const needsLook = own.some(({ state }) => state === "failed");
+    const open = own.length > 0 && agentsOpen(key, active + Number(needsLook));
     items.push({
       kind: "agents",
       key,

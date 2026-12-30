@@ -175,7 +175,7 @@ export function actsOf(
           app.open({
             kind: "choose",
             title: `Stop ${entry.label}?`,
-            text: "What it has done so far stays. It cannot go on afterwards.",
+            text: "What it has done so far stays.",
             answers: [
               {
                 key: "y",
