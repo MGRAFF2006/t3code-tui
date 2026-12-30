@@ -281,8 +281,9 @@ async function answer(method: string, params: Readonly<Record<string, unknown>>)
     }
     case "session/prompt": {
       if (!session) throw new Error("This session is not known.");
-      const { turns } = SCENARIOS.find(({ id }) => id === session.model)!;
-      const steps = turns[session.turn % turns.length]!;
+      const { turns, once } = SCENARIOS.find(({ id }) => id === session.model)!;
+      const isOver = once === true && session.turn >= turns.length;
+      const steps = isOver ? [{ say: "Noted." }] : turns[session.turn % turns.length]!;
       session.turn += 1;
       const stop = new AbortController();
       session.stop = stop;

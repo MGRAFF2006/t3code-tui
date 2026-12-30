@@ -28,6 +28,8 @@ export interface Scenario {
   readonly id: string;
   readonly name: string;
   readonly turns: ReadonlyArray<ReadonlyArray<Step>>;
+  /** Its turns do not begin again. T3 wakes a thread whose agents ended, and that must not start more of them. */
+  readonly once?: boolean;
 }
 
 export const COMMANDS = [
@@ -99,6 +101,7 @@ export const SCENARIOS: ReadonlyArray<Scenario> = [
   {
     id: "agents",
     name: "Agents that can be stopped",
+    once: true,
     turns: [
       [
         { say: "Two agents of T3 do this next to each other." },
