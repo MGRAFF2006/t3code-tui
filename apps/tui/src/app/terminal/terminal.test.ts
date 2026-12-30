@@ -93,12 +93,14 @@ describe("terminal", () => {
     expect(test.screen.row(0)).toContain("Terminal 2 of 2");
     await test.play("<ctrl+t>p");
     await shows(test, "localhost:5173");
-    // Something runs in the first one, so it asks.
     await test.play("x");
-    expect(test.screen.text()).toContain("What runs in it is ended.");
+    expect(test.screen.text()).toContain("What runs in it is ended");
     await test.play("n<ctrl+t><ctrl+t>n");
     await shows(test, "Terminal 2 of 2");
+    // T3 can be late to know of a command, so it asks here too.
     await test.play("x");
+    expect(test.screen.text()).toContain("it can be a minute late");
+    await test.play("y");
     await shows(test, "localhost:5173");
     expect(test.app.client.terminals.get().terminals).toHaveLength(1);
   });

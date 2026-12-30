@@ -15,6 +15,7 @@ import { partOf, terminalPiece, textOf, withContexts } from "../conversation/con
 import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
+import { askToEnd } from "./end.ts";
 import { remember, terminalsOf } from "./known.ts";
 import { type Mark, moveTo, rangeOf, scrollBy, topRow } from "./reading.ts";
 import { openShell, type Shell } from "./shell.ts";
@@ -433,19 +434,7 @@ export function createTerminalPage(
       if (!now) return;
       const name = label();
       const run = () => void app.act(() => now.terminal.end(), { busy: `Closing ${name}` });
-      if (row()?.running !== true) {
-        run();
-        return;
-      }
-      app.open({
-        kind: "choose",
-        title: `Close terminal “${name}”?`,
-        text: "What runs in it is ended.",
-        answers: [
-          { key: "y", label: "Close it", run },
-          { key: "n", label: "Keep it", run: () => {} },
-        ],
-      });
+      askToEnd(app, name, row()?.running === true, run);
     },
     link: () => LINK.exec(textOfMark())?.[0].replace(/[.,;:!?]+$/u, "") ?? null,
     browse: () => browse(app, page.link()),
