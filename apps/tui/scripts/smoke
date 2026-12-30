@@ -1,0 +1,259 @@
+#!/usr/bin/env bun
+// smoke PROGRAM [--server FOLDER] [--limit MS]: does the built program really work?
+// It gets a home, a small T3 server and a tmux of its own, and goes once through what everybody does. Run it before a commit
+// of anything that the client or main.ts loads: tests run from source, and some mistakes only show in the built program.
+// FOLDER is apps/server of a checkout with its packages, this one if none is named. LIMIT is for being connected.
+// It needs Bun, Node, Git and tmux, uses no port of anybody, and takes everything away again, also when it fails.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const app = path.resolve(import.meta.dirname, "..");
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    server: { type: "string", default: path.join(app, "../server") },
+    limit: { type: "string", default: "5000" },
+  },
+});
+const limit = Number(values.limit);
+if (positionals.length !== 1 || !(limit > 0)) {
+  console.error("smoke PROGRAM [--server FOLDER] [--limit MS]");
+  process.exit(2);
+}
+const program = path.resolve(positionals[0]);
+const serverFile = path.resolve(values.server, "src/bin.ts");
+for (const file of [program, serverFile])
+  if (!fs.existsSync(file)) {
+    console.error(`${file} is not there.`);
+    process.exit(2);
+  }
+
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "t3-tui-smoke-"));
+const inHome = (...parts) => path.join(home, ...parts);
+const socket = path.basename(home);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Nothing of the person who runs this may reach the program or the server.
+const environment = {
+  PATH: process.env.PATH,
+  LANG: process.env.LANG ?? "C.UTF-8",
+  HOME: home,
+  SHELL: "/bin/sh",
+  TERM: "xterm-256color",
+  T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "0",
+  T3CODE_NO_BROWSER: "1",
+};
+const run = (command, args, options = {}) =>
+  execFileSync(command, args, { env: environment, stdio: "ignore", ...options });
+const tmux = (...args) =>
+  spawnSync("tmux", ["-L", socket, ...args], { env: environment, encoding: "utf8" }).stdout ?? "";
+const screen = () => tmux("capture-pane", "-p", "-t", "t3");
+const press = (...keys) => tmux("send-keys", "-t", "t3", ...keys);
+const type = (text) => tmux("send-keys", "-t", "t3", "-l", text);
+
+const wrong = (what) => new Error(`${what}\n\nThe screen:\n${screen().trimEnd()}`);
+/** Waits until the screen shows it, and says how long that took. */
+async function see(what, check, wait = 15_000) {
+  const begun = performance.now();
+  while (performance.now() - begun < wait) {
+    const shown = screen();
+    if (typeof check === "string" ? shown.includes(check) : check(shown))
+      return performance.now() - begun;
+    unbroken();
+    if (fs.existsSync(exit)) throw wrong(`The program ended before this: ${what}`);
+    await pause(20);
+  }
+  throw wrong(`Not seen in ${wait} ms: ${what}`);
+}
+
+const exit = inHome("exit");
+const stderr = inHome("stderr");
+const crash = inHome(".local/state/t3-tui/last-crash.txt");
+const project = inHome("scoreboard");
+const BEFORE = "the shell before the program";
+const quoted = (text) => `'${text.replaceAll("'", "'\\''")}'`;
+function start() {
+  fs.rmSync(exit, { force: true });
+  tmux("kill-session", "-t", "t3");
+  // The shell stays afterwards, so that what the program leaves behind can be seen.
+  const line = `echo '${BEFORE}'; stty -g >${quoted(inHome("tty-before"))}; ${quoted(program)} 2>>${quoted(stderr)}; echo $? >${quoted(exit)}; stty -g >${quoted(inHome("tty-after"))}; exec sleep 600`;
+  run("tmux", ["-L", socket, "new-session", "-d", "-s", "t3", "-x", "110", "-y", "32", "-c", project, line]);
+}
+const unbroken = () => {
+  if (fs.existsSync(crash))
+    throw wrong(`The part that talks to T3 crashed and began again:\n${fs.readFileSync(crash, "utf8").trim()}`);
+};
+async function quit() {
+  press("C-q");
+  for (let waited = 0; !fs.existsSync(inHome("tty-after")) || !fs.existsSync(exit); waited += 20) {
+    if (waited > 5_000) throw wrong("Ctrl+Q did not end the program.");
+    await pause(20);
+  }
+  await pause(200);
+  const code = fs.readFileSync(exit, "utf8").trim();
+  if (code !== "0") throw wrong(`The program ended with ${code}.`);
+  const left = tmux("display-message", "-p", "-t", "t3", "#{alternate_on} #{cursor_flag} #{mouse_any_flag} #{keypad_flag}").trim();
+  if (left !== "0 1 0 0" || !screen().trimStart().startsWith(BEFORE))
+    throw wrong(`The terminal is not as it was before (${left}).`);
+  if (fs.readFileSync(inHome("tty-before"), "utf8") !== fs.readFileSync(inHome("tty-after"), "utf8"))
+    throw wrong("The keyboard does not work as it did before.");
+  fs.rmSync(inHome("tty-after"));
+  unbroken();
+}
+const connecting = (shown) => /connecting|offline|sign-in/iu.test(shown.split("\n", 1)[0]);
+const times = [];
+const inTime = (what, ms) => {
+  times.push(`${String(Math.round(ms)).padStart(6)} ms  ${what}`);
+  if (ms > limit) throw wrong(`${what}: ${Math.round(ms)} ms, more than ${limit} ms.`);
+};
+
+let server = null;
+/** Agents of the server are its children in a group of their own, so all of it ends at once. */
+function clean() {
+  tmux("kill-server");
+  if (server?.pid !== undefined)
+    try {
+      process.kill(-server.pid, "SIGTERM");
+      for (let waited = 0; waited < 5_000; waited += 50) {
+        process.kill(-server.pid, 0);
+        Bun.sleepSync(50);
+      }
+      process.kill(-server.pid, "SIGKILL");
+    } catch {
+      // It is gone.
+    }
+  server = null;
+  fs.rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+}
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+  process.on(signal, () => {
+    clean();
+    process.exit(130);
+  });
+
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = net.createServer().listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
+try {
+  fs.mkdirSync(project);
+  fs.writeFileSync(path.join(project, "README.md"), "# Scoreboard\n");
+  run("git", ["init", "-q", "-b", "main"], { cwd: project });
+  run("git", ["add", "."], { cwd: project });
+  run("git", ["-c", "user.name=Smoke", "-c", "user.email=smoke@localhost", "commit", "-qm", "First"], { cwd: project });
+
+  run(path.join(app, "scripts/replay/add"), [inHome(".t3")]);
+  const settingsFile = inHome(".t3/userdata/settings.json");
+  fs.writeFileSync(
+    settingsFile,
+    JSON.stringify({
+      ...JSON.parse(fs.readFileSync(settingsFile, "utf8")),
+      // The agent of a new thread: it says something, asks before three commands at once and says that all is done.
+      defaultModelSelection: { instanceId: "tuiReplay", model: "approvals" },
+    }),
+  );
+  const port = await freePort();
+  const log = fs.openSync(inHome("server.log"), "w");
+  server = spawn("node", [serverFile, "serve", "--port", String(port), "--host", "127.0.0.1"], {
+    cwd: project,
+    env: environment,
+    detached: true,
+    stdio: ["ignore", log, log],
+  });
+  const answers = () => fetch(`http://127.0.0.1:${port}/.well-known/t3/environment`).then(({ ok }) => ok, () => false);
+  for (let waited = 0; !fs.existsSync(inHome(".t3/userdata/server-runtime.json")) || !(await answers()); waited += 250) {
+    if (server.exitCode !== null || waited > 90_000)
+      throw new Error(`The test server did not start:\n${fs.readFileSync(inHome("server.log"), "utf8").slice(-2_000)}`);
+    await pause(250);
+  }
+  run("node", [serverFile, "project", "add", project], { cwd: project });
+
+  start();
+  times.push(`${String(Math.round(await see("signed in by itself, without a thread yet", "No threads yet", 30_000))).padStart(6)} ms  first start, signs in`);
+  press("C-n");
+  await see("the page for a new thread", "What should the agent do");
+  const first = "Test the display, please.";
+  type(first);
+  await see("what was typed", first);
+  press("Enter");
+  await see("the answer of the agent", "I need three things");
+  // The page takes no answer in the first moment, so that nobody allows something by a key meant for their message.
+  const asks = (left) => (shown) => {
+    const count = /Run this command\?(?:\s+(\d) more)?/u.exec(shown);
+    return count !== null && Number(count[1] ?? 0) === left;
+  };
+  for (const left of [2, 1, 0]) {
+    await see(`a question before a command, ${left} more after it`, asks(left));
+    await see("how to allow it", "y  Allow once");
+    await pause(1_500);
+    press("y");
+    // While the box is in use the Y stands in it, and Enter confirms it.
+    await see("what Y does", (shown) => !asks(left)(shown) || shown.includes("Enter allows this once"), 5_000);
+    if (asks(left)(screen())) press("Enter");
+    await see("the answer to the question before a command", (shown) => !asks(left)(shown), 5_000);
+  }
+  await see("the end of the answer", "All three are through");
+
+  fs.writeFileSync(path.join(project, "README.md"), "# Scoreboard\n\nChanged by the smoke test.\n");
+  press("C-d");
+  await see("the changes", "Changed by the smoke test");
+  press("Escape");
+  await see("the thread again", "All three are through");
+  press("C-p");
+  await see("the files", "Name, folder/");
+  press("Escape");
+  await see("the thread again", "All three are through");
+  press("C-t");
+  await see("a shell in a terminal", (shown) => shown.includes("Terminal 1") && /^\s*\$/mu.test(shown));
+  type("echo smoke-$((40 + 2))");
+  press("Enter");
+  await see("what a command printed", "smoke-42");
+  press("C-t");
+  await see("the keys outside of the terminal", "Esc back");
+  press("Escape");
+  await see("the thread again", "All three are through");
+  press("C-k");
+  await see("the palette", "Threads and commands");
+  type("settings");
+  await pause(300);
+  press("Enter");
+  await see("the settings", (shown) => shown.includes("While the agent works, Enter"));
+  await quit();
+
+  // The list of the last run is there at once and looks the same. Only a connected program knows the new name.
+  run("node", [serverFile, "project", "rename", project, "Tatami"], { cwd: project });
+  start();
+  const begun = performance.now();
+  await see("the thread in the list", "Test the display");
+  times.push(`${String(Math.round(performance.now() - begun)).padStart(6)} ms  second start, saved list`);
+  await see("what changed on the server meanwhile", (shown) => shown.includes("Tatami") && !connecting(shown), limit + 5_000);
+  inTime("second start, connected", performance.now() - begun);
+  press("Enter");
+  await see("the opened thread", "All three are through");
+  const second = "And once more.";
+  type(second);
+  await see("what was typed", second);
+  press("Enter");
+  await see("the answer to a second message", (shown) => shown.lastIndexOf("I need three things") > shown.lastIndexOf(second) || shown.includes("Allow once"));
+  await quit();
+
+  const said = fs.readFileSync(stderr, "utf8").trim();
+  if (said !== "") throw new Error(`The program complained:\n${said}`);
+  console.log(times.join("\n"));
+  console.log("The built program works.");
+} catch (error) {
+  if (times.length > 0) console.error(times.join("\n"));
+  console.error(`The built program does NOT work. ${error instanceof Error ? error.message : error}`);
+  process.exitCode = 1;
+} finally {
+  clean();
+}
+process.exit();
