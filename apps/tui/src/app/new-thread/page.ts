@@ -68,6 +68,8 @@ export function createNewThread(
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
     : startingProject(app, options.folder, lastBegun(app));
+  /** The machine they come from. Of projects with the same name, its own is the likely one. */
+  const home = app.target()?.ref.environmentId ?? from?.project.environmentId;
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
   let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
@@ -555,6 +557,7 @@ export function createNewThread(
       placeholder: "Type to filter: a project, worktree, sonnet, low",
       groups: () => [
         projectGroup(app, project, {
+          home,
           use: (next, why, isNamed) => {
             if (isNamed) isMachineNamed = true;
             useProject(next, why);
