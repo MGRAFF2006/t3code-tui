@@ -6,6 +6,8 @@ import type { Agents, AgentState } from "./areas/agents/types.ts";
 import type { Diff, DiffState } from "./areas/diffs/types.ts";
 import type { Git, GitState } from "./areas/git/types.ts";
 import type { StartedFromPlan } from "./areas/rewind/types.ts";
+import type { Clone, CloneState } from "./areas/clone/types.ts";
+import { forward } from "./worker/forward.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
@@ -198,6 +200,7 @@ const PASSED_ON = [
   "branches",
   "addProject",
   "createProject",
+  "findRepositories",
   "findFolders",
   "updateProject",
   "removeProject",
@@ -243,6 +246,7 @@ export const watchedAreas = (
 ): Pick<
   T3Client,
   | "older"
+  | "clone"
   | "search"
   | "suggest"
   | "diff"
@@ -269,6 +273,19 @@ export const watchedAreas = (
       }
       return known;
     },
+    clone: (environmentId, source) =>
+      forward<CloneState, Clone>(
+        bridge.watch<"clone", CloneState>("clone", [environmentId, source], {
+          state: "running",
+          step: "Connecting",
+          percent: null,
+          output: null,
+          problem: null,
+          projectId: null,
+          path: null,
+        }),
+        ["cancel", "retry"],
+      ),
     search: (): Search => {
       const watch = bridge.watch<"search", SearchState>("search", [], {
         query: "",

@@ -1,6 +1,7 @@
 /** Projects, worktrees and how a new one is set up. Makes and removes everything it needs below `~/t/data-places`. */
 // oxlint-disable effecttsgo/node-builtin-import -- a plain script
 import * as NodeChildProcess from "node:child_process";
+import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -230,4 +231,65 @@ async function setup(client: T3Client) {
   NodeFS.rmSync(ROOT, { recursive: true, force: true });
 }
 
-export const places = { projects, setup };
+async function clone(client: T3Client) {
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+  const source = repository("quelle");
+  const { environmentId } = client.overview.get().projects[0]!;
+  const one = client.clone(environmentId, { url: `file://${source}`, into: ROOT, name: "Größe" });
+  report("clone", await until(one, ({ state }) => state === "done"), one.get());
+  const { projectId } = one.get();
+  report(
+    "it is a project",
+    await until(client.overview, ({ projects: list }) => list.some(({ id }) => id === projectId)),
+  );
+  report("with its files", NodeFS.existsSync(`${ROOT}/Größe/README.md`));
+  one.close();
+
+  const lost = client.clone(environmentId, {
+    url: `file://${ROOT}/spaeter`,
+    into: ROOT,
+    name: "b",
+  });
+  report("a missing one fails", await until(lost, ({ state }) => state === "failed"), lost.get());
+  repository("spaeter");
+  const again = await lost.retry();
+  report(
+    "and works on another try",
+    again.ok && (await until(lost, ({ state }) => state === "done")),
+    said(again),
+  );
+  lost.close();
+
+  const heavy = repository("schwer");
+  for (let index = 0; index < 60; index += 1)
+    NodeFS.writeFileSync(NodePath.join(heavy, `${index}.bin`), NodeCrypto.randomBytes(1024 * 1024));
+  git(heavy, "add", ".");
+  git(heavy, "commit", "-qm", "heavy");
+  const large = client.clone(environmentId, {
+    url: `file://${heavy}`,
+    into: ROOT,
+    name: "large",
+  });
+  report(
+    "a large one says how far it is",
+    await until(large, ({ percent }) => percent !== null, 30_000),
+    large.get(),
+  );
+  const stopped = await large.cancel();
+  report(
+    "cancel",
+    stopped.ok && (await until(large, ({ state }) => state === "cancelled")),
+    said(stopped),
+  );
+  large.close();
+  const short = await client.findRepositories(environmentId, "scoreboard");
+  report("a name alone is not enough", !short.ok, said(short));
+  const full = await client.findRepositories(environmentId, "pingdotgg/t3code");
+  report("nobody is signed in here", !full.ok, said(full));
+  for (const project of client.overview.get().projects)
+    if (project.path.startsWith(ROOT))
+      await client.removeProject(environmentId, project.id, { threads: "delete" });
+  NodeFS.rmSync(ROOT, { recursive: true, force: true });
+}
+
+export const places = { clone, projects, setup };

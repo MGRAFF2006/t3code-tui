@@ -3,6 +3,7 @@
 import {
   type EnvironmentId,
   type RuntimeRequestId,
+  ProjectId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
@@ -13,6 +14,7 @@ import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
 import { fakeAttachments } from "./areas/attachments/fake.ts";
 import { startFakeSetup } from "./areas/setup/fake.ts";
+import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
 import { fakeProjectArea } from "./areas/projects/fake.ts";
@@ -423,6 +425,19 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       },
     ),
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
+    ...fakeClones(simulation, (environmentId, path) => {
+      const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
+      const { scoreboard } = fakeProjects;
+      const title = path.split("/").at(-1)!;
+      overview.set({
+        ...overview.get(),
+        projects: [
+          ...overview.get().projects,
+          { ...scoreboard, environmentId, id, title, path, pinned: false, threads: 0 },
+        ],
+      });
+      return id;
+    }),
     ...fakeProjectArea(simulation, {
       projects: () => overview.get().projects,
       set: (projects) => {

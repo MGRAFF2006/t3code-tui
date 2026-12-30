@@ -7,6 +7,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createAttachments } from "./areas/attachments/live.ts";
 import { createAgents } from "./areas/agents/live.ts";
+import { createClones } from "./areas/clone/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
 import { createGit } from "./areas/git/live.ts";
@@ -173,6 +174,7 @@ export function startLive(
     ...createSuggest(services),
     ...createDiffs(services),
     ...createProjects(services),
+    ...createClones(services),
     ...createFiles(services),
     ...createGit(services),
     ...createAgents(services),

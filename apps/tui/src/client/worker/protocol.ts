@@ -86,6 +86,7 @@ export interface LiveClient extends Omit<
 export interface Watched {
   readonly overview: readonly [];
   readonly older: readonly [];
+  readonly clone: Parameters<T3Client["clone"]>;
   readonly uploads: readonly [];
   readonly thread: readonly [ref: ThreadRef];
   readonly models: readonly [environmentId: EnvironmentId, projectId: ProjectId];

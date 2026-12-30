@@ -20,6 +20,7 @@ import type { TerminalArea } from "./areas/terminals/types.ts";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { AttachmentArea, ToolImages, UploadStates } from "./areas/attachments/types.ts";
 import type { AgentArea } from "./areas/agents/types.ts";
+import type { CloneArea } from "./areas/clone/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
 import type { GitArea } from "./areas/git/types.ts";
@@ -389,6 +390,7 @@ export interface T3Client
     TerminalArea,
     AgentArea,
     AttachmentArea,
+    CloneArea,
     PullRequestArea,
     IssueArea {
   /** Available at once from the cache on disk, before any connection. */

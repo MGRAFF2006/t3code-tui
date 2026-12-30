@@ -27,6 +27,10 @@ export const createRequests = <R, E>(
     label: "tui:open-in-editor",
     tag: WS_METHODS.shellOpenInEditor,
   }),
+  lookupRepository: createEnvironmentRpcCommand(runtime, {
+    label: "tui:lookup-repository",
+    tag: WS_METHODS.sourceControlLookupRepository,
+  }),
   browse: createEnvironmentRpcCommand(runtime, {
     label: "tui:browse",
     tag: WS_METHODS.filesystemBrowse,
