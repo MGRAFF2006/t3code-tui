@@ -25,7 +25,21 @@ export function knownBy({ ways, before }: KnownMachine): string {
   return way?.from === "config" ? "in your SSH settings" : "connected before";
 }
 
+const LOOK_AGAIN_MS = 10_000;
+const read = new WeakMap<
+  App["client"],
+  { readonly at: number; readonly names: ReadonlyArray<string> }
+>();
+/** Every frame of the list asks. The file is read again now and then, because another window can have changed it. */
 export function leftOut(app: App): ReadonlyArray<string> {
+  const known = read.get(app.client);
+  const at = app.clock.now();
+  if (known && at - known.at < LOOK_AGAIN_MS) return known.names;
+  const names = readLeftOut(app);
+  read.set(app.client, { at, names });
+  return names;
+}
+function readLeftOut(app: App): ReadonlyArray<string> {
   try {
     const names: unknown = JSON.parse(app.kept.read(LEFT_OUT) ?? "[]");
     return Array.isArray(names) ? names.filter((name) => typeof name === "string") : [];
@@ -34,8 +48,9 @@ export function leftOut(app: App): ReadonlyArray<string> {
   }
 }
 export function leaveOut(app: App, name: string, out: boolean): void {
-  const others = leftOut(app).filter((each) => each !== name);
+  const others = readLeftOut(app).filter((each) => each !== name);
   app.kept.write(LEFT_OUT, JSON.stringify(out ? [...others, name] : others));
+  read.delete(app.client);
   app.redraw();
 }
 
