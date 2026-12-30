@@ -42,6 +42,7 @@ export function createActing(host: {
     if (feedback.notice()?.kind === "said") feedback.clear();
     const from = app.page();
     const visit = visitNow();
+    const isHere = app.here();
     const working = (async () => work())();
     // Most answers come at once. Only what takes longer says so.
     const stopWaiting = app.clock.later(SLOW_MS, () => {
@@ -60,7 +61,7 @@ export function createActing(host: {
         done.about ?? (elsewhere ? `${elsewhere.environmentId}:${elsewhere.threadId}` : undefined),
       );
       // Meanwhile the row may have left and come back, and the bar with it to another one.
-      if (thread && done.about !== undefined) mark(thread.key);
+      if (thread && done.about !== undefined && isHere()) mark(thread.key);
       const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
       app.fail(
         `${name}${result.message}`,
@@ -109,9 +110,10 @@ export function createActing(host: {
       const title = threadOf(step.about)?.title ?? null;
       const takeBack = () => {
         undo.remove(step);
+        const isHere = app.here();
         void act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) }, true).then(
           (done) => {
-            if (done && step.about !== undefined) mark(step.about);
+            if (done && step.about !== undefined && isHere()) mark(step.about);
             app.redraw();
           },
         );

@@ -25,6 +25,7 @@ import { drawBottom, noticeRows } from "./bottom.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
+import { createHere } from "./here.ts";
 import { noteWork } from "../connect/known.ts";
 import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
@@ -120,6 +121,15 @@ export function createApp(options: AppOptions): RunningApp {
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
   const been = createBeen(client);
+  let uses = 0;
+  const here = createHere({
+    page: () => active(),
+    sheets: () => sheets,
+    visit: visitNow,
+    uses: () => uses,
+    keyOf,
+    quietly: (text) => app.whenQuiet(text),
+  });
   const active = (): Page => (stack.focus() === "list" ? list : stack.front()!);
   const isIdle = (event: TerminalEvent) =>
     sheets.length === 0 &&
@@ -307,6 +317,7 @@ export function createApp(options: AppOptions): RunningApp {
       for (const { sheet } of closed) sheet.closed?.();
       redraw();
     },
+    here,
     isFree: () => sheets.length === 0,
     whenFree: (run) => {
       waitingForFree.add(run);
@@ -651,8 +662,10 @@ export function createApp(options: AppOptions): RunningApp {
       event.type === "key" ||
       event.type === "paste" ||
       (event.type === "mouse" && event.action !== "move")
-    )
+    ) {
       usedAt = clock.now();
+      uses += 1;
+    }
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
     noteKey(event);

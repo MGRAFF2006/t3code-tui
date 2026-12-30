@@ -24,9 +24,9 @@ const withThread = (run: (app: App, row: ThreadRow) => void) => (app: App) => {
 };
 const isOpen = (app: App) => app.page().places().includes("conversation");
 
-/** Finished with the open thread: on to the next one that needs you, or back to the list. */
-function moveOn(app: App, row: ThreadRow, words: string) {
-  if (!isOpen(app)) return;
+/** Finished with the open thread: on to the next one that needs you, or back to the list. Not for whoever went on alone. */
+function moveOn(app: App, row: ThreadRow, words: string, isHere: () => boolean) {
+  if (!isOpen(app) || !isHere()) return;
   const next = nextForYou(app);
   if (!("none" in next) && next.key !== row.key) {
     app.openThread(next.ref);
@@ -64,6 +64,7 @@ function settle(app: App, row: ThreadRow) {
 function settleNow(app: App, row: ThreadRow) {
   const { shelf, ref } = row;
   const settled = shelf === "settled";
+  const isHere = app.here();
   void app
     .act(() => app.client.settle(ref, !settled), {
       say: settled ? "Reopened. ^Z undoes" : "Settled, now at the end of the list. ^Z undoes",
@@ -72,7 +73,7 @@ function settleNow(app: App, row: ThreadRow) {
       undo: () => undoSettle(app, row, settled),
     })
     .then((done) => {
-      if (done && !settled) moveOn(app, row, "settled, now at the end of the list");
+      if (done && !settled) moveOn(app, row, "settled, now at the end of the list", isHere);
     });
 }
 /** They all go where most of them are not yet: settled, or back when all are. */
@@ -151,6 +152,7 @@ function snooze(app: App, row: ThreadRow) {
     return;
   }
   chooseSnooze(app, row, "Snooze", (until, words) => {
+    const isHere = app.here();
     void app
       .act(() => app.client.snooze(ref, until), {
         say: `Snoozed: ${words}. ^Z undoes`,
@@ -159,7 +161,7 @@ function snooze(app: App, row: ThreadRow) {
         undo: () => undoSnooze(app, row),
       })
       .then((done) => {
-        if (done) moveOn(app, row, `snoozed: ${words}`);
+        if (done) moveOn(app, row, `snoozed: ${words}`, isHere);
       });
   });
 }

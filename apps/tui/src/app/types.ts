@@ -402,6 +402,12 @@ export interface App {
   /** Only this one, wherever it stands by then. */
   readonly closeSheet: (sheet: Sheet) => void;
   readonly closeSheets: () => void;
+  /**
+   * To be asked before something is waited for. What it returns says afterwards whether the person is still there: the
+   * same page, sheet and thread, and nothing written. Only then may an answer open or close something or move the bar.
+   * `missed` is said when they are not.
+   */
+  readonly here: () => (missed?: string) => boolean;
   /** No sheet is open. */
   readonly isFree: () => boolean;
   /** Each time the last sheet is gone. Returns how to stop. */

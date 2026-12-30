@@ -108,8 +108,11 @@ const setPin = (app: App, on: boolean) =>
   });
 
 /** Whoever put the open thread away is done with it. */
-const leave = (app: App) => () => {
-  if (app.page().places().includes("conversation")) app.leave(app.page());
+const leave = (app: App) => {
+  const isHere = app.here();
+  return () => {
+    if (isHere() && app.page().places().includes("conversation")) app.leave(app.page());
+  };
 };
 const archive = (app: App) => {
   const rows = meantOf(app);
@@ -158,10 +161,12 @@ function remove(app: App): void {
   const meant = meantOf(app);
   const first = meant[0];
   if (!first) return;
-  const deleteFirst = () =>
+  const deleteFirst = () => {
+    const close = leave(app);
     void app
       .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
-      .then((done) => done && leave(app)());
+      .then((done) => done && close());
+  };
   const open = whatIsOpen(app, meant);
   if (rows.length === 0 && open === null && !app.settings().askBefore.includes("delete")) {
     deleteFirst();
