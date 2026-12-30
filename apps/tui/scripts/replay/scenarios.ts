@@ -58,7 +58,25 @@ const PLAN = `# Move to mirrors
 
 The old pool stays readable until the last step, so every step can be taken back.`;
 
+const OUTPUT = Array.from(
+  { length: 24 },
+  (_, index) => `ok ${index} src/timer/case${index}.test.ts 日本 passed in ${index * 3} ms`,
+).join("\n");
+/** What an agent does over and over: thinks, writes, runs something. About six seconds. */
+const round = (index: number): ReadonlyArray<Step> => [
+  { think: `Round ${index}: what is next?` },
+  {
+    say: `## Round ${index}\n\nThe timer stores the end of the bout and not the rest, so a pause can never add an error. Umlauts äöü and 日本語 stay aligned.\n\n- first \`src/timer${index}.ts\`\n- then the **display**\n\n\`\`\`ts\nexport const at${index} = (now: number) => end - now;\n\`\`\`\n\n`,
+  },
+  { run: `bun test round-${index}`, output: OUTPUT, ms: 1_500 },
+  { wait: 1_500 },
+];
+const rounds = (count: number) => Array.from({ length: count }, (_, index) => round(index)).flat();
+
 export const SCENARIOS: ReadonlyArray<Scenario> = [
+  // The first two are for bench/day.py.
+  { id: "busy", name: "Works for half an hour", turns: [rounds(400)] },
+  { id: "short", name: "Works for some seconds", turns: [rounds(2)] },
   {
     id: "plan",
     name: "Plan ready",
