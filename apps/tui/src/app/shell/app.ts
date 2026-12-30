@@ -26,6 +26,7 @@ import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
 import { createMoving, keyOf } from "./moving.ts";
 import { route, type RouteHost } from "./route.ts";
+import { createWords } from "./words.ts";
 import { enterIfDue, rowsOf } from "./sheets.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable } from "./table.ts";
@@ -83,7 +84,11 @@ export function createApp(options: AppOptions): RunningApp {
   });
   renderer.aroundMouse((work, event) => {
     // Letting the button go belongs to the press.
-    if (/^(?:press|wheel)/u.test(event.action)) moving.used();
+    if (/^(?:press|wheel)/u.test(event.action)) {
+      // The key before a click was meant for what was marked then.
+      guard.run(() => works.begin(() => words.settle()));
+      moving.used();
+    }
     guard.run(() => works.begin(work));
   });
   /** What is on its way, the newest last. Its words stand there until it is done. */
@@ -288,9 +293,20 @@ export function createApp(options: AppOptions): RunningApp {
     },
   });
 
+  const words = createWords({
+    app,
+    feedback,
+    redraw,
+    // What a key began is known by it, also when it waited.
+    clock: {
+      ...clock,
+      later: (ms, run) => clock.later(ms, () => guard.run(() => works.begin(run))),
+    },
+  });
   const host: RouteHost = {
     app,
     feedback,
+    words,
     sheet: () => sheets().at(-1) ?? null,
     finish: (open, run) => {
       host.cancel(open);
@@ -456,6 +472,7 @@ export function createApp(options: AppOptions): RunningApp {
       typing: isTyping(),
       notice: feedback.notice(),
       rows: bottom,
+      waiting: words.waiting(),
     });
     if (feedback.notice() !== null || busyWords() !== null) stirredAt = clock.now();
     steadyMark.drawn(place(), takeMark());

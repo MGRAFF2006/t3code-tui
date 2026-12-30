@@ -1,0 +1,127 @@
+/** Letters that wait and words that do nothing, in the list and while reading. */
+import { describe, expect, it } from "vite-plus/test";
+import { key } from "../../ui/testing.ts";
+import { createTestApp } from "../testing.ts";
+import { WAIT_MS } from "./words.ts";
+
+const NOTHING = "Letters are commands here, nothing was done.";
+
+const list = () => {
+  const test = createTestApp({ size: [80, 24] });
+  const settled = () =>
+    test.client.overview.get().threads.filter((row) => row.shelf === "settled").length;
+  const begun = settled();
+  const marked = () => test.screen.text().match(/^▎.*$/mu)?.[0] ?? "";
+  return { test, settled: () => settled() - begun, marked };
+};
+const reading = async () => {
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<ctrl+k>golden<enter>", "<escape>");
+  const ref = test.app.page().thread!()!;
+  return { test, draft: () => test.client.open(ref).draft.get() };
+};
+/** Everything in one burst, without the pause that `play` makes after a step. */
+const burst = (test: ReturnType<typeof createTestApp>, keys: string) => {
+  for (const part of keys.split(/(<[^<>]+>)/u))
+    if (/^<.+>$/u.test(part)) test.screen.send(key(part.slice(1, -1)));
+    else if (part !== "") test.screen.type(part);
+};
+
+describe("a letter that changes something", () => {
+  it("acts after a moment alone, with its hint in bold until then", async () => {
+    const { test, settled } = list();
+    burst(test, "s");
+    await test.pass(0);
+    const at = test.screen.find("s settle")!;
+    expect(test.screen.cell(at.x + 2, at.y).bold).toBe(true);
+    expect(settled()).toBe(0);
+    await test.pass(WAIT_MS);
+    expect(settled()).toBe(1);
+  });
+
+  it.each(["ss", "sj", "js", "jjs", "gjs", "gjjs", "jjsj", "jjss"])(
+    "settles the same in %s, however fast it is typed",
+    async (keys) => {
+      const [fast, slow] = [list(), list()];
+      burst(fast.test, keys);
+      await fast.test.pass(WAIT_MS);
+      await slow.test.play(...keys);
+      const titles = ({ test }: ReturnType<typeof list>) =>
+        test.client.overview
+          .get()
+          .threads.flatMap((row) => (row.shelf === "settled" ? [row.title] : []));
+      expect(titles(fast)).toEqual(titles(slow));
+      expect(fast.test.screen.text()).not.toContain(NOTHING);
+    },
+  );
+
+  it("goes on over a row it is not for", async () => {
+    const [fast, slow] = [list(), list()];
+    burst(fast.test, "jsjsj");
+    await fast.test.pass(WAIT_MS);
+    await slow.test.play("j", "j", "j");
+    expect(fast.settled()).toBe(0);
+    expect(fast.marked()).toBe(slow.marked());
+  });
+
+  it("ticks two rows with v j v j", async () => {
+    const { test } = list();
+    burst(test, "vjvj");
+    await test.pass(WAIT_MS);
+    expect(test.screen.text()).toContain("2 threads ticked");
+  });
+});
+
+describe("a word", () => {
+  it.each(["so what<enter>", "Scoreboard<enter>", "very good<enter>", "s1<enter>", "z !<enter>"])(
+    "does nothing in the list: %s",
+    async (keys) => {
+      const { test, settled, marked } = list();
+      const before = marked();
+      burst(test, keys);
+      await test.pass(WAIT_MS);
+      expect(settled()).toBe(0);
+      expect(marked()).toBe(before);
+      expect(test.app.isFree()).toBe(true);
+      expect(test.app.page().places()).toContain("list");
+      expect(test.screen.text()).toContain(NOTHING);
+    },
+  );
+
+  it("comes into the box with Tab while reading, not sent", async () => {
+    const { test, draft } = await reading();
+    burst(test, "Scoreboard shows the wrong time<enter>");
+    await test.pass(3_000);
+    expect(test.screen.text()).toContain(`${NOTHING} Tab writes “Scoreboard shows the`);
+    await test.play("<tab>", "!");
+    expect(draft()).toBe("Scoreboard shows the wrong time!");
+  });
+
+  it("keeps the letters before it that only moved", async () => {
+    const { test, draft } = await reading();
+    burst(test, "now it works<enter>");
+    await test.pass(0);
+    await test.play("<tab>");
+    expect(draft()).toBe("now it works");
+  });
+
+  it("is dropped by any other key, and ^C only drops it", async () => {
+    const { test, draft } = await reading();
+    burst(test, "Scoreboard<ctrl+c>");
+    await test.pass(0);
+    expect(test.screen.text()).not.toContain(NOTHING);
+    burst(test, "<ctrl+c>");
+    await test.pass(0);
+    expect(test.hasQuit()).toBe(false);
+    await test.play("<tab>");
+    expect(draft()).toBe("");
+  });
+
+  it("is over after a second, and then letters are commands again", async () => {
+    const { test, settled } = list();
+    burst(test, "so");
+    await test.pass(1_100);
+    await test.play("s");
+    expect(settled()).toBe(1);
+  });
+});

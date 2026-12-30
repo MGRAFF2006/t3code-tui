@@ -5,12 +5,14 @@ import { nameOf, pressed, types } from "../keys.ts";
 import type { App } from "../types.ts";
 import type { Feedback } from "./feedback.ts";
 import { type OpenSheet, sheetEvent, type SheetHost } from "./sheets.ts";
-import { actionFor } from "./table.ts";
+import { actionFor, isKnown } from "./table.ts";
 import { offersUndo } from "./undo.ts";
+import { isLetter, waits, type Words } from "./words.ts";
 
 export interface RouteHost extends SheetHost {
   readonly app: App;
   readonly feedback: Feedback;
+  readonly words: Words;
   readonly sheet: () => OpenSheet | null;
   /** Text marked with the mouse outside of the line. */
   readonly takeSelection: () => string | null;
@@ -56,6 +58,7 @@ const canTakeBack = ({ app, feedback }: RouteHost): boolean => {
 function key(host: RouteHost, event: KeyEvent): void {
   const { app } = host;
   const name = nameOf(event);
+  if (host.sheet() === null && host.words.take(event)) return;
   if (answersNotice(host, name)) return;
   if (name === "ctrl+c") {
     const marked = host.takeSelection();
@@ -94,7 +97,21 @@ function key(host: RouteHost, event: KeyEvent): void {
       return;
     }
   }
-  if (!runKey(host, name, false)) page.event?.(event);
+  // Where a key is asked for, and in a line, no letter is a command.
+  const isCommand = line?.focused !== true && page.wantsKey?.() !== true;
+  const leads = isCommand && actionFor(app, app.table.all, name, page.places(), false);
+  if (leads && waits(event, leads.action)) {
+    host.words.hold(event, () => void runKey(host, name, false));
+    return;
+  }
+  const isDone = runKey(host, name, false) || page.event?.(event) === true;
+  if (!isCommand) return;
+  if (isDone) host.words.acted(event);
+  else if (isLetter(event)) {
+    // Whoever goes over rows quickly meets one it is not for, and goes on.
+    if (isKnown(app, name, page.places())) host.words.hold(event, () => {});
+    else host.words.begin(event);
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
-import { fromText } from "../../ui/editor/document.ts";
+import { fromText, isEmpty } from "../../ui/editor/document.ts";
 import { inked } from "../../ui/blocks/text.ts";
 import { mayNot } from "../rights.ts";
 import { pasteImage } from "./attach.ts";
@@ -407,6 +407,21 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         app.say("Written into your message. Nothing is sent yet.");
       },
     }),
+    words: () =>
+      place.where !== "read" || readsOnly(desk) !== null
+        ? null
+        : {
+            key: "tab",
+            says: (quoted) => `Tab writes ${quoted}`,
+            take: (text) => {
+              go("write");
+              const { document } = box.line();
+              box.put(
+                fromText(isEmpty(document) || document.text.endsWith(" ") ? text : ` ${text}`),
+              );
+              suggesting.follow();
+            },
+          },
     title: () => titleOf(desk),
     places: () => {
       arrive();

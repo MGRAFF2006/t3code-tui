@@ -98,6 +98,8 @@ export function drawTitle(
 export interface Hint {
   readonly keys: string;
   readonly label: string;
+  /** Its key was pressed and acts in a moment. */
+  readonly waits?: boolean;
   /** The way out keeps its place when others have to go. */
   readonly out?: boolean;
   readonly run?: () => void;
@@ -128,7 +130,8 @@ export function drawHints(
   const { width } = surface;
   const rightWidth = right ? hintWidth(right) : 0;
   const draw = (hint: Hint, x: number) => {
-    surface.text(x, y, [bold(hint.keys), quiet(` ${hint.label}`)]);
+    const label = ` ${hint.label}`;
+    surface.text(x, y, [bold(hint.keys), hint.waits ? bold(label) : quiet(label)]);
     const { run } = hint;
     if (run)
       surface.hit({ x, y, width: hintWidth(hint), height: 1 }, (event) => {

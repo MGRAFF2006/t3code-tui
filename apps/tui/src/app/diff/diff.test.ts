@@ -64,7 +64,7 @@ describe("screens", () => {
 
   it("the commit form", async () => {
     const test = createTestApp();
-    await test.play(GOLDEN, UNCOMMITTED, "vm", "commit<enter>");
+    await test.play(GOLDEN, UNCOMMITTED, "v", "m", "commit<enter>");
     await stored(test, "commit-80x24");
   });
 });
@@ -101,7 +101,7 @@ it("commits only what was left in, and asks before the default branch", async ()
   const test = createTestApp();
   const row = test.app.overview().threads.find((each) => each.title.startsWith("Golden"))!;
   const git = test.client.git(row.ref);
-  await test.play(GOLDEN, UNCOMMITTED, "vm", "commit<enter>");
+  await test.play(GOLDEN, UNCOMMITTED, "v", "m", "commit<enter>");
   expect(test.screen.text()).toContain("3 of 4");
   await test.play("<up><up><down><down><down><down><enter>");
   expect(git.get().files.map(({ path }) => path)).toEqual(["src/timer/timer.ts"]);

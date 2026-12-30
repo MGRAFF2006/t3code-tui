@@ -329,7 +329,7 @@ it("does nothing to a row with letters that were typed before there were rows", 
   expect(test.app.overview().threads.map(({ key, shelf, pinned }) => [key, shelf, pinned])).toEqual(
     before,
   );
-  await test.pass(600);
+  await test.pass(1_100);
   await test.play("r");
   expect(test.app.isFree()).toBe(false);
 });

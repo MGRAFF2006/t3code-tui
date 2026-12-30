@@ -6,6 +6,7 @@ import type { Settings, SettingsFile } from "./settings.ts";
 import { settingsInMemory } from "./settings.ts";
 import { lateOnesOpened } from "./open-late.ts";
 import { STEADY_MS } from "./threads/steady.ts";
+import { WAIT_MS } from "./shell/words.ts";
 import { createApp, type RunningApp } from "./shell/app.ts";
 
 // The stored screens show local times.
@@ -49,7 +50,11 @@ export function createTestApp(
   const screen = createTestScreen({ columns, rows, ...options.screen });
   const client = options.client ?? createFakeClient();
   const settings = options.file ?? settingsInMemory(options.settings);
-  const timers = new Set<{ readonly at: number; readonly run: () => void }>();
+  const timers = new Set<{
+    readonly from: number;
+    readonly at: number;
+    readonly run: () => void;
+  }>();
   // The first seconds are over: machines that are away show it.
   let now = FAKE_NOW - STEADY_MS;
   let quit = false;
@@ -70,7 +75,7 @@ export function createTestApp(
     clock: {
       now: () => now,
       later: (milliseconds, run) => {
-        const timer = { at: now + milliseconds, run };
+        const timer = { from: now, at: now + milliseconds, run };
         timers.add(timer);
         return () => timers.delete(timer);
       },
@@ -115,13 +120,17 @@ export function createTestApp(
       await drawn();
     },
     play: async (...steps) => {
-      for (const step of steps)
+      for (const step of steps) {
         for (const part of step.split(/(<[^<>]+>)/u)) {
           if (part === "") continue;
           if (/^<.+>$/u.test(part)) screen.send(key(part.slice(1, -1)));
           else screen.type(part);
           await drawn();
         }
+        // One step is typed without a pause. After it a letter that waits for the next one is meant.
+        if ([...timers].some(({ from, at }) => from === now && at === now + WAIT_MS))
+          await pass(WAIT_MS);
+      }
     },
   };
 }

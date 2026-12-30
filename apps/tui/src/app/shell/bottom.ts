@@ -19,7 +19,7 @@ export function noticeRows(notice: Notice, width: number): Rows {
       ? [{ text: "   " }, bold("^R"), quiet(` ${notice.does}`)]
       : [];
   const text = inked(notice.text, notice.kind === "said" ? "text" : "woke");
-  if (notice.kind !== "failed") return [[text, ...again]];
+  if (notice.kind !== "failed" && !notice.stays) return [[text, ...again]];
   return wrap([text, ...again], width - 2)
     .slice(0, 3)
     .map(({ spans }) => spans);
@@ -35,9 +35,11 @@ export function drawBottom(
     readonly typing: boolean;
     readonly notice: Notice;
     readonly rows: Rows;
+    /** The key that acts in a moment. */
+    readonly waiting: string | null;
   },
 ): void {
-  const { app, sheet, host, typing, notice, rows } = options;
+  const { app, sheet, host, typing, notice, rows, waiting } = options;
   const { width, height } = surface;
   const page = app.page();
   const all = app.table.find(typing || sheet?.sheet.kind === "text" ? "app.commands" : "app.keys");
@@ -58,15 +60,19 @@ export function drawBottom(
     drawHints(
       surface,
       height - 1,
-      sheet ? sheetHints(sheet, host) : hintsOf(app, page.hints()),
+      sheet
+        ? sheetHints(sheet, host)
+        : hintsOf(app, page.hints()).map((hint) =>
+            hint.keys === waiting ? { ...hint, waits: true } : hint,
+          ),
       right,
     );
     return;
   }
-  const isFailure = notice.kind === "failed";
-  if (!isFailure) drawHints(surface, height - 1, [], right);
+  const isFull = notice.kind === "failed" || notice.stays;
+  if (!isFull) drawHints(surface, height - 1, [], right);
   const room = width - 2 - (right ? right.keys.length + right.label.length + 4 : 0);
   rows.forEach((spans, index) =>
-    surface.text(1, height - rows.length + index, spans, undefined, isFailure ? width - 2 : room),
+    surface.text(1, height - rows.length + index, spans, undefined, isFull ? width - 2 : room),
   );
 }

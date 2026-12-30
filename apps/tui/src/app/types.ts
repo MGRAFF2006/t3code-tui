@@ -178,6 +178,12 @@ export interface Page {
   readonly wantsKey?: () => boolean;
   /** Everything no action and no line wanted. */
   readonly event?: (event: TerminalEvent) => boolean;
+  /** Where words go that were typed while letters are commands here: which key takes them, and what the last row says of it. */
+  readonly words?: () => {
+    readonly key: string;
+    readonly says: (quoted: string) => string;
+    readonly take: (text: string) => void;
+  } | null;
   /** `^R`: what it goes on with here, or null. */
   readonly goOn?: () => { readonly words: string; readonly run: () => void } | null;
   /** `^C` `^C`: what the second press stops, or null when nothing runs. */

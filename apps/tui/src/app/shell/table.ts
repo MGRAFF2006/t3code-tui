@@ -40,6 +40,14 @@ export function actionFor(
   return best;
 }
 
+/** The key is a command here, though perhaps not for the marked row. */
+export const isKnown = (app: App, key: string, places: ReadonlyArray<string>): boolean =>
+  app.table.all.some(
+    (action) =>
+      keysOf(action, app.settings()).includes(key) &&
+      (action.where === undefined || action.where.some((where) => places.includes(where))),
+  );
+
 export function createTable(app: () => App, areas: ReadonlyArray<Area>): ActionTable {
   const actions = areas.flatMap((area) => area.actions);
   const byId = new Map(actions.map((action) => [action.id, action]));

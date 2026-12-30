@@ -15,6 +15,8 @@ export interface Notice {
   readonly does: string;
   /** It went away and nobody pressed the key for it. */
   readonly dropped: () => void;
+  /** Until the next key, and in full. */
+  readonly stays: boolean;
   /** Whether what was announced is still there to be done. */
   readonly still: () => boolean;
 }
@@ -31,11 +33,21 @@ export interface Feedback {
 export function createFeedback(clock: Clock, redraw: () => void): Feedback {
   let current: Notice | null = null;
   let stop: (() => void) | null = null;
+  /** An offer behind `^R` that a line until the next key covers. It comes back after that. */
+  let under: Notice | null = null;
+  const fade = () => {
+    stop = clock.later(SHOWN_MS, () => {
+      clear();
+      redraw();
+    });
+  };
   const clear = (taken = false) => {
     stop?.();
     stop = null;
     const gone = current;
-    current = null;
+    current = under;
+    under = null;
+    if (current !== null) fade();
     if (!taken) gone?.dropped();
   };
   return {
@@ -43,24 +55,28 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
     says: (text) => current?.text === withoutNumbers(text),
     clear,
     show: (notice) => {
+      const covers = notice.stays === true && current?.kind === "said" && current.run !== null;
+      const kept = covers ? current : notice.stays ? under : null;
+      if (covers) current = null;
+      if (under !== kept) under?.dropped();
+      under = null;
       clear();
+      under = kept;
       current = {
         run: null,
         key: "ctrl+c",
         does: "tries again",
+        stays: false,
         still: () => true,
         dropped: () => {},
         ...notice,
         text: withoutNumbers(notice.text),
       };
-      if (notice.kind === "failed") {
+      if (notice.kind === "failed" || notice.stays) {
         redraw();
         return;
       }
-      stop = clock.later(SHOWN_MS, () => {
-        clear();
-        redraw();
-      });
+      fade();
       redraw();
     },
   };
