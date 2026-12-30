@@ -98,8 +98,9 @@ function processStart(pid: number): string {
   }
 }
 
-/** Names this running client in the files it owns. */
-export const thisClient = `${process.pid}-${processStart(process.pid)}`;
+/** Names a running program in the files that belong to it. */
+export const programNamed = (pid: number): string => `${pid}-${processStart(pid)}`;
+export const thisClient = programNamed(process.pid);
 
 export function clientIsRunning(client: string): boolean {
   const [pid = "", start = "0"] = client.split("-");

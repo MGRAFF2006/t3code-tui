@@ -8,6 +8,7 @@ import type { App, PickRow, PickSheet } from "../types.ts";
 import { createEditing } from "./edit.ts";
 import { filesRead } from "./known.ts";
 import { openFile, placeIn } from "./open.ts";
+import { folderOf as workOf, unsavedFiles } from "./unsaved.ts";
 
 const LOOK_AFTER_MS = 40;
 const SEARCH_AFTER_MS = 150;
@@ -135,6 +136,12 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     isOpen = true;
     app.open(sheet());
   };
+  /** Edits that have not reached their files. */
+  const waiting = new Map(
+    unsavedFiles(app)
+      .filter(({ folder }) => folder === workOf(app, ref))
+      .map((file) => [file.path, file]),
+  );
   const editing = createEditing(app, ref, (path) => void openFile(app, ref, { path, line: null }));
 
   const fileRow = (path: string, line: number | null = null): PickRow => {
@@ -145,6 +152,7 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       path: true,
       bold: isChanged,
       ...(isChanged && { icon: icon("changed"), right: "changed" }),
+      ...(waiting.has(path) && { right: "your edit is not saved" }),
       run: () => void openFile(app, ref, { path, line }),
     };
   };
@@ -187,6 +195,7 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       return [...rows.values()];
     }
     if (path === "") {
+      for (const file of waiting.values()) if (!file.isNew) add(fileRow(file.path));
       for (const file of changed.slice(0, FEW_CHANGED)) add(fileRow(file.path));
       for (const file of filesRead(ref)) add({ right: "read", ...fileRow(file) });
     } else for (const file of changed) if (fits(file.path)) add(fileRow(file.path, line));

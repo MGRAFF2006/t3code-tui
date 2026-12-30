@@ -8,7 +8,7 @@ import { changed, merge } from "./merge.ts";
 import type { FilePage } from "./page.ts";
 import { splitLines } from "./text.ts";
 import { undoOn } from "./undo.ts";
-import { unsavedTexts } from "./unsaved.ts";
+import { type Unsaved, unsavedTexts } from "./unsaved.ts";
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
@@ -65,9 +65,16 @@ export function createEditing(
     return [...part(before, "-", "removed"), ...part(after, "+", "added")];
   };
 
-  const save = async (path: string, base: string | null, text: string, over: string | null) => {
+  const save = async (
+    path: string,
+    base: string | null,
+    text: string,
+    over: string | null,
+    /** It had waited, and waits again when somebody takes the saving back. */
+    waited: Pick<Unsaved, "text" | "base"> | null = null,
+  ) => {
     const page = app.page();
-    const say = unsaved.keep(path, text, base ?? "");
+    const say = unsaved.keep(path, text, base);
     const written = await app.busy(
       `Saving ${nameOf(path)}`,
       client.writeFile(ref, path, text, over),
@@ -79,21 +86,25 @@ export function createEditing(
       else if (app.page() !== page || !page.places().includes("file"))
         app.say(`${nameOf(path)} is saved.`);
       else {
-        undoOn(app, `Edit of ${nameOf(path)}`, async () => {
+        let more = "";
+        const undo = async () => {
           const back = await client.writeFile(ref, path, base, written.revision);
+          if (back.ok && waited !== null)
+            more = ` ${unsaved.keep(path, waited.text, waited.base)}.`;
           done(path);
           // It may have been opened anew since, and then that page shows it.
           const open = app.page();
           if (open !== page && open.places().includes("file")) (open as FilePage).again();
-          return back.ok ? back : { ok: false, message: back.message };
-        });
+          return back.ok ? back : { ok: false as const, message: back.message };
+        };
+        undoOn(app, `Edit of ${nameOf(path)}`, undo, () => more);
         app.say(`${nameOf(path)} is saved. ^Z undoes`);
       }
       done(path);
       return;
     }
     if (!written.conflict) {
-      app.fail(`${written.message} ${say}.`, () => void save(path, base, text, over));
+      app.fail(`${written.message} ${say}.`, () => void save(path, base, text, over, waited));
       done(path);
       return;
     }
@@ -140,7 +151,7 @@ export function createEditing(
           key: "1",
           label: "Yours",
           note: "their change is lost",
-          run: () => void save(path, other, mine, revision),
+          run: () => void save(path, other, mine, revision, { text: mine, base }),
         },
         { key: "2", label: "The agent's", note: "your change is lost", run: () => discard(path) },
         {
@@ -152,7 +163,7 @@ export function createEditing(
           run: () => {
             if (both.marks)
               void edited({ ...theirs, text: other }, both.text, lineOfMarks(both.text));
-            else void save(path, other, both.text, revision);
+            else void save(path, other, both.text, revision, { text: mine, base });
           },
         },
         {
@@ -186,7 +197,8 @@ export function createEditing(
   const edited = async (file: WorkspaceFile, text: string, line: number) => {
     const base = file.text ?? "";
     let kept: string | null = null;
-    const next = await editText(app, { name: file.path, text, line }, (left) => {
+    const opened = unsaved.opened(file.path, base);
+    const next = await editText(app, { name: file.path, text, line, opened }, (left) => {
       kept = unsaved.keep(file.path, left, base);
     });
     if (next === null) {
@@ -236,9 +248,12 @@ export function createEditing(
     create: async (path) => {
       let kept: string | null = null;
       const before = unsaved.look(path)?.text ?? "";
-      const text = await editText(app, { name: path, text: before, line: 1 }, (left) => {
+      const opened = unsaved.opened(path, null);
+      const text = await editText(app, { name: path, text: before, line: 1, opened }, (left) => {
         // There is no file yet to press e on.
-        kept = unsaved.keep(path, left, "").replace("e goes on", "a new file of this name goes on");
+        kept = unsaved
+          .keep(path, left, null)
+          .replace("e goes on", "a new file of this name goes on");
       });
       if (text === null) notWell(kept);
       else if (text === "") app.say("Nothing was written, so there is no new file.");
@@ -248,7 +263,7 @@ export function createEditing(
     saveAgain: async (file) => {
       const mine = unsaved.look(file.path);
       if (mine === null) return;
-      if (file.text === mine.base) await save(file.path, mine.base, mine.text, file.revision);
+      if (file.text === mine.base) await save(file.path, mine.base, mine.text, file.revision, mine);
       else
         conflict(
           file.path,

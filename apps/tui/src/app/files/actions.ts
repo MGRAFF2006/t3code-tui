@@ -5,6 +5,8 @@ import type { Action, App } from "../types.ts";
 import { openArchive } from "./archive.ts";
 import { isArchive } from "./kinds.ts";
 import { cannotEdit } from "./edit.ts";
+import { unsavedFiles } from "./unsaved.ts";
+import { openUnsaved } from "./waiting.ts";
 import { lastClosed, takeClosed } from "./known.ts";
 import { filesIn } from "./named.ts";
 import { openFile, openNamed } from "./open.ts";
@@ -111,6 +113,13 @@ export const fileActions: ReadonlyArray<Action> = [
       const file = takeClosed();
       if (file) openFile(app, file.ref, { path: file.path, line: file.line });
     },
+  },
+  {
+    id: "file.unsaved",
+    name: "Unsaved edits",
+    terms: ["not saved", "kept", "lost", "my text", "conflict", "nano", "vim"],
+    when: (app) => unsavedFiles(app).length > 0,
+    run: openUnsaved,
   },
   {
     id: "file.archive",

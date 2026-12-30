@@ -9,8 +9,10 @@ import { readComments } from "../diff/comments.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { merge } from "./merge.ts";
 import { filesNamed } from "./references.ts";
-import { settingsInMemory } from "../settings.ts";
+import { settingsFile, settingsInMemory } from "../settings.ts";
+import { placeFor } from "./rescue.ts";
 import { unsavedTexts } from "./unsaved.ts";
+import { noteUnsaved } from "./waiting.ts";
 
 const GOLDEN = "<down><down><down><down><down><enter>";
 const timer = `${GOLDEN}<ctrl+p>timer.ts<enter>`;
@@ -196,6 +198,45 @@ describe("the editor", () => {
       await play(test, "m", "drop my text<enter>", "y");
       expect(unsavedTexts(test.app, golden(test)).look(path)).toBeNull();
       expect(test.screen.text()).not.toContain("not saved");
+    });
+
+    it("and stands in a list, in the names, and there again after ^Z", async () => {
+      const client = createFakeClient();
+      const test = createTestApp({ client });
+      editor('echo "// mine" >> "$1"');
+      await putOff(test, client);
+      await play(test, "<escape>", "<ctrl+p>");
+      expect(test.screen.text()).toMatch(/timer\.ts +your edit is not saved/u);
+      await play(test, "<escape>", "<ctrl+k>", "not saved<enter>");
+      expect(test.screen.text()).toContain("Unsaved edits");
+      await play(test, "<enter>", "e", "1");
+      await test.pass(0);
+      expect(await textOf(client, test)).toContain("// mine");
+      expect(unsavedTexts(test.app, golden(test)).has(path)).toBe(false);
+      await play(test, "<ctrl+z>");
+      await test.pass(0);
+      expect(test.screen.text()).toContain("undone. Your text is kept, e goes on.");
+      expect(await textOf(client, test)).not.toContain("// mine");
+      expect(unsavedTexts(test.app, golden(test)).look(path)?.text).toContain("// mine");
+    });
+
+    it("when the client was killed while the editor was open", async () => {
+      const file = settingsFile(NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-kept-")));
+      const { app } = createTestApp({ file });
+      const unsaved = unsavedTexts(app, golden(createTestApp()));
+      const place = placeFor(app, path, "before", unsaved.opened(path, "before"));
+      NodeFS.writeFileSync(place.path, "after");
+      noteUnsaved(app);
+      expect(unsaved.look(path)).toBeNull();
+      const about = `${NodePath.dirname(place.path)}.json`;
+      const note = JSON.parse(NodeFS.readFileSync(about, "utf8")) as object;
+      NodeFS.writeFileSync(about, JSON.stringify({ ...note, client: "999999999-1" }));
+      const next = createTestApp({ file });
+      noteUnsaved(next.app);
+      expect(unsaved.look(path)).toMatchObject({ text: "after", base: "before" });
+      expect(NodeFS.readdirSync(file.kept.folder!)).toEqual([]);
+      await next.pass(0);
+      expect(next.screen.text()).toContain("1 edit of a file is not saved.");
     });
 
     it("beside the one of another window", async () => {

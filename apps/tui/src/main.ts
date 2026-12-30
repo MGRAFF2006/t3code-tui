@@ -114,6 +114,7 @@ async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { 
   if (thread === null) firstThread(app);
   if (file.problem !== null) app.whenQuiet(file.problem);
   if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");
+  (await import("./app/files/waiting.ts")).noteUnsaved(app);
   askWhenListed(app);
   await loadMatching();
   watchForUpdate({

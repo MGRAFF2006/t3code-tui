@@ -254,9 +254,13 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
     canUndo = true,
   ): Promise<void> => {
     let kept: string | null = null;
-    const next = await editText(app, { name, text, line }, (left) => {
-      kept = unsaved.keep(name, left, base ?? "");
-    });
+    const next = await editText(
+      app,
+      { name, text, line, opened: unsaved.opened(name, base) },
+      (left) => {
+        kept = unsaved.keep(name, left, base ?? "");
+      },
+    );
     if (next === null)
       app.fail(
         kept === null

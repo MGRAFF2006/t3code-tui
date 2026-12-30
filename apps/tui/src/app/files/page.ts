@@ -228,10 +228,20 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     app.redraw("data");
   };
   watchGit();
+  const isThere = () =>
+    app.overview().hosts.find(({ environmentId }) => environmentId === ref.environmentId)?.phase ===
+    "connected";
+  let wasThere = isThere();
+  const watchMachine = () => {
+    const now = isThere();
+    if (now && !wasThere && problem !== null) void read();
+    wasThere = now;
+  };
   const stops = [
     handle.subscribe(watchThread),
     handle.draft.subscribe(() => app.redraw("data")),
     repository.subscribe(watchGit),
+    client.overview.subscribe(watchMachine),
     clock.later(LOADING_AFTER_MS, () => app.redraw("data")),
   ];
 
