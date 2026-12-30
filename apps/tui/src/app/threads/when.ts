@@ -43,7 +43,9 @@ export function readWhen(typed: string, now: number, zone: Zone = HERE): When {
     if (many === 0 || unit < 0) return no();
     // Days keep the time of day, also over a change of the clocks.
     const then =
-      unit < 2 ? now + many * UNITS[unit]![1] : zone.at(today + many * (unit === 3 ? 7 : 1) * DAY);
+      unit < 2
+        ? now + many * UNITS[unit]![1]
+        : zone.at(today + many * (unit === 3 ? 7 : 1) * DAY);
     return Number.isNaN(new Date(then).getTime()) ? no() : { ok: true, at: then };
   }
   const [first = "", ...rest] = text.replace(/ at /u, " ").split(" ");

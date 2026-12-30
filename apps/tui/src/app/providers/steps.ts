@@ -40,9 +40,25 @@ export function setEnabled(app: App, { host, info }: Agent, enabled: boolean): v
 }
 
 export function update(app: App, { host, info }: Agent): void {
-  void app.act(() => providersOf(app, host.environmentId).update(info.id), {
-    say: `${info.name} is up to date.`,
-    busy: `Updating ${info.name}`,
+  const run = () =>
+    void app.act(() => providersOf(app, host.environmentId).update(info.id), {
+      say: `${info.name} is up to date.`,
+      busy: `Updating ${info.name}`,
+    });
+  const { title, detail, command } = info.update ?? {};
+  app.open({
+    kind: "choose",
+    title: `Update ${info.name} on ${host.label}?`,
+    text: [
+      [title, detail].filter(Boolean).join(", "),
+      command ? `This runs there: ${command}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    answers: [
+      { key: "y", label: "Update it", run },
+      { key: "n", label: "Not now", run: () => {} },
+    ],
   });
 }
 

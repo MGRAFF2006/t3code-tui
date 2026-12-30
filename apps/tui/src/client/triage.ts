@@ -8,6 +8,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { type UndoSteps, undoWith } from "./areas/manage/undo.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { wokeAt } from "./rows.ts";
+import type { Visit } from "./areas/search/live.ts";
 import type { ThreadServices } from "./thread.ts";
 import type { Result, T3Client, ThreadRef } from "./types.ts";
 
@@ -21,7 +22,7 @@ export function createTriage({
 }: ThreadServices): Pick<
   T3Client,
   "settle" | "undoSettle" | "snooze" | "snoozeChoices" | "markUnread" | "markRead" | "rename"
-> & { readonly undoStep: UndoSteps } {
+> & { readonly undoStep: UndoSteps; readonly visit: Visit } {
   const { commands } = atoms;
   const run = async <Input extends { readonly threadId: ThreadId }, A, E>(
     command: AtomCommand<{ readonly environmentId: EnvironmentId; readonly input: Input }, A, E>,
@@ -67,6 +68,8 @@ export function createTriage({
   const before = new Map<string, EnvironmentThreadShell>();
   return {
     undoStep,
+    visit: (ref, input) =>
+      run(commands.visit, ref, input, "The thread could not be marked as opened."),
     settle: async (ref, settled) => {
       const key = `${ref.environmentId}:${ref.threadId}`;
       if (!settled) {

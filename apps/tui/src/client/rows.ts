@@ -1,4 +1,6 @@
 /** The overview from client-runtime's shells, with T3's own order and status rules. */
+import { threadSearchRecency } from "@t3tools/client-runtime/state/thread-search";
+import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import t3Package from "../../../../packages/contracts/package.json" with { type: "json" };
 import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
@@ -315,6 +317,7 @@ export function createOverviewAtom(input: {
           thread.modelSelection,
         ),
         updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
+        usedAt: threadRecentUse(threadSearchRecency(thread)),
         runningSince:
           status === "working" || status === "preparing"
             ? time(resolveThreadWorkingStartedAt(thread))

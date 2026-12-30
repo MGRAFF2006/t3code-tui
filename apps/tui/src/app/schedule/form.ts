@@ -428,7 +428,7 @@ export function openTask(
               run: () => copyKey(app, task.webhook!.address),
             },
             {
-              ...formRow("callers", "Who may start it", callersOf(task)),
+              ...formRow("callers", "Started by", callersOf(task)),
               run: () => setSignature(app, { host, task }),
             },
           ]

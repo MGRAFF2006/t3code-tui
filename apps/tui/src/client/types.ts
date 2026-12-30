@@ -142,6 +142,8 @@ export interface ThreadRow extends ManagedRow {
   readonly modelLabel: string;
   /** T3's activity time: the last message or run. A rename does not move it. */
   readonly updatedAt: number;
+  /** When the person last wrote there or opened it. 0 when they never did. */
+  readonly usedAt: number;
   /** Set while working: when the current run started. */
   readonly runningSince: number | null;
 }

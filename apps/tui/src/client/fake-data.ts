@@ -172,6 +172,7 @@ function entry(
       model: selection,
       modelLabel: labelOf(selection),
       updatedAt: thread.now,
+      usedAt: thread.now,
       runningSince: null,
       ...PLAIN,
       link: `http://127.0.0.1:3773/${ref.environmentId}/${id}`,

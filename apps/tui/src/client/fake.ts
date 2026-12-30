@@ -214,12 +214,14 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     });
   publish();
 
+  let opens = 0;
   function update(entry: Entry, patch: Partial<ThreadRow> = {}) {
     const { running, requests } = threadControls(entry.thread.projection);
     const request = requests[0];
     entry.row = {
       ...entry.row,
       updatedAt: entry.thread.now,
+      usedAt: Math.max(entry.row.usedAt, entry.thread.now),
       status: request
         ? request.kind === "approval"
           ? "approval"
@@ -312,6 +314,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
           hasDraft: false,
           forkedFrom: ref,
           updatedAt: FAKE_NOW,
+          usedAt: FAKE_NOW,
           runningSince: null,
         },
       });
@@ -453,6 +456,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
               : null,
         forkedFrom: null,
         updatedAt: FAKE_NOW,
+        usedAt: FAKE_NOW,
         runningSince: FAKE_NOW,
       },
     });
@@ -671,6 +675,10 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       if (older >= 0) for (const entry of held.splice(older, 1)) adopt(entry);
       const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
       if (!entry) throw new Error(`The fake has no thread ${ref.threadId}.`);
+      opens += 1;
+      entry.row = { ...entry.row, usedAt: FAKE_NOW + opens };
+      // Whoever opens it may do so because the overview changed.
+      queueMicrotask(publish);
       return openFake(world, entry);
     },
     startThread: start,

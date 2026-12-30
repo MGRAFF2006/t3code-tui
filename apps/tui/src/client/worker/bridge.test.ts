@@ -20,7 +20,7 @@ function workers() {
 
 it("opens everything again in a new worker, once, and leaves no call without an answer", async () => {
   const { started, bridge } = workers();
-  const thread = bridge.watch("search", [], { query: "", kept: true });
+  const thread = bridge.watch("search", [null], { query: "", kept: true });
   const plain = bridge.call("settle", []);
   const sent = thread.call("send", [], { id: "m1", stored: { ok: true, state: "waiting" } });
   const lost = thread.call("send", [], { id: "m2", stored: { ok: true, state: "waiting" } });

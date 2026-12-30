@@ -261,6 +261,8 @@ export interface PickSheet extends SheetBase {
   readonly rows: (query: string) => ReadonlyArray<PickRow>;
   /** For lists without an end: a third of the screen, so that the page behind stays readable. */
   readonly long?: boolean;
+  /** What fits best is on its way while somebody types, so the first row has the bar until they move it. */
+  readonly best?: boolean;
   /** Such as why nothing matches. */
   readonly emptyFor?: (query: string) => string | null;
   /** How many there are without a filter. */

@@ -54,7 +54,7 @@ const OPEN: {
   newThreadDefaults: (client, environmentId, projectId) =>
     boxed(client.newThreadDefaults(environmentId, projectId)),
   models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),
-  search: (client) => client.search(),
+  search: (client, open) => client.search(open),
   suggest: (client, target) => client.suggest(target),
   diff: (client, ref, source, options) => client.diff(ref, source, options),
   git: (client, place) => client.git(place),

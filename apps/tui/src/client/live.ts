@@ -182,7 +182,6 @@ export function startLive(
   const newThreads = new Map<string, ReturnType<typeof watchNewThreadDefaults>>();
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
-  const search = createSearch({ atoms, registry, overview, searchable });
   const terminals = createTerminals(services);
   const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
@@ -199,7 +198,8 @@ export function startLive(
     Date.now(),
   );
 
-  const { undoStep, ...triage } = createTriage(services);
+  const { undoStep, visit, ...triage } = createTriage(services);
+  const search = createSearch({ atoms, registry, overview, searchable, visit });
   const { closePlacement, ...placement } = createPlacement(services, folders.config);
   const forwards = createForwards(
     services,

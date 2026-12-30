@@ -314,14 +314,19 @@ export const watchedAreas = (
         }),
         ["cancel", "retry"],
       ),
-    search: (): Search => {
-      const watch = bridge.watch<"search", SearchState>("search", [], {
+    search: (open = null): Search => {
+      const watch = bridge.watch<"search", SearchState>("search", [open], {
         query: "",
         hits: [],
+        title: null,
         pending: false,
         problem: null,
       });
-      return { ...watch, set: (query) => void watch.call("set", [query]) };
+      return {
+        ...watch,
+        set: (query, fits) => void watch.call("set", [query, fits]),
+        picked: (ref, query) => void watch.call("picked", [ref, query]),
+      };
     },
     suggest: (target): Suggester => {
       const watch = bridge.watch<"suggest", Suggestions>("suggest", [target], {

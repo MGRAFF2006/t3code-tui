@@ -1,7 +1,7 @@
 import type { FakeEntry } from "../../fake-data.ts";
 import type { Simulation } from "../../fake-simulate.ts";
 import { createSignal } from "../../signal.ts";
-import type { SearchArea, SearchHit, SearchState } from "./types.ts";
+import type { FoundTitle, SearchArea, SearchHit, SearchState } from "./types.ts";
 
 /** Plain substring search; the order of the real one comes from T3's ranking. */
 export const fakeSearch = (
@@ -9,14 +9,23 @@ export const fakeSearch = (
   entries: () => ReadonlyArray<FakeEntry>,
 ): SearchArea => ({
   search: () => {
-    const state = createSignal<SearchState>({ query: "", hits: [], pending: false, problem: null });
+    const state = createSignal<SearchState>({
+      query: "",
+      hits: [],
+      title: null,
+      pending: false,
+      problem: null,
+    });
+    /** All of them fit equally well here: a word that is in the title. */
+    const titleOf = (hits: ReadonlyArray<SearchHit>): FoundTitle | null =>
+      hits.length === 0 ? null : { score: 0.9, quality: 0.9, groupQuality: 0.9, strong: true };
     let closed = false;
     const byTitle = (query: string): ReadonlyArray<SearchHit> =>
       entries()
         .filter(({ row }) =>
           `${row.title} ${row.projectTitle} ${row.branch ?? ""}`.toLowerCase().includes(query),
         )
-        .map(({ row }) => ({ row, snippet: null, messageId: null }));
+        .map(({ row }) => ({ row, place: "title" as const, snippet: null, messageId: null }));
     const byMessage = (query: string, known: ReadonlyArray<SearchHit>) =>
       entries().flatMap(({ row, thread }): ReadonlyArray<SearchHit> => {
         if (known.some((hit) => hit.row.key === row.key)) return [];
@@ -30,6 +39,7 @@ export const fakeSearch = (
         return [
           {
             row,
+            place: "message",
             snippet: found.text.slice(Math.max(0, at - 30), at + 90).replaceAll("\n", " "),
             messageId: found.messageId,
           },
@@ -42,7 +52,7 @@ export const fakeSearch = (
         const wanted = query.trim().toLowerCase();
         const titles = byTitle(wanted);
         const deep = wanted.length >= 3;
-        state.set({ query, hits: titles, pending: deep, problem: null });
+        state.set({ query, hits: titles, title: titleOf(titles), pending: deep, problem: null });
         if (!deep) return;
         void simulation
           .act("search", null, () => byMessage(wanted, titles))
@@ -50,11 +60,12 @@ export const fakeSearch = (
             if (closed || state.get().query !== query) return;
             state.set(
               "ok" in found
-                ? { query, hits: titles, pending: false, problem: found.message }
-                : { query, hits: [...titles, ...found], pending: false, problem: null },
+                ? { ...state.get(), pending: false, problem: found.message }
+                : { ...state.get(), hits: [...titles, ...found], pending: false },
             );
           });
       },
+      picked: () => {},
       close: () => {
         closed = true;
       },

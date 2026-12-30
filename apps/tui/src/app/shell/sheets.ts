@@ -64,6 +64,8 @@ export function rowsOf(open: OpenSheet): ReadonlyArray<SheetRow> {
 /** The rows as they are now, with the mark still on its own. */
 export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
   const rows = rowsOf(open);
+  if (open.sheet.kind === "pick" && open.sheet.best && open.pick.moved !== true)
+    open.pick = { ...open.pick, key: undefined, top: 0 };
   if (open.sheet.kind === "pick" || open.sheet.kind === "form")
     open.pick = followPick(
       open.pick,

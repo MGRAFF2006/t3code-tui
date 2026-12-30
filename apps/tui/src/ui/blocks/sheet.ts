@@ -34,6 +34,8 @@ export interface PickState {
   readonly mark: number | null;
   /** The row the mark is on, so that it stays there when others come and go. Unset: nobody chose one yet. */
   readonly key?: string | undefined;
+  /** The person put it there. */
+  readonly moved?: boolean;
   readonly top: number;
   /** Rows the sheet had when it opened. It keeps them while you type. */
   readonly height: number;
@@ -111,7 +113,7 @@ export function followPick(
 export function stepPick(state: PickState, rows: ReadonlyArray<SheetRow>, by: number): PickState {
   let { mark } = movePick(state, rows.length, by);
   if (mark !== null && rows[mark]?.gap) mark += Math.sign(by);
-  return { ...state, mark, key: mark === null ? undefined : rows[mark]?.key };
+  return { ...state, mark, key: mark === null ? undefined : rows[mark]?.key, moved: true };
 }
 
 export const clickedRow = (state: PickState, index: number): PickState => ({
@@ -124,6 +126,7 @@ export const restartPick = (state: PickState): PickState => ({
   ...state,
   mark: 0,
   key: undefined,
+  moved: false,
   top: 0,
 });
 
@@ -209,7 +212,8 @@ export const formRow = (
   names = 16,
 ): SheetRow => ({
   key,
-  before: [{ text: padded(name, names), style: QUIET }],
+  // A name as long as its column must not run into the value.
+  before: [{ text: padded(`${name} `, names), style: QUIET }],
   title: value,
   note,
 });
