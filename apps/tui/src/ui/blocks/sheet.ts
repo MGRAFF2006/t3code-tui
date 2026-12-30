@@ -209,7 +209,8 @@ export const formRow = (
   names = 16,
 ): SheetRow => ({
   key,
-  before: [{ text: padded(name, names), style: QUIET }],
+  // A name as long as its column must not run into the value.
+  before: [{ text: padded(`${name} `, names), style: QUIET }],
   title: value,
   note,
 });
