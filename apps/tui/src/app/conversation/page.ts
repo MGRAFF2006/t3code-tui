@@ -57,6 +57,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let wasAway = false;
   let isSmall = false;
   /** What came while the person was away. It stays in sight until the next visit. */
+  /** When this page first saw the machine gone, if the client does not know better. */
+  let goneAt: number | null = null;
   let news: News | null = null;
   let known = false;
   /** News since then, until the server's own state was looked at. */
@@ -74,6 +76,15 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const away = () => {
     const now = host();
     return now !== null && now.phase !== "connected";
+  };
+
+  const awaySince = () => {
+    if (!away()) {
+      goneAt = null;
+      return null;
+    }
+    goneAt ??= clock.now();
+    return host()?.lastContact ?? goneAt;
   };
 
   const reader = createReader(() => {
@@ -262,7 +273,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           : [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean),
       );
 
-  const shown = () => ({ news, asked: requestTexts(), away: away(), stopped });
+  const shown = () => ({ news, asked: requestTexts(), awaySince: awaySince(), stopped });
 
   const stops = [
     handle.subscribe(look),

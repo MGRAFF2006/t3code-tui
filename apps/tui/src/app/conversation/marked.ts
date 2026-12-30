@@ -50,7 +50,7 @@ function nameOf(item: Item): string {
 /** `Answer copied, 12 lines.` */
 const copied = (app: App, text: string, what: string) => {
   const lines = text.trimEnd().split("\n").length;
-  app.copy(text, lines > 1 ? `${what}, ${count(lines, "line")},` : what);
+  app.copy(text, what, lines > 1 ? count(lines, "line") : undefined);
 };
 
 export function actsOf(

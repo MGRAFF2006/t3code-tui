@@ -18,7 +18,8 @@ const SLOW_MS = 300;
 export interface Shown {
   readonly news: News | null;
   readonly asked: ReadonlyArray<string>;
-  readonly away: boolean;
+  /** Since when the machine is away. What ran then has no later time that anybody knows. */
+  readonly awaySince: number | null;
   readonly stopped: ArrangeOptions["stopped"];
 }
 
@@ -105,8 +106,9 @@ export function createView(input: {
   };
 
   const partsNow = (shownNow: Shown): ReadonlyArray<ItemPart> => {
-    const { news, away } = shownNow;
-    const now = app.clock.now();
+    const { news, awaySince } = shownNow;
+    const away = awaySince !== null;
+    const now = awaySince ?? app.clock.now();
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
     const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;

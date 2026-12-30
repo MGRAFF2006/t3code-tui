@@ -226,7 +226,7 @@ it("copies the answer at the end and says what it copied", async () => {
   const test = await open(scenes.reading());
   await test.play("<escape>Gc");
   expect(test.screen.copied[0]).toMatch(/^Fixed\. The drift/u);
-  expect(hints(test)).toMatch(/Answer, \d+ lines, copied\./u);
+  expect(hints(test)).toMatch(/Answer copied, \d+ lines\./u);
 });
 
 describe("coming back", () => {
@@ -315,6 +315,18 @@ describe("reading", () => {
     await long.play("<escape>");
     expect(long.screen.text()).toContain("rules/group-100.yml");
   });
+});
+
+it("stops counting what ran when the machine went away", async () => {
+  const scene = scenes.thread();
+  const test = await open(scene);
+  const running = () => /Running vp test.*/u.exec(test.screen.text())?.[0];
+  scene.client.fake.disconnect(home(test));
+  await test.pass(0);
+  const before = running();
+  await test.pass(30_000);
+  expect(running()).toBe(before);
+  expect(test.screen.text()).toContain("Reconnecting to homelab-dev");
 });
 
 describe("the box", () => {
