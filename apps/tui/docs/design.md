@@ -117,7 +117,7 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 | --- | --- | --- | --- |
 | Awaiting Input, Pending Approval, Plan Ready, Needs you | `?` `!` `≡` `?` | purple | bold |
 | Failed | `✗` | red | bold |
-| Woke, Limited | `◷` `▲` | yellow | bold |
+| Woke, Limited, Interrupted | `◷` `▲` `◌` | yellow | bold |
 | Done, unread | `✓` | green | bold |
 | Working | `●` | cyan | quiet |
 | Running command | `$` | red | quiet |
@@ -127,7 +127,8 @@ Bold means "look here". Nerd Font icons replace the symbols one for one, in the 
 so plain is the default. Once, when the first list is there, a choose sheet shows both samples and asks. `Esc` keeps plain, and
 it never asks again. Without UTF-8 everything falls back to ASCII.
 
-**Paused** is a stopped thread with a message still queued, in the list and in the conversation. A settled thread is always
+**Paused** is a stopped thread with a message still queued, in the list and in the conversation. **Interrupted** is one whose
+turn a restart of T3 ended; it goes no further until somebody writes. A settled thread is always
 quiet, whatever its last state was. In a list where waiting rows are out of sight the fold says so: `↓ 8 more, 2 need you`.
 
 ## Conversation

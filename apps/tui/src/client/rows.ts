@@ -291,6 +291,13 @@ export function createOverviewAtom(input: {
           thread.source.status === "interrupted" &&
           thread.source.activeRunId === null &&
           (thread.source.activityRunStatus ?? null) === null,
+        // Nothing but the recovery after a restart ends a turn that ran this way; Stop makes it "interrupted".
+        cutOff:
+          thread.source.status === "cancelled" &&
+          (thread.source.latestRunStartedAt ?? null) !== null &&
+          thread.source.latestRunStopRequested !== true &&
+          thread.source.activeRunId === null &&
+          (thread.source.activityRunStatus ?? null) === null,
         // The other clients keep this rule in their apps; client-runtime only has the shell field.
         planReady:
           status === "ready" &&

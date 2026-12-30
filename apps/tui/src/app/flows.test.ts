@@ -66,6 +66,23 @@ it("sends, queues while the agent works, and stops with two presses", async () =
   expect(test.screen.text()).not.toContain("Paused. 1 queued");
 });
 
+it("marks a thread whose turn a restart ended until somebody writes there", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  const member = () =>
+    test.app.overview().threads.find((row) => row.title.toLowerCase().includes("member"))!;
+  const row = () =>
+    test.screen
+      .text()
+      .split("\n")
+      .find((line) => line.includes(member().title.slice(0, 20)));
+  test.client.fake.cutOff(member().ref);
+  await test.pass(0);
+  expect(row()).toContain("◌");
+  await test.play("<ctrl+k>member<enter>", "Go on<enter>");
+  await test.pass(0);
+  expect(row()).not.toContain("◌");
+});
+
 it("the second Ctrl+C does nothing when the turn ended before it", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>member<enter>", "And the search?<enter>", "<ctrl+c>");

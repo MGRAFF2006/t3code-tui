@@ -44,6 +44,7 @@ const PREPARING = state("working", "Setting up", "working");
 const WORKING = state("working", "Working", "working");
 const WAITING = state("waiting", "Waiting", "quiet");
 const PAUSED = state("waiting", "Paused", "quiet");
+const CUT_OFF = state("waiting", "Interrupted", "woke", true);
 const DRAFT = state("draft", "Draft", "quiet");
 
 const AWAY = state("offline", "Offline", "quiet");
@@ -57,6 +58,7 @@ export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   const known = BY_STATUS[row.status];
   if (known) return isOld && row.status === "failed" ? READ : known;
   if (row.planReady) return PLAN;
+  if (row.cutOff) return CUT_OFF;
   if (row.woke) return WOKE;
   if (row.unread && !isOld) return DONE;
   if (row.terminalRunning) return RUNNING;

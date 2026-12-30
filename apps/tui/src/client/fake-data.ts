@@ -165,6 +165,7 @@ function entry(
       snoozedUntil: null,
       terminalRunning: false,
       paused: false,
+      cutOff: false,
       hasDraft: false,
       branch: null,
       worktree: null,

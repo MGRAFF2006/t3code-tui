@@ -121,6 +121,11 @@ export interface ThreadRow extends ManagedRow {
    * certain. A queue held after a failure or by a server before `handoffBlocked` is not known from the list.
    */
   readonly paused: boolean;
+  /**
+   * A restart of its T3 ended the last turn, and nothing went on by itself. A new message ends this, and so does removing one
+   * that waited, because the list only knows the last turn.
+   */
+  readonly cutOff: boolean;
   /** A finished plan waits for the person ("Plan Ready"). */
   readonly planReady: boolean;
   /** Finished or failed since the person last looked. */

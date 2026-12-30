@@ -98,6 +98,8 @@ export interface FakeControls
   readonly ask: (ref: ThreadRef, what: "secret" | "several secrets" | "feedback") => void;
   /** Ends the turn that runs, or a new one, with an error of the provider. */
   readonly failTurn: (ref: ThreadRef) => void;
+  /** T3 is started again while the thread works, and its turn does not go on. */
+  readonly cutOff: (ref: ThreadRef) => void;
   readonly suggestPrompt: (ref: ThreadRef, text: string | null) => void;
   /** Its subagents wait for the person. A side chat of the fake that asks shows up by itself. */
   readonly childrenAsk: (ref: ThreadRef, requests: ReadonlyArray<ChildRequest>) => void;
@@ -232,6 +234,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       model: entry.thread.projection.thread.modelSelection,
       modelLabel: labelOf(entry.thread.projection.thread.modelSelection),
       runningSince: running ? (entry.row.runningSince ?? entry.thread.now) : null,
+      cutOff: !running && entry.thread.projection.runs.at(-1)?.status === "cancelled",
       paused:
         !running &&
         entry.thread.projection.runs.some(
@@ -437,6 +440,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         snoozedUntil: null,
         terminalRunning: false,
         paused: false,
+        cutOff: false,
         ...PLAIN,
         hasDraft: false,
         branch:
@@ -758,6 +762,11 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         during(ref, (entry) => {
           if (!entry.thread.run) entry.thread.ask("Look at the backup.");
           entry.thread.fail("The connection to the model was lost.");
+        }),
+      cutOff: (ref) =>
+        during(ref, (entry) => {
+          if (!entry.thread.run) entry.thread.ask("Look at the backup.");
+          entry.thread.finish("cancelled");
         }),
       suggestPrompt: (ref, text) =>
         during(ref, (entry) => {

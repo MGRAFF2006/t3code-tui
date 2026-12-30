@@ -432,7 +432,7 @@ export class FakeThread {
     return this.finish("failed");
   }
 
-  finish(status: "completed" | "failed" | "interrupted" = "completed"): this {
+  finish(status: "completed" | "failed" | "interrupted" | "cancelled" = "completed"): this {
     const current = this.run;
     if (!current) return this;
     this.patchItems(
