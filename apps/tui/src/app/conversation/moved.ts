@@ -52,6 +52,7 @@ export function goneFrom({ app, handle }: Pick<Desk, "app" | "handle">): Gone | 
     machine,
     open,
     advice,
-    refuse: () => app.fail(`Nothing was sent, because this thread ${where}`, open ?? undefined),
+    // Without a way to try again: ^R means opening it there, and the words say so.
+    refuse: () => app.fail(`Nothing was sent, because this thread ${where}`),
   };
 }
