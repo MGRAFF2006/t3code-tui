@@ -58,7 +58,8 @@ const REPLY: Omit<Action, "id" | "on"> = {
 export const discussionActions: ReadonlyArray<Action> = [
   {
     id: "pull.comment",
-    name: (app) => (threadOf(app) ? "Reply" : "Comment"),
+    // On a discussion `discussion.reply` stands for it in `m`.
+    name: (app) => (threadOf(app) ? "" : "Comment"),
     keys: ["i"],
     where: ["pull:read"],
     on: "pull",
@@ -102,7 +103,7 @@ export const discussionActions: ReadonlyArray<Action> = [
     when: isMine,
     run: (app) => reviewPage(app)?.act.remove(),
   },
-  { ...REPLY, id: "discussion.reply", on: "discussion" },
+  { ...REPLY, id: "discussion.reply", on: "discussion", shown: "i" },
   {
     id: "discussion.resolve",
     name: (app) =>
