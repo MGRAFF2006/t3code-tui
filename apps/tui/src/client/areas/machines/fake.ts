@@ -34,6 +34,15 @@ export function fakeMachines(
       on: true,
       phase,
       problem,
+      diagnosis:
+        problem === null
+          ? null
+          : {
+              headline: `${label} does not answer`,
+              steps: [`Check that ${label} is awake.`, `Start T3 Code on ${label}.`],
+              report: `T3 Code connection to ${label}: ${label} does not answer`,
+            },
+      mcpUrl: index === 0 ? "http://127.0.0.1:3773/mcp" : null,
       system: index === 0 ? "Linux x64" : "macOS arm64",
       version: index === 0 ? "0.1.17" : "0.1.18",
       routes: [

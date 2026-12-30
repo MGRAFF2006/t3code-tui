@@ -34,12 +34,23 @@ export interface Machine {
   readonly on: boolean;
   readonly phase: Host["phase"] | "off";
   readonly problem: string | null;
+  /** What T3 found out about a connection that does not work, when that is more than `problem`. */
+  readonly diagnosis: {
+    /** "nas does not answer". */
+    readonly headline: string;
+    /** What helps, one sentence each. */
+    readonly steps: ReadonlyArray<string>;
+    /** Everything as text, for a report. */
+    readonly report: string;
+  } | null;
   /** "Linux x64". null while nothing is known. */
   readonly system: string | null;
   readonly version: string | null;
   /** In the order they are tried. */
   readonly routes: ReadonlyArray<MachineRoute>;
   readonly update: MachineUpdate;
+  /** Where other agents can work with this machine's T3. They sign in there. null when no address is known. */
+  readonly mcpUrl: string | null;
   /**
    * T3 Connect on that machine, so that the apps reach it from everywhere. This client cannot use it itself: T3's relay
    * only takes the sign-in of its apps. null when the machine does not say.

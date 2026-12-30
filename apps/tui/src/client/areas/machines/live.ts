@@ -1,14 +1,17 @@
 /** Every saved machine, with the ways to reach it and the T3 Code that runs there. */
 import {
   canEditRouteAddress,
+  connectionDiagnosisText,
   connectionErrorText,
   ConnectionOnboarding,
   connectionRouteAddress,
   connectionRouteId,
   connectionRouteLabelText,
   connectionRoutes,
+  environmentMcpUrl,
   type EnvironmentPresentation,
   isLearned,
+  presentConnectionDiagnosis,
 } from "@t3tools/client-runtime/connection";
 import { createCloudLinkStateAtom } from "@t3tools/client-runtime/cloud-link";
 import {
@@ -24,9 +27,6 @@ import type { ExecutionEnvironmentPlatform } from "@t3tools/contracts/environmen
 import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
 import { type CliReleaseChannel, cliReleaseChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
-import { resolveSshTarget } from "@t3tools/ssh/command";
-import { discoverSshHosts } from "@t3tools/ssh/config";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
@@ -79,7 +79,9 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
     execute: Effect.fn("TuiSsh.add")(function* (typed: DesktopSshEnvironmentTarget) {
       const service = yield* onboarding;
       // `ssh` knows the user and the port of an alias. What was typed wins.
-      const known = yield* resolveSshTarget(typed.alias).pipe(Effect.provide(NodeServices.layer));
+      const known = yield* Effect.promise(() => import("./ssh-hosts.ts")).pipe(
+        Effect.flatMap(({ resolveHost }) => resolveHost(typed.alias)),
+      );
       return yield* service.registerSsh({
         target: {
           ...known,
@@ -127,6 +129,29 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
     };
   };
 
+  const diagnosisOf = (
+    get: Atom.AtomContext,
+    environmentId: EnvironmentId,
+    label: string,
+    serverVersion: string | null,
+  ): Machine["diagnosis"] => {
+    const state = AsyncResult.getOrElse(get(atoms.catalog.stateAtom(environmentId)), () => null);
+    if (state === null || state.phase === "connected") return null;
+    const diagnosis = presentConnectionDiagnosis({
+      hostLabel: label,
+      state,
+      via: "direct",
+      serverVersion,
+    });
+    return diagnosis === null || diagnosis.steps.length === 0
+      ? null
+      : {
+          headline: diagnosis.headline,
+          steps: diagnosis.steps,
+          report: connectionDiagnosisText(label, diagnosis),
+        };
+  };
+
   const machineAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get): Machine | null => {
       get(lookedAt);
@@ -154,6 +179,11 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         on: entry.enabled,
         phase: entry.enabled ? PHASES[connection.phase] : "off",
         problem: entry.enabled ? connectionErrorText(connection) : null,
+        diagnosis: diagnosisOf(get, environmentId, entry.target.label, version),
+        mcpUrl: environmentMcpUrl({
+          entry,
+          connectedTarget: active !== null && active._tag === "Some" ? active.value.target : null,
+        }),
         system: serverConfig === null ? null : systemOf(serverConfig.environment.platform),
         version,
         routes: connectionRoutes(entry).map((route) => {
@@ -342,21 +372,12 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         close: stop,
       };
     },
-    sshHosts: () =>
-      Effect.runPromise(
-        discoverSshHosts({}).pipe(
-          Effect.map((hosts) => ({
-            ok: true as const,
-            hosts: hosts.map(({ alias, hostname, port, source }) => ({
-              name: port === null ? alias : `${alias.includes(":") ? `[${alias}]` : alias}:${port}`,
-              address: hostname,
-              from: source === "ssh-config" ? ("config" as const) : ("known hosts" as const),
-            })),
-          })),
-          Effect.orElseSucceed(() => failure("Your SSH configuration could not be read.")),
-          Effect.provide(NodeServices.layer),
-        ),
-      ),
+    sshHosts: async () => {
+      const hosts = await (await import("./ssh-hosts.ts")).knownHosts();
+      return hosts === null
+        ? failure("Your SSH configuration could not be read.")
+        : { ok: true, hosts };
+    },
     addSsh: (host) => {
       const state = createSignal<SshSetupState>({
         state: "running",

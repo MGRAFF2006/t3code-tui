@@ -94,6 +94,7 @@ export function createOverviewAtom(input: {
     return session !== null && sessionGrantsScope(session, scope);
   };
   let localId: string | undefined;
+  let lookedFor = -1;
   let runningTerminals: ReadonlySet<string> = new Set();
   const runningTerminalsAtom = Atom.make((get) => {
     const running = new Set<string>();
@@ -161,9 +162,13 @@ export function createOverviewAtom(input: {
         });
       return shown;
     }
+    const environmentIds = [...enabledEnvironmentIds(catalog)];
     // The first start of a server writes its id, which can be after this client started.
-    localId ??= input.localId();
-    const hosts = [...enabledEnvironmentIds(catalog)].map((environmentId): Host => {
+    if (localId === undefined && environmentIds.length !== lookedFor) {
+      lookedFor = environmentIds.length;
+      localId = input.localId();
+    }
+    const hosts = environmentIds.map((environmentId): Host => {
       const view = get(atoms.presentations.presentationAtom(environmentId));
       const label =
         view?.serverConfig?.environment.label ??
