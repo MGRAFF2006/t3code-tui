@@ -57,7 +57,7 @@ it("sends, queues while the agent works, and stops with two presses", async () =
   await test.play("Then the filter<enter>");
   expect(test.screen.text()).toMatch(/Then the filter +queued/u);
   await test.play("<ctrl+c>");
-  expect(hints(test)).toContain("Stop this turn? ^C again does it.");
+  expect(hints(test)).toContain("Stop this turn and pause 1 queued me");
   await test.play("<ctrl+c>");
   expect(test.screen.text()).toContain("Paused. 1 queued message waits");
   await test.play("<escape><escape>");
@@ -605,4 +605,37 @@ it("tells the machines when nobody looks at the terminal, and once when somebody
   await test.send({ type: "focus", focused: false });
   await test.play("<down>");
   expect(attend).toHaveBeenLastCalledWith(true);
+});
+
+it("goes back and forward through threads and pages, and Esc keeps its meaning", async () => {
+  const test = createTestApp();
+  const place = () => test.app.page().key;
+  await test.play("<ctrl+k>go back");
+  expect(test.screen.text()).toContain("There is nothing before this.");
+  await test.play("<escape><enter>");
+  const first = place();
+  await test.play("<ctrl+k>member<enter>");
+  const second = place();
+  await test.play("<ctrl+d>");
+  const diff = place();
+  await test.play("<ctrl+k>environments<enter>");
+  expect(new Set([first, second, diff, place()]).size).toBe(4);
+  await test.play("<ctrl+k>go back<enter>");
+  expect(place()).toBe(diff);
+  await test.play("<ctrl+k>go back<enter>");
+  expect(place()).toBe(second);
+  await test.play("<ctrl+k>go back<enter>");
+  expect(place()).toBe(first);
+  await test.play("<ctrl+k>go forward<enter>");
+  expect(place()).toBe(second);
+  // Something new ends what was forward.
+  await test.play("<ctrl+k>projects<enter>");
+  await test.play("<ctrl+k>go forward");
+  expect(test.screen.text()).toContain("There is nothing after this.");
+  await test.play("<escape><escape>");
+  expect(place()).toBe(second);
+  await test.play("<escape><escape>");
+  expect(place()).toBe("threads");
+  await test.play("<ctrl+k>go back<enter>");
+  expect(place()).toBe("projects");
 });

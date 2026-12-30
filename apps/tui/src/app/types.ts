@@ -387,6 +387,11 @@ export interface App {
   /** The table, for sheets that are made from it. */
   readonly table: ActionTable;
   readonly history: ThreadHistory;
+  /** Through the threads and pages that were open, as in a browser. */
+  readonly trail: {
+    readonly possible: (by: 1 | -1) => boolean;
+    readonly go: (by: 1 | -1) => void;
+  };
   /** What Ctrl+Z takes back. */
   readonly undo: {
     readonly possible: () => boolean;

@@ -18,7 +18,7 @@ import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
-import type { App, Clock, Page, Sheet } from "../types.ts";
+import type { Action, App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
@@ -27,6 +27,7 @@ import { openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
 import { createStack } from "./stack.ts";
 import { createSteadyMark } from "./steady-mark.ts";
 import { actionFor, createTable, hintsOf } from "./table.ts";
+import { createTrail, type Visit } from "./trail.ts";
 import { createUndo, pageOf, undoneWords } from "./undo.ts";
 
 const SECOND = 1_000;
@@ -100,6 +101,40 @@ export function createApp(options: AppOptions): RunningApp {
   const actsOnRow = (event: TerminalEvent) =>
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
+  /** The action that runs right now. A page it opens can be opened by it again. */
+  let opening: string | null = null;
+  const openedBy = new WeakMap<Page, string>();
+  /** What acts on a marked row, or only somewhere, would open something else the next time. */
+  const remembered = (action: Action): Action =>
+    action.on !== undefined || action.where !== undefined
+      ? action
+      : {
+          ...action,
+          run: (given, key) => {
+            const before = opening;
+            opening = action.id;
+            try {
+              action.run(given, key);
+            } finally {
+              opening = before;
+            }
+          },
+        };
+  const visitOf = (page: Page | null): Visit | null => {
+    if (!page) return null;
+    const { key } = page;
+    const thread = page.thread?.() ?? null;
+    if (thread && key === `thread:${keyOf(thread)}`) return { key, thread, action: null };
+    const action = openedBy.get(page);
+    return action === undefined ? null : { key, thread, action };
+  };
+  const trail = createTrail(
+    ({ thread }) =>
+      thread === null ||
+      client.overview
+        .get()
+        .hosts.some(({ environmentId }) => environmentId === thread.environmentId),
+  );
   const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
 
   const configure = () =>
@@ -180,6 +215,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     push: (page) => {
       app.closeSheets();
+      if (opening !== null) openedBy.set(page, opening);
       stack.push(page);
       redraw();
     },
@@ -301,9 +337,22 @@ export function createApp(options: AppOptions): RunningApp {
     quit: options.quit,
     table: createTable(
       () => app,
-      areas({ columns: () => terminal.columns, folder: options.folder }),
+      areas({ columns: () => terminal.columns, folder: options.folder }).map((area) => ({
+        ...area,
+        actions: area.actions.map(remembered),
+      })),
     ),
     history: { keys: () => visited },
+    trail: {
+      possible: (by) => trail.next(by) !== null,
+      go: (by) => {
+        const visit = trail.step(by);
+        if (!visit) return;
+        if (visit.thread) app.openThread(visit.thread);
+        if (visit.action !== null) app.table.run(visit.action);
+        else app.focusPage();
+      },
+    },
     undo: {
       possible: () => undo.next(active()) !== null,
       push: (run, about) =>
@@ -425,6 +474,7 @@ export function createApp(options: AppOptions): RunningApp {
     const wide = top?.place === "wide";
     const full = top?.place === "full" && !inList;
     const before = stack.before();
+    trail.at(visitOf(top));
     const bottom = noticeRows(width);
     const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
