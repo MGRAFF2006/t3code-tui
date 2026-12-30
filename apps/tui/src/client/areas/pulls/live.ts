@@ -39,6 +39,17 @@ export function createPullRequests(services: Asker): PullRequestArea {
   const { atoms, registry, hostLabel } = services;
   const { pullRequests } = atoms;
   const lists = openLists();
+  /** The server answers from memory for a minute. Whoever asks again wants what the forge has now. */
+  const forget = (ref: PullRequestRef) =>
+    act(
+      services,
+      pullRequests.invalidate,
+      ref.environmentId,
+      { reference: referenceOf(ref) },
+      NOT_DONE,
+    );
+  /** The newest commit whose changes were read last, for each pull request. */
+  const readHeads = new Map<string, string>();
 
   const pullRequest = (ref: PullRequestRef): PullRequest => {
     const { environmentId } = ref;
@@ -400,7 +411,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
           current: isOnPullRequestHead,
         };
       },
-      refresh,
+      refresh: () => void forget(ref).then(refresh),
       close: () => {
         clearTimeout(timer);
         stop();
@@ -409,9 +420,34 @@ export function createPullRequests(services: Asker): PullRequestArea {
   };
 
   /** Reads page after page; the forge answers no diff of more than 300 files in one. */
-  const readDiff = async (ref: PullRequestRef, commit?: string): Promise<Answer<Loaded>> => {
+  /** `round` goes up each time the same diff is read again. */
+  const readDiff = async (
+    ref: PullRequestRef,
+    commit: string | undefined,
+    round: number,
+  ): Promise<Answer<Loaded>> => {
     const { environmentId } = ref;
-    const input = { ...referenceOf(ref), ...(commit === undefined ? {} : { commit }) };
+    const reference = referenceOf(ref);
+    const detailAtom = pullRequests.detail({ environmentId, input: reference });
+    let head = Option.getOrNull(AsyncResult.value(registry.get(detailAtom)))?.headSha;
+    if (commit === undefined) {
+      if (head === undefined) {
+        const detail = await askQuery(services, detailAtom, environmentId, UNREADABLE);
+        if (!detail.ok) return detail;
+        head = detail.value.headSha;
+      }
+      const key = JSON.stringify([environmentId, reference]);
+      const before = readHeads.get(key);
+      if (round > 0 || (before !== undefined && before !== head)) await forget(ref);
+      if (head !== undefined) readHeads.set(key, head);
+    }
+    const input = {
+      ...reference,
+      ...(commit === undefined
+        ? // Without it the changes of an earlier push come from this client's own memory.
+          { cacheHeadSha: `${head ?? ""}${round > 0 ? `#${round}` : ""}` }
+        : { commit }),
+    };
     const files: Array<DiffFile> = [];
     const texts = new Map<string, string>();
     let truncated = false;
@@ -471,12 +507,14 @@ export function createPullRequests(services: Asker): PullRequestArea {
   return {
     pullRequests: (search) => lists.track(openPullRequestList(services, search)),
     pullRequest,
-    pullRequestDiff: (ref, commit) =>
-      createDiff(
+    pullRequestDiff: (ref, commit) => {
+      let round = -1;
+      return createDiff(
         commit === undefined
           ? { kind: "pull request", number: ref.number }
           : { kind: "commit", sha: commit },
-        () => readDiff(ref, commit),
-      ),
+        () => readDiff(ref, commit, (round += 1)),
+      );
+    },
   };
 }
