@@ -3,6 +3,7 @@ import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import type { TerminalEvent } from "../../term/types.ts";
+import { mouse } from "../../ui/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { at, behind, createScene, entry, type Scene } from "./scene.ts";
 import * as scenes from "./scenes.ts";
@@ -327,6 +328,22 @@ it("stops counting what ran when the machine went away", async () => {
   await test.pass(30_000);
   expect(running()).toBe(before);
   expect(test.screen.text()).toContain("Reconnecting to homelab-dev");
+});
+
+it("selects text without bar, symbols and wraps, and a click selects nothing", async () => {
+  const test = await open(scenes.reading());
+  const from = test.screen.find("Fixed. The drift")!;
+  const to = test.screen.find("stores when")!;
+  await test.send(mouse("press", from.x, from.y));
+  await test.send(mouse("drag", to.x + 5, to.y));
+  await test.send(mouse("release", to.x + 5, to.y));
+  await test.play("<ctrl+c>");
+  expect(test.screen.copied[0]).toMatch(/^Fixed\. The drift[^\n▎]* It now stores?$/u);
+  test.screen.click(from.x, from.y);
+  await test.pass(0);
+  expect(test.screen.renderer.selection.text()).toBeNull();
+  // The click put the bar there.
+  expect(test.screen.row(from.y)[0]).toBe("▎");
 });
 
 describe("the box", () => {
