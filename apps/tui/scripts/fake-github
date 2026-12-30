@@ -7,6 +7,7 @@
  *   apps/tui/scripts/fake-github <new project dir>    until Ctrl-C; writes <dir>.env
  *   source <dir>.env; t3 project add <dir>; t3 serve  a server that knows the host
  *
+ * FORGE_STACK=3,4,5 makes a stack of these pull requests, the lowest first. Without it the host knows no stacks.
  * FORGE_LOG names a file that gets one line per request. #1 is by somebody else, #2 to #5 are yours, #12 and #19 are
  * issues. The remote only gives files out, so a push fails.
  */
@@ -19,6 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const core = path.join(root, "scripts/metrics/core");
 const state = path.join(here, "fake-github-state.ts");
+const stack = (process.env.FORGE_STACK ?? "").split(",").filter(Boolean).map(Number);
 const log = path.resolve(process.env.FORGE_LOG ?? "/dev/null");
 
 /** Changes a source file of T3 at places that have to be there, so that a new version of it is noticed. */
@@ -37,7 +39,7 @@ const host = patched(path.join(core, "forge.ts"), [
     "import { run, ScenarioError }",
     `import * as NodeFS from "node:fs";\nimport { makeState } from ${JSON.stringify(state)};\nimport { run, ScenarioError }`,
   ],
-  ["  const actor = {", "  const own = makeState(OWNER);\n  const actor = {"],
+  ["  const actor = {", `  const own = makeState(OWNER, ${JSON.stringify(stack)});\n  const actor = {`],
   [
     '    return {\n      __typename: "PullRequest",',
     '    return own.node(pr.number, {\n      __typename: "PullRequest",',
@@ -52,6 +54,10 @@ const host = patched(path.join(core, "forge.ts"), [
   [
     "if (detail === undefined || byNumber?.number !== 1) return undefined;\n          data[`${prefix}repository`] = { pullRequest: activity",
     "if (detail === undefined || byNumber === undefined) return undefined;\n          data[`${prefix}repository`] = { pullRequest: activity",
+  ],
+  [
+    '    if (path === "user")\n',
+    '    const stacks = path.includes("/stacks") && own.stacks(Number(search.get("pull_request") ?? "0"), pullRequests);\n    if (stacks) return path.endsWith("/stacks") ? stacks : stacks[0];\n    if (path === "user")\n',
   ],
   // T3 asks for the author's picture by now.
   [

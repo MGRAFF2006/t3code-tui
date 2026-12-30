@@ -183,6 +183,7 @@ export function pullRequestDetails(
       react: capabilities.reactions === true,
       markViewed: capabilities.viewedFiles !== undefined,
       artifacts: capabilities.artifacts === true,
+      stacks: capabilities.stacks === true,
     },
   };
 }

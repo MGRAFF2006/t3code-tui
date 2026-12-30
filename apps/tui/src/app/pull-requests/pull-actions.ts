@@ -209,12 +209,12 @@ export const pullActions: ReadonlyArray<Action> = [
   act("pull.merge", "Merge", ["squash", "rebase"], {
     can: mergeable,
     row: (row) => isOpenRow(row) && !row.draft,
-    run: (app, pull) => openMerge(app, pull),
+    run: (app, pull) => void openMerge(app, pull),
   }),
   act("pull.autoMerge", "Merge once everything passed", ["auto-merge", "automatic"], {
     can: ({ can }) => can.actions.includes("enable-auto-merge"),
     row: () => false,
-    run: (app, pull) => openMerge(app, pull, "enable-auto-merge"),
+    run: (app, pull) => void openMerge(app, pull, "enable-auto-merge"),
   }),
   {
     id: "pull.work",

@@ -14,8 +14,8 @@ const BLOCKED: Readonly<Record<PullRequestStackMergeBlocker, string>> = {
   "missing-revisions": "The forge did not say what is newest in the stack. ^R reads it again.",
 };
 
-export function stackOf(stack: PullRequestStack, number: number, canMerge: boolean): Stack {
-  const scope = pullRequestStackMergeScope(stack, number);
+export function stackOf(stack: PullRequestStack, number: number, asOne: boolean): Stack {
+  const { layers, blocker } = pullRequestStackMergeScope(stack, number);
   return {
     number: stack.number,
     base: stack.base,
@@ -26,13 +26,21 @@ export function stackOf(stack: PullRequestStack, number: number, canMerge: boole
       draft: isDraft === true,
       headSha: headSha ?? null,
     })),
-    merges: canMerge ? scope.layers.map((layer) => layer.number) : null,
-    blocked: scope.blocker === null ? null : BLOCKED[scope.blocker],
+    merges: layers.map((layer) => layer.number),
+    asOne,
+    // Only a merge as one names the commits of every layer.
+    blocked:
+      blocker === null || (blocker === "missing-revisions" && !asOne) ? null : BLOCKED[blocker],
   };
 }
 
 /** What a merge names, so that the forge refuses when somebody pushed to one of the layers. */
 export const headsOf = ({ layers, merges }: Stack) =>
   layers.flatMap(({ number, headSha }) =>
-    headSha !== null && merges?.includes(number) ? [{ number, headSha }] : [],
+    headSha !== null && merges.includes(number) ? [{ number, headSha }] : [],
   );
+
+/** Whether a merge would still take along what the person was shown. */
+export const isSameMerge = (seen: Stack, now: Stack): boolean =>
+  seen.merges.join() === now.merges.join() &&
+  JSON.stringify(headsOf(seen)) === JSON.stringify(headsOf(now));

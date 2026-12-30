@@ -160,6 +160,8 @@ export interface PullRequestDetails {
     readonly react: boolean;
     readonly markViewed: boolean;
     readonly artifacts: boolean;
+    /** The forge knows stacks, so a merge has to ask for one first. */
+    readonly stacks: boolean;
   };
 }
 
@@ -174,8 +176,10 @@ export interface Stack {
     readonly draft: boolean;
     readonly headSha: string | null;
   }>;
-  /** The forge merges a layer together with the open ones below it: their numbers. null: it cannot do that. */
-  readonly merges: ReadonlyArray<number> | null;
+  /** What a merge of this one brings in: the open ones below it, and itself. */
+  readonly merges: ReadonlyArray<number>;
+  /** GitHub is asked to merge them as one. Other forges take those below along with a plain merge. */
+  readonly asOne: boolean;
   /** Why these cannot be merged now. */
   readonly blocked: string | null;
 }
@@ -230,7 +234,7 @@ export interface PullRequest extends Signal<PullRequestState> {
       readonly updateMethod?: PullRequestUpdateMethod;
       /** The commit the person decided on. Left out: the newest one this client knows. */
       readonly headSha?: string | null;
-      /** For a merge: the stack the person saw. Without it one that belongs to a stack is not merged. */
+      /** For a merge: the stack the person saw. One that belongs to another, or to one nobody saw, is not merged. */
       readonly stack?: Stack | null;
     },
   ): Promise<Result>;
@@ -270,6 +274,8 @@ export interface PullRequest extends Signal<PullRequestState> {
       }
     | Failure
   >;
+  /** The stack it is in as the forge has it now, or null. */
+  stack(): Promise<{ readonly ok: true; readonly stack: Stack | null } | Failure>;
   /** For the newest commit, a few at a time from page 1. */
   artifacts(
     page: number,

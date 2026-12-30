@@ -13,7 +13,8 @@ const page = (nodes: ReadonlyArray<unknown>) => ({
   pageInfo: { hasNextPage: false, endCursor: null, hasPreviousPage: false, startCursor: null },
   nodes,
 });
-export function makeState(me: string) {
+/** `stack`: pull requests that build on each other, the lowest first. */
+export function makeState(me: string, stack: ReadonlyArray<number> = []) {
   const born = Date.now();
   const url = (kind: string, n: unknown) => `https://bench.test/bench/project/${kind}/${n}`;
   const prs = new Map<number, any>();
@@ -223,6 +224,8 @@ export function makeState(me: string) {
         return { [key]: { pullRequest: nodes(n) } };
       };
       switch (op) {
+        case "PullRequestBaseMergeRules":
+          return { repository: { ...settings, ref: null } };
         case "PullRequestSchema":
           return { __type: { name: "MergeQueue" } };
         case "ReviewThreads":
@@ -397,11 +400,37 @@ export function makeState(me: string) {
           return undefined;
       }
     },
+    /** In GitHub's form, or undefined where stacks are not known. */
+    stacks(n: number, all: ReadonlyArray<{ readonly title?: string; readonly oid: string }>) {
+      if (stack.length === 0) return undefined;
+      // 0: the stack itself was asked for.
+      if (n !== 0 && !stack.includes(n)) return [];
+      return [
+        {
+          number: 1,
+          url: url("pull", stack[0]!),
+          base: "main",
+          pull_requests: stack.map((at) => ({
+            number: at,
+            title: pr(at).title ?? `Layer #${at}`,
+            draft: pr(at).draft === true,
+            state: pr(at).state === undefined || pr(at).state === "OPEN" ? "open" : "closed",
+            merged_at: pr(at).state === "MERGED" ? iso(Date.now()) : null,
+            head: { ref: `layer-${at}`, sha: all[at - 1]!.oid },
+          })),
+        },
+      ];
+    },
     rest(method: string, path: string, body: any): { status: number; body: unknown } | undefined {
       const m = /^repos\/bench\/project\/(pulls|issues)(?:\/(\d+))?(?:\/(.+))?$/.exec(path);
       if (!m) return undefined;
       const n = Number(m[2]);
       const ok = (value: unknown) => ({ status: 200, body: value });
+      if (m[1] === "pulls" && m[3] === "merge-async") {
+        for (const at of stack.slice(0, stack.indexOf(n) + 1))
+          Object.assign(pr(at), { state: "MERGED", method: body.merge_method });
+        return ok({ status: "merged", details: {} });
+      }
       if (m[1] === "pulls" && m[3] === "requested_reviewers") {
         const s = new Set<string>(pr(n).reviewers);
         for (const r of body.reviewers ?? []) method === "POST" ? s.add(r) : s.delete(r);

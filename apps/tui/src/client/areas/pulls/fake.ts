@@ -46,6 +46,7 @@ const STACK: Stack = {
     },
   ],
   merges: [41, 43],
+  asOne: false,
   blocked: null,
 };
 
@@ -235,6 +236,7 @@ function start(project: Project, now: number) {
         react: true,
         markViewed: true,
         artifacts: number === 41,
+        stacks: number === 43,
       },
     };
   };
@@ -446,6 +448,11 @@ export function fakePulls(
               : `/home/mathis/.t3/worktrees/scoreboard/pr-${ref.number}`,
           current: true,
           branch: row?.branch ?? "main",
+        })),
+      stack: () =>
+        simulation.act("pulls.stack", ref.environmentId, () => ({
+          ok: true as const,
+          stack: ref.number === 43 ? STACK : null,
         })),
       artifacts: () =>
         simulation.act("pulls.artifacts", ref.environmentId, () => ({
