@@ -30,9 +30,11 @@ export async function withAll(
     readonly undo?: (row: ThreadRow) => Promise<Result>;
     /** `settled`. */
     readonly words: string;
+    /** What `^Z` cannot bring back. */
+    readonly loses?: string | undefined;
   },
 ): Promise<void> {
-  const { can, run, undo, words } = input;
+  const { can, run, undo, words, loses } = input;
   const able = rows.filter((row) => can(row) === true);
   const results = await app.busy(
     `${able.length} threads`,
@@ -42,10 +44,15 @@ export async function withAll(
   // What did not work stays ticked, so that it can be tried again.
   listOf(app)?.untick(done);
   if (undo && done.length > 0)
-    app.undo.push(async () => {
-      const undone = await Promise.all(done.map(undo));
-      return undone.find(({ ok }) => !ok) ?? { ok: true };
-    });
+    app.undo.push(
+      async () => {
+        const undone = await Promise.all(done.map(undo));
+        return undone.find(({ ok }) => !ok) ?? { ok: true };
+      },
+      undefined,
+      loses &&
+        `${done.length === 1 ? "The thread is" : `${done.length} threads are`} back, ${loses}.`,
+    );
   const failed = results.find(({ result }) => !result.ok);
   const refused = rows.find((row) => can(row) !== true);
   const reason =
@@ -56,5 +63,6 @@ export async function withAll(
         : null;
   const count = `${done.length === rows.length ? `${done.length}` : `${done.length} of ${rows.length}`} threads ${words}`;
   if (reason !== null) app.fail(`${count}. ${reason}`);
-  else app.say(undo ? `${count}. ^Z undoes` : `${count}.`);
+  else if (!undo) app.say(`${count}.`);
+  else app.say(loses ? `${count}. ^Z brings them back ${loses}` : `${count}. ^Z undoes`);
 }

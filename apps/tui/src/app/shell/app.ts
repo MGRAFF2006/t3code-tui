@@ -383,7 +383,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     undo: {
       possible: () => undo.next(active()) !== null,
-      push: (run, about) => acting.push(run, about),
+      push: (run, about, undone) => acting.push(run, about, undone),
       run: () => acting.takeBack(),
     },
   };

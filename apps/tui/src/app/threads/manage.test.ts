@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
+import type { ThreadRow } from "../../client/types.ts";
 import { createTestApp } from "../testing.ts";
 import { asMarkdown } from "./export.ts";
 
@@ -165,7 +166,7 @@ it("moves a whole group among the groups, and gives it a colour for the other ap
   ).toBe("teal");
 });
 
-it("asks before archiving ends what runs in a terminal of the thread, and only then", async () => {
+it("asks before archiving closes a terminal, by its name, and does not promise it back", async () => {
   const client = createFakeClient();
   const thread = client.overview
     .get()
@@ -185,10 +186,65 @@ it("asks before archiving ends what runs in a terminal of the thread, and only t
   expect(test.screen.text()).toMatch(/“sleep 777” runs in a terminal of this\s+thread/u);
   await test.play("n");
   expect(test.app.rowOf(thread.ref)?.shelf).toBe("active");
-  // A shell that only waits needs no word.
+  // One that only waits loses its text too.
   terminals.set({ terminals: [{ ...shell, label: "Terminal 1", running: false }] });
   await test.play("<ctrl+k>archive thread<enter>");
+  expect(test.screen.text()).toMatch(/The terminal “Terminal 1” of this thread is open/u);
+  await test.play("y");
   expect(test.app.rowOf(thread.ref)).toBe(null);
+  expect(test.screen.text()).toContain("^Z brings it back without its terminals");
+  await test.play("<ctrl+z>");
+  expect(test.app.rowOf(thread.ref)?.shelf).toBe("active");
+  expect(test.screen.text()).toMatch(/“Move member.*” is back, without its terminals\./u);
+  // An ended shell is no reason to ask, and then everything does come back.
+  terminals.set({ terminals: [{ ...shell, running: false, ended: true }] });
+  await test.play("<ctrl+k>archive thread<enter>");
+  expect(test.app.rowOf(thread.ref)).toBe(null);
+  expect(test.screen.text()).toContain("^Z undoes");
+});
+
+it("names the terminals of all ticked threads, and deleting leads to the same question", async () => {
+  const client = createFakeClient();
+  const [one, two] = client.overview.get().threads.filter((row) => row.runningSince === null);
+  const shell = (row: ThreadRow, label: string, running: boolean) => ({
+    ref: row.ref,
+    id: label,
+    label,
+    folder: "/",
+    running,
+    ended: false,
+    updatedAt: 0,
+  });
+  const terminals = createSignal({
+    terminals: [
+      shell(one!, "vite", true),
+      shell(two!, "sleep 9", true),
+      shell(two!, "Terminal 2", false),
+    ],
+  });
+  const test = createTestApp({ client: { ...client, terminals }, size: [100, 30] });
+  const tick = async (wanted: ThreadRow) => {
+    await test.play("<home>");
+    for (let at = 0; at < 20 && test.app.target()?.key !== wanted.key; at += 1)
+      await test.play("<down>");
+    await test.play("v");
+  };
+  await tick(one!);
+  await tick(two!);
+  await test.play("<ctrl+k>archive thread<enter>");
+  const asked = test.screen.text().replace(/\s+/gu, " ");
+  expect(asked).toContain("“vite” and “sleep 9” run in terminals of these threads.");
+  expect(asked).toContain("1 other terminal is open there.");
+  await test.play("n", "<ctrl+k>delete thread<enter>", "a");
+  expect(test.screen.text()).toContain("Archive 2 threads?");
+  await test.play("y");
+  await test.pass(100);
+  expect(test.screen.text()).toContain(
+    "2 threads archived. ^Z brings them back without their terminals",
+  );
+  await test.play("<ctrl+z>");
+  await test.pass(100);
+  expect(test.screen.text()).toContain("2 threads are back, without their terminals.");
 });
 
 it("asks also when only this program knows yet that somebody typed into a terminal", async () => {

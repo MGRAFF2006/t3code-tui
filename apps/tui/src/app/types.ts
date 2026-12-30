@@ -427,6 +427,8 @@ export interface App {
       readonly about?: string;
       /** What an undo takes back, in a word: `Settle`. */
       readonly undoes?: string;
+      /** What is said after an undo that does not bring back everything. */
+      readonly undone?: string;
       /** What the status rule says when the answer takes its time. */
       readonly busy?: string;
       /** From a form that stays open: its last row tries again, with what was put right. */
@@ -456,7 +458,8 @@ export interface App {
      * `about` is the thread whose row is marked again afterwards. Without one the step belongs to the page that is open,
      * and is only taken back there. What is said next names it.
      */
-    readonly push: (step: () => Promise<Result>, about?: string) => void;
+    /** `undone`: what is said afterwards, where not everything is as it was. */
+    readonly push: (step: () => Promise<Result>, about?: string, undone?: string) => void;
   };
   /** Two presses of a key, Ctrl+C if none is named: the first says what the second will do. */
   readonly arm: (words: string, run: () => void, still: () => boolean, key?: string) => void;

@@ -66,6 +66,7 @@ export function createActing(host: {
         run: done.undo,
         about: done.about,
         undoes: done.undoes,
+        undone: done.undone,
         said: done.say ?? null,
         page: pageOf(from),
         visit,
@@ -78,11 +79,12 @@ export function createActing(host: {
 
   return {
     act: (work, done) => act(work, done),
-    push: (run, about) =>
+    push: (run, about, undone) =>
       undo.push({
         run,
         about,
         undoes: undefined,
+        undone,
         said: null,
         page: pageOf(app.page()),
         visit: visitNow(),

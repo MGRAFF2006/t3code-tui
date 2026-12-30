@@ -1,5 +1,6 @@
 /** Keeping order in the list: pins and places, archive, titles, and what can be copied. */
 import type { Result, ThreadRow } from "../../client/types.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import { count } from "../format.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { confirmed } from "../confirm.ts";
@@ -7,9 +8,11 @@ import { mayNot } from "../rights.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
 import type { ThreadList } from "./page.ts";
-import { whatRuns } from "./shells.ts";
+import { whatIsOpen } from "./shells.ts";
 
 const onlyInList = ["list"];
+/** Letters of a title inside of a sentence. */
+const NAMED = 32;
 
 const connected = (app: App, row: ThreadRow): true | string => {
   const refused = mayNot(app, row.ref.environmentId, "orchestration:operate");
@@ -35,11 +38,13 @@ interface Change {
   /** For one thread. */
   readonly say: string;
   readonly undoes: string;
+  /** What `^Z` cannot bring back: `without its terminals`. */
+  readonly loses?: string | undefined;
 }
 /** For the ticked threads, or the one it is about. */
 const change = (
   app: App,
-  { can, run, undo, words, say, undoes }: Change,
+  { can, run, undo, words, say, undoes, loses }: Change,
   after?: (row: ThreadRow) => void,
 ) => {
   const rows = ticked(app);
@@ -49,6 +54,7 @@ const change = (
       run: (row) => run(app, row),
       undo: (row) => undo(app, row),
       words,
+      loses,
     });
     return;
   }
@@ -56,7 +62,8 @@ const change = (
   if (!row) return;
   void app
     .act(() => run(app, row), {
-      say: `${say} ^Z undoes`,
+      say: loses === undefined ? `${say} ^Z undoes` : `${say} ^Z brings it back ${loses}`,
+      ...(loses !== undefined && { undone: `“${shorten(row.title, NAMED)}” is back, ${loses}.` }),
       about: row.key,
       undoes,
       undo: () => undo(app, row),
@@ -104,7 +111,9 @@ const setPin = (app: App, on: boolean) =>
 const leave = (app: App) => () => {
   if (app.page().places().includes("conversation")) app.leave(app.page());
 };
-const archive = (app: App) =>
+const archive = (app: App) => {
+  const rows = meantOf(app);
+  const loses = rows.length > 1 ? "without their terminals" : "without its terminals";
   change(
     app,
     {
@@ -114,9 +123,11 @@ const archive = (app: App) =>
       words: "archived",
       say: "Archived. ^K “Archived threads” has it.",
       undoes: "Archive",
+      ...(whatIsOpen(app, rows) !== null && { loses }),
     },
     leave(app),
   );
+};
 
 /** The ticked threads, or the one it is about. */
 const meantOf = (app: App): ReadonlyArray<ThreadRow> => {
@@ -124,11 +135,11 @@ const meantOf = (app: App): ReadonlyArray<ThreadRow> => {
   const one = app.target();
   return rows.length > 0 ? rows : one ? [one] : [];
 };
-/** What runs in a terminal ends with it, so that is asked whatever the settings say. */
+/** Its terminals end with it, so that is asked whatever the settings say. */
 function askToArchive(app: App): void {
   const rows = meantOf(app);
-  const runs = whatRuns(app, rows);
-  if (runs === null) {
+  const open = whatIsOpen(app, rows);
+  if (open === null) {
     unlessUnasked(app, "archive", () => archive(app));
     return;
   }
@@ -136,7 +147,7 @@ function askToArchive(app: App): void {
   confirmed(
     app,
     `Archive ${several ? count(rows.length, "thread") : rows[0]!.title}?`,
-    `${runs} Archiving ends that, and ^Z only brings the ${several ? "threads" : "thread"} back.`,
+    `${open} Archiving closes ${several ? "their" : "its"} terminals and drops their text. ^Z brings back only the ${several ? "threads" : "thread"}.`,
     `Archive ${several ? "them" : "it"}`,
     () => archive(app),
   );
@@ -151,8 +162,8 @@ function remove(app: App): void {
     void app
       .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
       .then((done) => done && leave(app)());
-  const runs = whatRuns(app, meant);
-  if (rows.length === 0 && runs === null && !app.settings().askBefore.includes("delete")) {
+  const open = whatIsOpen(app, meant);
+  if (rows.length === 0 && open === null && !app.settings().askBefore.includes("delete")) {
     deleteFirst();
     return;
   }
@@ -160,9 +171,9 @@ function remove(app: App): void {
   app.open({
     kind: "choose",
     title: `Delete ${what}?`,
-    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.${runs === null ? "" : ` ${runs} That ends too.`}`,
+    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.${open === null ? "" : ` ${open} What runs there ends, and its text is gone too.`}`,
     answers: [
-      { key: "a", label: "Archive instead", run: () => archive(app) },
+      { key: "a", label: "Archive instead", run: () => askToArchive(app) },
       {
         key: "y",
         label: meant.length === 1 ? "Delete it" : `Delete all ${meant.length}`,

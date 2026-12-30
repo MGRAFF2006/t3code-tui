@@ -10,6 +10,8 @@ export interface Step {
   readonly about: string | undefined;
   /** `Settle` */
   readonly undoes: string | undefined;
+  /** What is said once it is taken back, where that is not all as it was. */
+  readonly undone?: string | undefined;
   /** What was said when it was done. */
   readonly said: string | null;
   readonly page: {
@@ -75,7 +77,11 @@ export function createUndo(): Undo {
 }
 
 /** `Settle of “Refactor the alert rules” undone.` What was said is quoted, or it would read as if it were so now. */
-export function undoneWords({ undoes, said, page, about }: Step, thread: string | null): string {
+export function undoneWords(
+  { undoes, undone, said, page, about }: Step,
+  thread: string | null,
+): string {
+  if (undone !== undefined) return undone;
   const what = (said ?? "").replace(/\s*\^Z.*$/u, "").replace(/\.$/u, "");
   if (undoes !== undefined)
     return thread === null ? `${undoes} undone.` : `${undoes} of “${thread}” undone.`;

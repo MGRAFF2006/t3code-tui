@@ -69,8 +69,10 @@ Everything else lives in `apps/tui`.
 - **Archive a thread and leave its terminals.** On archiving and on deleting T3 closes all of them at once, whatever runs there,
   and drops their text (`terminal.cleanup` in `orchestration-v2/EffectWorker.ts`, with `deleteHistory`). Tried on 2026-12-30 with
   `sleep` in a terminal, a few seconds, a minute and a good minute and a half after its start: the process was gone within two seconds, whether its page
-  was open or not, and `^Z` brings back the thread with an empty terminal. So we ask before, by the name of the command. Settling
-  is different: it closes idle terminals and those of scripts that ask for it, and a running command goes on.
+  was open or not, and `^Z` brings back the thread with an empty terminal. So we ask before whenever a terminal is
+  open, by its name, and `^Z` says that the thread is back without its terminals. Settling is different (`closeOnSettle` in
+  `terminal/Manager.ts`): T3 looks at the processes in that moment, closes only terminals at their prompt and those of scripts
+  with “Ends when settled”, and keeps their text. A running command goes on, so settling does not ask.
 
 ## Licences of what the program contains
 
