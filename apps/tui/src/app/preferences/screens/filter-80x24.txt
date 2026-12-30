@@ -23,7 +23,7 @@
 
  1 changed ──────────────────────────────────────────────────────────── 6 of 16
  Usually off.  A sound or a mark at the tab, as your terminal does it.
- ↑↓ move   Enter change   x default   f filter   Esc back            ? all keys
+ ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaa   bbbbbbbbbbbbb                                         ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
  bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
  bbbbbbbbbbbbbb
- aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb            abbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbbbbbbb   aaabbbbb          abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

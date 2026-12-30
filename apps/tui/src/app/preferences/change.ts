@@ -1,18 +1,21 @@
 /** What Enter on a setting does, on the page and from Ctrl+K. */
 import { SYMBOLS } from "../../ui/icons.ts";
 import type { App } from "../types.ts";
-import { settingOf } from "./sources.ts";
-import type { Scope, Setting } from "./types.ts";
+import type { Done, Setting } from "./types.ts";
 
 const KEYS = 9;
 
-/** Values can come from somewhere else and take a moment, so what is said is read again. */
-const say = (app: App, scope: Scope, { id, name }: Setting) => {
-  const now = settingOf(app, scope.key, id);
-  if (now) app.say(`${name}: ${now.value}`);
+/** Says the new value once it is there. */
+const say = (app: App, { name }: Setting, value: string, done: Done) => {
+  const words = () => app.say(`${name}: ${value}`);
+  if (done === undefined) words();
+  else
+    void done.then((ok) => {
+      if (ok) words();
+    });
 };
 
-export function changeSetting(app: App, scope: Scope, setting: Setting): void {
+export function changeSetting(app: App, setting: Setting): void {
   const { change, name, locked } = setting;
   if (locked != null) {
     app.fail(locked);
@@ -20,8 +23,7 @@ export function changeSetting(app: App, scope: Scope, setting: Setting): void {
   }
   if (change.kind === "open") change.run();
   else if (change.kind === "flip") {
-    change.set();
-    say(app, scope, setting);
+    say(app, setting, change.to, change.set());
   } else if (change.kind === "text")
     app.open({
       kind: "ask",
@@ -30,10 +32,13 @@ export function changeSetting(app: App, scope: Scope, setting: Setting): void {
       placeholder: change.placeholder,
       text: change.text,
       enter: "keep",
+      ...(change.lines === true && { multiline: true }),
       run: (text) => {
-        const problem = change.set(text);
-        if (problem === null) say(app, scope, setting);
-        return problem;
+        const done = change.set(text);
+        if (typeof done === "string") return done;
+        const line = text.trim().split("\n")[0] ?? "";
+        say(app, setting, line === "" ? setting.usual : line, done ?? undefined);
+        return null;
       },
     });
   else {
@@ -42,8 +47,7 @@ export function changeSetting(app: App, scope: Scope, setting: Setting): void {
       ...choice,
       label: `${choice.label}${choice.on ? `  ${SYMBOLS.done}` : ""}`,
       run: () => {
-        choice.set();
-        say(app, scope, setting);
+        say(app, setting, choice.label, choice.set());
       },
     }));
     if (choices.length <= KEYS)
@@ -71,11 +75,10 @@ export function changeSetting(app: App, scope: Scope, setting: Setting): void {
   }
 }
 
-export function resetSetting(app: App, scope: Scope, setting: Setting): void {
+export function resetSetting(app: App, setting: Setting): void {
   if (!setting.changed) {
     app.say(`${setting.name} already is as usual.`);
     return;
   }
-  setting.reset();
-  say(app, scope, setting);
+  say(app, setting, setting.usual, setting.reset());
 }

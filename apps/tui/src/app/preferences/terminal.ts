@@ -28,7 +28,7 @@ function one<K extends Key>(
     changed: now !== usual,
     change:
       values.length === 2 && other
-        ? { kind: "flip", set: () => set(other[0]) }
+        ? { kind: "flip", to: other[1], set: () => set(other[0]) }
         : {
             kind: "choose",
             choices: () =>
@@ -247,7 +247,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       value: editor ?? "asks",
       usual: "asks",
       changed: editor !== null,
-      change: { kind: "flip", set: () => app.change({ editor: null }) },
+      change: { kind: "flip", to: "asks", set: () => app.change({ editor: null }) },
       locked: editor === null ? "Choose one with “Open in editor” on a file." : null,
       reset: () => app.change({ editor: null }),
     },

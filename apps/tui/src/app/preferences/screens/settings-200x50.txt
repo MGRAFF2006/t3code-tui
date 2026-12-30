@@ -49,7 +49,7 @@
                                                         │
 ────────────────────────────────────────────────────────│───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 16 settings ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
- ↑↓ move   Enter change   x default   f filter   Esc back                                                                                                                                    ? all keys
+ ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaa   ddddddddddddd                                                                     eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -100,7 +100,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd cccccccccccccccccc
            dddddddd                                     c                  dddddddddddddd
- aaddddd   aaaaaddddddd   adddddddd   addddddd   aaaddddd                                                                                                                                    addddddddd
+ aaddddd   aaaaaddddddd   adddddddd   addddddddd   addddddd   aaaddddd                                                                                                                       addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke

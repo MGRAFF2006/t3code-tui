@@ -49,6 +49,9 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
     stop();
     key = next;
     state = LIST_START;
+    // What was looked for there may not exist here.
+    filter = null;
+    typing = false;
     stop = scope().subscribe?.(() => app.redraw("data")) ?? (() => {});
     app.redraw();
   };
@@ -69,7 +72,7 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
   };
   const change = () => {
     const now = setting();
-    if (now) changeSetting(app, scope(), now);
+    if (now) changeSetting(app, now);
   };
   show(start);
 
@@ -125,7 +128,7 @@ export function createSettingsPage(app: App, start: string | null = null): Setti
     change,
     reset: () => {
       const now = setting();
-      if (now) resetSetting(app, scope(), now);
+      if (now) resetSetting(app, now);
     },
     canSwitch: () => scopesOf(app).length > 1,
     switchScope: () => {

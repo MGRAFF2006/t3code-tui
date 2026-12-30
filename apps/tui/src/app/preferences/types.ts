@@ -4,24 +4,29 @@
  */
 import type { App } from "../types.ts";
 
+/** What is kept elsewhere takes a moment: true once it is there. Failures were said by then. */
+export type Done = void | Promise<boolean>;
+
 export interface Choice {
   readonly label: string;
   readonly note?: string;
   readonly on: boolean;
-  readonly set: () => void;
+  readonly set: () => Done;
 }
 
 /** What Enter does. */
 export type Change =
   /** Two values: Enter takes the other one. */
-  | { readonly kind: "flip"; readonly set: () => void }
+  | { readonly kind: "flip"; readonly to: string; readonly set: () => Done }
   | { readonly kind: "choose"; readonly choices: () => ReadonlyArray<Choice> }
   | {
       readonly kind: "text";
       readonly text: string;
       readonly placeholder: string;
+      /** Prose over several lines. */
+      readonly lines?: boolean;
       /** Returns a sentence when the text cannot be used. */
-      readonly set: (text: string) => string | null;
+      readonly set: (text: string) => string | null | Promise<boolean>;
     }
   /** A list of its own, one Enter deeper. */
   | { readonly kind: "open"; readonly run: () => void };
@@ -43,7 +48,7 @@ export interface Setting {
   /** What `x` brings back, in words: `off`, or `on, from homelab-dev`. */
   readonly usual: string;
   readonly change: Change;
-  readonly reset: () => void;
+  readonly reset: () => Done;
   /** Why it does nothing here now. It can still be changed. */
   readonly idle?: string | null;
   /** Why it cannot be changed. */
@@ -55,6 +60,8 @@ export interface Scope {
   readonly key: string;
   readonly name: string;
   readonly note?: string;
+  /** False: Ctrl+K does not list each of its settings. */
+  readonly named?: boolean;
   readonly settings: () => ReadonlyArray<Setting>;
   /** In place of the rows while they are not there. */
   readonly problem?: () => string | null;
