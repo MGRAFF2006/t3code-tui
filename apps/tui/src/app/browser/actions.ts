@@ -8,12 +8,14 @@ const pageOf = (app: App): BrowserPage | null => {
   const page = app.page();
   return page.places().includes("browser") ? (page as BrowserPage) : null;
 };
-/** The thread of the page, that of the marked device, or the one that is open or marked. */
+/** The thread of the page, that of the marked device, the one that is open or marked, or that was open last. */
 const threadOf = (app: App): ThreadRef | null => {
   const page = app.page();
   if (page.places().includes("devices"))
     return (page as DevicesPage).device()?.device.openIn ?? null;
-  return page.thread?.() ?? app.target()?.ref ?? null;
+  const last = app.history.keys()[0];
+  const visited = app.overview().threads.find(({ key }) => key === last)?.ref;
+  return page.thread?.() ?? app.target()?.ref ?? visited ?? null;
 };
 const NONE = "Open a thread first.";
 
@@ -61,7 +63,10 @@ export const browserActions: ReadonlyArray<Action> = [
     terms: ["preview", "address"],
     on: "browser",
     where: ["browser"],
-    when: (app) => pageOf(app) !== null,
+    when: (app) => {
+      const page = pageOf(app);
+      return page !== null && (page.previews.get().problem ?? true);
+    },
     run: (app) => pageOf(app)?.create(),
   },
   {

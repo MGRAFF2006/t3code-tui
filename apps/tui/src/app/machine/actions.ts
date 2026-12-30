@@ -121,7 +121,10 @@ export const machineActions: ReadonlyArray<Action> = [
     terms: ["reclaim", "compact"],
     on: "storage",
     where: ["storage"],
-    when: (app) => storageOf(app)?.live().get().database?.command != null,
+    when: (app) => {
+      const database = storageOf(app)?.live().get().database;
+      return database?.command != null && database.reclaimable > 0;
+    },
     run: (app) => {
       const command = storageOf(app)?.live().get().database?.command;
       if (command) app.copy(command, "Command");

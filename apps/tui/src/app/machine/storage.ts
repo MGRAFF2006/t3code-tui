@@ -46,9 +46,13 @@ function cleanupPieces(cleanup: Cleanup, now: number): ReadonlyArray<Piece<About
     part(
       "cleanup",
       (width) =>
-        paragraph(words.join(", "), width, {
-          right: [quiet(since === "now" ? "just now" : `${since} ago`)],
-        }),
+        paragraph(
+          removed + kept + failed === 0 ? "There was nothing to clean up." : words.join(", "),
+          width,
+          {
+            right: [quiet(since === "now" ? "just now" : `${since} ago`)],
+          },
+        ),
       { tight: true, stop: true },
     ),
     ...entries.map(({ what, result, why }, index) =>

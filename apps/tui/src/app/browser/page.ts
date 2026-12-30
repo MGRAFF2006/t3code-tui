@@ -148,7 +148,11 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
     marked: () => [...(item() ? [item()!.kind] : []), "browser"],
     hints: (): ReadonlyArray<HintEntry> => [
       "page.step",
-      { id: "page.enter", label: item() ? "your browser" : "open one" },
+      ...(item()
+        ? [{ id: "page.enter", label: "your browser" }]
+        : list.mark() === NEW
+          ? [{ id: "page.enter", label: "open one" }]
+          : []),
       ...(item() ? ["browser.close", "page.copy"] : []),
       "app.menu",
       "page.back",

@@ -34,7 +34,10 @@ function words(kind: SettingKind, value: SettingValue): string {
   if (kind.type === "switch") return value === true ? "on" : "off";
   if (kind.type === "choice")
     return kind.choices.find((choice) => choice.value === value)?.label ?? "not set";
-  if (value === null || value === "") return ("off" in kind && kind.off?.toLowerCase()) || "empty";
+  if (value === null || value === "") {
+    const off = ("off" in kind && kind.off) || "empty";
+    return kind.type === "number" ? off.toLowerCase() : off;
+  }
   if (isModel(value)) return value.model;
   return kind.type === "number" ? `${value} ${kind.unit}` : String(value);
 }
