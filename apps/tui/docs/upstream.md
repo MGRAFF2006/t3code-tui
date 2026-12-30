@@ -74,6 +74,39 @@ Everything else lives in `apps/tui`.
   `terminal/Manager.ts`): T3 looks at the processes in that moment, closes only terminals at their prompt and those of scripts
   with “Ends when settled”, and keeps their text. A running command goes on, so settling does not ask.
 
+## Found by us, not reported
+
+Faults of T3 itself, written so that they can be handed in as they stand. Nothing of this was sent: whether and when is
+Mathis's decision. Before that, try it again on the newest T3 and look for an issue that says it already.
+
+### Removing an ACP registry agent leaves its npm install on disk
+
+Seen on 2026-12-30 with T3 Code 0.1.18 from source (upstream `936c6b02dba`), Linux x64. A search of the issues that day found
+none about it.
+
+> **What happens:** When a provider that came from the ACP registry is removed, what T3 Code installed for it with npm stays on
+> disk. For Gemini CLI 0.74.1 that is 123 MB in `~/.t3/tools/gemini/0.74.1/npm`. Nothing says so.
+>
+> **To reproduce:**
+>
+> 1. Add Gemini CLI from the ACP registry and wait until it is installed. No sign-in is needed.
+> 2. Remove the provider. No other provider uses this agent.
+> 3. Look at `~/.t3/tools/gemini`: the install is still there, also after a while.
+>
+> **Expected:** The install is deleted with the last provider that uses it, as it is for an agent that comes as a binary.
+>
+> **Cause:** `uninstallManagedBinary` in `packages/provider-acp-registry/src/server/AcpRegistrySupport.ts` only deletes folders
+> named after a platform, such as `linux-x86_64`. npm installs lie in a folder `npm` beside them, so it skips them and answers
+> `removed: false`. `pruneNpmInstalls` does not take them later either: it keeps every version that has an install receipt, and
+> removing the provider leaves the receipt. From the code, `uvx` agents in the folder `python` are skipped the same way; that was
+> not tried.
+>
+> **Possible fix:** Delete `npm` and `python` there too, together with their receipts, and with the same checks as
+> `pruneNpmInstalls`: not while a session or a sign-in terminal uses the install, and not when another server shares the tools
+> folder.
+
+What we do meanwhile: after removing such an agent the client says that the download can still lie there, and where.
+
 ## Licences of what the program contains
 
 `scripts/build` collects them, `t3-tui --licenses` prints them, and every release has them as `LICENSES.txt`.
