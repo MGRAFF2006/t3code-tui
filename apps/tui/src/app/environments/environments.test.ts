@@ -151,7 +151,7 @@ it("keeps what is typed for a machine that is away while Ctrl+R tries it again",
   const { environmentId } = test.client.overview.get().hosts[0]!;
   test.client.fake.disconnect(environmentId);
   await test.play("two<enter>");
-  expect(test.screen.text()).toContain("try with Ctrl+R");
+  expect(test.screen.text()).toContain("Ctrl+R tries it now");
   await test.play("<ctrl+r>");
   expect(test.screen.text()).toContain("homelab-devtwo");
 });

@@ -34,7 +34,7 @@ const asSentence = (message: string) => {
 };
 
 export const notConnected = (host: string) =>
-  `${host} is not connected. Wait for it, or try with Ctrl+R.`;
+  `${host} is not connected. Ctrl+R tries it now.`;
 
 /** One sentence wherever something is only shown because the access here is narrow. */
 export const onlyRead = (host: string) => `You may only read on ${host}. Pair again for more.`;
