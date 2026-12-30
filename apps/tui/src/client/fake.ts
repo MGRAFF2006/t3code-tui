@@ -23,13 +23,9 @@ import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
 import { fakeDevices } from "./areas/devices/fake.ts";
-import type { DeviceArea } from "./areas/devices/types.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
-import type { DiagnosticsArea } from "./areas/diagnostics/types.ts";
 import { fakePreviews } from "./areas/previews/fake.ts";
-import type { PreviewArea } from "./areas/previews/types.ts";
 import { fakeStorage } from "./areas/storage/fake.ts";
-import type { StorageArea } from "./areas/storage/types.ts";
 import { fakeForwards } from "./areas/forwards/fake.ts";
 import { fakeSchedule } from "./areas/schedule/fake.ts";
 import { fakeWorkflows } from "./areas/workflows/fake.ts";
@@ -116,9 +112,7 @@ export interface FakeControls
   readonly withholdDetails: (id: RuntimeRequestId) => { readonly arrive: () => void };
 }
 
-/** These still lack their live side. */
-export interface FakeClient
-  extends T3Client, DiagnosticsArea, StorageArea, PreviewArea, DeviceArea {
+export interface FakeClient extends T3Client {
   readonly fake: FakeControls;
 }
 
@@ -562,6 +556,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       () => overview.get().hosts,
       (environmentId) => on(environmentId)[0]?.row.ref ?? null,
     ),
+    attend: async () => {},
     webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
     ...fakeSchedule(simulation, {
       now: FAKE_NOW,

@@ -29,6 +29,10 @@ import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
 import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
 import type { AccessArea } from "./areas/access/types.ts";
+import type { DeviceArea } from "./areas/devices/types.ts";
+import type { DiagnosticsArea } from "./areas/diagnostics/types.ts";
+import type { PreviewArea } from "./areas/previews/types.ts";
+import type { StorageArea } from "./areas/storage/types.ts";
 import type { ForwardArea } from "./areas/forwards/types.ts";
 import type { ScheduleArea } from "./areas/schedule/types.ts";
 import type { WorkflowArea } from "./areas/workflows/types.ts";
@@ -477,6 +481,10 @@ export interface T3Client
     ScheduleArea,
     AccessArea,
     ForwardArea,
+    DiagnosticsArea,
+    StorageArea,
+    PreviewArea,
+    DeviceArea,
     WorkflowArea,
     ProvidersArea,
     UsageArea,
@@ -487,6 +495,11 @@ export interface T3Client
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;
+  /**
+   * Whether somebody looks at the terminal. Until told, T3 takes it that somebody does. While nobody does, the machines
+   * leave off what they only do for a person: fetching to see how branches stand, limits, pull requests, dev servers.
+   */
+  attend(active: boolean): Promise<void>;
   /** A page of that machine's T3 for the browser: "/settings/devices", "/wrapped". null while its address is unknown. */
   webPage(environmentId: EnvironmentId, path: string): string | null;
   startThread(input: {

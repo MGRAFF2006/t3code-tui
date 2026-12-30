@@ -2,6 +2,10 @@
 import type { ArchivedThread, TagFilter } from "./areas/manage/types.ts";
 import type { Access, AccessState } from "./areas/access/types.ts";
 import type { Forwards, ForwardsState } from "./areas/forwards/types.ts";
+import type { Devices, DevicesState } from "./areas/devices/types.ts";
+import type { Diagnostics, DiagnosticsState } from "./areas/diagnostics/types.ts";
+import type { Previews, PreviewsState } from "./areas/previews/types.ts";
+import type { Storage, StorageState } from "./areas/storage/types.ts";
 import type { ScheduledTasks, ScheduledTasksState } from "./areas/schedule/types.ts";
 import type { OpenWorkflowRun, Workflows, WorkflowsState } from "./areas/workflows/types.ts";
 import type { LinksState, MachineLinks } from "./areas/links/types.ts";
@@ -55,6 +59,10 @@ export const machineBoxes = (
   | "scheduledTasks"
   | "access"
   | "forwards"
+  | "diagnostics"
+  | "storage"
+  | "previews"
+  | "devices"
   | "workflows"
   | "workflowRun"
   | "archivedThreads"
@@ -101,6 +109,53 @@ export const machineBoxes = (
           listening: [],
         }),
         ["start", "stop"],
+      ),
+    diagnostics: (environmentId) =>
+      forward<DiagnosticsState, Diagnostics>(
+        bridge.watch<"diagnostics", DiagnosticsState>("diagnostics", [environmentId], {
+          loading: true,
+          problem: null,
+          readAt: null,
+          load: null,
+          failures: [],
+          warnings: [],
+          slowest: [],
+          processes: [],
+          report: "",
+        }),
+        ["refresh", "signal"],
+      ),
+    storage: (environmentId) =>
+      forward<StorageState, Storage>(
+        bridge.watch<"storage", StorageState>("storage", [environmentId], {
+          loading: true,
+          problem: null,
+          disks: [],
+          database: null,
+          cannotCleanUp: null,
+          lastCleanup: null,
+        }),
+        ["cleanUp", "reclaim"],
+      ),
+    previews: (ref) =>
+      forward<PreviewsState, Previews>(
+        bridge.watch<"previews", PreviewsState>("previews", [ref], {
+          loading: true,
+          problem: null,
+          tabs: [],
+          servers: [],
+        }),
+        ["open", "closeTab", "stopServer"],
+      ),
+    devices: (environmentId) =>
+      forward<DevicesState, Devices>(
+        bridge.watch<"devices", DevicesState>("devices", [environmentId], {
+          loading: true,
+          unavailable: null,
+          devices: [],
+          sources: [],
+        }),
+        ["open", "release", "powerOff", "refresh"],
       ),
     scheduledTasks: (environmentId) =>
       forward<ScheduledTasksState, ScheduledTasks>(

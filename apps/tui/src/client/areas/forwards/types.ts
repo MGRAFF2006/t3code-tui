@@ -11,7 +11,7 @@ export interface Forward {
   readonly problem: string | null;
 }
 
-/** Something that listens on the machine right now. */
+/** Listens on the machine right now. T3 only knows what an agent or one of its terminals started. */
 export interface ListeningPort {
   readonly port: number;
   /** "vite", as far as the machine knows. */

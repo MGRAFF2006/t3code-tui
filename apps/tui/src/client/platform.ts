@@ -31,6 +31,7 @@ import * as Logger from "effect/Logger";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { layerSsh, type SshQuestions } from "./areas/machines/ssh.ts";
+import type { Attention } from "./attention.ts";
 import * as Cache from "./cache.ts";
 import type { ClientFolders } from "./files.ts";
 import * as Storage from "./storage.ts";
@@ -70,7 +71,7 @@ const CONFIG_PARTS = {
   modelCapabilityProfiles: true,
 } as const;
 
-export const layer = (folders: ClientFolders, ssh: SshQuestions) => {
+export const layer = (folders: ClientFolders, ssh: SshQuestions, { activity }: Attention) => {
   const base = Layer.mergeAll(
     Storage.layer(folders.config),
     Cache.layer(folders.cache),
@@ -89,7 +90,7 @@ export const layer = (folders: ClientFolders, ssh: SshQuestions) => {
     relayUrl: "https://relay.t3.codes",
     clientId: RelayMobileClientId,
   }).pipe(Layer.provideMerge(Storage.layerSigner(folders.config)), Layer.provideMerge(host));
-  return ThreadCommandQueue.layer.pipe(
+  return Layer.mergeAll(ThreadCommandQueue.layer, activity.layerReporter).pipe(
     Layer.provideMerge(EnvironmentShells.layer),
     Layer.provideMerge(VcsStatuses.layer),
     Layer.provideMerge(PullRequestRefreshes.layer),
@@ -103,6 +104,7 @@ export const layer = (folders: ClientFolders, ssh: SshQuestions) => {
       ),
     ),
     Layer.provideMerge(Connection.layerWithOptions(CONFIG_PARTS)),
+    Layer.provideMerge(activity.layerObserver),
     Layer.provideMerge(relay),
   );
 };

@@ -100,6 +100,10 @@ export interface Watched {
   readonly tagFilter: Parameters<T3Client["tagFilter"]>;
   readonly access: Parameters<T3Client["access"]>;
   readonly forwards: Parameters<T3Client["forwards"]>;
+  readonly diagnostics: Parameters<T3Client["diagnostics"]>;
+  readonly storage: Parameters<T3Client["storage"]>;
+  readonly previews: Parameters<T3Client["previews"]>;
+  readonly devices: Parameters<T3Client["devices"]>;
   readonly scheduledTasks: Parameters<T3Client["scheduledTasks"]>;
   readonly workflows: Parameters<T3Client["workflows"]>;
   readonly workflowRun: Parameters<T3Client["workflowRun"]>;

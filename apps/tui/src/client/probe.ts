@@ -24,6 +24,7 @@ import {
 } from "./probe-tools.ts";
 import { conversation } from "./probe-conversation.ts";
 import { places } from "./probe-places.ts";
+import { care } from "./probe-care.ts";
 import { later } from "./probe-schedule.ts";
 import { order } from "./probe-manage.ts";
 import { between } from "./probe-links.ts";
@@ -506,6 +507,7 @@ const parts = {
   ...between,
   ...order,
   ...later,
+  ...care,
   ...places,
   ...conversation,
 };

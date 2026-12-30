@@ -8,10 +8,11 @@ export interface PreviewTab {
   readonly url: string | null;
   readonly state: "loading" | "open" | "failed";
   readonly problem: string | null;
-  /** The agent works in it right now. */
+  /** An agent opened it for itself and goes on working in it. Not known of tabs that the desktop app runs. */
   readonly agentUses: boolean;
 }
 
+/** T3 only knows servers that an agent or one of its terminals started. */
 export interface DevServer {
   readonly port: number;
   /** "vite", as far as the machine knows. */

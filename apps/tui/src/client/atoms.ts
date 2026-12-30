@@ -37,12 +37,13 @@ import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { SshQuestions } from "./areas/machines/ssh.ts";
+import type { Attention } from "./attention.ts";
 import type { ClientFolders } from "./files.ts";
 import * as Platform from "./platform.ts";
 import { createRequests } from "./requests.ts";
 
-export function createAtoms(folders: ClientFolders, ssh: SshQuestions) {
-  const runtime = Atom.runtime(Platform.layer(folders, ssh));
+export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention: Attention) {
+  const runtime = Atom.runtime(Platform.layer(folders, ssh, attention));
   const catalog = createEnvironmentCatalogAtoms(runtime);
   const session = createEnvironmentSessionAtoms(runtime);
   const server = createServerEnvironmentAtoms(runtime, {

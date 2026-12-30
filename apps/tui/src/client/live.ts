@@ -17,6 +17,10 @@ import { createSshQuestions } from "./areas/machines/ssh.ts";
 import { createLinks } from "./areas/links/live.ts";
 import { createManage } from "./areas/manage/live.ts";
 import { createAccess } from "./areas/access/live.ts";
+import { createDevices } from "./areas/devices/live.ts";
+import { createDiagnostics } from "./areas/diagnostics/live.ts";
+import { createPreviews } from "./areas/previews/live.ts";
+import { createStorage } from "./areas/storage/live.ts";
 import { createForwards } from "./areas/forwards/live.ts";
 import { createSchedule } from "./areas/schedule/live.ts";
 import { createWorkflows } from "./areas/workflows/live.ts";
@@ -33,6 +37,7 @@ import { createTerminals } from "./areas/terminals/live.ts";
 import { storedStash } from "./areas/stash/store.ts";
 import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
+import { createAttention } from "./attention.ts";
 import { cacheOf } from "./cache.ts";
 import { storedDrafts } from "./drafts.ts";
 import { nameThreads } from "./errors.ts";
@@ -64,7 +69,8 @@ export function startLive(
   const files = createAttachmentFiles(folders.state);
   const overview = createSignal(shown);
   const sshQuestions = createSshQuestions();
-  const atoms = createAtoms(folders, sshQuestions);
+  const attention = createAttention();
+  const atoms = createAtoms(folders, sshQuestions, attention);
   const registry = AtomRegistry.make();
   const stops: Array<() => void> = [];
 
@@ -199,6 +205,7 @@ export function startLive(
 
   return {
     overview,
+    attend: async (active) => attention.set(active),
     attach: files.add,
     uploads: uploads.states,
     wantUploads: uploads.want,
@@ -215,6 +222,10 @@ export function startLive(
     ...createSchedule(services),
     ...createAccess(services),
     forwards: forwards.forwards,
+    ...createDiagnostics(services),
+    ...createStorage(services),
+    ...createPreviews(services),
+    ...createDevices(services),
     ...createWorkflows(services),
     ...createLinks(services),
     ...createMachineList(services, sshQuestions),

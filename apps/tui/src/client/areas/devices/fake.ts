@@ -18,7 +18,7 @@ export function fakeDevices(
     if (host?.local !== true)
       return {
         loading: false,
-        unavailable: `Devices are off on ${host?.label ?? "this machine"}. Turn on "Agents can use devices" in its settings.`,
+        unavailable: `Devices are not set up on ${host?.label ?? "this machine"}. Set them up in T3 in the browser, under Settings.`,
         devices: [],
         sources: [],
       };

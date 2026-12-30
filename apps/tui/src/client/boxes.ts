@@ -266,6 +266,7 @@ const PASSED_ON = [
   "takeOver",
   "answerOffer",
   "renameMachine",
+  "attend",
   "archiveThread",
   "unarchiveThread",
   "deleteThread",
