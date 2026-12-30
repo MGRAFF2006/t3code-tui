@@ -181,7 +181,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       {
         group: "Look",
         name: "Clock",
-        terms: ["time", "am", "pm", "hours"],
+        terms: ["time format", "am", "pm", "hours"],
         about: "For every time on every page. Dates stay as they are.",
       },
     ),
@@ -342,7 +342,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       {
         group: "Pages",
         name: "Subagents and side chats open",
-        terms: ["agent", "aside", "panel", "split"],
+        terms: ["agent", "aside", "panels", "split"],
         about: "In place of the conversation or beside it. Beside needs 160 columns.",
       },
     ),
@@ -430,13 +430,38 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         {
           group: "More",
           name: "Broadcast mode",
-          terms: ["hide", "secret", "stream", "share", "screen", "privacy", "mail", "token"],
+          terms: [
+            "hide",
+            "mask",
+            "secret",
+            "stream",
+            "present",
+            "share",
+            "privacy",
+            "mail",
+            "token",
+          ],
           about:
             "Mail, network addresses, keys, tokens and prices show as dots. Copying takes the real text.",
         },
       ),
       ...(!app.settings().broadcast && { back: KNOWS }),
     },
+    one(
+      app,
+      "plain",
+      [
+        [false, "off"],
+        [true, "on"],
+      ],
+      {
+        group: "More",
+        name: "Plain mode",
+        terms: ["screen reader", "orca", "accessibility", "blind", "speech", "text"],
+        about:
+          "Text for screen readers, tried with Orca's log, not yet by a person who uses one. Also `t3-tui --plain`.",
+      },
+    ),
     ...DECIDED,
   ];
 }

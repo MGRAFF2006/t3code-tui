@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# try DIR COMMAND KEYS: runs COMMAND in gnome-terminal beside Orca, in a display of its own, and prints what Orca would speak
+# after each line of KEYS (`key Down`, `say "text"`, `sleep 2`). DIR gets a home and the logs. No sound is made.
+# It needs orca, speech-dispatcher, gnome-terminal, openbox, xvfb and xdotool. T is the most seconds it may take.
+here=$(cd "$(dirname "$0")" && pwd); mkdir -p "$1"; D=$(cd "$1" && pwd); mkdir -p $D; rm -rf $D/run
+# only what carries the folder of this try in its environment
+mine() { for p in /proc/[0-9]*; do grep -qsz "^XDG_RUNTIME_DIR=$D/run$" $p/environ && kill -9 ${p#/proc/} 2>/dev/null; done; }
+mine; sleep .5; Xvfb :77 -screen 0 1400x900x24 >/dev/null 2>&1 & X=$!; sleep 1
+mkdir -p $D/home $D/run; chmod 700 $D/run; env DISPLAY=:77 HOME=$D/home XDG_RUNTIME_DIR=$D/run GDK_BACKEND=x11 timeout ${T:-100} dbus-run-session -- bash "$here/inside" $D "$2" $3 2>$D/bus.log; kill $X
+mine
+python3 - $D <<'P'
+import re,sys
+D=sys.argv[1]; log=open(D+'/orca.log','rb').read(); m=open(D+'/marks').read().split('\n')
+pts=[(m[i][4:],int(m[i+1])) for i in range(0,len(m)-1,2)]
+for (name,a),(_,b) in zip(pts,pts[1:]):
+    print('##',name)
+    for x in re.findall(rb"SPEECH OUTPUT: '(.*?)'(?: |\n)",log[a:b],re.S): print('   ',x.decode(errors='replace')[:300])
+P

@@ -184,3 +184,14 @@ it("shows every time on the clock of the person, also in what is on the screen a
   expect(test.screen.text()).not.toMatch(/\b18:00\b/u);
   test.app.change({ clock: "24" });
 });
+
+it("^Z does not reach past something newer that cannot be taken back", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "fclock<enter>");
+  expect(test.settings().clock).toBe("12");
+  await test.app.act(async () => ({ ok: true }), { say: "Taken back." });
+  await test.play("<ctrl+z>");
+  expect(test.settings().clock).toBe("12");
+  await test.play("<enter><ctrl+z>");
+  expect(test.settings().clock).toBe("12");
+});

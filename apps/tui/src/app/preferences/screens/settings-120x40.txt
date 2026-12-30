@@ -2,20 +2,19 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Settings   This terminal                                      2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 26 lines
-   Größere Anzeige für 日本語 names…   1h │
- ! Add keyboard control for penalti…  11m │   Alerts while the terminal is not in front
- ? Which date format for the traini…  19m │▎  Bell                                                                   on
- ○ Watch the restore run               5m │   Notifications                                                         off
- ○ Nightly backup check fails on pr…  43m │   When a thread needs you                                                on
- ✓ Golden score timer drifts after…   30m │   When a thread fails                                                    on
- ○ Plan the switch to ZFS mirrors      2d │   When a turn is done                                                    on
-   Move member list to server rende…   2h │   Progress in the tab                                                    on
- ○ Refactor the alert rules            1d │
-                                          │   Pages
-   Working, nothing known of laptop       │   Links to pull requests open                                          here
-                                          │   Subagents and side chats open                                in its place
- ▸ Snoozed 1   ▸ Settled 61               │   Changes after a turn                                          stay closed
-                                          │
+   Größere Anzeige für 日本語 names…   1h │   Alerts while the terminal is not in front
+ ! Add keyboard control for penalti…  11m │▎  Bell                                                                   on
+ ? Which date format for the traini…  19m │   Notifications                                                         off
+ ○ Watch the restore run               5m │   When a thread needs you                                                on
+ ○ Nightly backup check fails on pr…  43m │   When a thread fails                                                    on
+ ✓ Golden score timer drifts after…   30m │   When a turn is done                                                    on
+ ○ Plan the switch to ZFS mirrors      2d │   Progress in the tab                                                    on
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │   Pages
+                                          │   Links to pull requests open                                          here
+   Working, nothing known of laptop       │   Subagents and side chats open                                in its place
+                                          │   Changes after a turn                                          stay closed
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │   Asking
                                           │   Ask before                                                         2 of 4
                                           │   ^Q quits                                                          at once
@@ -35,28 +34,28 @@
                                           │
                                           │   More
                                           │   Broadcast mode                                                        off
+                                          │   Plain mode                                                            off
                                           │
                                           │ ▸ Decided elsewhere
-─────────────────────────────── 9 threads │ 1 changed ───────────────────────────────────────────────────── 51 settings
+─────────────────────────────── 9 threads │ 1 changed ───────────────────────────────────────────────────── 54 settings
  scoreboard  Pinned                       │ Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  i bbbbbbbbbbbbbbbbbbbbb               bb d
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbb
+                                          d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
                                           d   bbbbbb
                                           d
                                           d
@@ -75,6 +74,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
                                           d
                                           d   bbbb
+                                          d
                                           d
                                           d
                                           d bbbbbbbbbbbbbbbbbbb

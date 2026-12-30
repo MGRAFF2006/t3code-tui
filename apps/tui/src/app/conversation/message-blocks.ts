@@ -92,7 +92,7 @@ const madeWith = new WeakMap<Block, BlockContext["formula"]>();
 export function message(
   entry: EntryOf<"message">,
   before: Block | undefined,
-  { opens, formula }: BlockContext,
+  { opens, formula, isPlain }: BlockContext,
 ): Block {
   if (entry.from === "agent") {
     const known =
@@ -101,7 +101,12 @@ export function message(
         : null;
     const markdown = known ?? createMarkdown(entry.key, formula ? { formula } : {});
     madeWith.set(markdown, formula);
-    markdown.update(entry.text, entry.streaming);
+    // A screen reader speaks what changes, so only finished paragraphs come.
+    const text =
+      isPlain && entry.streaming
+        ? entry.text.slice(0, entry.text.lastIndexOf("\n\n") + 1)
+        : entry.text;
+    markdown.update(text, entry.streaming);
     return markdown;
   }
   const yours = entry.from === "you";

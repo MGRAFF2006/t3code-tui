@@ -5,6 +5,7 @@ import { drawRows, mostRows, sizedPick } from "../../ui/blocks/sheet.ts";
 import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { spansWidth } from "../../ui/text/wrap.ts";
 import type { Line, Span, Surface } from "../../ui/types.ts";
+import type { PlainParts } from "../plain.ts";
 import type { Page, PageLine } from "../types.ts";
 import {
   clickRow,
@@ -37,6 +38,8 @@ export interface DrawPage {
   readonly wide: boolean;
   readonly copy: (text: string) => void;
   readonly closeSheets: () => void;
+  /** Where its parts are, for plain mode. */
+  readonly onParts: (parts: PlainParts) => void;
 }
 
 const EMPTY_LINE = createLine();
@@ -240,6 +243,11 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     } else drawRule(surface, bottom, column, raised.title, raised.right);
     raised.draw(inColumn(bottom + 1, sheetRows));
   }
+  options.onParts({
+    top,
+    raised: raised && { from: bottom, to: foot, isSheet: sheet !== null },
+    box: foot + 1,
+  });
   if (bare) return;
   const own = statusOf(options, column.width, raised ? 0 : seen.below);
   // Without a rule under the title the lower one says what is hidden above.

@@ -19,9 +19,9 @@
    Ask before                                                            2 of 4
    ^Q quits                                                             at once
 
-   ↓ 11 more
+   ↓ 12 more
  ▸ Decided elsewhere
- 1 changed ──────────────────────────────────────────────────────── 51 settings
+ 1 changed ──────────────────────────────────────────────────────── 54 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------

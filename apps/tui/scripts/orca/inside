@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# inside DIR COMMAND KEYS: for `try`, inside of a D-Bus session of its own: a window manager, Orca with a log, the program in gnome-terminal, then the keys of SCRIPT
+D=$1; CMD=$2; KEYS=$3
+export DISPLAY=:77 GTK_MODULES=gail:atk-bridge NO_AT_BRIDGE=0 GNOME_ACCESSIBILITY=1 HOME=$D/home XDG_RUNTIME_DIR=$D/run LIBGL_ALWAYS_SOFTWARE=1
+mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR; rm -f $D/orca.log
+gsettings set org.gnome.desktop.interface toolkit-accessibility true
+gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled true
+mkdir -p $HOME/.config/speech-dispatcher
+cat > $HOME/.config/speech-dispatcher/speechd.conf <<C
+LogLevel 3
+LogDir "$D/spd"
+AudioOutputMethod "libao"
+AddModule "dummy" "sd_dummy" ""
+DefaultModule dummy
+DisableAutoSpawn 0
+C
+mkdir -p $D/spd; speech-dispatcher -d -t 0 >$D/spd.out 2>&1
+openbox >/dev/null 2>&1 & sleep 1
+orca --debug-file $D/orca.log >$D/orca.out 2>&1 & sleep 5
+gnome-terminal --wait --geometry=${SIZE:-100x30} -- bash -c "$CMD" >$D/gt.out 2>&1 &
+sleep ${BOOT:-6}
+mark() { echo "@@@ $*" >> $D/marks; wc -c < $D/orca.log >> $D/marks; }
+key() { mark "key $*"; xdotool key --clearmodifiers "$@"; sleep ${W:-1.2}; }
+say() { mark "type $*"; xdotool type --delay 90 -- "$*"; sleep ${W:-1.2}; }
+rm -f $D/marks; mark start; . $KEYS; mark end
+kill %3 2>/dev/null; sleep .5; kill %2 %1 2>/dev/null

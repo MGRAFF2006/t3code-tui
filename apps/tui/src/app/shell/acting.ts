@@ -30,7 +30,11 @@ export function createActing(host: {
   const threadOf = (key: string | undefined) =>
     key === undefined ? undefined : app.overview().threads.find((row) => row.key === key);
 
-  const act: App["act"] = async (work, done = {}) => {
+  const act = async (
+    work: Parameters<App["act"]>[0],
+    done: NonNullable<Parameters<App["act"]>[1]> = {},
+    takesBack = false,
+  ): Promise<boolean> => {
     // What the last action said is over, and what this one says belongs to the page it began on.
     if (feedback.notice()?.kind === "said") feedback.clear();
     const from = app.page();
@@ -51,7 +55,7 @@ export function createActing(host: {
       // Meanwhile the row may have left and come back, and the bar with it to another one.
       if (thread && done.about !== undefined) mark(thread.key);
       const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
-      app.fail(`${name}${result.message}`, () => void act(work, done));
+      app.fail(`${name}${result.message}`, () => void act(work, done, takesBack));
       return false;
     }
     if (done.undo)
@@ -63,13 +67,14 @@ export function createActing(host: {
         page: pageOf(from),
         visit,
       });
+    else if (done.say !== undefined && !takesBack) undo.end();
     if (done.say !== undefined && app.page() === from) app.say(done.say);
     app.redraw();
     return true;
   };
 
   return {
-    act,
+    act: (work, done) => act(work, done),
     push: (run, about) =>
       undo.push({
         run,
@@ -85,7 +90,7 @@ export function createActing(host: {
       const title = threadOf(step.about)?.title ?? null;
       const takeBack = () => {
         undo.remove(step);
-        void act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) }).then(
+        void act(step.run, { say: undoneWords(step, title && shorten(title, NAMED)) }, true).then(
           (done) => {
             if (done && step.about !== undefined) mark(step.about);
             app.redraw();

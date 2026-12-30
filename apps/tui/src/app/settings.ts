@@ -57,6 +57,8 @@ export interface Settings {
   /** Subagents and side chats, and what a turn changed: beside the conversation where there is room. */
   readonly children: "place" | "beside";
   readonly turnChanges: "closed" | "beside";
+  /** Text for screen readers in place of columns, rules and symbols. */
+  readonly plain: boolean;
   /** Mail addresses, keys and the like stand as dots on the screen. */
   readonly broadcast: boolean;
   readonly bell: boolean;
@@ -109,6 +111,7 @@ export const DEFAULTS: Settings = {
   colours: "terminal",
   children: "place",
   turnChanges: "closed",
+  plain: false,
   broadcast: false,
   bell: false,
   notifications: false,
@@ -182,6 +185,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
     children: oneOf(raw.children, ["place", "beside"], "place"),
     turnChanges: oneOf(raw.turnChanges, ["closed", "beside"], "closed"),
+    plain: raw.plain === true,
     broadcast: raw.broadcast === true,
     bell: raw.bell === true,
     notifications: raw.notifications === true,

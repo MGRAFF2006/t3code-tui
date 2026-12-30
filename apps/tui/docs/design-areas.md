@@ -311,9 +311,12 @@ with hidden parts says how many there are, so that nobody approves what they can
 **Plain mode.** For screen readers, also as `t3-tui --plain`, because nobody finds a setting they cannot read. One
 column, no list at the side, no rules, bars or alignment by spaces. Symbols are words: `Failed: Nightly backup check`.
 The cursor stands on the marked row, so it no longer tells text from commands: the line at the bottom begins with
-`Writing` or `Commands` instead. An answer appears in finished paragraphs at the end, nothing else on the page
-changes, no seconds count. What is announced follows "Tool calls". It is done when somebody has worked through it with
-Orca, not before.
+`Writing` or `Commands` instead. A screen reader speaks each row that changes. So a row stays where it is: what is new
+in a conversation comes below, a request or a sheet too, and a full screen begins at the top again with only the new
+rows. A request that is there when the thread opens stands before the conversation. An answer appears in finished
+paragraphs, and times that only count on do not change. All of it is one step after drawing (`src/app/plain.ts`), so
+every page has it. `scripts/orca` prints what Orca would speak for a list of keys. It is done when somebody who uses a
+screen reader has worked through it, not before.
 
 **Decided elsewhere.** The last part of "This terminal" is a fold with what the desktop app can set and this program
 does not, each with one sentence, so that a search for it finds an answer: font and size (your terminal), language

@@ -122,7 +122,7 @@ export function createView(input: {
     const moves = handle.get().running || handle.get().entries.some(isRunning);
     const { formulas, clock } = app.settings();
     const inUnicode = formulas === "unicode" && app.capabilities().unicode;
-    const by = `${inUnicode}:${clock}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const by = `${inUnicode}:${clock}:${app.settings().plain}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -140,6 +140,7 @@ export function createView(input: {
       context = {
         now,
         clock,
+        isPlain: app.settings().plain,
         opens,
         machine: app.rowOf(ref)?.hostLabel ?? "The machine",
         waiting: handle.get().requests.length > 0,

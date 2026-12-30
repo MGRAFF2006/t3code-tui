@@ -1,6 +1,9 @@
 /** What the desktop app can set and this program does not. Whoever looks for one of them finds why. */
 import type { Setting } from "./types.ts";
 
+/** Nothing in it can be changed. */
+export const DECIDED_GROUP = "Decided elsewhere";
+
 type Decided = readonly [
   id: string,
   name: string,
@@ -30,6 +33,20 @@ const ALL: ReadonlyArray<Decided> = [
     "none",
     "A row is one line, so more fits on the screen.",
     ["compact", "comfortable", "density", "spacing"],
+  ],
+  [
+    "navigation",
+    "What the menu leads to",
+    "Ctrl+K",
+    "There is no bar with buttons here. Every page is in Ctrl+K by its name.",
+    ["navigation", "sidebar", "destinations"],
+  ],
+  [
+    "themes",
+    "Themes of your own",
+    "not yet",
+    "The colours are those of your terminal.",
+    ["theme", "import", "share", "palette"],
   ],
   ["effort", "Effort of the model", "in words", "Words can be read everywhere.", ["bars", "dots"]],
   [
@@ -82,7 +99,7 @@ const nothing = () => {};
 
 export const DECIDED: ReadonlyArray<Setting> = ALL.map(([id, name, value, why, terms]) => ({
   id: `decided:${id}`,
-  group: "Decided elsewhere",
+  group: DECIDED_GROUP,
   name,
   terms,
   value,

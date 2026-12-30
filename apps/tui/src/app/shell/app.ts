@@ -16,6 +16,7 @@ import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import { setClock } from "../format.ts";
 import { hiddenIn, hide } from "../hiding.ts";
+import { createPlain, PLAIN_ROOM, PLAIN_WIDEST, type PlainParts } from "../plain.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
@@ -123,11 +124,24 @@ export function createApp(options: AppOptions): RunningApp {
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.possible !== true &&
     active().event === undefined;
 
+  let parts: PlainParts = { top: 1, raised: null, box: Infinity };
+  const plain = createPlain(() => ({
+    ...parts,
+    key: active().key,
+    grows: active().key.startsWith("thread:"),
+    isTyping: isTyping(),
+    isNotice: feedback.notice() !== null,
+    isShell: sheets.length === 0 && active().shell !== undefined,
+  }));
+  /** Plain mode has one column, and words need more room than the symbols they stand for. */
+  const columns = (whole = terminal.columns) =>
+    settings.plain ? Math.min(whole - PLAIN_ROOM, PLAIN_WIDEST) : whole;
   const configure = () => {
     setClock(settings.clock);
     renderer.configure({
       nerdFont: settings.symbols === "nerd",
       hide: settings.broadcast ? hiddenIn : null,
+      plain: settings.plain ? plain : null,
       theme: {
         changes: settings.diffColours,
         ...(settings.colours !== "terminal" && { assume: settings.colours }),
@@ -156,6 +170,7 @@ export function createApp(options: AppOptions): RunningApp {
         next.symbols !== settings.symbols ||
         next.clock !== settings.clock ||
         next.broadcast !== settings.broadcast ||
+        next.plain !== settings.plain ||
         next.colours !== settings.colours ||
         next.diffColours !== settings.diffColours;
       settings = next;
@@ -215,7 +230,7 @@ export function createApp(options: AppOptions): RunningApp {
     pushBeside: (key, make) => {
       const top = stack.top();
       const isFree = top === stack.front() || top?.key === key;
-      if (top === null || !isFree || !besideFits(terminal.columns)) return;
+      if (top === null || !isFree || !besideFits(columns())) return;
       if (top.key !== key && top.place !== undefined && top.place !== "main") return;
       stack.pushBeside(make());
       redraw();
@@ -332,7 +347,7 @@ export function createApp(options: AppOptions): RunningApp {
     quit: options.quit,
     table: createTable(
       () => app,
-      areas({ columns: () => terminal.columns, folder: options.folder }).map((area) => ({
+      areas({ columns: () => columns(), folder: options.folder }).map((area) => ({
         ...area,
         actions: area.actions.map(been.remembered),
       })),
@@ -422,8 +437,11 @@ export function createApp(options: AppOptions): RunningApp {
         ];
   };
 
-  function draw(surface: Surface): void {
+  function draw(whole: Surface): void {
     visitNow();
+    const surface = settings.plain
+      ? whole.sub({ x: 0, y: 0, width: columns(whole.width), height: whole.height })
+      : whole;
     const { width, height } = surface;
     const count = needing().length;
     const nextTitle = `${titleMark === null ? "" : `${titleMark} `}${count > 0 ? `(${count}) ` : ""}T3 Code`;
@@ -478,6 +496,9 @@ export function createApp(options: AppOptions): RunningApp {
         wide: settings.textWidth === "all",
         copy: (text) => host.copy(text),
         closeSheets: app.closeSheets,
+        onParts: (next) => {
+          parts = next;
+        },
       });
       return page;
     };

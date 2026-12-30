@@ -18,6 +18,7 @@ import { icon } from "../../ui/icons.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
+import { DECIDED_GROUP } from "./decided.ts";
 import type { App, HintEntry, Moves, Page } from "../types.ts";
 import { changeSetting, resetSetting } from "./change.ts";
 import { scopesOf } from "./sources.ts";
@@ -176,10 +177,16 @@ export function createSettingsPage(
     const now = setting();
     return [
       "page.step",
-      {
-        id: "page.enter",
-        label: now ? (now.enter ?? (now.acts === true ? "do it" : "change")) : "open or close",
-      },
+      ...(now?.group === DECIDED_GROUP
+        ? []
+        : [
+            {
+              id: "page.enter",
+              label: now
+                ? (now.enter ?? (now.acts === true ? "do it" : "change"))
+                : "open or close",
+            },
+          ]),
       ...(now?.changed
         ? [now.away === undefined ? "settings.reset" : { id: "settings.reset", label: now.away }]
         : []),

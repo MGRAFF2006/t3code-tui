@@ -27,6 +27,8 @@ export interface Undo {
   readonly push: (step: Step) => void;
   /** Names the last step by what is said about it. */
   readonly name: (said: string) => void;
+  /** Something was done that cannot be taken back. A setting from before is taken back from everywhere, so not any more. */
+  readonly end: () => void;
   readonly next: (page: Page) => Step | null;
   readonly remove: (step: Step) => void;
 }
@@ -49,6 +51,9 @@ export function createUndo(): Undo {
     name: (said) => {
       const last = steps.at(-1);
       if (last && last.said === null) steps = [...steps.slice(0, -1), { ...last, said }];
+    },
+    end: () => {
+      steps = steps.filter((step) => !step.page.isSetting);
     },
     next: (page) => {
       const { key } = pageOf(page);

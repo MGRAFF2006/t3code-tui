@@ -34,7 +34,13 @@ else if (given.kind === "wrong") {
   }
 }
 
-async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { kind: "run" }>) {
+async function start({
+  thread,
+  pair,
+  demo,
+  usualKeys,
+  plain,
+}: Extract<typeof given, { kind: "run" }>) {
   const [
     { openTerminal },
     { createRenderer },
@@ -114,6 +120,7 @@ async function start({ thread, pair, demo, usualKeys }: Extract<typeof given, { 
   await connectAtStart(app, pair);
   if (thread === null) firstThread(app);
   if (file.problem !== null) app.whenQuiet(file.problem);
+  if (plain) app.change({ plain: true });
   if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");
   (await import("./app/files/waiting.ts")).noteUnsaved(app);
   if (demo === null) (await import("./app/voice/recorder.ts")).clearRecordings(app.kept);
