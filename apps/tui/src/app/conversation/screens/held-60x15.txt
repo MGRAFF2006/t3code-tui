@@ -26,16 +26,18 @@
    cccccccccccccccccccccccccccccccccccccccccccccccccccc
    cccccc
 
-ec cccccccccccccccccccccccccccccccccccccc            cccccc
+efgffffffffffffffffffffffffffffffffffffffggggggggggggffffffg
  c cccccccccccccccccccccccccc                        cccccc
- fffffffffffffffffffffffffffffff ggggggggggggggg cccccccccc
- g cccccccccccccccccccccccccccccccccccccccc
+ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh iiiiiiiiiiiiiii cccccccccc
+ i cccccccccccccccccccccccccccccccccccccccc
  aaccccccc   aaaaaccccccccc   aaacccccccc        accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
 d  failed
-e  accent
-f  woke
-g  rule
+e  accent on marked
+f  quiet on marked
+g  text on marked
+h  woke
+i  rule

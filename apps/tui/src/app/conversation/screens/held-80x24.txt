@@ -43,10 +43,10 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                      gggggggg
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-hb bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbb
+hijiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiij
  b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
 
- iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -57,5 +57,7 @@ d  rule
 e  keyword
 f  comment
 g  failed
-h  accent
-i  woke
+h  accent on marked
+i  quiet on marked
+j  text on marked
+k  woke

@@ -95,7 +95,7 @@ d                                   dddddddddd      ddd c
                                                         c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                  llllllll
                                                         c                    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         c
-                                                        c                 md dddddddddddddddddddddddddddddddddddddd                                                            dddddd
+                                                        c                 mnonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooonnnnnno
                                                         c                  d dddddddddddddddddddddddddd                                                                        dddddd
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
@@ -114,4 +114,6 @@ i  removed
 j  keyword
 k  comment
 l  failed
-m  accent
+m  accent on marked
+n  quiet on marked
+o  text on marked

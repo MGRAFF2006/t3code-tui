@@ -12,16 +12,20 @@ import type { Reader } from "./reader.ts";
 
 const SLOW_MS = 300;
 
+export interface Shown {
+  readonly newSince: number | null;
+  readonly asked: ReadonlyArray<string>;
+  readonly away: boolean;
+}
+
 export interface View {
-  readonly items: (newSince: number | null, asked: ReadonlyArray<string>) => ReadonlyArray<Item>;
+  /** Brings the reader up to what the thread holds now, without waiting for the next frame. */
+  readonly sync: (reader: Reader, options: Shown) => void;
   readonly draw: (
     surface: Surface,
     reader: Reader,
-    options: {
+    options: Shown & {
       readonly focused: boolean;
-      readonly newSince: number | null;
-      readonly asked: ReadonlyArray<string>;
-      readonly away: boolean;
       readonly find: Parameters<Reader["draw"]>[2]["find"];
       readonly onMark: (key: string) => void;
     },
@@ -67,7 +71,7 @@ export function createView(input: {
     );
   };
 
-  const items: View["items"] = (newSince, asked) => {
+  const items = (newSince: number | null, asked: ReadonlyArray<string>) => {
     const { entries, running, loadingEarlier } = handle.get();
     if (!loadingEarlier) loadingSince = null;
     else if (loadingSince === null) {
@@ -91,38 +95,44 @@ export function createView(input: {
     return arranged.items;
   };
 
-  return {
-    items,
-    draw: (surface, reader, { focused, newSince, asked, away, find, onMark }) => {
-      const now = app.clock.now();
-      const shown = items(newSince, asked);
-      const moves = handle.get().running || handle.get().entries.some(isRunning);
-      const by = `${opens.changes()}:${agents.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
-      if (kept?.items !== shown || kept.by !== by) {
-        for (const item of shown) {
-          if (item.kind === "agents") agents.want();
-          if (item.kind !== "entry") continue;
-          const { entry } = item;
-          const more = entry.kind === "plan" || ("more" in entry && entry.more);
-          if (more && (opens.level(entry) > 0 || (entry.kind === "tool" && isShortened(entry))))
-            opens.want(entry);
-        }
-        const diffPage = app.table.find("page.diff");
-        kept = {
-          items: shown,
-          by,
-          parts: partsOf(shown, {
-            now,
-            opens,
-            away,
-            waiting: handle.get().requests.length > 0,
-            folder: folder(),
-            diffKey: diffPage ? app.table.keyOf(diffPage) : null,
-            modelOf: (entry) => agents.find(entry)?.model ?? "",
-          }),
-        };
+  const partsNow = ({ newSince, asked, away }: Shown): ReadonlyArray<ItemPart> => {
+    const now = app.clock.now();
+    const shown = items(newSince, asked);
+    const moves = handle.get().running || handle.get().entries.some(isRunning);
+    const by = `${opens.changes()}:${agents.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
+    if (kept?.items !== shown || kept.by !== by) {
+      for (const item of shown) {
+        if (item.kind === "agents") agents.want();
+        if (item.kind !== "entry") continue;
+        const { entry } = item;
+        const more = entry.kind === "plan" || ("more" in entry && entry.more);
+        if (more && (opens.level(entry) > 0 || (entry.kind === "tool" && isShortened(entry))))
+          opens.want(entry);
       }
-      const seen = reader.draw(surface, kept.parts, { focused, find, onMark });
+      const diffPage = app.table.find("page.diff");
+      kept = {
+        items: shown,
+        by,
+        parts: partsOf(shown, {
+          now,
+          opens,
+          away,
+          waiting: handle.get().requests.length > 0,
+          folder: folder(),
+          diffKey: diffPage ? app.table.keyOf(diffPage) : null,
+          modelOf: (entry) => agents.find(entry)?.model ?? "",
+        }),
+      };
+    }
+    return kept.parts;
+  };
+
+  return {
+    sync: (reader, options) => reader.take(partsNow(options)),
+    draw: (surface, reader, options) => {
+      const { focused, find, onMark } = options;
+      const parts = partsNow(options);
+      const seen = reader.draw(surface, parts, { focused, find, onMark });
       endSeen = seen.below === 0;
       above = seen.above;
       return seen;

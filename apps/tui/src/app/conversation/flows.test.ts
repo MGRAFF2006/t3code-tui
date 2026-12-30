@@ -1,0 +1,238 @@
+/** What a person does in a conversation, from the keys to what stands on the screen and what was sent. */
+import { describe, expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
+import type { TerminalEvent } from "../../term/types.ts";
+import { createTestApp, type TestApp } from "../testing.ts";
+import { at, behind, createScene, entry, type Scene } from "./scene.ts";
+import * as scenes from "./scenes.ts";
+
+async function open(scene: Scene, size: readonly [number, number] = [80, 24]): Promise<TestApp> {
+  const test = createTestApp({ client: scene.client, size });
+  await test.play(scene.keys);
+  await test.pass(400);
+  return test;
+}
+const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
+const home = (test: TestApp) => test.app.overview().hosts[0]!.environmentId;
+const pasted = (text: string): TerminalEvent => ({ type: "paste", text });
+
+describe("requests", () => {
+  it("approves with y, but not with a key that came too soon or without details", async () => {
+    const scene = scenes.approval();
+    const test = createTestApp({ client: scene.client });
+    await test.play(scene.keys, "y", "<enter>");
+    expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
+    await test.pass(400);
+    await test.play("y");
+    expect(scene.calls).toContain("decide accept");
+
+    const bare = scenes.approval(
+      scenes.approvalRequest({
+        loading: true,
+        detail: null,
+        decisions: scenes.approvalRequest().decisions.slice(-1),
+      }),
+    );
+    const waiting = await open(bare);
+    await waiting.play("ya");
+    expect(bare.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
+    await waiting.play("n");
+    expect(bare.calls).toContain("decide decline");
+  });
+
+  it("shows every line of a long command", async () => {
+    const lines = Array.from({ length: 60 }, (_, index) => `line-${index + 1};`);
+    const scene = scenes.approval(scenes.approvalRequest({ detail: lines.join("\n") }));
+    const test = await open(scene, [60, 15]);
+    const seen = new Set<string>();
+    for (let page = 0; page < 20; page += 1) {
+      for (const line of test.screen.text().match(/line-\d+;/gu) ?? []) seen.add(line);
+      await test.play("<space>");
+    }
+    expect(seen.size).toBe(60);
+  });
+
+  it("never takes the keys from the box, and text begun before keeps its Enter", async () => {
+    const scene = scenes.thread();
+    const test = await open(scene);
+    await test.play("Half a thought");
+    scene.change({ requests: [scenes.approvalRequest()] });
+    await test.pass(400);
+    await test.play(" y");
+    expect(test.screen.text()).toContain("❯ Half a thought y");
+    expect(hints(test)).toContain("Enter queue");
+    await test.play("<tab>", "<tab>");
+    expect(test.screen.text()).toContain("Enter declines this and sends your message");
+    expect(hints(test)).toContain("Enter decline and send   ^S queue");
+    await test.play("<enter>");
+    expect(scene.calls).toContain("redirect Half a thought y");
+  });
+
+  it("answers three questions: a number, several, and own words", async () => {
+    const scene = scenes.question();
+    const test = await open(scene);
+    await test.play("2");
+    expect(test.screen.text()).toContain("2 of 3");
+    await test.play("13<enter>");
+    expect(test.screen.text()).toContain("Is there anything else to know?");
+    await test.play("<tab>", "Nur im Winter", "<enter>");
+    expect(scene.calls).toContain(
+      `answer ${JSON.stringify({
+        format: { selected: ["2026-01-12"], text: "" },
+        groups: { selected: ["Kinder", "Erwachsene"], text: "" },
+        note: { selected: [], text: "Nur im Winter" },
+      })}`,
+    );
+  });
+
+  it("declines nothing while offline and keeps the text", async () => {
+    const scene = scenes.approval();
+    const test = await open(scene);
+    await test.play("<tab>", "Not here");
+    scene.client.fake.disconnect(home(test));
+    await test.play("<enter>");
+    expect(test.screen.text()).toContain("Nothing was declined");
+    expect(test.screen.text()).toContain("❯ Not here");
+    await test.play("<tab>");
+    await test.pass(400);
+    await test.play("y");
+    expect(scene.calls.filter((call) => /^(?:decide|redirect)/u.test(call))).toEqual([]);
+  });
+});
+
+describe("reading", () => {
+  it("keeps still above the end while more arrives, and counts it", async () => {
+    const test = createTestApp({ client: createFakeClient() });
+    await test.play("<ctrl+k>golden<enter>", "Go on<enter>", "<escape><up><up><up>");
+    const before = [3, 8, 14].map((y) => test.screen.row(y));
+    for (let step = 0; step < 14; step += 1) test.client.fake.step();
+    await test.pass(100);
+    expect([3, 8, 14].map((y) => test.screen.row(y))).toEqual(before);
+    expect(test.screen.text()).toMatch(/↓ \d+ more, End for latest/u);
+    await test.play("G");
+    expect(test.screen.text()).not.toContain("End for latest");
+  });
+
+  it("marks as seen only what was on the screen, in front", async () => {
+    const scene = scenes.reading();
+    const test = await open(scene);
+    const seen = () => scene.calls.filter((call) => call.startsWith("seen")).length;
+    expect(test.screen.row(2)).toContain("New since you left");
+    expect(seen()).toBe(0);
+    await test.send({ type: "focus", focused: false });
+    await test.play("<pagedown>");
+    expect(seen()).toBe(0);
+    await test.send({ type: "focus", focused: true });
+    expect(seen()).toBeGreaterThan(0);
+  });
+
+  it("opens the running group and folds it when it is done, unless somebody is in it", async () => {
+    const call = entry("tool", "14:00", {
+      label: "vp test",
+      grouped: true,
+      state: "running",
+      startedAt: at("14:00"),
+      endedAt: null,
+    });
+    const group = entry("work", "14:00", {
+      label: "Running vp test",
+      state: "running",
+      startedAt: at("14:00"),
+      endedAt: null,
+    });
+    const done = {
+      ...group,
+      label: "Ran 1 command",
+      state: "done",
+      endedAt: at("14:01"),
+      revision: 9,
+    };
+    for (const inside of [false, true]) {
+      const scene = createScene([behind(group, call)], { thread: { running: true } });
+      const test = await open(scene);
+      expect(test.screen.text()).toContain("Running vp test");
+      if (inside) await test.play("<escape>");
+      scene.change({}, [behind(done as typeof group, { ...call, state: "done" } as typeof call)]);
+      await test.pass(100);
+      expect(test.screen.text().includes("▾ Ran 1 command")).toBe(inside);
+    }
+  });
+
+  it("finds words over the end of a row and in older pages", async () => {
+    const test = await open(scenes.blocks());
+    await test.play("<ctrl+f>Verein bekommt");
+    expect(test.screen.text()).toContain("Find  1 of 1");
+    const long = createTestApp();
+    await long.play("<ctrl+k>alert rules<enter>", "<ctrl+f>group-7.");
+    await long.pass(100);
+    expect(long.screen.text()).toContain("rules/group-7.yml");
+    await long.play("<escape>");
+    expect(long.screen.text()).toContain("rules/group-100.yml");
+  });
+});
+
+describe("the box", () => {
+  it("queues, edits and removes queued messages, stops, and goes on", async () => {
+    const test = createTestApp();
+    await test.play("<ctrl+k>member<enter>", "Start<enter>", "First<enter>", "Second<enter>");
+    expect(test.screen.text()).toMatch(/First +queued\n.*Second +queued/u);
+    await test.play("a draft", "<escape>", "e", "!<enter>");
+    expect(test.screen.text()).toMatch(/Second! +queued/u);
+    expect(test.screen.text()).toContain("❯ a draft");
+    await test.play("x");
+    expect(test.screen.text()).not.toContain("Second!");
+    await test.play("<ctrl+c><ctrl+c>");
+    expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
+    await test.play("<ctrl+r>");
+    expect(test.screen.text()).not.toMatch(/First +queued/u);
+  });
+
+  it("sends later while offline, and everything once the machine is back", async () => {
+    const test = createTestApp();
+    await test.play("<ctrl+k>member<enter>");
+    test.client.fake.disconnect(home(test));
+    await test.play("Later<enter>");
+    expect(test.screen.text()).toMatch(/❯ Later +not sent yet/u);
+    test.client.fake.reconnect(home(test));
+    await test.pass(100);
+    expect(test.screen.text()).not.toContain("not sent yet");
+    expect(test.screen.text()).toContain("Back");
+  });
+
+  it("puts a suggestion in only where it was asked for, also after a fast Enter", async () => {
+    const client = createFakeClient();
+    const test = createTestApp({ client });
+    await test.play("<ctrl+k>member<enter>");
+    // Typing in the first instant puts in the plain link.
+    await import("../../ui/editor/convert.ts");
+    await test.pass(0);
+    // Everything in one go: Enter arrives before the files do.
+    for (const letter of "See @keys") test.screen.type(letter);
+    await test.play("<enter>");
+    expect(test.screen.text()).toContain("❯ See @src/input/keys.ts");
+    await test.play("and 5 $ more<enter>");
+    expect(test.screen.text()).toContain("and 5 $ more");
+    expect(hints(test)).toContain("Enter queue");
+  });
+
+  it("folds a long paste, and sends it in full", async () => {
+    const scene = scenes.reading();
+    const test = await open(scene);
+    const long = Array.from({ length: 30 }, (_, index) => `row ${index}`).join("\n");
+    await test.send(pasted(long));
+    expect(test.screen.text()).toContain("[Text 1: 30 lines]");
+    await test.play("<enter>");
+    expect(scene.calls).toContain(`send ${long} send`);
+  });
+
+  it("brings back a refused text, and undo with a cursor only touches the text", async () => {
+    const test = createTestApp();
+    await test.play("<ctrl+k>golden<enter><escape>s", "<ctrl+k>member<enter>");
+    await test.play("<ctrl+z>");
+    const golden = test.app.overview().threads.find((row) => row.title.startsWith("Golden"));
+    expect(golden?.shelf).toBe("settled");
+    test.client.fake.failNext("send", "The server refused this message.");
+    await test.play("Hello<enter>");
+    expect(test.screen.text()).toMatch(/❯ Hello +not sent\n +The server refused/u);
+  });
+});

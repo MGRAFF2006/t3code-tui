@@ -56,6 +56,7 @@ export function createFind(
   const lookOn = () => {
     if (further === null || further.loading) return;
     const { first } = further;
+    places = host.search(query);
     const known = first === null ? places.length : places.findIndex(sameAs(first));
     if (known > 0) {
       further = null;

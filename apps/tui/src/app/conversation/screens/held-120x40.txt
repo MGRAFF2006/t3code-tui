@@ -75,7 +75,7 @@ d                                     ddd c
                                           c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                   llllllll
                                           c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c
-                                          cmd dddddddddddddddddddddddddddddddddddddd                             dddddd
+                                          cmnonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnooooooooooooooooooooooooooooonnnnnno
                                           c d dddddddddddddddddddddddddd                                         dddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccc ddddddddddddddddddddddddddd
@@ -94,4 +94,6 @@ i  removed
 j  keyword
 k  comment
 l  failed
-m  accent
+m  accent on marked
+n  quiet on marked
+o  text on marked

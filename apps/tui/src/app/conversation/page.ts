@@ -69,7 +69,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const opens = createOpens(handle, dataCame);
   const agents = createAgents(client, ref, dataCame);
   const find = createFind(handle, {
-    search: reader.search,
+    search: (query) => {
+      view.sync(reader, shown());
+      return reader.search(query);
+    },
     isAbove: reader.isAbove,
     show: ({ key, line }) => reader.showRow(key, line),
     redraw: dataCame,
@@ -197,6 +200,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           ? request.questions.map(({ text }) => text)
           : [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean),
       );
+
+  const shown = () => ({ newSince, asked: requestTexts(), away: away() });
 
   const stops = [
     handle.subscribe(look),
@@ -340,9 +345,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const entriesBefore = searched;
       const seen = view.draw(surface.sub({ x: 0, y: 0, width, height: room }), reader, {
         focused: focused && where === "read",
-        newSince,
-        asked: requestTexts(),
-        away: away(),
+        ...shown(),
         find: box.mode()?.kind === "find" ? { query: find.query(), at: find.at() } : null,
         onMark: (key) => {
           const again = where === "read" && reader.marked()?.key === key;

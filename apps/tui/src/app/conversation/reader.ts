@@ -42,6 +42,8 @@ export interface Reader {
   readonly follows: () => boolean;
   /** Less than a screen is left above. */
   readonly nearStart: () => boolean;
+  /** Takes newer parts before they are drawn, to search in them. */
+  readonly take: (parts: ReadonlyArray<ItemPart>) => void;
   readonly draw: (
     surface: Surface,
     parts: ReadonlyArray<ItemPart>,
@@ -118,6 +120,16 @@ export function createReader(changed: () => void): Reader {
     });
   };
 
+  const drawRow = (surface: Surface, part: ItemPart) => {
+    const top = topOf(state, all);
+    const start = all.starts[parts.indexOf(part)]! - top + Math.max(0, surface.height - all.total);
+    part.block.lines(all.width).forEach((line, at) => {
+      if (start + at < 0 || start + at >= surface.height) return;
+      surface.line(start + at, { ...line, paper: "marked" });
+      surface.text(0, start + at, [icon("bar")]);
+    });
+  };
+
   const drawFound = (surface: Surface, find: string, at: Place | null) => {
     const top = topOf(state, all);
     const shift = Math.max(0, surface.height - all.total);
@@ -142,7 +154,14 @@ export function createReader(changed: () => void): Reader {
     });
   };
 
+  const take = (next: ReadonlyArray<ItemPart>, width = all.width, height = all.height) => {
+    if (next !== parts) settle(next);
+    if (all.parts !== next || all.width !== width || all.height !== height)
+      all = measureParts(next, width, height);
+  };
+
   return {
+    take: (next) => take(next),
     marked: () => parts[markedIndex(state, all)]?.item ?? null,
     step: (by) => read(step(state, all, by)),
     turn: (by) => set(turnPage(state, all, by)),
@@ -179,9 +198,7 @@ export function createReader(changed: () => void): Reader {
     nearStart: () => topOf(state, all) < all.height,
     draw: (surface, next, { focused, find, onMark }) => {
       const { width, height } = surface;
-      if (next !== parts) settle(next);
-      if (all.parts !== next || all.width !== width || all.height !== height)
-        all = measureParts(next, width, height);
+      take(next, width, height);
       if (wanted !== null) {
         const index = partAt(wanted.key);
         if (index >= 0) {
@@ -201,6 +218,9 @@ export function createReader(changed: () => void): Reader {
       if (focused && marked) {
         if (marked.item.kind === "group" || marked.item.kind === "agents")
           drawBars(surface, marked.item.key);
+        // A message that waits is a row to act on, like one in a list.
+        if (marked.item.kind === "entry" && marked.item.entry.kind === "queued")
+          drawRow(surface, marked);
       }
       if (find !== null) drawFound(surface, find.query, find.at);
       return seen;
