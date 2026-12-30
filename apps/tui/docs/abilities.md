@@ -85,6 +85,13 @@
 - Put an agent-maintained widget on the phone home screen. — rarely · C (the phone launcher owns placement) · `homeWidgetsSubscribe`, `homeWidgets.applyEdits` · nothing
 - Make T3 the OS default browser or load a dev frontend into an Electron window. — rarely · C (OS association and Electron window ownership) · — · nothing
 
+## Another way here
+
+- **Unlock an Office or OpenDocument attachment with its password.** T3's server never sees that password: the web client decrypts
+  the file in the browser, only to draw it as a page. This client shows the text of such documents and does not decrypt a locked
+  one. `m` → Save the file, then the program for it on this computer asks for the
+  password. `b` opens the thread in the web client, which can show it unlocked.
+
 ## Built, but not proven
 
 These are in the client and work with made-up data. Nobody has seen them do the real thing yet:
