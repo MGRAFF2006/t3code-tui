@@ -31,3 +31,20 @@ it("hides a key that goes on in the next row, but not what stands beside it", ()
     ` another   │ and more words`,
   ]);
 });
+
+it("hides what was cut anywhere, by us or by a shell, over as many rows as it takes", () => {
+  const cut = (text: string, width: number, sign = "") =>
+    text
+      .match(new RegExp(`.{1,${width}}`, "gu"))!
+      .map((row, index) => ((index > 0 ? sign : "") + row).padEnd(width + sign.length));
+  expect(shown(cut("$ echo carol@example.org", 16)).join("").trimEnd()).toBe(
+    `$ echo ${"•".repeat(17)}`,
+  );
+  const key = `sk-ant-api03-${"a1B2".repeat(12)}`;
+  const rows = shown(cut(`mail alice@example.org key ${key}`, 30, " ↪ "));
+  expect(rows.join("\n")).not.toMatch(/a1B2|alice|1B/u);
+  expect(shown(["Write to carol@exa…  11m"])[0]).toBe("Write to ••••••••••  11m");
+  // The list beside it is not part of it.
+  const beside = shown([" one 11m │ see bob@exam", " two 12m │ ple.org now "]);
+  expect(beside).toEqual([" one 11m │ see ••••••••", " two 12m │ ••••••• now "]);
+});
