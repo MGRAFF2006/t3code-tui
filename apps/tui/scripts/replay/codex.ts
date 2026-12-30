@@ -149,9 +149,9 @@ async function play(thread: Thread, turnId: string, prompt: string, signal: Abor
     const status = signal.aborted ? "failed" : "completed";
     item("completed", { ...body, ...ended, durationMs: STEP_MS, status });
   };
-  const slow = /\bslow\b/iu.test(prompt);
-  say(slow ? "This takes a while." : "I look at it.");
-  for (let step = 0; step < (slow ? 40 : 2) && !signal.aborted; step += 1) {
+  const steps = Number(/\btake (\d+)\b/iu.exec(prompt)?.[1] ?? 2);
+  say(steps > 2 ? "This takes a while." : "I look at it.");
+  for (let step = 0; step < steps && !signal.aborted; step += 1) {
     await run(`npm test -- --part ${step + 1}`, "12 passed");
     const told = thread.turn?.told.splice(0) ?? [];
     if (told.length > 0 && !signal.aborted) say(`Read while I work: ${told.join(" / ")}`);
