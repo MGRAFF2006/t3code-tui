@@ -32,7 +32,13 @@ const possible =
     return reason(state) ?? true;
   };
 const unavailable = (does: GitState["steps"][number]["does"]) => (state: GitState) =>
-  state.steps.find((step) => step.does === does)?.unavailable ?? null;
+{
+  const why = state.steps.find((step) => step.does === does)?.unavailable ?? null;
+  // What T3 says about the remote is only true once that has answered.
+  return why !== null && state.asking && does !== "commit"
+    ? "The remote is being asked. It takes a moment."
+    : why;
+};
 
 const withGit =
   (
@@ -153,9 +159,11 @@ export const gitActions: ReadonlyArray<Action> = [
     name: "Pull",
     terms: ["git", "update"],
     on: "diff",
-    when: possible((state) => (state.tracked ? null : "This branch is not on the remote yet.")),
+    when: possible((state) =>
+      state.tracked || state.asking ? null : "This branch is not on the remote yet.",
+    ),
     run: withGit(
-      (state) => (state.tracked ? null : "This branch is not on the remote yet."),
+      (state) => (state.tracked || state.asking ? null : "This branch is not on the remote yet."),
       (_app, _ref, repository) => repository.run("Pulling", (git) => git.pull()),
     ),
   },

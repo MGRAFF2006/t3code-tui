@@ -11,6 +11,7 @@ const START: GitState = {
   branch: "fix/golden-score",
   onDefaultBranch: false,
   tracked: true,
+  asking: false,
   remote: true,
   ahead: 1,
   behind: 0,
