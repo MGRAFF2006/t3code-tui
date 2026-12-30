@@ -217,23 +217,26 @@ export function createMachines(input: {
   };
   let connecting: Promise<Result> | null = null;
 
-  /** Ends this client's access on the server, so a copied credential is worth nothing. */
-  const endAccess = async (environmentId: EnvironmentId): Promise<boolean> => {
-    if (phaseOf(environmentId) !== "connected") return false;
+  /**
+   * Ends this client's access on the server, so a copied credential is worth nothing. T3 ends no sign-in for itself that has
+   * no key of this client, as those through SSH.
+   */
+  const endAccess = async (environmentId: EnvironmentId): Promise<"ended" | "stays" | "away"> => {
+    if (phaseOf(environmentId) !== "connected") return "away";
     const thumbprint = await atoms
       .run(
         registry,
         ManagedRelay.ManagedRelayDpopSigner.pipe(Effect.flatMap((signer) => signer.thumbprint)),
       )
       .catch(() => null);
-    if (thumbprint === null) return false;
+    if (thumbprint === null) return "stays";
     const ended = await runAtomCommand(
       registry,
       auth.revokeConnectDevice,
       { environmentId, input: { proofKeyThumbprint: thumbprint } },
       QUIET,
     );
-    return ended._tag === "Success" && ended.value.revoked;
+    return ended._tag === "Success" && ended.value.revoked ? "ended" : "stays";
   };
 
   return {
@@ -263,7 +266,11 @@ export function createMachines(input: {
       if (local?.environmentId === environmentId) setLocal(null);
       return {
         ok: true,
-        note: ended ? null : `${label} was not reached. Remove this client there too.`,
+        note: {
+          ended: null,
+          stays: `${label} is removed. Its sign-in there runs out within 30 days; “Who may use it” of another client ends it now.`,
+          away: `${label} was not reached. Remove this client there too.`,
+        }[ended],
       };
     },
     close: () => setLocal(null),

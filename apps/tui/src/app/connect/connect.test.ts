@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
+import { askAboutClear } from "./in-clear.ts";
 import { askWhenListed } from "../preferences/symbols.ts";
 import { createTestApp } from "../testing.ts";
 import { createConnectPage } from "./page.ts";
@@ -116,7 +117,7 @@ it("keeps the bar on the best machine when that is known a moment after the othe
   const client = createFakeClient({ away: "answers" });
   const all = client.knownMachines();
   const { machines } = all.get();
-  const state = createSignal({ loading: true, machines: machines.slice(1) });
+  const state = createSignal({ ...all.get(), loading: true, machines: machines.slice(1) });
   const test = createTestApp({
     client: { ...client, knownMachines: () => ({ ...all, ...state }) },
     size: [80, 24],
@@ -128,7 +129,7 @@ it("keeps the bar on the best machine when that is known a moment after the othe
   expect(marked()).toContain("judo-pi");
   await test.play("a");
   expect(marked()).toContain("judo-pi");
-  state.set({ loading: false, machines: [...machines] });
+  state.set({ ...state.get(), loading: false, machines: [...machines] });
   await test.pass(0);
   expect(marked()).toContain("homelab-dev");
   await test.play("<escape>");
@@ -169,4 +170,41 @@ describe("screens", () => {
     await test.play("<escape><escape>");
     await stored(test, "line");
   });
+});
+
+it("offers once to move a machine off plain http that was connected over SSH, and says what it leaves out", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client, settings: { symbols: "plain" }, size: [100, 30] });
+  const text = () => test.screen.text();
+  // Nothing may need the person: then the question waits.
+  const { environmentId } = client.overview.get().hosts[0]!;
+  client.fake.inClear(environmentId, "homelab-dev");
+  await test.play("<ctrl+k>environments<enter><enter>");
+  expect(text()).toContain("In plain text   others in that network can read along");
+  client.fake.failNext("known.toTunnel", "SSH did not let this computer in.");
+  await test.play("<down><down><enter>");
+  expect(text()).toContain("Use homelab-dev through SSH?");
+  await test.play("y");
+  expect(text()).toContain("SSH did not let this computer in.");
+  expect(text()).toContain("In plain text");
+  await test.play("<enter>", "y");
+  expect(text()).toContain("homelab-dev is used through SSH now.");
+  expect(text()).not.toContain("In plain text");
+});
+
+it("asks about plain http by itself in a calm moment, and only once", async () => {
+  const { test, client, text, settled } = away("answers", [100, 30]);
+  await test.play("<ctrl+k>new thread<enter>Look around<enter>", "<escape><escape>");
+  const [host] = client.overview.get().hosts;
+  client.fake.inClear(host!.environmentId, host!.label);
+  askAboutClear(test.app);
+  await test.pass(2_000);
+  expect(test.app.isFree()).toBe(true);
+  await settled();
+  await test.pass(20_000);
+  expect(text()).toContain(`Use ${host!.label} through SSH?`);
+  await test.play("n");
+  askAboutClear(test.app);
+  await test.pass(60_000);
+  expect(test.app.isFree()).toBe(true);
 });

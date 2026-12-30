@@ -159,6 +159,7 @@ async function start({
   (await import("./app/files/waiting.ts")).noteUnsaved(app);
   if (demo === null) (await import("./app/voice/recorder.ts")).clearRecordings(app.kept);
   askWhenListed(app);
+  (await import("./app/connect/in-clear.ts")).askAboutClear(app);
   await loadMatching();
   watchForUpdate({
     enabled: demo === null && app.settings().updateCheck,

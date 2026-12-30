@@ -72,11 +72,11 @@ export class SshFinder extends Context.Service<
       target: DesktopSshEnvironmentTarget,
     ) => Effect.Effect<string, ConnectionAttemptError>;
     readonly release: (claim: string) => Effect.Effect<void>;
-    /** A person said yes to this version, also for later. null takes it back. */
+    /** A person said yes to this version, also for later. null takes it back. Comes back with what counted before. */
     readonly allowStart: (
       target: DesktopSshEnvironmentTarget,
       version: string | null,
-    ) => Effect.Effect<void>;
+    ) => Effect.Effect<string | null, ConnectionAttemptError>;
   }
 >()("@t3tools/tui/client/areas/machines/ssh/SshFinder") {}
 
@@ -124,7 +124,7 @@ export const layerSsh = (folder: string, questions: SshQuestions) =>
               yield* (yield* finder).release(claim);
             }, Effect.provide(context)),
             allowStart: Effect.fn("TuiSsh.allowStart")(function* (target, version) {
-              yield* (yield* finder).allowStart(target, version);
+              return yield* (yield* finder).allowStart(target, version);
             }, Effect.provide(context)),
           }),
         ),

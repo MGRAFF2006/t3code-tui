@@ -315,8 +315,9 @@ export const machineBoxes = (
         bridge.watch<"knownMachines", KnownMachinesState>("knownMachines", [], {
           loading: true,
           machines: [],
+          inClear: [],
         }),
-        [],
+        ["toTunnel"],
         ["refresh"],
       ),
     connectKnown: (id, way) =>

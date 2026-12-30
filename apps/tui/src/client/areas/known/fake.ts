@@ -17,6 +17,8 @@ const LINKED = "http://homelab-dev:3773";
 export interface KnownControls {
   /** How the next `connectKnown` by a link or over SSH ends. `null`: it works. */
   readonly connectFails: (failure: Partial<SetupFailure> | null) => void;
+  /** This machine was connected by 0.2.1 over SSH and is used in plain http. */
+  readonly inClear: (environmentId: EnvironmentId, name: string) => void;
 }
 
 type FakeRun = Omit<SetupRun, "step"> & {
@@ -108,10 +110,14 @@ export function fakeKnown(
       ssh("homelab", "root@192.0.2.10", "config"),
     ];
   };
-  const state = createSignal<KnownMachinesState>({ loading: false, machines: [] });
+  const state = createSignal<KnownMachinesState>({
+    loading: false,
+    machines: [],
+    inClear: [],
+  });
   let filled = false;
   const known = () => {
-    if (!filled) state.set({ loading: false, machines: start() });
+    if (!filled) state.set({ ...state.get(), machines: start() });
     filled = true;
     return state;
   };
@@ -141,11 +147,25 @@ export function fakeKnown(
       connectFails: (failure) => {
         next = failure;
       },
+      inClear: (environmentId, name) => {
+        const address = "http://192.168.178.20:3773/";
+        state.set({ ...known().get(), inClear: [{ environmentId, name, host: name, address }] });
+      },
     },
     area: {
       knownMachines: () => {
         const list = known();
-        return { get: list.get, subscribe: list.subscribe, refresh: () => {}, close: () => {} };
+        return {
+          get: list.get,
+          subscribe: list.subscribe,
+          refresh: () => {},
+          toTunnel: (environmentId) =>
+            simulation.act("known.toTunnel", environmentId, () => {
+              state.set({ ...state.get(), inClear: [] });
+              return { ok: true as const, note: null };
+            }),
+          close: () => {},
+        };
       },
       connectKnown: (id, wanted) => {
         const machine = known()

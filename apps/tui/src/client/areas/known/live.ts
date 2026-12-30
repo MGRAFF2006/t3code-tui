@@ -12,11 +12,12 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { askQuery, type Asker } from "../../ask.ts";
-import { commandResult } from "../../errors.ts";
+import { commandResult, failure } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import { SshFinder } from "../machines/ssh.ts";
 import { parseSshTarget } from "../machines/target.ts";
 import type { SshHost } from "../machines/types.ts";
+import { createInClear } from "./in-clear.ts";
 import { knownFrom, type LinkedName, type SavedMachine } from "./merge.ts";
 import { offerFor, type Remote } from "./remote.ts";
 import { createSeen } from "./seen.ts";
@@ -160,11 +161,26 @@ export function createKnown(
     void import("../machines/ssh-hosts.ts")
       .then(({ knownHosts }) => knownHosts())
       .then((hosts) => registry.set(hostsAtom, hosts ?? []));
+  const clear = createInClear(services, seen.atom, async (host, expectedEnvironmentId) => {
+    const typed = parseSshTarget(host);
+    if (typeof typed === "string") return failure(typed);
+    const no = `${host} gave no access over SSH.`;
+    const looked = await runAtomCommand(registry, look, typed, QUIET);
+    if (looked._tag !== "Success") return commandResult(looked, host, no);
+    const { target, tunnel } = looked.value;
+    try {
+      const input = { target, expectedEnvironmentId };
+      return commandResult(await runAtomCommand(registry, registerSsh, input, QUIET), host, no);
+    } finally {
+      if (tunnel?.claim != null) await runAtomCommand(registry, release, tunnel.claim, QUIET);
+    }
+  });
   const listAtom = Atom.make((get): KnownMachinesState => {
     const hosts = get(hostsAtom);
     return {
       loading: hosts === null || !get(atoms.catalog.catalogValueAtom).isReady,
       machines: knownFrom(get(linkedAtom), hosts ?? [], get(savedAtom), get(seen.atom)),
+      inClear: get(clear.atom),
     };
   });
 
@@ -239,7 +255,7 @@ export function createKnown(
           registry,
           pair,
           { host, pairingCode, expectedEnvironmentId: environmentId },
-          QUIET,
+          { ...QUIET, signal: setup.signal },
         );
         if (result._tag === "Success") return true;
         const said = commandResult(result, name, `${name} did not accept the access.`);
@@ -337,13 +353,19 @@ export function createKnown(
         if (!yes) return;
         const words = installs ? "Installing and starting" : "Starting";
         if (!setup.step("ssh", `${words} T3 Code ${version} on ${name}`)) return;
-        await runAtomCommand(registry, allowStart, { target, version }, QUIET);
+        const allowed = await runAtomCommand(registry, allowStart, { target, version }, QUIET);
+        if (allowed._tag !== "Success") {
+          if (setup.running())
+            fail("other", said(allowed, "This computer could not note your yes."));
+          return;
+        }
         const started = await runAtomCommand(registry, registerSsh, { target }, cancellable);
         if (started._tag === "Success") {
           registry.set(seen.atom, seen.with(host, started.value));
           return setup.done(started.value);
         }
-        await runAtomCommand(registry, allowStart, { target, version: null }, QUIET);
+        // An earlier yes still counts.
+        await runAtomCommand(registry, allowStart, { target, version: allowed.value }, QUIET);
         if (setup.running())
           fail("no access", said(started, `T3 Code could not be started on ${name}.`));
         return;
@@ -373,7 +395,7 @@ export function createKnown(
           registry,
           pair,
           { host: address, pairingCode: code.value, expectedEnvironmentId: environmentId },
-          QUIET,
+          cancellable,
         );
         if (paired._tag === "Success") return setup.done(environmentId);
         // It answered a moment ago. The tunnel works in any case.
@@ -439,6 +461,7 @@ export function createKnown(
             keep(before, {
               ...next,
               machines: keepRows(before.machines, next.machines, ({ id }) => id),
+              inClear: keepRows(before.inClear, next.inClear, ({ environmentId: id }) => id),
             }),
           );
         }),
@@ -447,6 +470,7 @@ export function createKnown(
         get: state.get,
         subscribe: state.subscribe,
         refresh: readHosts,
+        toTunnel: clear.toTunnel,
         close: stop,
       };
     },

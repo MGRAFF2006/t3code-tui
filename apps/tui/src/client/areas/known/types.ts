@@ -1,6 +1,6 @@
 /** Machines this client could use and does not yet: another machine knows them, or this computer's `ssh` does. */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { Signal } from "../../types.ts";
+import type { ForgetResult, Signal } from "../../types.ts";
 
 export type KnownWay =
   /** T3 Code on `through` has a link to it and can ask it for access. */
@@ -33,15 +33,31 @@ export interface KnownMachine {
   readonly before: boolean;
 }
 
+/** It was connected over SSH, but its address is plain http outside of this computer and of Tailscale. */
+export interface InClear {
+  readonly environmentId: EnvironmentId;
+  readonly name: string;
+  /** What `ssh` calls it. */
+  readonly host: string;
+  readonly address: string;
+}
+
 export interface KnownMachinesState {
   readonly loading: boolean;
   /** Without those that work here already. Those had once or known by a T3 first, then those only `ssh` knows. */
   readonly machines: ReadonlyArray<KnownMachine>;
+  /** Not among `machines`: they work here. */
+  readonly inClear: ReadonlyArray<InClear>;
 }
 
 export interface KnownMachines extends Signal<KnownMachinesState> {
   /** Reads the SSH configuration again. Links come by themselves. Nothing is contacted. */
   readonly refresh: () => void;
+  /**
+   * For one of `inClear`: signs in through SSH, forgets the plain address and ends the old sign-in. Drafts stay. `ssh` can
+   * ask for a password meanwhile. When it fails, everything is as it was.
+   */
+  readonly toTunnel: (environmentId: EnvironmentId) => Promise<ForgetResult>;
   readonly close: () => void;
 }
 

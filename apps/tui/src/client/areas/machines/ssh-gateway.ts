@@ -253,7 +253,16 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
       yield* manager.finishTunnelClaim(claim, false);
     }, Effect.provide(context)),
     allowStart: Effect.fn("TuiSsh.allowStart")(function* (target, version) {
-      yield* Effect.sync(() => starts.set(keyOf(target), version));
+      const before = starts.of(keyOf(target));
+      yield* Effect.try({
+        try: () => starts.set(keyOf(target), version),
+        catch: () =>
+          new ConnectionTransientError({
+            reason: "remote-unavailable",
+            detail: "This computer could not note your yes. Check the free disk space.",
+          }),
+      });
+      return before;
     }),
   });
 

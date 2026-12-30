@@ -15,6 +15,7 @@ import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
 import { openPorts } from "./ports.ts";
 import { refused } from "../rights.ts";
+import { inClear, openInClear } from "../connect/in-clear.ts";
 import type { App, PickRow } from "../types.ts";
 
 /** A yes to another program is given on T3's page, which its own sign-in opens. Only that page knows what it asked for. */
@@ -444,6 +445,7 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
   const rows = (machine: Machine): ReadonlyArray<PickRow> => {
     const { routes, version, update: now, connect, on } = machine;
     const isConnected = machine.phase === "connected";
+    const clear = inClear(app, id);
     return [
       ...(machine.diagnosis
         ? [
@@ -462,6 +464,14 @@ export function openMachine(app: App, list: MachineList, id: Machine["environmen
         ),
         run: () => openRoute(app, list, machine, route),
       })),
+      ...(clear
+        ? [
+            {
+              ...formRow("clear", "In plain text", "others in that network can read along"),
+              run: () => openInClear(app, clear),
+            },
+          ]
+        : []),
       {
         ...formRow("add", routes.length === 0 ? "Ways to it" : "", "add another"),
         run: () => addRoute(app, list, machine),
