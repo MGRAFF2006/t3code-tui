@@ -12,21 +12,9 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
- ▸ 1 snoozed   ▸ 61 settled                             │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
-                                                        │                    Enter opens the marked thread
+ ▸ 1 snoozed   ▸ 61 settled                             │                    Enter opens the marked thread
                                                         │                    ^N    starts a new one
                                                         │                    ^K    finds threads and commands
-                                                        │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -44,6 +32,18 @@
                                                         │                    Mark unread                                                                                            u
                                                         │                    Rename thread                                                                                          r
                                                         │                    Copy thread ID
+                                                        │                    Unpin thread
+                                                        │                    Regenerate title
+                                                        │                    Never settle by itself
+                                                        │                    Archive thread
+                                                        │                    Delete thread
+                                                        │                    Add to group
+                                                        │                    Tags
+                                                        │                    Thread details
+                                                        │                    Export as Markdown
+                                                        │                    Copy link
+                                                        │                    Copy path
+                                                        │                    Copy the command that opens it in another terminal
                                                         │                    Change where this thread works
                                                         │                    Continue on another environment
                                                         │
@@ -63,21 +63,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eeeeeeeeeeeeee   ee c
  f eeeeeeeeeeeeeeeeeeeeeeee         eeeeeee          ee c
                                                         c
- eeeeeeeeeee   eeeeeeeeeeee                             c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+ eeeeeeeeeee   eeeeeeeeeeee                             c                    aaaaaeeeeeeeeeeeeeeeeeeeeeeee
                                                         c                    aaeeeeeeeeeeeeeeeeeeee
                                                         c                    aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
                                                         c
                                                         c
                                                         c
@@ -98,7 +86,19 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeee cccccccccccccccccc
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeeeee cccccccccccccccccc
            eeeeeeee                                     c                  l eeeeeeeeeeeeee
  aaaaaeeee   aaeeeee   aaaeeeee                                                                                                                                                         aaeeeeeeeeeeeee
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

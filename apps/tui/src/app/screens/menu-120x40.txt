@@ -7,24 +7,12 @@
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
  ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │
+ ✓ Golden score timer drifts after…   30m │   Enter opens the marked thread
+ ○ Plan the switch to ZFS mirrors      2d │   ^N    starts a new one
+   Move member list to server rende…   2h │   ^K    finds threads and commands
  ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
-                                          │   Enter opens the marked thread
-                                          │   ^N    starts a new one
-                                          │   ^K    finds threads and commands
-                                          │
-                                          │
-                                          │
-                                          │
-                                          │
-                                          │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -34,6 +22,18 @@
                                           │   Mark unread                                                             u
                                           │   Rename thread                                                           r
                                           │   Copy thread ID
+                                          │   Unpin thread
+                                          │   Regenerate title
+                                          │   Never settle by itself
+                                          │   Archive thread
+                                          │   Delete thread
+                                          │   Add to group
+                                          │   Tags
+                                          │   Thread details
+                                          │   Export as Markdown
+                                          │   Copy link
+                                          │   Copy path
+                                          │   Copy the command that opens it in another terminal
                                           │   Change where this thread works
                                           │   Continue on another environment
                                           │
@@ -48,24 +48,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c
  f eeeeeeeeeeeeeeeeeeeee               ee c
  f eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  eee c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c
- f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee      ee c
-   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   eee c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
+ f eeeeeeeeeeeeeeeeeeeeeeeeeeeeee      ee c   aaeeeeeeeeeeeeeeeeeeee
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  f eeeeeeeeeeeeeeeeeeeeeeee            ee c
                                           c
  eeeeeeeeeee   eeeeeeeeeeee               c
-                                          c   aaaaaeeeeeeeeeeeeeeeeeeeeeeee
-                                          c   aaeeeeeeeeeeeeeeeeeeee
-                                          c   aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
-                                          c
                                           c
                                           c
                                           c
@@ -78,7 +66,19 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeee
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc eeeeeeee
            eeeeeeee                       c l eeeeeeeeeeeeee
  aaaaaeeee   aaeeeee   aaaeeeee                                                                         aaeeeeeeeeeeeee
 ------------------------------------------------------------------------------------------------------------------------

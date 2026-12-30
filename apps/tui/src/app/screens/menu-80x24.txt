@@ -3,14 +3,7 @@
  Threads                                         laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
- ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
- ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
- ○ Watch the restore run                  Offline           homelab          5m
- ○ Nightly backup check fails on proxmox  Offline           homelab         43m
- ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
- ○ Plan the switch to ZFS mirrors         Offline           homelab          2d
-   Move member list to server rendering                     judo-club-site   2h
-   ↓ 1 more
+   ↓ 8 more, 2 need you
  ▸ 1 snoozed   ▸ 61 settled
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────────────────────────
 ▎  Settle thread                                                              s
@@ -18,9 +11,16 @@
    Mark unread                                                                u
    Rename thread                                                              r
    Copy thread ID
-   Change where this thread works
-   Continue on another environment
-
+   Unpin thread
+   Regenerate title
+   Never settle by itself
+   Archive thread
+   Delete thread
+   Add to group
+   Tags
+   Thread details
+   Export as Markdown
+   ↓ 5 more
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands
@@ -28,17 +28,10 @@
  aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd
- c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    dddddddddddddd  ddd
- g ddddddddddddddddddddd                  ddddddd           ddddddd          dd
- g ddddddddddddddddddddddddddddddddddddd  ddddddd           ddddddd         ddd
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              dddddddddd      ddd
- g dddddddddddddddddddddddddddddd         ddddddd           ddddddd          dd
-   dddddddddddddddddddddddddddddddddddd                     dddddddddddddd   dd
-   dddddddd
+   ddddddddddcccccccccc
  ddddddddddd   dddddddddddd
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-jkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
+fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggig
                                                                               d
                                                                               d
                                                                               d
@@ -46,8 +39,15 @@ jkklllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmk
 
 
 
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddd
- n dddddddddddddd
+
+
+
+
+
+
+   dddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddddd
+ j dddddddddddddd
  aaaaadddd   aaddddd   aaaddddd                                 aaddddddddddddd
 --------------------------------------------------------------------------------
 a  text bold
@@ -55,12 +55,8 @@ b  woke
 c  needs bold
 d  quiet
 e  rule
-f  needs
-g  quiet bold
-h  done bold
-i  done
-j  accent on marked
-k  text on marked
-l  text bold on marked
-m  quiet on marked
-n  accent bold
+f  accent on marked
+g  text on marked
+h  text bold on marked
+i  quiet on marked
+j  accent bold
