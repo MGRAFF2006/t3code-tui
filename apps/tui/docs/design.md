@@ -134,19 +134,22 @@ and one-line field.
 ### A word does nothing
 
 Every letter that **changes, copies or leaves something** (`s` `z` `u` `r` `v` `x` `e` `c` `b` `t` `w` `+` `-`) waits
-0.25 s before it acts. If another letter, a sign or Space comes in that time neither of them does anything, because
-that is how a word begins.
+0.4 s before it acts. Half of all people take longer than a quarter of a second from one letter to the next. If
+another letter, a sign or Space comes in that time neither of them does anything, because that is how a word begins.
 
 - **At once, as before:** everything that only moves or shows (`j` `k` `n` `p` `g` `G` Space `a` `?`), and what opens
-  a line to type in (`f` `/` `i` `m` `o`), because what follows is text there.
+  a line to type in (`f` `/` `i` `o`), because what follows is text there. `m` waits, because Enter in the menu does
+  something: `merge` and Enter gave a thread a new name. The same letter can be of either kind: `a` opens all tool
+  calls at once while reading, but in the list it connects a machine and waits.
 - **No wait on purpose:** the same letter again, `j`, an arrow, Enter, `Esc` or a Ctrl key after such a letter means
   it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. What came
   before such a letter does not count: `j` `s` and `g` `j` `s` typed fast are three commands and no word. While it
   waits its hint is bold, so the key is seen to have arrived.
 - **A letter that means nothing here** begins a word too, also when it is typed slowly. This is the rule that requests
   already have.
-- **From then on** letters, digits, signs, Space and Enter do nothing until one second passes without a key. Nothing
-  is settled, sent, answered or opened.
+- **From then on** letters, digits, signs, Space and Enter do nothing until one second passes without a key. The same
+  holds after a waiting letter that led to another thread, as `s` does: what is typed on was meant for the one before,
+  and never answers or sends there. Nothing is settled, sent, answered or opened.
 - **The words are not lost.** The last line says so and names the one key that uses them: `Tab` while reading, `^N` in
   the list. They come into the box, the cursor behind them, and nothing is sent. Every other key drops them. `^C` only
   drops them, so `^C` `^C` after a word does not quit or stop anything.
@@ -201,10 +204,10 @@ commands here, nothing was done.` A request keeps what it has: its letters wait 
 be taken back, and words go into the box by themselves, because there they are an answer in words. An Enter that comes
 less than a second after them sends nothing and says `Enter again sends this`.
 
-**What it costs:** a quarter of a second for each change that is not followed by a move, and nothing for moving,
-reading, filtering and menus. vim waits a full second where a key could be the beginning of a longer one, lazygit does
-not wait but asks before what cannot be undone. One case is left: somebody who types so slowly that the first letter
-stands alone settles a thread. The next letter stops it there, and `^Z` brings the thread back.
+**What it costs:** 0.4 s for each change that is not followed by a move, and nothing for moving, reading, filtering
+and menus. vim waits a full second where a key could be the beginning of a longer one, lazygit does not wait but asks
+before what cannot be undone. One case is left: somebody who types so slowly that the first letter stands alone
+settles a thread. The next letter stops it there, and `^Z` brings the thread back.
 
 **Weighed and not taken:** words that go into the box by themselves. In a wide list the box belongs to another thread
 than the bar, `Enter` at the end of the sentence would send it there, and people who use the letters on purpose would
