@@ -1051,8 +1051,11 @@ the state go, the parts stay.
   `homelab-dev is connected. 3 working, 2 need you.`
 - **It goes on by itself only where nothing is changed over there.** If one address fails it tries the others. It
   never goes from T3 to SSH without asking, because SSH may want a password.
-- **Nothing is installed or started unasked.** T3 is there but does not run: `Start T3 on judo-pi?` with the command,
-  that it keeps running, `n` first. It is not there: `Install T3 on judo-pi?` with the command and the folder. A T3
+- **Nothing is installed or started unasked.** T3 is there but does not run: `Start T3 on judo-pi?`
+  with the command and the version, `n` first. Below: `It keeps running when you quit. If it has stopped, this program
+  starts it again when it connects.` It is not there: `Install T3 on judo-pi?` says the same and names the folder. Its
+  files are there, but not where T3 looks: that is said, and no start is offered, because a second one could run beside
+  the first. A T3
   that runs is used as it is, and never updated on the way.
 - **A failure says what worked, what did not, and the ways left,** the best first. No way is offered that cannot work.
 
@@ -1086,7 +1089,10 @@ the state go, the parts stay.
 | What happened | What it says | First way |
 | --- | --- | --- |
 | The T3 in between may not give access | `Your access to laptop does not include giving access to others.` | SSH, if it is known there, otherwise a link |
-| Its link is broken or ran out | `laptop is not linked to homelab-dev any more.` | the same |
+| The link between them does not allow it | `The link from laptop to homelab-dev does not allow new access.` | the same |
+| T3 there is too old for it | `T3 on homelab-dev is too old to let this program in through laptop.` | the same |
+| It refuses | `homelab-dev refused access through laptop.` | the same |
+| The T3 in between does not reach it | `laptop does not reach homelab-dev at the moment.` | the same, then try again |
 | The address does not answer here | `laptop got access for you, but ADDRESS does not answer from this computer.` | SSH, then a link |
 | Something else answers there | `At ADDRESS is judo-pi, not homelab-dev.` | a link |
 | Versions do not fit | which side is older, and how to update it | none, only `Esc` |
@@ -1169,7 +1175,9 @@ there.
   name, how many accounts and exceptions if there is more than one, the account at the edge. A tracker has one row for
   each account. A forge that is turned off keeps a dim row. What was never set up is one fold at the end that names
   what is in it.
-- **Where you act it stands again.** The question before a merge always says it: `It goes out as judo-club.` A review
+- **Where you act it stands again.** The question before a merge always says it: `It goes out as judo-club.`
+  T3 does not know whose a saved token or the sign-in of its app is. Then it is `with the saved token` or `with T3's
+  app`, here and in every other place that would name the account. A review
   and a comment say `as judo-club` in the rule above the line, but only when that machine has more than one account
   for the forge. A thread's agent uses the same account; a changed one counts from its next turn with Claude and after
   a new start with the others, and the foot of the row says so after a change.
@@ -1221,7 +1229,7 @@ there.
   browser. The row then says `kept`, or the source; it is never shown again, not even its end. `x` asks: `Without it
   T3 uses someone from gh.` A token for another address is the row `Token for another address`, with the address
   first.
-- **T3's app** opens the page Providers has for a sign-in, with link and code. Afterwards the row says as whom, and
+- **T3's app** opens the page Providers has for a sign-in, with link and code. Afterwards the row says `signed in`, and
   its form has `Let it into an organization` and `Take it back`, both in the browser, and `Sign out`. Where the app is
   not let in T3 uses the account above, so `For OWNER/NAME` names that one, and the foot says `T3's app is not let
   into judo-club.`
