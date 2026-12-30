@@ -25,7 +25,6 @@ export interface UnsavedTexts {
 }
 
 const MOST = 20_000_000;
-const KEPT = "Your text is kept. e goes on with it";
 
 interface Known {
   /** Which of the texts on the disk is the one worked on here. */
@@ -36,17 +35,20 @@ interface Known {
 }
 const known = new WeakMap<App, Known>();
 
-export function unsavedTexts(app: App, ref: ThreadRef): UnsavedTexts {
+/** Threads that work in the same folder have the same files. */
+export const unsavedTexts = (app: App, ref: ThreadRef): UnsavedTexts =>
+  textsNamed(app, "e", (path) => {
+    const row = app.rowOf(ref);
+    const folder = row ? [row.projectId, row.worktree ?? ""] : ["thread", ref.threadId];
+    return `edit:${JSON.stringify([ref.environmentId, ...folder, path])}`;
+  });
+
+/** The same for files that belong to no thread. `key` is what goes on with a text that is kept. */
+export function textsNamed(app: App, key: string, nameOf: (path: string) => string): UnsavedTexts {
   const { kept } = app;
   const { held, has, loose } =
     known.get(app) ?? ({ held: new Map(), has: new Map(), loose: new Map() } satisfies Known);
   known.set(app, { held, has, loose });
-  /** Threads that work in the same folder have the same files. */
-  const nameOf = (path: string) => {
-    const row = app.rowOf(ref);
-    const folder = row ? [row.projectId, row.worktree ?? ""] : ["thread", ref.threadId];
-    return `edit:${JSON.stringify([ref.environmentId, ...folder, path])}`;
-  };
   const read = (name: string): ReadonlyArray<Unsaved> => {
     try {
       const all: unknown = JSON.parse(kept.read(name) ?? "[]");
@@ -83,10 +85,10 @@ export function unsavedTexts(app: App, ref: ThreadRef): UnsavedTexts {
         all.length > MOST ? "It is too large to be kept on the disk." : kept.write(name, all);
       if (problem === null) {
         loose.delete(name);
-        return KEPT;
+        return `Your text is kept. ${key} goes on with it`;
       }
       loose.set(name, mine);
-      return `${problem} Your text is only in this window and gone when you quit. e goes on with it`;
+      return `${problem} Your text is only in this window and gone when you quit. ${key} goes on with it`;
     },
     drop: (path) => {
       const name = nameOf(path);

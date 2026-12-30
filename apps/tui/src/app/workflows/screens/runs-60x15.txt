@@ -10,8 +10,8 @@
    issue-to-pr                               webhook issues
    nightly-check                             daily at 03:00
 
-
-
+   Files
+   ↓ 3 more
  2 wait ──────────────────────────────────────────── 4 runs
  Waits for you: Which way?   3 steps done
  ↑↓ move   Enter open   i answer   Esc back      ? all keys
@@ -26,8 +26,8 @@ defggggggggggggggggggggggggggffffffffffffffffffffffffffffhhf
    ccccccccccc                               cccccccccccccc
    ccccccccccccc                             cccccccccccccc
 
-
-
+   ccccc
+   cccccccc
  llllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm cccccc
                           ccccccccccccccc
  aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc

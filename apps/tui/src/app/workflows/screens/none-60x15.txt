@@ -2,7 +2,8 @@
 ------------------------------------------------------------
  Workflows                                    2 need you ^G
    No workflow yet. Each is a file in ~/.t3/workflows on
-   homelab-dev, for example hello.ts. m copies this one:
+   homelab-dev, for example hello.ts. Enter writes it in
+   your editor, m copies it:
 
    const { workflow, ask } = T3;
 
@@ -11,10 +12,9 @@
      { version: 1, payload: Schema.Struct({ name: Schema.S…
      Effect.fn(function* ({ name }) {
        const answer = yield* ask("go", {
-         title: `Go on with ${name}?`,
 ────────────────────────────────────────────────────────────
 
- ↑↓ move   m actions   Esc back                  ? all keys
+ ↑↓ move   Enter write one   Esc back            ? all keys
 ------------------------------------------------------------
  aaaaaaaaa                                    bbbbbbbbbbccc
 
@@ -30,7 +30,7 @@
 
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
- aaccccc   acccccccc   aaaccccc                  accccccccc
+ aaccccc   aaaaacccccccccc   aaaccccc            accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

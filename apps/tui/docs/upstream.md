@@ -51,6 +51,12 @@ Everything else lives in `apps/tui`.
   can be stopped, in the list of agents.
 - **Find "Größe" in a message by "groesse".** The machine searches what was said, and T3 folds "ö" to "o" and nothing else. In
   titles both ways of writing are found, because the client looks through those itself.
+- **Notice that a workflow file changed while it was edited.** `workflows.saveDefinition` takes a name and a text, but not
+  what the text was made from, as `writeFile` does with its revision. We read the file again right before saving and ask when
+  it is another one. A change in the moment between the two is overwritten without a word.
+- **Keep more of a terminal than 5,000 lines.** That is a fixed limit of the server (`terminal/Manager.ts`), without a
+  setting. It also keeps no width with the lines, so a prompt that was redrawn at another width can lose a line when somebody
+  attaches again.
 
 ## Licences of what the program contains
 

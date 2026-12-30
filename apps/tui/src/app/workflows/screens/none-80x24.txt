@@ -3,7 +3,7 @@
  Workflows   homelab-dev                                          2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
    No workflow yet. Each is a file in ~/.t3/workflows on homelab-dev, for
-   example hello.ts. m copies this one:
+   example hello.ts. Enter writes it in your editor, m copies it:
 
    const { workflow, ask } = T3;
 
@@ -23,7 +23,7 @@
    t3 workflow start hello --input '{"name":"the first one"}' --key first
 ────────────────────────────────────────────────────────────────────────────────
 
- ↑↓ move   m actions   Esc back                                      ? all keys
+ ↑↓ move   Enter write one   m actions   Esc back                    ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaa   bbbbbbbbbbb                                          ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
- aabbbbb   abbbbbbbb   aaabbbbb                                      abbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbb   abbbbbbbb   aaabbbbb                    abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

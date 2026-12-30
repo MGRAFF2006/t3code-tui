@@ -2,19 +2,19 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads                                 laptop offline │                  Workflows   homelab-dev                                                                      2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Timer drifts after a pause                                                   issue-to-pr              1m
- ! Add keyboard control for penal…  scoreboard      11m │                  ▲ Check of 2026-12-29                                                        nightly-check              1m
- ? Which date format for the trai…  judo-club-site  19m │                  ● Export the results as CSV                                                    issue-to-pr              1m
- ○ Watch the restore run            homelab          5m │                  ✓ Check of 2026-12-28                                                        nightly-check              1d
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Timer drifts after a pause                                                  issue-to-pr               1m
+ ! Add keyboard control for penal…  scoreboard      11m │                  ▲ Check of 2026-12-29                                                       nightly-check               1m
+ ? Which date format for the trai…  judo-club-site  19m │                  ● Export the results as CSV                                                   issue-to-pr               1m
+ ○ Watch the restore run            homelab          5m │                  ✓ Check of 2026-12-28                                                       nightly-check               1d
  ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │                    What starts them
  ○ Plan the switch to ZFS mirrors   homelab          2d │                    issue-to-pr                                                                               webhook issues
    Move member list to server ren…  judo-club-site   2h │                    nightly-check                                                                             daily at 03:00
  ○ Refactor the alert rules         homelab          1d │
-                                                        │
- ▸ 1 snoozed   ▸ 61 settled                             │
-                                                        │
-                                                        │
+                                                        │                    Files
+ ▸ 1 snoozed   ▸ 61 settled                             │                    hello.ts                                                                                         hello@1
+                                                        │                  ✗ nightly.ts                                                                does not load  nightly-check@3
+                                                        │                    New workflow
                                                         │
                                                         │
                                                         │
@@ -53,21 +53,19 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaa   ddddddddddd                                                                      eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhjjh
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  b aaaaaaaaaaaaaaaaaaa                                                        ddddddddddddd              dd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  k                                                                              ddddddddddd              dd
- l ddddddddddddddddddddd            ddddddd          dd c                  m ddddddddddddddddddd                                                        ddddddddddddd              dd
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                  b aaaaaaaaaaaaaaaaaaa                                                       ddddddddddddd               dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  k                                                                             ddddddddddd               dd
+ l ddddddddddddddddddddd            ddddddd          dd c                  m ddddddddddddddddddd                                                       ddddddddddddd               dd
  l dddddddddddddddddddddddddddddd   ddddddd         ddd c
  n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    dddddddddddddddd
  l dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddddd                                                                               dddddddddddddd
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    ddddddddddddd                                                                             dddddddddddddd
  l dddddddddddddddddddddddd         ddddddd          dd c
-                                                        c
- ddddddddddd   dddddddddddd                             c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
+                                                        c                    ddddd
+ ddddddddddd   dddddddddddd                             c                                                                                                                     ddddddd
+                                                        c                  o                                                                           ooooooooooooo  ddddddddddddddd
+                                                        c                    dddddddddddd
                                                         c
                                                         c
                                                         c
@@ -98,7 +96,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc oooooo cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc pppppp cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddd cccccccccccccccccc
            dddddddd                                     c                                           ddddddddddddddd
  aaddddd   aaaaaddddd   addddddd   adddddddd   aaaddddd                                                                                                                                      addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -116,4 +116,5 @@ k  working
 l  quiet bold
 m  done
 n  done bold
-o  needs
+o  failed
+p  needs

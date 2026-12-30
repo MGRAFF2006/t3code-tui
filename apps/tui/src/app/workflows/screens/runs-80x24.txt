@@ -2,19 +2,19 @@
 --------------------------------------------------------------------------------
  Workflows   homelab-dev                                          2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
-▎? Timer drifts after a pause                       issue-to-pr              1m
- ▲ Check of 2026-12-29                            nightly-check              1m
- ● Export the results as CSV                        issue-to-pr              1m
- ✓ Check of 2026-12-28                            nightly-check              1d
+▎? Timer drifts after a pause                      issue-to-pr               1m
+ ▲ Check of 2026-12-29                           nightly-check               1m
+ ● Export the results as CSV                       issue-to-pr               1m
+ ✓ Check of 2026-12-28                           nightly-check               1d
 
    What starts them
    issue-to-pr                                                   webhook issues
    nightly-check                                                 daily at 03:00
 
-
-
-
-
+   Files
+   hello.ts                                                             hello@1
+ ✗ nightly.ts                                    does not load  nightly-check@3
+   New workflow
 
 
 
@@ -27,26 +27,26 @@
 --------------------------------------------------------------------------------
  aaaaaaaaa   bbbbbbbbbbb                                          ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-efghhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggiiiiiiiiiiiggggggggggggggiig
- j aaaaaaaaaaaaaaaaaaa                            bbbbbbbbbbbbb              bb
- k                                                  bbbbbbbbbbb              bb
- l bbbbbbbbbbbbbbbbbbb                            bbbbbbbbbbbbb              bb
+efghhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggiiiiiiiiiiigggggggggggggggiig
+ j aaaaaaaaaaaaaaaaaaa                           bbbbbbbbbbbbb               bb
+ k                                                 bbbbbbbbbbb               bb
+ l bbbbbbbbbbbbbbbbbbb                           bbbbbbbbbbbbb               bb
 
    bbbbbbbbbbbbbbbb
    bbbbbbbbbbb                                                   bbbbbbbbbbbbbb
    bbbbbbbbbbbbb                                                 bbbbbbbbbbbbbb
 
+   bbbbb
+                                                                        bbbbbbb
+ m                                               mmmmmmmmmmmmm  bbbbbbbbbbbbbbb
+   bbbbbbbbbbbb
 
 
 
 
 
 
-
-
-
-
- mmmmmm dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ nnnnnn dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
                           bbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -62,4 +62,5 @@ i  quiet on marked
 j  woke
 k  working
 l  done
-m  needs
+m  failed
+n  needs
