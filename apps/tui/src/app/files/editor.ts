@@ -16,7 +16,8 @@ const run = (command: string, path: string, line: number) =>
     const at = TAKES_LINE.test(command.split(" ")[0]!) ? `+${line} ` : "";
     // Editors are often set with arguments, `code --wait`, which only a shell reads right.
     const child = NodeChildProcess.spawn("/bin/sh", ["-c", `${command} ${at}"$1"`, "sh", path], {
-      stdio: "inherit",
+      // Its complaints belong on the screen it draws on. Our own stderr can be a pipe to the parent.
+      stdio: ["inherit", "inherit", 1],
     });
     child.once("error", () => resolve(false));
     child.once("exit", (code) => resolve(code === 0));

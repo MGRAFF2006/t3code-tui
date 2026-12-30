@@ -51,7 +51,7 @@ box "export PATH=\$HOME/.bun/bin:\$PATH; cd ~/t/release/apps/tui && TUI_VERSION=
 files=$(mktemp -d)
 trap 'rm -rf "$files"' EXIT
 rsync -a -e "ssh -F $config" "tuibox:${built#\~/}/" "$files/"
-for file in t3-tui-linux-x64.gz t3-tui-linux-x64-baseline.gz t3-tui-linux-arm64.gz LICENSES.txt SHA256SUMS; do
+for file in t3-tui-linux-x64.gz t3-tui-linux-x64-baseline.gz t3-tui-linux-arm64.gz t3-tui-parent-linux-x64 t3-tui-parent-linux-arm64 LICENSES.txt SHA256SUMS; do
   [ -s "$files/$file" ] || fail "$file is missing."
 done
 (cd "$files" && sha256sum --quiet --strict -c SHA256SUMS)

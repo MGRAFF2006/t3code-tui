@@ -8,6 +8,19 @@ import * as NodePath from "node:path";
 import { installer, version } from "./about.ts";
 import { clientFolders, readText, removeFile, writeText } from "./client/files.ts";
 
+/**
+ * What was started: usually the small parent that puts the terminal back after a crash (scripts/parent), with this program in
+ * the folder .t3-tui beside it. Nothing that is started from here should take itself for that program.
+ */
+const parent = process.env.T3_TUI_PARENT;
+delete process.env.T3_TUI_PARENT;
+const installed = () => {
+  const own = NodeFS.realpathSync(process.execPath);
+  const isInside = parent !== undefined && NodePath.dirname(own) === folderOf(parent);
+  return isInside ? { command: parent, inside: NodePath.dirname(own) } : { command: own, inside: null };
+};
+const folderOf = (command: string) => NodePath.join(NodePath.dirname(command), ".t3-tui");
+
 const RELEASES = "/repos/MGRAFF2006/t3code-tui/releases?per_page=30";
 const DAY = 24 * 60 * 60 * 1_000;
 
@@ -28,11 +41,11 @@ async function update(): Promise<number> {
     return 1;
   }
   const { spawn } = await import("node:child_process");
-  const program = NodeFS.realpathSync(process.execPath);
+  const { command } = installed();
   return new Promise((resolve) => {
     const child = spawn("/bin/sh", ["-s"], {
       stdio: ["pipe", "inherit", "inherit"],
-      env: { ...process.env, T3_TUI_BIN: NodePath.dirname(program), T3_TUI_UPDATE: "1" },
+      env: { ...process.env, T3_TUI_BIN: NodePath.dirname(command), T3_TUI_UPDATE: "1" },
     });
     child.on("error", (error) => {
       console.error(`The update could not start: ${error.message}`);
@@ -49,9 +62,10 @@ async function uninstall(): Promise<number> {
     console.error("This runs from source, so there is nothing to remove.");
     return 1;
   }
-  const program = NodeFS.realpathSync(process.execPath);
+  const { command: program, inside } = installed();
   try {
     NodeFS.rmSync(program);
+    if (inside !== null) NodeFS.rmSync(inside, { recursive: true, force: true });
   } catch (error) {
     console.error(
       `${program} could not be removed: ${error instanceof Error ? error.message : ""}`,

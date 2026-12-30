@@ -69,11 +69,42 @@ path_line() {
   esac
 }
 
+# checked FOLDER FILE: against the SHA256SUMS there.
+checked() {
+  wanted=$(sed -n "s/^\([0-9a-f]\{64\}\) [ *]$2\$/\1/p" "$1/SHA256SUMS")
+  [ -n "$wanted" ] || fail "the release has no checksum for $2." "Nothing was changed."
+  got=$(sha256sum "$1/$2")
+  [ "${got%% *}" = "$wanted" ] ||
+    fail "the download is damaged: its checksum is wrong." "Nothing was changed. Try again."
+}
+
+# Installs the program with a small one in front, which puts the terminal back after a crash. Where that cannot be had or does
+# not start, nothing is changed and the program has to be installed by itself.
+in_front() {
+  small=t3-tui-parent-${system%-baseline}
+  grep -q " [ *]$small\$" "$temporary/SHA256SUMS" || return 1
+  fetch "$from/$small" "$temporary/$small" || return 1
+  checked "$temporary" "$small"
+  mkdir -p "$temporary/try/.t3-tui" "$inside" || return 1
+  chmod 755 "$temporary/$small"
+  mv "$temporary/$small" "$temporary/try/t3-tui"
+  mv "$temporary/t3-tui" "$temporary/try/.t3-tui/t3-tui"
+  if "$temporary/try/t3-tui" --version >/dev/null 2>&1 </dev/null; then
+    mv -f "$temporary/try/.t3-tui/t3-tui" "$inside/t3-tui"
+    mv -f "$temporary/try/t3-tui" "$target"
+  else
+    mv "$temporary/try/.t3-tui/t3-tui" "$temporary/t3-tui"
+    rmdir "$inside" 2>/dev/null || :
+    return 1
+  fi
+}
+
 main() {
   [ -n "${HOME-}" ] || fail "HOME is not set."
   SHELL=${SHELL-}
   bin=${T3_TUI_BIN:-"$HOME/.local/bin"}
   target=$bin/t3-tui
+  inside=$bin/.t3-tui
   api=${T3_TUI_SERVER:-https://api.github.com}
   web=${T3_TUI_SERVER:-https://github.com}
 
@@ -95,30 +126,34 @@ main() {
   tag=$(newest "$temporary/releases")
   [ -n "$tag" ] || fail "there is no release yet at https://github.com/$repository/releases."
   version=${tag#tui-v}
+  from=$web/$repository/releases/download/$tag
 
   old=
   if [ -x "$target" ]; then old=$("$target" --version 2>/dev/null </dev/null) || old=; fi
   old=${old%%+*}
   if [ "$old" = "$version" ] && [ -z "${T3_TUI_FORCE-}" ]; then
+    # 0.2.0 updates itself without the small program, so that comes with the next update.
+    if [ ! -e "$inside/t3-tui" ] && fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" &&
+      { ln "$target" "$temporary/t3-tui" 2>/dev/null || cp "$target" "$temporary/t3-tui"; }; then
+      in_front || :
+    fi
     say "t3-tui $version is already the newest."
   else
     say "Getting t3-tui $version for $system"
-    from=$web/$repository/releases/download/$tag
     fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" || fail "its checksums could not be loaded." "Nothing was changed."
     fetch "$from/$file" "$temporary/$file" show ||
       fail "$file could not be loaded completely." "Nothing was changed. Try again."
-    wanted=$(sed -n "s/^\([0-9a-f]\{64\}\) [ *]$file\$/\1/p" "$temporary/SHA256SUMS")
-    [ -n "$wanted" ] || fail "the release has no checksum for $file." "Nothing was changed."
-    got=$(sha256sum "$temporary/$file")
-    [ "${got%% *}" = "$wanted" ] ||
-      fail "the download is damaged: its checksum is wrong." "Nothing was changed. Try again."
+    checked "$temporary" "$file"
     gzip -dc "$temporary/$file" >"$temporary/t3-tui" ||
       fail "the file could not be unpacked. Is the disk full?" "Nothing was changed."
     chmod 755 "$temporary/t3-tui"
     "$temporary/t3-tui" --version >/dev/null </dev/null ||
       fail "the new program does not start on this machine." "Nothing was changed."
     # A program that is running keeps the old file until it ends.
-    mv -f "$temporary/t3-tui" "$target"
+    if ! in_front; then
+      mv -f "$temporary/t3-tui" "$target"
+      rm -rf "$inside"
+    fi
     if [ -n "$old" ]; then say "Updated $target from $old to $version."; else say "Installed $target, version $version."; fi
   fi
 

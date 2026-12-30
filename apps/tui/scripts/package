@@ -36,7 +36,14 @@ for (const [name, target] of Object.entries(TARGETS)) {
   execFileSync("gzip", ["-9", "-n", program]);
   add(`t3-tui-${name}.gz`);
 }
+// In front of the program, see parent/parent.c. The big files stay whole programs, because 0.2.0 updates itself with them only.
+for (const name of ["x64", "arm64"]) {
+  if (values.only && !values.only.startsWith(`linux-${name}`)) continue;
+  const small = `t3-tui-parent-linux-${name}`;
+  execFileSync(path.join(import.meta.dirname, "parent/build"), [name, path.join(out, small)], { stdio: "inherit" });
+  add(small);
+}
 add("LICENSES.txt");
 fs.writeFileSync(path.join(out, "SHA256SUMS"), sums.join(""));
 for (const name of fs.readdirSync(out))
-  console.log(`${(fs.statSync(path.join(out, name)).size / 1e6).toFixed(1).padStart(7)} MB  ${name}`);
+  console.log(`${(fs.statSync(path.join(out, name)).size / 1e6).toFixed(2).padStart(7)} MB  ${name}`);

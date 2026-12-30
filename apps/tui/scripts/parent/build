@@ -1,0 +1,10 @@
+#!/bin/sh
+# build x64|arm64 FILE: the small program in front of the big one (parent.c). Needs clang and lld, on any machine.
+set -eu
+case $1 in
+  x64) target=x86_64-linux-gnu ;;
+  arm64) target=aarch64-linux-gnu ;;
+  *) echo "build x64|arm64 FILE" >&2; exit 2 ;;
+esac
+exec clang --target=$target -std=gnu11 -Wall -Wextra -Os -ffreestanding -nostdlib -static -fuse-ld=lld -Wl,-s,--build-id=none \
+  -fno-stack-protector -fno-asynchronous-unwind-tables -fno-builtin -o "$2" "$(dirname "$0")/parent.c"

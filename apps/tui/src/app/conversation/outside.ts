@@ -16,7 +16,8 @@ const run = (command: string, path: string) =>
   new Promise<boolean>((resolve) => {
     // Editors are often set with arguments, `code --wait`, which only a shell reads right.
     const child = NodeChildProcess.spawn("/bin/sh", ["-c", `${command} "$1"`, "sh", path], {
-      stdio: "inherit",
+      // Its complaints belong on the screen it draws on. Our own stderr can be a pipe to the parent.
+      stdio: ["inherit", "inherit", 1],
     });
     child.once("error", () => resolve(false));
     child.once("exit", (code) => resolve(code === 0));

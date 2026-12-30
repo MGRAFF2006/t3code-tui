@@ -24,9 +24,9 @@ if (positionals.length !== 1 || !(limit > 0)) {
   console.error("smoke PROGRAM [--server FOLDER] [--limit MS]");
   process.exit(2);
 }
-const program = path.resolve(positionals[0]);
+const built = path.resolve(positionals[0]);
 const serverFile = path.resolve(values.server, "src/bin.ts");
-for (const file of [program, serverFile])
+for (const file of [built, serverFile])
   if (!fs.existsSync(file)) {
     console.error(`${file} is not there.`);
     process.exit(2);
@@ -35,6 +35,18 @@ for (const file of [program, serverFile])
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "t3-tui-smoke-"));
 const inHome = (...parts) => path.join(home, ...parts);
 const socket = path.basename(home);
+// As it is installed: a small program in front, which puts the terminal back after a crash.
+const program = inHome("bin/t3-tui");
+const inside = inHome("bin/.t3-tui/t3-tui");
+fs.mkdirSync(path.dirname(inside), { recursive: true });
+fs.symlinkSync(built, inside);
+try {
+  execFileSync(path.join(app, "scripts/parent/build"), [process.arch, program], { stdio: "inherit" });
+} catch {
+  fs.rmSync(home, { recursive: true, force: true });
+  console.error("The small program in front could not be built. It needs clang and lld.");
+  process.exit(2);
+}
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Nothing of the person who runs this may reach the program or the server.
@@ -87,15 +99,29 @@ const unbroken = () => {
   if (fs.existsSync(crash))
     throw wrong(`The part that talks to T3 crashed and began again:\n${fs.readFileSync(crash, "utf8").trim()}`);
 };
+/** The program behind the one that was started. */
+const child = () => {
+  const [pane] = tmux("list-panes", "-t", "t3", "-F", "#{pane_pid}").split("\n");
+  const below = (pid) =>
+    (spawnSync("ps", ["-o", "pid=", "--ppid", String(pid)], { encoding: "utf8" }).stdout ?? "").split("\n").map(Number).filter(Boolean);
+  const [front] = below(pane);
+  const [big] = front === undefined ? [] : below(front);
+  if (big === undefined) throw wrong("The program does not run behind the small one.");
+  return big;
+};
 async function quit() {
   press("C-q");
+  await ended(0);
+}
+/** The program is gone and has left the terminal as it was. */
+async function ended(wanted) {
   for (let waited = 0; !fs.existsSync(inHome("tty-after")) || !fs.existsSync(exit); waited += 20) {
-    if (waited > 5_000) throw wrong("Ctrl+Q did not end the program.");
+    if (waited > 5_000) throw wrong("The program did not end.");
     await pause(20);
   }
   await pause(200);
   const code = fs.readFileSync(exit, "utf8").trim();
-  if (code !== "0") throw wrong(`The program ended with ${code}.`);
+  if (code !== String(wanted)) throw wrong(`The program ended with ${code}, not with ${wanted}.`);
   const left = tmux("display-message", "-p", "-t", "t3", "#{alternate_on} #{cursor_flag} #{mouse_any_flag} #{keypad_flag}").trim();
   if (left !== "0 1 0 0" || !screen().trimStart().startsWith(BEFORE))
     throw wrong(`The terminal is not as it was before (${left}).`);
@@ -247,6 +273,17 @@ try {
 
   const said = fs.readFileSync(stderr, "utf8").trim();
   if (said !== "") throw new Error(`The program complained:\n${said}`);
+
+  for (const [signal, code, words] of [
+    ["SIGKILL", 137, "t3-tui was killed."],
+    ["SIGSEGV", 139, "t3-tui crashed."],
+  ]) {
+    start();
+    await see(`the list before ${signal}`, "Test the display");
+    process.kill(child(), signal);
+    await ended(code);
+    if (!fs.readFileSync(stderr, "utf8").includes(words)) throw new Error(`Nobody said after ${signal}: ${words}`);
+  }
   console.log(times.join("\n"));
   console.log("The built program works.");
 } catch (error) {
