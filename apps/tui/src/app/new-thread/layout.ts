@@ -9,6 +9,8 @@ export async function withLayout(
   projectId: ProjectId,
   use: () => void,
   stopped: () => void,
+  /** Somebody who types on must not say yes to commands with a letter of the next message. */
+  isHere = app.here(),
 ): Promise<void> {
   const { client } = app;
   const found = await client.layoutCommands(environmentId, projectId);
@@ -20,6 +22,13 @@ export async function withLayout(
   const waiting = found.commands.filter(({ approved }) => !approved);
   if (waiting.length === 0) {
     use();
+    return;
+  }
+  if (!isHere()) {
+    stopped();
+    app.fail(
+      "This project wants to run commands for its worktrees, and you went on before that was known. Try it again to read them.",
+    );
     return;
   }
   let answered = false;

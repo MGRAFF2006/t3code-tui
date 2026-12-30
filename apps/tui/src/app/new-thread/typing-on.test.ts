@@ -125,3 +125,28 @@ it.each([
     expect(box(next).split(/\n\s*/u)).toEqual(text);
   },
 );
+
+describe("commands of the project that have to be read first", () => {
+  const ASKS = "wants to run commands";
+  const begun = async () => {
+    const test = createTestApp({ folder: "/home/mathis/Projects/judo-club-site" });
+    await test.play("<ctrl+n>", "<ctrl+o>new worktree from<enter>");
+    test.client.fake.latency(200);
+    await test.play("third prompt<enter>");
+    return test;
+  };
+  it("are shown to whoever waits", async () => {
+    const test = await begun();
+    await arrive(test);
+    expect(test.screen.text()).toContain(ASKS);
+  });
+  it("are not approved by a letter of the next message", async () => {
+    const test = await begun();
+    await type(test, "maybe yes");
+    await arrive(test);
+    expect(test.app.isFree()).toBe(true);
+    expect(box(test).split(/\n\s*/u).slice(0, 2)).toEqual(["third prompt", "maybe yes"]);
+    expect(test.screen.text()).toContain("Try it again to read them");
+    expect(test.app.overview().threads.some(({ title }) => title === "third prompt")).toBe(false);
+  });
+});

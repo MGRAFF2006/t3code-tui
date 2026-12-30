@@ -440,6 +440,7 @@ export function createNewThread(
     });
 
     refused = null;
+    const isHere = app.here();
     if (text.includes(waited)) waited = "";
     const sent = begunHere(from, text);
     toDraft(text);
@@ -486,6 +487,7 @@ export function createNewThread(
           at.projectId,
           () => send(at, cameBack),
           () => cameBack(typed(), null),
+          isHere,
         );
       else send(at, cameBack);
       app.redraw();
