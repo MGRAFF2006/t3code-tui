@@ -24,6 +24,7 @@ this repository. The checksums only find a damaged download.
 - **Your work is on another machine:** choose “Another machine” on the first page, or press `a` in the list. The machines of
   your SSH settings stand there, and `user@host` works too. It uses the T3 Code that runs there. If none runs, it asks before
   it starts or installs one. That one then goes on running, and is started again when you connect later.
+  The connection goes through SSH, or directly where that machine offers https.
 - **There is no SSH to it:** run `t3 pair` on that machine and paste the link, or start with `t3-tui --pair LINK`.
 
 It remembers the machine. What you have opened can be read without a connection, and what you send then goes out later.
