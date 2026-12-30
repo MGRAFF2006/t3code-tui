@@ -12,16 +12,17 @@ host name `tuibox`.
 - `cd ~/w/next/apps/server && node src/bin.ts pair --base-dir ~/srv/a` prints a pairing link. It is single use.
 - `~/bin/shot OUT.png COLSxROWS alacritty|kitty|ghostty|xterm "command" "script"` runs a command in a real terminal
   and takes screenshots. Script lines: `key ctrl+k`, `type text`, `sleep 1`, `shot name`, `click X Y`, `move X Y`.
-- The box is shared by several agents and has 4 cores and 8 GB. Use your own directory under `~/t/<name>`, your own
-  server and port, no repo-wide checks, and stop what you started.
+- The box is shared by several agents (8 cores, 16 GB, about 7 GB of it taken by Boat itself). Use your own directory under
+  `~/t/<name>`, your own server and port, no repo-wide checks, and stop what you started.
+- **One heavy job at a time: `~/bin/one COMMAND...`.** Whole test runs, builds and `scripts/smoke` go through it; it waits until the
+  job before is done. Test runs of one or two files do not need it. On 2026-12-30 at 10:29 three at once used up the memory, and
+  the servers and tmux sessions of everybody ended.
 - `apps/tui/scripts/box-sync NAME` copies this checkout's `apps/tui` into an installed worktree `~/t/NAME` on the box.
   Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check apps/tui` (format, lint, types) and `vp test run apps/tui/src/...`.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
   scratch folders of every session on this machine; one agent ran another session's script that way.
-- **Tonight (2026-12-30): the build box stops at 06:00** and comes back after 08:21. Commit often. Without the box, write code
-  and tests, but say in the report what has not been run. Do not run builds, tests or servers on homelab-dev instead.
 - **homelab-dev is shared and overbooked: no builds, no test runs, no servers there.** Everything runs on the box. The one
   exception, a try with a real Claude or Codex, needs the lead's word each time and is one small server for as short as possible.
 - **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
