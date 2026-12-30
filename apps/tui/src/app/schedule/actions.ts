@@ -43,7 +43,7 @@ export const scheduleActions = (folder: () => string | null): ReadonlyArray<Acti
     id: "tasks.open",
     name: "Scheduled tasks",
     terms: ["cron", "automation", "repeat", "webhook", "timer"],
-    when: (app) => pageOf(app) === null,
+    when: (app) => pageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createTasksPage(app, folder())),
   },
   {

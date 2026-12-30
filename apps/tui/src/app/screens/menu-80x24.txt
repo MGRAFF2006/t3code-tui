@@ -20,7 +20,7 @@
    Thread details
    Export as Markdown
    Copy link
-   ↓ 7 more
+   ↓ 10 more
 ─ n of m
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands
@@ -45,7 +45,7 @@ fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggig
 
 
 
-   dddddddd
+   ddddddddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee dddddddd
  j dddddddddddddd
  aaaaadddd   aaddddd   aaaddddd                                 aaddddddddddddd

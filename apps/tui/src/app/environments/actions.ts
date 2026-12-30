@@ -30,7 +30,7 @@ export const environmentActions: ReadonlyArray<Action> = [
     id: "page.environments",
     name: "Environments",
     terms: ["machines", "hosts", "servers", "connections", "remote"],
-    when: (app) => pageOf(app) === null,
+    when: (app) => pageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createEnvironments(app)),
   },
   {

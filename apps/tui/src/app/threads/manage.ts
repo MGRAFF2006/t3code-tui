@@ -127,7 +127,17 @@ function remove(app: App): void {
   });
 }
 
-const canMove = (to: "up" | "down") => (app: App) => app.target()?.moves[to] === true;
+const canMove =
+  (to: "up" | "down") =>
+  (app: App): Possible => {
+    const row = app.target();
+    if (!row) return false;
+    if (row.moves[to]) return true;
+    if (row.shelf !== "active") return "Only threads that are not settled or snoozed can be moved.";
+    const known = connected(app, row);
+    if (known !== true) return known;
+    return `It is the ${to === "up" ? "first" : "last"} here${row.pinned ? " that is pinned" : ""} already.`;
+  };
 const moveTo = (to: "up" | "down" | "top" | "bottom") => (app: App) => {
   const row = app.target();
   if (!row) return;

@@ -269,7 +269,7 @@ export function createNewThread(
     if (command !== null) {
       if (command.name === "model") {
         changeLine(clearedLine(line));
-        app.table.run("app.options");
+        app.table.run("option.model");
         return;
       }
       mode = command.name === "plan" ? "plan" : "default";

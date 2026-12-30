@@ -172,7 +172,7 @@ export const projectActions: ReadonlyArray<Action> = [
     id: "page.projects",
     name: "Projects",
     terms: ["folders", "repositories", "list", "archive"],
-    when: (app) => projectPage(app) === null,
+    when: (app) => projectPage(app) === null || "This page is open already.",
     run: (app) => app.push(createProjects(app, targetProject(app))),
   },
   {

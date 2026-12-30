@@ -45,7 +45,7 @@ export const providerActions: ReadonlyArray<Action> = [
     id: "providers.open",
     name: "Providers",
     terms: ["agents", "accounts", "sign in", "login", "install", "claude", "codex", "cursor"],
-    when: (app) => pageOf(app) === null,
+    when: (app) => pageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createProvidersPage(app)),
   },
   forAgent(

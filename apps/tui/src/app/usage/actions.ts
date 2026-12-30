@@ -11,7 +11,7 @@ export const usageActions: ReadonlyArray<Action> = [
     id: "usage.open",
     name: "Usage",
     terms: ["limits", "tokens", "costs", "rate limit", "subscription", "credits"],
-    when: (app) => usageOf(app) === null,
+    when: (app) => usageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createUsagePage(app)),
   },
   {

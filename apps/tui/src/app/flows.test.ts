@@ -657,3 +657,23 @@ it("opens the named thread once, also when opening it changes what is known", as
   expect(test.app.page().thread?.()).toEqual(row.ref);
   expect(opened).toBeLessThan(5);
 });
+
+it("says why nothing happens, and gives back what was typed when it did not work", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client, size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter>", "<ctrl+k>environments");
+  expect(test.screen.text()).toContain("This page is open already.");
+  await test.play("<escape><escape><home><shift+up>");
+  expect(hints(test)).toContain("It is the first here");
+  client.pair = async () => ({ ok: false, message: "This link was used before." });
+  await test.play("<ctrl+k>pair with<enter>", "https://nas.example/pair#x<enter>");
+  expect(test.screen.text()).toContain("https://nas.example/pair#x");
+  expect(test.screen.text()).toContain("This link was used before.");
+});
+
+it("/model begins at the models, also for a new thread", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+n>/model<enter>");
+  const row = test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+  expect(row).toMatch(/^▎ +Model /u);
+});
