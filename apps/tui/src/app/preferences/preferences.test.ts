@@ -88,7 +88,10 @@ it("says what is lost before something is deleted for a whole machine, and Ctrl+
   expect(test.screen.text()).toMatch(/Guest links +off/u);
   await test.play("<enter>", "y");
   expect(test.screen.text()).toContain("Guest links: on. ^Z undoes");
-  await test.play("<ctrl+z>");
+  // A setting is changed from many places, so it is taken back from everywhere.
+  await test.play("<escape>", "<ctrl+z>");
+  expect(test.screen.text()).toContain("Undone in Settings: Guest links: on.");
+  await test.play("<ctrl+k>", "guest links: off<enter>");
   expect(test.screen.text()).toMatch(/Guest links +off/u);
   await test.play("<ctrl+k>", "delete old tool calls<enter>", "<enter>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/risk-120x40.txt");
