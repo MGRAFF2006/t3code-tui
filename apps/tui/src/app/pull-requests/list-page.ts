@@ -19,6 +19,7 @@ import type { Span } from "../../ui/types.ts";
 import type { Result, Signal } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import { keepFresh, readAgain } from "./fresh.ts";
 import { openViews, type Views } from "./views.ts";
 
 interface ListView<Row, Search> {
@@ -77,7 +78,6 @@ interface Memory {
 const memories = new WeakMap<App["client"], Map<string, Memory>>();
 
 const TYPING_MS = 300;
-const STALE_MS = 60_000;
 const MORE = "more";
 const FAILURES = "failures";
 const EMPTY: Arranged = { body: [], pinned: [] };
@@ -100,7 +100,7 @@ export function createListPage<Row extends Listed, Search extends { readonly que
   let filter: LineState | null = null;
   let typing = false;
   let later: (() => void) | null = null;
-  let read = app.clock.now();
+  const fresh = keepFresh(app, () => source.refresh(), source.get().loading);
   /** Projects seen so far: a filter would otherwise hide the way to the others. */
   const projects = new Set<string>();
 
@@ -128,7 +128,7 @@ export function createListPage<Row extends Listed, Search extends { readonly que
     if (query() !== source.get().search.query) search({ query: query() } as Partial<Search>);
   };
   const refresh = () => {
-    read = app.clock.now();
+    fresh.wasRead();
     source.refresh();
   };
 
@@ -322,9 +322,7 @@ export function createListPage<Row extends Listed, Search extends { readonly que
       },
     },
     goOn: () =>
-      source.get().problem !== null || source.get().failures.length > 0
-        ? { words: "read again", run: refresh }
-        : null,
+      readAgain(app, source.get().problem !== null || source.get().failures.length > 0, refresh),
     back: () => {
       if (filter === null && source.get().search.query === "") return false;
       filter = null;
@@ -332,10 +330,10 @@ export function createListPage<Row extends Listed, Search extends { readonly que
       if (source.get().search.query !== "") search({ query: "" } as Partial<Search>);
       return true;
     },
-    shown: () => {
-      if (app.clock.now() - read > STALE_MS) refresh();
-    },
+    shown: fresh.shown,
+    hidden: fresh.hidden,
     close: () => {
+      fresh.hidden();
       later?.();
       stop();
       source.close();

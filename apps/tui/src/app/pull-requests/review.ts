@@ -10,6 +10,7 @@ import { goTo, type Row, scroll, seek, step, turn } from "../diff/rows.ts";
 import { createSearch } from "../diff/search.ts";
 import { count } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
+import { readAgain } from "./fresh.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
 import { createReviewDesk, type ReviewStart } from "./review-desk.ts";
 import type { ReviewDrafts } from "./review-drafts.ts";
@@ -280,15 +281,10 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       },
     },
     goOn: () =>
-      files.state().problem === null && pull.get().problem === null
-        ? null
-        : {
-            words: "read again",
-            run: () => {
-              files.refresh();
-              pull.refresh();
-            },
-          },
+      readAgain(app, files.state().problem !== null || pull.get().problem !== null, () => {
+        files.refresh();
+        pull.refresh();
+      }),
     back: () => {
       if (typing() === null) return false;
       leaveLine();
