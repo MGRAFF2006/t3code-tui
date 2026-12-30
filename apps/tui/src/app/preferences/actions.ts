@@ -44,12 +44,7 @@ export const settingsActions: ReadonlyArray<Action> = [
   },
   {
     id: "settings.reset",
-    name: (app) => {
-      const away = settingsOf(app)?.setting()?.away;
-      return away === undefined
-        ? "Back to the default"
-        : `${away[0]!.toUpperCase()}${away.slice(1)}`;
-    },
+    name: "Back to the default",
     keys: ["x"],
     where: SETTINGS,
     on: "setting",
