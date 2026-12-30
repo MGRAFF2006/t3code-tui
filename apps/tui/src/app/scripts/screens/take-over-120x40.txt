@@ -1,0 +1,90 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Project scripts   scoreboard                                  2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Test                                                            pnpm test
+ ! Add keyboard control for penalti…  11m │   Set up                           in new worktrees          pnpm install …
+ ? Which date format for the traini…  19m │   Dev server                                                       pnpm dev
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │   Offered by t3.json, not taken over
+   Golden score timer drifts after…   30m │   Lint                                                            pnpm lint
+ ○ Plan the switch to ZFS mirrors      2d │   Prepare the board                in new worktrees  cp .env.example .env …
+   Move member list to server rende…   2h │   New script
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ Take over “Prepare the board” from t3.json? ────────────────────────────────
+                                          │   It comes with the repository. Read it before you take it over:
+                                          │   cp .env.example .env
+                                          │   pnpm db:reset
+                                          │   pnpm seed -- --bouts 12
+                                          │   It runs by itself in every new worktree, and the agent waits for it. Set
+                                          │   up no longer does.
+                                          │
+──────────────────────────────────────────│ 3 lines, 58 characters ─────────────────────────────────────────────────────
+ scoreboard  fix/golden-score             │ ❯ Nothing runs now.
+ y take it over   Esc back
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaa   dddddddddd                                  eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c                                                                   ddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                    dddddddddddddddd          dddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                    dddddddd
+ f ddddddddddddddddddddd               dd c
+ f ddddddddddddddddddddddddddddddddd  ddd c   dddddddddddddddddddddddddddddddddd
+   dddddddddddddddddddddddddddddddd   ddd c   dddd                                                            ddddddddd
+ f dddddddddddddddddddddddddddddd      dd c   ddddddddddddddddd                dddddddddddddddd  dddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c   dddddddddd
+ f dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccccccc
+                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaaaaa
+                                          c   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   bbbbbbbbbbbbbbbbbb
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddddddddddddd             c c ddddddddddddddddd
+ addddddddddddd   aaaddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  quiet bold

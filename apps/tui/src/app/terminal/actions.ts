@@ -177,6 +177,9 @@ const KEEP_MS = 60_000;
 /** No answer yet, such as from a machine that is still loading, is no reason to offer nothing for a minute. */
 const AGAIN_MS = 2_000;
 
+/** Somebody changed them here. */
+export const forgetCommands = (app: App) => void offered.delete(app.client);
+
 /** The commands of the project by name, as in the desktop app. */
 export function terminalCommands(app: App): ReadonlyArray<Action> {
   const ref = threadOf(app);

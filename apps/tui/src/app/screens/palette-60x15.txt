@@ -11,7 +11,7 @@
  ! Add keyboard control for penalties  scoreboard       11m
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    Finished task 1  scoreboard                          19d
-   ↓ 38 more
+   ↓ 39 more
 ─ n of m
  ❯ score
  Enter open   ↑↓ move   Esc back

@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Project scripts   scoreboard                                     2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  Test                                                               pnpm test
+   Set up                              in new worktrees          pnpm install …
+   Dev server                                                          pnpm dev
+
+   Offered by t3.json, not taken over
+   Lint                                                               pnpm lint
+   Prepare the board                   in new worktrees  cp .env.example .env …
+   New script
+
+
+
+
+
+
+
+
+
+
+
+ those of the machine ─────────────────────────────────────────────── 3 scripts
+ It runs from ^K, in a terminal of the thread.
+ ↑↓ move   Enter change   x remove   m actions   Esc back            ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaa   bbbbbbbbbb                                     ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggggggf
+                                       bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
+                                                                       bbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbb                                                               bbbbbbbbb
+   bbbbbbbbbbbbbbbbb                   bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+
+ aabbbbb   aaaaabbbbbbb   abbbbbbb   abbbbbbbb   aaabbbbb            abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked

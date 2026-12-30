@@ -1,0 +1,60 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Project scripts   scoreboard                                     2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Test                                                               pnpm test
+   Set up                              in new worktrees          pnpm install …
+   Dev server                                                          pnpm dev
+
+   Offered by t3.json, not taken over
+   Lint                                                               pnpm lint
+   Prepare the board                   in new worktrees  cp .env.example .env …
+   New script
+
+
+ Set up ────────────────────────────────────────────────────────────────────────
+▎  Name                Set up
+   Command             pnpm install …
+   In new worktrees    yes  by itself
+   The agent waits     yes  until it is through
+   When settled        no  by itself, for each settled thread
+   Ends when settled   no  if it still runs then
+   Page it serves      none
+
+ those of the machine ─────────────────────────────────────────────── 3 scripts
+ It runs by itself in every new worktree, and the agent waits for it.
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaa   bbbbbbbbbb                                     ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                                                      bbbbbbbbb
+                                       bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
+                                                                       bbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbb                                                               bbbbbbbbb
+   bbbbbbbbbbbbbbbbb                   bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbb
+
+
+ aaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+effgggggggggggggggggggghhhhhhfffffffffffffffffffffffffffffffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb   bbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb   bbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb
+
+ bbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+
+ aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
+h  text bold on marked

@@ -1,0 +1,42 @@
+60x15, no cursor
+------------------------------------------------------------
+ Project scripts                              2 need you ^G
+   Test                                           pnpm test
+   Set up                                    pnpm install …
+   ↓ 5 more
+ Set up ────────────────────────────────────────────────────
+▎  Name                Set up
+   Command             pnpm install …
+   In new worktrees    yes  by itself
+   The agent waits     yes  until it is through
+   When settled        no  by itself, for each settled thr…
+   Ends when settled   no  if it still runs then
+   Page it serves      none
+ those of the machine ─────────────────────────── 3 scripts
+ It runs by itself in every new worktree, and the agent wa…
+ Enter change   ↑↓ move   Esc back               ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+                                                  ccccccccc
+                                             cccccccccccccc
+   cccccccc
+ aaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddd
+effgggggggggggggggggggghhhhhhfffffffffffffffffffffffffffffff
+   cccccccccccccccccccc
+   cccccccccccccccccccc   ccccccccccc
+   cccccccccccccccccccc   ccccccccccccccccccccc
+   cccccccccccccccccccc  cccccccccccccccccccccccccccccccccc
+   cccccccccccccccccccc  ccccccccccccccccccccccc
+   cccccccccccccccccccc
+ cccccccccccccccccccc ddddddddddddddddddddddddddd ccccccccc
+
+ aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked
+h  text bold on marked

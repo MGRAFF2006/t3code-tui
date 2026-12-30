@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Project scripts                              2 need you ^G
+▎  Test                                           pnpm test
+   Set up                                    pnpm install …
+   Dev server                                      pnpm dev
+
+   Offered by t3.json, not taken over
+   Lint                                           pnpm lint
+   Prepare the board                 cp .env.example .env …
+   New script
+
+
+
+ those of the machine ─────────────────────────── 3 scripts
+ It runs from ^K, in a terminal of the thread.
+ ↑↓ move   Enter change   x remove   Esc back    ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffe
+                                             cccccccccccccc
+                                                   cccccccc
+
+   cccccccccccccccccccccccccccccccccc
+   cccc                                           ccccccccc
+   ccccccccccccccccc                 cccccccccccccccccccccc
+   cccccccccc
+
+
+
+ cccccccccccccccccccc ggggggggggggggggggggggggggg ccccccccc
+
+ aaccccc   aaaaaccccccc   accccccc   aaaccccc    accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  text on marked
+f  quiet on marked
+g  rule

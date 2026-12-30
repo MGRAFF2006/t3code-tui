@@ -19,6 +19,7 @@ import { paletteActions } from "./palette/actions.ts";
 import { forgeActions } from "./pull-requests/actions.ts";
 import { providerActions } from "./providers/actions.ts";
 import { scheduleActions } from "./schedule/actions.ts";
+import { scriptActions } from "./scripts/actions.ts";
 import { settingCommands, settingsActions } from "./preferences/actions.ts";
 import { projectActions } from "./projects/actions.ts";
 import { cloneCommands } from "./projects/clones.ts";
@@ -61,6 +62,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: forgeActions },
   { actions: newThreadActions(() => folder) },
   { actions: projectActions, more: cloneCommands },
+  { actions: scriptActions },
   { actions: connectActions },
   { actions: environmentActions, more: sshCommands },
   { actions: settingsActions, more: settingCommands },

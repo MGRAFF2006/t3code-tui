@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Project scripts                              2 need you ^G
+   Lint                                           pnpm lint
+   Prepare the board                 cp .env.example .env …
+   ↓ 1 more
+ Take over “Prepare the board” from t3.json? ───────────────
+   It comes with the repository. Read it before you take it
+   over:
+   cp .env.example .env
+   pnpm db:reset
+   pnpm seed -- --bouts 12
+   It runs by itself in every new worktree, and the agent
+   waits for it. Set up no longer does.
+ 3 lines, 58 characters ────────────────────────────────────
+ ❯ Nothing runs now.
+ y take it over   Esc back
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+   cccc                                           ccccccccc
+   ccccccccccccccccc                 cccccccccccccccccccccc
+   cccccccc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddd
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ccccc
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaa
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ cccccccccccccccccccccc dddddddddddddddddddddddddddddddddddd
+ d ccccccccccccccccc
+ accccccccccccc   aaaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  woke

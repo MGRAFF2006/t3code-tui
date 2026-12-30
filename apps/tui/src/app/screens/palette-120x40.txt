@@ -35,7 +35,7 @@
                                           │   Finished task 13  scoreboard                                          31d
                                           │   Finished task 15  scoreboard                                          33d
                                           │   Finished task 17  scoreboard                                          35d
-                                          │   ↓ 30 more
+                                          │   ↓ 31 more
                                           │
 ──────────────────────────────────────────│─ n of m
  scoreboard  Pending Approval  feat/pena… │ ❯ score

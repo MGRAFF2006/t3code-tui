@@ -1,0 +1,113 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Project scripts   scoreboard                                                                 2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  Test                                                                                           pnpm test
+ ! Add keyboard control for penal…  scoreboard      11m │                    Set up                                                          in new worktrees          pnpm install …
+ ? Which date format for the trai…  judo-club-site  19m │                    Dev server                                                                                      pnpm dev
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │                    Offered by t3.json, not taken over
+   Golden score timer drifts afte…  scoreboard      30m │                    Lint                                                                                           pnpm lint
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Prepare the board                                               in new worktrees  cp .env.example .env …
+   Move member list to server ren…  judo-club-site   2h │                    New script
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│───────────────── those of the machine ─────────────────────────────────────────────────────────────────────────── 3 scripts ──────────────────
+ scoreboard  fix/golden-score                           │                  It runs from ^K, in a terminal of the thread.
+ ↑↓ move   Enter change   x remove   m actions   Esc back                                                                                                                                    ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaa   dddddddddd                                                                 eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                                                                                    dddddddddddddddd          dddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                                                                                                                    dddddddd
+ i ddddddddddddddddddddd            ddddddd          dd c
+ i dddddddddddddddddddddddddddddd   ddddddd         ddd c                    dddddddddddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddd  dddddddddd      ddd c                    dddd                                                                                           ddddddddd
+ i dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddddddddddd                                               dddddddddddddddd  dddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    dddddddddd
+ i dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
+           dddddddddddddddddd                           c
+ aaddddd   aaaaaddddddd   addddddd   adddddddd   aaaddddd                                                                                                                                    addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  text on marked
+h  quiet on marked
+i  quiet bold
