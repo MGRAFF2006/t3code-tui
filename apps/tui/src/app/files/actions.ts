@@ -166,7 +166,7 @@ export const fileActions: ReadonlyArray<Action> = needing(
       keys: ["e"],
       where: READ,
       on: "file:any",
-      hint: "edit",
+      hint: (app) => (fileOf(app)?.hasUnsaved() ? "go on" : "edit"),
       help: "edit in your $EDITOR",
       when: onFile((page) => {
         const file = page.file();

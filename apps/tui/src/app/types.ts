@@ -251,6 +251,12 @@ export interface ChooseSheet extends SheetBase {
   readonly verb?: string;
   /** Said above the answers. A function is asked for each frame, for what only comes while the question is open. */
   readonly text?: string | (() => string);
+  /** Stand in place of the usual ones, where Esc does more than go back. */
+  readonly instead?: ReadonlyArray<Hint>;
+  /** The key of the answer Enter gives before anybody moved the bar. */
+  readonly enter?: string;
+  /** Its title is drawn like the marked row over the whole width, for what must not be overlooked without colours. */
+  readonly loud?: boolean;
   /** Without the empty row below it, for a question that should hide as little as possible. */
   readonly low?: boolean;
   /** The answer with `n` changes nothing. It is shown first, wherever it stands here. */

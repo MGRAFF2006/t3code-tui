@@ -69,7 +69,8 @@ it("asks where the voice goes first, shows that it records, and writes what was 
   expect(test.screen.text()).toContain("To homelab-dev, turned into text there.");
   const [file] = files();
   expect(NodeFS.statSync(file!).mode & 0o777).toBe(0o600);
-  await test.play("t");
+  expect(test.screen.text()).toContain("t Enter Esc done   x throw away");
+  await test.play("<enter>");
   await expect.poll(text(test)).toContain("Move the golden score timer");
   expect(transcribe).toHaveBeenCalledWith(
     expect.anything(),

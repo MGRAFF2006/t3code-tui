@@ -25,6 +25,7 @@ const TICK_MS = 200;
 const SILENT_MS = 3_000;
 /** So long nobody saw the line: a window too small, another question above it, a page that could not be drawn. */
 const UNSEEN_MS = 1_500;
+const PLAIN_BARS = [".", ":", "|", "#"];
 const BARS = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
 
 interface Taken {
@@ -51,8 +52,10 @@ const timeOf = (milliseconds: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 /** A voice is far below the loudest there can be, so the steps are not even. */
-const barOf = (level: number) =>
-  BARS[Math.min(BARS.length - 1, Math.floor(Math.sqrt(level) * BARS.length))]!;
+const barOf = (level: number, unicode: boolean) => {
+  const bars = unicode ? BARS : PLAIN_BARS;
+  return bars[Math.min(bars.length - 1, Math.floor(Math.sqrt(level) * bars.length))]!;
+};
 
 /** Where what is said goes. Choosing is the yes to it, so nothing is chosen beforehand. */
 export function pickPlace(
@@ -210,7 +213,7 @@ async function record(app: App, target: Dictation, place: VoicePlace): Promise<v
   const title = (): ReadonlyArray<Span> => [
     inked(`● Recording ${timeOf(recording.length())}`, "failed", { bold: true }),
     quiet("  "),
-    inked(barOf(recording.level()), "failed"),
+    inked(barOf(recording.level(), app.capabilities().unicode), "failed"),
   ];
   const sheet: Sheet = {
     kind: "choose",
@@ -240,7 +243,15 @@ async function record(app: App, target: Dictation, place: VoicePlace): Promise<v
           }),
       },
     ],
-    // Esc goes back and throws nothing away.
+    enter: "t",
+    instead: [
+      { keys: "t Enter Esc", label: "done", run: () => app.closeSheet(sheet) },
+      { keys: "x", label: "throw away" },
+    ],
+    get loud() {
+      return app.capabilities().colors === "none";
+    },
+    // Esc means done as well, and throws nothing away.
     closed: () => queueMicrotask(write),
   };
   app.open(sheet);

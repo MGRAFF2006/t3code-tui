@@ -157,11 +157,12 @@ export function contentOf(
   { file, png, document, canFormat }: Loaded,
   formatted: boolean,
   ready: () => void,
+  formula?: (tex: string) => string | null,
 ): Content {
   if (file.text === null && document === null)
     return { kind: png ? "picture" : "other", ...NOTHING };
   if (document !== null || file.text === null || (canFormat && formatted)) {
-    const block = createMarkdown("file", { gutter: 3 });
+    const block = createMarkdown("file", { gutter: 3, ...(formula && { formula }) });
     block.update("Loading");
     void (
       document === null ? markdownOf(file.path, file.text ?? "") : Promise.resolve(document)

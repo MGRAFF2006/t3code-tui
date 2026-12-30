@@ -12,7 +12,7 @@ import { choices, choose, goesTo, voiceOf } from "./kept.ts";
 import { whenKnown } from "./known.ts";
 import { pickModel } from "./models.ts";
 
-const NAMES = 18;
+const NAMES = 20;
 const NOT_YET = "asked before the first time";
 const [SLOWEST, FASTEST] = [0.7, 1.5];
 
@@ -267,8 +267,8 @@ function form(app: App, { environmentId, label }: Host): void {
       .map(({ id, name, key }, index) => ({
         ...row(
           `key:${id}`,
-          index === 0 ? "Keys" : "",
-          `${name}  ${secretWords(app, environmentId, key)}`,
+          `Key of ${name}`,
+          secretWords(app, environmentId, key),
           index === 0 ? `kept on ${label}` : "",
           () => {
             const ask = () =>

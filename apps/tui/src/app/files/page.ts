@@ -4,6 +4,7 @@ import type { ThreadRef } from "../../client/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
+import { formula } from "../../ui/text/formula.ts";
 import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import type { Comment } from "../diff/comments.ts";
@@ -156,7 +157,13 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
   };
   const show = () => {
     if (loaded === null) return;
-    const now = contentOf(loaded, wantsFormatted, () => app.redraw("data"));
+    const inUnicode = app.settings().formulas === "unicode" && app.capabilities().unicode;
+    const now = contentOf(
+      loaded,
+      wantsFormatted,
+      () => app.redraw("data"),
+      inUnicode ? formula : undefined,
+    );
     if (now.kind !== content?.kind) top = START;
     content = now;
   };
@@ -550,6 +557,8 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
       return true;
     },
     shown: () => {
+      // The way formulas are shown can have changed meanwhile.
+      if (loaded?.canFormat === true) show();
       if (loaded !== null) void read();
       lookAgain();
     },

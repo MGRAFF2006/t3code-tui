@@ -149,6 +149,10 @@ function submit(open: OpenSheet, host: SheetHost): void {
     const { mark, key } = open.pick;
     // The row can have gone since the last frame. What has the mark now is not what they saw.
     if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
+    else if (mark === null && sheet.kind === "choose" && sheet.enter !== undefined) {
+      const usual = sheet.answers.findIndex((answer) => answer.key === sheet.enter);
+      if (usual >= 0) choose(open, usual, host);
+    }
     return;
   }
   const problem = sheet.run(line ? lineText(line) : "");
@@ -267,6 +271,7 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
       out,
       ...(sheet.hints ?? []),
     ];
+  if (sheet.instead) return sheet.instead;
   return [
     { keys: sheet.answers.map(({ key }) => key).join(" "), label: sheet.verb ?? "choose" },
     ...(sheet.hints ?? []),
