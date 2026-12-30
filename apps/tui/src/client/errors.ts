@@ -33,8 +33,7 @@ const asSentence = (message: string) => {
   return /[.!?…]$/u.test(line) ? line : `${line}.`;
 };
 
-export const notConnected = (host: string) =>
-  `${host} is not connected. Ctrl+R tries it now.`;
+export const notConnected = (host: string) => `${host} is not connected. Ctrl+R tries it now.`;
 
 /** One sentence wherever something is only shown because the access here is narrow. */
 export const onlyRead = (host: string) => `You may only read on ${host}. Pair again for more.`;

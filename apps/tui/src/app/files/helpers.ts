@@ -72,7 +72,25 @@ export async function asPng(path: string, bytes: Uint8Array): Promise<Uint8Array
   if (format === undefined) return null;
   return printed(
     "ffmpeg",
-    ['-v', 'error', '-protocol_whitelist', 'pipe', '-f', format, '-i', 'pipe:0', '-frames:v', '1', '-vf', `scale='min(${WIDEST},iw)':-2`, '-c:v', 'png', '-f', 'image2pipe', 'pipe:1'],
+    [
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "pipe",
+      "-f",
+      format,
+      "-i",
+      "pipe:0",
+      "-frames:v",
+      "1",
+      "-vf",
+      `scale='min(${WIDEST},iw)':-2`,
+      "-c:v",
+      "png",
+      "-f",
+      "image2pipe",
+      "pipe:1",
+    ],
     bytes,
   );
 }
