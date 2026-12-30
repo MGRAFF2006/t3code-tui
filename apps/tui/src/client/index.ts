@@ -29,6 +29,8 @@ export interface ClientOptions {
 }
 
 const SAVE_OVERVIEW_MS = 2_000;
+/** It holds every thread and is only for the first picture of the next start. While agents work it changes all the time. */
+const SAVE_AGAIN_MS = 60_000;
 /** How long the sentence about a restarted worker stays after everything is back. */
 const RESTARTED_MS = 5_000;
 /** Of a draft that is named by what it says. */
@@ -176,9 +178,11 @@ export function createClient(options: ClientOptions = {}): T3Client {
   ];
 
   let saving: ReturnType<typeof setTimeout> | null = null;
+  let savedAt = -Infinity;
   const save = () => {
     if (saving !== null) clearTimeout(saving);
     saving = null;
+    savedAt = performance.now();
     try {
       writeText(
         overviewFile,
@@ -194,12 +198,19 @@ export function createClient(options: ClientOptions = {}): T3Client {
   };
   stops.push(
     overview.subscribe(() => {
-      saving ??= setTimeout(save, SAVE_OVERVIEW_MS);
+      saving ??= setTimeout(
+        save,
+        Math.max(SAVE_OVERVIEW_MS, savedAt + SAVE_AGAIN_MS - performance.now()),
+      );
     }),
   );
 
   // Whatever ends the program, a signal or an error: what was typed last goes to the disk first.
-  process.once("exit", drafts.leave);
+  const leave = () => {
+    drafts.leave();
+    if (saving !== null) save();
+  };
+  process.once("exit", leave);
   return {
     ...watchedAreas(bridge),
     webPage: (environmentId, path) => webPageOf(overview.get(), environmentId, path),
@@ -273,7 +284,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
       // The worker may still store a message, whose draft then must not be kept as well.
       await bridge.close();
       drafts.leave();
-      process.off("exit", drafts.leave);
+      process.off("exit", leave);
       store.close();
     },
   };
