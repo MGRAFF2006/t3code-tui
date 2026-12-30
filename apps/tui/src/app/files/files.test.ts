@@ -9,6 +9,7 @@ import { readComments } from "../diff/comments.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { asPng, wordsOfPdf } from "./helpers.ts";
 import { merge } from "./merge.ts";
+import { openFile } from "./open.ts";
 import { filesNamed } from "./references.ts";
 import { settingsFile, settingsInMemory } from "../settings.ts";
 import { placeFor } from "./rescue.ts";
@@ -287,6 +288,22 @@ describe("the editor", () => {
       ).toContain("too large");
     });
   });
+});
+
+it("reads a file that could not be opened as soon as its machine is back", async () => {
+  const client = createFakeClient();
+  const test = createTestApp({ client });
+  await play(test, GOLDEN);
+  const ref = golden(test);
+  client.fake.disconnect(ref.environmentId);
+  openFile(test.app, ref, { path: "src/timer/timer.ts", line: null });
+  await test.pass(500);
+  expect(test.screen.text()).toContain("not connected");
+  client.fake.reconnect(ref.environmentId);
+  // Sooner than the page would look again by itself.
+  await test.pass(1_000);
+  expect(test.screen.text()).toContain("export function remaining");
+  expect(test.screen.text()).not.toContain("not connected");
 });
 
 it("stays at the line somebody reads when the file changes", async () => {
