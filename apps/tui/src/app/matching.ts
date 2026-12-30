@@ -7,8 +7,16 @@ type Terms<T> = (item: T) => readonly [name: string, ...keywords: ReadonlyArray<
 
 let pick: Pick | null = null;
 
+type Rank = typeof import("./palette/rank.ts");
+/** The order of Ctrl+K, once it is loaded. */
+let rank: Rank | null = null;
+export const ranking = (): Rank | null => rank;
+
 export const loadMatching = async (): Promise<void> => {
-  pick = (await import("../ui/editor/match.ts")).pick;
+  [{ pick }, rank] = await Promise.all([
+    import("../ui/editor/match.ts"),
+    import("./palette/rank.ts"),
+  ]);
 };
 
 export function matching<T>(

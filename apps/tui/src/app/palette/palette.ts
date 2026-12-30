@@ -1,16 +1,14 @@
 /** Ctrl+K: threads in the order of the desktop search, and every command of the action table. */
 import type { Search, SearchHit } from "../../client/areas/search/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
-import { matching } from "../matching.ts";
+import { matching, ranking } from "../matching.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
 import type { Action, App, PickRow } from "../types.ts";
 import { rememberSearch } from "./searches.ts";
 
-/** As many as the desktop app shows before anything is typed. */
-const THREADS_AT_START = 20;
-/** Commands that begin with what was typed stand before the threads, but never push them away. */
-const FIRST_COMMANDS = 3;
+/** As in the desktop app: RECENT_THREAD_LIMIT in apps/web/src/components/CommandPalette.logic.ts. */
+const THREADS_AT_START = 12;
 const IN_SIGHT = 10;
 
 const NAMES =
@@ -36,7 +34,14 @@ const fromWord = (snippet: string) =>
     ? `…${snippet.replace(/^\S*\s+/u, "")}`
     : snippet;
 
-function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: string): PickRow {
+const isTitle = ({ snippet }: SearchHit) => snippet === null;
+
+function threadRow(
+  app: App,
+  { row, snippet, messageId }: Pick<SearchHit, "row" | "snippet" | "messageId">,
+  query: string,
+  picked: () => void,
+): PickRow {
   const state = stateOf(row, app.overview());
   return {
     key: row.key,
@@ -48,6 +53,7 @@ function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: stri
     right: snippet !== null ? fromWord(asRead(snippet)) : age(row.updatedAt, app.clock.now()),
     run: () => {
       if (query !== "") rememberSearch(app, query);
+      picked();
       app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } });
     },
   };
@@ -71,16 +77,16 @@ function commandRow(app: App, action: Action): PickRow {
   };
 }
 
-/** The threads opened last, without the one that is open, then the rest of the list. */
+/** The threads used last, on whatever device, without the one that is open. */
 function recentThreads(app: App): ReadonlyArray<ThreadRow> {
-  const rows = new Map(app.overview().threads.map((row) => [row.key, row]));
-  const open = app.page().places().includes("list") ? null : app.openKey();
-  const visited = app.history.keys().flatMap((key) => rows.get(key) ?? []);
-  const active = app.overview().threads.filter((row) => row.shelf === "active");
-  return [...new Set([...visited, ...active])]
-    .filter((row) => row.key !== open)
+  const open = openThread(app);
+  return app
+    .overview()
+    .threads.filter((row) => row.key !== open)
+    .toSorted((a, b) => b.usedAt - a.usedAt)
     .slice(0, THREADS_AT_START);
 }
+const openThread = (app: App) => (app.page().places().includes("list") ? null : app.openKey());
 
 /** What is done stands before what is only set, however well the words fit. */
 const isSetting = ({ id }: Action) => id.startsWith("setting.");
@@ -99,8 +105,9 @@ export function openPalette(app: App, text = ""): void {
   let commands = inOrder(more, fixed);
   let search: Search | null = null;
   let stop = () => {};
-  let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
-  let lastHits: unknown = null;
+  let known: { query: string; rows: ReadonlyArray<PickRow> } | null = null;
+  let asked: string | null = null;
+  let last: unknown = null;
   let hasKeys = false;
 
   /** The commands of the project come from its machine, so they can arrive while the sheet is open. */
@@ -112,37 +119,68 @@ export function openPalette(app: App, text = ""): void {
     known = null;
   };
 
-  const rank = (query: string): ReadonlyArray<Action> =>
-    matching(commands, query, (action) => [app.table.nameOf(action), ...(action.terms ?? [])]);
-  const find = (query: string): ReadonlyArray<PickRow> => {
-    if (search === null) {
-      search = app.client.search();
-      stop = search.subscribe(() => app.redraw("data"));
-    }
-    if (search.get().query !== query) search.set(query);
-    const { hits } = search.get();
-    if (known?.query === query && lastHits === hits) return known.rows;
-    lastHits = hits;
-    const all = rank(query);
-    const ranked = all.filter((action) => !isSetting(action));
-    const settings = all.filter(isSetting);
-    const start = query.toLowerCase();
-    const first = ranked
-      .filter((action) => app.table.nameOf(action).toLowerCase().startsWith(start))
-      .slice(0, FIRST_COMMANDS);
-    const rows = [
-      ...first.map((action) => commandRow(app, action)),
-      ...hits.filter((hit) => hit.snippet === null).map((hit) => threadRow(app, hit, query)),
-      ...ranked
-        .filter((action) => !first.includes(action))
-        .map((action) => commandRow(app, action)),
-      ...settings.map((action) => commandRow(app, action)),
-      ...hits.filter((hit) => hit.snippet !== null).map((hit) => threadRow(app, hit, query)),
+  const start = () => {
+    if (search !== null) return search;
+    const open = openThread(app);
+    search = app.client.search(open === null ? null : (app.page().thread?.() ?? null));
+    stop = search.subscribe(() => app.redraw("data"));
+    return search;
+  };
+  const termsOf = (action: Action) => [app.table.nameOf(action), ...(action.terms ?? [])] as const;
+  /** Until T3's own rule is loaded, a moment after the first screen. */
+  const simply = (
+    query: string,
+    hits: ReadonlyArray<SearchHit>,
+    picked: (hit: SearchHit) => () => void,
+  ) => {
+    const found = matching(commands, query, termsOf);
+    const begins = (action: Action) =>
+      !isSetting(action) && app.table.nameOf(action).toLowerCase().startsWith(query.toLowerCase());
+    const rowsOf = (some: ReadonlyArray<SearchHit>) =>
+      some.map((hit) => threadRow(app, hit, query, picked(hit)));
+    return [
+      ...found.filter(begins).map((action) => commandRow(app, action)),
+      ...rowsOf(hits.filter(isTitle)),
+      ...found.filter((action) => !begins(action)).map((action) => commandRow(app, action)),
+      ...rowsOf(hits.filter((hit) => !isTitle(hit))),
     ];
+  };
+  const find = (typed: string): ReadonlyArray<PickRow> => {
+    // As in the desktop app, this asks for commands alone.
+    const onlyCommands = typed.startsWith(">");
+    const query = onlyCommands ? typed.slice(1).trim() : typed;
+    const rank = ranking();
+    const all = commands.map((item) => ({
+      item,
+      terms: termsOf(item),
+      kind: isSetting(item) ? ("setting" as const) : ("command" as const),
+      danger: item.danger === true,
+    }));
+    const found = start();
+    if (asked !== typed) {
+      asked = typed;
+      if (!onlyCommands) found.set(query, rank?.fits(all, query) ?? false);
+    }
+    const state = found.get();
+    if (known?.query === typed && last === state) return known.rows;
+    last = state;
+    const { hits, title, query: answered } = state;
+    // Hits for the words before stay until these are looked up, but their quality says nothing about these.
+    const threads = onlyCommands ? [] : hits;
+    const picked = (hit: SearchHit) => () => found.picked(hit.row.ref, query);
+    const rows = rank
+      ? rank
+          .placed(all, query, threads, onlyCommands || answered !== query ? null : title)
+          .map((each) =>
+            each.kind === "command"
+              ? commandRow(app, each.item)
+              : threadRow(app, each.hit, query, picked(each.hit)),
+          )
+      : simply(query, threads, picked);
     // The first row is what Enter takes, so it has to be one that can be taken.
-    rows.sort((a, b) => Number(a.disabled != null) - Number(b.disabled != null));
-    known = { query, hits: search, rows };
-    return rows;
+    const sorted = rows.toSorted((a, b) => Number(a.disabled != null) - Number(b.disabled != null));
+    known = { query: typed, rows: sorted };
+    return sorted;
   };
 
   app.open({
@@ -152,6 +190,7 @@ export function openPalette(app: App, text = ""): void {
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
     long: true,
+    best: true,
     get empty() {
       const { pending, problem } = search?.get() ?? { pending: false, problem: null };
       return pending ? "Looking in the messages" : (problem ?? "No thread and no command matches.");
@@ -166,7 +205,7 @@ export function openPalette(app: App, text = ""): void {
         query.trim() === ""
           ? [
               ...recentThreads(app).map((row) =>
-                threadRow(app, { row, snippet: null, messageId: null }, ""),
+                threadRow(app, { row, snippet: null, messageId: null }, "", () => {}),
               ),
               ...commands.map((action) => commandRow(app, action)),
             ]
