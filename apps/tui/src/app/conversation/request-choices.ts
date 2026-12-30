@@ -16,10 +16,12 @@ export function choicesOf(
     readonly question: Question["questions"][number] | undefined;
     readonly chosen: ReadonlyArray<string>;
     readonly permissions: RequestHost["permissions"];
+    readonly offer: RequestHost["offer"]["choices"];
     readonly shown: (field: number) => string;
   },
 ): ReadonlyArray<Choice> {
   if (request !== null && isUnknown(request)) return UNKNOWN_CHOICES;
+  if (request?.kind === "offer") return about.offer(request.offer);
   if (request?.kind === "guest") return guestChoices(request, about.permissions());
   if (request?.kind === "approval")
     return request.decisions.map((decision) => ({

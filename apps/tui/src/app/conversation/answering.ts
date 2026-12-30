@@ -7,6 +7,8 @@ import { PERMISSIONS } from "../options/groups.ts";
 import type { App } from "../types.ts";
 import type { Children } from "./children.ts";
 import { isUnknown, lookAtFiles } from "./guest.ts";
+import { answerOffer, askedOffer, offerChoices, offerTitle } from "./offer.ts";
+import type { Desk } from "./types.ts";
 import type { Pictures } from "./pictures.ts";
 import type { Refused } from "./refused.ts";
 import { createRequests } from "./request.ts";
@@ -46,6 +48,7 @@ export function createAnswering(input: {
   readonly closed: () => string | null;
   readonly implemented: () => void;
   readonly planReady: () => boolean;
+  readonly desk: () => Desk;
 }): Answering {
   const { app, handle, children, pictures, refused, changed } = input;
   const { clock } = app;
@@ -121,6 +124,11 @@ export function createAnswering(input: {
           busy: ANSWERING,
         },
       ),
+    offer: {
+      choices: (offer) => offerChoices(app, offer),
+      title: (offer) => offerTitle(app, offer),
+      answer: (offer, accepts) => answerOffer(input.desk(), offer, accepts),
+    },
     lookAtFiles: ({ attachments }) => lookAtFiles(app, attachments, pictures.view),
     permissions: () => {
       const { runtimeMode } = handle.get().settings;
@@ -171,7 +179,7 @@ export function createAnswering(input: {
 
   const asked = (): ReadonlyArray<Asked> => {
     const thread = handle.get();
-    const guests = thread.guests ?? [];
+    const guests = [...thread.offers.map(askedOffer), ...(thread.guests ?? [])];
     // A secret comes first: whoever sees the word starts to type.
     const all = [...thread.requests, ...children.requests()].toSorted(
       (one, other) => Number(other.kind === "secret") - Number(one.kind === "secret"),

@@ -5,7 +5,7 @@ import { PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
 import type { App, PickRow } from "../types.ts";
 
 /** From the least to the most. */
-const ACCESS: ReadonlyArray<readonly [LinkAccess, name: string, note: string]> = [
+export const ACCESS: ReadonlyArray<readonly [LinkAccess, name: string, note: string]> = [
   ["read-only", "Read only", "sees threads, starts nothing"],
   ["approval-required", PERMISSIONS["approval-required"], PERMISSION_NOTES["approval-required"]],
   ["auto-accept-edits", PERMISSIONS["auto-accept-edits"], PERMISSION_NOTES["auto-accept-edits"]],

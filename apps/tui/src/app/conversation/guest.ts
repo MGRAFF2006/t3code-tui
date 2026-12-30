@@ -13,6 +13,7 @@ const KNOWN: ReadonlySet<string> = new Set([
   "feedback",
   "plan",
   "guest",
+  "offer",
 ]);
 export const isUnknown = ({ kind }: { readonly kind: string }) => !KNOWN.has(kind);
 export const UNKNOWN_CHOICES: ReadonlyArray<Choice> = [

@@ -59,6 +59,48 @@ it("leaves the box to its owner while a guest waits, and gives way to the agent"
   expect(test.screen.text()).toContain("1 more after this");
 });
 
+it("declines or accepts what an agent asks for between machines", async () => {
+  const offer = {
+    kind: "move" as const,
+    id: "offer-1",
+    suggested: null,
+    prompt: "Run the slow tests there",
+  };
+  for (const accepts of [false, true]) {
+    const scene = createScene([you], { thread: { offers: [offer] } });
+    const answers: Array<unknown> = [];
+    const target = {
+      environmentId: scene.client.overview.get().hosts[1]!.environmentId,
+      label: "nas",
+      blocked: null,
+      projects: null,
+    };
+    const client = {
+      ...scene.client,
+      handOffTargets: async () => ({ ok: true as const, targets: [target] }),
+      answerOffer: async (_ref: unknown, id: string, answer: unknown) => {
+        answers.push([id, answer]);
+        return { ok: true as const };
+      },
+    };
+    const test = createTestApp({ client });
+    await test.play(scene.keys);
+    await test.pass(400);
+    expect(test.screen.text()).toContain("? The agent asks  Go on at another machine");
+    expect(test.screen.text()).toContain("It would go on with: Run the slow tests there");
+    await test.play(accepts ? "y" : "n");
+    await test.pass(250);
+    if (!accepts) expect(answers).toEqual([["offer-1", { type: "decline" }]]);
+    else {
+      // Nothing is chosen for the person.
+      expect(answers).toEqual([]);
+      await test.play("<enter>");
+      await test.pass(100);
+      expect(answers).toEqual([["offer-1", { type: "move", environmentId: target.environmentId }]]);
+    }
+  }
+});
+
 it("shows a request that only a newer program knows, and leads to the browser", async () => {
   const strange = { kind: "hologram", id: "strange" } as unknown as Request;
   const scene = createScene([you], { thread: { running: true, requests: [strange] } });

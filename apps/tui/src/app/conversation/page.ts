@@ -126,6 +126,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         : null,
     implemented: () => reader.toEnd(),
     planReady: () => row()?.planReady === true,
+    desk: () => desk,
   });
   const { requests, handleOf } = answering;
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });

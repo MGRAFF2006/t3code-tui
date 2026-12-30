@@ -6,6 +6,7 @@ import { clean } from "../../ui/text/clean.ts";
 import type { Block, Line, Span, Style, Surface } from "../../ui/types.ts";
 import type { Dock } from "../types.ts";
 import { guestLines, isUnknown, unknownLines } from "./guest.ts";
+import { offerLines } from "./offer.ts";
 import type { Asked, Choice } from "./request-types.ts";
 
 /** How far the upper part is scrolled. Drawing says how far it can go. */
@@ -21,6 +22,7 @@ export interface RequestView {
   readonly request: Asked;
   /** What an edit would change. null when T3 does not know it. */
   readonly change: Block | "loading" | null;
+  readonly offerTitle: string;
   /** The subagent that asks. */
   readonly from: string | null;
   /** How many more wait behind it. */
@@ -67,6 +69,7 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
   const { request, typed, change } = view;
   if (isUnknown(request)) return unknownLines(request.kind, width);
   if (request.kind === "guest") return guestLines(request, width);
+  if (request.kind === "offer") return offerLines(request.offer, width);
   if (request.kind === "plan") return [];
   if (request.kind === "question") {
     const now = request.questions[view.step];
@@ -169,7 +172,7 @@ function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
   });
 }
 
-function titleOf({ request, step, others, from }: RequestView): ReadonlyArray<Span> {
+function titleOf({ request, step, others, from, offerTitle }: RequestView): ReadonlyArray<Span> {
   const name = (symbol: SymbolName, words: string) => [
     icon(symbol, { bold: true }),
     inked(` ${words}`, "needs", { bold: true }),
@@ -179,6 +182,8 @@ function titleOf({ request, step, others, from }: RequestView): ReadonlyArray<Sp
   if (isUnknown(request)) return [...name("input", "Request"), ...more];
   if (request.kind === "guest")
     return [...name("input", "Guest Request"), { text: `  ${request.name}` }, ...more];
+  if (request.kind === "offer")
+    return [...name("input", "The agent asks"), { text: `  ${offerTitle}` }, ...more];
   if (request.kind === "plan") return name("plan", "Plan Ready");
   if (request.kind === "approval")
     return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }, ...more];

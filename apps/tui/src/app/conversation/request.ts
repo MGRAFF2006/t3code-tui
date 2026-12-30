@@ -87,6 +87,7 @@ export function createRequests(host: RequestHost): Requests {
       question: asked(),
       chosen: answers[asked()?.id ?? ""]?.selected ?? [],
       permissions: host.permissions,
+      offer: host.offer.choices,
       shown: fields.shown,
     });
 
@@ -154,6 +155,10 @@ export function createRequests(host: RequestHost): Requests {
     if (request?.kind === "guest" && choices()[index]?.key === "o")
       return host.lookAtFiles(request);
     if (request === null || !open()) return;
+    if (request.kind === "offer") {
+      host.offer.answer(request.offer, choices()[index]?.key === "y");
+      return;
+    }
     if (request.kind === "guest") {
       const answer = choices()[index]?.key === "y" ? "send" : "dismiss";
       void send(request.id, () => host.guest(request, answer));
@@ -437,6 +442,7 @@ export function createRequests(host: RequestHost): Requests {
         request,
         from: host.from(request),
         change: host.change(request),
+        offerTitle: request.kind === "offer" ? host.offer.title(request.offer) : "",
         others: all.length - 1,
         step,
         choices: choices(),

@@ -1,6 +1,7 @@
 /** What a request is to the page, what it can do with one, and what answers it. */
 import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
+import type { Offer } from "../../client/areas/links/types.ts";
 import type { GuestRequest } from "../../client/areas/guests/types.ts";
 import type { Answer, Attachment, Request } from "../../client/types.ts";
 import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
@@ -16,7 +17,13 @@ export interface PlanReady {
   readonly planId: PlanId;
   readonly title: string;
 }
-export type Asked = Request | PlanReady | GuestRequest;
+/** An agent wants something between two machines. */
+export interface AskedOffer {
+  readonly kind: "offer";
+  readonly id: string;
+  readonly offer: Offer;
+}
+export type Asked = Request | PlanReady | GuestRequest | AskedOffer;
 
 export interface Choice {
   /** Empty: only the arrows and Enter reach it. */
@@ -53,6 +60,11 @@ export interface RequestHost {
     answer: "send" | "send with conversation" | "decline",
   ) => Promise<boolean>;
   readonly guest: (request: GuestRequest, answer: "send" | "dismiss") => Promise<boolean>;
+  readonly offer: {
+    readonly choices: (offer: Offer) => ReadonlyArray<Choice>;
+    readonly title: (offer: Offer) => string;
+    readonly answer: (offer: Offer, accepts: boolean) => void;
+  };
   readonly lookAtFiles: (request: GuestRequest) => void;
   /** What this thread may do without asking. */
   readonly permissions: () => { readonly words: string; readonly asks: boolean };
