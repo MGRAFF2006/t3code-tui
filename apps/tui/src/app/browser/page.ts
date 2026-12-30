@@ -26,7 +26,11 @@ export interface BrowserPage extends Page {
 }
 
 /** A dev server listens on its own machine only. From another one it is reached through a port here. */
-async function openHere(app: App, { environmentId }: ThreadRef, address: string): Promise<void> {
+export async function openHere(
+  app: App,
+  { environmentId }: ThreadRef,
+  address: string,
+): Promise<void> {
   const host = app.overview().hosts.find((each) => each.environmentId === environmentId);
   const url = URL.canParse(address) ? new URL(address) : null;
   if (url === null || host?.local !== false || !LOCAL.test(url.hostname)) {

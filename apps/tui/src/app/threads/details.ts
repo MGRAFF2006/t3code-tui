@@ -1,6 +1,8 @@
 /** What belongs to a thread: pull requests, issues, other threads, shells, and what it runs with. */
+import type { DevServer } from "../../client/areas/previews/types.ts";
 import type { OpenThread, ThreadRow } from "../../client/types.ts";
 import { padded, QUIET } from "../../ui/blocks/text.ts";
+import { openHere } from "../browser/page.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { openIssue } from "../pull-requests/issue-page.ts";
 import { followPull } from "../pull-requests/pull-page.ts";
@@ -20,7 +22,12 @@ interface Detail {
   readonly run: () => void;
 }
 
-function detailsOf(app: App, row: ThreadRow, thread: OpenThread): ReadonlyArray<Detail> {
+function detailsOf(
+  app: App,
+  row: ThreadRow,
+  thread: OpenThread,
+  servers: ReadonlyArray<DevServer>,
+): ReadonlyArray<Detail> {
   const { ref } = row;
   const threadDetail = (group: string, other: ThreadRow | null, key: string): Detail[] =>
     other
@@ -84,6 +91,16 @@ function detailsOf(app: App, row: ThreadRow, thread: OpenThread): ReadonlyArray<
         openTerminal(app, ref, shell.id);
       },
     })),
+    ...servers
+      .filter(({ mine }) => mine)
+      .map(({ port, name, url }) => ({
+        group: "Servers",
+        key: `server:${port}`,
+        title: name ?? "A program",
+        right: `port ${port}`,
+        enter: "open",
+        run: () => void openHere(app, ref, url),
+      })),
     ...copied("Model", row.modelLabel),
     ...copied("Context", used === null ? null : `${Math.round(used)} % used`),
     ...copied("Branch", row.branch),
@@ -101,7 +118,8 @@ function detailsOf(app: App, row: ThreadRow, thread: OpenThread): ReadonlyArray<
 
 function openDetails(app: App, row: ThreadRow): void {
   const handle = app.client.open(row.ref);
-  const stop = handle.subscribe(() => app.redraw("data"));
+  const previews = app.client.previews(row.ref);
+  const stops = [handle, previews].map((each) => each.subscribe(() => app.redraw("data")));
   app.open({
     kind: "pick",
     title: `Details of ${row.title}`,
@@ -110,7 +128,7 @@ function openDetails(app: App, row: ThreadRow): void {
     rows: (query) => {
       const typed = query.trim().toLowerCase();
       let group = "";
-      return detailsOf(app, app.rowOf(row.ref) ?? row, handle.get())
+      return detailsOf(app, app.rowOf(row.ref) ?? row, handle.get(), previews.get().servers)
         .filter((each) => `${each.group} ${each.title}`.toLowerCase().includes(typed))
         .map(({ group: name, ...each }): PickRow => {
           const first = name !== group;
@@ -122,7 +140,8 @@ function openDetails(app: App, row: ThreadRow): void {
         });
     },
     closed: () => {
-      stop();
+      for (const stop of stops) stop();
+      previews.close();
       handle.close();
     },
   });

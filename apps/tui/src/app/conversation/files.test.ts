@@ -175,6 +175,13 @@ it("sets up a worktree again after its script failed, and cancels one that runs"
   expect(hints(second)).toContain("Cancel the setup? ^C again does it.");
   await second.play("<ctrl+c>");
   expect(runs.calls).toContain("cancel setup");
+  // T3 cannot cancel it any more once the agent works beside it.
+  const beside = scenes.setup();
+  const { setup } = beside.client.open(beside.client.overview.get().threads[0]!.ref).get();
+  beside.change({ running: false, setup: { ...setup!, canCancel: false } });
+  const third = createTestApp({ client: beside.client });
+  await third.play(beside.keys, "<ctrl+c>");
+  expect(hints(third)).toContain("The setup script still runs. ^T goes to its terminal");
 });
 
 it("saves a file next to what has its name, and never through a link", async () => {

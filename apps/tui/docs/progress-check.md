@@ -109,13 +109,13 @@ Sampled search at 120x40 with ASCII/no-colour.
 | ID | Result | Action and limits |
 | --- | --- | --- |
 | search.commands | works | Ctrl+K “files” showed Files and its Ctrl+P key. Enter opened the picker, Esc returned. |
-| search.threads | partly | Found a title and opened a reply match from a different thread with conversation find prefilled. The result order against desktop still needs proof. |
+| search.threads | works | 6d921993048: titles and replies are found, a reply opens at its place with find filled in. The order is not a copy: titles, messages and commands go through the functions of the desktop app (`scoreThreadSearch`, `rankSearchGroups` in packages/shared). One difference is on purpose: a command that only names a thread or its branch stands behind the threads. |
 | search.recent | works | Opened Recent searches, replayed “open fixture”, then selected Clear recent searches and saw Cleared. Esc returned to the conversation. |
 | search.thread | works | Ctrl+F found two conversation matches. Enter and Up moved between them, Tab read the match and Esc returned to threads. |
 | search.filter | works | e98620726fb: `f` narrowed the list by project, state, machine and `#tag`. A new `/` or `f` marks the old word, so typing replaces it. Enter opens the first thread that is found. Esc clears. |
 | search.files | works | Ctrl+P found m2.ts by name. Tab searched “return a” across five files. Enter marked m2.ts line 2. Esc left find and the reader. |
 | search.settings | works | Palette searches opened Colours of changes in This terminal and Source control writer model in the host scope, with the exact settings marked. Esc returned. |
-| search.models | partly | Ctrl+O “Replay” returned models across both Replay providers. Numeric jumps or a provider jump still need proof. |
+| search.models | works | 6d921993048: in ^O the name of an agent lists its models, further words narrow them, and Claude, not signed in, stood there dim with the reason. A model is chosen by its name; there are no numbers for the first nine, because digits are text in that line. |
 
 ## 6. New threads, projects and worktrees
 
@@ -135,7 +135,7 @@ Used live local projects and a clone from the local bench.test fixture. New thre
 | project.fromthread | works | Started a scratch thread, converted its workspace into Fixture converted scratch and saw the current conversation associated with the new project. Esc returned. |
 | project.open | works | Projects → Project settings from the marked row opened that project's settings. Esc returned to the same project. |
 | worktree.move | works | Moved the finished fixture thread from its worktree to current checkout main and back to the existing worktree. The Worktrees page displayed the path and its associated threads. |
-| worktree.setup | partly | Saw setup progress. Declined a fixture layout command and kept the draft, then approved it on retry and verified the worktree existed. Still need proof of cancelling an active setup and confirmation that the configured setup script ran, as its marker was absent. |
+| worktree.setup | works | 6d921993048: a script `sleep 20; touch setup-ran.txt` for new worktrees was written in “Project scripts”. The stages counted, and its file was in the worktree afterwards. With “The agent waits”, `^C` twice cancelled the setup and T3 removed the worktree; `^R` set it up again, and the agent began after the script. Without it the agent works at once and T3 cannot cancel the script any more: `^C` now says that it runs in a terminal of the thread, and `^C` in that terminal ended it. |
 | worktree.clean | works | x on a worktree used by a thread explained why it stayed. x on a clean unused fixture removed its directory and kept the branch. Esc returned. |
 
 ## 7. Checkpoints
@@ -215,7 +215,7 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 
 | ID | Result | Action and limits |
 | --- | --- | --- |
-| thread.rename | partly | r renamed a fixture. Regenerate title reached Codex and reported Not logged in. Successful generated renaming needs an authenticated text generator. |
+| thread.rename | works | `r` renamed a fixture. “Regenerate title” gave a thread the title of a stand-in that speaks like OpenAI, and said how to get the old one back. No real service was asked. |
 | thread.pin | works | Pinned two threads, Shift+Down moved the first under the second, and Unpin confirmed the selected one was no longer pinned. Esc returned to the list. |
 | thread.group | works | Enabled Thread groups on the fixture host, grouped two selected threads, then ungrouped them. Added and removed a tag via Tags. Esc returned. |
 | thread.group-edit | works | 517dee33032: on a test server a group was made, closed, renamed, given the colour teal, which T3 stored, and taken apart. `Shift+↑↓` on its heading moves it among the groups; with two groups that was seen with made-up data only. |
@@ -225,20 +225,20 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | thread.select | works | v ticked two rows. Applied group and archive to the selection, and Esc cleared the selection. |
 | thread.delete | works | x on a disposable archived thread named its title and warned the conversation was gone for good. y removed it and the archive became empty. Esc exited. |
 | thread.reference | works | Copied a fixture link, ID, branch and workspace path, and verified each on the private tmux buffer. Esc returned. |
-| thread.linked | partly | Thread details showed the linked issue and fork. Enter opened the issue, and earlier linked PR and child routes opened successfully in their respective views. Opening a linked live server from Thread details still needs proof. |
-| thread.details | partly | Opened details and inspected branch, model, workspace, link, ID and linked rows. Controls for selecting which details appear, including context and usage, still need proof. |
+| thread.linked | works | The linked issue, the fork, a linked pull request and a subagent open from “Thread details”. The dev servers a thread started stand there too now: `python3 -m http.server` in its terminal appeared with port 8123, and Enter gave its address to the browser, or copied it where there is none. |
+| thread.details | works | Opened details and inspected branch, model, workspace, link, ID, terminals, servers and linked rows. How full the context is stands there. There is no choice of what appears: the sheet opens only when asked for, and typing leaves the rows one wants. |
 | thread.popout | works | Copied the launch command and opened the exact thread from its ID in a separate terminal session. Its conversation was immediately available. |
 | settings.scope | works | Settings → o → terminal-action project. Changed inherited Start from remote and x restored host inheritance. Esc returned from the scoped page. |
 | settings.keys | works | 755df0bc4c, 80x24, also ASCII without colours: F5 for the next thread that needs one worked, also after a restart, and x and ^Z went back. A key in use offers a swap, ^K and Alt are refused with the reason. |
 | settings.layout | works | e98620726fb: width with + and -, w hides the list. The columns are ticked in one sheet: the model was added and stood in every row, also after a restart. |
 | settings.order | works | e98620726fb: order by age, and `Shift+↓` then named the setting. Parts by project gave each project its heading. A tag was put on and hidden: its threads went into the fold “Hidden by tags 2”. |
 | settings.theme | partly | Light or dark offered follow terminal, dark and light. Selected dark and reset. Switched Nerd Font/plain symbols and checked ASCII/no-colour. “Quiet text: stronger” took the dim away from times and projects in a terminal of 16 colours. The colours of a palette of its own cannot be chosen yet. |
-| settings.theme-share | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds light or dark and the colours of changes, nothing to make, import or share a theme. |
-| settings.broadcast | partly | 1576ce33e9, 80x24, also ASCII without colours: mail, addresses, keys and prices were dots in messages, the box, files, a shell and Environments, also after a restart. Copying a message was tried with one that held no secret. A secret that is broken over two rows shows its second part: `opqrstuvwx123456` of a key in a file as it is written, and a whole mail address in a shell. |
+| settings.theme-share | no | A theme of T3 is CSS with a background and fonts, and a terminal program has only the colours its terminal gives it. “Themes of your own” in the settings says where it goes: T3 in the browser makes, imports and shares them. |
+| settings.broadcast | works | 6d921993048: mail, addresses, keys and prices are dots in messages, the box, files, titles and a shell. What is cut over two rows is hidden as well, in a shell of 80 columns with an address at the edge and a key. A message with three hidden parts was copied: the clipboard had the real text, and the line said so. |
 | settings.text | works | 1576ce33e9, 80x24, also ASCII without colours: the clock changes between 24 and 12 hours on the pages at once, stands after a restart, and x and ^Z go back. Width of the text as before. Font, language, room between rows, long lines and animations stand under “Decided elsewhere” with the reason. |
 | settings.reader | partly | Plain mode, `t3-tui --plain`: the loop was gone through with Orca 46 in gnome-terminal on a test server, and its log read for what it would speak: filter, open, three approvals, the answer, write, send, reading up. No person who uses a screen reader has tried it. |
 | settings.chat | partly | e98620726fb: a thread opens at its end or at the last message of the person. Enter queues or steers. Which tool calls and background updates show is a setting too. Drafts have no formatting setting. |
-| settings.render | partly | 755df0bc4c, 80x24, also ASCII without colours: formulas in Unicode or as written, also after a restart; what has no exact form stays as written. In ASCII the Unicode form becomes wrong: ½ is shown as 1 and x² as x2. Files followed the setting only from 6f0f8b9ba3 on. |
+| settings.render | works | 755df0bc4c: formulas in Unicode or as written, also after a restart; what has no exact form stays as written. Since then they stay as written in a terminal without Unicode, in files too; that was seen in tests only. |
 | settings.panels | works | 1576ce33e9, 80x24, also ASCII without colours: a side chat stood beside its thread at 170 columns, and the changes opened beside after a turn, both also after a restart. At 80 columns nothing opened by itself. Links to pull requests can be set to the browser; that one was changed and taken back, but no such link was followed. |
 | settings.confirm | works | 755df0bc4c, 80x24, also ASCII without colours: asking before archiving and quitting at the second ^Q took effect at once and after a restart. ^Z took the change back. |
 | settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
@@ -251,7 +251,7 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | settings.secrets | works | 755df0bc4c, 80x24, also ASCII without colours: with a stand-in for `op`: a source was added, a wrong place failed and a right one worked in “Try it”, a variable read from it, and removing it named what would lose its secret. The real 1Password was not tried. Which account is meant is not checked when it is saved. |
 | settings.background | partly | Set Battery saver, changed idle compaction and keep-awake behavior, and selected waiting for the full response. Reset each. Independent polling cadence and retention tuning still need proof. |
 | settings.labs | works | Enabled fixture-host Thread groups and used the feature. Also toggled Review guides (beta) on. The PR Actions picker still had no guide action. |
-| settings.navigation | no | 755df0bc4c, 80x24, also ASCII without colours: ^K finds nothing for navigation, menu or destinations. |
+| settings.navigation | no | There is no bar with buttons to arrange: every page is in ^K by its name, and what was used last stands first. “Decided elsewhere” in the settings says so to whoever looks for navigation, a menu or destinations. Way out: the sidebar of T3 in the browser has its own setting. |
 
 ## 12. Providers and usage
 

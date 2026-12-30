@@ -45,7 +45,7 @@ const ALL: ReadonlyArray<Decided> = [
     "themes",
     "Themes of your own",
     "not yet",
-    "The colours are those of your terminal.",
+    "The colours are those of your terminal. T3 in the browser makes, imports and shares themes.",
     ["theme", "import", "share", "palette"],
   ],
   ["effort", "Effort of the model", "in words", "Words can be read everywhere.", ["bars", "dots"]],

@@ -396,3 +396,9 @@ it("finds projects by their machine, and begins with the machine one comes from"
   await test.play("<ctrl+o>scoreb");
   expect(machines()).toEqual(["homelab-dev", "laptop"]);
 });
+
+it("says where to look for an agent whose models are not there", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+n>", "<ctrl+o>antigravity");
+  expect(test.screen.text()).toContain("^K “Providers” shows which agents are off");
+});

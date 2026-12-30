@@ -70,7 +70,11 @@ function missing(source: OptionSource, query: string): string | null {
   const [, name, group] = SOME_HAVE.find(([words]) => words.test(query.trim())) ?? [];
   // It has the setting, and only the rest of the words fits none of its values.
   if (group && source.groups().some((each) => group.test(each.name))) return null;
-  return name ? `${source.subject ?? "This model"} has no ${name} setting.` : null;
+  if (name) return `${source.subject ?? "This model"} has no ${name} setting.`;
+  // An agent that is not signed in may have no models yet, so its name finds nothing.
+  return source.groups().some((each) => each.name === "Model")
+    ? "Nothing matches. ^K “Providers” shows which agents are off or not signed in."
+    : null;
 }
 
 /** `first` is the name of the group that stands before the others. */

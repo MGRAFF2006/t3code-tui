@@ -213,3 +213,17 @@ it("begins a new filter in place of the one that stayed on, and names the row un
   // The new thread is on the screen, and the filter hides its row.
   expect(test.screen.text().split("\n").at(-2)).toMatch(/fix\/golden-score/u);
 });
+
+it("names the servers a thread started among its details, and opens them", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play("<ctrl+k>golden<enter>");
+  const ref = test.app.page().thread!()!;
+  const previews = test.client.previews(ref);
+  const mine = previews.get().servers.filter((server) => server.mine);
+  expect(mine.length).toBeGreaterThan(0);
+  await test.play("<ctrl+k>thread details<enter>", "servers");
+  expect(test.screen.text()).toMatch(new RegExp(`Servers.*port ${mine[0]!.port}`, "u"));
+  await test.play("<enter>");
+  await test.pass(500);
+  expect(test.screen.copied.at(-1)).toContain(`:${mine[0]!.port}`);
+});

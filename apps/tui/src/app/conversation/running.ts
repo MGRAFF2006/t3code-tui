@@ -70,7 +70,14 @@ export function createRunning(desk: Desk): Running {
             siblings?.get().agents.some(({ key, canStop }) => canStop && key === self.key) === true,
           run: () => void app.act(async () => siblings!.stop(self.key), { say: "Stopped." }),
         };
-      if (!running) return null;
+      if (!running) {
+        // T3 has no way to cancel it once the agent works. It is a command in a terminal of the thread.
+        const blocked =
+          "The setup script still runs. ^T goes to its terminal, and ^C there ends it.";
+        return setup?.state === "running"
+          ? { name: "Stop", blocked, still: () => false, run: () => app.fail(blocked) }
+          : null;
+      }
       const queued = handle.get().entries.filter(({ kind }) => kind === "queued").length;
       const what =
         handle.get().parent === null ? "this turn" : `“${desk.row()?.title ?? handle.get().title}”`;
