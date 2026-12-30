@@ -21,6 +21,8 @@ export type Item = ItemBase &
     | {
         readonly kind: "entry";
         readonly entry: Entry;
+        /** On the line of a folded turn: nobody stopped it, T3 was started again. */
+        readonly byRestart?: boolean;
         /** The person declined this call. */
         readonly refused?: boolean;
         /** When the turn behind a fold came to its end. The fold itself only knows when it began. */
@@ -50,7 +52,12 @@ export type Item = ItemBase &
     /** Everything below it came after the last visit. */
     | { readonly kind: "new"; readonly since: number }
     /** The end of a turn that did not come to its own end. */
-    | { readonly kind: "stopped"; readonly from: number | null; readonly to: number }
+    | {
+        readonly kind: "stopped";
+        readonly from: number | null;
+        readonly to: number;
+        readonly byRestart?: boolean;
+      }
     /** T3 has no words for what went wrong, but the turn did fail. */
     | { readonly kind: "failed"; readonly at: number }
     | { readonly kind: "earlier" }
@@ -112,6 +119,8 @@ const UNSAID: ReadonlySet<string> = new Set([
 ]);
 
 /** T3's notices about an answered approval: `Declined: rm -rf build`. */
+/** T3 ends a turn that waits for an answer when its server starts again, and says so in a notice. */
+const RESTARTED = /^Cancelled because the server (?:restarted|shut down)/u;
 const DECIDED = /^(?:Approved[^:]*|Declined|Not answered): /u;
 const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
   entries.findLast(
@@ -149,6 +158,11 @@ export function arrange(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
   );
   const ends = endsOf(entries);
+  const restarted = new Set(
+    entries.flatMap((entry) =>
+      entry.kind === "notice" && RESTARTED.test(entry.text) ? [entry.runId] : [],
+    ),
+  );
   const refusals = new Set(
     entries.flatMap((entry) =>
       entry.kind === "notice" && entry.text.startsWith("Declined: ")
@@ -199,6 +213,7 @@ export function arrange(
             key,
             entry,
             endedAt: Math.max(entry.at, ends.get(entry.runId) ?? 0),
+            byRestart: restarted.has(entry.runId),
           });
         else if (entry.agents && entry.agents.total > 0) {
           const own = entries.filter(
@@ -258,9 +273,13 @@ export function arrange(
           (DECIDED.test(entry.text) && callFor(entries, entry) !== null)
         )
           break;
-        if (entry.text === "Interrupted") {
+        if (entry.text === "Interrupted" || RESTARTED.test(entry.text)) {
+          const byRestart = entry.text !== "Interrupted";
+          const fold = folds.get(entry.runId);
+          // The line of the folded turn says it.
+          if (byRestart && fold && fold !== live) break;
           const start = entries.findLast((each, at) => at < index && startsTurn(each));
-          items.push({ kind: "stopped", key, from: start?.at ?? null, to: entry.at });
+          items.push({ kind: "stopped", key, from: start?.at ?? null, to: entry.at, byRestart });
           break;
         }
         items.push({ kind: "entry", key, entry });

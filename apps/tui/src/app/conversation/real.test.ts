@@ -122,6 +122,24 @@ it("counts a refusal only in the group it belongs to", async () => {
   expect(test.screen.text()).not.toContain("Used 1 tool, ");
 });
 
+it("says that a restart stopped a turn, not the person", async () => {
+  const text = "Cancelled because the server restarted before the provider work completed.";
+  const notice = entry("notice", "21:07", { text });
+  const fold = entry("fold", "20:51", { label: "You stopped after 15m 51s" });
+  const scene = createScene([you, { head: fold, rows: [tool("inside")] }, notice]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(100);
+  expect(test.screen.text()).toContain("▸ Stopped by a restart of T3 Code after 15m 51s");
+  expect(test.screen.text()).not.toContain("You stopped");
+  expect(test.screen.text()).not.toContain("Cancelled because");
+  // It had done nothing yet, so there is nothing to fold.
+  scene.change({}, [you, notice]);
+  await test.pass(100);
+  expect(test.screen.text()).toMatch(/Stopped by a restart of T3 Code after \d+m/u);
+  expect(test.screen.text()).not.toContain("Cancelled because");
+});
+
 it("closes the turn again that it opened to show its agents", async () => {
   const agents = { active: 1, total: 1 };
   const fold = entry("fold", "20:51", { label: "Working", agents });
