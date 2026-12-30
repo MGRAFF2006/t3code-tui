@@ -11,7 +11,7 @@ beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 | Go there | `^G` opens the next thread waiting for you, then those with news (failed, done, woke). | 1 |
 | What happened? | The thread opens at "New since you left", with the answer in full and the work behind it folded. | 0 to 2 |
 | Answer | `y` `n` for an approval (`a` and Enter: this session), `1` to `9` for a question. | 1, session 2 |
-| Answer in words | `Tab`, text, Enter. In an approval this declines and sends. | 2 + text |
+| Answer in words | `Tab`, text, Enter. In an approval this declines and sends, but `y`, `yes` or `n` alone answer it. | 2 + text |
 | Say the next thing | The box is ready when a thread opens. | text + 1 |
 | Steer, or queue | Enter does your default (queue), `^S` does the other one. | text + 1 |
 | Stop | `^C` twice, from the box or the conversation. The first press names what will stop. | 2 |
@@ -40,10 +40,13 @@ describes the row. fzf: one matching box for everything, in a line that never mo
 - Everything that asks you for something (approval, question, menu, keys, `@` `$` `/` suggestions) opens as a **sheet** directly
   above that line. A sheet keeps its height while you type.
 - The accent colour marks where the keys go, and nothing else: the `❯` of the box, or the bar at the left of a row.
-- A request **never takes the focus while you are in the box**. It appears above, and `Tab` goes to it. It has the focus only
-  when you open a thread that already waits. For 0.3 s after it appears or gets the focus it ignores keys. Somebody may type a
-  sentence there by mistake: a letter that is no answer locks the answers until one second passes without a key, and the hint
-  line says `Tab writes`.
+- A request **never takes the focus while you are in the box**, empty or not. It appears above, and `Tab` goes to it. It has the
+  focus only when you open a thread that already waits. The one exception is a secret: it takes the cursor from an empty box,
+  and nothing typed in the box is sent while it is open, so a password never ends up in the chat.
+- **Keys must be meant for what you see.** A request takes no key for its first 0.3 s, the next in line for 0.8 s, and is drawn
+  dim until then, as always when its keys do nothing. A word never answers: a letter counts only if no other follows within 0.2
+  s, and a letter that is no answer locks the answers until one second passes without a key. Enter in the box does nothing if a
+  request appeared less than a second ago, and says so.
 
 ## Layout: title, conversation, status rule, box, hints
 
@@ -73,17 +76,17 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 | `^N` | new thread | `n` `p` | next, previous message of yours; in the diff, file |
 | `^D` | diff, and back | `Space`, `PgUp` `PgDn` | page; PgUp and PgDn also work from the box |
 | `^O` | model, effort, permissions, mode | `g` `G`, `Home` `End` | start, latest |
-| `^F` | find | `c` | copy; `a` opens all tool calls |
+| `^F` | find, also `/` without a cursor | `c` | copy; `a` opens all tool calls |
 | `^C` `^C` | stop; in the list or when idle, quit | `e` | edit from here, on your message |
 | `^Q` | quit, agents keep running | `b` | open in the browser, for what needs one |
 | `^P` `^T` | files, terminal | `m` `x` `v` | actions, remove, tick |
-| `^Z` `^R` | undo, with a cursor only in the text; go on (retry, resume, reconnect) | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
+| `^Z` `^R` | undo here, with a cursor only in the text; go on (retry, resume, reconnect) | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
 
-- **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename.
+- **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename, `v` ticks several.
 - **Box:** Enter sends, `^J` new line, `^A` selects all. Shift+arrows select; `^C` copies and `^X` cuts a selection. `^V`
   pastes, `^U` and `^W` delete to the start and by word, `^E` or End goes to the end. `↑` at the start brings back sent
-  messages. An empty box with `^S` sends the first queued message now. With the Kitty protocol, Shift+Enter (new line) and
-  Ctrl+Enter (`^S`) also work.
+  messages. While nothing runs `^S` puts the draft aside, and in an empty box it brings it back. While messages are queued an
+  empty box with `^S` sends the first one now. With the Kitty protocol, Shift+Enter (new line) and Ctrl+Enter (`^S`) also work.
 - **Never the only way:** `^B` and Ctrl+Space (tmux), `^L` (does not arrive with Mathis's Alacritty config), Alt+Enter (xterm
   takes it), F-keys, `[ ] { } \ / @` on a German keyboard. If `^A` is the tmux prefix, "Select all" is also in `^K`.
 - **Esc over SSH:** no Alt+letter is ever used. `Esc` followed quickly by a letter arrives as Alt+letter and is read as `Esc`,
@@ -92,8 +95,11 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 - An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve once and `n` decline; both
   act immediately. `a` this session and `p` this project last longer, so they only mark their row and Enter confirms. This holds
   whatever order and wording the provider sends. Other choices have no letter and are reached with `↓` and Enter. A number
-  answers a single question at once; with several it moves on and Enter sends at the end. Where more than one choice is allowed,
-  numbers switch them on and off.
+  answers a single question at once, also typed in the box with Enter; with several it moves on and Enter sends at the end.
+  Where more than one choice is allowed, numbers switch them on and off.
+- `s` asks first while a subagent or background work still runs, because it would go on out of sight.
+- **Undo belongs to its page.** What was done to a thread can be taken back in the list and in every conversation, everything
+  else only on the page where it was done. It names what it took back: `Settle of “Refactor the alert rules” undone.`
 
 ## The look
 
@@ -115,11 +121,14 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 | Done, unread | `✓` | green | bold |
 | Working | `●` | cyan | quiet |
 | Running command | `$` | red | quiet |
-| Waiting, Draft, Offline, already read | `◌` `✎` `○`, none | none | quiet |
+| Waiting, Paused, Draft, Offline, already read | `◌` `◌` `✎` `○`, none | none | quiet |
 
 Bold means "look here". Nerd Font icons replace the symbols one for one, in the same cell. A terminal cannot tell us its font,
 so plain is the default. Once, when the first list is there, a choose sheet shows both samples and asks. `Esc` keeps plain, and
 it never asks again. Without UTF-8 everything falls back to ASCII.
+
+**Paused** is a stopped thread with a message still queued, in the list and in the conversation. A settled thread is always
+quiet, whatever its last state was. In a list where waiting rows are out of sight the fold says so: `↓ 8 more, 2 need you`.
 
 ## Conversation
 
@@ -132,26 +141,31 @@ it never asks again. Without UTF-8 everything falls back to ASCII.
   open and ends in `You stopped after 16s`.
 - **While it works** there is no fold. Each group of tool calls, thinking included, is one line with time and duration, and only
   the running one is open. When the turn ends it folds, unless you are reading in it.
-- **Turn end:** `± Changed 2 files +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses them.
-- **Tasks** and **subagents** are one line that opens. **A finished plan** opens a sheet: `1` implement, `2` implement in a new
-  thread, or `Tab` and say what to change. **Errors** say what happened and what to do next. An answered question is one line,
-  the question and your answer. While a request is open, its own row is not shown a second time in the conversation.
+- **Turn end:** `± 2 files changed during this turn +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses
+  them.
+- **Tasks** and **subagents** are one line that opens. A failed subagent stays in sight when the turn folds. **A finished plan**
+  opens a sheet: `1` implement, `2` implement in a new thread, or `Tab` and say what to change. **Errors** say what happened and
+  what to do next. An answered question is one line, the question and your answer. While a request is open, its own row is not
+  shown a second time in the conversation.
 - **Tables** have no outer lines. A table that is too wide becomes one small list per row. Code wraps, marked `↪`.
 - **Copying:** `c` copies the source text of the block. Mouse selection copies text without bar, symbol or time and joins
   wrapped lines. A click never leaves anything marked. Everything also reaches the clipboard over SSH (OSC 52).
 
 ## The box
 
-- While the agent works the hints read `Enter queue  ^S steer`; a setting swaps them. Queued messages wait at the end of the
-  conversation, dim, marked `queued`. On one of them Enter sends it now, `e` edits it and `x` removes it.
-- **After Stop the queue waits:** `Stopped. 2 queued messages wait` in yellow. `^R` or a new message starts it again.
+- While the agent works the hints read `Enter queue ^S steer`; a setting swaps them. Queued messages wait at the end of the
+  conversation, dim, marked `queued`. On one of them Enter sends it now, `e` edits it, `x` removes it and `Shift+↑` `↓` move it.
+  Bringing back a removed one never starts the agent.
+- **After Stop the queue waits:** `Paused. 2 queued messages wait` in yellow. `^R` or a new message starts it again.
 - **During an approval** Enter declines it and then sends your text, `^S` queues the text and leaves the approval open. The
   status rule says so while you type: `Enter declines this and sends your message`. Text begun **before** the approval came
-  keeps its old Enter, until you have been to the request with `Tab`. Offline it fails, and says that nothing was declined and
+  keeps its old Enter, until you have been to the request with `Tab`. A subagent's approval stands in its parent too, with its
+  name; words in the parent's box go to the parent and decline nothing. Offline it fails, and says that nothing was declined and
   your text is still in the box.
-- `^O` is one flat list of model, effort, permissions and mode, filtered by typing: `^O` `son` Enter.
-- `@` files, `$` skills, `/` commands, as on the desktop. A pasted image becomes `[Image 1: foto.png]`. Every thread keeps its
-  draft through quitting and crashes.
+- `^O` is one flat list of model, effort, permissions and mode, filtered by typing: `^O` `son` Enter. The status rule names
+  model and permissions, and other options only if they are not the usual ones.
+- `@` files, `$` skills, `/` commands, as on the desktop. A command typed in full runs with Enter; an unknown one is sent as
+  text, and the rule says so. A pasted image becomes `[foto.png]`. Every thread keeps its draft through quitting and crashes.
 
 ## Feedback
 
@@ -174,7 +188,8 @@ it never asks again. Without UTF-8 everything falls back to ASCII.
 - The last line shows up to seven keys for the place you are in, the most useful first. The way out is always there. `?` opens
   the keys sheet. It lists every key of the place, those of the page before the general ones. One that cannot work now is dim,
   without the reason. In the box `?` is text, so `^K` stands there instead.
-- `^K` lists every command with its key at the right. After you run one that has a key, the hint line shows it once.
+- `^K` lists every command with its key at the right. What does something comes before settings, what cannot be done now last.
+  It leads to a setting and never changes one. After you run one that has a key, the hint line shows it once.
 
 ## Rejected
 
