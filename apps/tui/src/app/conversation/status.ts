@@ -165,7 +165,11 @@ function goesOn({ handle, away }: Desk): boolean {
   return away() || resumable !== null || setup?.canRetry === true || canRetryTurn;
 }
 
-export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): ReadonlyArray<HintEntry> {
+export function hintsOf(
+  desk: Desk,
+  acts: MarkedActs,
+  suggests: string | null,
+): ReadonlyArray<HintEntry> {
   const { handle, box, requests } = desk;
   const request = requests.current();
   const where = desk.where();
@@ -178,9 +182,9 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       { id: "page.back", label: "back" },
     ];
   if (mode !== null) return ["box.send", { id: "page.back", label: "back" }, "box.newLine"];
-  if (suggests && where === "write")
+  if (suggests !== null && where === "write")
     return [
-      { keys: "Enter", label: "take" },
+      { keys: "Enter", label: suggests },
       { keys: "↑↓", label: "move" },
       { id: "page.back", label: "close" },
     ];

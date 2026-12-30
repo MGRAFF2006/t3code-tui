@@ -96,7 +96,9 @@ describe("commands", () => {
     await test.play(scene.keys, "/pl");
     await test.pass(100);
     expect(test.screen.text()).toContain("Plans first, changes nothing");
-    await test.play("an", "<enter>");
+    await test.play("an");
+    expect(test.screen.row(23)).toContain("Enter run it");
+    await test.play("<enter>");
     expect(scene.calls).toContain("mode plan");
     await test.play("/build Do it now", "<enter>");
     await test.pass(100);

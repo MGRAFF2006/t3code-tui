@@ -42,6 +42,8 @@ export interface Suggesting {
   /** After every change of the text or the cursor. */
   readonly follow: () => void;
   readonly open: () => boolean;
+  /** What Enter does with the marked one. */
+  readonly enterWords: () => string;
   readonly key: (event: KeyEvent) => boolean;
   readonly dock: () => Dock | null;
   readonly close: () => void;
@@ -106,6 +108,14 @@ export function createSuggesting(host: {
         : rich.filePiece(id.replace(/^[^:]*:/u, ""), insert.trimEnd());
     return join(ofPiece(piece), fromText(" "));
   };
+  /** One of our own commands, typed in full and marked. */
+  const isTyped = (state: NonNullable<ReturnType<typeof asking>>) => {
+    const marked = state.items[pick.mark ?? 0];
+    return (
+      marked?.id.startsWith("own:") === true &&
+      marked.label === state.text.slice(state.at.start, state.cursor)
+    );
+  };
   const take = (index: number) => {
     const state = asking();
     const item = state?.items[index];
@@ -168,6 +178,10 @@ export function createSuggesting(host: {
       const state = asking();
       return state !== null && state.items.length > 0;
     },
+    enterWords: () => {
+      const state = asking();
+      return state !== null && isTyped(state) ? "run it" : "take";
+    },
     key: (event) => {
       if (event.ctrl || event.alt || event.shift) return false;
       const state = asking();
@@ -191,10 +205,7 @@ export function createSuggesting(host: {
           if (matches(state) && !state.pending) {
             if (count === 0) return false;
             // Typed in full, a command of ours needs no second Enter.
-            const typed = state.text.slice(state.at.start, state.cursor);
-            const marked = state.items[pick.mark ?? 0]!;
-            if (event.key === "enter" && marked.id.startsWith("own:") && marked.label === typed)
-              return false;
+            if (event.key === "enter" && isTyped(state)) return false;
             take(pick.mark ?? 0);
             return true;
           }
@@ -225,7 +236,8 @@ export function createSuggesting(host: {
               key: item.id,
               title: item.label,
               note: item.description,
-              ...(OTHERS.has(item.kind) && { right: item.kind }),
+              ...(OTHERS.has(item.kind) &&
+                item.description.toLowerCase() !== item.kind && { right: item.kind }),
             })),
             {
               focused: true,

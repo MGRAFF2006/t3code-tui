@@ -490,7 +490,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       arrive();
       return CONVERSATION_PLACES[where];
     },
-    hints: () => hintsOf(desk, acts(), suggesting.open()),
+    hints: () => hintsOf(desk, acts(), suggesting.open() ? suggesting.enterWords() : null),
     status: (width) => {
       return statusOf(desk, sending, {
         width,
