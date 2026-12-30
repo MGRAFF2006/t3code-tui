@@ -3,7 +3,8 @@
 // It makes that machine on this computer: a person of its own whose login shell greets with JSON, Tailscale that serves T3
 // over https (a stand-in with answers of the same shape), and a T3 Code that listens in the network too, once installed as
 // people install it and once from source (FOLDER is apps/server of a checkout with its packages). On it are tried: connecting,
-// a second start, a tunnel that breaks, a restart of T3 there, the way over https, and what the last published version left.
+// a second start, a tunnel that breaks, a restart of T3 there, the way over https, what the last published version left, and
+// T3 that is installed or started there, which is the only thing this program changes on another machine.
 // Only for a test box: it needs sudo, sshd, tmux, Node, OpenSSL and the network, and takes everything away again.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -104,12 +105,15 @@ function start(client, binary, more = {}) {
   run("tmux", ["-L", socket, "new-session", "-d", "-s", "t3", "-x", "100", "-y", "30", `env -i ${words.join(" ")} ${binary}; exec sleep 600`]);
 }
 const NAME = "tatami";
+/** What the title says. A T3 Code that was only just installed has the name of this computer. */
+let called = NAME;
 /** The machine stands in the title, and nothing of it is still on its way. */
 const isConnected = (shown) => {
   const [title] = shown.split("\n", 1);
-  return title.includes("Threads") && title.includes(NAME) && !/connecting|offline|sign-in/iu.test(title);
+  return /^ Threads +\S/u.test(title) && title.includes(called) && !/connecting|offline|sign-in/iu.test(title);
 };
-async function connect() {
+/** `asks`: what has to be asked before anything is changed on the other machine. */
+async function connect(asks = null) {
   await see("the first screen", (shown) => shown.trim().split("\n").length > 3);
   await pause(1_500);
   press("C-k");
@@ -121,14 +125,21 @@ async function connect() {
   type("rehearsal");
   await pause(500);
   press("Enter");
+  if (asks !== null) {
+    await see(`the question: ${asks}`, `${asks} T3 on rehearsal?`, 60_000);
+    if (isRunning()) throw wrong("T3 ran there before anybody said yes.");
+    if (asks === "Install" && isThere(".t3/runtime")) throw wrong("T3 was installed there before anybody said yes.");
+    await pause(1_000);
+    press("y");
+  }
   let refused = false;
   await see("connected, or why not", (shown) => {
     refused = shown.includes("could not be connected");
     // The page of a first start can stay in front, and a thread to begin with comes there by itself.
-    const isBusy = /Looking for|Trying|Signing in|Connecting|Starting/u.test(shown);
+    const isBusy = /Looking for|Trying|Signing in|Connecting|Starting|Installing/u.test(shown);
     if (/^ (?:New thread|Connect)\s*\n/u.test(shown) && !isBusy) press("Escape");
     return refused || isConnected(shown);
-  }, 60_000);
+  }, asks === "Install" ? 240_000 : 90_000);
   if (refused) throw wrong("It could not be connected.");
 }
 /** Without a thread the program begins with a new one, in front of the list that names the machine. */
@@ -147,7 +158,7 @@ async function way(wanted) {
   press("Enter");
   await see("the machines", "Connect a machine");
   press("g");
-  if (!screen().split("\n").some((line) => line.startsWith("▎") && line.includes(NAME))) press("Down");
+  if (!screen().split("\n").some((line) => line.startsWith("▎") && line.includes(called))) press("Down");
   press("Enter");
   await see("the page of the machine", "Ways to it");
   const line = /Ways to it.*/u.exec(screen())[0];
@@ -168,11 +179,20 @@ function breakTunnel() {
 // The machine.
 let port = 0;
 let serve = null;
+const isThere = (file) => spawnSync("sudo", ["-n", "test", "-e", `${there}/${file}`]).status === 0;
+/** The T3 of that person, whoever started it. */
+const pidOfT3 = () => {
+  const said = spawnSync("sudo", ["-n", "cat", `${there}/.t3/userdata/server-runtime.json`], { encoding: "utf8" }).stdout;
+  return /"pid":\s*(\d+)/u.exec(said ?? "")?.[1] ?? null;
+};
+const isAlive = (pid) => pid !== null && fs.existsSync(`/proc/${pid}`);
+const isRunning = () => isAlive(pidOfT3());
 async function stopT3() {
-  if (serve !== null) {
-    const pid = /"pid":\s*(\d+)/u.exec(root("cat", `${there}/.t3/userdata/server-runtime.json`))?.[1];
-    if (pid) root("kill", pid);
-    await new Promise((resolve) => (serve.exitCode === null ? serve.once("exit", resolve) : resolve()));
+  const pid = pidOfT3();
+  if (isAlive(pid)) root("kill", pid);
+  for (let waited = 0; isAlive(pid); waited += 100) {
+    if (waited > 30_000) throw new Error("T3 there does not end.");
+    await pause(100);
   }
   serve = null;
 }
@@ -334,6 +354,32 @@ try {
       await quit();
     });
   }
+
+  /** T3 there is changed by this program only here, so what it may do and what it leaves is looked at. */
+  const startsIt = async (client, asks) => {
+    start(client, program);
+    await connect(asks);
+    await way("SSH");
+    if (!isRunning()) throw wrong("T3 does not run there.");
+    await quit();
+    if (!isRunning()) throw wrong("T3 there ended with this program.");
+    // The yes counts for later as well.
+    await stopT3();
+    start(client, program);
+    await see("the machine, whose T3 was started again", (shown) => {
+      if (shown.startsWith(" New thread")) press("Escape");
+      if (/T3 on rehearsal\?/u.test(shown)) throw wrong("It asks again after a yes.");
+      return isConnected(shown);
+    }, 90_000);
+    await quit();
+    await stopT3();
+  };
+  console.log("T3 that does not run there");
+  called = "";
+  await stopT3();
+  root("rm", "-rf", `${there}/.t3`, `${there}/.local/bin/t3`);
+  await step("installs and starts it after a yes, and again later", () => startsIt("installs", "Install"));
+  await step("starts the one that is there after a yes, and again later", () => startsIt("starts", "Start"));
 
   console.log(failures.length === 0 ? "Machines can be connected over SSH." : `${failures.length} of the tries FAILED.`);
   process.exitCode = failures.length === 0 ? 0 : 1;
