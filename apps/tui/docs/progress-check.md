@@ -202,6 +202,7 @@ Used live Replay and harmless synthetic request content. Subagents and the runni
 | subagent.watch | works | Opened Subagents in a Replay parent, entered Watch the restore and saw its conversation. Esc twice returned to the parent and its other child's pending approval. |
 | subagent.stop | works | Opened the parent's turn, marked each replay child and used x → y on the named confirmation. Watch the restore changed to stopped while the other was still working. Stopping the second also appeared in the list. |
 | subagent.side | works | Ctrl+K Side chat, sent a separate fixture question and saw its response. Esc twice returned to the original chat and history. |
+| subagent.open-question | not proven | Two tries with a real Codex, no question was left open. The linked task must run on a model that has `request_user_input_async`: by Codex’s own list of 2026-12-30 these are gpt-6.2-sol, gpt-6.2-astra and gpt-6.3-astra. |
 | composer.recall | works | Up restored the previous prompt. Ctrl+S stashed a new draft and Ctrl+S → Enter restored it. Quote in your message added the selected source answer as a quote chip. |
 | composer.suggest | works | Replay suggested Commit it. Right took it as editable text. Backspace on a later suggestion dismissed it without sending. |
 | composer.commands | works | 225ded13e6: /compact ran. $ and / offered a skill of the stand-in for Codex, Enter took it, and the message carried it. eadb4d84af with a real Claude: $ offered the skill of the project, and Claude got its instructions with the words behind it. |
