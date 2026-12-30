@@ -95,6 +95,9 @@ These are in the client and work with made-up data. Nobody has seen them do the 
   only with an empty list.
 - **Signing in to an MCP server.** Adding, editing with a kept secret, turning off and removing one are proven, and so is a server
   that wants no sign-in. None that wants one was there to try.
+- **A secret out of 1Password.** Adding, changing and removing a source is proven, and that a wrong reference and a store nobody
+  can open say so. No real store was there to read from. T3 itself hides this still: a machine has it only with
+  `T3CODE_FEATURE_FLAGS=secret_providers`.
 - **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.

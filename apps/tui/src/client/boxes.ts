@@ -140,6 +140,8 @@ export function openThread(
     canRewind: (id) => watch.call("canRewind", [id], { otherwise: null }),
     answerSecret: (id, values) => act("answerSecret", id, values),
     declineSecret: (id) => act("declineSecret", id),
+    answerSecretFrom: (id, source, reference) => act("answerSecretFrom", id, source, reference),
+    storeSecret: (name, from) => watch.call("storeSecret", [name, from]),
     sendGuest: (id) => act("sendGuest", id),
     dismissGuest: (id) => act("dismissGuest", id),
     answerFeedback: (id, answer) => act("answerFeedback", id, answer),

@@ -45,6 +45,7 @@ import type { GuideArea } from "./areas/guide/types.ts";
 import type { GroupArea } from "./areas/manage/groups.ts";
 import type { ScriptArea } from "./areas/scripts/types.ts";
 import type { ToolArea } from "./areas/tools/types.ts";
+import type { SecretActions, SecretArea } from "./areas/secrets/types.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
@@ -422,6 +423,7 @@ export interface ThreadHandle
     LinkActions,
     SetupActions,
     AskActions,
+    SecretActions,
     GuestActions,
     NextActions {
   /**
@@ -550,6 +552,7 @@ export interface T3Client
     GroupArea,
     ScriptArea,
     ToolArea,
+    SecretArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

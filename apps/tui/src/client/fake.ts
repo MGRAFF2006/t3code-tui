@@ -26,6 +26,7 @@ import { fakeDevices } from "./areas/devices/fake.ts";
 import { fakeGuides } from "./areas/guide/fake.ts";
 import { fakeScripts } from "./areas/scripts/fake.ts";
 import { fakeTools } from "./areas/tools/fake.ts";
+import { fakeSecrets } from "./areas/secrets/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
 import { fakeGuests, type GuestControls } from "./areas/guests/fake.ts";
 import { fakeLinked } from "./areas/linked/fake.ts";
@@ -579,6 +580,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeSettings(simulation),
     ...fakeScripts(simulation),
     ...fakeTools(simulation),
+    ...fakeSecrets(simulation),
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
     ...machines.area,

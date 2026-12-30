@@ -15,16 +15,20 @@ import type { Asker } from "../../ask.ts";
 import { done, failure, notConnected } from "../../errors.ts";
 import type { Result, ThreadRef } from "../../types.ts";
 import type { AskActions } from "./types.ts";
+import { secretActions } from "../secrets/live.ts";
+import type { SecretActions } from "../secrets/types.ts";
 import { openFeedback, openSecrets } from "./view.ts";
 
 const QUIET = { reportFailure: false, reportDefect: false } as const;
 const ANSWERED = "This is already answered.";
 
 export function askActions(
-  { atoms, registry, hostLabel }: Asker,
-  { environmentId }: ThreadRef,
+  services: Asker,
+  ref: ThreadRef,
   projection: () => OrchestrationV2ThreadProjection | null,
-): AskActions {
+): AskActions & SecretActions {
+  const { atoms, registry, hostLabel } = services;
+  const { environmentId } = ref;
   const connected = () =>
     registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) === "connected";
   const said = (
@@ -59,6 +63,9 @@ export function askActions(
   return {
     answerSecret: (id, values) => secret(id, { type: "save", values }),
     declineSecret: (id) => secret(id, { type: "decline" }),
+    ...secretActions(services, ref, (id, source, reference) =>
+      secret(id, { type: "reference", source, reference }),
+    ),
     answerFeedback: async (id, answer) => {
       const data = projection();
       const item = data && openFeedback(data).find((candidate) => candidate.id === id);

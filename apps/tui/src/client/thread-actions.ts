@@ -22,6 +22,7 @@ import type * as Atom from "effect/reactivity/Atom";
 import type { LinkActions } from "./areas/pulls/types.ts";
 import type { UserInputAttachments } from "@t3tools/contracts/providerPolicy";
 import type { AskActions } from "./areas/asks/types.ts";
+import type { SecretActions } from "./areas/secrets/types.ts";
 import type { GuestActions } from "./areas/guests/types.ts";
 import { downloadAsset } from "./areas/attachments/live.ts";
 import { failedMessage } from "./areas/next/live.ts";
@@ -67,6 +68,7 @@ type Actions = Omit<
   | keyof LinkActions
   | keyof SetupActions
   | keyof AskActions
+  | keyof SecretActions
   | keyof GuestActions
   | "dismissSuggestedPrompt"
   | "get"

@@ -45,6 +45,7 @@ const OPEN: {
   reviewGuide: (client, ref) => client.reviewGuide(ref),
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
+  secrets: (client, environmentId) => client.secrets(environmentId),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,

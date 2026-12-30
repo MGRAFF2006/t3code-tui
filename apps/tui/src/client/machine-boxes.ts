@@ -23,6 +23,7 @@ import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/pro
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Scripts, ScriptsState } from "./areas/scripts/types.ts";
 import type { Tools, ToolsState } from "./areas/tools/types.ts";
+import type { Secrets, SecretsState } from "./areas/secrets/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
@@ -59,6 +60,7 @@ export const machineBoxes = (
   | "settings"
   | "scripts"
   | "tools"
+  | "secrets"
   | "providers"
   | "signInAgent"
   | "usage"
@@ -306,6 +308,19 @@ export const machineBoxes = (
           "forgetApproval",
         ],
         ["refresh"],
+      ),
+    secrets: (environmentId) =>
+      forward<SecretsState, Secrets>(
+        bridge.watch<"secrets", SecretsState>("secrets", [environmentId], {
+          loading: true,
+          unavailable: null,
+          locked: null,
+          sources: [],
+          answersRequests: false,
+          storesTyped: false,
+          storesReferences: false,
+        }),
+        ["save", "remove", "check"],
       ),
     providers: (environmentId) =>
       forward<ProvidersState, Providers>(

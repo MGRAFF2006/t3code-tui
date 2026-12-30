@@ -16,6 +16,7 @@ import { fail, type Simulation } from "./fake-simulate.ts";
 import type { FakeThread } from "./fake-thread.ts";
 import { detailText } from "./detail.ts";
 import { attachmentsOf, createEntries } from "./entries.ts";
+import { isReference, WRONG } from "./areas/secrets/fake.ts";
 import { createFeed } from "./feed.ts";
 import { createSignal, type Source } from "./signal.ts";
 import type {
@@ -75,6 +76,11 @@ export interface Entry extends FakeEntry {
 const EARLIER_PAGE = 40;
 const NO_LINKS: ReadonlyArray<never> = [];
 const ok: Result = { ok: true };
+/** T3's words for a secret in a file. The value is not even kept here. */
+const stored = (name: string) => ({
+  ok: true as const,
+  text: `${name.trim()} (saved in \`/home/mathis/.t3/userdata/secrets/files/${"0a1b2c3d".repeat(4)}\`; read it inside commands and never print it)`,
+});
 const CHUNKS = STREAM_TEXT.match(/(?:\S+\s*){1,4}/gu) ?? [];
 
 export const isStreaming = (entry: Entry) =>
@@ -574,6 +580,25 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
           return fail("Fill in every field first.");
         thread.endRequest(id, "saved").say("Thanks, that worked.").say("", { streaming: true });
       }),
+    answerSecretFrom: (id, _source, reference) =>
+      act("answerSecretFrom", () => {
+        const asked = requests().find((request) => request.id === id);
+        if (asked?.kind !== "secret") return fail("This is already answered.");
+        if (!isReference(reference)) return fail(WRONG);
+        thread.endRequest(id, "saved").say("Thanks, that worked.").say("", { streaming: true });
+      }),
+    storeSecret: (name, from) =>
+      simulation.act("storeSecret", environmentId, () =>
+        !/^[a-z_]\w*$/iu.test(name.trim())
+          ? fail("Name it like a variable: letters, digits and _, not beginning with a digit.")
+          : "value" in from
+            ? from.value.trim() === ""
+              ? fail("Enter the secret.")
+              : stored(name)
+            : isReference(from.reference)
+              ? stored(name)
+              : fail(WRONG),
+      ),
     declineSecret: (id) =>
       act("declineSecret", () => {
         if (requests().find((request) => request.id === id)?.kind !== "secret")
