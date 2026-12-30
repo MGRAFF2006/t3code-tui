@@ -140,6 +140,32 @@ it("says the goal in the rule and all of it in a sheet", async () => {
   expect(test.screen.text()).toContain("/goal resume");
 });
 
+it("pauses a goal at once, where Enter otherwise lets a message wait", async () => {
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })], {
+    thread: {
+      running: true,
+      deliveries: ["send", "queue", "steer", "restart"],
+      goal: {
+        text: "All tests of the timer pass",
+        state: "active",
+        label: "Pursuing goal",
+        usage: null,
+        canPause: true,
+        canResume: false,
+        canClear: true,
+      },
+    },
+  });
+  const test = createTestApp({ client: scene.client, settings: { enterWhileWorking: "queue" } });
+  await test.play(scene.keys, "/goal pause");
+  expect(test.screen.row(23)).toContain("Enter stop and pause the goal");
+  await test.play("<enter>");
+  expect(scene.calls).toContain("send /goal pause send");
+  expect(test.screen.text()).toContain("❯ Ask anything");
+  await test.play("/goal The clock too<enter>");
+  expect(scene.calls).toContain("send /goal The clock too queue");
+});
+
 it("says before a key is pressed that this access may only read", async () => {
   const request = asks.approvalRequest();
   const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })], {

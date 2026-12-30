@@ -14,18 +14,39 @@ export function goalWords(goal: Goal | null, room: number): ReadonlyArray<Span> 
   return [quiet(`${name}: ${shorten(goal.text.replace(/\s+/gu, " "), room - name.length - 2)}`)];
 }
 
-export function openGoal({ app, box, handle, reader }: Desk): void {
+type Order = "pause" | "resume" | "clear";
+const KEYS: Readonly<Record<Order, string>> = { pause: "p", resume: "r", clear: "x" };
+
+/** At once and never into the queue: there it would wait until the goal is met. */
+function order({ app, box, handle, reader }: Desk, words: Order): void {
+  // A message takes the files of the box along.
+  if (box.files().length > 0) return app.fail("Send or remove the files in the box first.");
+  reader.toEnd();
+  void app.act(() => handle.send(`/goal ${words}`, "send"));
+}
+
+/** `/goal pause` and `/goal clear` in the box while the agent works towards it. */
+export function goalOrder(
+  desk: Desk,
+  text: string,
+): { readonly words: string; readonly run: () => void } | null {
+  const { goal, running } = desk.handle.get();
+  const words = /^\/goal\s+(pause|clear)$/iu.exec(text.trim())?.[1]?.toLowerCase();
+  if (goal?.state !== "active" || !running) return null;
+  if (words !== "pause" && words !== "clear") return null;
+  return { words: `stop and ${words} the goal`, run: () => order(desk, words) };
+}
+
+export function openGoal(desk: Desk): void {
+  const { app, handle } = desk;
   const { goal } = handle.get();
   if (goal === null) return;
-  const tell = (words: "resume" | "clear", label: string) => ({
-    key: words === "resume" ? "r" : "x",
-    label,
+  const tell = (words: Order) => ({
+    key: KEYS[words],
+    label: words,
     run: () => {
       app.closeSheets();
-      // A message takes the files of the box along.
-      if (box.files().length > 0) return app.fail("Send or remove the files in the box first.");
-      reader.toEnd();
-      void app.act(() => handle.send(`/goal ${words}`, "send"));
+      order(desk, words);
     },
   });
   app.open({
@@ -34,8 +55,9 @@ export function openGoal({ app, box, handle, reader }: Desk): void {
     status: goal.usage ?? "",
     foot: () => "A message that begins with /goal sets another one",
     keys: [
-      ...(goal.canResume ? [tell("resume", "resume")] : []),
-      ...(goal.canClear ? [tell("clear", "clear")] : []),
+      ...(goal.canPause ? [tell("pause")] : []),
+      ...(goal.canResume ? [tell("resume")] : []),
+      ...(goal.canClear ? [tell("clear")] : []),
     ],
     lines: (width) => paragraph(goal.text, width, goal.state === "active" ? {} : { style: QUIET }),
   });

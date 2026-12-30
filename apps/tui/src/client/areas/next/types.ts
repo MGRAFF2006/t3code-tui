@@ -7,7 +7,7 @@ export interface Goal {
   readonly label: string;
   /** "12k tokens · 4m · 3 checks" */
   readonly usage: string | null;
-  /** No agent of T3 can pause one so far. */
+  /** By sending `/goal pause`, which also stops the turn. */
   readonly canPause: boolean;
   /** By sending `/goal resume`. */
   readonly canResume: boolean;

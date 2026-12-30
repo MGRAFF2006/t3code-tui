@@ -2,6 +2,7 @@
 import type { Suggester, Suggestion } from "../../client/areas/suggest/types.ts";
 import type { App } from "../types.ts";
 import { setFresh, toggleFresh } from "./fresh.ts";
+import { goalOrder } from "./goal.ts";
 import { deliveryOf } from "./sending.ts";
 import type { Desk } from "./types.ts";
 
@@ -130,6 +131,8 @@ export function createCommands(host: {
 
   return {
     own: (text) => {
+      const ordered = goalOrder(host.desk(), text);
+      if (ordered !== null) return ordered;
       const [all, word] = WORD.exec(text.trim()) ?? [];
       const command = word === undefined ? undefined : find(word.toLowerCase());
       if (!command || all === undefined) return null;

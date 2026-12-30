@@ -65,13 +65,15 @@ export function watchNext(services: Asker, ref: ThreadRef, changed: () => void) 
         .get(atoms.server.providersValueAtom(environmentId))
         ?.find(({ instanceId }) => instanceId === thread.modelSelection.instanceId)?.driver;
       const { title, objective, usage } = presentProviderGoal(goal, working, undefined, "en");
+      const controls = providerGoalControls({ goal, driver, busy: working });
       return {
         text: objective,
         state: STATES[goal.status],
         label: title,
         usage,
-        canPause: false,
-        ...providerGoalControls({ goal, driver, busy: working }),
+        // T3 refuses it for Claude, as it does with going on.
+        canPause: controls.canClear && driver !== "claudeAgent" && goal.status === "active",
+        ...controls,
       };
     },
     dismiss: (data: OrchestrationV2ThreadProjection | null) => {
