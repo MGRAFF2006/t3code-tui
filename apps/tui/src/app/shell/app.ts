@@ -78,11 +78,15 @@ export function createApp(options: AppOptions): RunningApp {
   });
   renderer.onMistake(guard.broke);
   let sheets: ReadonlyArray<OpenSheet> = [];
-  let busy: string | (() => string) | null = null;
+  /** What is on its way, the newest last. Its words stand there until it is done. */
+  let running: ReadonlyArray<{ readonly words: string | (() => string) }> = [];
   let usedAt = clock.now();
   /** When something was last said or on its way. */
   let stirredAt = clock.now();
-  const busyWords = () => (typeof busy === "function" ? busy() : busy);
+  const busyWords = () => {
+    const words = running.at(-1)?.words ?? null;
+    return typeof words === "function" ? words() : words;
+  };
   let visited: ReadonlyArray<string> = [];
   let onScreen: ReadonlyArray<Page> = [];
   let title = "";
@@ -354,12 +358,13 @@ export function createApp(options: AppOptions): RunningApp {
       return notice?.kind === "failed" ? notice.run : null;
     },
     busy: async (words, work) => {
-      busy = words;
+      const mine = { words };
+      running = [...running, mine];
       redraw();
       try {
         return await work;
       } finally {
-        if (busy === words) busy = null;
+        running = running.filter((each) => each !== mine);
         redraw();
       }
     },
@@ -453,7 +458,9 @@ export function createApp(options: AppOptions): RunningApp {
 
   const schedule = (pages: ReadonlyArray<Page>) => {
     const every =
-      typeof busy === "function" || pages.some((page) => page.ticking?.()) ? SECOND : MINUTE;
+      typeof running.at(-1)?.words === "function" || pages.some((page) => page.ticking?.())
+        ? SECOND
+        : MINUTE;
     if (stopTick !== null && tickEvery === every) return;
     stopTick?.();
     tickEvery = every;

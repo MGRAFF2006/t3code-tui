@@ -336,7 +336,10 @@ export const groupActions: ReadonlyArray<Action> = needing(
       when: (app) => markedGroup(app) !== null,
       run: (app) => {
         const group = markedGroup(app);
-        if (group) set(app, group.rows, null, `${group.name} is no group any more.`);
+        if (!group) return;
+        // The heading has only those beside it, and others can be pinned or settled.
+        const all = app.overview().threads.filter((row) => row.group?.id === group.id);
+        set(app, all, null, `${group.name} is no group any more.`);
       },
     },
   ],

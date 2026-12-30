@@ -1,5 +1,6 @@
 /** One action for all ticked threads, or for the one it is about. */
 import type { Result, ThreadRow } from "../../client/types.ts";
+import { count } from "../format.ts";
 import type { App } from "../types.ts";
 import type { ThreadList } from "./page.ts";
 
@@ -37,7 +38,7 @@ export async function withAll(
   const { can, run, undo, words, loses } = input;
   const able = rows.filter((row) => can(row) === true);
   const results = await app.busy(
-    `${able.length} threads`,
+    count(able.length, "thread"),
     Promise.all(able.map(async (row) => ({ row, result: await run(row) }))),
   );
   const done = results.filter(({ result }) => result.ok).map(({ row }) => row);
@@ -61,8 +62,8 @@ export async function withAll(
       : refused
         ? `${refused.title}: ${String(can(refused) || "This is not possible there.")}`
         : null;
-  const count = `${done.length === rows.length ? `${done.length}` : `${done.length} of ${rows.length}`} threads ${words}`;
-  if (reason !== null) app.fail(`${count}. ${reason}`);
-  else if (!undo) app.say(`${count}.`);
-  else app.say(loses ? `${count}. ^Z brings them back ${loses}` : `${count}. ^Z undoes`);
+  const what = `${done.length === rows.length ? "" : `${done.length} of `}${count(rows.length, "thread")} ${words}`;
+  if (reason !== null) app.fail(`${what}. ${reason}`);
+  else if (!undo) app.say(`${what}.`);
+  else app.say(loses ? `${what}. ^Z brings them back ${loses}` : `${what}. ^Z undoes`);
 }

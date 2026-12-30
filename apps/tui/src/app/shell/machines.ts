@@ -14,7 +14,8 @@ export function followMachines(host: {
 }): () => void {
   const { overview } = host.client;
   const lost = new Set<string>();
-  const told = new Set<string>();
+  /** What each machine said last. */
+  const told = new Map<string, string>();
   let known = new Set<string>();
   /** A thread of a machine that was removed here would stay open and say that it loads. */
   const leaveGone = () => {
@@ -35,8 +36,8 @@ export function followMachines(host: {
     for (const { environmentId, label, phase, notice } of overview.get().hosts) {
       if (phase === "reconnecting") lost.add(environmentId);
       else if (phase === "connected" && lost.delete(environmentId)) host.say(`${label} is back.`);
-      if (notice !== null && !told.has(environmentId)) {
-        told.add(environmentId);
+      if (notice !== null && told.get(environmentId) !== notice) {
+        told.set(environmentId, notice);
         host.whenQuiet(notice);
       }
     }

@@ -283,3 +283,28 @@ it("names the servers a thread started among its details, and opens them", async
   await test.pass(500);
   expect(test.screen.copied.at(-1)).toContain(`:${mine[0]!.port}`);
 });
+
+it("ungroups all of a group, also those that are pinned or settled, and brings them back", async () => {
+  const client = createFakeClient();
+  const free = client.overview
+    .get()
+    .threads.filter(({ shelf, pinned }) => shelf === "active" && !pinned);
+  const [one, two, three] = free.slice(1);
+  await client.setGroup([one!.ref, two!.ref, three!.ref], { name: "Verein" });
+  await client.pin(one!.ref, true);
+  const members = () =>
+    client.overview.get().threads.filter(({ group }) => group?.name === "Verein").length;
+  const test = createTestApp({ client, size: [100, 34] });
+  for (let row = 0; row < 12 && !test.app.page().marked?.()?.includes("group"); row += 1)
+    await test.play("<down>");
+  await test.play("mungroup its<enter>");
+  expect(members()).toBe(0);
+  await test.play("<ctrl+z>");
+  expect(members()).toBe(3);
+});
+
+it("counts a single ticked thread as one", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>member<enter><escape><escape>", "v", "mpin<enter>");
+  expect(test.screen.text()).toContain("1 thread pinned.");
+});
