@@ -469,3 +469,162 @@ filter finds what is inside.
 
 Installing comes in between where the program is missing, with its question. Nobody has to find the settings on the
 way.
+
+### Tools
+
+```text
+ Tools   homelab-dev                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Every agent here gets
+ ✓ docs                                                                   Ready
+▎? linear                                                         Not signed in
+ ✗ sqlite                                                                Failed
+   release-bot                                                              Off
+   Add server
+
+   Agents have by themselves
+ ✓ GitHub                                        Claude, Codex            Ready
+ ✓ old-search                                           Claude            Ready
+
+ ▸ 14 skills, 1 off
+
+
+
+
+
+
+
+ 1 not signed in, 1 failed ────────────────────────────────────────── 6 servers
+ https://mcp.linear.example/mcp   It wants a sign-in first.
+ ↑↓ move   Enter sign in   v off   x remove   o project   Esc back   ? all keys
+```
+
+- Three parts: what T3 gives to every agent here, what agents have in their own settings, and the skills in a fold.
+  The parts are named by who gets what, because that is the question. `o` changes to a project or another machine.
+- `✓` ready, `?` not signed in, `✗` failed, `◌` still checking, nothing and dim when off. The foot has the command or
+  address and the reason in one sentence, such as `Codex could not start it.` Never a secret.
+- Enter does what the row needs, and its hint names it: `sign in`, otherwise `change`. For a server an agent has by
+  itself it is `give to all`: the same form filled in, only its keys have to be typed again, and the form says so. T3
+  never writes into the settings of an agent, so such a row has no `x`; `v` keeps it out of threads of T3, and the
+  foot says that it stays in the agent.
+- `v` switches a server or a skill off and on. It can be undone, so it does not ask. `x` removes a server and asks;
+  the question says that its sign-in and its kept keys go too.
+- `m` has sign out, "Check again", copy the command or address. If this client may not change servers, all of it is
+  dim with T3's reason.
+- **Skills:** name and state, in the foot what it is for and which agents know it. T3 finds them and cannot make any,
+  so there is no row to add one, and Enter shows the whole description.
+
+```text
+ Tools   scoreboard on homelab-dev                                2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Only agents in scoreboard get
+ ✓ bouts                                                                  Ready
+   Add server
+
+   Every agent on homelab-dev gets
+ ✓ docs                                                                   Ready
+ ? linear                                                         Not signed in
+▎  sqlite                                                        Off, only here
+
+ ▾ 14 skills, 2 off, 1 of them only here
+ ✓ competition-rules                                                         On
+   release-notes                                                 Off, only here
+ ✓ scoreboard-style                                                          On
+ ✓ serve-ace                                                                 On
+ ✓ sql-review                                                                On
+   ↓ 9 more
+
+
+
+ 1 not signed in ──────────────────────────────────────────────────── 4 servers
+ uvx mcp-server-sqlite --db ~/bouts.db   homelab-dev has it on.
+ ↑↓ move   Enter show   v on   x as homelab-dev   Esc back           ? all keys
+```
+
+- In a project the servers of the machine can only be switched, for this project alone: `Off, only here`, bold like
+  every value that was changed. `x` lets the project do as the machine does again. `m` has "Change it on homelab-dev",
+  which goes there.
+- A server added here belongs to the project. One with the same name as one of the machine takes its place, and the
+  foot says so.
+
+```text
+ Tools   homelab-dev                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Every agent here gets
+ ✓ docs                                                                   Ready
+ ? linear                                                         Not signed in
+   ↓ 9 more
+
+
+
+
+
+ sqlite ────────────────────────────────────────────────────────────────────────
+   Name            sqlite
+   Runs            a command on homelab-dev
+▎  Command         uvx mcp-server-sqlite --db ~/bouts.db
+   BOUTS_TOKEN     ••••
+   Add variable
+   Starts          when an agent first needs it
+
+   Save
+
+ 1 not signed in, 1 failed ────────────────────────────────────────── 6 servers
+ Agents get it in their next session.
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+```
+
+- `Runs` flips between a command and an address, and the rows below follow: `Command` and variables, or `Address` and
+  headers. The command is one line, written as in a shell. `Starts` is only there for a command.
+- **A value:** `Add variable` asks for the name, then `1` secret or `2` readable, then for the value; a secret one is
+  hidden. One sheet follows the other, none lies on a third. `${NAME}` in a value reads it from the variables of the
+  machine, which the line says above it. A kept secret shows `••••` and stays, also under a new name, until somebody
+  types another one.
+- An address has one more row, `Own client for the sign-in none`. It is a form of its own for the few services that
+  want one.
+- What is wrong is said on `Save` in T3's words, and the form stays open. `Esc` keeps what was filled in until the
+  program ends, but not a secret.
+- **Sign in** is the page Providers has: the link, `b` and `c`, and the line for what the browser shows at the end.
+  The words above the line: `The browser ends at a page that does not load. Copy its whole address and paste it here.`
+
+### What runs without asking
+
+```text
+ Without asking   homelab-dev                                     2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Permissions of new threads
+   homelab-dev                                                       Supervised
+▎  scoreboard                                                       Full access
+ ▸ 2 projects as homelab-dev says
+
+   Always allowed, until taken back
+   Start new threads                                  judo-club-site      Codex
+   Open a page in the browser                         judo-club-site      Codex
+
+   What an agent allows in its own settings is not known here.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────── 2 always allowed
+ Runs every command and changes every file without asking.
+ ↑↓ move   Enter change   o machine   Esc back                       ? all keys
+```
+
+- The page answers one question, so it has both halves: the permissions that new threads begin with, and what somebody
+  allowed for good. Either alone would leave the reader with a wrong picture.
+- **Above:** the machine and every project that differs, the others in a fold. The foot says what the word means, in
+  one sentence for each of the four. Enter changes it like in the settings and asks before it loosens. Threads that
+  exist keep what they have; their own row is in `^O`, and the foot says so after a change.
+- **Below:** what was answered with `p` and Enter. T3 keeps this only for its own tools when Codex asks, for one
+  project each. The title says what the tool does; the foot has its name, `create_threads`. `x` takes it back at once
+  and does not ask, because this can only make things safer: `Codex asks again the next time.`
+- The last line is always there. Nobody should take an empty list for "nothing runs by itself".
+- Ways here: `^K` ("approvals", "permissions" and "always allow" find it), `m` in Tools, and after `p` the hint line
+  says `Allowed in scoreboard from now on. ^K “Without asking” takes it back.`
+- Empty lower half: `Nothing is allowed for good. p on a request of Codex for a tool of T3 does it.`
