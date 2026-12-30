@@ -118,7 +118,8 @@ describe("files", () => {
     NodeFS.mkdirSync(NodePath.join(folder, "plans"));
     NodeFS.writeFileSync(NodePath.join(folder, "plans", "hall.pdf"), "x");
     const test = createTestApp();
-    await test.play("<ctrl+k>member<enter><ctrl+k>attach file<enter><ctrl+a>");
+    await test.play("<ctrl+k>member<enter><ctrl+k>attach file<enter>");
+    // Behind the folder that stands there already.
     await test.send({ type: "paste", text: `${folder}/pla` });
     await test.play("<enter>");
     expect(test.screen.text()).toContain("hall.pdf");

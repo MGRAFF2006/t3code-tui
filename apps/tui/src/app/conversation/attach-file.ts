@@ -46,7 +46,9 @@ export function pickFile(
     long: true,
     enter: "attach",
     empty: "No file here is called that.",
-    rows: (query) => {
+    rows: (typed) => {
+      // The line begins with a folder. Whoever types or pastes a whole path behind it means that one.
+      const query = typed.replace(/^.*\/(?=[/~])/u, "");
       const slash = query.lastIndexOf("/");
       const folder = slash < 0 ? "~/" : query.slice(0, slash + 1);
       const name = query.slice(slash + 1);
