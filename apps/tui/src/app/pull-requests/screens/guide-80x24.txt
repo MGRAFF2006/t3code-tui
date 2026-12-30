@@ -22,7 +22,7 @@
    13 -   timer.interval = setInterval(tick, 1000);
    13 +   timer.deadline = now + timer.left;
  Stop 2 of 3   ↓ 36 more ───────────────────────────────────────────────────────
- ❯
+ Comments go on lines of code. n goes on.
  Review guide: o                                                     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbcccdd              eeeeeeeeeebbb
@@ -47,7 +47,7 @@ bbbbbbbb
 bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
  bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffff
- f
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                                      abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

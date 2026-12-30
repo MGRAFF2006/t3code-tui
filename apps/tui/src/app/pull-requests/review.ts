@@ -12,6 +12,7 @@ import { createSearch } from "../diff/search.ts";
 import { count, running } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
+import type { Spot } from "./guide-rows.ts";
 import { readAgain } from "./fresh.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
 import { askAbout, workOn } from "./pull-ask.ts";
@@ -21,6 +22,15 @@ import { type Note, positionOf } from "./review-notes.ts";
 import { createWriting } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
+/** Below the changes while the bar is on a row of the guide. */
+const FEET: Readonly<Record<Spot["kind"], string>> = {
+  stop: "Comments go on lines of code. n goes on.",
+  rest: "No stop of the guide names these files.",
+  excerpt: "Enter goes to these lines.",
+  question: "Enter asks an agent exactly this.",
+  elsewhere: "Enter goes to the file at its stop.",
+  note: "Its line is not in the changes any more.",
+};
 /** What Enter does with a row of the guide. */
 const SPOT_WORDS: Readonly<Record<string, string>> = {
   excerpt: "go there",
@@ -152,6 +162,10 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     return [
       { id: "page.step", label: "line" },
       { id: "page.jump", label: isByGuide ? "stop, file" : "file" },
+      // The way back has to stay in sight in a narrow window.
+      ...(order?.guide.get().guide
+        ? [{ id: "review.order", label: isByGuide ? "by file" : "by guide" }]
+        : []),
       ...(review.spot()
         ? []
         : [
@@ -161,9 +175,6 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
                 ? { id: "page.other", label: "reply" }
                 : "review.comment",
           ]),
-      ...(order?.guide.get().guide
-        ? [{ id: "review.order", label: isByGuide ? "by file" : "by guide" }]
-        : []),
       ...(commit ? [] : ["review.view", { id: "app.menu", label: "submit" }]),
       "page.back",
       ...(words === null ? [] : [{ id: "page.enter", label: words }]),
@@ -293,9 +304,15 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       return { left, right: words === "" ? [] : [quiet(words)] };
     },
     body,
+    // On a row of the guide there is nothing to write, so its place says what the row is for.
+    foot: () => {
+      const spot = review.spot();
+      return spot === null ? [] : [quiet(FEET[spot.kind])];
+    },
     line: () => {
+      if (review.spot() !== null && typing() === null) return null;
       const isThread = review.note()?.kind === "thread";
-      const canComment = nothing() === null && !commit && !review.spot();
+      const canComment = nothing() === null && !commit;
       return {
         state: typing() ?? writing.line(),
         placeholder:

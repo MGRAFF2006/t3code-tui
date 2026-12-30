@@ -13,7 +13,7 @@
    2B  Twice at once
    Two people can press pause in the same moment.
  Stop 2 of 3   ↓ 48 more ─────────────────────── ↑ 10 lines
- ❯
+ Comments go on lines of code. n goes on.
  Review guide: o                                 ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbccc
@@ -29,7 +29,7 @@ d  ffffffffffffffffff
    ccccaaaaaaaaaaaaa
 
  ccccccccccccccccccccccc ggggggggggggggggggggggg cccccccccc
- g
+ cccccccccccccccccccccccccccccccccccccccc
                                                  accccccccc
 ------------------------------------------------------------
 a  text bold
