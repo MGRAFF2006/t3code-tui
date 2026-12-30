@@ -1,3 +1,4 @@
+import { filledPage } from "./page.ts";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { Result } from "../../types.ts";
@@ -122,6 +123,21 @@ export function fakeGit(simulation: Simulation): GitArea {
       return {
         get: state.get,
         subscribe: state.subscribe,
+        pullRequestPage: async ({ title, text }) => {
+          const { branch } = state.get();
+          if (title.trim() === "") return fail("A pull request needs a title.");
+          if (branch === null || state.get().onDefaultBranch)
+            return fail("Switch to a branch of its own first.");
+          const page = filledPage(
+            { forge: "github", web: "https://github.com/humunkulud/scoreboard" },
+            branch,
+            { title, text },
+          )!;
+          return during("page", "Pushing", () => {
+            change({ ahead: 0, tracked: true });
+            return { ok: true as const, ...page };
+          });
+        },
         run: async (action, { message, files, onNewBranch } = {}) => {
           if (files?.length === 0) return fail("Choose at least one file to commit.");
           if (action.startsWith("commit")) {

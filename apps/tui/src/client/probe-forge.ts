@@ -223,6 +223,13 @@ async function links(client: T3Client) {
   const place = { environmentId: row.ref.environmentId, projectId: row.ref.projectId };
   const repo = client.git(place);
   await until(repo, ({ branch }) => branch !== null);
+  const second = await repo.pullRequestPage({ title: "Größe & Rest", text: "Zeile 1\nZeile 2" });
+  report("a branch with a pull request gets no second page", !second.ok, second);
+  await repo.createBranch(`own-${Date.now()}`);
+  await until(repo, ({ branch }) => branch?.startsWith("own-") === true);
+  const filled = await repo.pullRequestPage({ title: "Größe & Rest", text: "Zeile 1\nZeile 2" });
+  // The fake host only gives files out, so the push before the page has to fail there.
+  report("nothing opens before the branch is there", !filled.ok, filled);
   const away = await repo.switchTo("main");
   report("switch the project away", away.ok, said(away));
   repo.close();

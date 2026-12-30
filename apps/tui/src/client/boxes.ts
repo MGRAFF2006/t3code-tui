@@ -344,6 +344,7 @@ export const watchedAreas = (
         pull: () => watch.call("pull", []),
         switchTo: (branch) => watch.call("switchTo", [branch]),
         createBranch: (name) => watch.call("createBranch", [name]),
+        pullRequestPage: (own) => watch.call("pullRequestPage", [own]),
         init: () => watch.call("init", []),
         hosts: () => watch.call("hosts", []),
         publish: (input) => watch.call("publish", [input]),

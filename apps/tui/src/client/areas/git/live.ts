@@ -13,16 +13,24 @@ import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type Asker, ask } from "../../ask.ts";
-import { done, errorSentence, failure, notConnected } from "../../errors.ts";
+import { done, errorSentence, failure, notConnected, unexplainedExit } from "../../errors.ts";
 import { type Folder, folderOf, NO_FOLDER, type Place } from "../../place.ts";
 import { createSignal, keep } from "../../signal.ts";
 import type { Failure, Result } from "../../types.ts";
 import { gitState } from "./state.ts";
+import { filledPage } from "./page.ts";
 import type { Git, GitArea, GitDone } from "./types.ts";
 
 const QUIET = { reportFailure: false } as const;
 const HOOK_LINES = 500;
 const FAILED = "Git could not do this.";
+/** What failed, by the step it was in, and the command that says more. */
+const PHASES = {
+  branch: ["Git could not create the branch."],
+  commit: ["Git could not commit.", "git commit"],
+  push: ["Git could not push.", "git push"],
+  pr: ["The pull request could not be created."],
+} as const;
 const BUSY = "Something else is running in this repository. Wait until it is finished.";
 
 export function createGit(services: Asker): GitArea {
@@ -92,13 +100,24 @@ export function createGit(services: Asker): GitArea {
           : registry.subscribe(atoms.projects.projectAtom(place), follow);
       follow();
 
-      const failed = (result: AtomCommandResult<unknown, unknown>, fallback: string): Failure => {
+      const failed = (
+        result: AtomCommandResult<unknown, unknown>,
+        fallback: string,
+        /** What says more in a shell. */
+        shell?: string,
+      ): Failure & { readonly shell?: string } => {
         const host = hostLabel(environmentId);
-        return failure(
-          result._tag === "Success" || isAtomCommandInterrupted(result)
-            ? notConnected(host)
-            : errorSentence(squashAtomCommandFailure(result), host, fallback),
-        );
+        if (result._tag === "Success" || isAtomCommandInterrupted(result))
+          return failure(notConnected(host));
+        const error = squashAtomCommandFailure(result);
+        const said = errorSentence(error, host, fallback);
+        const exit = unexplainedExit(error);
+        return exit === null || shell === undefined
+          ? failure(said)
+          : {
+              ...failure(`${said} It stopped with code ${exit}; ${shell} in a shell says why.`),
+              shell,
+            };
       };
       /** Runs one step, shown as `label` while it does. Only one at a time. */
       const step = async <A>(
@@ -106,7 +125,10 @@ export function createGit(services: Asker): GitArea {
         label: string,
         work: (at: Folder) => Promise<AtomCommandResult<A, unknown>>,
         fallback = FAILED,
-      ): Promise<{ readonly ok: true; readonly value: A } | Failure> => {
+        shell?: string,
+      ): Promise<
+        { readonly ok: true; readonly value: A } | (Failure & { readonly shell?: string })
+      > => {
         const at = folder;
         if (at === null) return failure(NO_FOLDER);
         if (registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
@@ -118,7 +140,7 @@ export function createGit(services: Asker): GitArea {
           { operation, label },
           () => work(at),
         );
-        if (result._tag !== "Success") return failed(result, fallback);
+        if (result._tag !== "Success") return failed(result, fallback, shell);
         await readRemote(at);
         return { ok: true, value: result.value };
       };
@@ -145,68 +167,114 @@ export function createGit(services: Asker): GitArea {
           : failure(`Git is on ${branch} now, but T3 could not note that for this thread.`);
       };
 
+      const run: Git["run"] = async (action, options = {}): Promise<GitDone> => {
+        const at = folder;
+        if (at === null) return failure(NO_FOLDER);
+        if (registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
+          return failure(notConnected(hostLabel(environmentId)));
+        const { running, branch } = state.get();
+        if (running !== null) return failure(BUSY);
+        if (options.files?.length === 0) return failure("Choose at least one file to commit.");
+        const message = options.message?.trim();
+        let refusedBy: string | null = null;
+        let phase: keyof typeof PHASES | null = null;
+        const printed: Array<string> = [];
+        const result = await runAtomCommand(
+          registry,
+          vcsActions.runStackedAction({ environmentId, cwd: at.cwd }),
+          {
+            actionId: crypto.randomUUID(),
+            action,
+            ...(message ? { commitMessage: message } : {}),
+            ...(options.onNewBranch ? { featureBranch: true } : {}),
+            // The person decided while looking at this branch.
+            ...(branch === null ? {} : { expectedBranch: branch }),
+            ...(options.files ? { filePaths: options.files } : {}),
+            ...("threadId" in place ? { threadId: place.threadId } : {}),
+            projectId: at.projectId,
+            onProgress: (event) => {
+              if (event.kind === "phase_started") {
+                phase = event.phase;
+                printed.length = 0;
+              }
+              if (event.kind === "hook_output" && printed.length < HOOK_LINES)
+                printed.push(event.text);
+              if (event.kind === "hook_finished" && event.exitCode !== 0)
+                refusedBy = event.hookName;
+            },
+          },
+          QUIET,
+        );
+        if (result._tag !== "Success")
+          return isAtomCommandInterrupted(result)
+            ? failure("Stopped. Commits made before that stay.")
+            : {
+                ...(refusedBy === null
+                  ? failed(result, ...(phase === null ? ([FAILED] as const) : PHASES[phase]))
+                  : failure(`The repository's ${refusedBy} hook refused it.`)),
+                ...(printed.length > 0 ? { output: printed.join("\n") } : {}),
+              };
+        const { branch: made, toast, pr } = result.value;
+        if (made.status === "created" && made.name) await tellThread(made.name, branch);
+        await readRemote(at);
+        return {
+          ok: true,
+          title: toast.title,
+          detail: toast.description ?? null,
+          url: toast.cta.kind === "open_pr" ? toast.cta.url : (pr.url ?? null),
+        };
+      };
+
       return {
         get: state.get,
         subscribe: state.subscribe,
-        run: async (action, options = {}): Promise<GitDone> => {
-          const at = folder;
-          if (at === null) return failure(NO_FOLDER);
-          if (registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
-            return failure(notConnected(hostLabel(environmentId)));
-          const { running, branch } = state.get();
-          if (running !== null) return failure(BUSY);
-          if (options.files?.length === 0) return failure("Choose at least one file to commit.");
-          const message = options.message?.trim();
-          let refusedBy: string | null = null;
-          const printed: Array<string> = [];
-          const result = await runAtomCommand(
-            registry,
-            vcsActions.runStackedAction({ environmentId, cwd: at.cwd }),
-            {
-              actionId: crypto.randomUUID(),
-              action,
-              ...(message ? { commitMessage: message } : {}),
-              ...(options.onNewBranch ? { featureBranch: true } : {}),
-              // The person decided while looking at this branch.
-              ...(branch === null ? {} : { expectedBranch: branch }),
-              ...(options.files ? { filePaths: options.files } : {}),
-              ...("threadId" in place ? { threadId: place.threadId } : {}),
-              projectId: at.projectId,
-              onProgress: (event) => {
-                if (event.kind === "hook_output" && printed.length < HOOK_LINES)
-                  printed.push(event.text);
-                if (event.kind === "hook_finished" && event.exitCode !== 0)
-                  refusedBy = event.hookName;
-              },
-            },
-            QUIET,
+        run,
+        pullRequestPage: async (own) => {
+          const { branch, onDefaultBranch, tracked, ahead, pullRequest } = state.get();
+          if (own.title.trim() === "") return failure("A pull request needs a title.");
+          if (branch === null || onDefaultBranch)
+            return failure("Switch to a branch of its own first.");
+          if (pullRequest?.state === "open")
+            return failure(`#${pullRequest.number} is open for this branch already.`);
+          const project = registry.get(
+            atoms.projects.projectAtom({
+              environmentId,
+              projectId: folder?.projectId ?? ("" as never),
+            }),
           );
-          if (result._tag !== "Success")
-            return isAtomCommandInterrupted(result)
-              ? failure("Stopped. Commits made before that stay.")
-              : {
-                  ...(refusedBy === null
-                    ? failed(result, FAILED)
-                    : failure(`The repository's ${refusedBy} hook refused it.`)),
-                  ...(printed.length > 0 ? { output: printed.join("\n") } : {}),
-                };
-          const { branch: made, toast, pr } = result.value;
-          if (made.status === "created" && made.name) await tellThread(made.name, branch);
-          await readRemote(at);
-          return {
-            ok: true,
-            title: toast.title,
-            detail: toast.description ?? null,
-            url: toast.cta.kind === "open_pr" ? toast.cta.url : (pr.url ?? null),
-          };
+          const status =
+            folder && Option.getOrNull(AsyncResult.value(registry.get(statusAtom(folder.cwd))));
+          const identity = project?.repositoryIdentity;
+          const page = filledPage(
+            identity
+              ? {
+                  web: identity.webUrl ?? `https://${identity.canonicalKey}`,
+                  forge: status?.sourceControlProvider?.kind ?? identity.provider ?? "",
+                }
+              : null,
+            branch,
+            own,
+          );
+          if (page === null)
+            return failure("The address of this forge's page for it is not known here.");
+          if (!tracked || ahead > 0) {
+            const pushed = await run("push");
+            if (!pushed.ok) return pushed;
+          }
+          return { ok: true, ...page };
         },
         cancel: () => {
           if (folder !== null)
             registry.get(vcsActions.stateAtom({ environmentId, cwd: folder.cwd })).cancel?.();
         },
         pull: async () => {
-          const pulled = await step("pull", "Pulling", ({ cwd }) =>
-            runAtomCommand(registry, vcs.pull, { environmentId, input: { cwd } }, QUIET),
+          const pulled = await step(
+            "pull",
+            "Pulling",
+            ({ cwd }) =>
+              runAtomCommand(registry, vcs.pull, { environmentId, input: { cwd } }, QUIET),
+            "Git could not pull.",
+            "git pull",
           );
           return pulled.ok
             ? {

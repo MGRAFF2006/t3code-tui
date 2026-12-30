@@ -81,6 +81,11 @@ export type GitDone =
   | (Failure & {
       /** What the repository's hooks printed, when one of them refused. */
       readonly output?: string;
+      /**
+       * Set when only Git knows the reason: T3 does not pass its words on. This command in a shell of the thread shows
+       * them.
+       */
+      readonly shell?: string;
     });
 
 export interface Git extends Signal<GitState> {
@@ -102,6 +107,19 @@ export interface Git extends Signal<GitState> {
   switchTo(branch: string): Promise<Result>;
   /** Creates a branch here and switches to it. */
   createBranch(name: string): Promise<Result>;
+  /**
+   * For a pull request in the person's own words: pushes what is new and gives the page where the forge has them filled
+   * in, so that only its button is left. T3 lets clients create one only with a text by a model, see `run`.
+   */
+  pullRequestPage(own: { readonly title: string; readonly text: string }): Promise<
+    | {
+        readonly ok: true;
+        readonly url: string;
+        /** The text was too long for an address and has to be pasted. */
+        readonly withoutText: boolean;
+      }
+    | Failure
+  >;
   /** Makes the folder a repository. */
   init(): Promise<Result>;
   /** Where the repository could be published, with what is missing. */

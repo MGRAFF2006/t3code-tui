@@ -210,6 +210,21 @@ async function git(client: T3Client) {
     !hooked.ok && hooked.output?.includes("checking") === true,
     hooked,
   );
+  const settings = NodeFS.readFileSync(on(".git/config"), "utf8");
+  // Git has no such transport, and T3 no word for that.
+  NodeFS.writeFileSync(
+    on(".git/config"),
+    `${settings}\n[remote "origin"]\n\tpushurl = nowhere::x\n`,
+  );
+  NodeFS.writeFileSync(on("four.md"), "four\n");
+  const lost = await repo.run("commit_push", { message: "docs: four" });
+  NodeFS.writeFileSync(on(".git/config"), settings);
+  report(
+    "a push Git refuses names the step and where to read more",
+    !lost.ok && lost.shell === "git push",
+    lost,
+  );
+  await repo.run("push");
   const hosts = await repo.hosts();
   report("where it could be published", hosts.ok, hosts.ok ? hosts.hosts.slice(0, 2) : hosts);
   stop();

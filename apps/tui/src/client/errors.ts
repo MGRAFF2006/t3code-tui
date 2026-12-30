@@ -35,6 +35,13 @@ const isGitManagerError = Schema.is(GitManagerError);
 const SAYS_NOTHING = /failed\.?$|non-zero status/u;
 const GIT_HINTS: Partial<Record<NonNullable<GitCommandError["reason"]>, string>> = {
   authentication_failed: "The remote refused the sign-in. Sign in to it on that machine.",
+  config_locked:
+    "Another Git process holds the repository's settings. Wait until it is done, then try again.",
+  not_a_repository: "This folder is not a Git repository.",
+  path_already_exists: "Something with this name is already in that place.",
+  ref_name_conflict:
+    "A branch cannot be named like the folder of another one. Choose another name.",
+  tag_would_be_clobbered: "A tag of the remote differs from the one here. Fetch the tags yourself.",
   branch_already_exists: "A branch with this name is already there. Choose another name.",
   branch_checked_out_in_worktree: "This branch is open in another worktree.",
   host_key_unverified:
@@ -62,6 +69,14 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
     return notConnected(host);
   return message === null ? fallback : asSentence(message);
 }
+
+/** The exit code of a Git that failed for a reason T3 has no word for. It keeps Git's own words on the server. */
+export const unexplainedExit = (error: unknown): number | null =>
+  isGitError(error) &&
+  (error.reason === undefined || error.reason === "push_rejected_by_remote") &&
+  (error.reason !== undefined || SAYS_NOTHING.test(error.detail))
+    ? (error.exitCode ?? 1)
+    : null;
 
 export function commandResult(
   result: AtomCommandResult<unknown, unknown>,
