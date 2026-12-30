@@ -7,16 +7,10 @@ import { beginsAnew, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
 import { NEXT_IN_LINE, takesNothing, takesNow } from "./marked.ts";
 import { NOT_YET } from "./request.ts";
-import type { Letter, Question } from "./request-types.ts";
+import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
-const PLAIN: Readonly<Record<Letter, readonly [hint: string, rule: string]>> = {
-  y: ["allow once", "allows this once"],
-  a: ["allow for the session", "allows this for the session"],
-  p: ["always allow here", "always allows this in the project"],
-  n: ["decline", "declines this"],
-};
 const QUEUED_AFTER_MS = 400;
 const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
@@ -65,15 +59,14 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     return { id: request.id, closes: request.dismissible };
   };
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
-  const plainAnswer = (): Letter | null => {
+  const plainAnswer = (): "y" | "n" | null => {
     if (!isApproval()) return null;
     const word = box.text().trim().toLowerCase();
-    // The list above the box offers these letters too.
-    if ((word === "a" || word === "p") && requests.decisionFor(word) !== null) return word;
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
-  /** The same habit with the number of an answer. */
-  const numbered = () => (desk.begunBefore() ? null : requests.numbered(box.text()));
+  /** The same habit with any other key of the list above the box. */
+  const offered = () =>
+    desk.begunBefore() || box.files().length > 0 ? null : requests.offered(box.text());
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
@@ -272,11 +265,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         own.run();
         return;
       }
-      const number = how === "enter" ? numbered() : null;
-      if (number !== null) {
-        box.clear();
-        number.choose();
-        if (requests.current() !== null) desk.go("request");
+      const choice = how === "enter" ? offered() : null;
+      if (choice !== null) {
+        const isOver = requests.current()?.kind === "approval";
+        if (!desk.away()) box.clear();
+        choice.choose();
+        if (!isOver && requests.current() !== null) desk.go("request");
         return;
       }
       if (how === "enter" && answers()) {
@@ -360,7 +354,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;
-      if (how === "enter" && numbered() !== null) return "answer";
+      if (how === "enter" && offered() !== null) return "answer";
       if (how === "enter" && answers()) {
         const { at, of } = requests.steps();
         if (box.isEmpty()) return requests.skip() === null ? "" : at + 1 < of ? "skip" : "send";
@@ -368,7 +362,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       if (how === "enter" && !box.isEmpty() && besides()?.closes) return "dismiss and send";
       const plain = how === "enter" ? plainAnswer() : null;
-      if (plain !== null) return PLAIN[plain][0];
+      if (plain !== null) return plain === "y" ? "allow once" : "decline";
       if (how === "enter" && declines() > 0)
         return firstQueued() ? "decline, then pass on" : "decline and send";
       if (desk.away()) return "send later";
@@ -390,10 +384,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           ? "Tab enters the secret. ^S sends this"
           : "Tab enters the secret. ^S sends this text to the agent";
       if (ownCommand() !== null) return null;
-      const chosen = numbered();
+      const chosen = offered();
       if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
-      if (plain !== null) return `Enter ${PLAIN[plain][1]}`;
+      if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
       const number = declines();
       // Whether it gets past those that wait depends on the agent.
       if (number > 0 && firstQueued())

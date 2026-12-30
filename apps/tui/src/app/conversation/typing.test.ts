@@ -214,17 +214,7 @@ it("says at once what a letter is about to do, and lets it be confirmed or taken
   expect(answers()).toHaveLength(1);
 });
 
-it("takes a lone a in the box for the answer the list offers, and names a tool that is no command", async () => {
-  const { scene, client, ask, answers } = stage("the thread", false);
-  const test = createTestApp({ client });
-  await test.play(scene.keys);
-  await test.pass(400);
-  ask([asks.approvalRequest()]);
-  await test.pass(1_500);
-  await test.play("a");
-  expect(test.screen.text()).toContain("Enter allows this for the session");
-  await test.play("<enter>");
-  expect(answers()).toEqual([expect.stringMatching(/acceptForSession$/u)]);
+it("says once that a command was stopped", () => {
   expect(
     callOf(
       {
@@ -260,6 +250,59 @@ it("leaves a question of several out with Enter in the empty box, where it may b
   // This one needs an answer, so nothing is promised.
   await test.play("<tab>");
   expect(test.screen.row(23)).not.toMatch(/Enter (?:next|skip|send|answer)/u);
+});
+
+describe("a key of the list, typed alone into the box", () => {
+  it("answers an approval with what the list says", async () => {
+    for (const [letter, decision] of [
+      ["y", "accept"],
+      ["a", "acceptForSession"],
+      ["A", "acceptForSession"],
+      ["n", "decline"],
+    ] as const) {
+      const { scene, client, ask, answers } = stage("the thread", false);
+      const test = createTestApp({ client });
+      await test.play(scene.keys);
+      await test.pass(400);
+      ask([asks.approvalRequest()]);
+      await test.pass(1_500);
+      await test.play(letter);
+      if (letter === "a")
+        expect(test.screen.text()).toContain("Enter answers: Always allow this session");
+      await test.play("<enter>");
+      expect(answers()).toEqual([expect.stringMatching(new RegExp(`${decision}$`, "u"))]);
+      expect(scene.calls.some((call) => call.startsWith("redirect"))).toBe(false);
+    }
+  });
+
+  it("ticks an answer, and shows a conversation before it is sent along", async () => {
+    const question = asks.question();
+    const [request] = question.client
+      .open(question.client.overview.get().threads[0]!.ref)
+      .get().requests;
+    if (request?.kind !== "question") throw new Error("No question.");
+    question.change({
+      requests: [
+        {
+          ...request,
+          questions: request.questions.slice(0, 1).map((each) => ({ ...each, multiple: true })),
+        },
+      ],
+    });
+    const ticks = createTestApp({ client: question.client });
+    await ticks.play(question.keys);
+    await ticks.pass(1_500);
+    await ticks.play("<tab>", "2", "<enter>");
+    expect(ticks.screen.text()).toMatch(/2 {2}✓/u);
+    const report = asks.report();
+    const test = createTestApp({ client: report.client });
+    await test.play(report.keys);
+    await test.pass(1_500);
+    await test.play("<tab>", "2", "<enter>");
+    expect(report.calls.some((call) => call.startsWith("feedback"))).toBe(false);
+    await test.play("<enter>");
+    expect(report.calls).toContain("feedback send with conversation");
+  });
 });
 
 describe("a number at a question", () => {
