@@ -12,6 +12,8 @@ conversation is built: from **four blocks**. A builder who needs a fifth asks th
 - The line under the status rule describes the marked row in one sentence, starting with why it has its symbol.
 - Headings are dim and cannot be marked. Long parts fold into one line: `▸ 23 settled`.
 - The page opens on the row you were on last time. New rows never move the marked row.
+- **The marked row is always on screen.** Scrolling with the wheel takes the mark along at the edge, so a letter never
+  acts on something you do not see.
 - Empty: one sentence that says what would be here, and the key that makes the first one.
 
 **2. Reading page.** Text you scroll and act on: conversation, diff, file, pull request, issue, log, usage.
@@ -24,6 +26,8 @@ conversation is built: from **four blocks**. A builder who needs a fifth asks th
 
 - **Choose:** rows with a key at the left (`y`, `1`), no cursor. For up to nine fixed answers.
 - **Pick:** cursor in the line, typing filters, Enter takes the marked row. For everything longer. `^K` `^O` `^P` are picks.
+  What starts with your letters comes before what only belongs to a group of that name, and what cannot be chosen comes
+  last. `^K` takes a third of the height.
 - **Form:** rows of name and value, `↑` `↓` and Enter. Enter flips yes and no, opens a pick, or puts the text into the
   line. The last row is the action in words, such as `Create pull request`. Closing keeps what you filled in.
 - **Confirm:** a choose sheet with `y` and `n`, only for what cannot be undone. Its title names the thing, its first line
@@ -128,7 +132,8 @@ are not shown. Providers, models, tools and secrets are lists of the same kind, 
 when used up. Below it a table by project, model or day. `o` picks the period. A thread that hits a limit shows `▲`.
 
 **Several environments.** One list of threads for all of them. The project column adds the machine, `scoreboard @laptop`, only
-when more than one is connected. An unreachable one keeps its rows, dim. `^K` "Environments" is a list: symbol, name,
+when more than one is connected. An unreachable one keeps its rows, all dim with `○` and "Offline", because
+their last state may no longer be true. `^K` "Environments" is a list: symbol, name,
 threads, version, state. Enter opens a form (address, routes, access); connect and update are in `m`. New threads choose
 the machine with `^O`. `m` on a thread has "Continue on another environment", which leaves a line with a link on both sides.
 

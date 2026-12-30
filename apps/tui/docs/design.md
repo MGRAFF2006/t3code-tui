@@ -7,7 +7,7 @@ beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 
 | Moment | What happens | Keys |
 | --- | --- | --- |
-| Who needs me? | `3 need you ^G` is always at the top right. The terminal title says `(3) T3 Code`. | 0 |
+| Who needs me? | `3 need you ^G` is always at the top right, also in the list. The terminal title says `(3) T3 Code`. | 0 |
 | Go there | `^G` opens the next thread waiting for you, then those with news (failed, done, woke). | 1 |
 | What happened? | The thread opens at "New since you left", with the answer in full and the work behind it folded. | 0 to 2 |
 | Answer | `y` `a` `n` for an approval, `1` to `9` for a question. | 1 |
@@ -16,7 +16,7 @@ beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 | Steer, or queue | Enter does your default (queue), `^S` does the other one. | text + 1 |
 | Stop | `^C` twice, from the box or the conversation. The first press names what will stop. | 2 |
 | Look at the diff | `^D`. `n` `p` for files, `i` comments on a line. | 1 |
-| Finished with it | `Esc` `s` settles it and opens the next. Snooze is `Esc` `z`. `^Z` undoes both. | 2 |
+| Finished with it | `Esc` `s` settles it and goes to the next that needs you or has news, else to the list. Snooze is `Esc` `z` and a number for how long. `^Z` undoes both. | 2, snooze 3 |
 | Start something new | `^N`, text, Enter. Project and options are those of the open thread. | 2 + text |
 | Find an old thread | `^K`, a few letters, Enter. `^K` Enter alone is the previous thread. | 2 + text |
 
@@ -52,9 +52,11 @@ describes the row. fzf: one matching box for everything, in a line that never mo
 
 - Space runs out in this order: margins, diff beside the text, thread list, project column, model name, hints from the right.
   The box grows to a third of the height, then scrolls. Below 40x10 the screen only says how much room it needs.
-- In the list `+` and `-` change its width and `w` hides or shows it. When hidden, `Esc` still reaches it full screen.
+- In the list `+` and `-` change its width and `w` hides or shows it. Hiding it puts the keys into the page beside it. When
+  hidden, `Esc` still reaches it full screen.
 - The newest line sits directly above the box, also in a short thread. While you read further up nothing moves.
-- `↑ 16 lines` and `↓ 4 more` in the rules say that something continues. Cut text ends in `…`.
+- `↑ 16 lines` and `↓ 4 more` in the rules say that something continues. Without a rule under the title (60x15) `↑ 16 lines`
+  stands in the status rule in place of the model. Cut text ends in `…`. A page title is never cut for what stands at its right.
 
 ## Keys
 
@@ -71,7 +73,7 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 | `^C` `^C` | stop; in the list or when idle, quit | `e` | edit from here, on your message |
 | `^Q` | quit, agents keep running | `b` | open in the browser, for what needs one |
 | `^P` `^T` | files, terminal | `m` `x` `v` | actions, remove, tick |
-| `^Z` `^R` | undo; go on (retry, resume, reconnect) | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
+| `^Z` `^R` | undo, with a cursor only in the text; go on (retry, resume, reconnect) | `s` `z` `?` | settle, snooze, all keys (also `F1`) |
 
 - **List:** `↑` `↓` `Enter`, `f` filter, `s` settle, `z` snooze, `u` read or unread, `r` rename.
 - **Box:** Enter sends, `^J` new line, `^A` selects all. Shift+arrows select; `^C` copies and `^X` cuts a selection. `^V`
@@ -111,7 +113,8 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 | Waiting, Draft, Offline, already read | `◌` `✎` `○`, none | none | quiet |
 
 Bold means "look here". Nerd Font icons replace the symbols one for one, in the same cell. A terminal cannot tell us its font,
-so plain is the default until the user says yes once. Without UTF-8 everything falls back to ASCII.
+so plain is the default. Once, when the first list is there, a choose sheet shows both samples and asks. `Esc` keeps plain, and
+it never asks again. Without UTF-8 everything falls back to ASCII.
 
 ## Conversation
 
@@ -120,8 +123,8 @@ so plain is the default until the user says yes once. Without UTF-8 everything f
   the fold. This is T3's own fold with T3's words ("You stopped after 16s"), and it is what you see on return: what you asked,
   what came out, what changed. Enter opens it in place, `a` opens it with all its tool calls. "New since you left" stands above
   the first visible line that is newer than your last visit, never inside a fold. A stopped turn is open.
-- **While it works** there is no fold. Each group of tool calls, thinking included, is one line with time and duration, and
-  only the running one is open. When the turn ends it folds, unless you are reading in it.
+- **While it works** there is no fold. Each group of tool calls, thinking included, is one line with time and duration, and only
+  the running one is open. When the turn ends it folds, unless you are reading in it.
 - **Turn end:** `± Changed 2 files +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses them.
 - **Tasks** and **subagents** are one line that opens. **A finished plan** opens a sheet: `1` implement, `2` implement in a new
   thread, or `Tab` and say what to change. **Errors** say what happened and what to do next.
@@ -154,12 +157,15 @@ so plain is the default until the user says yes once. Without UTF-8 everything f
   thread stays readable.
 - **Loading** shows nothing for 0.3 s, then a still "Loading". Old content stays until the new content is there.
 - **Nothing spins.** Only the seconds in the status rule move. Streaming redraws only what changed, at most 10 times a second.
-- Results ("Settled. ^Z undoes") replace the hints for 4 seconds. A terminal bell for "needs you" can be switched on.
+- Results ("Settled. ^Z undoes") replace the hints for 4 seconds, or until you go to another place. A failure may take three
+  rows. After an undo the marked row is the one it brought back. A terminal bell for "needs you" can be switched on.
 
 ## Hints
 
+- A hint says what the key does right now and agrees with the status rule: `Enter decline and send`, not `Enter queue`.
 - The last line shows up to seven keys for the place you are in, the most useful first. The way out is always there. `?` opens
-  the keys sheet. In the box `?` is text, so `^K` stands there instead.
+  the keys sheet. It lists every key of the place, also one that cannot work on this row. In the box `?` is text, so `^K` stands
+  there instead.
 - `^K` lists every command with its key at the right. After you run one that has a key, the hint line shows it once.
 
 ## Rejected
