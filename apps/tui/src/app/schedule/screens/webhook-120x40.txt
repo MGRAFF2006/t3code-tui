@@ -2,11 +2,14 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Scheduled tasks   homelab-dev                                 2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │ ◷ Look at the backups                    Every day at 06:30  Tomorrow 06:00
- ! Add keyboard control for penalti…  11m │ ✗ Update the dependencies                 Mon, Thu at 18:00  Thursday 13:00
- ? Which date format for the traini…  19m │ ◷ Backup alerts                                  On webhook     when called
- ○ Watch the restore run               5m │   Watch the tournament page                Every 30 minutes          paused
- ○ Nightly backup check fails on pr…  43m │   New task
+ ▾ Pinned 1                               │ ◷ Look at the backups                    Every day at 06:30  Tomorrow 06:00
+   Größere Anzeige für 日本語 names…   1h │ ✗ Update the dependencies                 Mon, Thu at 18:00  Thursday 13:00
+                                          │ ◷ Backup alerts                                  On webhook     when called
+ ▾ Active 8                               │   Watch the tournament page                Every 30 minutes          paused
+ ! Add keyboard control for penalti…  11m │   New task
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │ Backup alerts ──────────────────────────────────────────────────────────────
                                           │   Project         scoreboard                                          stays
@@ -43,11 +43,14 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d c                                        bbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d f aaaaaaaaaaaaaaaaaaaaaaa                 bbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d c                                                bbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbbbbbbbbbb                bbbbbbbbbbbbbbbb          bbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbb
+ bbbbbbbbbb                               d c                                        bbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f aaaaaaaaaaaaaaaaaaaaaaa                 bbbbbbbbbbbbbbbbb
+                                          d c                                                bbbbbbbbbb
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbbb                bbbbbbbbbbbbbbbb          bbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ g bbbbbbbbbbbbbbbbbbbbb               bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
@@ -56,9 +59,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d aaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbb                                          bbbbb

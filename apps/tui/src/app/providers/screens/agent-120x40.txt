@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Codex   homelab-dev                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Account
- ! Add keyboard control for penalti…  11m │▎  Signed in as                             someone@example.com, ChatGPT Pro
- ? Which date format for the traini…  19m │   API key                                                              none
- ○ Watch the restore run               5m │   Name                                                                Codex
- ○ Nightly backup check fails on pr…  43m │   Show in Usage                                                          on
- ✓ Golden score timer drifts after…   30m │   Turned on                                                             yes
- ○ Plan the switch to ZFS mirrors      2d │   In projects                                                       as here
+ ▾ Pinned 1                               │   Account
+   Größere Anzeige für 日本語 names…   1h │▎  Signed in as                             someone@example.com, ChatGPT Pro
+                                          │   API key                                                              none
+ ▾ Active 8                               │   Name                                                                Codex
+ ! Add keyboard control for penalti…  11m │   Show in Usage                                                          on
+ ? Which date format for the traini…  19m │   Turned on                                                             yes
+ ○ Watch the restore run               5m │   In projects                                                       as here
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   Models
+ ○ Plan the switch to ZFS mirrors      2d │   Offered                                3, 1 of them a favourite, 1 hidden
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Models
-                                          │   Offered                                3, 1 of them a favourite, 1 hidden
-   Working, nothing known of laptop       │
-                                          │ ▸ Program, folders and variables, 2 changed
+ ○ Refactor the alert rules            1d │ ▸ Program, folders and variables, 2 changed
+                                          │
+   Working, nothing known of laptop       │   Set Codex back
+                                          │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │   Set Codex back
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ bbbbbbbbbb                               d   bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+                                          d
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                          aa
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  h bbbbbbbbbbbbbbbbbbbbb               bb d
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                                          aa
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbb
  h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- h bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

@@ -2,13 +2,16 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Sign in to Cursor   homelab-dev                                                              2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │
- ! Add keyboard control for penal…  scoreboard      11m │                    Open this page, on any device:
- ? Which date format for the trai…  judo-club-site  19m │                    https://example.com/device
- ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                    And enter this code there:  WDJB-MJHT
+ ▾ Pinned 1                                             │
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Open this page, on any device:
+                                                        │                    https://example.com/device
+ ▾ Active 8                                             │
+ ! Add keyboard control for penal…  scoreboard      11m │                    And enter this code there:  WDJB-MJHT
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │                    This goes on by itself once you are done there.
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    This goes on by itself once you are done there.
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
@@ -44,31 +47,28 @@
                                                         │
                                                         │
                                                         │
-                                                        │
-                                                        │
-                                                        │
 ───────────────────────────────────────────── 9 threads │
  scoreboard  Pinned                                     │
  b browser   c copy   Esc cancel                                                                                                                                                             ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaa   bbbbbbbbbbb                                                              eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    ffffffffffffffffffffffffff
- g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                                                aaaaaaaaa
+                                                        d                    ffffffffffffffffffffffffff
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                                                aaaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

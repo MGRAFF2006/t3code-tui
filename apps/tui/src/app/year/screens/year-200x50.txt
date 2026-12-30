@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Year summary   2026                                                                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  Your job in 2026: Air Traffic Controller
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎  4,812 messages since 2026-01-12, 391 threads settled.
- ? Which date format for the trai…  judo-club-site  19m │
- ○ Watch the restore run            homelab          5m │                    Top 3 %: 11 agents at once, others usually 2
- ○ Nightly backup check fails on…   homelab         43m │
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Messages a day
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    January    ────                                                                                       12
-   Move member list to server ren…  judo-club-site   2h │                    February   ───────────                                                                                31
- ○ Refactor the alert rules         homelab          1d │                    March      ─────────────────────                                                                      58
-                                                        │                    April      ────────────────                                                                           44
-   Working, nothing known of laptop                     │                    May        ──────────────────────────                                                                 73
-                                                        │                    June       ────────────────────────────────                                                           90
- ▸ Snoozed 1   ▸ Settled 61                             │                    July       ──────────────────────                                                                     61
-                                                        │                    August                                                                                        too little
+ ▾ Pinned 1                                             │                 ▎  Your job in 2026: Air Traffic Controller
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  4,812 messages since 2026-01-12, 391 threads settled.
+                                                        │
+ ▾ Active 8                                             │                    Top 3 %: 11 agents at once, others usually 2
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                    Messages a day
+ ○ Watch the restore run            homelab          5m │                    January    ────                                                                                       12
+ ○ Nightly backup check fails on…   homelab         43m │                    February   ───────────                                                                                31
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    March      ─────────────────────                                                                      58
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    April      ────────────────                                                                           44
+   Move member list to server ren…  judo-club-site   2h │                    May        ──────────────────────────                                                                 73
+ ○ Refactor the alert rules         homelab          1d │                    June       ────────────────────────────────                                                           90
+                                                        │                    July       ──────────────────────                                                                     61
+   Working, nothing known of laptop                     │                    August                                                                                        too little
                                                         │                    September  ──────────────────────────────                                                             84
-                                                        │                    October    ────────────────────────────────────────                                                  112
+ ▸ Snoozed 1   ▸ Settled 61                             │                    October    ────────────────────────────────────────                                                  112
                                                         │                    November   ───────────────────────────────────                                                        97
                                                         │                    December   ──────────────                                                                             40
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaa   bbbb                                                                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 f              aaaa  ffffffffffffffffffffff
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 f
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
- g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    aaaaaaaaaaaaaa
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                               ffff
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                               fffffffffff
- g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                               fffffffffffffffffffff
-                                                        d                               ffffffffffffffff
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                               ffffffffffffffffffffffffff
-                                                        d                               ffffffffffffffffffffffffffffffff
- bbbbbbbbbbb   bbbbbbbbbbbb                             d                               ffffffffffffffffffffff
-                                                        d                    bbbbbb                                                                                        bbbbbbbbbb
+ bbbbbbbbbb                                             d                 f              aaaa  ffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 f
+                                                        d
+ bbbbbbbbbb                                             d                    aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    aaaaaaaaaaaaaa
+ g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                               ffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                               fffffffffff
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                               fffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                               ffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                               ffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                               ffffffffffffffffffffffffffffffff
+                                                        d                               ffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    bbbbbb                                                                                        bbbbbbbbbb
                                                         d                               ffffffffffffffffffffffffffffff
-                                                        d                               ffffffffffffffffffffffffffffffffffffffff
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                               ffffffffffffffffffffffffffffffffffffffff
                                                         d                               fffffffffffffffffffffffffffffffffff
                                                         d                               ffffffffffffff
                                                         d

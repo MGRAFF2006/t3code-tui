@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
+                                          │
+ ▾ Active 8                               │
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
  ○ Nightly backup check fails on pr…  43m │
-▎  Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │
+▎  Golden score timer drifts after…   30m │ ❯ The golden score timer loses about a second every time the referee  20:29
+ ○ Plan the switch to ZFS mirrors      2d │   pauses. Find out why and fix it.
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │ ❯ The golden score timer loses about a second every time the referee  20:29
-                                          │   pauses. Find out why and fix it.
-   Working, nothing known of laptop       │
-                                          │   New since you left, 30m ago ─────────────────────────────────────────────
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │ ▸ Worked for 16s                                                      20:29
+ ○ Refactor the alert rules            1d │   New since you left, 30m ago ─────────────────────────────────────────────
                                           │
-                                          │▎  The drift came from restarting the interval on every resume. Each restart
+   Working, nothing known of laptop       │ ▸ Worked for 16s                                                      20:29
+                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │▎  The drift came from restarting the interval on every resume. Each restart
                                           │▎  dropped the part of a second that had already passed.
                                           │▎
                                           │▎  - `Timer` now stores the deadline and derives the rest from it.
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f bbbbbbbbbbbbbbbbbbbbb               bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
-b                                     bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+b                                     bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
-                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddd
- bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d b bbbbbbbbbbbbbb                                                      bbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddd
                                           d
-                                          dg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d b bbbbbbbbbbbbbb                                                      bbbbb
+                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               dg
                                           dg
                                           dg
                                           dg  bbhhhhhhh                aaaaaaaa

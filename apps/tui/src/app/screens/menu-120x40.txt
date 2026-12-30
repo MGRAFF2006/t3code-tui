@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │                                                               2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
- ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │   Enter opens the marked thread
- ○ Nightly backup check fails on pr…  43m │   ^N    starts a new one
- ✓ Golden score timer drifts after…   30m │   ^K    finds threads and commands
- ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │
-                                          │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
-   Working, nothing known of laptop       │▎  Settle thread                                                           s
-                                          │   Snooze thread                                                           z
- ▸ Snoozed 1   ▸ Settled 61               │   Mark unread                                                             u
-                                          │   Rename thread                                                           r
+                                          │
+ ▾ Active 8                               │   Enter opens the marked thread
+ ! Add keyboard control for penalti…  11m │   ^N    starts a new one
+ ? Which date format for the traini…  19m │   ^K    finds threads and commands
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │ Actions for Größere Anzeige für 日本語 names 🥋 ────────────────────────────
+   Move member list to server rende…   2h │▎  Settle thread                                                           s
+ ○ Refactor the alert rules            1d │   Snooze thread                                                           z
+                                          │   Mark unread                                                             u
+   Working, nothing known of laptop       │   Rename thread                                                           r
                                           │   Copy thread ID
-                                          │   Unpin thread
+ ▸ Snoozed 1   ▸ Settled 61               │   Unpin thread
                                           │   Regenerate title
                                           │   Never settle by itself
                                           │   Archive thread
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   aabbbbbbbbbbbbbbbbbbbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       dhiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
-                                          d                                                                           b
- bbbbbbbbbbb   bbbbbbbbbbbb               d                                                                           b
-                                          d                                                                           b
                                           d
+ bbbbbbbbbb                               d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aabbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbb               bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dhiijjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiki
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d                                                                           b
+                                          d                                                                           b
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d                                                                           b
                                           d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d
                                           d

@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Providers   homelab-dev                                                                      2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ✓ Codex                                                                   v0.92.0  Signed in · ChatGPT Pro
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎✓ Claude                                                                   v3.1.2   Signed in · Claude Max
- ? Which date format for the trai…  judo-club-site  19m │                  ? Cursor                                                                   v1.4.0            Not signed in
- ○ Watch the restore run            homelab          5m │                    Pi                                                                                         Not installed
- ○ Nightly backup check fails on…   homelab         43m │                    OpenCode                                                                 v1.4.0                      Off
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Another agent or account
- ○ Plan the switch to ZFS mirrors   homelab          2d │
-   Move member list to server ren…  judo-club-site   2h │                  ▸ 2 text generators
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                  ▾ Usage sources
-   Working, nothing known of laptop                     │                  ✓ Club hub                                                                                        Key kept
-                                                        │                  ✗ quota.lan                                                                              Could not be read
- ▸ Snoozed 1   ▸ Settled 61                             │                    Add usage source
+ ▾ Pinned 1                                             │                  ✓ Codex                                                                   v0.92.0  Signed in · ChatGPT Pro
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎✓ Claude                                                                   v3.1.2   Signed in · Claude Max
+                                                        │                  ? Cursor                                                                   v1.4.0            Not signed in
+ ▾ Active 8                                             │                    Pi                                                                                         Not installed
+ ! Add keyboard control for penal…  scoreboard      11m │                    OpenCode                                                                 v1.4.0                      Off
+ ? Which date format for the trai…  judo-club-site  19m │                    Another agent or account
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │                  ▸ 2 text generators
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▾ Usage sources
+   Move member list to server ren…  judo-club-site   2h │                  ✓ Club hub                                                                                        Key kept
+ ○ Refactor the alert rules         homelab          1d │                  ✗ quota.lan                                                                              Could not be read
+                                                        │                    Add usage source
+   Working, nothing known of laptop                     │
                                                         │
-                                                        │
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
                                                         │
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaa   bbbbbbbbbbb                                                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                  f                                                                         bbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 ghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  k aaaaaa                                                                   bbbbbb
- l bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bbbbbbbb                                                                 bbbbbb
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbbbbbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                  bbbbbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                  bbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                  f
-                                                        d                  n                                                                                        nnnnnnnnnnnnnnnnn
- bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bbbbbbbbbbbbbbbb
+ bbbbbbbbbb                                             d                  f                                                                         bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 ghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
+                                                        d                  k aaaaaa                                                                   bbbbbb
+ bbbbbbbbbb                                             d                    bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbbb                                                                 bbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  bbbbbbbbbbbbbbbbbbb
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                  bbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                  f
+ l bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                  n                                                                                        nnnnnnnnnnnnnnnnn
+                                                        d                    bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
-                                                        d
-                                                        d
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d
                                                         d
                                                         d

@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Providers   homelab-dev                                       2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │ ✓ Codex                                    v0.92.0  Signed in · ChatGPT Pro
- ! Add keyboard control for penalti…  11m │▎✓ Claude                                    v3.1.2   Signed in · Claude Max
- ? Which date format for the traini…  19m │ ? Cursor                                    v1.4.0            Not signed in
- ○ Watch the restore run               5m │   Pi                                                          Not installed
- ○ Nightly backup check fails on pr…  43m │   OpenCode                                  v1.4.0                      Off
- ✓ Golden score timer drifts after…   30m │   Another agent or account
- ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │ ▸ 2 text generators
- ○ Refactor the alert rules            1d │
-                                          │ ▾ Usage sources
-   Working, nothing known of laptop       │ ✓ Club hub                                                         Key kept
-                                          │ ✗ quota.lan                                               Could not be read
- ▸ Snoozed 1   ▸ Settled 61               │   Add usage source
+ ▾ Pinned 1                               │ ✓ Codex                                    v0.92.0  Signed in · ChatGPT Pro
+   Größere Anzeige für 日本語 names…   1h │▎✓ Claude                                    v3.1.2   Signed in · Claude Max
+                                          │ ? Cursor                                    v1.4.0            Not signed in
+ ▾ Active 8                               │   Pi                                                          Not installed
+ ! Add keyboard control for penalti…  11m │   OpenCode                                  v1.4.0                      Off
+ ? Which date format for the traini…  19m │   Another agent or account
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │ ▸ 2 text generators
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │ ▾ Usage sources
+   Move member list to server rende…   2h │ ✓ Club hub                                                         Key kept
+ ○ Refactor the alert rules            1d │ ✗ quota.lan                                               Could not be read
+                                          │   Add usage source
+   Working, nothing known of laptop       │
                                           │
-                                          │
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f                                          bbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d k aaaaaa                                    bbbbbb
- l bbbbbbbbbbbbbbbbbbbbb               bb d   bb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbb                                  bbbbbb
- m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d bbbbbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d bbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d f
-                                          d n                                                         nnnnnnnnnnnnnnnnn
- bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d f                                          bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
+                                          d k aaaaaa                                    bbbbbb
+ bbbbbbbbbb                               d   bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbb                                  bbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbb               bb d
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d bbbbbbbbbbbbbbbbbbb
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d bbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f
+ l bbbbbbbbbbbbbbbbbbbbbbbb            bb d n                                                         nnnnnnnnnnnnnnnnn
+                                          d   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
-                                          d
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d
                                           d

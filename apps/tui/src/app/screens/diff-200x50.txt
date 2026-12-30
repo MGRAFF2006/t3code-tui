@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads               laptop offline │ Golden score timer drifts after a pause   scoreboard on homelab-dev      │ Uncommitted   fix/golden-score ↑1   4 files +6 −4   Golden score ti…   2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 n…   1h │                                                                          │ ▾ src/timer/timer.ts                                                           +3 −2
- ! Add keyboard control for pen…  11m │                                                                          │        export function start(timer: Timer, now: number) {
- ? Which date format for the tr…  19m │                                                                          │   12     timer.pausedAt = null;
- ○ Watch the restore run           5m │                                                                          │   13 -   timer.interval = setInterval(tick, 1000);
- ○ Nightly backup check fails o…  43m │                                                                          │▎  13 +   timer.deadline = now + timer.left;
-▎  Golden score timer drifts af…  30m │                                                                          │   14 +   schedule(timer.deadline);
- ○ Plan the switch to ZFS mirro…   2d │                                                                          │   15   }
-   Move member list to server r…   2h │                                                                          │   16
- ○ Refactor the alert rules        1d │                                                                          │   17   export function remaining(timer: Timer, now: number) {
-                                      │                                                                          │   17 -   return timer.left;
-   Working, nothing known of laptop   │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
-                                      │                                                                          │      ↪ timer.pausedAt;
- ▸ Snoozed 1   ▸ Settled 61           │                                                                          │   19   }
-                                      │                                                                          │   20
+ ▾ Pinned 1                           │                                                                          │ ▾ src/timer/timer.ts                                                           +3 −2
+   Größere Anzeige für 日本語 n…   1h │                                                                          │        export function start(timer: Timer, now: number) {
+                                      │                                                                          │   12     timer.pausedAt = null;
+ ▾ Active 8                           │                                                                          │   13 -   timer.interval = setInterval(tick, 1000);
+ ! Add keyboard control for pen…  11m │                                                                          │▎  13 +   timer.deadline = now + timer.left;
+ ? Which date format for the tr…  19m │                                                                          │   14 +   schedule(timer.deadline);
+ ○ Watch the restore run           5m │                                                                          │   15   }
+ ○ Nightly backup check fails o…  43m │                                                                          │   16
+▎  Golden score timer drifts af…  30m │                                                                          │   17   export function remaining(timer: Timer, now: number) {
+ ○ Plan the switch to ZFS mirro…   2d │                                                                          │   17 -   return timer.left;
+   Move member list to server r…   2h │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
+ ○ Refactor the alert rules        1d │                                                                          │      ↪ timer.pausedAt;
+                                      │                                                                          │   19   }
+   Working, nothing known of laptop   │                                                                          │   20
                                       │                                                                          │
-                                      │                                                                          │ ▾ docs/Zeitmessung.md                                                     new  +3 −0
+ ▸ Snoozed 1   ▸ Settled 61           │                                                                          │ ▾ docs/Zeitmessung.md                                                     new  +3 −0
                                       │                                                                          │    1 + # Zeitmessung
                                       │                                                                          │    2 +
                                       │ ❯ The golden score timer loses about a second every time the       20:29 │    3 + Der Timer speichert das Ende, nicht den Rest.
@@ -53,29 +53,29 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaaaaa   ddddddddddddddddddddddddddddddeeeffddddddddddddddddddd   ggggggggggddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddd   dd c                                                                          c d aaaaaaaaaaaaaaaaaa                                                           eeeff
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cdddddddd
- i ddddddddddddddddddddd           dd c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
- i ddddddddddddddddddddddddddddd  ddd c                                                                          cldddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-d                                 ddd c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
- i ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddd
-   ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddd
- i dddddddddddddddddddddddd        dd c                                                                          cdddddddd
-                                      c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-   dddddddddddddddddddddddddddddddd   c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c                                                                          cddddddoonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
- ddddddddddd   dddddddddddd           c                                                                          cdddddddd
+ dddddddddd                           c                                                                          c d aaaaaaaaaaaaaaaaaa                                                           eeeff
+   ddddddddddddddddddddddddddddd   dd c                                                                          c        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
                                       c                                                                          cdddddddd
+ dddddddddd                           c                                                                          cddddddiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          ckdddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ n ddddddddddddddddddddd           dd c                                                                          cdddddddd
+ n ddddddddddddddddddddddddddddd  ddd c                                                                          cdddddddd
+d                                 ddd c                                                                          cdddddddd
+ n ddddddddddddddddddddddddddddd   dd c                                                                          cddddddiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+   ddddddddddddddddddddddddddddd   dd c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ n dddddddddddddddddddddddd        dd c                                                                          cddddddoommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c                                                                          cdddddddd
+   dddddddddddddddddddddddddddddddd   c                                                                          cdddddddd
                                       c                                                                          c
-                                      c                                                                          c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
-                                      c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c                                                                          cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-                                      c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd cddddddmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+ ddddddddddd   dddddddddddd           c                                                                          c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
+                                      c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                       c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                               c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaaaaa                                               dddddddddeeeff
-                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-                                      c                                                                          cddddddjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+                                      c   aaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc cddddddiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+                                      c                                                                          cddddddiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
                                       c d dddddddddddddd                                                   ddddd c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaadddddddddddddddddddddddd                          dddddddddeeeff
                                       c                                                                          c        dddddddddddddddddddddd
@@ -110,12 +110,12 @@ e  added
 f  removed
 g  needs bold
 h  quiet italic
-i  quiet bold
-j  removed on removed
-k  text on removed
-l  accent
-m  added on added
-n  text on added
+i  removed on removed
+j  text on removed
+k  accent
+l  added on added
+m  text on added
+n  quiet bold
 o  quiet on added
 p  code
 q  keyword

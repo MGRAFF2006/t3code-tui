@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Workflows   homelab-dev                                                                      2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Timer drifts after a pause                                                  issue-to-pr               1m
- ! Add keyboard control for penal…  scoreboard      11m │                  ▲ Check of 2026-12-29                                                       nightly-check               1m
- ? Which date format for the trai…  judo-club-site  19m │                  ● Export the results as CSV                                                   issue-to-pr               1m
- ○ Watch the restore run            homelab          5m │                  ✓ Check of 2026-12-28                                                       nightly-check               1d
- ○ Nightly backup check fails on…   homelab         43m │
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    What starts them
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    issue-to-pr                                                                               webhook issues
-   Move member list to server ren…  judo-club-site   2h │                    nightly-check                                                                             daily at 03:00
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Files: T3 runs the code of every file in this folder
-   Working, nothing known of laptop                     │                    hello.ts                                                                                         hello@1
-                                                        │                  ✗ nightly.ts                                                                does not load  nightly-check@3
- ▸ Snoozed 1   ▸ Settled 61                             │                    New workflow
+ ▾ Pinned 1                                             │                 ▎? Timer drifts after a pause                                                  issue-to-pr               1m
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ▲ Check of 2026-12-29                                                       nightly-check               1m
+                                                        │                  ● Export the results as CSV                                                   issue-to-pr               1m
+ ▾ Active 8                                             │                  ✓ Check of 2026-12-28                                                       nightly-check               1d
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                    What starts them
+ ○ Watch the restore run            homelab          5m │                    issue-to-pr                                                                               webhook issues
+ ○ Nightly backup check fails on…   homelab         43m │                    nightly-check                                                                             daily at 03:00
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Files: T3 runs the code of every file in this folder
+   Move member list to server ren…  judo-club-site   2h │                    hello.ts                                                                                         hello@1
+ ○ Refactor the alert rules         homelab          1d │                  ✗ nightly.ts                                                                does not load  nightly-check@3
+                                                        │                    New workflow
+   Working, nothing known of laptop                     │
                                                         │
-                                                        │
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
                                                         │
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaa   bbbbbbbbbbb                                                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                  c aaaaaaaaaaaaaaaaaaa                                                       bbbbbbbbbbbbb               bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  k                                                                             bbbbbbbbbbb               bb
- l bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                  m bbbbbbbbbbbbbbbbbbb                                                       bbbbbbbbbbbbb               bb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbbbbbbbbb                                                                               bbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbbbbbbbbbbbb                                                                             bbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                                                                                                                     bbbbbbb
-                                                        d                  o                                                                           ooooooooooooo  bbbbbbbbbbbbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bbbbbbbbbbbb
+ bbbbbbbbbb                                             d                 fghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                  c aaaaaaaaaaaaaaaaaaa                                                       bbbbbbbbbbbbb               bb
+                                                        d                  k                                                                             bbbbbbbbbbb               bb
+ bbbbbbbbbb                                             d                  l bbbbbbbbbbbbbbbbbbb                                                       bbbbbbbbbbbbb               bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbbbbbbbbbbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbbbb                                                                               bbbbbbbbbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bbbbbbbbbbbbb                                                                             bbbbbbbbbbbbbb
+ n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ m bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                                                                                                                     bbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                  o                                                                           ooooooooooooo  bbbbbbbbbbbbbbb
+                                                        d                    bbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
-                                                        d
-                                                        d
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d
                                                         d
                                                         d
@@ -113,8 +113,8 @@ h  text on marked
 i  text bold on marked
 j  quiet on marked
 k  working
-l  quiet bold
-m  done
+l  done
+m  quiet bold
 n  done bold
 o  failed
 p  needs

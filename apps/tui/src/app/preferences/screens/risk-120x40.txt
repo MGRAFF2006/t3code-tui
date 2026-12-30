@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Settings   homelab-dev                                        2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 63 lines
-   Größere Anzeige für 日本語 names…   1h │   Delete settled worktrees                                              off
- ! Add keyboard control for penalti…  11m │   Delete unchanged worktrees                                            off
- ? Which date format for the traini…  19m │   Keep worktrees with local changes                     Uncommitted changes
- ○ Watch the restore run               5m │   Delete old browser artifacts                                          off
- ○ Nightly backup check fails on pr…  43m │   Delete old rotated logs                                               off
+ ▾ Pinned 1                               │   Delete settled worktrees                                              off
+   Größere Anzeige für 日本語 names…   1h │   Delete unchanged worktrees                                            off
+                                          │   Keep worktrees with local changes                     Uncommitted changes
+ ▾ Active 8                               │   Delete old browser artifacts                                          off
+ ! Add keyboard control for penalti…  11m │   Delete old rotated logs                                               off
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │   Usage
+ ○ Nightly backup check fails on pr…  43m │   Keep usage data                                                   92 days
  ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │   Usage
-   Move member list to server rende…   2h │   Keep usage data                                                   92 days
+ ○ Plan the switch to ZFS mirrors      2d │   Privacy & telemetry
+   Move member list to server rende…   2h │   Telemetry                                                         Minimal
  ○ Refactor the alert rules            1d │
-                                          │   Privacy & telemetry
-   Working, nothing known of laptop       │   Telemetry                                                         Minimal
-                                          │
- ▸ Snoozed 1   ▸ Settled 61               │   OpenTelemetry export
-                                          │   Traces endpoint                                                       off
+                                          │   OpenTelemetry export
+   Working, nothing known of laptop       │   Traces endpoint                                                       off
                                           │   Metrics endpoint                                                      off
-                                          │   Logs endpoint                                                         off
+ ▸ Snoozed 1   ▸ Settled 61               │   Logs endpoint                                                         off
                                           │
                                           │   Beta
                                           │   Thread groups                                                         off
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbb                                        eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d
+ f bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbbbbbbbbbbbbbbbb
+                                          d   bbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
- bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbb
-                                          d
-                                          d
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d   bbbb
                                           d

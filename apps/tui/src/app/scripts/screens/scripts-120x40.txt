@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Project scripts   scoreboard                                  2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │▎  Test                                                            pnpm test
- ! Add keyboard control for penalti…  11m │   Set up                           in new worktrees          pnpm install …
- ? Which date format for the traini…  19m │   Dev server                                                       pnpm dev
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Offered by t3.json, not taken over
-   Golden score timer drifts after…   30m │   Lint                                                            pnpm lint
- ○ Plan the switch to ZFS mirrors      2d │   Prepare the board                in new worktrees  cp .env.example .env …
-   Move member list to server rende…   2h │   New script
+ ▾ Pinned 1                               │▎  Test                                                            pnpm test
+   Größere Anzeige für 日本語 names…   1h │   Set up                           in new worktrees          pnpm install …
+                                          │   Dev server                                                       pnpm dev
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   Offered by t3.json, not taken over
+ ? Which date format for the traini…  19m │   Lint                                                            pnpm lint
+ ○ Watch the restore run               5m │   Prepare the board                in new worktrees  cp .env.example .env …
+ ○ Nightly backup check fails on pr…  43m │   New script
+   Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbb                                  eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                    bbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbb               bb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbb d   bbbb                                                            bbbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbb                bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbb
+ bbbbbbbbbb                               dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                    bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
+                                          d                                                                    bbbbbbbb
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbb                                                            bbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbb                bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

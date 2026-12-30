@@ -2,7 +2,10 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Watch the restore run   homelab on laptop                           offline
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
+                                          │
+ ▾ Active 8                               │
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
 ▎○ Watch the restore run               5m │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,7 +43,10 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb                           eeeeeee
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
 bg                                     bb d
@@ -56,9 +59,6 @@ bg                                     bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

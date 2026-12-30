@@ -16,7 +16,7 @@ import { placeFor } from "./rescue.ts";
 import { unsavedTexts } from "./unsaved.ts";
 import { noteUnsaved } from "./waiting.ts";
 
-const GOLDEN = "<down><down><down><down><down><enter>";
+const GOLDEN = "<down><down><down><down><down><down><enter>";
 const timer = `${GOLDEN}<ctrl+p>timer.ts<enter>`;
 const stored = async (test: TestApp, name: string) => {
   await expect(test.screen.snapshot()).toMatchFileSnapshot(`screens/${name}.txt`);

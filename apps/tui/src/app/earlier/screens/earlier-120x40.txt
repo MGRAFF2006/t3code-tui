@@ -2,11 +2,14 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Earlier sessions   homelab-dev                                2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │▎  lab-protocols                               Claude   3 conversations   2d
- ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │ ▾ 2 folders with a project in T3 already
- ○ Watch the restore run               5m │   scoreboard                           Claude, Codex  14 conversations   5h
- ○ Nightly backup check fails on pr…  43m │   judo-club-site                               Codex   6 conversations  16d
+ ▾ Pinned 1                               │▎  lab-protocols                               Claude   3 conversations   2d
+   Größere Anzeige für 日本語 names…   1h │
+                                          │ ▾ 2 folders with a project in T3 already
+ ▾ Active 8                               │   scoreboard                           Claude, Codex  14 conversations   5h
+ ! Add keyboard control for penalti…  11m │   judo-club-site                               Codex   6 conversations  16d
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
@@ -34,20 +37,20 @@
                                           │
                                           │
                                           │
-                                          │
-                                          │
-                                          │
 ─────────────────────────────── 9 threads │────────────────────────────────────────────────────────────────── 3 folders
  scoreboard  Pinned                       │ ~/Projects/lab-protocols   A project is made for them.
  ↑↓ move   Enter take over   v tick   Esc back                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfgggggggggggggggggggggggggggggggggggggggggggggghhhhhhggggggggggggggggggggghhg
+ bbbbbbbbbb                               dfgggggggggggggggggggggggggggggggggggggggggggggghhhhhhggggggggggggggggggggghhg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d                                        bbbbbbbbbbbbb                     bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                bbbbb                    bbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbb               bb d                                        bbbbbbbbbbbbb                     bb
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                bbbbb                    bbb
+ i bbbbbbbbbbbbbbbbbbbbb               bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
@@ -56,9 +59,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Browser   Golden score timer drifts after a pause                                            2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Tabs
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎● Scoreboard                                                                        http://localhost:5173/
- ? Which date format for the trai…  judo-club-site  19m │                  ✗ http://localhost:4000/                                                                      did not load
- ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                    Servers
-▎  Golden score timer drifts afte…  scoreboard      30m │                    vite                                                                                           port 5173
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    A program                                                     not of this thread               port 8080
-   Move member list to server ren…  judo-club-site   2h │                    New tab
+ ▾ Pinned 1                                             │                    Tabs
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎● Scoreboard                                                                        http://localhost:5173/
+                                                        │                  ✗ http://localhost:4000/                                                                      did not load
+ ▾ Active 8                                             │
+ ! Add keyboard control for penal…  scoreboard      11m │                    Servers
+ ? Which date format for the trai…  judo-club-site  19m │                    vite                                                                                           port 5173
+ ○ Watch the restore run            homelab          5m │                    A program                                                     not of this thread               port 8080
+ ○ Nightly backup check fails on…   homelab         43m │                    New tab
+▎  Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
    Working, nothing known of laptop                     │
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                            eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                    bbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  j                                                                                             jjjjjjjjjjjj
- k bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
+ bbbbbbbbbb                                             d                    bbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih
+                                                        d                  j                                                                                             jjjjjjjjjjjj
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ k bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbb                                                     bbbbbbbbbbbbbbbbbb
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bbbbbbb
 b                                   bbbbbbbbbb      bbb d
- k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbbbbbbb                                                     bbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbbbbbb
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  k bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

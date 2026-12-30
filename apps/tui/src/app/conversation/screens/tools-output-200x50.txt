@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▎  Golden score timer drifts afte…  scoreboard      now │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
+ ▾ Pinned 1                                             │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
    Größere Anzeige für 日本語 nam…  scoreboard       1h │                    fix it.
- ! Add keyboard control for penal…  scoreboard      11m │
- ? Which date format for the trai…  judo-club-site  19m │                  ▾ Worked for 2m 31s                                                                                  14:05
- ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                  ▾ Read 6 files, ran 2 commands                                                               14:02     38s
- ○ Plan the switch to ZFS mirrors   homelab          2d │                      Thought The clock may depend on requestAnimationFrame                                             6.1s
-   Move member list to server ren…  judo-club-site   2h │                      Read    src/clock/useMatchClock.ts                                                                0.1s
- ○ Refactor the alert rules         homelab          1d │                      Read    src/clock/useMatchClock.test.ts and 4 more                                                0.4s
-                                                        │                 ▎  ✗ Ran     vp test run src/clock                                                                      21s
-   Working, nothing known of laptop                     │                 ▎            FAIL  useMatchClock > keeps time over a pause
-                                                        │                 ▎            expected 175000 to be 175412
- ▸ Snoozed 1   ▸ Settled 61                             │                 ▎                at clock.ts:1:7
-                                                        │                 ▎                at clock.ts:2:7
+                                                        │
+ ▾ Active 8                                             │                  ▾ Worked for 2m 31s                                                                                  14:05
+▎  Golden score timer drifts afte…  scoreboard      now │
+ ! Add keyboard control for penal…  scoreboard      11m │                  ▾ Read 6 files, ran 2 commands                                                               14:02     38s
+ ? Which date format for the trai…  judo-club-site  19m │                      Thought The clock may depend on requestAnimationFrame                                             6.1s
+ ○ Watch the restore run            homelab          5m │                      Read    src/clock/useMatchClock.ts                                                                0.1s
+ ○ Nightly backup check fails on…   homelab         43m │                      Read    src/clock/useMatchClock.test.ts and 4 more                                                0.4s
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                 ▎  ✗ Ran     vp test run src/clock                                                                      21s
+   Move member list to server ren…  judo-club-site   2h │                 ▎            FAIL  useMatchClock > keeps time over a pause
+ ○ Refactor the alert rules         homelab          1d │                 ▎            expected 175000 to be 175412
+                                                        │                 ▎                at clock.ts:1:7
+   Working, nothing known of laptop                     │                 ▎                at clock.ts:2:7
                                                         │                 ▎                at clock.ts:3:7
-                                                        │                 ▎                at clock.ts:4:7
+ ▸ Snoozed 1   ▸ Settled 61                             │                 ▎                at clock.ts:4:7
                                                         │                 ▎                at clock.ts:5:7
                                                         │                 ▎                at clock.ts:6:7
                                                         │                 ▎                at clock.ts:7:7
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-b                                   bbbbbbbbbb      bbb d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
+ bbbbbbbbbb                                             d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                    aaaaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  b bbbbbbbbbbbbbbbbb                                                                                  bbbbb
- f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                               bbbbbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                      bbbbbbbb                                                                                          bbbb
- f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
-                                                        d                 g  h bbbbbbbb                                                                                           bbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                                        d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d
+ bbbbbbbbbb                                             d                  b bbbbbbbbbbbbbbbbb                                                                                  bbbbb
+b                                   bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                               bbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                      bbbbbbbb                                                                                          bbbb
+ f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                      bbbbbbbb                                                                                          bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                      bbbbbbbb                                                                                          bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                 g  h bbbbbbbb                                                                                           bbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                 g            bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                 g            bbbbbbbbbbbbbbbbbbb
+                                                        d                 g            bbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                 g            bbbbbbbbbbbbbbbbbbb
-                                                        d                 g            bbbbbbbbbbbbbbbbbbb
-                                                        d                 g            bbbbbbbbbbbbbbbbbbb
-                                                        d                 g            bbbbbbbbbbbbbbbbbbb
                                                         d                 g            bbbbbbbbbbbbbbbbbbb
                                                         d                 g            bbbbbbbbbbbbbbbbbbb
                                                         d                 g            bbbbbbbbbbbbbbbbbbb

@@ -107,8 +107,12 @@ it("declines with words, but not with words that were there before the request",
 
 it("comes back to the same row and keeps the draft", async () => {
   const test = createTestApp();
-  await test.play("<down><down><down><down><down><enter>", "half a thought", "<escape><escape>");
-  expect(test.screen.find("▎")?.y).toBe(7);
+  await test.play(
+    "<down><down><down><down><down><down><enter>",
+    "half a thought",
+    "<escape><escape>",
+  );
+  expect(test.screen.find("▎")?.y).toBe(10);
   expect(test.screen.cursor).toBeNull();
   await test.play("<up><down><enter>");
   expect(test.screen.text()).toContain("❯ half a thought");
@@ -152,7 +156,7 @@ it("sends one answer while the server takes its time, and says that it does", as
 
 it("reads Esc and a quick letter over SSH as Esc, then the letter", async () => {
   const test = createTestApp();
-  await test.play("<down><down><down><down><down><enter>", "<alt+s>");
+  await test.play("<down><down><down><down><down><down><enter>", "<alt+s>");
   expect(test.app.overview().threads.filter((row) => row.shelf === "settled")).toHaveLength(2);
 });
 
@@ -219,7 +223,7 @@ it("opens the thread named at the start by its link or its ID", async () => {
 
 it("survives a window of any size", async () => {
   const test = createTestApp();
-  await test.play("<down><down><down><down><down><enter>", "a draft that stays", "<ctrl+k>");
+  await test.play("<down><down><down><down><down><down><enter>", "a draft that stays", "<ctrl+k>");
   for (const [columns, rows] of [
     [1, 1],
     [40, 10],
@@ -241,7 +245,8 @@ it("the wheel takes the mark along, so no key acts on a row nobody sees", async 
   const test = createTestApp({ size: [80, 14] });
   await test.send(mouse("wheel-down", 20, 5));
   const mark = test.screen.find("▎");
-  expect(mark?.y).toBe(1);
+  // Under the heading of its part.
+  expect(mark?.y).toBe(2);
   expect(test.screen.row(1)).not.toContain("Größere Anzeige");
 });
 
@@ -262,7 +267,7 @@ it("goes back and forward by key from an empty box, and from word to word in a t
 it("undo in a text box never touches a thread, and brings its row back outside of one", async () => {
   const test = createTestApp();
   const settled = () => test.app.overview().threads.filter((row) => row.shelf === "settled").length;
-  await test.play("<down><down><down><down><down>s");
+  await test.play("<down><down><down><down><down><down>s");
   expect(settled()).toBe(2);
   await test.play("<ctrl+n><ctrl+z>");
   expect(settled()).toBe(2);
@@ -275,7 +280,7 @@ it("undo in a text box never touches a thread, and brings its row back outside o
 
 it("hiding the list puts the keys into the page beside it", async () => {
   const test = createTestApp({ size: [120, 40] });
-  await test.play("<down><down><down><down><down><enter><escape><escape>w");
+  await test.play("<down><down><down><down><down><down><enter><escape><escape>w");
   expect(test.app.page().places()).toContain("conversation");
 });
 
@@ -375,7 +380,7 @@ it("a short break changes no row, a longer one makes them all quiet", async () =
 
 it("a thread opened from the list has the cursor in its box, also when it was left while reading", async () => {
   const test = createTestApp();
-  await test.play("<down><down><down><down><down><enter><escape><escape>");
+  await test.play("<down><down><down><down><down><down><enter><escape><escape>");
   expect(test.screen.cursor).toBeNull();
   await test.play("<enter>");
   expect(test.screen.cursor).not.toBeNull();
@@ -534,7 +539,7 @@ it("shows nothing as new that was only new when the last run ended, and nothing 
 it("says under the list what the thread on the screen does, also before its row is there", async () => {
   const client = createFakeClient();
   const test = createTestApp({ client, size: [120, 40] });
-  await test.play("<down><down><down><down><down><ctrl+n>Something new<enter>");
+  await test.play("<down><down><down><down><down><down><ctrl+n>Something new<enter>");
   await test.pass(0);
   expect(test.screen.row(38).slice(0, 40)).toContain("Working");
 });
@@ -561,7 +566,7 @@ it("takes a step back only where it was done, and says which one", async () => {
   await test.play("<ctrl+k>projects<enter><ctrl+z>");
   expect(titles()).not.toContain("Anders");
   expect(hints(test)).toContain("Took back “Renamed” in Projects.");
-  await test.play("<escape><home><down><down><down><down><down>s", "<ctrl+z>");
+  await test.play("<escape><home><down><down><down><down><down><down>s", "<ctrl+z>");
   expect(hints(test)).toContain("Settle of “Golden score");
 });
 
@@ -828,8 +833,8 @@ it("the thread list has the columns and parts that were chosen, and hides tags b
   });
   await test.pass(0);
   const text = test.screen.text();
-  expect(text).toMatch(/^ {3}scoreboard +│/mu);
-  expect(text).toMatch(/^ {3}judo-club-site +│/mu);
+  expect(text).toMatch(/^ ▾ scoreboard 2 +│/mu);
+  expect(text).toMatch(/^ ▾ judo-club-site 1 +│/mu);
   expect(text).not.toContain("Pending Approval");
   expect(text).toContain("Hidden by tags 1");
   expect(text).toContain(calls.title.slice(0, 25));
@@ -848,7 +853,7 @@ it("the list can be in the order of age, and says then why nothing can be moved 
     .filter(({ shelf, pinned }) => shelf === "active" && !pinned)
     .toSorted((a, b) => b.createdAt - a.createdAt)[0]!;
   const pinned = threads.filter((row) => row.pinned).length;
-  await test.play("<home>", ...Array.from({ length: pinned }, () => "<down>"));
+  await test.play("<home>", ...Array.from({ length: pinned + 1 }, () => "<down>"));
   expect(test.app.target()?.key).toBe(newest.key);
   await test.play("<shift+down>");
   expect(hints(test)).toContain("The list is in the order of age.");

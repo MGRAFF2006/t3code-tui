@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Timer drifts after a pause   issue-to-pr                      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │▎? Waits for you: Which way?                                   since 20m 00s
- ! Add keyboard control for penalti…  11m │▎  About Timer drifts after a pause
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │ ? Which way?                                                             4m
- ○ Nightly backup check fails on pr…  43m │   Both work. The first one touches one file, the second one all clocks.
- ✓ Golden score timer drifts after…   30m │   The issue
- ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │   Steps
- ○ Refactor the alert rules            1d │ ✓ Read the issue                                                     3m 00s
-                                          │   The timer starts again on every resume.
-   Working, nothing known of laptop       │ ✓ Plan                                                               3m 00s
-                                          │ ✓ Write the change                                           thread  3m 00s
- ▸ Snoozed 1   ▸ Settled 61               │ ● Test                                                              11m 00s
+ ▾ Pinned 1                               │▎? Waits for you: Which way?                                   since 20m 00s
+   Größere Anzeige für 日本語 names…   1h │▎  About Timer drifts after a pause
                                           │
+ ▾ Active 8                               │ ? Which way?                                                             4m
+ ! Add keyboard control for penalti…  11m │   Both work. The first one touches one file, the second one all clocks.
+ ? Which date format for the traini…  19m │   The issue
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │   Steps
+ ✓ Golden score timer drifts after…   30m │ ✓ Read the issue                                                     3m 00s
+ ○ Plan the switch to ZFS mirrors      2d │   The timer starts again on every resume.
+   Move member list to server rende…   2h │ ✓ Plan                                                               3m 00s
+ ○ Refactor the alert rules            1d │ ✓ Write the change                                           thread  3m 00s
+                                          │ ● Test                                                              11m 00s
+   Working, nothing known of laptop       │
                                           │   What it touched
-                                          │   Timer drifts after a pause                                           open
+ ▸ Snoozed 1   ▸ Settled 61               │   Timer drifts after a pause                                           open
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfg                                                             bbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- h bbbbbbbbbbbbbbbbbbbbb               bb d g aaaaaaaaaa                                                             bb
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                    aaaaaaaa
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   jjjjjjjjj
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaa
- h bbbbbbbbbbbbbbbbbbbbbbbb            bb d k                                                                    bbbbbb
-                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d k                                                                    bbbbbb
-                                          d k                                                            bbbbbbbbbbbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb               d l                                                                   bbbbbbb
+ bbbbbbbbbb                               dfg                                                             bbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d
+ bbbbbbbbbb                               d g aaaaaaaaaa                                                             bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    aaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   hhhhhhhhh
+ i bbbbbbbbbbbbbbbbbbbbb               bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   aaaaa
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d k                                                                    bbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d k                                                                    bbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d k                                                            bbbbbbbbbbbbbb
+                                          d l                                                                   bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d   aaaaaaaaaaaaaaa
-                                          d                                                                        bbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb               d                                                                        bbbb
                                           d
                                           d
                                           d
@@ -89,8 +89,8 @@ d  rule
 e  needs bold
 f  accent
 g  needs
-h  quiet bold
-i  done bold
-j  text underline -> https://example.com/issues/12
+h  text underline -> https://example.com/issues/12
+i  quiet bold
+j  done bold
 k  done
 l  working

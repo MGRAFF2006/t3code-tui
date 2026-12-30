@@ -2,11 +2,14 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Pull requests   open, all projects                                                           2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ? fix(timer): keep the exact rest                                               scoreboard        #41   1h
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎! feat(display): names in 日本語 and Umlaute                                    scoreboard        #43   2h
- ? Which date format for the trai…  judo-club-site  19m │                  ✎ chore: update the build                                                       scoreboard        #38   1d
+ ▾ Pinned 1                                             │                  ? fix(timer): keep the exact rest                                               scoreboard        #41   1h
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎! feat(display): names in 日本語 and Umlaute                                    scoreboard        #43   2h
+                                                        │                  ✎ chore: update the build                                                       scoreboard        #38   1d
+ ▾ Active 8                                             │
+ ! Add keyboard control for penal…  scoreboard      11m │                  ▸ homelab could not be read
+ ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                  ▸ homelab could not be read
+ ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
  ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
@@ -44,20 +47,20 @@
                                                         │
                                                         │
                                                         │
-                                                        │
-                                                        │
-                                                        │
 ───────────────────────────────────────────── 9 threads │───────────────── 3 of 3 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  scoreboard  Pinned                                     │                  Waits for your review   kanako, branch feat/names
  ↑↓ move   Enter open   f filter   m actions   o other views   Esc back   b browser                                                                                                          ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbb                                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                               bbbbbbbbbb        bbb   bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkiiiiiiiikkkiiikki
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                  b bbbbbbbbbbbbbbbbbbbbbbb                                                       bbbbbbbbbb        bbb   bb
+ bbbbbbbbbb                                             d                  f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                               bbbbbbbbbb        bbb   bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkiiiiiiiikkkiiikki
+                                                        d                  b bbbbbbbbbbbbbbbbbbbbbbb                                                       bbbbbbbbbb        bbb   bb
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                  bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  l bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
@@ -66,9 +69,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

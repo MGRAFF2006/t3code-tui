@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads               2 machines offline │ Golden score timer drifts after a pause   scorebo… on homelab-dev   offline
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-▎○ Golden score timer drifts after…   now │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
+ ▾ Pinned 1                               │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
  ○ Größere Anzeige für 日本語 names…   1h │   the clock.
- ○ Add keyboard control for penalti…  11m │
- ○ Which date format for the traini…  19m │ ▸ Worked for 1m 20s                                                   13:42
+                                          │
+ ▾ Active 8                               │ ▸ Worked for 1m 20s                                                   13:42
+▎○ Golden score timer drifts after…   now │
+ ○ Add keyboard control for penalti…  11m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
+ ○ Which date format for the traini…  19m │   keyboard.
  ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
- ○ Plan the switch to ZFS mirrors      2d │   keyboard.
- ○ Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │ ± 1 file changed during this turn  +58 −0
-                                          │
-   Working, nothing known of 2 machines   │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
-                                          │   second off. Find out why and fix it. Leave the operator shortcuts
- ▸ Snoozed 1   ▸ Settled 61               │   as they are.
-                                          │
+ ○ Nightly backup check fails on pr…  43m │ ± 1 file changed during this turn  +58 −0
+ ○ Plan the switch to ZFS mirrors      2d │
+ ○ Move member list to server rende…   2h │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+ ○ Refactor the alert rules            1d │   second off. Find out why and fix it. Leave the operator shortcuts
+                                          │   as they are.
+   Working, nothing known of 2 machines   │
                                           │ ▸ Worked for 2m 31s                                                   14:05
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │   Fixed. The drift came from `useMatchClock`: it counted ticks, and the
                                           │   browser sends fewer of them while the tab is in the background. It now
                                           │   stores when the clock started:
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddd   eeeeeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-df                                    ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
+ dddddddddd                               c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
  f ddddddddddddddddddddddddddddddddd   dd c   aaaaaaaaaa
- f ddddddddddddddddddddddddddddddddd  ddd c
- f ddddddddddddddddddddddddddddddddd  ddd c d ddddddddddddddddd                                                   ddddd
- f ddddddddddddddddddddd               dd c
+                                          c
+ dddddddddd                               c d ddddddddddddddddd                                                   ddddd
+df                                    ddd c
  f ddddddddddddddddddddddddddddddddd  ddd c                                    gggggggggggggggggg
+ f ddddddddddddddddddddddddddddddddd  ddd c
+ f ddddddddddddddddddddd               dd c
+ f ddddddddddddddddddddddddddddddddd  ddd c d                                  hhhhii
  f dddddddddddddddddddddddddddddd      dd c
- f ddddddddddddddddddddddddddddddddd   dd c
- f dddddddddddddddddddddddd            dd c d                                  hhhhii
-                                          c
-   dddddddddddddddddddddddddddddddddddd   c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
-                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- ddddddddddd   dddddddddddd               c   aaaaaaaaaaaa
-                                          c
+ f ddddddddddddddddddddddddddddddddd   dd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+ f dddddddddddddddddddddddd            dd c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaa
+   dddddddddddddddddddddddddddddddddddd   c
                                           c d ddddddddddddddddd                                                   ddddd
-                                          c
+ ddddddddddd   dddddddddddd               c
                                           c                              ggggggggggggggg
                                           c
                                           c          aaaaaaaaaaaaaaaaaaaaaa

@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 6 lines
-▎! Golden score timer drifts after…   11m │   with a time zone. Two snapshots are therefore reported as missing
+ ▾ Pinned 1                               │   with a time zone. Two snapshots are therefore reported as missing
    Größere Anzeige für 日本語 names…   1h │   although they exist:
+                                          │
+ ▾ Active 8                               │   - `tank/vm@auto-2026-12-28_0300_CET`
+▎! Golden score timer drifts after…   11m │   - `tank/media@auto-2026-12-28_0300_CET`
  ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │   - `tank/vm@auto-2026-12-28_0300_CET`
- ○ Watch the restore run               5m │   - `tank/media@auto-2026-12-28_0300_CET`
+ ? Which date format for the traini…  19m │   I have changed the pattern in `check-backup.sh`. To prove it I need one
+ ○ Watch the restore run               5m │   real run against the backup host.
  ○ Nightly backup check fails on pr…  43m │
- ○ Plan the switch to ZFS mirrors      2d │   I have changed the pattern in `check-backup.sh`. To prove it I need one
-   Move member list to server rende…   2h │   real run against the backup host.
- ○ Refactor the alert rules            1d │
-                                          │ ! Pending Approval  Run this command? ────────────────────────── ↑ 20 above
-   Working, nothing known of laptop       │   step 21 --quiet && \
-                                          │   step 22 --quiet && \
- ▸ Snoozed 1   ▸ Settled 61               │   step 23 --quiet && \
-                                          │   step 24 --quiet && \
+ ○ Plan the switch to ZFS mirrors      2d │ ! Pending Approval  Run this command? ────────────────────────── ↑ 20 above
+   Move member list to server rende…   2h │   step 21 --quiet && \
+ ○ Refactor the alert rules            1d │   step 22 --quiet && \
+                                          │   step 23 --quiet && \
+   Working, nothing known of laptop       │   step 24 --quiet && \
                                           │   step 25 --quiet && \
-                                          │   step 26 --quiet && \
+ ▸ Snoozed 1   ▸ Settled 61               │   step 26 --quiet && \
                                           │   step 27 --quiet && \
                                           │   step 28 --quiet && \
                                           │   step 29 --quiet && \
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
-be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d   bbffffffffffffffffffffffffffffffffff
+be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbfffffffffffffffffffffffffffffffffffff
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbffffffffffffffffffffffffffffffffff
- g bbbbbbbbbbbbbbbbbbbbb               bb d   bbfffffffffffffffffffffffffffffffffffff
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                 fffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbb               bb d
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d                                 fffffffffffffffff
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d eeeeeeeeeeeeeeeeee                    dddddddddddddddddddddddddd bbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d eeeeeeeeeeeeeeeeee                    dddddddddddddddddddddddddd bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaaaaaaaaaa
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa
  bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaa
-                                          d   aaaaaaaaaaaaaaaaaaaa
-                                          d   aaaaaaaaaaaaaaaaaaaa
-                                          d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa

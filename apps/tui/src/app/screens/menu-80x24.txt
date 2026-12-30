@@ -2,8 +2,8 @@
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
-   ↓ 9 more, 2 need you
+ ▾ Pinned 1
+   ↓ 11 more, 2 need you
  ▸ Snoozed 1   ▸ Settled 61
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────────────────────────
 ▎  Settle thread                                                              s
@@ -27,8 +27,8 @@
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
-   bbbbbbbbbbdddddddddd
+ bbbbbbbbbb
+   bbbbbbbbbbbdddddddddd
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggig

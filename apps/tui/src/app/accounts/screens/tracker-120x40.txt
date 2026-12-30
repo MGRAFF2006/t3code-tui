@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Linear judo-club   homelab-dev                                2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Account
- ! Add keyboard control for penalti…  11m │   Signed in as                                           Someone, judo-club
- ? Which date format for the traini…  19m │   Another account
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   What each project reads
- ✓ Golden score timer drifts after…   30m │▎  scoreboard                                                            SCO
- ○ Plan the switch to ZFS mirrors      2d │   judo-club-site                                                    nothing
+ ▾ Pinned 1                               │   Account
+   Größere Anzeige für 日本語 names…   1h │   Signed in as                                           Someone, judo-club
+                                          │   Another account
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   What each project reads
+ ? Which date format for the traini…  19m │▎  scoreboard                                                            SCO
+ ○ Watch the restore run               5m │   judo-club-site                                                    nothing
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   Disconnect judo-club
+ ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Disconnect judo-club
+ ○ Refactor the alert rules            1d │
                                           │
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbbbbbbbbbbbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbb                                                    bbbbbbb
+ bbbbbbbbbb                               d   bbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ h bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbb                                                    bbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d
@@ -87,7 +87,7 @@ b  quiet
 c  woke
 d  rule
 e  needs bold
-f  quiet bold
-g  done bold
-h  accent on marked
-i  text on marked
+f  accent on marked
+g  text on marked
+h  quiet bold
+i  done bold

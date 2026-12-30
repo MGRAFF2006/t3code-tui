@@ -14,17 +14,17 @@ const SIZES = [
 
 const PAGES: Readonly<Record<string, ReadonlyArray<string>>> = {
   list: ["<down><down>"],
-  "list-open": ["<down>", "<enter>", "<escape>", "<end>", "<enter>"],
+  "list-open": ["<down><down>", "<enter>", "<escape>", "<end>", "<enter>"],
   filter: ["fjudo"],
-  approval: ["<down><enter>"],
-  question: ["<down><down><enter>"],
-  working: ["<down><down><down><enter>", "Zeig die Restzeit auch auf dem großen Display"],
-  reading: ["<down><down><down><down><down><enter><escape>"],
+  approval: ["<down><down><enter>"],
+  question: ["<down><down><down><enter>"],
+  working: ["<down><down><down><down><enter>", "Zeig die Restzeit auch auf dem großen Display"],
+  reading: ["<down><down><down><down><down><down><enter><escape>"],
   // Words of threads only: new commands would change the rest.
-  palette: ["<down><enter><ctrl+k>", "score"],
-  options: ["<down><down><down><down><down><enter><ctrl+o>", "<down>"],
+  palette: ["<down><down><enter><ctrl+k>", "score"],
+  options: ["<down><down><down><down><down><down><enter><ctrl+o>", "<down>"],
   new: ["<ctrl+n>"],
-  keys: ["<down><down><down><down><down><enter><escape>", "?"],
+  keys: ["<down><down><down><down><down><down><enter><escape>", "?"],
   snooze: ["z"],
   menu: ["m"],
   rename: ["r"],
@@ -78,7 +78,7 @@ describe("states of the connection", () => {
 
   it("keeps the thread readable while its machine is away", async () => {
     const test = createTestApp();
-    await test.play("<down><down><down><down><down><enter>");
+    await test.play("<down><down><down><down><down><down><enter>");
     test.client.fake.disconnect(test.client.overview.get().hosts[0]!.environmentId);
     await test.pass(0);
     await stored(test, "offline-80x24");
@@ -93,7 +93,7 @@ describe("states of the connection", () => {
 /** Where a diff, a file or a terminal goes: over the list, and beside the page before it when there is room. */
 it.each(SIZES.slice(1))("a wide page at %ix%i", async (columns, rows) => {
   const test = createTestApp({ size: [columns, rows] });
-  await test.play("<down><down><down><down><down><enter><escape>");
+  await test.play("<down><down><down><down><down><down><enter><escape>");
   test.app.push({
     key: "wide",
     place: "wide",

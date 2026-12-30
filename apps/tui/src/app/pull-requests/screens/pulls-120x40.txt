@@ -2,11 +2,14 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Pull requests   open, all projects                            2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │ ? fix(timer): keep the exact rest                scoreboard        #41   1h
- ! Add keyboard control for penalti…  11m │▎! feat(display): names in 日本語 and Umlaute     scoreboard        #43   2h
- ? Which date format for the traini…  19m │ ✎ chore: update the build                        scoreboard        #38   1d
+ ▾ Pinned 1                               │ ? fix(timer): keep the exact rest                scoreboard        #41   1h
+   Größere Anzeige für 日本語 names…   1h │▎! feat(display): names in 日本語 and Umlaute     scoreboard        #43   2h
+                                          │ ✎ chore: update the build                        scoreboard        #38   1d
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │ ▸ homelab could not be read
+ ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │ ▸ homelab could not be read
+ ○ Nightly backup check fails on pr…  43m │
  ✓ Golden score timer drifts after…   30m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
@@ -34,20 +37,20 @@
                                           │
                                           │
                                           │
-                                          │
-                                          │
-                                          │
 ─────────────────────────────── 9 threads │ 3 of 3 ─────────────────────────────────────────────────────────────────────
  scoreboard  Pinned                       │ Waits for your review   kanako, branch feat/names
  ↑↓ move   Enter open   f filter   m actions   o other views   Esc back   b browser                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbb                            eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                bbbbbbbbbb        bbb   bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiikkkkkkkkkkiiiiiiiikkkiiikki
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbb        bbb   bb
+ bbbbbbbbbb                               d f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                bbbbbbbbbb        bbb   bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiikkkkkkkkkkiiiiiiiikkkiiikki
+                                          d b bbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbb        bbb   bb
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  l bbbbbbbbbbbbbbbbbbbbb               bb d
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
@@ -56,9 +59,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

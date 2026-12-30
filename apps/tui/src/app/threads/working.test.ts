@@ -2,6 +2,7 @@ import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import type { ThreadRow } from "../../client/types.ts";
+import type { Settings } from "../settings.ts";
 import { createTestApp } from "../testing.ts";
 import { HOLD_MS } from "./working.ts";
 
@@ -9,6 +10,9 @@ import { HOLD_MS } from "./working.ts";
 const listOf = (
   statuses: ReadonlyArray<ThreadRow["status"]>,
   size: [number, number] = [80, 30],
+  /** More about the thread at this place. */
+  more: (index: number) => Partial<ThreadRow> = () => ({}),
+  settings: Partial<Settings> = {},
 ) => {
   const client = createFakeClient();
   const all = client.overview.get();
@@ -28,10 +32,11 @@ const listOf = (
     planReady: false,
     terminalRunning: false,
     runningSince: status === "working" ? 1_000 + index : null,
+    ...more(index),
   });
   let now = [...statuses];
   const overview = createSignal({ ...all, hosts, threads: now.map(row) });
-  const test = createTestApp({ client: { ...client, overview }, size });
+  const test = createTestApp({ client: { ...client, overview }, size, settings });
   return {
     test,
     become: async (index: number, status: ThreadRow["status"]) => {
@@ -131,4 +136,87 @@ it("Enter in the filter opens the first thread, also when the working ones are a
   await test.play("<enter>");
   expect(test.app.target()?.title).toBe("Watch the restore run");
   expect(test.app.page().places()).toContain("write");
+});
+
+const VEREIN = { id: "verein", name: "Verein" } as NonNullable<ThreadRow["group"]>;
+/** 0 and 1 are pinned, 2 and 3 a group. */
+const places = (index: number): Partial<ThreadRow> => ({
+  pinned: index < 2,
+  group: index === 2 || index === 3 ? VEREIN : null,
+});
+const parts = (text: string) =>
+  text
+    .split("\n")
+    .flatMap((line) => /^[ ▎]\s*[▾▸].*$/u.exec(line)?.[0].replace("▎", " ").trim() ?? [])
+    .filter((line) => !line.startsWith("▸ Settled"));
+
+it("every part has a heading that says how many are in it and how many work, and the sum is in the rule", async () => {
+  const { test, titles } = listOf(
+    ["working", "ready", "working", "ready", "input", "failed", "working", "working"],
+    [80, 30],
+    places,
+  );
+  expect(parts(test.screen.text())).toEqual([
+    "▾ Pinned 2, 1 working",
+    "▾ Active 4, 1 working",
+    "▾ Verein  2 threads, 1 working",
+    "▾ Working 2",
+  ]);
+  expect(test.screen.text()).toContain("4 working");
+  // The bar begins at a thread and not at a heading, and Home goes there again.
+  expect(test.app.target()).not.toBeNull();
+  await test.play("<home><home>");
+  expect(test.app.target()?.title).toBe("Thread 0");
+  // Closed, a part names first who waits.
+  await test.play("<down><down><enter>");
+  expect(titles()).toEqual(["Thread 0", "Thread 1", "Working 2", "Thread 7", "Thread 6"]);
+  expect(parts(test.screen.text())[1]).toBe("▸ Active 4, 1 needs you, 1 working");
+  // Whoever goes to a thread in it comes back to its part.
+  await test.play("<ctrl+g><escape><escape>");
+  await test.pass(1);
+  expect(test.screen.text()).toMatch(/▎▸ Active/u);
+});
+
+it("a closed part says what is new when nobody waits", async () => {
+  const { test } = listOf(["ready", "failed", "failed"], [80, 30], () => ({ pinned: false }));
+  await test.play("<home><up><enter>");
+  expect(parts(test.screen.text())).toEqual(["▸ Active 3, 2 failed"]);
+  expect(test.screen.text()).toContain("Working 0");
+});
+
+it("n and p go from part to part, and are in the hints from three on", async () => {
+  const { test } = listOf(["ready", "ready", "ready", "ready", "working"], [120, 30], places);
+  expect(test.screen.row(29)).toContain("n p part");
+  await test.play("<home>n");
+  expect(test.app.target()?.title).toBe("Thread 2");
+  await test.play("n");
+  expect(test.app.target()?.title).toBe("Thread 4");
+  await test.play("pp");
+  expect(test.app.target()?.title).toBe("Thread 0");
+  expect(listOf(["ready", "working"], [120, 30]).test.screen.row(29)).not.toContain("n p part");
+});
+
+it("without parts there are no headings, and in plain mode they are spoken in full", () => {
+  const all: ReadonlyArray<ThreadRow["status"]> = ["working", "ready", "working", "ready"];
+  const none = listOf(all, [80, 30], places, { listParts: "none" }).test.screen.text();
+  expect(parts(none)).toEqual(["▾ Verein  2 threads, 1 working"]);
+  const plain = listOf(all, [100, 30], places, { plain: true }).test.screen.text();
+  expect(plain).toContain("Pinned, 2 threads, 1 working, open");
+  expect(plain).toContain("Group Verein, 2 threads, 1 working, open");
+});
+
+it("in plain mode a number that only changes is not spoken again, but who needs somebody is", async () => {
+  const { test, become } = listOf(["ready", "ready", "working", "working"], [100, 30], undefined, {
+    plain: true,
+  });
+  await test.pass(5_000);
+  await test.play("<end>");
+  const spoken = async (index: number, status: ThreadRow["status"]) => {
+    const { length } = test.screen.frames;
+    await become(index, status);
+    await test.pass(2_000);
+    return test.screen.frames.slice(length).join("");
+  };
+  expect(await spoken(2, "ready")).not.toMatch(/\d threads|\d working/u);
+  expect(await spoken(0, "approval")).toContain("needs you");
 });

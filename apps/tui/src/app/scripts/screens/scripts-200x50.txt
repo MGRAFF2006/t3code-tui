@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Project scripts   scoreboard                                                                 2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  Test                                                                                           pnpm test
- ! Add keyboard control for penal…  scoreboard      11m │                    Set up                                                          in new worktrees          pnpm install …
- ? Which date format for the trai…  judo-club-site  19m │                    Dev server                                                                                      pnpm dev
- ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                    Offered by t3.json, not taken over
-   Golden score timer drifts afte…  scoreboard      30m │                    Lint                                                                                           pnpm lint
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    Prepare the board                                               in new worktrees  cp .env.example .env …
-   Move member list to server ren…  judo-club-site   2h │                    New script
+ ▾ Pinned 1                                             │                 ▎  Test                                                                                           pnpm test
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Set up                                                          in new worktrees          pnpm install …
+                                                        │                    Dev server                                                                                      pnpm dev
+ ▾ Active 8                                             │
+ ! Add keyboard control for penal…  scoreboard      11m │                    Offered by t3.json, not taken over
+ ? Which date format for the trai…  judo-club-site  19m │                    Lint                                                                                           pnpm lint
+ ○ Watch the restore run            homelab          5m │                    Prepare the board                                               in new worktrees  cp .env.example .env …
+ ○ Nightly backup check fails on…   homelab         43m │                    New script
+   Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
    Working, nothing known of laptop                     │
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaa   bbbbbbbbbb                                                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                                                                                    bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                                                                                                                    bbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb      bbb d                    bbbb                                                                                           bbbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbbbbbbbbbbbbbbbb                                               bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbbbbbbbbb
+ bbbbbbbbbb                                             d                 fggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                                                                                    bbbbbbbbbbbbbbbb          bbbbbbbbbbbbbb
+                                                        d                                                                                                                    bbbbbbbb
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbbb                                                                                           bbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbbbbbbbbbb                                               bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb      bbb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  i bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

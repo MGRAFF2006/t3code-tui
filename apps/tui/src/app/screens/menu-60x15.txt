@@ -1,7 +1,7 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
-   Größere Anzeige für 日本語 names…                     1h
+ ▾ Pinned 1
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────
 ▎  Settle thread                                          s
    Snooze thread                                          z
@@ -17,7 +17,7 @@
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
+ bbbbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeee
 fgghhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggig
                                                           b

@@ -28,7 +28,7 @@ it("stays on the page before when the next one cannot be opened, by key and by c
     .text()
     .split("\n")
     .findIndex((line) => line.includes("Golden"));
-  await test.play("<down><enter>");
+  await test.play("<down><down><enter>");
   expect(test.screen.text().replace(/\s+/gu, " ")).toContain(
     "because of a mistake in this client. Why stands in ~/last-crash.txt",
   );

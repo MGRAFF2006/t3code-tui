@@ -2,17 +2,17 @@
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1
    Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+
+ ▾ Active 8
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
  ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
  ○ Watch the restore run                  Offline           homelab          5m
  ○ Nightly backup check fails on proxmox  Offline           homelab         43m
  ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
  ○ Plan the switch to ZFS mirrors         Offline           homelab          2d
-   Move member list to server rendering                     judo-club-site   2h
- ○ Refactor the alert rules               Offline           homelab          1d
-
-   ↓ 1 more
+   ↓ 3 more
  ▸ Snoozed 1   ▸ Settled 61
  Snooze Größere Anzeige für 日… ────────────────────────────────────────────────
    1  In 1 hour     22:00
@@ -27,16 +27,16 @@
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
+
+ bbbbbbbbbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ffffffffffffff    bbbbbbbbbbbbbb  bbb
  g bbbbbbbbbbbbbbbbbbbbb                  bbbbbbb           bbbbbbb          bb
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbbbbbb         bbb
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  iiii              bbbbbbbbbb      bbb
  g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb           bbbbbbb          bb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
- g bbbbbbbbbbbbbbbbbbbbbbbb               bbbbbbb           bbbbbbb          bb
-
    bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee

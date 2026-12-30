@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Browser   Golden score timer drifts after a pause             2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Tabs
- ! Add keyboard control for penalti…  11m │▎● Scoreboard                                         http://localhost:5173/
- ? Which date format for the traini…  19m │ ✗ http://localhost:4000/                                       did not load
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Servers
-▎  Golden score timer drifts after…   30m │   vite                                                            port 5173
- ○ Plan the switch to ZFS mirrors      2d │   A program                      not of this thread               port 8080
-   Move member list to server rende…   2h │   New tab
+ ▾ Pinned 1                               │   Tabs
+   Größere Anzeige für 日本語 names…   1h │▎● Scoreboard                                         http://localhost:5173/
+                                          │ ✗ http://localhost:4000/                                       did not load
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   Servers
+ ? Which date format for the traini…  19m │   vite                                                            port 5173
+ ○ Watch the restore run               5m │   A program                      not of this thread               port 8080
+ ○ Nightly backup check fails on pr…  43m │   New tab
+▎  Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb             eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d j                                                              jjjjjjjjjjjj
- k bbbbbbbbbbbbbbbbbbbbb               bb d
+ bbbbbbbbbb                               d   bbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiih
+                                          d j                                                              jjjjjjjjjjjj
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ k bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbb                      bbbbbbbbbbbbbbbbbb
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbb
 b                                     bbb d
- k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbb                      bbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbb
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  k bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d

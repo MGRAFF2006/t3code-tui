@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Diagnostics   homelab-dev                                                                    2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎▲ homelab-dev: 16 things failed in the last day, 1 error in its log
+ ▾ Pinned 1                                             │                 ▎▲ homelab-dev: 16 things failed in the last day, 1 error in its log
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+                                                        │                    Processor  42 % of 8
+ ▾ Active 8                                             │                    Memory     12.0 GB of 34.4 GB
  ! Add keyboard control for penal…  scoreboard      11m │
- ? Which date format for the trai…  judo-club-site  19m │                    Processor  42 % of 8
- ○ Watch the restore run            homelab          5m │                    Memory     12.0 GB of 34.4 GB
- ○ Nightly backup check fails on…   homelab         43m │
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    What failed
- ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ The remote does not answer.                                                                    14×    3m
-   Move member list to server ren…  judo-club-site   2h │                  ▸ The usage limit is reached.                                                                     2×   50m
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Warnings
-   Working, nothing known of laptop                     │                  ▸ The checkpoint of a turn could not be written.                                               error    5m
-                                                        │                  ▸ The event loop was blocked for 380 ms.                                                 6×  warning   20m
- ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │                    What took long
+ ? Which date format for the trai…  judo-club-site  19m │                    What failed
+ ○ Watch the restore run            homelab          5m │                  ▸ The remote does not answer.                                                                    14×    3m
+ ○ Nightly backup check fails on…   homelab         43m │                  ▸ The usage limit is reached.                                                                     2×   50m
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Warnings
+   Move member list to server ren…  judo-club-site   2h │                  ▸ The checkpoint of a turn could not be written.                                               error    5m
+ ○ Refactor the alert rules         homelab          1d │                  ▸ The event loop was blocked for 380 ms.                                                 6×  warning   20m
+                                                        │
+   Working, nothing known of laptop                     │                    What took long
                                                         │                  ▸ Projection: rebuild                                                                          8.2 s    1h
-                                                        │                  ▸ Git: fetch                                                                                   5.0 s    3m
+ ▸ Snoozed 1   ▸ Settled 61                             │                  ▸ Git: fetch                                                                                   5.0 s    3m
                                                         │
                                                         │                    Programs T3 Code started
                                                         │                    claude                                                                            3m 41s   31 %   326 MB
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaa   bbbbbbbbbbb                                                                    eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fc aaaaaaaaaaa
+ bbbbbbbbbb                                             d                 fc aaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+                                                        d                    bbbbbbbbbbb
+ bbbbbbbbbb                                             d                    bbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    aaaaaaaaaaa
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                  b                                                                                                bbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                  b                                                                                                 bbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                    aaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                  b                                                                                            bbbbbbbbbbbbb
-                                                        d                  b                                                                                        bbbbbbbbbbbbbbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d                    aaaaaaaaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    aaaaaaaaaaa
+ g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                  b                                                                                                bbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                  b                                                                                                 bbbbbbbb
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                  b                                                                                            bbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                  b                                                                                        bbbbbbbbbbbbbbbbb
+                                                        d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    aaaaaaaaaaaaaa
                                                         d                  b                                                                                              bbbbbbbbbbb
-                                                        d                  b                                                                                              bbbbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                  b                                                                                              bbbbbbbbbbb
                                                         d
                                                         d                    aaaaaaaaaaaaaaaaaaaaaaaa
                                                         d

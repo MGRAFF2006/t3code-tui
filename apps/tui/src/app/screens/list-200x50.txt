@@ -2,9 +2,12 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                                                                                                               2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                                             │
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
- ! Add keyboard control for penal…  scoreboard      11m │
-▎? Which date format for the trai…  judo-club-site  19m │
+                                                        │
+ ▾ Active 8                                             │
+▎! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
  ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop                     │
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -48,14 +48,17 @@
                                                         │
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- judo-club-site  Awaiting Input                         │
+ scoreboard  Pending Approval  feat/penalty-keys        │
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze   ^N new thread   ^G next                                                                                                   ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                                                                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
-fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhd
+                                                        d
+ bbbbbbbbbb                                             d
+fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjhhhhhhjjjhd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  k bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
  l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
@@ -66,9 +69,6 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d
@@ -99,7 +99,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhd
                                                         d
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-               mmmmmmmmmmmmmmmm                         d
+           mmmmmmmmmmmmmmmmmmbbbbbbbbbbbbbbbbbbb        d
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb   aabbbbbbbbbbb   aabbbbb                                                                                                   abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold

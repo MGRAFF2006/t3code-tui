@@ -1,9 +1,9 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   laptop
+   Nothing is open here. This is laptop, your computer.
    Is your work on another machine?
-   homelab-dev                              laptop knows it
-   ↓ 4 more
+   ↓ 5 more
  ▸ Settled 61
  homelab-dev could not be connected ────────────────────────
    laptop got access for you, but http://homelab-dev:3773
@@ -17,8 +17,8 @@
  1 2 3 choose   Esc back                         ? all keys
 ------------------------------------------------------------
  aaaaaaa   bbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                            bbbbbbbbbbbbbbb
    bbbbbbbb
  bbbbbbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccc

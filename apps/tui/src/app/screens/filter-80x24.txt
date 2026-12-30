@@ -2,6 +2,7 @@
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
+ ▾ Active 2
 ▎? Which date format for the training c…  Awaiting Input    judo-club-site  19m
    Move member list to server rendering                     judo-club-site   2h
 
@@ -20,13 +21,13 @@
 
 
 
-
  Filter ─ n of m
  ❯ judo
  Enter open   Tab keep the filter   ↑↓ move   Esc clear         ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ bbbbbbbbbb
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkkkkkkkkkkkkhhkkkh
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
 
@@ -34,7 +35,6 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkkkkkkkkkkkkhhkkkh
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                        bbbbbbbbbbbbbb   bb
 
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
 
 
 

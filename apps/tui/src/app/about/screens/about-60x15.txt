@@ -1,9 +1,9 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
+ ▾ Pinned 1
    Größere Anzeige für 日本語 names…                     1h
- ! Add keyboard control for penalti…  Pending Approval  11m
-   ↓ 8 more, 1 needs you
+   ↓ 10 more, 2 need you
  ▸ Snoozed 1   ▸ Settled 61
  About ─────────────────────────────────────────────────────
    T3 Code in the terminal
@@ -17,24 +17,23 @@
  l licences   c copy for a report   b its page   Esc back
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+ bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeeeee  bbb
-   bbbbbbbbbbddddddddddd
+   bbbbbbbbbbbdddddddddd
  bbbbbbbbbbb   bbbbbbbbbbbb
- aaaaa fffffffffffffffffffffffffffffffffffffffffffffffffffff
+ aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
    bbbbbbbbbbbbb
    bbbbbbbbbbbbb
    bbbbbbbbbbbbb
-  ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ e bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  abbbbbbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
 c  woke
 d  needs bold
-e  needs
-f  rule
+e  rule

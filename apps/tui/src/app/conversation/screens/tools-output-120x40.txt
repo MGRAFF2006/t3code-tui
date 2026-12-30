@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-▎  Golden score timer drifts after…   now │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+ ▾ Pinned 1                               │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
    Größere Anzeige für 日本語 names…   1h │   second off. Find out why and fix it.
- ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │ ▾ Worked for 2m 31s                                                   14:05
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │ ▾ Read 6 files, ran 2 commands                                14:02     38s
- ○ Plan the switch to ZFS mirrors      2d │     Thought The clock may depend on requestAnimationFrame              6.1s
-   Move member list to server rende…   2h │     Read    src/clock/useMatchClock.ts                                 0.1s
- ○ Refactor the alert rules            1d │     Read    src/clock/useMatchClock.test.ts and 4 more                 0.4s
-                                          │▎  ✗ Ran     vp test run src/clock                                       21s
-   Working, nothing known of laptop       │▎    FAIL  useMatchClock > keeps time over a pause
-                                          │▎    expected 175000 to be 175412
- ▸ Snoozed 1   ▸ Settled 61               │▎        at clock.ts:1:7
-                                          │▎        at clock.ts:2:7
+                                          │
+ ▾ Active 8                               │ ▾ Worked for 2m 31s                                                   14:05
+▎  Golden score timer drifts after…   now │
+ ! Add keyboard control for penalti…  11m │ ▾ Read 6 files, ran 2 commands                                14:02     38s
+ ? Which date format for the traini…  19m │     Thought The clock may depend on requestAnimationFrame              6.1s
+ ○ Watch the restore run               5m │     Read    src/clock/useMatchClock.ts                                 0.1s
+ ○ Nightly backup check fails on pr…  43m │     Read    src/clock/useMatchClock.test.ts and 4 more                 0.4s
+ ○ Plan the switch to ZFS mirrors      2d │▎  ✗ Ran     vp test run src/clock                                       21s
+   Move member list to server rende…   2h │▎    FAIL  useMatchClock > keeps time over a pause
+ ○ Refactor the alert rules            1d │▎    expected 175000 to be 175412
+                                          │▎        at clock.ts:1:7
+   Working, nothing known of laptop       │▎        at clock.ts:2:7
                                           │▎        at clock.ts:3:7
-                                          │▎        at clock.ts:4:7
+ ▸ Snoozed 1   ▸ Settled 61               │▎        at clock.ts:4:7
                                           │▎        at clock.ts:5:7
                                           │▎        at clock.ts:6:7
                                           │▎        at clock.ts:7:7
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-b                                     bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+ bbbbbbbbbb                               d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d     bbbbbbbb                                                           bbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d     bbbbbbbb                                                           bbbb
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d     bbbbbbbb                                                           bbbb
-                                          dg  h bbbbbbbb                                                            bbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          d
+ bbbbbbbbbb                               d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+b                                     bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d     bbbbbbbb                                                           bbbb
+ f bbbbbbbbbbbbbbbbbbbbb               bb d     bbbbbbbb                                                           bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d     bbbbbbbb                                                           bbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb dg  h bbbbbbbb                                                            bbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb dg    bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       dg    bbbbbbbbbbbbbbbbbbb
+                                          dg    bbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               dg    bbbbbbbbbbbbbbbbbbb
-                                          dg    bbbbbbbbbbbbbbbbbbb
-                                          dg    bbbbbbbbbbbbbbbbbbb
-                                          dg    bbbbbbbbbbbbbbbbbbb
                                           dg    bbbbbbbbbbbbbbbbbbb
                                           dg    bbbbbbbbbbbbbbbbbbb
                                           dg    bbbbbbbbbbbbbbbbbbb

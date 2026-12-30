@@ -2,8 +2,11 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▎≡ Golden score timer drifts afte…  scoreboard      now │
+ ▾ Pinned 1                                             │
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
+                                                        │
+ ▾ Active 8                                             │
+▎≡ Golden score timer drifts afte…  scoreboard      now │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop                     │
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -53,8 +53,11 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+                                                        d
+ bbbbbbbbbb                                             d
+be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
@@ -66,9 +69,6 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

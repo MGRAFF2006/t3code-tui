@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Year summary   2026                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │▎  Your job in 2026: Air Traffic Controller
- ! Add keyboard control for penalti…  11m │▎  4,812 messages since 2026-01-12, 391 threads settled.
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │   Top 3 %: 11 agents at once, others usually 2
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   Messages a day
- ○ Plan the switch to ZFS mirrors      2d │   January    ────                                                        12
-   Move member list to server rende…   2h │   February   ───────────                                                 31
- ○ Refactor the alert rules            1d │   March      ─────────────────────                                       58
-                                          │   April      ────────────────                                            44
-   Working, nothing known of laptop       │   May        ──────────────────────────                                  73
-                                          │   June       ────────────────────────────────                            90
- ▸ Snoozed 1   ▸ Settled 61               │   July       ──────────────────────                                      61
-                                          │   August                                                         too little
+ ▾ Pinned 1                               │▎  Your job in 2026: Air Traffic Controller
+   Größere Anzeige für 日本語 names…   1h │▎  4,812 messages since 2026-01-12, 391 threads settled.
+                                          │
+ ▾ Active 8                               │   Top 3 %: 11 agents at once, others usually 2
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   Messages a day
+ ○ Watch the restore run               5m │   January    ────                                                        12
+ ○ Nightly backup check fails on pr…  43m │   February   ───────────                                                 31
+ ✓ Golden score timer drifts after…   30m │   March      ─────────────────────                                       58
+ ○ Plan the switch to ZFS mirrors      2d │   April      ────────────────                                            44
+   Move member list to server rende…   2h │   May        ──────────────────────────                                  73
+ ○ Refactor the alert rules            1d │   June       ────────────────────────────────                            90
+                                          │   July       ──────────────────────                                      61
+   Working, nothing known of laptop       │   August                                                         too little
                                           │   September  ──────────────────────────────                              84
-                                          │   October    ────────────────────────────────────────                   112
+ ▸ Snoozed 1   ▸ Settled 61               │   October    ────────────────────────────────────────                   112
                                           │   November   ───────────────────────────────────                         97
                                           │   December   ──────────────                                              40
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaa   bbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df              aaaa  ffffffffffffffffffffff
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df
+ bbbbbbbbbb                               df              aaaa  ffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df
+                                          d
+ bbbbbbbbbb                               d   aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- g bbbbbbbbbbbbbbbbbbbbb               bb d   aaaaaaaaa                 bbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   aaaaaaaaaaaaaa
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d              ffff
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d              fffffffffff
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d              fffffffffffffffffffff
-                                          d              ffffffffffffffff
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d              ffffffffffffffffffffffffff
-                                          d              ffffffffffffffffffffffffffffffff
- bbbbbbbbbbb   bbbbbbbbbbbb               d              ffffffffffffffffffffff
-                                          d   bbbbbb                                                         bbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aaaaaaaaaaaaaa
+ g bbbbbbbbbbbbbbbbbbbbb               bb d              ffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d              fffffffffff
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d              fffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d              ffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d              ffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d              ffffffffffffffffffffffffffffffff
+                                          d              ffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   bbbbbb                                                         bbbbbbbbbb
                                           d              ffffffffffffffffffffffffffffff
-                                          d              ffffffffffffffffffffffffffffffffffffffff
+ bbbbbbbbbbb   bbbbbbbbbbbb               d              ffffffffffffffffffffffffffffffffffffffff
                                           d              fffffffffffffffffffffffffffffffffff
                                           d              ffffffffffffff
                                           d

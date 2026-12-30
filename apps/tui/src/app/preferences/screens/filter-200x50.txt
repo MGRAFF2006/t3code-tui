@@ -2,13 +2,16 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Settings   This terminal                                                                     2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Alerts while the terminal is not in front
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎  Bell                                                                                                  on
- ? Which date format for the trai…  judo-club-site  19m │                    Notifications                                                                                        off
- ○ Watch the restore run            homelab          5m │                    When a thread needs you                                                                               on
- ○ Nightly backup check fails on…   homelab         43m │                    When a thread fails                                                                                   on
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    When a turn is done                                                                                   on
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    Progress in the tab                                                                                   on
+ ▾ Pinned 1                                             │                    Alerts while the terminal is not in front
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  Bell                                                                                                  on
+                                                        │                    Notifications                                                                                        off
+ ▾ Active 8                                             │                    When a thread needs you                                                                               on
+ ! Add keyboard control for penal…  scoreboard      11m │                    When a thread fails                                                                                   on
+ ? Which date format for the trai…  judo-club-site  19m │                    When a turn is done                                                                                   on
+ ○ Watch the restore run            homelab          5m │                    Progress in the tab                                                                                   on
+ ○ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
                                                         │
@@ -44,17 +47,17 @@
                                                         │
                                                         │
                                                         │
-                                                        │
-                                                        │
-                                                        │
 ───────────────────────────────────────────── 9 threads │───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────────── 6 of 56 ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaa   bbbbbbbbbbbbb                                                                     eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 fgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+ bbbbbbbbbb                                             d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+                                                        d
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  i bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
@@ -66,9 +69,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

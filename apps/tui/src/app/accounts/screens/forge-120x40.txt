@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ GitHub   homelab-dev                                          2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   github.com
- ! Add keyboard control for penalti…  11m │   Account                                             someone, as gh has it
- ? Which date format for the traini…  19m │   Used by T3                                                            yes
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Exceptions
- ✓ Golden score timer drifts after…   30m │▎  judo-club, all of it                                            judo-club
- ○ Plan the switch to ZFS mirrors      2d │   Add exception
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   What counts first
-                                          │   Token                                                                none
-   Working, nothing known of laptop       │   T3's app                                                    not signed in
-                                          │ ✓ gh                                                     someone, judo-club
- ▸ Snoozed 1   ▸ Settled 61               │   old-account                                  refused, sign in again there
-                                          │   Token for another address
+ ▾ Pinned 1                               │   github.com
+   Größere Anzeige für 日本語 names…   1h │   Account                                             someone, as gh has it
+                                          │   Used by T3                                                            yes
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   Exceptions
+ ? Which date format for the traini…  19m │▎  judo-club, all of it                                            judo-club
+ ○ Watch the restore run               5m │   Add exception
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   What counts first
+ ○ Plan the switch to ZFS mirrors      2d │   Token                                                                none
+   Move member list to server rende…   2h │   T3's app                                                    not signed in
+ ○ Refactor the alert rules            1d │ ✓ gh                                                     someone, judo-club
+                                          │   old-account                                  refused, sign in again there
+   Working, nothing known of laptop       │   Token for another address
                                           │
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaa   bbbbbbbbbbb                                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+ bbbbbbbbbb                               d   bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbbbbbbbbbbbbbb
+                                          d
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ h bbbbbbbbbbbbbbbbbbbbb               bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d j
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d j
+                                          d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d
@@ -87,8 +87,8 @@ b  quiet
 c  woke
 d  rule
 e  needs bold
-f  quiet bold
-g  done bold
-h  accent on marked
-i  text on marked
+f  accent on marked
+g  text on marked
+h  quiet bold
+i  done bold
 j  done

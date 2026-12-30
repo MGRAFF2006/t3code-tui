@@ -31,6 +31,8 @@ export interface Arrival {
       readonly isLed: boolean;
       /** The first rows, which lead to where something may be. null: the list has threads. */
       readonly first: (() => string | null) | null;
+      /** The closed part or group a thread is in. */
+      readonly behind: (key: string) => string | null;
     },
   ) => ListState;
 }
@@ -66,8 +68,14 @@ export function createArrival(app: App): Arrival {
         !app.overview().threads.some(({ key }) => key === beside)
       );
     },
-    place: (before, { list, height, isLed, first }) => {
+    place: (before, { list, height, isLed, first, behind }) => {
       let state = before;
+      /** Whether the bar is there now, or on the closed part it is in. */
+      const reach = (key: string) => {
+        const at = behind(key) ?? key;
+        state = markKey(state, list, height, at);
+        return state.mark === at;
+      };
       const firstWaits = () => waiting(app.overview())[0]?.key ?? null;
       if (!begun && list.body.length > 0) {
         begun = true;
@@ -87,16 +95,12 @@ export function createArrival(app: App): Arrival {
         wanted = waits;
         until = -Infinity;
       }
-      if (wanted !== null) {
-        state = markKey(state, list, height, wanted);
-        if (state.mark === wanted) wanted = null;
-      }
+      if (wanted !== null && reach(wanted)) wanted = null;
       // The mark goes along to a thread opened from elsewhere, so that Esc comes back to its row.
       const beside = app.openKey();
       if (beside !== followed) {
         // A thread that was just started can be open before its row is here.
-        if (beside !== null) state = markKey(state, list, height, beside);
-        if (beside === null || state.mark === beside) followed = beside;
+        if (beside === null || reach(beside)) followed = beside;
       }
       return state;
     },

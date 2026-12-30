@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                                             │
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
+                                                        │
+ ▾ Active 8                                             │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
  ○ Nightly backup check fails on…   homelab         43m │
 ▎  Golden score timer drifts afte…  scoreboard      30m │
- ○ Plan the switch to ZFS mirrors   homelab          2d │
-   Move member list to server ren…  judo-club-site   2h │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
+   Move member list to server ren…  judo-club-site   2h │                    it.
  ○ Refactor the alert rules         homelab          1d │
-                                                        │                  ❯ The golden score timer loses about a second every time the referee pauses. Find out why and fix    20:29
-   Working, nothing known of laptop                     │                    it.
-                                                        │
- ▸ Snoozed 1   ▸ Settled 61                             │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
-                                                        │
+                                                        │                    New since you left, 30m ago ────────────────────────────────────────────────────────────────────────────
+   Working, nothing known of laptop                     │
                                                         │                  ▸ Worked for 16s                                                                                     20:29
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
                                                         │                    that had already passed.
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+                                                        d
+ bbbbbbbbbb                                             d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
 b                                   bbbbbbbbbb      bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    aaa
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    aaa
-                                                        d
- bbbbbbbbbbb   bbbbbbbbbbbb                             d                    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                                        d
+                                                        d                    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d                  b bbbbbbbbbbbbbb                                                                                     bbbbb
-                                                        d
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d
                                                         d
                                                         d

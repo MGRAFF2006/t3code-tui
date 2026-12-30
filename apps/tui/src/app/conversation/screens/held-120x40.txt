@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 2 lines
-▎  Golden score timer drifts after…   now │
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │ ▸ Worked for 1m 20s                                                   13:42
+                                          │
+ ▾ Active 8                               │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
+▎  Golden score timer drifts after…   now │   keyboard.
  ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
- ○ Watch the restore run               5m │   keyboard.
- ○ Nightly backup check fails on pr…  43m │
- ○ Plan the switch to ZFS mirrors      2d │ ± 1 file changed during this turn  +58 −0                           ^D diff
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
-                                          │   second off. Find out why and fix it. Leave the operator shortcuts
-   Working, nothing known of laptop       │   as they are.
-                                          │
- ▸ Snoozed 1   ▸ Settled 61               │ ▸ Worked for 2m 31s                                                   14:05
-                                          │
+ ? Which date format for the traini…  19m │ ± 1 file changed during this turn  +58 −0                           ^D diff
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+ ○ Plan the switch to ZFS mirrors      2d │   second off. Find out why and fix it. Leave the operator shortcuts
+   Move member list to server rende…   2h │   as they are.
+ ○ Refactor the alert rules            1d │
+                                          │ ▸ Worked for 2m 31s                                                   14:05
+   Working, nothing known of laptop       │
                                           │   Fixed. The drift came from `useMatchClock`: it counted ticks, and the
-                                          │   browser sends fewer of them while the tab is in the background. It now
+ ▸ Snoozed 1   ▸ Settled 61               │   browser sends fewer of them while the tab is in the background. It now
                                           │   stores when the clock started:
                                           │
                                           │     const now = pausedAt ?? performance.now();
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
-b                                     bbb d
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+                                          d
+ bbbbbbbbbb                               d                                    ffffffffffffffffff
+b                                     bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    ffffffffffffffffff
- g bbbbbbbbbbbbbbbbbbbbb               bb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d b                                  hhhhii                           bbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
-                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaaaaaa
-                                          d
- bbbbbbbbbbb   bbbbbbbbbbbb               d b bbbbbbbbbbbbbbbbb                                                   bbbbb
-                                          d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b                                  gggghh                           bbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb               bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaa
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d                              fffffffffffffff
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d          aaaaaaaaaaaaaaaaaaaaaa
                                           d
                                           d     jjjjj
@@ -88,9 +88,9 @@ c  woke
 d  rule
 e  needs bold
 f  code
-g  quiet bold
-h  added
-i  removed
+g  added
+h  removed
+i  quiet bold
 j  keyword
 k  comment
 l  accent on marked

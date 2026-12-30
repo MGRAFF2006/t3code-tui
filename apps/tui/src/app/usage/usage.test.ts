@@ -49,7 +49,7 @@ it("takes a price for a model T3 knows none for, and gives it back", async () =>
     await test.play("k");
   await test.play("<enter>");
   expect(test.screen.text()).toContain("cost?");
-  await test.play("<down><down><down><down><down><enter>");
+  await test.play("<down><down><down><down><down><down><enter>");
   expect(test.screen.text()).toContain("It needs a price for input");
   await test.play("<up><up><up><up><up><enter>", "a lot<enter>");
   expect(test.screen.text()).toContain("Write a number like 0.30.");

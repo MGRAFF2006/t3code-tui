@@ -2,6 +2,7 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                                                                                                               2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Active 2                                             │
 ▎? Which date format for the trai…  judo-club-site  19m │
    Move member list to server ren…  judo-club-site   2h │
                                                         │
@@ -9,7 +10,6 @@
    Trainer-Login mit Passkeys prü…  judo-club-site   1d │
                                                         │
    ^K finds 60 older settled threads too                │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -53,6 +53,7 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                                                                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                                             d
 fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
                                                         d
@@ -60,7 +61,6 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhjjjhd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
                                                         d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                d
-                                                        d
                                                         d
                                                         d
                                                         d

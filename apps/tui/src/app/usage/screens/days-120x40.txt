@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Usage   Last 7 days                                           2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 11 lines
-   Größere Anzeige für 日本語 names…   1h │ ✗ quota.lan could not be read. What it said last stays.
+ ▾ Pinned 1                               │ ✗ quota.lan could not be read. What it said last stays.
+   Größere Anzeige für 日本語 names…   1h │
+                                          │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
+ ▾ Active 8                               │   history, and uses its Go key to check limits.
  ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
- ○ Watch the restore run               5m │   history, and uses its Go key to check limits.
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   Last 7 days
- ○ Plan the switch to ZFS mirrors      2d │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
-   Move member list to server rende…   2h │   subscriptions cost
- ○ Refactor the alert rules            1d │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
-                                          │   1.86M of that thinking
-   Working, nothing known of laptop       │
-                                          │ ○ Without laptop. This environment is not connected.
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │   By agent
+ ? Which date format for the traini…  19m │   Last 7 days
+ ○ Watch the restore run               5m │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
+ ○ Nightly backup check fails on pr…  43m │   subscriptions cost
+ ✓ Golden score timer drifts after…   30m │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
+ ○ Plan the switch to ZFS mirrors      2d │   1.86M of that thinking
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │ ○ Without laptop. This environment is not connected.
+                                          │
+   Working, nothing known of laptop       │   By agent
                                           │   Claude                                         70 %      130M      $86.80
-                                          │   Codex                                          28 %     52.1M      $34.72
+ ▸ Snoozed 1   ▸ Settled 61               │   Codex                                          28 %     52.1M      $34.72
                                           │   Pi                                              2 %     3.72M    no price
                                           │
                                           │   By model
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f
+ bbbbbbbbbb                               d f
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
- h bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   aaaaaaaaaaa
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   aaaaaaaaaaa                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbb
- h bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          d   bbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d b
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aaaaaaaaaaa
+ h bbbbbbbbbbbbbbbbbbbbb               bb d   aaaaaaaaaaa                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbbbbbbb
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d b
+                                          d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaa
+                                          d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d   aaaaaaaa
-                                          d
-                                          d
                                           d
                                           d
                                           d   aaaaaaaa

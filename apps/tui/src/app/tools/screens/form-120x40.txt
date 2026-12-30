@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Tools   homelab-dev                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Every agent here gets
- ! Add keyboard control for penalti…  11m │ ✓ docs                                                                Ready
- ? Which date format for the traini…  19m │ ? linear                                                      Not signed in
- ○ Watch the restore run               5m │ ✗ sqlite                                                             Failed
- ○ Nightly backup check fails on pr…  43m │   Add server
- ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │   Agents have by themselves
-   Move member list to server rende…   2h │ ✓ GitHub                                       Claude, Codex          Ready
- ○ Refactor the alert rules            1d │ ✓ old-search                                          Claude          Ready
+ ▾ Pinned 1                               │   Every agent here gets
+   Größere Anzeige für 日本語 names…   1h │ ✓ docs                                                                Ready
+                                          │ ? linear                                                      Not signed in
+ ▾ Active 8                               │ ✗ sqlite                                                             Failed
+ ! Add keyboard control for penalti…  11m │   Add server
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │   Agents have by themselves
+ ○ Nightly backup check fails on pr…  43m │ ✓ GitHub                                       Claude, Codex          Ready
+ ✓ Golden score timer drifts after…   30m │ ✓ old-search                                          Claude          Ready
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │ ▸ 2 skills, 1 off
+ ○ Refactor the alert rules            1d │
                                           │
-   Working, nothing known of laptop       │ ▸ 2 skills, 1 off
+   Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d f
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d g aaaaaa
- h bbbbbbbbbbbbbbbbbbbbb               bb d i aaaaaa
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbb
- j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
- h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f                                              bbbbbbbbbbbbb
- h bbbbbbbbbbbbbbbbbbbbbbbb            bb d f                                                     bbbbbb
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f
+                                          d g aaaaaa
+ bbbbbbbbbb                               d h aaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ i bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d f                                              bbbbbbbbbbbbb
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d f                                                     bbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d bbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d bbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d
@@ -89,8 +89,8 @@ d  rule
 e  needs bold
 f  done
 g  needs
-h  quiet bold
-i  failed
+h  failed
+i  quiet bold
 j  done bold
 k  accent on marked
 l  text on marked

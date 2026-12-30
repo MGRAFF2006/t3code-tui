@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 2 lines
-   Größere Anzeige für 日本語 names…   1h │
- ! Add keyboard control for penalti…  11m │   New since you left, 30m ago ─────────────────────────────────────────────
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │ ▸ Worked for 16s                                                      20:29
- ○ Nightly backup check fails on pr…  43m │
-▎  Golden score timer drifts after…   30m │   The drift came from restarting the interval on every resume. Each restart
- ○ Plan the switch to ZFS mirrors      2d │   dropped the part of a second that had already passed.
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   - `Timer` now stores the deadline and derives the rest from it.
-                                          │   - Pausing keeps the exact remainder in milliseconds.
-   Working, nothing known of laptop       │
-                                          │     export function remaining(timer: Timer, now: number) {
- ▸ Snoozed 1   ▸ Settled 61               │       return timer.pausedAt === null ? timer.deadline - now :
-                                          │   ↪ timer.deadline - timer.pausedAt;
-                                          │     }
+ ▾ Pinned 1                               │
+   Größere Anzeige für 日本語 names…   1h │   New since you left, 30m ago ─────────────────────────────────────────────
                                           │
+ ▾ Active 8                               │ ▸ Worked for 16s                                                      20:29
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   The drift came from restarting the interval on every resume. Each restart
+ ○ Watch the restore run               5m │   dropped the part of a second that had already passed.
+ ○ Nightly backup check fails on pr…  43m │
+▎  Golden score timer drifts after…   30m │   - `Timer` now stores the deadline and derives the rest from it.
+ ○ Plan the switch to ZFS mirrors      2d │   - Pausing keeps the exact remainder in milliseconds.
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │     export function remaining(timer: Timer, now: number) {
+                                          │       return timer.pausedAt === null ? timer.deadline - now :
+   Working, nothing known of laptop       │   ↪ timer.deadline - timer.pausedAt;
+                                          │     }
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │   Case        Before   After
                                           │   ──────────────────────────
                                           │   1 pause      0.9 s    0 ms
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                               d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddd
+                                          d
+ bbbbbbbbbb                               d b bbbbbbbbbbbbbb                                                      bbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb d b bbbbbbbbbbbbbb                                                      bbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ f bbbbbbbbbbbbbbbbbbbbb               bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
-b                                     bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+b                                     bbb d   bbggggggg                aaaaaaaa
+ f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbggggggg                aaaaaaaa
-                                          d   bb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d     hhhhhh hhhhhhhh
- bbbbbbbbbbb   bbbbbbbbbbbb               d       hhhhhh
-                                          d   bb
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d     hhhhhh hhhhhhhh
+                                          d       hhhhhh
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   bb
                                           d
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d   aaaa        aaaaaa   aaaaa
                                           d   dddddddddddddddddddddddddd
                                           d

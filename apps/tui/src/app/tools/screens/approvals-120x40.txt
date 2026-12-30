@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Without asking   homelab-dev                                  2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Permissions of new threads
- ! Add keyboard control for penalti…  11m │   homelab-dev                                                   Full access
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │▎▸ 2 projects as homelab-dev says
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   Always allowed, until taken back
- ○ Plan the switch to ZFS mirrors      2d │   Create T3 threads                                 scoreboard        Codex
-   Move member list to server rende…   2h │   Open a page in the preview browser                scoreboard        Codex
+ ▾ Pinned 1                               │   Permissions of new threads
+   Größere Anzeige für 日本語 names…   1h │   homelab-dev                                                   Full access
+                                          │
+ ▾ Active 8                               │▎▸ 2 projects as homelab-dev says
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   Always allowed, until taken back
+ ○ Watch the restore run               5m │   Create T3 threads                                 scoreboard        Codex
+ ○ Nightly backup check fails on pr…  43m │   Open a page in the preview browser                scoreboard        Codex
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   What an agent allows in its own settings is not known here.
+   Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
-                                          │   What an agent allows in its own settings is not known here.
+                                          │
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaa   bbbbbbbbbbb                                  eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               dfghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- f bbbbbbbbbbbbbbbbbbbbb               bb dghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d                                                     bbbbbbbbbb        bbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                     bbbbbbbbbb        bbbbb
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb               bb d                                                     bbbbbbbbbb        bbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                     bbbbbbbbbb        bbbbb
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d
@@ -87,8 +87,8 @@ b  quiet
 c  woke
 d  rule
 e  needs bold
-f  quiet bold
-g  accent on marked
-h  quiet on marked
-i  text on marked
+f  accent on marked
+g  quiet on marked
+h  text on marked
+i  quiet bold
 j  done bold

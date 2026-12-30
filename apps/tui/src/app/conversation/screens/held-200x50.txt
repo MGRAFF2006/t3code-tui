@@ -2,8 +2,11 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▎  Golden score timer drifts afte…  scoreboard      now │
+ ▾ Pinned 1                                             │
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
+                                                        │
+ ▾ Active 8                                             │
+▎  Golden score timer drifts afte…  scoreboard      now │
  ! Add keyboard control for penal…  scoreboard      11m │
  ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
@@ -11,13 +14,10 @@
  ○ Plan the switch to ZFS mirrors   homelab          2d │
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │
-                                                        │
+                                                        │                  ❯ Add a test for the hajime / matte buttons first, then we look at the clock.                        13:41
    Working, nothing known of laptop                     │
-                                                        │
- ▸ Snoozed 1   ▸ Settled 61                             │                  ❯ Add a test for the hajime / matte buttons first, then we look at the clock.                        13:41
-                                                        │
                                                         │                  ▸ Worked for 1m 20s                                                                                  13:42
-                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │                    Done. The buttons are covered in `controls.test.ts`, both by mouse and by keyboard.
                                                         │
                                                         │                  ± 1 file changed during this turn  +58 −0                                                          ^D diff
@@ -53,8 +53,11 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-b                                   bbbbbbbbbb      bbb d
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+                                                        d
+ bbbbbbbbbb                                             d
+b                                   bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
@@ -62,13 +65,10 @@ b                                   bbbbbbbbbb      bbb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d
+                                                        d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                        bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
-                                                        d
- bbbbbbbbbbb   bbbbbbbbbbbb                             d                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                        bbbbb
-                                                        d
                                                         d                  b bbbbbbbbbbbbbbbbb                                                                                  bbbbb
-                                                        d
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d                                                     gggggggggggggggggg
                                                         d
                                                         d                  b                                  hhhhii                                                          bbbbbbb

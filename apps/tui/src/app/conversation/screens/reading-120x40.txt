@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-▎✓ Golden score timer drifts after…   now │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
+ ▾ Pinned 1                               │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
    Größere Anzeige für 日本語 names…   1h │   the clock.
- ! Add keyboard control for penalti…  11m │
- ? Which date format for the traini…  19m │ ▸ Worked for 1m 20s                                                   13:42
+                                          │
+ ▾ Active 8                               │ ▸ Worked for 1m 20s                                                   13:42
+▎✓ Golden score timer drifts after…   now │
+ ! Add keyboard control for penalti…  11m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
+ ? Which date format for the traini…  19m │   keyboard.
  ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
- ○ Plan the switch to ZFS mirrors      2d │   keyboard.
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │ ± 1 file changed during this turn  +58 −0
-                                          │
-   Working, nothing known of laptop       │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
-                                          │   second off. Find out why and fix it. Leave the operator shortcuts
- ▸ Snoozed 1   ▸ Settled 61               │   as they are.
-                                          │
+ ○ Nightly backup check fails on pr…  43m │ ± 1 file changed during this turn  +58 −0
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+ ○ Refactor the alert rules            1d │   second off. Find out why and fix it. Leave the operator shortcuts
+                                          │   as they are.
+   Working, nothing known of laptop       │
                                           │   New since you left, 6h ago ──────────────────────────────────────────────
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │ ▸ Worked for 2m 31s                                                   14:05
                                           │
                                           │▎  Fixed. The drift came from `useMatchClock`: it counted ticks, and the
@@ -43,25 +43,25 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-bf aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
+ bbbbbbbbbb                               d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaa
+                                          d
+ bbbbbbbbbb                               d b bbbbbbbbbbbbbbbbb                                                   bbbbb
+bf aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                    gggggggggggggggggg
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d b bbbbbbbbbbbbbbbbb                                                   bbbbb
- g bbbbbbbbbbbbbbbbbbbbb               bb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                    hhhhhhhhhhhhhhhhhh
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d b                                  iiiijj
-                                          d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
-                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
- bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaa
-                                          d
+ h bbbbbbbbbbbbbbbbbbbbb               bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d b                                  iiiijj
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          d   aaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d   aaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddd
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d b bbbbbbbbbbbbbbbbb                                                   bbbbb
                                           d
-                                          dk                             hhhhhhhhhhhhhhh
+                                          dk                             ggggggggggggggg
                                           dk
                                           dk         aaaaaaaaaaaaaaaaaaaaaa
                                           dk
@@ -88,8 +88,8 @@ c  woke
 d  rule
 e  needs bold
 f  done bold
-g  quiet bold
-h  code
+g  code
+h  quiet bold
 i  added
 j  removed
 k  accent

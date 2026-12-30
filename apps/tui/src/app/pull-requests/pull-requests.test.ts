@@ -213,7 +213,7 @@ describe("issues", () => {
 });
 
 it("a thread links, watches and lets go of a pull request", async () => {
-  const test = await open([80, 24], "<down><down><down><down><down><enter>");
+  const test = await open([80, 24], "<down><down><down><down><down><down><enter>");
   await test.play("<ctrl+k>link a pull<enter>", "41<enter>");
   expect(said(test)).toContain("Linked.");
   await test.play("<ctrl+k>watch pull<enter>");

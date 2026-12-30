@@ -33,7 +33,9 @@ import { isWorking, place, type Placed, WORKING } from "./working.ts";
 import { isAway } from "./steady.ts";
 import {
   aboutThread,
+  foldBefore,
   groupKey,
+  isKeptOpen,
   matches,
   OLDER,
   SETTLED,
@@ -158,7 +160,7 @@ export function createThreadList(app: App): ThreadList {
       if (isEmpty && open.has(key) && olderNow().loading) return;
       if (isEmpty && !open.has(key) && olderNow().count > 0) loadOlder();
     }
-    if (key.startsWith("group:") || key === WORKING) {
+    if (isKeptOpen(key)) {
       const groups = new Set(closed);
       if (!groups.delete(key)) groups.add(key);
       closed = groups;
@@ -311,6 +313,8 @@ export function createThreadList(app: App): ThreadList {
   };
   const ticked = () => app.overview().threads.filter(({ key }) => ticks.has(key));
 
+  /** The parts in the order of the list, without the closed ones in the last row. */
+  const parts = () => list.body.filter((item) => item?.kind === "fold" && !item.inner);
   /** The first thread of the next part, or of this one. A closed part is marked itself. */
   const toPart = (by: 1 | -1, only?: string) => {
     hold.begin();
@@ -321,6 +325,11 @@ export function createThreadList(app: App): ThreadList {
       if (item.kind === "row") {
         if (part !== null) starts.push({ key: item.key, part });
         part = null;
+      } else if (item.kind === "fold" && item.inner) {
+        if (!item.open && part !== null) {
+          starts.push({ key: item.key, part });
+          part = null;
+        }
       } else {
         part = item.kind === "fold" ? item.key : "";
         if (item.kind === "fold" && !item.open) starts.push({ key: item.key, part });
@@ -351,7 +360,9 @@ export function createThreadList(app: App): ThreadList {
       const next = new Set(ticks);
       if (!next.delete(row.key)) next.add(row.key);
       ticks = next;
-      set(move(state, list, height, 1));
+      // On to the next thread, over the headings between.
+      const all = list.body.flatMap((item) => (item?.kind === "row" ? [item.key] : []));
+      set(markKey(state, list, height, all[all.indexOf(row.key) + 1] ?? row.key));
     },
     untick: (rows) => {
       const gone = new Set(rows.map(({ key }) => key));
@@ -410,6 +421,7 @@ export function createThreadList(app: App): ThreadList {
                   "page.filter",
                   "thread.settle",
                   ...(absent().length > 0 ? ["connect.machine"] : []),
+                  ...(parts().length > 2 ? [{ id: "page.jump", label: "part" }] : []),
                   "app.quit",
                   "thread.snooze",
                   "app.new",
@@ -456,6 +468,10 @@ export function createThreadList(app: App): ThreadList {
         height,
         isLed,
         first: first ? () => firstMark(app, known.get().machines) : null,
+        behind: (key) => {
+          const row = app.overview().threads.find((each) => each.key === key);
+          return row?.shelf === "active" ? foldBefore(row, app.settings(), placed, closed) : null;
+        },
       });
       if (list.body.length + list.pinned.length === 0) {
         for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())
@@ -570,10 +586,11 @@ export function createThreadList(app: App): ThreadList {
       jump: (by) => toPart(by),
       edge: (to) => {
         hold.begin();
+        const threads = list.body.filter((item) => item?.kind === "row");
+        const row = to === "start" ? threads[0] : threads.at(-1);
         // The end is the last thread. The folds below it are one more step away.
-        const last = list.body.findLast((item) => item?.kind === "row");
-        if (to === "end" && last?.kind === "row" && last.key !== state.mark)
-          set(markKey(state, list, height, last.key));
+        if (row && (to === "start" || row.key !== state.mark))
+          set(markKey(state, list, height, row.key));
         else set(move(state, list, height, to === "start" ? -Infinity : Infinity));
       },
       enter,

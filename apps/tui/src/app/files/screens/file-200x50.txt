@@ -2,9 +2,12 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads               laptop offline │ Golden score timer drifts after a pause   scoreboard on homelab-dev      │ timer.ts   scoreboard, src/timer                                       2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 n…   1h │                                                                          │    1  export function remaining(timer: Timer, now: number) {
- ! Add keyboard control for pen…  11m │                                                                          │▎   2    return timer.deadline - now;
- ? Which date format for the tr…  19m │                                                                          │    3  }
+ ▾ Pinned 1                           │                                                                          │    1  export function remaining(timer: Timer, now: number) {
+   Größere Anzeige für 日本語 n…   1h │                                                                          │▎   2    return timer.deadline - now;
+                                      │                                                                          │    3  }
+ ▾ Active 8                           │                                                                          │
+ ! Add keyboard control for pen…  11m │                                                                          │
+ ? Which date format for the tr…  19m │                                                                          │
  ○ Watch the restore run           5m │                                                                          │
  ○ Nightly backup check fails o…  43m │                                                                          │
 ▎  Golden score timer drifts af…  30m │                                                                          │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop   │                                                                          │
                                       │                                                                          │
  ▸ Snoozed 1   ▸ Settled 61           │                                                                          │
-                                      │                                                                          │
-                                      │                                                                          │
-                                      │                                                                          │
                                       │                                                                          │
                                       │                                                                          │
                                       │ ❯ The golden score timer loses about a second every time the       20:29 │
@@ -53,9 +53,12 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaa   ddddddddddddddddddddd                                       eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddd   dd c                                                                          cdddddddffffff ffffffff
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cgdddddd  ffffff
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cddddddd
+ dddddddddd                           c                                                                          cdddddddffffff ffffffff
+   ddddddddddddddddddddddddddddd   dd c                                                                          cgdddddd  ffffff
+                                      c                                                                          cddddddd
+ dddddddddd                           c                                                                          c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  h ddddddddddddddddddddd           dd c                                                                          c
  h ddddddddddddddddddddddddddddd  ddd c                                                                          c
 d                                 ddd c                                                                          c
@@ -66,9 +69,6 @@ d                                 ddd c                                         
    dddddddddddddddddddddddddddddddd   c                                                                          c
                                       c                                                                          c
  ddddddddddd   dddddddddddd           c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
                                       c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd c

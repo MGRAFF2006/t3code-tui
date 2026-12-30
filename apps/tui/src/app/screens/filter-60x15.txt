@@ -1,6 +1,7 @@
 60x15, cursor 7,13
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
+ ▾ Active 2
 ▎? Which date format for the traini…  Awaiting Input    19m
    Move member list to server rende…                     2h
  ▾ Snoozed 1
@@ -11,18 +12,17 @@
 
 
 
-
  Filter ─ n of m
  ❯ judo
  Enter open   Tab keep the filter   ↑↓ move   Esc clear
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+ bbbbbbbbbb
 efghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggiiiiiiiiiiiiiiggggjjjg
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
  bbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
 
 
 

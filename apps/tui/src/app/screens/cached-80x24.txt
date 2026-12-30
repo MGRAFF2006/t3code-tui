@@ -2,7 +2,10 @@
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           homelab-dev connecting   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1
 ▎  Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+
+ ▾ Active 7
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
  ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
    Nightly backup check fails on proxmox                    homelab         43m
@@ -18,16 +21,16 @@
 
 
 
-
-
-
  1 working ────────────────────────────────────────────────────────── 9 threads
  scoreboard  Opus 5.5  Pinned
- ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
+ ↑↓ move   Enter open   f filter   s settle   n p part   ^Q quit     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           bbbbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb
 efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggggfffffffggf
+
+ bbbbbbbbbb
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     hhhhhhhhhhhhhhhh  bbbbbbbbbb      bbb
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  hhhhhhhhhhhhhh    bbbbbbbbbbbbbb  bbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                    bbbbbbb         bbb
@@ -43,12 +46,9 @@ efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggggfffffffggf
 
 
 
-
-
-
  kkkkkkkkk dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
            bbbbbbbbbbbbbbbbbb
- aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb     abbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aaabbbbb   aabbbbb     abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -11,12 +11,12 @@ const row = (test: Test, title: string) =>
 
 it("groups ticked threads, closes the group without hiding who waits, and takes it apart again", async () => {
   const test = createTestApp({ size: [100, 30] });
-  await test.play("<down>vv", "mgroup<enter>Verein<enter>");
+  await test.play("<down><down>vv", "mgroup<enter>Verein<enter>");
   expect(test.screen.text()).toContain("▾ Verein");
-  await test.play("<home><down><enter>");
-  expect(test.screen.text()).toContain("▸ Verein, 2 threads, 2 need you");
+  await test.play("<home><down><down><enter>");
+  expect(test.screen.text()).toContain("▸ Verein  2 threads, 2 need you");
   await test.play("mungroup its<enter>");
-  expect(test.screen.text()).not.toContain("Verein,");
+  expect(test.screen.text()).not.toContain("Verein  ");
   await test.play("<ctrl+z>");
   expect(row(test, "Which date")?.group?.name).toBe("Verein");
 });
@@ -84,7 +84,11 @@ it("snoozes until a time that was typed", async () => {
 
 it("starts a thread in a group", async () => {
   const test = createTestApp({ size: [100, 30] });
-  await test.play("<down>vv", "mgroup<enter>Verein<enter>", "<home><down>mnew thread in<enter>");
+  await test.play(
+    "<down><down>vv",
+    "mgroup<enter>Verein<enter>",
+    "<home><down><down>mnew thread in<enter>",
+  );
   expect(test.screen.text()).toMatch(/Group +Verein/u);
   await test.play("Look around<enter>");
   await test.pass(0);

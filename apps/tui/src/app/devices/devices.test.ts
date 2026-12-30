@@ -42,7 +42,7 @@ it("turns devices on, and lets a machine use those of another computer", async (
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "m", "where devices<enter>");
   expect(test.screen.text()).toMatch(/They come from +This machine/u);
-  await test.play("<down><down><down><down><down><enter>", "<enter><enter>");
+  await test.play("<down><down><down><down><down><down><enter>", "<enter><enter>");
   expect(test.screen.text()).toContain("Write a name or an address");
   await test.play("me@studio<enter>", "<down><down><down><down><enter>");
   expect(test.screen.text()).toContain("It answers and has iOS simulators.");

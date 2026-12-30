@@ -5,6 +5,8 @@ import { stateOf } from "./state.ts";
 import { isAway } from "./steady.ts";
 
 export const WORKING = "fold:working";
+export const PINNED = "fold:pinned";
+export const ACTIVE = "fold:active";
 /** So long after the last key the rows stay where they are. */
 export const HOLD_MS = 1_000;
 

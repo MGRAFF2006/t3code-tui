@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Workflows   homelab-dev                                       2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │▎? Timer drifts after a pause                   issue-to-pr               1m
- ! Add keyboard control for penalti…  11m │ ▲ Check of 2026-12-29                        nightly-check               1m
- ? Which date format for the traini…  19m │ ● Export the results as CSV                    issue-to-pr               1m
- ○ Watch the restore run               5m │ ✓ Check of 2026-12-28                        nightly-check               1d
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   What starts them
- ○ Plan the switch to ZFS mirrors      2d │   issue-to-pr                                                webhook issues
-   Move member list to server rende…   2h │   nightly-check                                              daily at 03:00
- ○ Refactor the alert rules            1d │
-                                          │   Files: T3 runs the code of every file in this folder
-   Working, nothing known of laptop       │   hello.ts                                                          hello@1
-                                          │ ✗ nightly.ts                                 does not load  nightly-check@3
- ▸ Snoozed 1   ▸ Settled 61               │   New workflow
+ ▾ Pinned 1                               │▎? Timer drifts after a pause                   issue-to-pr               1m
+   Größere Anzeige für 日本語 names…   1h │ ▲ Check of 2026-12-29                        nightly-check               1m
+                                          │ ● Export the results as CSV                    issue-to-pr               1m
+ ▾ Active 8                               │ ✓ Check of 2026-12-28                        nightly-check               1d
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   What starts them
+ ○ Watch the restore run               5m │   issue-to-pr                                                webhook issues
+ ○ Nightly backup check fails on pr…  43m │   nightly-check                                              daily at 03:00
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Files: T3 runs the code of every file in this folder
+   Move member list to server rende…   2h │   hello.ts                                                          hello@1
+ ○ Refactor the alert rules            1d │ ✗ nightly.ts                                 does not load  nightly-check@3
+                                          │   New workflow
+   Working, nothing known of laptop       │
                                           │
-                                          │
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaa   bbbbbbbbbbb                                       eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d c aaaaaaaaaaaaaaaaaaa                        bbbbbbbbbbbbb               bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d k                                              bbbbbbbbbbb               bb
- l bbbbbbbbbbbbbbbbbbbbb               bb d m bbbbbbbbbbbbbbbbbbb                        bbbbbbbbbbbbb               bb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbb                                                bbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbb                                              bbbbbbbbbbbbbb
- l bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d                                                                     bbbbbbb
-                                          d o                                            ooooooooooooo  bbbbbbbbbbbbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbb
+ bbbbbbbbbb                               dfghiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhjjjjjjjjjjjhhhhhhhhhhhhhhhjjh
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d c aaaaaaaaaaaaaaaaaaa                        bbbbbbbbbbbbb               bb
+                                          d k                                              bbbbbbbbbbb               bb
+ bbbbbbbbbb                               d l bbbbbbbbbbbbbbbbbbb                        bbbbbbbbbbbbb               bb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbb                                                bbbbbbbbbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbb                                              bbbbbbbbbbbbbb
+ n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ m bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                     bbbbbbb
+ m bbbbbbbbbbbbbbbbbbbbbbbb            bb d o                                            ooooooooooooo  bbbbbbbbbbbbbbb
+                                          d   bbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
-                                          d
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d
                                           d
@@ -93,8 +93,8 @@ h  text on marked
 i  text bold on marked
 j  quiet on marked
 k  working
-l  quiet bold
-m  done
+l  done
+m  quiet bold
 n  done bold
 o  failed
 p  needs

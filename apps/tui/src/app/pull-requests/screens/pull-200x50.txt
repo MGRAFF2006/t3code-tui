@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  #41 fix(timer): keep the exact rest   scoreboard                                             2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎  Open  humunkulud wants to merge fix/golden-score into main                                            6h
- ! Add keyboard control for penal…  scoreboard      11m │                 ▎? Changes were requested, asked: kanako
- ? Which date format for the trai…  judo-club-site  19m │                 ▎  Labels  bug, timer
- ○ Watch the restore run            homelab          5m │
- ○ Nightly backup check fails on…   homelab         43m │                    The interval was made again on every resume.
+ ▾ Pinned 1                                             │                 ▎  Open  humunkulud wants to merge fix/golden-score into main                                            6h
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Changes were requested, asked: kanako
+                                                        │                 ▎  Labels  bug, timer
+ ▾ Active 8                                             │
+ ! Add keyboard control for penal…  scoreboard      11m │                    The interval was made again on every resume.
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │                    - `Timer` stores the deadline
+ ○ Nightly backup check fails on…   homelab         43m │                    - 48 tests pass
  ✓ Golden score timer drifts afte…  scoreboard      30m │
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    - `Timer` stores the deadline
-   Move member list to server ren…  judo-club-site   2h │                    - 48 tests pass
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    Closes #12.
-   Working, nothing known of laptop                     │
-                                                        │                    💙 1
- ▸ Snoozed 1   ▸ Settled 61                             │
-                                                        │                  ▸ 2 checks, all passed
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Closes #12.
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │                    💙 1
                                                         │
-                                                        │                  ▸ 2 commits
+   Working, nothing known of laptop                     │                  ▸ 2 checks, all passed
+                                                        │
+ ▸ Snoozed 1   ▸ Settled 61                             │                  ▸ 2 commits
                                                         │                  ± Changed 4 files  +7 −4                                                                           ^D diff
                                                         │                  ≡ Review guide, 3 stops                                                          from before the last push
                                                         │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                             eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 f  ggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                            bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                 fh                       bbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                 f  bbbbbbbbbbbbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
+ bbbbbbbbbb                                             d                 f  ggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                            bb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fh                       bbbbbbbbbbbbbbb
+                                                        d                 f  bbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                                             d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ i bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbjjjjjjj            aaaaaaaa
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d                    bb
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbjjjjjjj            aaaaaaaa
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bb
- i bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
+ i bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                    bbbb
                                                         d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
-                                                        d                    bbbb
- bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d                  b bbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                  b bbbbbbbbbbbbbbbbbbbb
                                                         d
-                                                        d                  b bbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                  b bbbbbbbbb
                                                         d                  b                  kkkll                                                                           bbbbbbb
                                                         d                  b                                                                                bbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d

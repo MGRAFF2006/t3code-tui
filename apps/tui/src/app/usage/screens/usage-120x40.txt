@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Usage   Last 7 days                                           2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Limits
- ! Add keyboard control for penalti…  11m │▎  Claude, session                             62 %   resets 23:05
- ? Which date format for the traini…  19m │▎  Claude, weekly    faster than the time      81 %   resets Friday 21:00
- ○ Watch the restore run               5m │▎  Claude, opus weekly                         24 %   resets Friday 21:00
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │ ▲ Codex, session                           used up   resets 21:40
- ○ Plan the switch to ZFS mirrors      2d │   Codex, weekly     faster than the time      55 %   resets Saturday 21:00
-   Move member list to server rende…   2h │   1 reset credit banked · next expires in 12d 0h
- ○ Refactor the alert rules            1d │
-                                          │   Cursor: Could not read limits.
-   Working, nothing known of laptop       │
-                                          │ ✗ quota.lan could not be read. What it said last stays.
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
-                                          │   history, and uses its Go key to check limits.
+ ▾ Pinned 1                               │   Limits
+   Größere Anzeige für 日本語 names…   1h │▎  Claude, session                             62 %   resets 23:05
+                                          │▎  Claude, weekly    faster than the time      81 %   resets Friday 21:00
+ ▾ Active 8                               │▎  Claude, opus weekly                         24 %   resets Friday 21:00
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │ ▲ Codex, session                           used up   resets 21:40
+ ○ Watch the restore run               5m │   Codex, weekly     faster than the time      55 %   resets Saturday 21:00
+ ○ Nightly backup check fails on pr…  43m │   1 reset credit banked · next expires in 12d 0h
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Cursor: Could not read limits.
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │ ✗ quota.lan could not be read. What it said last stays.
                                           │
+   Working, nothing known of laptop       │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
+                                          │   history, and uses its Go key to check limits.
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │   Last 7 days
                                           │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
                                           │   subscriptions cost
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df                                                  bbbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb df                    bbbbbbbbbbbbbbbbbbbbbbbcccccccbbbbbbbbbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbb               bb df                                                  bbbbbbbbbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d c                                          iiiiiiibbbbbbbbbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d                     bbbbbbbbbbbbbbbbbbbbbbb       bbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d i
- bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
-                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   aaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb df                                                  bbbbbbbbbbbbbbbbbbbbbbbbb
+                                          df                    bbbbbbbbbbbbbbbbbbbbbbbcccccccbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               df                                                  bbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d c                                          gggggggbbbbbbbbbbbbbbbbbbbbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbb               bb d                     bbbbbbbbbbbbbbbbbbbbbbb       bbbbbbbbbbbbbbbbbbbbbbbbb
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d g
                                           d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d   aaaaaaaaaaa
                                           d   aaaaaaaaaaa                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d   bbbbbbbbbbbbbbbbbb
@@ -88,7 +88,7 @@ c  woke
 d  rule
 e  needs bold
 f  accent
-g  quiet bold
-h  done bold
-i  failed
+g  failed
+h  quiet bold
+i  done bold
 j  needs

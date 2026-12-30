@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Tools   scoreboard on homelab-dev                             2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Only agents in scoreboard get
- ! Add keyboard control for penalti…  11m │   bouts                                                                  On
- ? Which date format for the traini…  19m │   Add server
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Every agent on homelab-dev gets
- ✓ Golden score timer drifts after…   30m │ ✓ docs                                                                Ready
- ○ Plan the switch to ZFS mirrors      2d │▎  linear                                                     Off, only here
-   Move member list to server rende…   2h │ ✗ sqlite                                                             Failed
+ ▾ Pinned 1                               │   Only agents in scoreboard get
+   Größere Anzeige für 日本語 names…   1h │   bouts                                                                  On
+                                          │   Add server
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   Every agent on homelab-dev gets
+ ? Which date format for the traini…  19m │ ✓ docs                                                                Ready
+ ○ Watch the restore run               5m │▎  linear                                                     Off, only here
+ ○ Nightly backup check fails on pr…  43m │ ✗ sqlite                                                             Failed
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │ ▸ 2 skills, 1 off, 1 of them only here
+   Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
-                                          │ ▸ 2 skills, 1 off, 1 of them only here
+                                          │
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
-                                          │
-                                          │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                             eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbb
- f bbbbbbbbbbbbbbbbbbbbb               bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d h
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb dijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkj
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d l aaaaaa
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d   bbbbbbbbbb
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d f
+ g bbbbbbbbbbbbbbbbbbbbb               bb dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjji
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d k aaaaaa
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d
                                           d
                                           d
                                           d
@@ -87,10 +87,10 @@ b  quiet
 c  woke
 d  rule
 e  needs bold
-f  quiet bold
-g  done bold
-h  done
-i  accent on marked
-j  text on marked
-k  text bold on marked
-l  failed
+f  done
+g  quiet bold
+h  accent on marked
+i  text on marked
+j  text bold on marked
+k  failed
+l  done bold

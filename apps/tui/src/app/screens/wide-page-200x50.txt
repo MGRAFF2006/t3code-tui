@@ -2,7 +2,10 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads               laptop offline │ Golden score timer drifts after a pause   scoreboard on homelab-dev      │ Turn changes   2 files                                                 2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 n…   1h │                                                                          │   src/clock/useMatchClock.ts
+ ▾ Pinned 1                           │                                                                          │   src/clock/useMatchClock.ts
+   Größere Anzeige für 日本語 n…   1h │                                                                          │
+                                      │                                                                          │
+ ▾ Active 8                           │                                                                          │
  ! Add keyboard control for pen…  11m │                                                                          │
  ? Which date format for the tr…  19m │                                                                          │
  ○ Watch the restore run           5m │                                                                          │
@@ -15,9 +18,6 @@
    Working, nothing known of laptop   │                                                                          │
                                       │                                                                          │
  ▸ Snoozed 1   ▸ Settled 61           │                                                                          │
-                                      │                                                                          │
-                                      │                                                                          │
-                                      │                                                                          │
                                       │                                                                          │
                                       │                                                                          │
                                       │ ❯ The golden score timer loses about a second every time the       20:29 │
@@ -53,7 +53,10 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddddddddddddddddd      c aaaaaaaaaaaa   ddddddd                                                 eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ dddddddddd                           c                                                                          c
    ddddddddddddddddddddddddddddd   dd c                                                                          c
+                                      c                                                                          c
+ dddddddddd                           c                                                                          c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c
  f ddddddddddddddddddddd           dd c                                                                          c
@@ -66,9 +69,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    dddddddddddddddddddddddddddddddd   c                                                                          c
                                       c                                                                          c
  ddddddddddd   dddddddddddd           c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
-                                      c                                                                          c
                                       c                                                                          c
                                       c                                                                          c
                                       c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ddddd c

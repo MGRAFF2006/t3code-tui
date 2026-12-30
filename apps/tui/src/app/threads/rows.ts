@@ -10,7 +10,7 @@ import { age, count, moment } from "../format.ts";
 import type { ListColumn, Settings } from "../settings.ts";
 import { stateIcon, stateOf, type ThreadState } from "./state.ts";
 import { isAway } from "./steady.ts";
-import { isWorking, type Placed, WORKING } from "./working.ts";
+import { ACTIVE, isWorking, PINNED, type Placed, WORKING } from "./working.ts";
 
 const WORDS = 16;
 const PROJECT = 14;
@@ -31,22 +31,72 @@ export const OLDER = "fold:older";
 export const groupKey = ({ group, pinned }: Pick<ThreadRow, "group" | "pinned">) =>
   group ? `group:${pinned ? "pinned" : "active"}:${group.id}` : null;
 
-/** `3 threads, 1 needs you`: what a closed group must not hide. */
-function groupWords(members: ReadonlyArray<ThreadRow>, overview: Overview): string {
-  const states = members.map((row) => stateOf(row, overview));
+/** What is new, the worst first. */
+const NEWS = ["Failed", "Not sent", "Limited", "Interrupted", "Woke", "Not sent yet", "Done"];
+
+/** `, 2 need you, 1 working`: how many work, and what a closed part must not hide. */
+function aboutPart(
+  members: ReadonlyArray<ThreadRow>,
+  overview: Overview,
+  open: boolean,
+): ReadonlyArray<Span> {
+  const states = open ? [] : members.map((row) => stateOf(row, overview));
   const calling = states.filter(({ calls }) => calls).length;
-  const loud = states.find((state) => state.loud);
-  const working = states.some(({ symbol }) => symbol === "working");
-  const more =
-    calling > 0
-      ? `${calling} ${calling === 1 ? "needs" : "need"} you`
-      : working
-        ? "working"
-        : (loud?.words.toLowerCase() ?? "");
-  return [count(members.length, "thread"), more].filter(Boolean).join(", ");
+  const news = NEWS.map((words) => states.filter((state) => state.words === words)).find(
+    ({ length }) => length > 0,
+  );
+  const working = members.filter((row) => isWorking(row, overview)).length;
+  const found: ReadonlyArray<Span> = [
+    ...(calling > 0
+      ? [inked(`${calling} ${calling === 1 ? "needs" : "need"} you`, "needs", { bold: true })]
+      : news
+        ? [inked(`${news.length} ${news[0]!.words.toLowerCase()}`, news[0]!.ink)]
+        : []),
+    ...(working > 0 ? [inked(`${working} working`, "working")] : []),
+  ];
+  return found.flatMap((span) => [quiet(", "), span]);
 }
 
-export type Look = Pick<Settings, "listColumns" | "listOrder" | "listParts" | "hiddenTags">;
+/** A row above the threads of a part. Spoken, its number says what it counts. */
+const partName = (name: string, threads: number, look: Look) =>
+  look.plain ? `${name}, ${count(threads, "thread")}` : `${name} ${threads}`;
+
+const PROJECT_PART = "fold:project:";
+/** Whether a fold is open until somebody closes it, and stays as it was left. */
+export const isKeptOpen = (key: string): boolean =>
+  key === PINNED ||
+  key === ACTIVE ||
+  key === WORKING ||
+  key.startsWith("group:") ||
+  key.startsWith(PROJECT_PART);
+
+/** The part an open thread stands in when it does not work. null: the list has no parts. */
+const partOf = (row: ThreadRow, look: Look): string | null => {
+  if (look.listParts === "none") return null;
+  if (row.pinned) return PINNED;
+  return look.listParts === "project"
+    ? `${PROJECT_PART}${row.projectTitle || "No project"}`
+    : ACTIVE;
+};
+
+/** The closed fold an open thread is behind. */
+export function foldBefore(
+  row: ThreadRow,
+  look: Look,
+  placed: Placed,
+  closed: ReadonlySet<string>,
+): string | null {
+  const isApart = placed.working.some(({ key }) => key === row.key);
+  const part = isApart ? WORKING : partOf(row, look);
+  if (part !== null && closed.has(part)) return part;
+  const group = groupKey(row);
+  return group !== null && closed.has(group) ? group : null;
+}
+
+export type Look = Pick<
+  Settings,
+  "listColumns" | "listOrder" | "listParts" | "hiddenTags" | "plain"
+>;
 
 export interface Shown {
   readonly look: Look;
@@ -213,41 +263,55 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
   const isFound = (row: ThreadRow) => !filtered || matches(row, query, overview);
   const shelf = (name: ThreadRow["shelf"]) =>
     overview.threads.filter((row) => row.shelf === name && isFound(row));
-  /** Pinned ones stay on top of all parts. */
-  const partOf = (row: ThreadRow): string =>
-    row.pinned || look.listParts !== "project" ? "" : row.projectTitle || "No project";
-  const rest = [...Map.groupBy(placed.rest.filter(isFound), partOf)]
-    .toSorted(([a], [b]) => Number(a !== "") - Number(b !== ""))
-    .flatMap(([, members]) => members);
+  const rowOf = (row: ThreadRow) => toRow(row, overview, hosts, now, ticked, look);
+  const isOpen = (key: string) => filtered || !closed.has(key);
+  const rest = placed.rest.filter(isFound);
   const items: Array<Item> = [];
-  let group: string | null = null;
-  let part = "";
-  for (const row of rest) {
-    if (partOf(row) !== part) {
-      part = partOf(row);
-      group = null;
-      items.push({ kind: "heading", text: part });
+  // Pinned ones stay on top of all parts.
+  const parts = [...Map.groupBy(rest, (row) => partOf(row, look))].toSorted(
+    ([a], [b]) => Number(b === PINNED) - Number(a === PINNED),
+  );
+  for (const [part, members] of parts) {
+    if (part !== null) {
+      const name =
+        part === PINNED ? "Pinned" : part === ACTIVE ? "Active" : part.slice(PROJECT_PART.length);
+      items.push({
+        kind: "fold",
+        key: part,
+        label: partName(name, members.length, look),
+        words: aboutPart(members, overview, isOpen(part)),
+        open: isOpen(part),
+        stays: true,
+      });
+      if (!isOpen(part)) continue;
     }
-    const mark = row.group;
-    const key = mark && groupKey(row);
-    if (key !== null && key !== group) {
-      const members = rest.filter(
-        (each) => each.group && groupKey(each) === key && partOf(each) === part,
-      );
-      const isOpen = filtered || !closed.has(key);
+    const groups = Map.groupBy(members, groupKey);
+    const begun = new Set<string>();
+    for (const row of members) {
+      const key = groupKey(row);
+      if (key === null) {
+        items.push(rowOf(row));
+        continue;
+      }
+      if (begun.has(key)) continue;
+      begun.add(key);
+      const together = groups.get(key)!;
+      const threads = count(together.length, "thread");
+      const { name } = row.group!;
       items.push({
         kind: "fold",
         key,
-        label: isOpen ? mark!.name : `${mark!.name}, ${groupWords(members, overview)}`,
-        open: isOpen,
+        label: look.plain ? `Group ${name}, ${threads}` : name,
+        words: [
+          ...(look.plain ? [] : [quiet(`  ${threads}`)]),
+          ...aboutPart(together, overview, isOpen(key)),
+        ],
+        open: isOpen(key),
+        inner: true,
       });
+      if (isOpen(key))
+        items.push(...together.map(rowOf).map((each) => ({ ...each, title: `  ${each.title}` })));
     }
-    // What stands below a group and is none of it needs a line between, or it would look like a part of it.
-    if (key === null && group !== null) items.push({ kind: "heading", text: "" });
-    group = key;
-    if (key !== null && !filtered && closed.has(key)) continue;
-    const shownRow = toRow(row, overview, hosts, now, ticked, look);
-    items.push(key === null ? shownRow : { ...shownRow, title: `  ${shownRow.title}` });
   }
   const add = (
     key: string,
@@ -256,16 +320,16 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     more = 0,
   ) => {
     if (kept.length + more === 0) return;
-    const isOpen = filtered || open.has(key);
-    items.push({ kind: "fold", key, label: label(kept.length + more), open: isOpen });
-    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now, ticked, look)));
+    const isShown = filtered || open.has(key);
+    items.push({ kind: "fold", key, label: label(kept.length + more), open: isShown });
+    if (isShown) items.push(...kept.map(rowOf));
   };
   const working = placed.working.filter(isFound);
   if (working.length > 0) {
-    const isOpen = filtered || !closed.has(WORKING);
-    const label = `Working ${working.length}`;
-    items.push({ kind: "fold", key: WORKING, label, open: isOpen, ink: "working" });
-    if (isOpen) items.push(...working.map((row) => toRow(row, overview, hosts, now, ticked, look)));
+    const label = partName("Working", working.length, look);
+    const shownNow = isOpen(WORKING);
+    items.push({ kind: "fold", key: WORKING, label, open: shownNow, ink: "working", stays: true });
+    if (shownNow) items.push(...working.map(rowOf));
   } else if (
     !filtered &&
     look.listParts === "working" &&
@@ -274,15 +338,15 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
   )
     // That no agent works is an answer. A part that is missing would be a question.
     items.push({ kind: "heading", text: `Working${unknownOf(overview)}` });
-  add(HIDDEN, (number) => `Hidden by tags ${number}`, placed.hidden.filter(isFound));
-  add(SNOOZED, (number) => `Snoozed ${number}`, shelf("snoozed"));
+  add(HIDDEN, (number) => partName("Hidden by tags", number, look), placed.hidden.filter(isFound));
+  add(SNOOZED, (number) => partName("Snoozed", number, look), shelf("snoozed"));
   const more = filtered ? 0 : older.count;
   const hasSettled = shelf("settled").length > 0;
   // Those that are still on the machine take a moment, and the line that was pressed is where somebody looks.
   const isWaiting = older.loading && open.has(SETTLED) && !hasSettled;
   add(
     SETTLED,
-    (number) => `Settled ${number}${isWaiting ? ", loading" : ""}`,
+    (number) => `${partName("Settled", number, look)}${isWaiting ? ", loading" : ""}`,
     shelf("settled"),
     more,
   );

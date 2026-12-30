@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Settings   This terminal                                      2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 28 lines
-   Größere Anzeige für 日本語 names…   1h │   Alerts while the terminal is not in front
- ! Add keyboard control for penalti…  11m │▎  Bell                                                                   on
- ? Which date format for the traini…  19m │   Notifications                                                         off
- ○ Watch the restore run               5m │   When a thread needs you                                                on
- ○ Nightly backup check fails on pr…  43m │   When a thread fails                                                    on
- ✓ Golden score timer drifts after…   30m │   When a turn is done                                                    on
- ○ Plan the switch to ZFS mirrors      2d │   Progress in the tab                                                    on
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Pages
-                                          │   Links to pull requests open                                          here
-   Working, nothing known of laptop       │   Subagents and side chats open                                in its place
-                                          │   Changes after a turn                                          stay closed
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │   Asking
+ ▾ Pinned 1                               │   Alerts while the terminal is not in front
+   Größere Anzeige für 日本語 names…   1h │▎  Bell                                                                   on
+                                          │   Notifications                                                         off
+ ▾ Active 8                               │   When a thread needs you                                                on
+ ! Add keyboard control for penalti…  11m │   When a thread fails                                                    on
+ ? Which date format for the traini…  19m │   When a turn is done                                                    on
+ ○ Watch the restore run               5m │   Progress in the tab                                                    on
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   Pages
+ ○ Plan the switch to ZFS mirrors      2d │   Links to pull requests open                                          here
+   Move member list to server rende…   2h │   Subagents and side chats open                                in its place
+ ○ Refactor the alert rules            1d │   Changes after a turn                                          stay closed
+                                          │
+   Working, nothing known of laptop       │   Asking
                                           │   Ask before                                                         2 of 4
-                                          │   ^Q quits                                                          at once
+ ▸ Snoozed 1   ▸ Settled 61               │   ^Q quits                                                          at once
                                           │
                                           │   Speech
                                           │   Dictating and reading aloud
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaa   bbbbbbbbbbbbb                                      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhg
+                                          d
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  i bbbbbbbbbbbbbbbbbbbbb               bb d
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbb
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- i bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   bbbbbb
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d   bbbbbb
-                                          d
-                                          d
                                           d
                                           d   bbbbbb
                                           d

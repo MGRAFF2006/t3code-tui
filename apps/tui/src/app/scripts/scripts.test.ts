@@ -85,7 +85,7 @@ it("changes, adds, moves and removes a script", async () => {
     "G<enter>",
     "<enter>Lint<enter>",
     "<down><enter>pnpm lint<enter>",
-    "<down><down><down><down><down><enter>",
+    "<down><down><down><down><down><down><enter>",
   );
   expect(scriptsOf(test).at(-1)).toMatchObject({ name: "Lint", command: "pnpm lint" });
 });

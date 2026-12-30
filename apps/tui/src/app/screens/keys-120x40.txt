@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 10 lines
-   Größere Anzeige für 日本語 names…   1h │   - `Timer` now stores the deadline and derives the rest from it.
- ! Add keyboard control for penalti…  11m │   - Pausing keeps the exact remainder in milliseconds.
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │     export function remaining(timer: Timer, now: number) {
- ○ Nightly backup check fails on pr…  43m │       return timer.pausedAt === null ? timer.deadline - now :
-▎  Golden score timer drifts after…   30m │   ↪ timer.deadline - timer.pausedAt;
- ○ Plan the switch to ZFS mirrors      2d │     }
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Case        Before   After
-                                          │   ──────────────────────────
-   Working, nothing known of laptop       │   1 pause      0.9 s    0 ms
-                                          │   12 pauses   10.7 s    0 ms
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │   All 48 tests pass.
+ ▾ Pinned 1                               │   - `Timer` now stores the deadline and derives the rest from it.
+   Größere Anzeige für 日本語 names…   1h │   - Pausing keeps the exact remainder in milliseconds.
                                           │
-                                          │ ± 1 file changed during this turn  +1 −1                            ^D diff
+ ▾ Active 8                               │     export function remaining(timer: Timer, now: number) {
+ ! Add keyboard control for penalti…  11m │       return timer.pausedAt === null ? timer.deadline - now :
+ ? Which date format for the traini…  19m │   ↪ timer.deadline - timer.pausedAt;
+ ○ Watch the restore run               5m │     }
+ ○ Nightly backup check fails on pr…  43m │
+▎  Golden score timer drifts after…   30m │   Case        Before   After
+ ○ Plan the switch to ZFS mirrors      2d │   ──────────────────────────
+   Move member list to server rende…   2h │   1 pause      0.9 s    0 ms
+ ○ Refactor the alert rules            1d │   12 pauses   10.7 s    0 ms
+                                          │
+   Working, nothing known of laptop       │   All 48 tests pass.
+                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │ ± 1 file changed during this turn  +1 −1                            ^D diff
                                           │
                                           │ Keys ───────────────────────────────────────────────────────────────────────
                                           │   Reading                             Tab     write, and back to reading
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbfffffff                aaaaaaaa
+ bbbbbbbbbb                               d   bbfffffff                aaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bb
+                                          d
+ bbbbbbbbbb                               d     gggggg gggggggg
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d       gggggg
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- g bbbbbbbbbbbbbbbbbbbbb               bb d     hhhhhh hhhhhhhh
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d       hhhhhh
-b                                     bbb d   bb
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
+ h bbbbbbbbbbbbbbbbbbbbb               bb d
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+b                                     bbb d   aaaa        aaaaaa   aaaaa
+ h bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   dddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaa        aaaaaa   aaaaa
-                                          d   dddddddddddddddddddddddddd
+ h bbbbbbbbbbbbbbbbbbbbbbbb            bb d
+                                          d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
- bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
-                                          d
-                                          d b                                  iiijj                            bbbbbbb
+ bbbbbbbbbbb   bbbbbbbbbbbb               d b                                  iiijj                            bbbbbbb
                                           d
                                           d aaaa ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d   bbbbbbb                             aaaaaaaa
@@ -88,7 +88,7 @@ c  woke
 d  rule
 e  needs bold
 f  code
-g  quiet bold
-h  keyword
+g  keyword
+h  quiet bold
 i  added
 j  removed

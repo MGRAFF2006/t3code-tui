@@ -29,6 +29,12 @@ export interface Fold {
   readonly open: boolean;
   /** Quiet without one. */
   readonly ink?: Ink;
+  /** Behind the label, each in its own colour. */
+  readonly words?: ReadonlyArray<Span>;
+  /** A part of the part above it, such as a group. It stands in from it. */
+  readonly inner?: boolean;
+  /** Closed it keeps its place among the rows, also at the end. */
+  readonly stays?: boolean;
 }
 export type Item = Row | Heading | Fold;
 
@@ -55,15 +61,17 @@ export function arrange(items: ReadonlyArray<Item>, tight = false): Arranged {
   const pinned: Array<Fold> = [];
   while (end > 0) {
     const item = items[end - 1]!;
-    if (item.kind !== "fold" || item.open) break;
+    if (item.kind !== "fold" || item.open || item.stays === true || item.inner === true) break;
     pinned.unshift(item);
     end -= 1;
   }
   const body: Array<Item | null> = [];
+  const isShut = (item: Item | null | undefined) =>
+    item?.kind === "fold" && item.stays === true && !item.open;
   for (const item of items.slice(0, end)) {
-    if (!tight && (item.kind !== "row" || item.apart === true) && body.length > 0) body.push(null);
-    // It only stands for an empty row.
-    if (tight && item.kind === "heading" && item.text === "") continue;
+    const begins = item.kind === "row" ? item.apart === true : item.kind !== "fold" || !item.inner;
+    const isNext = isShut(item) && isShut(body.at(-1));
+    if (!tight && begins && !isNext && body.length > 0) body.push(null);
     body.push(item);
   }
   return { body, pinned, tight };
@@ -104,11 +112,13 @@ export function markable(list: Arranged): ReadonlyArray<{ key: string; at: numbe
 const clampTop = (top: number, list: Arranged, height: number) =>
   Math.max(0, Math.min(top, list.body.length - visibleRows(list, height)));
 
-/** Shows the mark, with its heading if that is right above it. */
+/** Shows the mark, with the headings that are right above it. */
 function reveal(state: ListState, list: Arranged, height: number): ListState {
   if (state.at < 0) return state;
   const visible = visibleRows(list, height);
-  const first = list.body[state.at - 1]?.kind === "heading" ? state.at - 1 : state.at;
+  let first = state.at;
+  while (list.body[first] && list.body[first - 1] && list.body[first - 1]!.kind !== "row")
+    first -= 1;
   const top = Math.min(Math.max(state.top, state.at - visible + 1), first);
   return { ...state, top: clampTop(top, list, height) };
 }
@@ -127,6 +137,10 @@ export function reconcile(state: ListState, list: Arranged, height: number): Lis
     return at === state.at && next.top === state.top ? state : next;
   }
   const next =
+    // Nobody marked anything yet, and a heading is not what somebody came for.
+    (state.mark === null
+      ? all.find(({ at }) => at !== null && list.body[at]?.kind === "row")
+      : undefined) ??
     all.find(({ at }) => at !== null && at >= Math.max(0, state.at)) ??
     all.findLast(({ at }) => at !== null) ??
     all[0]!;

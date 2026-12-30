@@ -2,10 +2,13 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Devices   homelab-dev                                                                        2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎● Pixel 9                                                                               Android 16  in use
- ! Add keyboard control for penal…  scoreboard      11m │                  ● Galaxy Tab S9, a real one                                                             Android 16    free
- ? Which date format for the trai…  judo-club-site  19m │                    Pixel Fold                                                                            Android 16     off
- ○ Watch the restore run            homelab          5m │                    iPhone 17                                                                               iOS 26.1     off
+ ▾ Pinned 1                                             │                 ▎● Pixel 9                                                                               Android 16  in use
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ● Galaxy Tab S9, a real one                                                             Android 16    free
+                                                        │                    Pixel Fold                                                                            Android 16     off
+ ▾ Active 8                                             │                    iPhone 17                                                                               iOS 26.1     off
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │
  ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │
  ○ Plan the switch to ZFS mirrors   homelab          2d │
@@ -44,19 +47,19 @@
                                                         │
                                                         │
                                                         │
-                                                        │
-                                                        │
-                                                        │
 ───────────────────────────────────────────── 9 threads │────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 devices ──────────────────
  scoreboard  Pinned                                     │                  Open in Größere Anzeige für 日本語 names 🥋   This machine
  ↑↓ move   Enter see it   m actions   e set   i picture   Esc back                                                                                                                           ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaa   bbbbbbbbbbb                                                                        eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiihhhhhhhhh
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                  j                                                                                       bbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbbbbbbbbb                                                                            bbbbbbbbbb     bbb
- k bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbbbbbbbb                                                                               bbbbbbbb     bbb
+ bbbbbbbbbb                                             d                 fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiihhhhhhhhh
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                  j                                                                                       bbbbbbbbbb
+                                                        d                    bbbbbbbbbb                                                                            bbbbbbbbbb     bbb
+ bbbbbbbbbb                                             d                    bbbbbbbbb                                                                               bbbbbbbb     bbb
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
+ k bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
  l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
  k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
@@ -66,9 +69,6 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
-                                                        d
-                                                        d
-                                                        d
                                                         d
                                                         d
                                                         d

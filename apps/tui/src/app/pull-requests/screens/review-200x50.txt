@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads               laptop offline │ #43 feat(display): names in 日本語 and Umlaute   scoreboard              │ #43 feat(display): names in 日本語 and Umlaute   4 files +6 −4         2 need you ^G
 ──────────────────────────────────────│──────────────────────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 n…   1h │   Open  kanako wants to merge feat/names into main                    7h │ ▾ src/timer/timer.ts                                                           +3 −2
- ! Add keyboard control for pen…  11m │ ◌ Waits for a review, asked: kanako                                      │        export function start(timer: Timer, now: number) {
- ? Which date format for the tr…  19m │                                                                          │   12     timer.pausedAt = null;
- ○ Watch the restore run           5m │   The interval was made again on every resume.                           │▎  13 -   timer.interval = setInterval(tick, 1000);
- ○ Nightly backup check fails o…  43m │                                                                          │      │ You, not submitted yet
- ✓ Golden score timer drifts af…  30m │   - `Timer` stores the deadline                                          │      │ Bitte 日本語 prüfen.
- ○ Plan the switch to ZFS mirro…   2d │   - 48 tests pass                                                        │   13 +   timer.deadline = now + timer.left;
-   Move member list to server r…   2h │                                                                          │   14 +   schedule(timer.deadline);
- ○ Refactor the alert rules        1d │   Closes #12.                                                            │      │ kanako                                                                     3h
-                                      │                                                                          │      │ Please say in the name that this is a point in time.
-   Working, nothing known of laptop   │   💙 1                                                                   │   15   }
-                                      │                                                                          │   16
- ▸ Snoozed 1   ▸ Settled 61           │ ▾ 2 checks, 1 running                                                    │   17   export function remaining(timer: Timer, now: number) {
-                                      │   ● test   48 tests, required                                            │   17 -   return timer.left;
+ ▾ Pinned 1                           │   Open  kanako wants to merge feat/names into main                    7h │ ▾ src/timer/timer.ts                                                           +3 −2
+   Größere Anzeige für 日本語 n…   1h │ ◌ Waits for a review, asked: kanako                                      │        export function start(timer: Timer, now: number) {
+                                      │                                                                          │   12     timer.pausedAt = null;
+ ▾ Active 8                           │   The interval was made again on every resume.                           │▎  13 -   timer.interval = setInterval(tick, 1000);
+ ! Add keyboard control for pen…  11m │                                                                          │      │ You, not submitted yet
+ ? Which date format for the tr…  19m │   - `Timer` stores the deadline                                          │      │ Bitte 日本語 prüfen.
+ ○ Watch the restore run           5m │   - 48 tests pass                                                        │   13 +   timer.deadline = now + timer.left;
+ ○ Nightly backup check fails o…  43m │                                                                          │   14 +   schedule(timer.deadline);
+ ✓ Golden score timer drifts af…  30m │   Closes #12.                                                            │      │ kanako                                                                     3h
+ ○ Plan the switch to ZFS mirro…   2d │                                                                          │      │ Please say in the name that this is a point in time.
+   Move member list to server r…   2h │   💙 1                                                                   │   15   }
+ ○ Refactor the alert rules        1d │                                                                          │   16
+                                      │ ▾ 2 checks, 1 running                                                    │   17   export function remaining(timer: Timer, now: number) {
+   Working, nothing known of laptop   │   ● test   48 tests, required                                            │   17 -   return timer.left;
                                       │   ✓ lint                                                                 │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
-                                      │                                                                          │      ↪ timer.pausedAt;
+ ▸ Snoozed 1   ▸ Settled 61           │                                                                          │      ↪ timer.pausedAt;
                                       │ ▸ 2 commits                                                              │   19   }
                                       │ ± Changed 4 files  +7 −4                                         ^D diff │   20
                                       │                                                                          │
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddeeeff         ggggggggggddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ddddddddddddddddddddddddddddd   dd c   hhhhdddddddddddddddddddddddddddddddddddddddddddd                    dd c d aaaaaaaaaaaaaaaaaa                                                           eeeff
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c d ddddddddddddddddddddddddddddddddd                                      c        iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          cdddddddd
- j ddddddddddddddddddddd           dd c                                                                          ckdddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
- j ddddddddddddddddddddddddddddd  ddd c                                                                          c      d bbbbbbbbbbbbbbbbbbbbbb
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddnnnnnnn            aaaaaaaa                                          c      d
- j ddddddddddddddddddddddddddddd   dd c   dd                                                                     cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-   ddddddddddddddddddddddddddddd   dd c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
- j dddddddddddddddddddddddd        dd c                                                                          c      d aaaaaa                                                                     dd
-                                      c                                                                          c      d
-   dddddddddddddddddddddddddddddddd   c   dddd                                                                   cdddddddd
+ dddddddddd                           c   hhhhdddddddddddddddddddddddddddddddddddddddddddd                    dd c d aaaaaaaaaaaaaaaaaa                                                           eeeff
+   ddddddddddddddddddddddddddddd   dd c d ddddddddddddddddddddddddddddddddd                                      c        iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
                                       c                                                                          cdddddddd
- ddddddddddd   dddddddddddd           c d ddddddddddqqqqqqqqq                                                    cdddddddd
-                                      c   q     ddddddddddddddddddddd                                            cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ dddddddddd                           c                                                                          cjdddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c      d bbbbbbbbbbbbbbbbbbbbbb
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddmmmmmmm            aaaaaaaa                                          c      d
+ n ddddddddddddddddddddd           dd c   dd                                                                     cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+ n ddddddddddddddddddddddddddddd  ddd c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c      d aaaaaa                                                                     dd
+ n ddddddddddddddddddddddddddddd   dd c                                                                          c      d
+   ddddddddddddddddddddddddddddd   dd c   dddd                                                                   cdddddddd
+ n dddddddddddddddddddddddd        dd c                                                                          cdddddddd
+                                      c d ddddddddddqqqqqqqqq                                                    cdddddddd
+   dddddddddddddddddddddddddddddddd   c   q     ddddddddddddddddddddd                                            cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
                                       c   r                                                                      cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-                                      c                                                                          cddddddssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+ ddddddddddd   dddddddddddd           c                                                                          cddddddssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
                                       c d ddddddddd                                                              cdddddddd
                                       c d                  eeeff                                         ddddddd cdddddddd
                                       c                                                                          c
@@ -78,8 +78,8 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                       c d aaaaaa                                                              dd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaaaaa                                               dddddddddeeeff
-                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-                                      c                                                                          cddddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                      c                                                                          cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaadddddddddddddddddddddddd                          dddddddddeeeff
                                       c                                                                          c        dddddddddddddddddddddd
@@ -111,11 +111,11 @@ f  removed
 g  needs bold
 h  done bold
 i  quiet italic
-j  quiet bold
-k  accent
-l  removed on removed
-m  text on removed
-n  code
+j  accent
+k  removed on removed
+l  text on removed
+m  code
+n  quiet bold
 o  added on added
 p  text on added
 q  working

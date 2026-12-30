@@ -6,7 +6,7 @@ const AWAY = { type: "focus", focused: false } as const;
 const HERE = { type: "focus", focused: true } as const;
 /** Gives an idle thread something to do. */
 const begin = (test: TestApp) =>
-  test.play("<down><down><down><down><down><enter>", "Und jetzt?", "<enter>");
+  test.play("<down><down><down><down><down><down><enter>", "Und jetzt?", "<enter>");
 const finish = async (test: TestApp) => {
   for (let step = 0; step < 40; step += 1) test.client.fake.step();
   await test.pass(2_000);

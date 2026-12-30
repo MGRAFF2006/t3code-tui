@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-▎  Golden score timer drifts after…   now │
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
+                                          │
+ ▾ Active 8                               │
+▎  Golden score timer drifts after…   now │
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
  ○ Nightly backup check fails on pr…  43m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │
-                                          │
+ ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+                                          │   second off. Find out why and fix it.
    Working, nothing known of laptop       │
-                                          │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
- ▸ Snoozed 1   ▸ Settled 61               │   second off. Find out why and fix it.
-                                          │
                                           │ ▾ Worked for 2m 31s                                                   14:05
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │ ▾ Read 6 files, ran 2 commands                                14:02     38s
                                           │▎    Thought The clock may depend on requestAnimationFrame              6.1s
                                           │     Read    src/clock/useMatchClock.ts                                 0.1s
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-b                                     bbb d
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
+b                                     bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f bbbbbbbbbbbbbbbbbbbbb               bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
+                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-                                          d
                                           d b bbbbbbbbbbbbbbbbb                                                   bbbbb
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
                                           dg    bbbbbbbb                                                           bbbb
                                           d     bbbbbbbb                                                           bbbb

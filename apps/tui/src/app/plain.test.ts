@@ -27,6 +27,8 @@ it.each([
 it("stands on the marked row, in one column at any width, without rules and symbols", async () => {
   const test = createTestApp({ size: [200, 30], settings: PLAIN });
   await test.play("<down>");
+  expect(underCursor(test)).toBe("Active, 8 threads, open");
+  await test.play("<down>");
   expect(underCursor(test)).toMatch(/^Pending Approval: Add keyboard control/u);
   expect(test.screen.text()).not.toMatch(/[─│▎●✓✗▸]/u);
   await test.play("<enter>");

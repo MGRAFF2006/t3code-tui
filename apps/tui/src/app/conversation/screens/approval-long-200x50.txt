@@ -2,22 +2,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Golden score timer drifts after a pause   scoreboard on homelab-dev                          2 need you ^G
 ────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 2 lines ──────────────────
-▎! Golden score timer drifts afte…  scoreboard      11m │
+ ▾ Pinned 1                                             │
    Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ▸ Read 4 files, ran 7 commands                                                               03:12  2m 05s
- ! Add keyboard control for penal…  scoreboard      11m │
- ? Which date format for the trai…  judo-club-site  19m │                    The check compares snapshot names, and the new ZFS version writes them with a time zone. Two snapshots
- ○ Watch the restore run            homelab          5m │                    are therefore reported as missing although they exist:
- ○ Nightly backup check fails on…   homelab         43m │
- ○ Plan the switch to ZFS mirrors   homelab          2d │                    - `tank/vm@auto-2026-12-28_0300_CET`
-   Move member list to server ren…  judo-club-site   2h │                    - `tank/media@auto-2026-12-28_0300_CET`
- ○ Refactor the alert rules         homelab          1d │
-                                                        │                    I have changed the pattern in `check-backup.sh`. To prove it I need one real run against the backup
-   Working, nothing known of laptop                     │                    host.
                                                         │
- ▸ Snoozed 1   ▸ Settled 61                             │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────── ↑ 13 above ──────────────────
-                                                        │                    step 14 --quiet && \
+ ▾ Active 8                                             │                    The check compares snapshot names, and the new ZFS version writes them with a time zone. Two snapshots
+▎! Golden score timer drifts afte…  scoreboard      11m │                    are therefore reported as missing although they exist:
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                    - `tank/vm@auto-2026-12-28_0300_CET`
+ ○ Watch the restore run            homelab          5m │                    - `tank/media@auto-2026-12-28_0300_CET`
+ ○ Nightly backup check fails on…   homelab         43m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    I have changed the pattern in `check-backup.sh`. To prove it I need one real run against the backup
+   Move member list to server ren…  judo-club-site   2h │                    host.
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────── ↑ 13 above ──────────────────
+   Working, nothing known of laptop                     │                    step 14 --quiet && \
                                                         │                    step 15 --quiet && \
-                                                        │                    step 16 --quiet && \
+ ▸ Snoozed 1   ▸ Settled 61                             │                    step 16 --quiet && \
                                                         │                    step 17 --quiet && \
                                                         │                    step 18 --quiet && \
                                                         │                    step 19 --quiet && \
@@ -53,22 +53,22 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd
-be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ bbbbbbbbbb                                             d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                               bbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
- f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    bbgggggggggggggggggggggggggggggggggg
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbggggggggggggggggggggggggggggggggggggg
- f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
-                                                        d                                                  ggggggggggggggggg
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d
- bbbbbbbbbbb   bbbbbbbbbbbb                             dddddddddddddddddd eeeeeeeeeeeeeeeeee                    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb dddddddddddddddddd
+ bbbbbbbbbb                                             d
+be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d                    bbffffffffffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d                    bbfffffffffffffffffffffffffffffffffffff
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                                                  fffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
+ g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
+                                                        dddddddddddddddddd eeeeeeeeeeeeeeeeee                    ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb dddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    aaaaaaaaaaaaaaaaaaaa
                                                         d                    aaaaaaaaaaaaaaaaaaaa
-                                                        d                    aaaaaaaaaaaaaaaaaaaa
-                                                        d                    aaaaaaaaaaaaaaaaaaaa
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                    aaaaaaaaaaaaaaaaaaaa
                                                         d                    aaaaaaaaaaaaaaaaaaaa
                                                         d                    aaaaaaaaaaaaaaaaaaaa
                                                         d                    aaaaaaaaaaaaaaaaaaaa
@@ -107,6 +107,6 @@ b  quiet
 c  woke
 d  rule
 e  needs bold
-f  quiet bold
-g  code
+f  code
+g  quiet bold
 h  needs

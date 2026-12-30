@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Storage   homelab-dev                                         2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   Disks
- ! Add keyboard control for penalti…  11m │▎▲ /  T3 Code is here                                 40.8 GB free of 515 GB
- ? Which date format for the traini…  19m │   Samsung T7                                        1299 GB free of 1997 GB
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   What T3 Code uses
- ✓ Golden score timer drifts after…   30m │   Database                                                          12.6 GB
- ○ Plan the switch to ZFS mirrors      2d │   4.5 GB of it is empty.
+ ▾ Pinned 1                               │   Disks
+   Größere Anzeige für 日本語 names…   1h │▎▲ /  T3 Code is here                                 40.8 GB free of 515 GB
+                                          │   Samsung T7                                        1299 GB free of 1997 GB
+ ▾ Active 8                               │
+ ! Add keyboard control for penalti…  11m │   What T3 Code uses
+ ? Which date format for the traini…  19m │   Database                                                          12.6 GB
+ ○ Watch the restore run               5m │   4.5 GB of it is empty.
+ ○ Nightly backup check fails on pr…  43m │
+ ✓ Golden score timer drifts after…   30m │   Last cleanup
+ ○ Plan the switch to ZFS mirrors      2d │   3 removed, 1 kept, 1 failed, 2.6 GB came free                      1d ago
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Last cleanup
-                                          │   3 removed, 1 kept, 1 failed, 2.6 GB came free                      1d ago
-   Working, nothing known of laptop       │
-                                          │ ✓ ~/.t3/worktrees/scoreboard/golden-score
- ▸ Snoozed 1   ▸ Settled 61               │   Its pull request is merged.
-                                          │   ~/.t3/worktrees/scoreboard/half-done
+ ○ Refactor the alert rules            1d │ ✓ ~/.t3/worktrees/scoreboard/golden-score
+                                          │   Its pull request is merged.
+   Working, nothing known of laptop       │   ~/.t3/worktrees/scoreboard/half-done
                                           │   It has changes that are not committed.
-                                          │ ✗ ~/.t3/worktrees/judo-club-site/old
+ ▸ Snoozed 1   ▸ Settled 61               │ ✗ ~/.t3/worktrees/judo-club-site/old
                                           │   A program still uses the folder.
                                           │ ✓ Rotated logs
                                           │   Older than 14 days.
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaa   bbbbbbbbbbb                                         eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaa
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfc  bbbbbbbbbbbbbbbbb                                 ccccccccccccbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d                                                                 bbbbbbbbbbb
- g bbbbbbbbbbbbbbbbbbbbb               bb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d   aaaaaaaaaaaaaaaaa
- h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
- g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   aaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfc  bbbbbbbbbbbbbbbbb                                 ccccccccccccbbbbbbbbbb
+                                          d                                                                 bbbbbbbbbbb
+ bbbbbbbbbb                               d
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aaaaaaaaaaaaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
+ g bbbbbbbbbbbbbbbbbbbbb               bb d   bbbbbbbbbbbbbbbbbbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   aaaaaaaaaaaa
+ g bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d                                                                      bbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- g bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaaaaaaaaaa
-                                          d                                                                      bbbbbb
+ g bbbbbbbbbbbbbbbbbbbbbbbb            bb d i
+                                          d   bbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d i
- bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          d
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          d j
+ bbbbbbbbbbb   bbbbbbbbbbbb               d j
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d i
                                           d   bbbbbbbbbbbbbbbbbbb

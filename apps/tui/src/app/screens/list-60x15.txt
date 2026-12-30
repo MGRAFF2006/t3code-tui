@@ -1,48 +1,48 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
+ ▾ Pinned 1
    Größere Anzeige für 日本語 names…                     1h
- ! Add keyboard control for penalti…  Pending Approval  11m
-▎? Which date format for the traini…  Awaiting Input    19m
+ ▾ Active 8
+▎! Add keyboard control for penalti…  Pending Approval  11m
+ ? Which date format for the traini…  Awaiting Input    19m
  ○ Watch the restore run              Offline            5m
  ○ Nightly backup check fails on pr…  Offline           43m
  ✓ Golden score timer drifts after…   Done              30m
  ○ Plan the switch to ZFS mirrors     Offline            2d
-   Move member list to server rende…                     2h
- ○ Refactor the alert rules           Offline            1d
-   Working, nothing known of laptop
+   ↓ 3 more
  ▸ Snoozed 1   ▸ Settled 61
 ───────────────────────────────────────────────── 9 threads
- judo-club-site  Awaiting Input
+ scoreboard  Pending Approval  feat/penalty-keys
  ↑↓ move   Enter open   f filter   s settle      ? all keys
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+ bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeeeee  bbb
-fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjjjjjhhhhkkkh
+ bbbbbbbbbb
+efghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggiiiiiiiiiiiiiiiiggjjjg
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  kkkkkkkkkkkkkk    bbb
  l bbbbbbbbbbbbbbbbbbbbb              bbbbbbb            bb
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbb
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   nnnn              bbb
  l bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb     bbbbbbb            bb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
- l bbbbbbbbbbbbbbbbbbbbbbbb           bbbbbbb            bb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb
 ooooooooooooooooooooooooooooooooooooooooooooooooo bbbbbbbbb
-               eeeeeeeeeeeeeeee
+           kkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb      abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet
 c  woke
 d  needs bold
-e  needs
-f  accent on marked
-g  needs bold on marked
-h  text on marked
-i  text bold on marked
-j  needs on marked
-k  quiet on marked
+e  accent on marked
+f  needs bold on marked
+g  text on marked
+h  text bold on marked
+i  needs on marked
+j  quiet on marked
+k  needs
 l  quiet bold
 m  done bold
 n  done

@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Code and issues   homelab-dev                                 2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-   Größere Anzeige für 日本語 names…   1h │   For judo-club/scoreboard
- ! Add keyboard control for penalti…  11m │▎  Comments, reviews and merges                                    judo-club
- ? Which date format for the traini…  19m │   Pushes                                    with Git's own access, over SSH
- ○ Watch the restore run               5m │   Issues from                                         Linear judo-club: SCO
- ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │   Accounts
- ○ Plan the switch to ZFS mirrors      2d │ ✓ GitHub  2 accounts, 1 exception                                   someone
-   Move member list to server rende…   2h │ ? GitLab  git.club.lan                                              refused
+ ▾ Pinned 1                               │   For judo-club/scoreboard
+   Größere Anzeige für 日本語 names…   1h │▎  Comments, reviews and merges                                    judo-club
+                                          │   Pushes                                    with Git's own access, over SSH
+ ▾ Active 8                               │   Issues from                                         Linear judo-club: SCO
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   Accounts
+ ○ Watch the restore run               5m │ ✓ GitHub  2 accounts, 1 exception                                   someone
+ ○ Nightly backup check fails on pr…  43m │ ? GitLab  git.club.lan                                              refused
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Issue trackers
+   Move member list to server rende…   2h │ ✓ Linear judo-club  1 project                                       Someone
  ○ Refactor the alert rules            1d │
-                                          │   Issue trackers
-   Working, nothing known of laptop       │ ✓ Linear judo-club  1 project                                       Someone
+                                          │ ▸ Connect Jira or Bitbucket
+   Working, nothing known of laptop       │
                                           │
- ▸ Snoozed 1   ▸ Settled 61               │ ▸ Connect Jira or Bitbucket
-                                          │
-                                          │
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │
                                           │
                                           │
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbb
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+ bbbbbbbbbb                               d   bbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb dfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhg
+                                          d
+ bbbbbbbbbb                               d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
- i bbbbbbbbbbbbbbbbbbbbb               bb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
- j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d   bbbbbbbb
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d k       bbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d l       bbbbbbbbbbbbbb                                              ccccccc
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   bbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbb               bb d j       bbbbbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d k       bbbbbbbbbbbbbb                                              ccccccc
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d j                 bbbbbbbbbbb
  i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   bbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d k                 bbbbbbbbbbb
+                                          d bbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
- bbbbbbbbbbb   bbbbbbbbbbbb               d bbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                          d
-                                          d
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d
                                           d
@@ -91,6 +91,6 @@ f  accent on marked
 g  text on marked
 h  text bold on marked
 i  quiet bold
-j  done bold
-k  done
-l  needs
+j  done
+k  needs
+l  done bold

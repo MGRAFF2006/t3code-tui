@@ -123,9 +123,10 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
     const marked = focused && fold.key === state.mark;
     if (marked) surface.paint({ x, y, width: cells, height: 1 }, { paper: "marked" });
     if (marked) surface.text(x, y, [icon("bar")]);
-    surface.text(x + 1, y, [
+    surface.text(fold.inner ? INDENT : x + 1, y, [
       icon(fold.open ? "open" : "closed"),
       { text: ` ${fold.label}`, style: fold.ink ? { ink: fold.ink } : marked ? {} : QUIET },
+      ...(fold.words ?? []),
     ]);
     clickable(fold.key, x, y, cells);
   };

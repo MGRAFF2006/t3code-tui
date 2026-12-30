@@ -2,22 +2,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Golden score timer drifts after a pause   on homelab-dev      2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
-▎! Golden score timer drifts after…   11m │
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
+                                          │
+ ▾ Active 8                               │
+▎! Golden score timer drifts after…   11m │
  ! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
  ○ Nightly backup check fails on pr…  43m │
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │
-                                          │
+ ○ Refactor the alert rules            1d │ ❯ The nightly backup check on proxmox fails since the ZFS upgrade.    03:12
+                                          │   Please find the reason and repair it.
    Working, nothing known of laptop       │
-                                          │ ❯ The nightly backup check on proxmox fails since the ZFS upgrade.    03:12
- ▸ Snoozed 1   ▸ Settled 61               │   Please find the reason and repair it.
-                                          │
                                           │ ▸ Read 4 files, ran 7 commands                                03:12  2m 05s
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │   The check compares snapshot names, and the new ZFS version writes them
                                           │   with a time zone. Two snapshots are therefore reported as missing
                                           │   although they exist:
@@ -43,22 +43,22 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb      eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
+be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f bbbbbbbbbbbbbbbbbbbbb               bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
- f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d
+ f bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
+                                          d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
- bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-                                          d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbb
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d
                                           d
                                           d

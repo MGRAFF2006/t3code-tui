@@ -2,7 +2,10 @@
 ------------------------------------------------------------------------------------------------------------------------
  Threads   2 machines      laptop offline │ Add keyboard control for penalties   score… on homelab-dev   1 needs you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
+                                          │
+ ▾ Active 8                               │
 ▎! Add keyboard control for penalti…  11m │
  ? Which date format for the traini…  19m │
  ○ Watch the restore run               5m │
@@ -13,11 +16,8 @@
  ○ Refactor the alert rules            1d │
                                           │
    Working, nothing known of laptop       │
-                                          │
- ▸ Snoozed 1   ▸ Settled 61               │
-                                          │
                                           │ ❯ Let the table official add shido with the keyboard.                 20:48
-                                          │
+ ▸ Snoozed 1   ▸ Settled 61               │
                                           │ ▸ Read 1 file and changed 1 file                              20:48      3s
                                           │
                                           │   The keys are in place. I want to run the display tests next.
@@ -43,7 +43,10 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+                                          d
+ bbbbbbbbbb                               d
 be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f bbbbbbbbbbbbbbbbbbbbb               bb d
@@ -54,11 +57,8 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
-                                          d
- bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d
                                           d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 bbbbb
-                                          d
+ bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                              bbbbbbbbbbbbb
                                           d
                                           d

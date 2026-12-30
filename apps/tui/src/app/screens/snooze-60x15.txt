@@ -1,10 +1,10 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
+ ▾ Pinned 1
    Größere Anzeige für 日本語 names…                     1h
- ! Add keyboard control for penalti…  Pending Approval  11m
- ? Which date format for the traini…  Awaiting Input    19m
-   ↓ 7 more
+ ▾ Active 8
+   ↓ 9 more, 2 need you
  ▸ Snoozed 1   ▸ Settled 61
  Snooze Größere Anzeige für 日… ────────────────────────────
    1  In 1 hour     22:00
@@ -17,18 +17,18 @@
  1 2 3 4 5 choose   Esc back                     ? all keys
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
+ bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeeeee  bbb
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee    bbb
-   bbbbbbbb
+ bbbbbbbbbb
+   bbbbbbbbbbdddddddddd
  bbbbbbbbbbb   bbbbbbbbbbbb
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ffffffffffffffffffffffffffff
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaa            bbbbbbb
    aaa            bbbbbbb
    aaa            bbbbbbb
    aaa
    aaa
-fffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbb
            bbbbbbbb
  aaaaaaaaabbbbbbb   aaabbbbb                     abbbbbbbbb
 ------------------------------------------------------------
@@ -36,5 +36,4 @@ a  text bold
 b  quiet
 c  woke
 d  needs bold
-e  needs
-f  rule
+e  rule

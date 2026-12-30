@@ -2,9 +2,12 @@
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
+ ▾ Pinned 1
    Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
- ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
-▎? Which date format for the training c…  Awaiting Input    judo-club-site  19m
+
+ ▾ Active 8
+▎! Add keyboard control for penalties     Pending Approval  scoreboard      11m
+ ? Which date format for the training c…  Awaiting Input    judo-club-site  19m
  ○ Watch the restore run                  Offline           homelab          5m
  ○ Nightly backup check fails on proxmox  Offline           homelab         43m
  ✓ Golden score timer drifts after a pa…  Done              scoreboard      30m
@@ -18,18 +21,18 @@
 
 
 
-
-
-
 ───────────────────────────────────────────────────────────────────── 9 threads
- judo-club-site  Awaiting Input  GPT-5.4
+ scoreboard  Pending Approval  Opus 5.5  feat/penalty-keys
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ bbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
- d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb
-ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiikkkkkkkkkkkkkkiiiilllllllllllllliillli
+
+ bbbbbbbbbb
+fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhjjjjjjjjjjjjjjjjhhkkkkkkkkkkhhhhhhkkkh
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  llllllllllllll    bbbbbbbbbbbbbb  bbb
  m bbbbbbbbbbbbbbbbbbbbb                  bbbbbbb           bbbbbbb          bb
  m bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbb           bbbbbbb         bbb
  n aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  oooo              bbbbbbbbbb      bbb
@@ -43,11 +46,8 @@ ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiikkkkkkkkkkkkkkiiiilllllllllllllliillli
 
 
 
-
-
-
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbbb
-               ffffffffffffffffbbbbbbbbb
+           llllllllllllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbb   aabbbbb   abbbbbbb     abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
@@ -55,13 +55,13 @@ b  quiet
 c  woke
 d  needs bold
 e  rule
-f  needs
-g  accent on marked
-h  needs bold on marked
-i  text on marked
-j  text bold on marked
-k  needs on marked
-l  quiet on marked
+f  accent on marked
+g  needs bold on marked
+h  text on marked
+i  text bold on marked
+j  needs on marked
+k  quiet on marked
+l  needs
 m  quiet bold
 n  done bold
 o  done

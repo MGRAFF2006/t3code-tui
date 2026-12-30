@@ -15,6 +15,11 @@ export const PLAIN_WIDEST = 100;
 /** Times that count on: `2m 05s`, `11m`, `now`. */
 const COUNTS = /\b\d+(?:\.\d+)?[smhdw](?: \d\d[sm])?\b|\bnow\b/gu;
 
+/** How many threads there are and work: `, 1 working`. With many agents that changes all the time. */
+const NUMBERS = /(?:, )?\b\d+ (?:threads?|working)\b/gu;
+/** What else stands behind a closed part. */
+const NEWS = /, \d+ (?:failed|done|woke|limited|interrupted|not sent)\b/gu;
+
 export interface PlainPage {
   /** Another one with each page. */
   readonly key: string;
@@ -49,9 +54,14 @@ const fitting = (text: string, width: number) => {
   const cut = text.lastIndexOf(", ", width);
   return cut < 0 ? text : text.slice(0, cut);
 };
-/** A time that only counted on is not news. */
-const same = (one: string | undefined, other: string | undefined) =>
-  one?.replace(COUNTS, "") === other?.replace(COUNTS, "");
+/** A time or a number that only counted on is not news. */
+const same = (one: string | undefined, other: string | undefined) => {
+  const [was, is] = [one, other].map((text) => {
+    const still = text?.replace(COUNTS, "").replace(NUMBERS, "");
+    return /, (?:open|closed)$/u.test(still ?? "") ? still!.replace(NEWS, "") : still;
+  });
+  return was === is;
+};
 
 /** Where the new rows begin among the old ones, below 0 when they begin before. null: they are other rows. */
 export function shiftOf(old: ReadonlyArray<string>, next: ReadonlyArray<string>): number | null {
