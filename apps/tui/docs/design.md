@@ -296,6 +296,8 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
   whatever order and wording the provider sends. Other choices have no letter and are reached with `↓` and Enter. A number
   answers a single question at once, also typed in the box with Enter; with several it moves on and Enter sends at the end.
   Where more than one choice is allowed, numbers switch them on and off.
+- The hints tell the two kinds apart: `y n answer   a then Enter`, with `p` too `a p then Enter`. Once such a row is
+  marked they say what Enter does, `Enter allow for this session`.
 - `s` asks first while a subagent or background work still runs, because it would go on out of sight.
 - **Undo belongs to its page.** What was done to a thread can be taken back in the list and in every conversation, everything
   else only on the page where it was done. It names what it took back: `Settle of “Refactor the alert rules” undone.`
@@ -375,6 +377,12 @@ quiet, whatever its last state was. In a list where waiting rows are out of sigh
   keeps its old Enter, until you have been to the request with `Tab`. A subagent's approval stands in its parent too, with its
   name; words in the parent's box go to the parent and decline nothing. Offline it fails, and says that nothing was declined and
   your text is still in the box.
+- **Words that sound like a yes** (`ok`, `yes please`, `go ahead`, `ja mach das`: one of a short list at the start,
+  four words at most) allow nothing, and the first Enter does not decline either. The rule says it while one types,
+  `Enter does nothing yet: only y, yes or ja allows`, and after that Enter `Nothing done: only y, yes or ja allows.
+  Enter again declines and sends this`. The sentence names words and not keys, because with a cursor `y` is a letter.
+  The next Enter counts after 0.3 s. `ok but use the copy instead` is longer and goes as ever, and so does a no in
+  words, because declining and sending is what it means.
 - `^O` is one flat list of model, effort, permissions and mode, filtered by typing: `^O` `son` Enter. The status rule names
   model and permissions, and other options only if they are not the usual ones.
 - `@` files, `$` skills, `/` commands, as on the desktop. A command typed in full runs with Enter; an unknown one is sent as
