@@ -7,12 +7,20 @@ conversation is built: from **four blocks**. A builder who needs a fifth asks th
 
 **1. List page.** Rows you move through: pull requests, settings, terminals, scheduled tasks.
 
-- A row is one line: bar, symbol, title, then right-aligned columns, the last one a time, number or value. Bold title:
-  needs you or is new. Dim title: quiet. When space runs out the columns go from the left, never the title or the last one.
+- A row is one line: bar, symbol, title, then columns, all of them right-aligned and the last one at the edge: a time,
+  number, value or state. Bold title: needs you or is new. Dim title: quiet. When space runs out the columns go from
+  the left, never the title or the last one.
 - The line under the status rule describes the marked row in one sentence, starting with why it has its symbol.
-- Headings are dim and cannot be marked. Long parts fold into one line: `▸ 23 settled`.
+- The status rule has what waits or failed at the left (`1 failed`) and how many there are at the right (`4 tasks`,
+  with a filter `3 of 11`). It never says `need you`: that is only the count of threads in the title.
+- Headings are dim and cannot be marked; on a reading page they are bold. Long parts fold into one line: `▸ 23
+  settled`.
 - The page opens on the row you were on last time. New rows never move the marked row.
 - What makes a new one is the last row of the list, such as `New task` or `Connect over SSH`.
+- **Filter** is the same on every list: `f`, letters, Enter opens, `Tab` keeps the filter and goes to the rows, `Esc`
+  clears it.
+- **Hints** in this order: move, Enter with what it does here, the letters of this page, `o`, `m`, `Esc`. Whatever has
+  a letter on the page is in `m` too.
 - **The marked row is always on screen.** Scrolling with the wheel takes the mark along at the edge, so a letter never
   acts on something you do not see.
 - Empty: one sentence that says what would be here, and the key that makes the first one.
@@ -33,7 +41,8 @@ conversation is built: from **four blocks**. A builder who needs a fifth asks th
 - **Form:** rows of name and value, `↑` `↓` and Enter. Enter flips yes and no, opens a pick, or puts the text into the
   line. The last row is the action in words, such as `Create pull request`. Closing keeps what you filled in.
 - **Confirm:** a choose sheet with `y` and `n`, for what cannot be undone, goes on out of sight, or loosens a
-  protection. Its title names the thing, its first line says what is lost. Enter does nothing.
+  protection. Its title names the thing, its first line says what is lost. The safe answer stands first, none is
+  marked, and Enter does nothing. What installs, updates or removes a program asks as well.
 - A sheet can open one more sheet, not a third. `Esc` closes the top one.
 
 **4. The line.** The one place with a cursor, for messages, comments, filters and values. A label in the rule above it
@@ -165,18 +174,20 @@ what it waits for, its steps with their result and thread, what it touched. `i` 
 one of its threads comes there as a normal request.
 
 **Providers.** `^K`, a list per machine: `✓` ready, `?` needs a sign-in, `✗` broken, quiet when off or not installed.
-Columns: version, state. Enter does the next useful thing and its hint names it: sign in, update, install, settings. A
-sign-in is a page with the link and the code, `b` and `c`, and it goes on by itself.
+Columns: version, state. Enter does the next useful thing and its hint names it: sign in, update, install, settings;
+update and install ask first. A sign-in is a page with the link and the code, `b` and `c`, and it goes on by itself.
 
 **Projects.** `^K`, a list: name, threads, machine, age, archived ones in a fold. Enter shows its threads in the list,
 `Shift+↑↓` orders, `m` has settings, worktrees, add a repository, archive. Removing asks and says what happens to its
 threads. A worktree says what keeps it.
 
 **Diagnostics.** A reading page per machine, from `m` in Environments and `^K`; `o` changes the machine. First one
-sentence: `homelab is fine` or what is wrong. Then load and memory, failures and warnings of the last day, each one
-line that opens, and processes with age, CPU and memory. `x` on a process asks and names it with its thread; a process
-T3 did not start has no `x`. `c` copies a report without secrets or message text. The numbers change every 5 seconds,
-the order of the rows only when you come back.
+sentence: `homelab is fine` or what is wrong with it. That something could not be measured stands where the number
+would be, not here. The same failure is one line with its count, in words a person knows, the internal name only when
+it is opened. Then load and memory, failures and warnings of the last day, each one line that opens, and processes
+with age, CPU and memory. `x` on a process asks and names it with its thread; a process T3 did not start has no `x`.
+`c` copies a report without secrets or message text. The numbers change every 5 seconds, the order of the rows only
+when you come back.
 
 **Storage.** A reading page like it: disks with what is free, yellow under 10 %, then what T3 uses, the largest first
 (database, worktrees, attachments, logs), and the last cleanup with what it removed and kept. Clean up and reclaim are
