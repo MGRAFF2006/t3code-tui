@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { errorSentence, nameThreads } from "./errors.ts";
+import { errorSentence, hostProblem, nameThreads } from "./errors.ts";
 
 it("names a thread in T3's refusal by its title and shows no id of any kind", () => {
   const id = "6493a10f-1111-4222-8333-444455556666";
@@ -35,4 +35,17 @@ it("says of refused access what to do, without a credential or an id", () => {
   expect(
     said(`This address now runs a different T3 Code install (${id}, not ${id}). Remove it.`),
   ).toBe("Another T3 Code answers at the address of nas. Remove the machine and add it again.");
+});
+
+it("says of a machine that is not there what people call it, without an address", () => {
+  const said = (phase: "reconnecting" | "error", error: string) =>
+    hostProblem("nas", { phase, error, traceId: null } as never, undefined);
+  const silent =
+    "Failed to fetch remote environment endpoint http://127.0.0.1:3780/ (TypeError: fetch failed).";
+  expect(said("reconnecting", silent)).toBe("nas does not answer. T3 is trying again.");
+  expect(said("error", silent)).toBe("nas does not answer.");
+  expect(
+    said("error", "Remote environment endpoint returned an invalid response from http://nas/."),
+  ).toBe("nas answers, but not as T3 Code does.");
+  expect(said("error", "The environment session was revoked.")).toContain("no longer accepts");
 });

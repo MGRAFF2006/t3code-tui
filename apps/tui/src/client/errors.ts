@@ -123,6 +123,17 @@ export function commandResult(
   return failure(errorSentence(squashAtomCommandFailure(result), host, fallback));
 }
 
+/** Addresses and words for makers stay in the details of the machine, which have T3's whole report. */
+function aboutHost(reason: string, label: string, isRetrying: boolean): string {
+  const access = aboutAccess(reason, label);
+  if (access !== null) return access;
+  if (!/https?:\/\/|\bendpoint\b/iu.test(reason)) return asSentence(reason);
+  const what = /returned an invalid|undeclared status|HTTP \d{3}/iu.test(reason)
+    ? "answers, but not as T3 Code does"
+    : "does not answer";
+  return `${label} ${what}.${isRetrying ? " T3 is trying again." : ""}`;
+}
+
 export function hostProblem(
   label: string,
   connection: EnvironmentConnectionPresentation,
@@ -139,7 +150,7 @@ export function hostProblem(
       const reason = connectionErrorText(connection);
       return reason === null
         ? `The connection to ${label} dropped. T3 is trying again.`
-        : (aboutAccess(reason, label) ?? asSentence(reason));
+        : aboutHost(reason, label, true);
     }
     case "error":
     case "unsupported": {
@@ -149,7 +160,7 @@ export function hostProblem(
       const reason = connectionErrorText(connection);
       return reason === null
         ? `${label} refused the connection. Run \`t3 pair\` there and pair it again.`
-        : (aboutAccess(reason, label) ?? asSentence(reason));
+        : aboutHost(reason, label, false);
     }
   }
 }
