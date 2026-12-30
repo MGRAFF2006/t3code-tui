@@ -3,6 +3,7 @@ import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import { askWhenListed } from "../preferences/symbols.ts";
 import { createTestApp } from "../testing.ts";
+import { createConnectPage } from "./page.ts";
 import { soon } from "../testing-soon.ts";
 
 const away = (how: "answers" | "silent", size: [number, number] = [80, 24]) => {
@@ -121,6 +122,16 @@ it("keeps the bar on the best machine when that is known a moment after the othe
   expect(marked()).toContain("homelab-dev");
   await test.play("<escape>");
   expect(marked()).toContain("homelab-dev");
+});
+
+it("the page of the first start leads to another machine, and goes away once that is there", async () => {
+  const { test, text, settled } = away("answers");
+  test.app.push(createConnectPage(test.app, "T3 Code does not run on this machine."));
+  await test.play("3");
+  expect(text()).toMatch(/homelab-dev +laptop knows it/u);
+  await test.play("<enter>");
+  await settled();
+  expect(test.app.page().key).toBe("threads");
 });
 
 describe("screens", () => {

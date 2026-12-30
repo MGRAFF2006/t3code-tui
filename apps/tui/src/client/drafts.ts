@@ -134,11 +134,16 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
 
   const isEmpty = ({ text, attachments }: OpenDraft) =>
     text.get() === "" && attachments.get().length === 0;
+  /** Its box here says what counts, even when it was just emptied. */
+  const isTouched = (key: string) => {
+    const draft = open.get(key);
+    return draft !== undefined && (!isEmpty(draft) || unsaved.has(key));
+  };
   const readKeys = () => {
     const found = new Set<string>();
     for (const row of all.all()) {
       const key = String(row.key);
-      if (open.has(key) || forgotten.has(environmentOf(key))) continue;
+      if (isTouched(key) || forgotten.has(environmentOf(key))) continue;
       if (!ownedByOther(store, row.client)) found.add(key);
     }
     for (const [key, draft] of open) if (!isEmpty(draft)) found.add(key);
@@ -343,6 +348,12 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
         known = adopt(key);
         open.set(key, known);
         if (known.attachments.get().length > 0) want();
+      } else if (!isTouched(key)) {
+        // A window that was still open at the last look may have ended since.
+        const found = adopt(key);
+        known.text.set(found.text.get());
+        known.attachments.set(found.attachments.get());
+        if (!isEmpty(found)) want();
       }
       const { text, attachments } = known;
       const changed = () => {

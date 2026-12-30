@@ -3,6 +3,7 @@ import type { Result } from "../../client/types.ts";
 import { onceFree } from "../once-free.ts";
 import { type Choice, createChoices } from "../shell/choices.ts";
 import type { App, Page } from "../types.ts";
+import { openConnect } from "./sheet.ts";
 
 export function askForLink(app: App, done: () => void, typed = ""): void {
   app.open({
@@ -56,18 +57,24 @@ export function createConnectPage(app: App, initial: string | null): Page {
       run: () => attempt("Signing in", () => app.client.signInLocal()),
     },
     {
-      label: "Pair",
-      note: "with another machine, by its link",
-      run: () => askForLink(app, () => app.leave(page)),
+      label: "Another machine",
+      note: "over SSH, or by a link from there",
+      run: () => openConnect(app),
     },
   ];
 
-  const page = createChoices(app, {
+  const connected = () => app.overview().hosts.filter(({ phase }) => phase === "connected").length;
+  const before = connected();
+  const stop = app.client.overview.subscribe(() => {
+    if (connected() > before && app.page() === page) app.leave(page);
+  });
+  const body = createChoices(app, {
     key: "connect",
     title: "Connect",
     heading: () => (working ? "Connecting" : "T3 Code is not connected"),
     text: () => (working ? "One moment." : (problem ?? "No machine is connected yet.")),
     choices: () => choices,
   });
+  const page: Page = { ...body, close: stop };
   return page;
 }

@@ -77,6 +77,19 @@ it("gives a killed client's draft to the next one, but never a running client's"
   expect(next.open("env:thread").get()).toBe("half a thought");
 });
 
+it("finds what a window left that ended after the thread was opened here", () => {
+  const state = folder();
+  const files = { ...createAttachmentFiles(state), ...noUploads };
+  const here = createDrafts(openStore(state), files);
+  const box = here.open("env:thread");
+  const ended = createDrafts(openStore(state, "1-0"), files);
+  ended.open("env:thread").set("begun in the old version");
+  ended.leave();
+  expect(box.get()).toBe("");
+  here.open("env:thread");
+  expect(box.get()).toBe("begun in the old version");
+});
+
 it("keeps what is typed, forgotten and cleared while another client holds the file", async () => {
   const state = folder();
   const files = { ...createAttachmentFiles(state), ...noUploads };

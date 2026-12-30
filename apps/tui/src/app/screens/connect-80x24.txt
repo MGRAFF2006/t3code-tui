@@ -11,9 +11,9 @@
    T3 Code is not connected
    T3 Code does not run on this machine. Start it and look again.
 
-▎  1  Look again    for T3 Code on this machine
-   2  Sign in here  asks T3 Code on this machine for new access
-   3  Pair          with another machine, by its link
+▎  1  Look again       for T3 Code on this machine
+   2  Sign in here     asks T3 Code on this machine for new access
+   3  Another machine  over SSH, or by a link from there
 
 
 
@@ -36,9 +36,9 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaa
    cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 
-deefffffffffffffffgggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   aaa            ccccccccccccccccccccccccccccccccccccccccccccc
-   aaa            ccccccccccccccccccccccccccccccccccc
+deeffffffffffffffffffgggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   aaa               ccccccccccccccccccccccccccccccccccccccccccccc
+   aaa               ccccccccccccccccccccccccccccccccccc
 
 
 
