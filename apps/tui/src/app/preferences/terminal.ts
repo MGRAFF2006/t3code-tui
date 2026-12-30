@@ -1,5 +1,6 @@
 /** The settings of this terminal client. They are kept on this machine and no other client reads them. */
 import type { App } from "../types.ts";
+import { askingSettings } from "./asking.ts";
 import { backgroundUpdates, enterInBox, formulas, openAt, toolCalls } from "./chat.ts";
 import { listSettings } from "./list.ts";
 import { BACK, one, put } from "./own.ts";
@@ -270,6 +271,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       about: "While the open thread works. The title counts who needs you in any case.",
       idle: screen.progress ? null : "This terminal does not show progress.",
     }),
+    ...askingSettings(app),
     terminalShell(app),
     one(
       app,

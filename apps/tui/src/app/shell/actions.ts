@@ -1,9 +1,10 @@
 /** What works on every page. */
+import { shownKey } from "../keys.ts";
 import { nextForYou } from "../threads/state.ts";
 import { listFits, listWidth } from "./layout.ts";
 import type { Action, App } from "../types.ts";
 
-const quitWords = "^C again quits. The agents keep running.";
+const quitWords = (key: string) => `${shownKey(key)} again quits. The agents keep running.`;
 const STEP = 2;
 
 function goOn(app: App): { readonly words: string; readonly run: () => void } | null {
@@ -108,8 +109,8 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     keys: ["ctrl+c"],
     when: (app) => app.page().stop?.() == null,
     run: (app) => {
-      if (app.page().places().includes("list")) app.arm(quitWords, app.quit, () => true);
-      else app.say("Nothing runs. ^Q quits.");
+      if (app.page().places().includes("list")) app.arm(quitWords("ctrl+c"), app.quit, () => true);
+      else app.say(`Nothing runs. ${app.table.keyOf(app.table.find("app.quit")!)} quits.`);
     },
   },
   {
@@ -127,7 +128,11 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     keys: ["ctrl+q"],
     hint: "quit",
     help: "quit, agents go on",
-    run: (app) => app.quit(),
+    // From Ctrl+K it was chosen by its name already.
+    run: (app, key) => {
+      if (key === undefined || app.settings().quits === "once") app.quit();
+      else app.arm(quitWords(key), app.quit, () => true, key);
+    },
   },
   {
     id: "list.width",

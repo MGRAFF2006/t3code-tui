@@ -224,7 +224,8 @@ export function createApp(options: AppOptions): RunningApp {
       feedback.show({ text, kind: "said" });
     },
     fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
-    arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
+    arm: (text, run, still, key = "ctrl+c") =>
+      feedback.show({ text, kind: "armed", run, still, key }),
     retry: () => {
       const notice = feedback.notice();
       return notice?.kind === "failed" ? notice.run : null;

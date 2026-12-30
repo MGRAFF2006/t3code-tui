@@ -9,6 +9,8 @@ export interface Notice {
   readonly kind: "said" | "failed" | "armed";
   /** Try again after a failure, or what the second press does. */
   readonly run: (() => void) | null;
+  /** What counts as the second press. */
+  readonly key: string;
   /** Whether what was announced is still there to be done. */
   readonly still: () => boolean;
 }
@@ -32,7 +34,13 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
     clear,
     show: (notice) => {
       clear();
-      current = { run: null, still: () => true, ...notice, text: withoutNumbers(notice.text) };
+      current = {
+        run: null,
+        key: "ctrl+c",
+        still: () => true,
+        ...notice,
+        text: withoutNumbers(notice.text),
+      };
       if (notice.kind === "failed") {
         redraw();
         return;

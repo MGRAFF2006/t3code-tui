@@ -8,11 +8,18 @@ import { type Kept, keptFiles, keptInMemory } from "./kept.ts";
 export const COLUMNS = ["state", "project", "machine", "branch", "pull", "model", "age"] as const;
 export type ListColumn = (typeof COLUMNS)[number];
 
+/** What can ask first and need not. Everything else that cannot be taken back always asks. */
+export const ASKS = ["delete", "closeTerminal", "archive", "unpin"] as const;
+export type Asks = (typeof ASKS)[number];
+
 export interface Settings {
   /** Keys the person gave to actions, by the id of the action. Each takes the place of its usual ones. */
   readonly keys: Readonly<Record<string, string>>;
   /** They do not hold while the program runs, `--usual-keys`. Never saved. */
   readonly keysRest: boolean;
+  readonly askBefore: ReadonlyArray<Asks>;
+  /** How often its key has to be pressed. */
+  readonly quits: "once" | "twice";
   readonly listColumns: ReadonlyArray<ListColumn>;
   /** Pinned ones keep their own order. `created`: the newest first. */
   readonly listOrder: "changed" | "created";
@@ -67,6 +74,8 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   keys: {},
   keysRest: false,
+  askBefore: ["delete", "closeTerminal"],
+  quits: "once",
   listColumns: ["state", "project", "machine", "age"],
   listOrder: "changed",
   listParts: "none",
@@ -122,6 +131,10 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
           )
         : {},
     keysRest: false,
+    askBefore: Array.isArray(raw.askBefore)
+      ? ASKS.filter((what) => (raw.askBefore as ReadonlyArray<unknown>).includes(what))
+      : DEFAULTS.askBefore,
+    quits: oneOf(raw.quits, ["once", "twice"], "once"),
     listColumns: Array.isArray(raw.listColumns)
       ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
       : DEFAULTS.listColumns,

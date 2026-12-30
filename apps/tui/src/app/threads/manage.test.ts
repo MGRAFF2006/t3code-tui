@@ -111,3 +111,28 @@ it("with access that may only read, what changes something is dim and says why, 
   // What only this terminal knows stays possible.
   expect(test.screen.text()).toMatch(/Remove it from this terminal +x/u);
 });
+
+it("asks only before what the settings name, and always before several are deleted", async () => {
+  const test = createTestApp({ settings: { askBefore: ["archive"] } });
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>archive thread<enter>");
+  expect(test.screen.text()).toContain("Archive Move member");
+  await test.play("n");
+  expect(row(test, "Move member")).toBeDefined();
+  await test.play("<ctrl+k>delete thread<enter>");
+  expect(row(test, "Move member")).toBeUndefined();
+  expect(test.app.isFree()).toBe(true);
+  const before = test.app.overview().threads.length;
+  await test.play("<home>vv", "<ctrl+k>delete thread<enter>");
+  expect(test.app.isFree()).toBe(false);
+  expect(test.app.overview().threads).toHaveLength(before);
+});
+
+it("quits at the second press where a setting wants two, and another key takes the first one back", async () => {
+  const test = createTestApp({ settings: { quits: "twice" } });
+  await test.play("<ctrl+q>");
+  expect(test.screen.text()).toContain("^Q again quits");
+  await test.play("<down><ctrl+q>");
+  expect(test.hasQuit()).toBe(false);
+  await test.play("<ctrl+q>");
+  expect(test.hasQuit()).toBe(true);
+});

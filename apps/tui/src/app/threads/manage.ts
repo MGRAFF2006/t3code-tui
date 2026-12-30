@@ -2,6 +2,7 @@
 import type { Result, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import { projectOf } from "../new-thread/project.ts";
+import { confirmed } from "../confirm.ts";
 import { mayNot } from "../rights.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
@@ -66,8 +67,29 @@ const allPinned = (app: App) => {
   const rows = ticked(app);
   return rows.length > 0 ? rows.every(({ pinned }) => pinned) : app.target()?.pinned === true;
 };
+/** Asks only where a setting wants it, because both can be taken back. */
+const unlessUnasked = (app: App, what: "archive" | "unpin", run: () => void) => {
+  if (!app.settings().askBefore.includes(what)) {
+    run();
+    return;
+  }
+  const rows = ticked(app);
+  const name = rows.length > 0 ? count(rows.length, "thread") : (app.target()?.title ?? "it");
+  const verb = what === "archive" ? "Archive" : "Unpin";
+  confirmed(
+    app,
+    `${verb} ${name}?`,
+    "^Z takes it back.",
+    `${verb} ${rows.length > 1 ? "them" : "it"}`,
+    run,
+  );
+};
 const pin = (app: App) => {
   const on = !allPinned(app);
+  if (on) setPin(app, on);
+  else unlessUnasked(app, "unpin", () => setPin(app, on));
+};
+const setPin = (app: App, on: boolean) =>
   change(app, {
     can: connected,
     run: (_app, { ref }) => app.client.pin(ref, on),
@@ -76,7 +98,6 @@ const pin = (app: App) => {
     say: on ? "Pinned." : "No longer pinned.",
     undoes: on ? "Pin" : "Unpin",
   });
-};
 
 /** Whoever put the open thread away is done with it. */
 const leave = (app: App) => () => {
@@ -102,6 +123,14 @@ function remove(app: App): void {
   const meant = rows.length > 0 ? rows : one ? [one] : [];
   const first = meant[0];
   if (!first) return;
+  const deleteFirst = () =>
+    void app
+      .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
+      .then((done) => done && leave(app)());
+  if (rows.length === 0 && !app.settings().askBefore.includes("delete")) {
+    deleteFirst();
+    return;
+  }
   const what = meant.length === 1 ? first.title : count(meant.length, "thread");
   app.open({
     kind: "choose",
@@ -119,10 +148,7 @@ function remove(app: App): void {
               run: ({ ref }) => app.client.deleteThread(ref),
               words: "deleted",
             });
-          else
-            void app
-              .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
-              .then((done) => done && leave(app)());
+          else deleteFirst();
         },
       },
       { key: "n", label: "Keep", run: () => {} },
@@ -244,7 +270,7 @@ export const manageActions: ReadonlyArray<Action> = [
     on: "thread",
     many: true,
     when: (app) => anyCan(app, (row) => idle(app, row)),
-    run: archive,
+    run: (app) => unlessUnasked(app, "archive", () => archive(app)),
   },
   {
     id: "thread.delete",

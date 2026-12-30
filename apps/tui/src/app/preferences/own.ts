@@ -61,7 +61,7 @@ export function one<K extends Key>(
 
 const LONGEST = 20;
 /** Any number of these at once. The sheet stays open, so that several can be ticked in a row. */
-export function ticks<K extends "listColumns" | "hiddenTags">(
+export function ticks<K extends "listColumns" | "hiddenTags" | "askBefore">(
   app: App,
   key: K,
   values: () => ReadonlyArray<readonly [value: Settings[K][number], label: string]>,

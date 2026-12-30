@@ -410,8 +410,8 @@ export interface App {
      */
     readonly push: (step: () => Promise<Result>, about?: string) => void;
   };
-  /** Two presses of Ctrl+C: the first says what the second will do. */
-  readonly arm: (words: string, run: () => void, still: () => boolean) => void;
+  /** Two presses of a key, Ctrl+C if none is named: the first says what the second will do. */
+  readonly arm: (words: string, run: () => void, still: () => boolean, key?: string) => void;
   /** The failure on the screen can be tried again. */
   readonly retry: () => (() => void) | null;
 }

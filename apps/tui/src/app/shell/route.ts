@@ -39,7 +39,7 @@ function answersNotice({ feedback }: RouteHost, name: string): boolean {
   feedback.clear();
   if (notice.run === null) return false;
   if (notice.kind === "failed" && name !== "ctrl+r") return false;
-  if (notice.kind === "armed" && name !== "ctrl+c") return false;
+  if (notice.kind === "armed" && name !== notice.key) return false;
   // The second press only does what the first one announced, or nothing.
   if (notice.still()) notice.run();
   return true;
