@@ -16,7 +16,6 @@ import {
   type RunId,
   type ThreadId,
 } from "@t3tools/contracts/baseSchemas";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
 import type { LinkActions } from "./areas/pulls/types.ts";
@@ -28,6 +27,7 @@ import { failedMessage } from "./areas/next/live.ts";
 import type { SetupActions } from "./areas/setup/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import { threadDraft } from "./drafts.ts";
+import type { ChosenModel } from "./chosen-model.ts";
 import { commandResult, done, failure, notConnected } from "./errors.ts";
 import { observedDelivery, resolveDelivery } from "./send.ts";
 import type { ThreadServices } from "./thread.ts";
@@ -57,10 +57,7 @@ export interface ThreadCore {
   readonly connected: () => boolean;
   /** Shows the newest state now, so an action that resolved is also visible. */
   readonly refresh: () => void;
-  readonly pickedModel: () => ModelSelection | null;
-  readonly pickModel: (selection: ModelSelection | null) => void;
-  /** A message went out with this model. Without one it told the person that their choice is gone. */
-  readonly tookModel: (selection: ModelSelection | null) => void;
+  readonly chosen: ChosenModel;
 }
 
 type Actions = Omit<
@@ -135,7 +132,8 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
     const { running, settings } = state.get();
     if (settings.modelLabel === "") return failure("This thread is still loading. Try again.");
 
-    const model = core.pickedModel();
+    // What the line above the box says when Enter is pressed is what answers.
+    const model = core.chosen.get();
     const result = await sender.send({
       id,
       ref,
@@ -150,7 +148,8 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       draftKey,
     });
     if (!result.ok) return result;
-    core.tookModel(model);
+    core.chosen.forgetLost();
+    core.chosen.took(model, id, delivery === "queue");
     return result.state === "delivered" && running && delivery !== "restart"
       ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
       : result;
@@ -318,16 +317,26 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       if (edited.ok) services.uploads.drop(added);
       return edited;
     },
-    cancelQueued: (id) =>
-      run(atoms.commands.cancelQueuedRun, { runId: id as RunId }, "It may have started already."),
-    moveQueued: (id, before) =>
-      run(
+    cancelQueued: (id) => {
+      // Before the thread shows it, or the choice would go as if the message had been answered.
+      core.chosen.notTaken();
+      return run(
+        atoms.commands.cancelQueuedRun,
+        { runId: id as RunId },
+        "It may have started already.",
+      );
+    },
+    moveQueued: (id, before) => {
+      core.chosen.notTaken();
+      return run(
         atoms.commands.reorderQueuedRun,
         { runId: id as RunId, beforeRunId: before as RunId | null },
         "The queue could not be changed.",
-      ),
+      );
+    },
     sendQueuedNow: async (id) => {
       const queue = workflow();
+      if ((queue?.queuedRuns.length ?? 0) > 1) core.chosen.notTaken();
       if (queue?.canSendNow)
         return run(
           atoms.commands.resumeThreadQueue,
@@ -359,7 +368,8 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
         (request: { readonly environmentId: EnvironmentId; readonly input: Input }) =>
           runAtomCommand(registry, command, request, QUIET);
       const { commands } = atoms;
-      const model = core.pickedModel();
+      const model = core.chosen.get();
+      const messageId = MessageId.make(crypto.randomUUID());
       const result = await resumeThread<unknown>({
         thread: { environmentId, id: threadId, runtimeMode, interactionMode },
         resumableRunId: controls.resumableRunId,
@@ -367,30 +377,38 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
         runtimeMode,
         interactionMode,
         modelSelection: model,
-        messageId: MessageId.make(crypto.randomUUID()),
+        messageId,
         createdAt: new Date().toISOString(),
         setRuntimeMode: send(commands.setRuntimeMode),
         setInteractionMode: send(commands.setInteractionMode),
         startTurn: send(commands.startTurn),
         resumeQueue: send(commands.resumeThreadQueue),
       });
-      if (result._tag === "Success") core.tookModel(model);
+      if (result._tag === "Success") {
+        core.chosen.forgetLost();
+        core.chosen.took(model, messageId, false);
+      }
       return commandResult(result, host(), "The agent could not go on.");
     },
     setModel: async (selection) => {
+      const before = core.chosen.kept();
+      core.chosen.choose(selection);
+      core.refresh();
+      // Another provider replaces the running session, so that waits for a message. The same one can tell the thread now,
+      // for turns that nobody writes. Neither is needed for the next message, which brings its model along.
       const current = projection()?.thread.modelSelection;
-      const elsewhere = current !== undefined && current.instanceId !== selection.instanceId;
-      if (elsewhere) {
-        core.pickModel(selection);
-        return done;
-      }
+      if (current?.instanceId !== selection.instanceId || !connected()) return done;
       const changed = await run(
         atoms.commands.setModelSelection,
         { modelSelection: selection },
         "The model could not be changed.",
       );
-      if (changed.ok) core.pickModel(null);
-      return changed;
+      if (!changed.ok && connected()) {
+        core.chosen.takeBack(selection, before);
+        core.refresh();
+        return changed;
+      }
+      return done;
     },
     setRuntimeMode: (runtimeMode) =>
       run(atoms.commands.setRuntimeMode, { runtimeMode }, "The access mode could not be changed."),
