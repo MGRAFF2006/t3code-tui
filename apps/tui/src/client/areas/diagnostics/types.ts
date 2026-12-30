@@ -29,9 +29,12 @@ export interface DiagnosticsState {
     readonly memoryUsed: number;
     readonly memoryTotal: number;
   } | null;
-  /** What failed most often, by operation and cause. */
+  /** Why something could not be measured, in a sentence. That is no fault of the machine. */
+  readonly unmeasured: { readonly load: string | null; readonly processes: string | null };
+  /** What failed most often. The steps one failure went through are one of them. */
   readonly failures: ReadonlyArray<{
     readonly id: string;
+    /** T3's own names of the steps that failed. */
     readonly name: string;
     readonly cause: string;
     readonly count: number;
@@ -43,7 +46,9 @@ export interface DiagnosticsState {
     /** "warning" or "error". */
     readonly level: string;
     readonly message: string;
+    /** The last time. */
     readonly at: number;
+    readonly count: number;
   }>;
   readonly slowest: ReadonlyArray<{
     readonly name: string;

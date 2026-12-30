@@ -26,7 +26,7 @@ it("opens a failure, copies the report and stops a program only after an answer"
   const processes = () => test.client.diagnostics(machineOf(test)).get().processes.length;
   await test.play("<ctrl+k>diagnostics<enter>", "n", "<up><up>");
   await test.play("g", "<down><down><enter>");
-  expect(test.screen.text()).toContain("The remote does not answer.");
+  expect(test.screen.text()).toContain("Where: GitManager.fetch");
   await test.play("c");
   expect(test.screen.text()).toContain("Report copied.");
   await test.play("G", "x", "<enter>");

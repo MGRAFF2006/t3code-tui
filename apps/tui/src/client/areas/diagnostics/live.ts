@@ -18,6 +18,7 @@ import { done, failure } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { reportOf } from "./report.ts";
+import { sameFailures, sameWarnings } from "./same.ts";
 import type {
   Diagnostics,
   DiagnosticsArea,
@@ -66,21 +67,25 @@ const reasonOf = (cause: string) =>
 const tracesOf = (
   traces: ServerTraceDiagnosticsResult,
 ): Pick<DiagnosticsState, "failures" | "warnings" | "slowest"> => ({
-  failures: traces.commonFailures.map((entry) => ({
-    id: `${entry.name}:${entry.cause}`,
-    name: entry.name,
-    cause: reasonOf(entry.cause),
-    count: entry.count,
-    lastAt: entry.lastSeenAt.epochMilliseconds,
-  })),
-  warnings: traces.latestWarningAndErrorLogs
-    .map((entry) => ({
-      id: `${entry.spanId}:${entry.seenAt.epochMilliseconds}:${entry.message}`,
-      level: /^(?:error|fatal)$/iu.test(entry.level) ? "error" : "warning",
-      message: reasonOf(entry.message),
-      at: entry.seenAt.epochMilliseconds,
-    }))
-    .toSorted((left, right) => right.at - left.at),
+  failures: sameFailures(
+    traces.commonFailures.map((entry) => ({
+      id: `${entry.name}:${entry.cause}`,
+      name: entry.name,
+      cause: reasonOf(entry.cause),
+      count: entry.count,
+      lastAt: entry.lastSeenAt.epochMilliseconds,
+    })),
+  ),
+  warnings: sameWarnings(
+    traces.latestWarningAndErrorLogs
+      .map((entry) => ({
+        id: `${entry.spanId}:${entry.seenAt.epochMilliseconds}:${entry.message}`,
+        level: /^(?:error|fatal)$/iu.test(entry.level) ? "error" : "warning",
+        message: reasonOf(entry.message),
+        at: entry.seenAt.epochMilliseconds,
+      }))
+      .toSorted((left, right) => right.at - left.at),
+  ),
   slowest: traces.slowestSpans.slice(0, SLOW).map(({ name, durationMs, endedAt }) => ({
     name,
     ms: Math.round(durationMs),
@@ -100,6 +105,7 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
         problem: null,
         readAt: null,
         load: null,
+        unmeasured: { load: null, processes: null },
         failures: [],
         warnings: [],
         slowest: [],
@@ -134,8 +140,7 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
         return known !== null && sessionGrantsScope(known, scope);
       };
 
-      /** Answers why it did not work, if so. */
-      const watch = async (): Promise<string | null> => {
+      const watch = async (): Promise<void> => {
         const [host, processes] = await Promise.all([
           askQuery(services, hostResources(at), environmentId, "The load could not be read."),
           askQuery(
@@ -151,12 +156,15 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
           ...(processes.ok
             ? { processes: processes.value.processes.map((entry) => processOf(entry, canSignal)) }
             : {}),
-        });
-        if (!host.ok) return host.message;
-        if (!processes.ok) return processes.message;
-        return Option.match(processes.value.error, {
-          onNone: () => null,
-          onSome: ({ message }) => message,
+          unmeasured: {
+            load: host.ok ? null : host.message,
+            processes: processes.ok
+              ? Option.match(processes.value.error, {
+                  onNone: () => null,
+                  onSome: ({ message }) => message,
+                })
+              : processes.message,
+          },
         });
       };
       const freshen = () => {
@@ -171,7 +179,7 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
           return failure(problem);
         }
         patch({ loading: true });
-        const [traces, unwatched] = await Promise.all([
+        const [traces] = await Promise.all([
           askQuery(
             services,
             traceDiagnostics(at),
@@ -181,13 +189,12 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
           watch(),
         ]);
         const problem = traces.ok
-          ? (unwatched ??
-            Option.match(traces.value.error, {
+          ? Option.match(traces.value.error, {
               onNone: () => null,
               onSome: ({ kind, message }) =>
                 // A server that never wrote one has nothing to tell.
                 kind === "trace-file-not-found" ? null : message,
-            }))
+            })
           : traces.message;
         patch({
           loading: false,

@@ -73,6 +73,18 @@ export const machineActions: ReadonlyArray<Action> = [
     },
   },
   {
+    id: "diagnostics.copy",
+    name: "Copy a report",
+    terms: ["bug", "support"],
+    keys: ["c"],
+    where: ["diagnostics"],
+    on: "diagnostics",
+    hint: "copy",
+    help: "copy a report without secrets",
+    when: (app) => diagnosticsOf(app) !== null,
+    run: (app) => diagnosticsOf(app)?.moves?.copy?.(),
+  },
+  {
     id: "diagnostics.refresh",
     name: "Read it again",
     terms: ["refresh", "reload"],

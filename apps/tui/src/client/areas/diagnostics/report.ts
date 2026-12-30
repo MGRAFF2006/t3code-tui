@@ -8,7 +8,7 @@ const gigabytes = (bytes: number) => (bytes / 1024 ** 3).toFixed(1);
 const time = (at: number) => new Date(at).toISOString().slice(0, 19).replace("T", " ");
 
 export function reportOf(
-  { readAt, load, failures, warnings, slowest, processes }: DiagnosticsState,
+  { readAt, load, unmeasured, failures, warnings, slowest, processes }: DiagnosticsState,
   machine: { readonly version: string | null; readonly system: string | null },
 ): string {
   const part = (title: string, lines: ReadonlyArray<string>) =>
@@ -21,6 +21,9 @@ export function reportOf(
       : [
           `Load: ${load.cpu === null ? "" : `${Math.round(load.cpu * 100)} % of `}${load.cpus} CPUs, ${gigabytes(load.memoryUsed)} of ${gigabytes(load.memoryTotal)} GB memory`,
         ]),
+    ...[unmeasured.load, unmeasured.processes]
+      .filter((why) => why !== null)
+      .map((why) => `Not measured: ${safe(why)}`),
     ...part(
       "Failures",
       failures.map(
@@ -30,7 +33,10 @@ export function reportOf(
     ),
     ...part(
       "Warnings",
-      warnings.map(({ level, message, at }) => `${time(at)} ${level}: ${safe(message)}`),
+      warnings.map(
+        ({ level, message, at, count }) =>
+          `${count}× ${level}: ${safe(message)} (last ${time(at)})`,
+      ),
     ),
     ...part(
       "Slowest",

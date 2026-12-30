@@ -8,8 +8,8 @@
    Memory     12.0 GB of 34.4 GB
 
    What failed
- ▸ GitManager.fetch                               14×    3m
- ▸ ProviderSession.start                           2×   50m
+ ▸ The remote does not answer.                    14×    3m
+ ▸ The usage limit is reached.                     2×   50m
 
    Warnings
  ↓ 12 more ────────────────────────────────── read just now

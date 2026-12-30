@@ -26,6 +26,7 @@ export function fakeDiagnostics(simulation: Simulation, now: number): Diagnostic
     problem: null,
     readAt: now,
     load: { cpu: 0.42, cpus: 8, memoryUsed: 11.2 * GB, memoryTotal: 32 * GB },
+    unmeasured: { load: null, processes: null },
     failures: [
       {
         id: "failure-1",
@@ -48,12 +49,14 @@ export function fakeDiagnostics(simulation: Simulation, now: number): Diagnostic
         level: "error",
         message: "The checkpoint of a turn could not be written.",
         at: now - 5 * MINUTE,
+        count: 1,
       },
       {
         id: "warning-2",
         level: "warning",
         message: "The event loop was blocked for 380 ms.",
         at: now - 20 * MINUTE,
+        count: 6,
       },
     ],
     slowest: [

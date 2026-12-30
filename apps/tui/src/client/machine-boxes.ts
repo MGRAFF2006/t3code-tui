@@ -130,6 +130,7 @@ export const machineBoxes = (
           load: null,
           failures: [],
           warnings: [],
+          unmeasured: { load: null, processes: null },
           slowest: [],
           processes: [],
           report: "",

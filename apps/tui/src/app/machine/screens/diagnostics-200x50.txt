@@ -8,16 +8,16 @@
  ○ Watch the restore run            homelab          5m │                    Memory     12.0 GB of 34.4 GB
  ○ Nightly backup check fails on…   homelab         43m │
  ✓ Golden score timer drifts afte…  scoreboard      30m │                    What failed
- ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ GitManager.fetch                                                                               14×    3m
-   Move member list to server ren…  judo-club-site   2h │                  ▸ ProviderSession.start                                                                           2×   50m
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                  ▸ The remote does not answer.                                                                    14×    3m
+   Move member list to server ren…  judo-club-site   2h │                  ▸ The usage limit is reached.                                                                     2×   50m
  ○ Refactor the alert rules         homelab          1d │
                                                         │                    Warnings
  ▸ 1 snoozed   ▸ 61 settled                             │                  ▸ The checkpoint of a turn could not be written.                                               error    5m
-                                                        │                  ▸ The event loop was blocked for 380 ms.                                                     warning   20m
+                                                        │                  ▸ The event loop was blocked for 380 ms.                                                 6×  warning   20m
                                                         │
                                                         │                    What took long
-                                                        │                    ProjectionStore.rebuild                                                                      8.2 s    1h
-                                                        │                    GitManager.fetch                                                                             5.0 s    3m
+                                                        │                  ▸ Projection: rebuild                                                                          8.2 s    1h
+                                                        │                  ▸ Git: fetch                                                                                   5.0 s    3m
                                                         │
                                                         │                    Programs T3 Code started
                                                         │                    claude                                                                            3m 41s   31 %   326 MB
@@ -63,12 +63,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                  d                                                                                                 dddddddd
  g dddddddddddddddddddddddd         ddddddd          dd c
                                                         c                    aaaaaaaa
- ddddddddddd   dddddddddddd                             c                  d                                                                                              ddddddddddd
-                                                        c                  d                                                                                            ddddddddddddd
+ ddddddddddd   dddddddddddd                             c                  d                                                                                            ddddddddddddd
+                                                        c                  d                                                                                        ddddddddddddddddd
                                                         c
                                                         c                    aaaaaaaaaaaaaa
-                                                        c                                                                                                                 ddddddddddd
-                                                        c                                                                                                                 ddddddddddd
+                                                        c                  d                                                                                              ddddddddddd
+                                                        c                  d                                                                                              ddddddddddd
                                                         c
                                                         c                    aaaaaaaaaaaaaaaaaaaaaaaa
                                                         c

@@ -5,6 +5,7 @@ import type {
   DiagnosticsProcess,
   DiagnosticsState,
 } from "../../client/areas/diagnostics/types.ts";
+import { inWords, stepInWords } from "../../client/areas/diagnostics/same.ts";
 import type { Host } from "../../client/types.ts";
 import type { Part } from "../../ui/blocks/reading.ts";
 import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
@@ -81,7 +82,11 @@ function sentence(state: DiagnosticsState, name: string, now: number): Piece<Abo
   });
 }
 
-function loadPiece({ load }: DiagnosticsState): ReadonlyArray<Piece<About>> {
+const notMeasured = (key: string, why: string) =>
+  part(key, TEXT, (width) => paragraph(`Not measured. ${why}`, width, { style: QUIET }));
+
+function loadPiece({ load, unmeasured }: DiagnosticsState): ReadonlyArray<Piece<About>> {
+  if (unmeasured.load !== null) return [notMeasured("load", unmeasured.load)];
   if (load === null) return [];
   const { cpu, cpus, memoryUsed, memoryTotal } = load;
   const isFull = memoryUsed > memoryTotal * FULL;
@@ -118,44 +123,44 @@ export function diagnosticPieces(
       ],
       { tight: index === 0 || !folds.isOpen(id) },
     );
-  const { failures, warnings, slowest, processes } = state;
+  const { failures, warnings, slowest, processes, unmeasured } = state;
   return [
     sentence(state, host?.label ?? "This machine", now),
     ...loadPiece(state),
     ...(failures.length === 0 ? [] : [heading("What failed")]),
     ...failures.map(({ id, name, cause, count: times, lastAt }, index) =>
-      fold(`failure:${id}`, name, `${times}×  ${age(lastAt, now).padStart(4)}`, cause, index),
+      fold(
+        `failure:${id}`,
+        inWords(cause),
+        `${times}×  ${age(lastAt, now).padStart(4)}`,
+        `${cause}\nWhere: ${name}`,
+        index,
+      ),
     ),
     ...(warnings.length === 0 ? [] : [heading("Warnings")]),
-    ...warnings.map(({ id, level, message, at }, index) =>
+    ...warnings.map(({ id, level, message, at, count: times }, index) =>
       fold(
         `warning:${id}`,
         message.split("\n")[0]!,
-        `${level}  ${age(at, now).padStart(4)}`,
+        `${times > 1 ? `${times}×  ` : ""}${level.padStart(7)}  ${age(at, now).padStart(4)}`,
         message,
         index,
       ),
     ),
     ...(slowest.length === 0 ? [] : [heading("What took long")]),
-    ...(slowest.length === 0
+    ...slowest.map(({ name, ms, at }, index) =>
+      fold(
+        `slow:${name}:${at}`,
+        stepInWords(name),
+        `${(ms / 1_000).toFixed(1)} s  ${age(at, now).padStart(4)}`,
+        `Where: ${name}`,
+        index,
+      ),
+    ),
+    ...(processes.length === 0 && unmeasured.processes === null
       ? []
-      : [
-          part(
-            "slowest",
-            TEXT,
-            (width) =>
-              slowest.map(({ name, ms, at }) =>
-                lineOf(
-                  null,
-                  name,
-                  [quiet(`${(ms / 1_000).toFixed(1)} s  ${age(at, now).padStart(4)}`)],
-                  width,
-                ),
-              ),
-            { tight: true },
-          ),
-        ]),
-    ...(processes.length === 0 ? [] : [heading("Programs T3 Code started")]),
+      : [heading("Programs T3 Code started")]),
+    ...(unmeasured.processes === null ? [] : [notMeasured("processes", unmeasured.processes)]),
     ...processes.map((process, index) => {
       const { pid, startedAt, name, depth, cpu, memory } = process;
       const numbers = `${running(startedAt, now).padStart(8)}${percent(cpu).padStart(7)}${sizeOf(memory).padStart(9)}`;
@@ -205,9 +210,9 @@ export function createDiagnosticsPage(app: App, environmentId: EnvironmentId): D
     enter: (about, folds) => {
       if (about.kind === "fold") folds.toggle(about.id);
     },
-    enterWords: (about) => (about.kind === "fold" ? "open or close" : null),
+    enterWords: (about) => (about.kind === "fold" ? "open" : null),
     kinds: (about) => [...(about?.kind === "process" ? ["process"] : []), "diagnostics"],
-    hints: ["process.stop", "page.copy", "app.menu"],
+    hints: ["process.stop", "diagnostics.copy", "app.menu"],
     foot: (about) => (about?.kind === "process" ? [{ text: about.process.command }] : []),
     right: ({ readAt }, now) => {
       if (readAt === null) return [];
