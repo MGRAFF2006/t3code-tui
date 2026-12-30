@@ -87,8 +87,8 @@ export const settingsActions: ReadonlyArray<Action> = [
     terms: ["theme", "colors"],
     run: choose("Light or dark", "colours", [
       ["terminal", "Like the terminal", "follows it when it changes"],
-      ["dark", "Dark", "where the terminal does not say its colours"],
-      ["light", "Light", "where the terminal does not say its colours"],
+      ["dark", "Dark", "always"],
+      ["light", "Light", "always"],
     ]),
   },
   {

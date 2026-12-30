@@ -45,6 +45,10 @@ export interface DiffPage extends Page {
   /** Files that go into the commit. null: all of them. */
   readonly included: () => ReadonlyArray<string> | null;
   readonly isOut: (file: DiffFile) => boolean;
+  /** Files that go into the commit, and all of them, as they stand on the page. */
+  readonly counts: () => { readonly going: number; readonly all: number };
+  /** What was left out is what is left now, and may well go into the next one. */
+  readonly committed: () => void;
   readonly writing: Pick<Writing, "begin" | "edit" | "remove">;
   readonly act: Acts;
   /** After a setting of the display changed. */
@@ -189,7 +193,16 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     if (next !== "") known = next;
     app.redraw("data");
   };
+  const phase = () =>
+    app.overview().hosts.find((host) => host.environmentId === ref.environmentId)?.phase;
+  let wasConnected = phase() === "connected";
+  const watchHost = () => {
+    const isConnected = phase() === "connected";
+    if (isConnected && !wasConnected) act.refresh();
+    wasConnected = isConnected;
+  };
   const stops = [
+    client.overview.subscribe(watchHost),
     handle.subscribe(watchThread),
     handle.draft.subscribe(() => app.redraw("data")),
     repository.subscribe(watchGit),
@@ -246,7 +259,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
   /** In place of the files when there are none. */
   const nothing = (): string | null => {
     const { loading, problem, files: all } = files.state();
-    if (undecided || (loading && all.length === 0))
+    if (undecided || (all.length === 0 && (loading || phase() === "connecting")))
       return clock.now() - opened < LOADING_AFTER_MS ? "" : "Loading";
     if (all.length > 0) return null;
     if (working() && !repository.state().loading && !repository.state().repository)
@@ -307,7 +320,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
       { id: "page.jump", label: "file" },
       comment ? "comment.remove" : "diff.comment",
       "page.back",
-      ...(working() ? ["diff.out", { id: "app.menu", label: "commit, push" }] : []),
+      ...(working() ? [{ id: "app.menu", label: "commit, push" }, "diff.out"] : []),
       { id: "page.enter", label },
       "diff.sources",
     ];
@@ -420,13 +433,25 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     comment: () => commentAt(desk),
     included,
     isOut,
+    committed: () => {
+      out.clear();
+      act.refresh();
+    },
+    counts: () => {
+      const all = files.state().files;
+      return { going: all.filter((file) => !out.has(file.path)).length, all: all.length };
+    },
     writing,
     act,
     again: desk.again,
     title: () => ({ text: sourceTitle(source, files.state().base, commits), more: where() }),
     places: () => (typing() ? ["diff:write", "diff", "write"] : ["diff:read", "diff"]),
-    marked: () =>
-      commentAt(desk) ? ["comment", "diff"] : fileAt(desk) ? ["file", "diff"] : ["diff"],
+    marked: () => {
+      if (commentAt(desk)) return ["comment", "diff"];
+      if (!fileAt(desk)) return ["diff"];
+      // Uncommitted changes are here to be committed, all others to be read.
+      return working() ? ["diff", "file"] : ["file", "diff"];
+    },
     hints,
     status,
     body,

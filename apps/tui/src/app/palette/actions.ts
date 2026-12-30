@@ -1,5 +1,6 @@
 /** Ctrl+K and `m`: everything by its name. */
 import type { Action, App } from "../types.ts";
+import { matching } from "../matching.ts";
 import { openPalette } from "./palette.ts";
 
 function openMenu(app: App) {
@@ -10,22 +11,23 @@ function openMenu(app: App) {
     title: kinds[0] === "thread" && target ? `Actions for ${target.title}` : "Actions",
     placeholder: "Type to filter",
     enter: "run",
-    rows: (query) =>
-      app.table.all
-        .filter((action) => action.on !== undefined && kinds.includes(action.on))
-        .map((action) => ({ action, possible: app.table.possible(action) }))
-        .filter(
-          ({ action, possible }) =>
-            possible !== false &&
-            app.table.nameOf(action).toLowerCase().includes(query.trim().toLowerCase()),
-        )
-        .map(({ action, possible }) => ({
+    rows: (query) => {
+      const known = kinds.flatMap((kind) => app.table.all.filter((action) => action.on === kind));
+      const listed = known.flatMap((action) => {
+        const possible = app.table.possible(action);
+        const name = app.table.nameOf(action);
+        return possible === false || name === "" ? [] : [{ action, possible, name }];
+      });
+      return matching(listed, query.trim(), ({ action, name }) => [name, ...(action.terms ?? [])])
+        .toSorted((a, b) => Number(a.possible !== true) - Number(b.possible !== true))
+        .map(({ action, possible, name }) => ({
           key: action.id,
-          title: app.table.nameOf(action),
+          title: name,
           right: app.table.keyOf(action),
-          disabled: possible === true ? null : (possible as string),
+          disabled: possible === true ? null : possible,
           run: () => action.run(app),
-        })),
+        }));
+    },
   });
 }
 
@@ -42,7 +44,6 @@ export const paletteActions: ReadonlyArray<Action> = [
     keys: ["m"],
     hint: "actions",
     help: "all actions for the marked one",
-    where: ["list", "read"],
     when: (app) => (app.page().marked?.() ?? []).length > 0,
     run: openMenu,
   },

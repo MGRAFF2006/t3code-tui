@@ -72,10 +72,13 @@ const commit = (after: After) =>
         key: key(ref),
         repository,
         files,
-        total: repository.state().files.length,
+        counts: working?.counts() ?? {
+          going: repository.state().files.length,
+          all: repository.state().files.length,
+        },
         after,
         close,
-        done: () => working?.act.refresh(),
+        done: () => working?.committed(),
       }),
     );
   });

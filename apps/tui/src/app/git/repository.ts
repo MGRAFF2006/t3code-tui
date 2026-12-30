@@ -21,7 +21,7 @@ export function progress(app: App, state: GitState, words: string): string {
   const now = state.running;
   if (!now) return words;
   const label = now.label.replace(/(?:\.{3}|…)$/u, "");
-  const hook = now.hook ? `, ${now.hook} hook` : "";
+  const hook = now.hook && !label.includes(now.hook) ? `, ${now.hook} hook` : "";
   const spent = now.startedAt > 0 ? `  ${running(now.startedAt, app.clock.now())}` : "";
   const output = now.output ? `  ${now.output.trim()}` : "";
   return `${label}${hook}${spent}${output}`;

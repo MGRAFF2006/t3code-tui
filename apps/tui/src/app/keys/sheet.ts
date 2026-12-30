@@ -18,6 +18,7 @@ const NAMES: Readonly<Record<string, string>> = {
   list: "Threads",
   read: "Reading",
   write: "Writing",
+  diff: "Diff",
 };
 
 /** Every key of the place, also one that cannot work on the marked row. What is only for other places is left out. */

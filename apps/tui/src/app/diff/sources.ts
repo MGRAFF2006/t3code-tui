@@ -37,14 +37,15 @@ export function sourceTitle(
       return "Uncommitted";
     case "branch":
       return `Against ${source.base ?? base ?? "the main branch"}`;
-    case "pull request":
-      return `Changes of #${source.number}`;
     case "commit": {
       const known = commits.find((commit) => commit.sha === source.sha);
       return known
         ? `${known.sha.slice(0, 7)} ${known.subject}`
         : `Commit ${source.sha.slice(0, 7)}`;
     }
+    // Sources that other pages open, under their own title.
+    default:
+      return "Changes";
   }
 }
 

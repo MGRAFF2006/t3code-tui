@@ -54,13 +54,14 @@ export function openCommit(
     readonly repository: Repository;
     /** Paths that go in. null: all of them. */
     readonly files: ReadonlyArray<string> | null;
-    readonly total: number;
+    /** How many files the person sees going in, and how many there are. */
+    readonly counts: { readonly going: number; readonly all: number };
     readonly after?: After;
     readonly close: () => void;
     readonly done: () => void;
   },
 ): void {
-  const { key, repository, files, total } = input;
+  const { key, repository, files, counts } = input;
   const all = filled.get(app.client) ?? new Map<string, Filled>();
   filled.set(app.client, all);
   const values = all.get(key) ?? { message: "", onNewBranch: false };
@@ -108,7 +109,7 @@ export function openCommit(
         ...formRow(
           "files",
           "Files",
-          files === null ? `all ${total}` : `${files.length} of ${total}`,
+          files === null ? `all ${counts.all}` : `${counts.going} of ${counts.all}`,
           "v on a file takes it out",
         ),
         run: () => app.closeSheets(),
@@ -154,7 +155,7 @@ export function openCommit(
       {
         ...formAction(
           "go",
-          `${words()[2]}${files === null ? "" : ` ${count(files.length, "file")}`}`,
+          `${words()[2]}${files === null ? "" : ` ${count(counts.going, "file")}`}`,
         ),
         run: commit,
       },
