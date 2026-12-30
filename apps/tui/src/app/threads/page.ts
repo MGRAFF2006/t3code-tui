@@ -1,5 +1,5 @@
 /** The thread list: full screen in a small terminal, at the side in a wide one. */
-import { drawList } from "../../ui/blocks/list-draw.ts";
+import { type ColumnSpec, drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
   arrange,
@@ -114,6 +114,10 @@ export function createThreadList(app: App): ThreadList {
   /** Where "Working" is, when none of it is in sight. */
   let working: "above" | "below" | null = null;
   let wasFirst = false;
+  /** Something was looked for and the bar not moved since, so it stands on the best thread and never on a heading. */
+  let best = false;
+  let shape = { width: 80, small: false };
+  let columns: ReadonlyArray<ColumnSpec> = [];
   let led: string | null = null;
   let arrivesUntil = -Infinity;
 
@@ -141,6 +145,7 @@ export function createThreadList(app: App): ThreadList {
     // Whoever moves the mark does not want it back at the open thread.
     followed = app.openKey();
     led = null;
+    best = false;
     arrivesUntil = -Infinity;
     state = next;
     app.redraw();
@@ -192,7 +197,64 @@ export function createThreadList(app: App): ThreadList {
     open = next;
     app.redraw();
   };
+  /** The rows as they are now, with the bar on one of them. */
+  const fit = () => {
+    const overview = app.overview();
+    const first = isFirst();
+    const { width, small } = shape;
+    const usual = threadColumns(overview, width, app.settings());
+    // The last one says how a machine is known, whatever it is for threads.
+    columns = first ? [...usual.slice(0, -1), {}] : usual;
+    const held = app.clock.now() < heldUntil;
+    const look = app.settings();
+    const origin = [overview, look, held];
+    if (!same(placedFrom, origin)) {
+      placedFrom = origin;
+      placed = place(overview, look, held ? placed : null);
+    }
+    const older = olderNow();
+    const minute = Math.floor(app.clock.now() / MINUTE);
+    const by = [
+      placed,
+      query(),
+      open,
+      older.count,
+      older.loading,
+      ticks,
+      closed,
+      width,
+      minute,
+      small,
+    ];
+    // Most frames move the bar or belong to another page. With thousands of threads the rows are the most work.
+    if (first || !same(listFrom, by)) {
+      listFrom = first ? null : by;
+      list = arrange(
+        [
+          ...(first ? firstItems(app, known.get().machines, width, columns.length) : []),
+          ...threadItems(overview, {
+            placed,
+            query: query(),
+            open,
+            older,
+            ticked: ticks,
+            closed,
+            width,
+            now: app.clock.now(),
+            look,
+          }),
+        ],
+        small,
+      );
+    }
+    state = reconcile(state, list, height);
+    if (!best || query().trim() === "" || marked()) return;
+    const row = list.body.find((item) => item?.kind === "row");
+    if (row?.kind === "row") state = markKey(state, list, height, row.key);
+  };
   const enter = () => {
+    // Enter can come before the rows for the last letter were drawn.
+    if (best) fit();
     const row = marked();
     typing = false;
     if (row) app.openThread(row.ref);
@@ -321,6 +383,7 @@ export function createThreadList(app: App): ThreadList {
       filter = createLine({ text: words });
       typing = false;
       state = LIST_START;
+      best = true;
       app.redraw();
     },
     mark: (key) => {
@@ -396,54 +459,10 @@ export function createThreadList(app: App): ThreadList {
       const surface = whole.sub({ x: 0, y: above, width, height: whole.height - above });
       height = surface.height;
       const first = isFirst();
-      const usual = threadColumns(overview, width, app.settings());
-      // The last one says how a machine is known, whatever it is for threads.
-      const columns = first ? [...usual.slice(0, -1), {}] : usual;
-      const held = app.clock.now() < heldUntil;
-      const look = app.settings();
-      const origin = [overview, look, held];
-      if (!same(placedFrom, origin)) {
-        placedFrom = origin;
-        placed = place(overview, look, held ? placed : null);
-      }
-      const older = olderNow();
-      const minute = Math.floor(app.clock.now() / MINUTE);
-      const by = [
-        placed,
-        query(),
-        open,
-        older.count,
-        older.loading,
-        ticks,
-        closed,
-        width,
-        minute,
-        view.small,
-      ];
-      // Most frames move the bar or belong to another page. With thousands of threads the rows are the most work.
-      if (first || !same(listFrom, by)) {
-        listFrom = first ? null : by;
-        list = arrange(
-          [
-            ...(first ? firstItems(app, known.get().machines, width, columns.length) : []),
-            ...threadItems(overview, {
-              placed,
-              query: query(),
-              open,
-              older,
-              ticked: ticks,
-              closed,
-              width,
-              now: app.clock.now(),
-              look,
-            }),
-          ],
-          view.small,
-        );
-      }
       // The row it leads to can go while its machine connects.
       const isLed = led !== null && state.mark === led;
-      state = reconcile(state, list, height);
+      shape = { width, small: view.small };
+      fit();
       if (!begun && list.body.length > 0) {
         begun = true;
         wanted ??= waiting(overview)[0]?.key ?? null;
@@ -565,7 +584,9 @@ export function createThreadList(app: App): ThreadList {
               filter = next;
               hold();
               // The best row is on top again, not the one that was marked before.
-              if (before !== query()) state = LIST_START;
+              if (before === query()) return;
+              state = LIST_START;
+              best = true;
             },
             focus: () => {},
           }
@@ -579,6 +600,7 @@ export function createThreadList(app: App): ThreadList {
         : marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
       if (isBehind) return [];
+
       if (isFirstRow(state.mark)) return [quiet(aboutFirst(state.mark!).foot)];
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },

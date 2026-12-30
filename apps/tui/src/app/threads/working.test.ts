@@ -121,3 +121,14 @@ it("says so when the machine refused the first message of a thread", async () =>
   expect(test.screen.text()).toMatch(/✗ Count the mats +Not sent +/u);
   expect(test.screen.text()).not.toContain("Not sent yet");
 });
+
+it("Enter in the filter opens the first thread, also when the working ones are all it finds", async () => {
+  const client = createFakeClient();
+  client.fake.reconnect(client.overview.get().hosts[1]!.environmentId);
+  const test = createTestApp({ client, size: [80, 24] });
+  await test.play("/", "watch the");
+  expect(test.screen.text()).toMatch(/Working 1\n▎.*Watch the restore run/u);
+  await test.play("<enter>");
+  expect(test.app.target()?.title).toBe("Watch the restore run");
+  expect(test.app.page().places()).toContain("write");
+});
