@@ -15,8 +15,7 @@ host name `tuibox`.
 - The box is shared by several agents and has 4 cores and 8 GB. Use your own directory under `~/t/<name>`, your own
   server and port, no repo-wide checks, and stop what you started.
 - `apps/tui/scripts/box-sync NAME` copies this checkout's `apps/tui` into an installed worktree `~/t/NAME` on the box.
-  Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check --fix apps/tui` (format, lint, types; copy
-  formatted files back) and `vp test run apps/tui/src/...`.
+  Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check apps/tui` (format, lint, types) and `vp test run apps/tui/src/...`.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
@@ -27,3 +26,7 @@ host name `tuibox`.
   exception, a try with a real Claude or Codex, needs the lead's word each time and is one small server for as short as possible.
 - **Two branches.** New work goes to `tui/next` (this checkout). `tui/release-0.2` is what the next 0.2.x is built from: only the
   lead puts repairs there, by cherry-pick. So keep every repair in a commit of its own and say its hash.
+- **Nothing is copied back from the box by hand, by rsync or by a script of your own.** That silently undid other people's work
+  three times. Format with `apps/tui/scripts/box-fmt NAME FILE...` (your own files only); it refuses a file that changed here
+  meanwhile. Stored screens: renew them on the box, look at the difference, then bring back only those test files with
+  `box-fmt` or by writing them here. Before every commit read `git diff --cached`: every line must be yours.
