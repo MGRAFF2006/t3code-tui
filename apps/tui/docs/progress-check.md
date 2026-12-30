@@ -13,10 +13,10 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.offline | works | Stopped the owned host with Nightly backup open. Existing answer and draft remained readable and the box accepted new text. Reconnected and left with Esc. |
 | core.scan | works | Read mixed-project flat rows with age and states. Enter and Esc returned to the list. Checked 120x40 and ASCII fallback. |
 | core.switch | works | Opened a thread from the list, opened another via Ctrl+K, and used Ctrl+K Enter to return. Esc got back to the list. |
-| core.navigate | partly | 755df0bc4c, 80x24, also ASCII without colours: Alt+← led from Settings back to the thread, and “Go back” in ^K works everywhere. While the box has the cursor, also an empty one, both keys do nothing, and every thread opens like that. There is no jump to a thread by its number. |
+| core.navigate | partly | 8d8c73961e: Alt+← and Alt+→ go back and forward also from an empty box; with text in it they go from word to word. “Go back” and “Go forward” in ^K work everywhere. There is no jump to a thread by its number. |
 | core.attention | works | Ctrl+G opened a waiting request from the list and the attention count decreased on opening it. Esc twice went back. |
 | core.read | works | Nightly backup showed New since you left on return after offline delivery. On a streaming thread, g held the visible prompt while the hidden-line count grew, and G returned to the live end. |
-| core.history | partly | PgUp, n/p and g/G reached older and latest prompts. No proof of pulling in an older server page of turns. Esc returned to the list. |
+| core.history | works | 317700b321: g went to the first message of 333 finished turns with one press, nine pages in 2.6 s. Any key stops it. PgUp, n/p and G reached older and the latest prompts. |
 | core.worklog | partly | Expanded a completed turn and saw a folded command with time and duration. Enter collapsed and Esc returned. Failing command output and thinking expansion still need proof. |
 | core.copy | works | c copied “The command printed one JSON line.” from the answer. Verified exact text with the isolated tmux paste buffer and left with Esc. |
 | core.focus | works | Esc moved box → reading, Ctrl+O opened a sheet, Esc closed it and Tab returned to the same multiline text. Esc twice returned to the list. |
@@ -24,14 +24,14 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.format | partly | Typed a Markdown heading and list. Ctrl+Z changed “first item” to “first” and Ctrl+Y restored it. Plain-text clipboard paste and explicit formatting commands still need proof. |
 | core.start | works | Ctrl+N from Nightly backup inherited homelab, current checkout, Command output model and Supervised permission. Enter opened the new thread and its reply. Esc returned. |
 | core.send | works | Enter offline produced “not sent yet”. Restarted the host and saw the unique marker exactly once with its timestamp and response. Esc left. |
-| core.steer | partly | Ctrl+S put a new prompt into the active Long stream conversation immediately, with the older queued one still waiting. Provider fallback to another mode still needs proof. |
+| core.steer | works | 64052b49e1: Ctrl+S put a new prompt into a running turn, with the older queued one still waiting. With an agent that T3 neither steers nor restarts, Ctrl+S said that it takes nothing while it works, Enter queued, and a queued message was not offered as “send now”. |
 | core.queue | works | Enter during Long stream left a visibly queued prompt. Ctrl+R later resumed the held prompt. Esc left the conversation. |
 | core.stop | partly | First Ctrl+C said “Stop this turn?”. Second stopped it and held one queued message. Ctrl+R resumed it. The confirmation does not name the thread. |
 | core.approve | works | Replay's three approvals: Enter with no choice did nothing, y allowed one, n declined one, a then Enter allowed the session. The sheet closed and replay finished. |
-| core.answer | partly | Pressed 2 on an existing Replay question and saw UI flexibility recorded. Tab and typed words from its question sheet only queued a chat message. Multiple-choice and free-form answers still need proof. |
+| core.answer | works | 8d8c73961e: A form of three questions: typed words, two of three choices, one choice. All three reached the agent as they were given. x said that this question needs an answer. A question that may be dismissed while the agent works was not tried. |
 | core.dismiss | works | 755df0bc4c, 80x24, also ASCII without colours: x dismissed a question that a restart had left. A question the agent waits for cannot be dismissed, ^K says so with what helps. One that could be dismissed while the agent works was not there. |
-| core.model | partly | Ctrl+O selected Long stream and a new thread ran that fixture. The committed model persisted on an existing thread after return. No reasoning-effort mutation verified with this provider. |
-| core.mode | partly | Ctrl+O set Plan and the status showed it after return. Selected Supervised, the already active permission. No separate permission change verified. |
+| core.model | works | 8d8c73961e: ^O, “high” set the effort. The server recorded it with the next turn, and the stand-in for Codex said it back. The model itself was tried in 22 cases with a queue, offline and after a restart. |
+| core.mode | works | 8d8c73961e: ^O set Plan and /build left it. Full access was set and the server recorded it. |
 | core.settle | works | Settled a thread, Ctrl+Z restored it, snoozed an hour, found it via Ctrl+K, and z woke it. Opened the settled fold and s reopened another thread. |
 | core.quit | works | Ctrl+Q exited and a multiline draft returned on launch. Later quit and relaunched in 80x24 ASCII while Long stream still ran on the server. |
 
@@ -196,15 +196,15 @@ Used live Replay and harmless synthetic request content. Subagents and the runni
 | queue.order | works | Shift+Up moved the second queued line before the first. x removed it and Ctrl+Z stashed it because an unsent draft was still present. No turn started from undo. |
 | queue.now | works | Enter on a marked queued prompt immediately changed it from queued to a timestamped turn. Ctrl+S from an empty box also reported Sent now on a separate queued prompt. |
 | queue.resume | works | Stopped the active turn with its attached follow-up queued. Paused appeared with one queued message. Ctrl+R resumed and the follow-up with the file became a timestamped turn. |
-| queue.recover | partly | Ctrl+R on a fresh Replay failure sent the prompt again. The fixture failed again with the same provider error. Successful recovery and switching to an eligible model after rate limiting still need proof. |
+| queue.recover | works | 8d8c73961e: ^R after a failed turn sent the message again and that turn succeeded. Another model after a rate limit was not tried. |
 | queue.plan | works | Plan Ready showed the full fixture plan. Tab let me send a revision, 1 implemented in the same thread, and 2 opened a new implementation thread with the plan. Esc returned. |
-| queue.goal | not testable here | Replay reports that it does not know /goal. No authenticated goal-capable provider was available for set/pause/resume/clear. |
+| queue.goal | works | 6a1704c377: With the stand-in for Codex in scripts/replay: set, pause, resume, clear and met, and ended by a block, a limit and a budget. ^C^C pauses it. A real Codex was not tried. |
 | subagent.watch | works | Opened Subagents in a Replay parent, entered Watch the restore and saw its conversation. Esc twice returned to the parent and its other child's pending approval. |
 | subagent.stop | works | Opened the parent's turn, marked each replay child and used x → y on the named confirmation. Watch the restore changed to stopped while the other was still working. Stopping the second also appeared in the list. |
 | subagent.side | works | Ctrl+K Side chat, sent a separate fixture question and saw its response. Esc twice returned to the original chat and history. |
 | composer.recall | works | Up restored the previous prompt. Ctrl+S stashed a new draft and Ctrl+S → Enter restored it. Quote in your message added the selected source answer as a quote chip. |
 | composer.suggest | works | Replay suggested Commit it. Right took it as editable text. Backspace on a later suggestion dismissed it without sending. |
-| composer.commands | partly | /compact ran the Replay command and showed Context compacted. Skill invocation and expansion still need proof. |
+| composer.commands | works | 225ded13e6: /compact ran. $ and / offered a skill of the stand-in for Codex, Enter took it, and the message carried it. What a real agent does with a skill was not tried. |
 | composer.context | partly | /compact produced Context compacted and /clear opened a new thread with the previous one retained. Restarting a provider session in the existing thread still needs proof. |
 | composer.secret | works | Responded to one-field and username/token requests with disposable strings. Secret fields showed bullets and the finished conversation showed only that they were saved privately. Esc left. |
 | composer.feedback | not testable here | Replay has no feedback request fixture and sending actual provider feedback would contact an external service. No authorized test feedback endpoint was available. |
