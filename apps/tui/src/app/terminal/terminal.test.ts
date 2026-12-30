@@ -75,6 +75,17 @@ describe("terminal", () => {
     await shows(test, "echo early");
   });
 
+  it("puts marked rows into the message, behind what is written there", async () => {
+    const test = await open();
+    await test.play("<ctrl+t><escape>why");
+    await test.play("<ctrl+t>");
+    await shows(test, "localhost:5173");
+    await test.play("<ctrl+t><up><shift+up>i");
+    expect(hints(test)).toContain("2 rows in your next message.");
+    await test.play("<escape>");
+    expect(test.screen.text()).toMatch(/❯ why \[.+, lines \d-\d\]/u);
+  });
+
   it("starts a second one, switches between them and closes it", async () => {
     const test = await open();
     await test.play("<ctrl+t><ctrl+k>new terminal<enter>");

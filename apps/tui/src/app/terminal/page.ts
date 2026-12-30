@@ -11,6 +11,8 @@ import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import { nameOf } from "../keys.ts";
+import { partOf, terminalPiece, textOf, withContexts } from "../conversation/contexts.ts";
+import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
 import { remember, terminalsOf } from "./known.ts";
@@ -33,6 +35,8 @@ export interface TerminalPage extends Page {
   readonly show: (id: string, action?: ProjectAction) => void;
   readonly sendCtrlT: () => void;
   readonly extend: (by: 1 | -1) => void;
+  /** Puts the marked rows into the message of the thread, where one more thing can be added before it is sent. */
+  readonly quote: () => void;
   readonly clear: () => void;
   readonly end: () => void;
   /** The address in the marked rows. */
@@ -290,6 +294,7 @@ export function createTerminalPage(
       "page.copy",
       ...(mine().length > 1 ? [{ id: "page.jump", label: "other terminal" }] : []),
       "terminal.browse",
+      "terminal.quote",
       "terminal.end",
       "terminal.ctrlT",
     ];
@@ -389,6 +394,28 @@ export function createTerminalPage(
         set(
           moveTo(screen, height(), { row: mark.row, from: mark.from ?? mark.row }, mark.row + by),
         );
+    },
+    quote: () => {
+      const [first, last] = rangeOf(mark);
+      const part = partOf(
+        label(),
+        emulator()
+          ?.rows()
+          .slice(first, last + 1) ?? [],
+        first + 1,
+      );
+      if (part.text.trim() === "") {
+        app.fail("These rows are empty. Shift+↑↓ marks others.");
+        return;
+      }
+      const handle = app.client.open(ref);
+      const before = withContexts(handle.draft.get().trimEnd(), fromText);
+      const piece = ofPiece(terminalPiece(part));
+      const space = fromText(isEmpty(before) ? "" : " ");
+      handle.draft.set(textOf(join(before, space, piece)));
+      handle.close();
+      set({ ...mark, from: null });
+      app.say(`${count(last - first + 1, "row")} in your next message.`);
     },
     sendCtrlT: () => {
       shell?.terminal.write(CTRL_T);

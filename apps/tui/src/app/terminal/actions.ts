@@ -87,6 +87,18 @@ export const terminalActions: ReadonlyArray<Action> = [
     run: (app, key) => terminalOf(app)?.extend(key === "shift+up" ? -1 : 1),
   },
   {
+    id: "terminal.quote",
+    name: "Put the marked rows into the message",
+    terms: ["output", "attach", "quote"],
+    keys: ["i"],
+    where: READ,
+    on: "terminal",
+    hint: "into the message",
+    help: "marked rows into the message",
+    when: inTerminal,
+    run: withTerminal((page) => page.quote()),
+  },
+  {
     id: "terminal.browse",
     name: "Open the link in this row",
     keys: ["b"],
