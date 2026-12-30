@@ -13,6 +13,23 @@ const THREADS_AT_START = 20;
 const FIRST_COMMANDS = 3;
 const IN_SIGHT = 10;
 
+const NAMES =
+  "section(?:Id|Title)|filePath|(?:start|end)Index|rangeLabel|(?:start|end)(?:Line|Side)|side";
+const ATTRIBUTES = new RegExp(
+  `(?:<?\\w+_\\w+)?(?:\\s*\\b\\w*?(?:${NAMES})="[^"]*(?:"|$))+\\s*/?>?`,
+  "gu",
+);
+/** A comment or a citation stands in a message as a tag with attributes. A person sees which file it is about. */
+export const asRead = (snippet: string): string =>
+  snippet
+    .replace(ATTRIBUTES, (tag) => {
+      const path = /\bfilePath="([^"]+)/u.exec(tag)?.[1];
+      return path === undefined ? " " : ` ${path} `;
+    })
+    .replace(/<\/?[a-z]+_[a-z_]+>?/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+
 /** The words found, from the beginning of a word. */
 const fromWord = (snippet: string) =>
   /^[\p{Ll}\p{P}]/u.test(snippet) && !snippet.startsWith("…")
@@ -28,7 +45,7 @@ function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: stri
     enter: "open",
     bold: state.loud,
     note: row.projectTitle,
-    right: snippet !== null ? fromWord(snippet) : age(row.updatedAt, app.clock.now()),
+    right: snippet !== null ? fromWord(asRead(snippet)) : age(row.updatedAt, app.clock.now()),
     run: () => {
       if (query !== "") rememberSearch(app, query);
       app.openThread(row.ref, messageId === null ? {} : { find: { text: query, messageId } });

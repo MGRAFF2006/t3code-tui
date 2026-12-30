@@ -4,6 +4,8 @@ import { padded, QUIET } from "../../ui/blocks/text.ts";
 import type { Action, App, OptionSource, PickRow } from "../types.ts";
 
 const NAMES = 18;
+const MODE = "Mode";
+const MODE_WORDS = /^(?:mode|plan|build)/iu;
 
 /** How well a value fits: its name begins so, a word in it does, it is in there, or only its group is meant. */
 function rankOf(label: string, words: ReadonlyArray<string>): number {
@@ -24,7 +26,15 @@ function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
         const text = `${group.name} ${label} ${terms ?? ""}`.toLowerCase();
         return words.every((word) => text.includes(word));
       })
-      .map((value) => ({ group: group.name, value, rank: rankOf(value.label, words) }))
+      .map((value) => ({
+        group: group.name,
+        value,
+        // These words name the mode, however many models have the same letters in their names.
+        rank:
+          group.name === MODE && MODE_WORDS.test(words[0] ?? "")
+            ? Math.min(...words.map((word) => rankOf(value.label, [word]))) - 10
+            : rankOf(value.label, words),
+      }))
       // What cannot be chosen comes last, in its group or, once something is typed, of all.
       .toSorted((a, b) => Number(a.value.disabled != null) - Number(b.value.disabled != null)),
   );
@@ -50,14 +60,16 @@ function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
 }
 
 /** Settings that only some models have, by the words people look for them with. */
-const SOME_HAVE: ReadonlyArray<readonly [words: RegExp, name: string]> = [
-  [/^(?:eff|reas|think)/iu, "effort"],
-  [/^fast/iu, "fast mode"],
-  [/^(?:plan|mode|build)/iu, "plan mode"],
+const SOME_HAVE: ReadonlyArray<readonly [words: RegExp, name: string, group: RegExp]> = [
+  [/^(?:eff|reas|think)/iu, "effort", /effort|reasoning|thinking/iu],
+  [/^fast/iu, "fast mode", /fast/iu],
+  [MODE_WORDS, "plan mode", /^mode$/iu],
 ];
 
 function missing(source: OptionSource, query: string): string | null {
-  const name = SOME_HAVE.find(([words]) => words.test(query.trim()))?.[1];
+  const [, name, group] = SOME_HAVE.find(([words]) => words.test(query.trim())) ?? [];
+  // It has the setting, and only the rest of the words fits none of its values.
+  if (group && source.groups().some((each) => group.test(each.name))) return null;
   return name ? `${source.subject ?? "This model"} has no ${name} setting.` : null;
 }
 
@@ -74,7 +86,35 @@ function openOptions(app: App) {
   });
 }
 
+/** The mode of the page as a switch. null where there is none to choose. */
+const modeOf = (app: App) => {
+  const values = app
+    .page()
+    .options?.()
+    ?.groups()
+    .find(({ name }) => name === MODE)?.values;
+  const plan = values?.find(({ key }) => key === "mode:plan");
+  const build = values?.find(({ key }) => key === "mode:default");
+  return plan && build ? { isPlan: plan.on, other: plan.on ? build : plan } : null;
+};
+
 export const optionActions: ReadonlyArray<Action> = [
+  {
+    id: "option.plan",
+    name: (app) => (modeOf(app)?.isPlan ? "Plan mode off" : "Plan mode on"),
+    terms: ["build", "mode", "propose"],
+    when: (app) => modeOf(app) !== null,
+    run: (app) => {
+      const mode = modeOf(app);
+      if (!mode) return;
+      mode.other.set();
+      app.say(
+        mode.isPlan
+          ? "Plan mode is off. The agent changes files again."
+          : "Plan mode is on. The agent only plans until you say go.",
+      );
+    },
+  },
   {
     id: "app.options",
     name: "Model, effort, permissions and mode",

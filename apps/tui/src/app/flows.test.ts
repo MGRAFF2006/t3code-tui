@@ -4,6 +4,7 @@ import { createFakeClient } from "../client/fake.ts";
 import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
 import { askWhenListed } from "./preferences/symbols.ts";
+import { asRead } from "./palette/palette.ts";
 import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
 
@@ -403,4 +404,42 @@ it("searches again for what led to a thread before", async () => {
   expect(test.screen.text()).toContain("▎  member");
   await test.play("<enter>");
   expect(test.screen.text()).toContain("❯ member");
+});
+
+it("a result stays with the page it came from, and goes when the next thing is done", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+g>");
+  await test.pass(400);
+  const slow = Promise.withResolvers<{ ok: true }>();
+  const answer = test.app.act(() => slow.promise, { say: "Allowed once." });
+  await test.play("<ctrl+g>");
+  slow.resolve({ ok: true });
+  await answer;
+  await test.pass(0);
+  expect(test.screen.text()).not.toContain("Allowed once.");
+});
+
+it("finds plan mode by its own words, in Ctrl+O before any model and in Ctrl+K", async () => {
+  const test = createTestApp();
+  for (const [words, mode] of [
+    ["plan", "Plan"],
+    ["mode plan", "Plan"],
+    ["plan off", "Build"],
+    ["build", "Build"],
+  ] as const) {
+    await test.play("<ctrl+k>member<enter>", `<ctrl+o>${words}`);
+    expect(test.screen.text()).toMatch(new RegExp(`▎ +Mode +✓? *${mode}`, "u"));
+    await test.play("<escape>");
+  }
+  await test.play("<ctrl+k>plan mode<enter>");
+  expect(test.screen.text()).toContain("Plan mode is on.");
+});
+
+it("shows a comment that was found as words, not as its tag", () => {
+  expect(
+    asRead(
+      '…sectionTitle="Uncommitted" filePath="src/a.ts" startIndex="3"> clamp is wrong </review_comment>',
+    ),
+  ).toBe("… src/a.ts clamp is wrong");
+  expect(asRead('const side = x("a"); y="b"')).toBe('const side = x("a"); y="b"');
 });

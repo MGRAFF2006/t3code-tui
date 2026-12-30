@@ -199,6 +199,9 @@ export function createApp(options: AppOptions): RunningApp {
     },
     working: busyWords,
     act: async (work, done = {}) => {
+      // What the last action said is over, and what this one says belongs to the page it began on.
+      if (feedback.notice()?.kind === "said") feedback.clear();
+      const from = active();
       const working = work();
       // Most answers come at once. Only what takes longer says so.
       const stopWaiting = clock.later(SLOW_MS, () => {
@@ -207,17 +210,18 @@ export function createApp(options: AppOptions): RunningApp {
       const result = await working;
       stopWaiting();
       if (!result.ok) {
-        const { about } = done;
+        const elsewhere = active() === from ? null : from.thread?.();
+        const about = done.about ?? (elsewhere ? keyOf(elsewhere) : undefined);
         const thread =
           about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
         // Meanwhile the row may have left and come back, and the bar with it to another one.
-        if (thread) list.mark(thread.key);
+        if (thread && done.about !== undefined) list.mark(thread.key);
         const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
         app.fail(`${name}${result.message}`, () => void app.act(work, done));
         return false;
       }
       if (done.undo) undo.push(done.undo, done.about);
-      if (done.say !== undefined) app.say(done.say);
+      if (done.say !== undefined && active() === from) app.say(done.say);
       redraw();
       return true;
     },

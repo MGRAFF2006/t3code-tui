@@ -116,10 +116,17 @@ export function modeGroup(
         {
           key: "mode:default",
           label: "Build",
+          terms: "plan off",
           on: current === "default",
           set: () => set("default"),
         },
-        { key: "mode:plan", label: "Plan", on: current === "plan", set: () => set("plan") },
+        {
+          key: "mode:plan",
+          label: "Plan",
+          terms: "plan on",
+          on: current === "plan",
+          set: () => set("plan"),
+        },
       ],
     },
   ];

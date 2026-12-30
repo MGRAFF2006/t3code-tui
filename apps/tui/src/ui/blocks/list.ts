@@ -102,7 +102,9 @@ export function reconcile(state: ListState, list: Arranged, height: number): Lis
     const at = found.at ?? -1;
     const moved = at >= 0 && state.at >= 0 ? at - state.at : 0;
     const top = clampTop(state.top + moved, list, height);
-    return at === state.at && top === state.top ? state : { ...state, at, top };
+    // The room can have become smaller, by a notice of two rows or in a smaller window.
+    const next = reveal({ ...state, at, top }, list, height);
+    return at === state.at && next.top === state.top ? state : next;
   }
   const next =
     all.find(({ at }) => at !== null && at >= Math.max(0, state.at)) ??

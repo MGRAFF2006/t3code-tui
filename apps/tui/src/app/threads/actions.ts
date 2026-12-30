@@ -1,11 +1,14 @@
 /** What can be done with a thread, marked in the list or open. */
 import type { ThreadRow } from "../../client/types.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import type { Action, App } from "../types.ts";
 import { anyCan, ticked, withAll } from "./many.ts";
 import type { ThreadList } from "./page.ts";
 import { nextForYou } from "./state.ts";
 
 const BOTH = ["list", "read"];
+/** Letters of a title in what is said about it. */
+const NAMED = 24;
 
 const isNews = (app: App) => {
   const row = app.target();
@@ -19,11 +22,17 @@ const withThread = (run: (app: App, row: ThreadRow) => void) => (app: App) => {
 const isOpen = (app: App) => app.page().places().includes("conversation");
 
 /** Finished with the open thread: on to the next one that needs you, or back to the list. */
-function moveOn(app: App, row: ThreadRow) {
+function moveOn(app: App, row: ThreadRow, words: string) {
   if (!isOpen(app)) return;
   const next = nextForYou(app);
-  if (!("none" in next) && next.key !== row.key) app.openThread(next.ref);
-  else app.leave(app.page());
+  if (!("none" in next) && next.key !== row.key) {
+    app.openThread(next.ref);
+    // What was said is gone with the page, and here it needs the name.
+    app.say(`${shorten(row.title, NAMED)} ${words}. ^Z undoes`);
+  } else {
+    app.leave(app.page());
+    app.say(`${words[0]!.toUpperCase()}${words.slice(1)}. ^Z undoes`);
+  }
 }
 
 const undoSettle = (app: App, { ref, shelf, snoozedUntil }: ThreadRow, settled: boolean) =>
@@ -43,7 +52,7 @@ function settle(app: App, row: ThreadRow) {
       undo: () => undoSettle(app, row, settled),
     })
     .then((done) => {
-      if (done && !settled) moveOn(app, row);
+      if (done && !settled) moveOn(app, row, "settled, now at the end of the list");
     });
 }
 /** They all go where most of them are not yet: settled, or back when all are. */
@@ -102,7 +111,7 @@ function snooze(app: App, row: ThreadRow) {
         undo: () => undoSnooze(app, row),
       })
       .then((done) => {
-        if (done) moveOn(app, row);
+        if (done) moveOn(app, row, `snoozed: ${words}`);
       });
   });
 }
