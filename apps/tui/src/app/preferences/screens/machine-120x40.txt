@@ -36,8 +36,8 @@
                                           │   Worktree branch naming                                      Static prefix
                                           │   Branch prefix                                                          t3
                                           │   Branch naming instructions                                          empty
-                                          │   ↓ 42 more
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 61 settings
+                                          │   ↓ 46 more
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 64 settings
  scoreboard  Pinned                       │
  ↑↓ move   Enter change   o for what   f filter   Esc back                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------

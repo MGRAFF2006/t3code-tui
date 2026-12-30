@@ -38,6 +38,7 @@ import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { newestRelease } from "./releases.ts";
 import type { SshQuestions } from "./ssh.ts";
+import { createTracks, trackOf } from "./track.ts";
 import type { Machine, MachineList, MachinesArea, MachinesState, MachineUpdate } from "./types.ts";
 
 const QUIET = { reportFailure: false } as const;
@@ -193,6 +194,7 @@ export function createMachineList(
         pullRequests: sharingOf(get, entry),
         system: serverConfig === null ? null : systemOf(serverConfig.environment.platform),
         version,
+        track: version === null ? null : trackOf(version),
         routes: connectionRoutes(entry).map((route) => {
           const id = connectionRouteId(route.target);
           return {
@@ -252,6 +254,19 @@ export function createMachineList(
     fallback: string,
   ): Promise<Result> => commandResult(await result, hostLabel(environmentId), fallback);
   const find = (environmentId: EnvironmentId) => registry.get(machineAtom(environmentId));
+
+  const tracks = createTracks(services, (environmentId) => {
+    const presentation = registry.get(atoms.presentations.presentationAtom(environmentId));
+    if (!presentation) return null;
+    const session = AsyncResult.getOrElse(
+      registry.get(atoms.session.sessionStateAtom(environmentId)),
+      () => null,
+    );
+    return updatableMachine(presentation, {
+      canMaintain: session !== null && sessionGrantsScope(session, AuthEnvironmentMaintainScope),
+      updateState: registry.get(atoms.server.updateStateAtom(environmentId)),
+    });
+  });
 
   const lookForUpdates = async (): Promise<Result> => {
     if (registry.get(looking)) return done;
@@ -361,6 +376,7 @@ export function createMachineList(
             "The address could not be changed.",
           ),
         lookForUpdates,
+        ...tracks,
         update: async (environmentId) => {
           const machine = find(environmentId);
           if (!machine) return failure(GONE);

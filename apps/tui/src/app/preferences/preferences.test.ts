@@ -65,6 +65,18 @@ it("changes what a machine keeps, and what a project of it uses instead", async 
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/project-120x40.txt");
 });
 
+it("tries the address telemetry goes to", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "o", "homelab-dev", "<enter>");
+  await test.pass(500);
+  await test.play("f", "traces endpoint", "<enter>");
+  await test.play("localhost:4318<enter>");
+  expect(test.screen.text()).toContain("starts with http://");
+  await test.play("<ctrl+u>http://localhost:4318/v1/traces<enter>");
+  await test.play("t");
+  expect(test.screen.text()).toContain("It took them, in 12 ms.");
+});
+
 it("says what is lost before something is deleted for a whole machine, and Ctrl+Z goes back", async () => {
   // The fake has it locked by an owner.
   const client = createFakeClient();

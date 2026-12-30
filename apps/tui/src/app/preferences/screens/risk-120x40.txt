@@ -1,23 +1,23 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 49 lines
-   Größere Anzeige für 日本語 names…   1h │
- ! Add keyboard control for penalti…  11m │   Storage
- ? Which date format for the traini…  19m │   Delete worktrees with deleted thre…                                   off
- ○ Watch the restore run               5m │   Delete merged worktrees                                               off
- ○ Nightly backup check fails on pr…  43m │   Delete inactive worktrees                                             off
- ✓ Golden score timer drifts after…   30m │   Delete settled worktrees                                              off
- ○ Plan the switch to ZFS mirrors      2d │   Delete unchanged worktrees                                            off
-   Move member list to server rende…   2h │   Keep worktrees with local changes                     Uncommitted changes
- ○ Refactor the alert rules            1d │   Delete old browser artifacts                                          off
-                                          │   Delete old rotated logs                                               off
- ▸ 1 snoozed   ▸ 61 settled               │
-                                          │   Usage
-                                          │   Keep usage data                                                   92 days
-                                          │
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 53 lines
+   Größere Anzeige für 日本語 names…   1h │   Delete settled worktrees                                              off
+ ! Add keyboard control for penalti…  11m │   Delete unchanged worktrees                                            off
+ ? Which date format for the traini…  19m │   Keep worktrees with local changes                     Uncommitted changes
+ ○ Watch the restore run               5m │   Delete old browser artifacts                                          off
+ ○ Nightly backup check fails on pr…  43m │   Delete old rotated logs                                               off
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Usage
+   Move member list to server rende…   2h │   Keep usage data                                                   92 days
+ ○ Refactor the alert rules            1d │
                                           │   Privacy & telemetry
-                                          │   Telemetry                                                         Minimal
+ ▸ 1 snoozed   ▸ 61 settled               │   Telemetry                                                         Minimal
+                                          │
+                                          │   OpenTelemetry export
+                                          │   Traces endpoint                                                       off
+                                          │   Metrics endpoint                                                      off
+                                          │   Logs endpoint                                                         off
                                           │
                                           │   Beta
                                           │   Thread groups                                                         off
@@ -37,27 +37,27 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 61 settings
+──────────────────────────────────────────│ 2 changed ───────────────────────────────────────────────────── 64 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaa   ddddddddddd                                        eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
    ddddddddddddddddddddddddddddddddd   dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  f ddddddddddddddddddddd               dd c
  f ddddddddddddddddddddddddddddddddd  ddd c
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
- f dddddddddddddddddddddddddddddd      dd c
+ f dddddddddddddddddddddddddddddd      dd c   ddddd
    ddddddddddddddddddddddddddddddddd   dd c
  f dddddddddddddddddddddddd            dd c
-                                          c
- ddddddddddd   dddddddddddd               c
-                                          c   ddddd
-                                          c
-                                          c
                                           c   ddddddddddddddddddd
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c   dddddddddddddddddddd
+                                          c
+                                          c
                                           c
                                           c
                                           c   dddd

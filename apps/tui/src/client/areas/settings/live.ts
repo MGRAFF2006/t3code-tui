@@ -19,11 +19,12 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Equal from "effect/Equal";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { act, type Asker } from "../../ask.ts";
+import { act, ask, type Asker } from "../../ask.ts";
 import { failure, onlyRead } from "../../errors.ts";
 import { modelLabel } from "../../models.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
+import { notAnAddress } from "./address.ts";
 import { CATALOGUE, type Definition } from "./catalogue.ts";
 import { readSnoozeTimes, writeSnoozeTimes } from "./snooze-times.ts";
 import type { Setting, Settings, SettingsArea, SettingsState, SettingValue } from "./types.ts";
@@ -53,7 +54,18 @@ const isKept = ({ environment, observability }: ServerConfig, { key, needs }: De
   (key !== "storageCleanup" || environment.capabilities.storageCleanup === true) &&
   (key !== "telemetryTier" || observability.telemetry !== undefined);
 
-const problemWith = ({ key, kind }: Definition, value: SettingValue): string | null => {
+/** What T3 was started with goes before what is saved. */
+const startedWith = ({ observability }: ServerConfig, { takes }: Definition): string | null => {
+  if (takes === undefined) return null;
+  const name = `otlp${takes[0]!.toUpperCase()}${takes.slice(1)}` as "otlpTraces";
+  const source = observability[`${name}Source`];
+  if (source !== "environment" && source !== "bootstrap") return null;
+  const by = observability[`${name}Variable`] ?? "the way T3 Code was started there";
+  return `Set to ${observability[`${name}Url`] ?? "off"} by ${by}.`;
+};
+
+const problemWith = (definition: Definition, value: SettingValue): string | null => {
+  const { key, kind } = definition;
   const no = "This value does not fit here.";
   switch (kind.type) {
     case "switch":
@@ -63,7 +75,7 @@ const problemWith = ({ key, kind }: Definition, value: SettingValue): string | n
     case "text": {
       if (typeof value !== "string") return no;
       const times = key === "snoozePresets" ? readSnoozeTimes(value) : null;
-      return typeof times === "string" ? times : null;
+      return typeof times === "string" ? times : notAnAddress(idOf(definition), value);
     }
     case "number":
       if (value === null) return kind.off === null ? no : null;
@@ -147,9 +159,13 @@ export function createSettings(services: Asker): SettingsArea {
                 ? `Managed by ${managedPolicy.organization}.`
                 : lock?.lockedBy
                   ? `Set to ${words(config, definition, lock.effectiveTier)} by ${lock.lockDetail ?? (lock.lockedBy === "environment" ? "the environment T3 was started in" : "a managed policy")}.`
-                  : projectId && !PER_PROJECT.has(key)
-                    ? "This one is the same for every project of the machine."
-                    : null,
+                  : (startedWith(config, definition) ??
+                    (projectId && !PER_PROJECT.has(key)
+                      ? "This one is the same for every project of the machine."
+                      : null)),
+          testable:
+            definition.takes !== undefined &&
+            config.environment.capabilities.otlpEndpointCheck === true,
         };
       };
       const state = createSignal<SettingsState>({ loading: true, problem: null, settings: [] });
@@ -236,6 +252,31 @@ export function createSettings(services: Asker): SettingsArea {
                 )
               : patchOf(settings, definition, valueOf(DEFAULT_SERVER_SETTINGS, definition)),
           ),
+        test: async (id) => {
+          const config = registry.get(configAtom);
+          const definition = CATALOGUE.find((candidate) => idOf(candidate) === id);
+          const url = config && definition ? String(valueOf(config.settings, definition)) : "";
+          if (definition?.takes === undefined || url === "")
+            return failure("There is no address to try.");
+          const answered = await ask(
+            services,
+            atoms.server.checkOtlpEndpoint,
+            environmentId,
+            { signal: definition.takes, url },
+            "The address could not be tried.",
+          );
+          if (!answered.ok) return answered;
+          const { value } = answered;
+          if (value._tag === "Accepted")
+            return { ok: true, answer: `It took them, in ${Math.round(value.latencyMs)} ms.` };
+          return failure(
+            value._tag === "Rejected"
+              ? `It refused with HTTP ${value.status}.`
+              : value.timedOut
+                ? "It did not answer in time."
+                : `${hostLabel(environmentId)} cannot reach it.`,
+          );
+        },
         close: stop,
       };
     },

@@ -1,6 +1,6 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { Result, Signal } from "../../types.ts";
+import type { Failure, Result, Signal } from "../../types.ts";
 
 export type SettingValue = boolean | number | string | ModelSelection | null;
 
@@ -10,8 +10,13 @@ export type SettingKind =
       readonly type: "choice";
       readonly choices: ReadonlyArray<{ readonly value: string | null; readonly label: string }>;
     }
-  /** `lines` is prose over several lines. */
-  | { readonly type: "text"; readonly lines: boolean; readonly placeholder: string }
+  /** `lines` is prose over several lines, `off` what an empty one means. */
+  | {
+      readonly type: "text";
+      readonly lines: boolean;
+      readonly placeholder: string;
+      readonly off?: string;
+    }
   /** `off` is what null means, such as "Never". Without it a number is needed. */
   | {
       readonly type: "number";
@@ -41,6 +46,8 @@ export interface Setting {
   readonly explanation: string | null;
   /** Why it cannot be changed here, if so. */
   readonly locked: string | null;
+  /** An address of a receiver, for `test`. */
+  readonly testable: boolean;
 }
 
 export interface SettingsState {
@@ -54,6 +61,8 @@ export interface Settings extends Signal<SettingsState> {
   set(id: string, value: SettingValue): Promise<Result>;
   /** Back to the default, and for a project back to what the machine says. */
   reset(id: string): Promise<Result>;
+  /** Lets the machine send something to the address of this setting, and says in words how it answered. */
+  test(id: string): Promise<{ readonly ok: true; readonly answer: string } | Failure>;
   close(): void;
 }
 

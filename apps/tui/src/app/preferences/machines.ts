@@ -8,6 +8,7 @@ import type {
   SettingValue,
 } from "../../client/areas/settings/types.ts";
 import type { Host, Project } from "../../client/types.ts";
+import { notAnAddress } from "../../client/areas/settings/address.ts";
 import { secretSettings } from "../secrets/settings.ts";
 import { mayNot } from "../rights.ts";
 import { addTextGenerator } from "../providers/services.ts";
@@ -157,7 +158,10 @@ function changeOf(
         text: String(value ?? ""),
         placeholder: kind.placeholder,
         lines: kind.lines,
-        set: (text) => set(text.trim() === "" && value === null ? null : text),
+        // Said while the text is still there to be corrected.
+        set: (text) =>
+          notAnAddress(setting.id, text.trim()) ??
+          set(text.trim() === "" && value === null ? null : text),
       };
     case "number":
       return {
@@ -220,6 +224,16 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
       locked: mayNot(app, environmentId, "settings:write") ?? locked,
       change: changeOf(app, kept, environmentId, project, (next) => put(kept, next)),
       reset: () => put(kept, undefined),
+      ...(kept.testable &&
+        value !== "" && {
+          test: () =>
+            void app
+              .busy(`Sending something to ${String(value)}`, settings().test(id))
+              .then((tried) => {
+                if (tried.ok) app.say(tried.answer);
+                else app.fail(tried.message);
+              }),
+        }),
     };
   };
   return {

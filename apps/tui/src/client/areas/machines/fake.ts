@@ -11,6 +11,8 @@ const SSH_HOSTS = [
   { name: "nas.lan", address: "nas.lan", from: "known hosts" },
 ] as const;
 
+const TRACKS = { stable: "0.1.18", nightly: "0.1.19-nightly.20270102.4" } as const;
+
 export interface MachineControls {
   /** The next machine over SSH asks for a password. Any answer but "wrong" is right. */
   readonly sshAsks: () => void;
@@ -48,6 +50,7 @@ export function fakeMachines(
       pullRequests: hosts().length < 2 ? null : { allowed: "off", why: null },
       system: index === 0 ? "Linux x64" : "macOS arm64",
       version: index === 0 ? "0.1.17" : "0.1.18",
+      track: "stable",
       routes: [
         {
           id: "lan",
@@ -206,6 +209,22 @@ export function fakeMachines(
             update: { latest: null, blocked: null, running: null, problem: null },
           }));
         },
+        lookAtTrack: (id, to) =>
+          simulation.act("machines.lookAtTrack", id, () => ({
+            ok: true as const,
+            move: {
+              version: TRACKS[to],
+              why:
+                to === "stable" && find(id)?.track === "nightly"
+                  ? `Its database has changes that ${TRACKS.stable} does not know yet. Stay on Nightly until Stable has them.`
+                  : null,
+              command: null,
+            },
+          })),
+        changeTrack: (id, to) =>
+          simulation.act("machines.changeTrack", id, () =>
+            change(id, () => ({ version: TRACKS[to], track: to })),
+          ),
         close: () => {},
       }),
       sshHosts: () =>

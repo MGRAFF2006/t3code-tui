@@ -8,6 +8,7 @@ import {
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   type ServerSettings,
 } from "@t3tools/contracts/settings";
+import type { OtlpSignal } from "@t3tools/contracts/server";
 import type { SettingKind } from "./types.ts";
 
 export interface Definition {
@@ -20,6 +21,8 @@ export interface Definition {
   readonly explanation?: string;
   /** Older servers would not keep it. */
   readonly needs?: "previewTunnelSetting" | "settledWorktreeCleanup";
+  /** An address that takes this kind of data. T3 can try it. */
+  readonly takes?: OtlpSignal;
 }
 
 const SWITCH: SettingKind = { type: "switch" };
@@ -432,6 +435,28 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
         "Minimal sends basic usage data, such as the providers and models you use. Full also sends error reports, performance data and custom model names.",
     },
   ]),
+  ...inGroup(
+    "OpenTelemetry export",
+    (
+      [
+        ["traces", "otlpTracesUrl", "Traces endpoint"],
+        ["metrics", "otlpMetricsUrl", "Metrics endpoint"],
+        ["logs", "otlpLogsUrl", "Logs endpoint"],
+      ] as const
+    ).map(([takes, field, label]) => ({
+      key: "observability",
+      field,
+      label,
+      takes,
+      kind: {
+        type: "text",
+        lines: false,
+        placeholder: `http://localhost:4318/v1/${takes}`,
+        off: "off",
+      },
+      explanation: `T3 sends its own ${takes} to this OTLP receiver. It holds from the next start of the server on.`,
+    })),
+  ),
   ...inGroup("Beta", [
     { key: "threadGroupsEnabled", label: "Thread groups", kind: SWITCH },
     {

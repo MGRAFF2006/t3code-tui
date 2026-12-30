@@ -68,6 +68,8 @@ export interface Setting {
   readonly used?: boolean;
   /** Nothing is set here. */
   readonly dim?: boolean;
+  /** Tries what is set, such as an address. */
+  readonly test?: () => void;
   /** Why it cannot be changed. */
   readonly locked?: string | null;
 }

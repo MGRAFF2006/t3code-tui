@@ -28,6 +28,17 @@ export interface MachineUpdate {
   readonly problem: string | null;
 }
 
+export type ReleaseTrack = "stable" | "nightly";
+
+/** What moving to the other track would bring. */
+export interface TrackMove {
+  readonly version: string;
+  /** Why it cannot be done from here. */
+  readonly why: string | null;
+  /** What does it, typed on that machine. */
+  readonly command: string | null;
+}
+
 /** `act` may do more than the machine a pull request belongs to could do itself. */
 export type PullRequestSharing = "off" | "read" | "act";
 
@@ -50,6 +61,8 @@ export interface Machine {
   /** "Linux x64". null while nothing is known. */
   readonly system: string | null;
   readonly version: string | null;
+  /** null for a preview and while the version is not known. */
+  readonly track: ReleaseTrack | null;
   /** In the order they are tried. */
   readonly routes: ReadonlyArray<MachineRoute>;
   readonly update: MachineUpdate;
@@ -105,6 +118,13 @@ export interface MachineList extends Signal<MachinesState> {
   readonly lookForUpdates: () => Promise<Result>;
   /** Restarts T3 Code there, which may interrupt running threads: ask before. Comes back when it is done. */
   readonly update: (environmentId: EnvironmentId) => Promise<Result>;
+  /** Asks the machine what the newest release of the other track is, and whether its database may go there. */
+  readonly lookAtTrack: (
+    environmentId: EnvironmentId,
+    to: ReleaseTrack,
+  ) => Promise<{ readonly ok: true; readonly move: TrackMove } | Failure>;
+  /** Installs that release. It restarts T3 Code there, so ask before. */
+  readonly changeTrack: (environmentId: EnvironmentId, to: ReleaseTrack) => Promise<Result>;
   readonly close: () => void;
 }
 

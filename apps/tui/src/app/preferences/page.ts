@@ -182,6 +182,7 @@ export function createSettingsPage(
         ? [now.away === undefined ? "settings.reset" : { id: "settings.reset", label: now.away }]
         : []),
       { id: "settings.scope", label: about.other },
+      ...(now?.test ? ["settings.test"] : []),
       "page.filter",
       "page.back",
     ];

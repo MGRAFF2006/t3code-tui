@@ -268,6 +268,8 @@ export const machineBoxes = (
           "changeAddress",
           "lookForUpdates",
           "update",
+          "lookAtTrack",
+          "changeTrack",
         ],
       ),
     setPullRequestSharing: (environmentId, allowed) =>
@@ -321,7 +323,7 @@ export const machineBoxes = (
           problem: null,
           settings: [],
         }),
-        ["set", "reset"],
+        ["set", "reset", "test"],
       ),
     scripts: (environmentId, projectId) =>
       forward<ScriptsState, Scripts>(

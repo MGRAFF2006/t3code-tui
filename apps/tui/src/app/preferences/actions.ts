@@ -59,6 +59,18 @@ export const settingsActions: ReadonlyArray<Action> = [
     run: withPage((page) => page.reset()),
   },
   {
+    id: "settings.test",
+    name: "Try this address",
+    terms: ["test", "check", "telemetry"],
+    keys: ["t"],
+    where: SETTINGS,
+    on: "setting",
+    hint: "try it",
+    help: "try an address",
+    when: (app) => settingsOf(app)?.setting()?.test !== undefined,
+    run: (app) => settingsOf(app)?.setting()?.test?.(),
+  },
+  {
     id: "settings.scope",
     name: "Settings for something else",
     terms: ["machine", "project", "scope"],

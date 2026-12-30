@@ -29,6 +29,19 @@ it("puts a way first, updates T3 Code after asking", async () => {
   expect(test.screen.text()).toMatch(/homelab-dev +\d+ threads +0\.1\.18 +Connected/u);
 });
 
+const TO_RELEASES = "<down><down><down><down><down><enter>";
+
+it("moves a machine to the other releases after a look, and not back while its database forbids it", async () => {
+  const test = createTestApp({ size: [100, 40] });
+  await test.play("<ctrl+k>environments<enter><enter>", TO_RELEASES);
+  expect(test.screen.text()).toContain("Move homelab-dev to nightly releases?");
+  await test.play("y");
+  expect(test.screen.text()).toContain("homelab-dev has T3 Code 0.1.19-nightly.20270102.4 now.");
+  // The form is still there, with the bar on this row.
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("homelab-dev stays on nightly releases");
+});
+
 it("links a machine with the access that was chosen, and moves a thread to a linked one", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>environments<enter>m", "link<enter>", "homelab<enter>1");

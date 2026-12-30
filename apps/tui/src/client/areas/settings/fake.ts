@@ -1,6 +1,7 @@
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
+import { notAnAddress } from "./address.ts";
 import { CATALOGUE } from "./catalogue.ts";
 import type { Setting, SettingsArea, SettingsState, SettingValue } from "./types.ts";
 
@@ -26,7 +27,7 @@ export function fakeSettings(simulation: Simulation): SettingsArea {
   const start = (): SettingsState => ({
     loading: false,
     problem: null,
-    settings: CATALOGUE.map(({ key, field, label, group, kind, explanation }): Setting => {
+    settings: CATALOGUE.map(({ key, field, label, group, kind, explanation, takes }): Setting => {
       const whole = DEFAULT_SERVER_SETTINGS[key] as unknown;
       const value = ((field === undefined ? whole : (whole as Record<string, unknown>)[field]) ??
         (key === "idleCompaction" ? "onReturn" : null)) as SettingValue;
@@ -42,6 +43,7 @@ export function fakeSettings(simulation: Simulation): SettingsArea {
         from: "default",
         explanation: explanation ?? null,
         locked: key === "deleteOldToolCalls" ? "Managed by Example Corp." : null,
+        testable: takes !== undefined,
       };
     }),
   });
@@ -72,8 +74,19 @@ export function fakeSettings(simulation: Simulation): SettingsArea {
       return {
         get: state.get,
         subscribe: state.subscribe,
-        set: (id, value) => change(id, () => ({ value, from: projectId ? "project" : "machine" })),
+        set: async (id, value) => {
+          const problem = notAnAddress(id, value);
+          if (problem !== null) return fail(problem);
+          return change(id, () => ({ value, from: projectId ? "project" : "machine" }));
+        },
         reset: (id) => change(id, (setting) => ({ value: setting.default, from: "default" })),
+        test: async (id) => {
+          const value = state.get().settings.find((candidate) => candidate.id === id)?.value;
+          if (value === "") return fail("There is no address to try.");
+          return String(value).includes("nowhere")
+            ? fail("It did not answer in time.")
+            : { ok: true, answer: "It took them, in 12 ms." };
+        },
         close: () => {},
       };
     },
