@@ -216,11 +216,11 @@ clever, and hard to explain.
 - **A request while you write:** its letters and numbers are dim, and the hints say `Tab answer`. An empty box has `y
   Enter allow` in them too, because that works.
 - **`@src` with its list open:** Enter takes the row, also for `$`, and does not send. One exception: a file, skill,
-  thread or issue typed in full that is the only match is meant, so `see @README.md` and Enter sends, with the file as
-  a piece like one that was taken from the list. A folder, or a name with which others begin too, is always taken. The
-  hint says which of the two Enter does, `Enter send` or `Enter take it`. Whoever moved the bar in the list means its
-  row. While the list is still being looked for nobody knows whether it is the only match: Enter then waits for the
-  answer and does not guess. `Esc` closes the list, then Enter sends.
+  thread, issue, project or model typed in full that is the only match is meant, so `see @README.md` and Enter sends,
+  with the file as a piece like one that was taken from the list. A folder, or a name with which others begin too, is
+  always taken. The hint says which of the two Enter does, `Enter send` or `Enter take`. Whoever moved the bar in the
+  list means its row. While the list is still being looked for nobody knows whether it is the only match: Enter then
+  waits for the answer and does not guess. `Esc` closes the list, then Enter sends.
 - **`/` in a request** opens the box with `/` in it, so `/side` can be typed. `^F` finds there. While reading, `/`
   still finds.
 - **At the start** the bar is on the first thread of the list, and the list is at its top. Who waits says the title,
