@@ -25,7 +25,7 @@ export function createMoves(
     readonly arrive: () => void;
   },
 ): Required<Pick<Page, "before" | "event" | "back" | "moves">> {
-  const { app, box, find, go, handle, pastedKey, reader, requests } = desk;
+  const { app, box, find, go, handle, reader, requests } = desk;
   const { finding, history, suggesting, visits, acts, arrive } = parts;
   const { leaveMode } = finding;
   const { clock } = app;
@@ -45,7 +45,6 @@ export function createMoves(
       if (event.type === "paste") {
         if (box.mode()?.kind === "find") return false;
         box.paste(event.text);
-        pastedKey.look(event.text);
         suggesting.follow();
         return true;
       }
@@ -65,7 +64,6 @@ export function createMoves(
       if (place.where === "request" && requests.paste(event)) return true;
       go("write");
       box.paste(event.text);
-      pastedKey.look(event.text);
       return true;
     },
     back: () => {

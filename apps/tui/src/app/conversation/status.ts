@@ -58,11 +58,13 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
   };
 
   const meaning = desk.where() === "write" ? sending.meaning(width) : null;
-  if (desk.where() === "write" && box.mode() === null && desk.pastedKey.found() !== null)
-    return meaning !== null && requests.current() !== null
-      ? // What Enter does with a request comes first.
-        { left: [inked(meaning, "needs")], right: [inked("Looks like a key", "woke")] }
-      : { left: [inked(keyWords(desk), "woke")], right: [] };
+  if (desk.where() === "write" && desk.pastedKey.found() !== null) {
+    const words = keyWords(desk);
+    // What Enter does with a request or an earlier message comes first.
+    if (meaning !== null && (requests.current() !== null || box.mode() !== null))
+      return { left: [inked(meaning, "needs")], right: [inked("Looks like a key", "woke")] };
+    return { left: [inked(words, "woke")], right: [] };
+  }
   if (meaning !== null)
     return {
       left: [box.mode() === null ? inked(meaning, "needs") : bold(meaning)],

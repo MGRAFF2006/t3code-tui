@@ -73,3 +73,89 @@ it("takes every pasted key out, also of a folded paste and where it stands twice
   await test.play("<ctrl+z>");
   expect(draft()).not.toMatch(/ghp_/u);
 });
+
+/** What goes to the server, and what stands above the box. */
+const sending = async () => {
+  const { client } = createTestApp();
+  const sent: Array<string> = [];
+  const test = createTestApp({
+    size: [120, 40],
+    client: {
+      ...client,
+      open: (ref) => {
+        const handle = client.open(ref);
+        return {
+          ...handle,
+          send: (text, delivery, options) => {
+            sent.push(text);
+            return handle.send(text, delivery, options);
+          },
+        };
+      },
+    },
+  });
+  await test.play("<ctrl+k>golden<enter>");
+  const warns = (does: boolean) =>
+    soon(async () => {
+      await test.pass(10);
+      expect(/looks like a key/iu.test(test.screen.text())).toBe(does);
+    });
+  return { test, sent, warns, ref: test.app.page().thread!()! };
+};
+
+it("warns as long as the text that would be sent holds a key, however it came there", async () => {
+  const { test, sent, warns } = await sending();
+  await test.play(`Use ${KEY}.`);
+  await warns(true);
+  await test.play("<ctrl+u>");
+  await warns(false);
+  await test.play("<ctrl+z>");
+  await warns(true);
+  // Another key by one letter, which nobody pasted.
+  await test.play("<backspace><backspace>", "Z");
+  await warns(true);
+  await test.play("<ctrl+k>", "<enter>", "<enter>");
+  await warns(false);
+  await test.play(" now<enter>");
+  await soon(async () => {
+    await test.pass(10);
+    expect(sent).toHaveLength(1);
+  });
+  expect(sent[0]).toMatch(/^Use GITHUB_TOKEN \(saved in .* now$/u);
+  expect(sent[0]).not.toContain("ghp_");
+});
+
+it("sends no key of a folded paste once all of them are kept, and does not take a key for a name", async () => {
+  const { test, sent, warns } = await sending();
+  const other = KEY.replace("aB", "ZY");
+  const rows = Array.from({ length: 14 }, (_, index) => `NAME_${index}=${index}`);
+  await test.send({
+    type: "paste",
+    text: [...rows, `GITHUB_TOKEN=${KEY}`, `"other": "${other}",`, `url: https://x:${KEY}@h`].join(
+      "\n",
+    ),
+  });
+  await warns(true);
+  await test.play("<ctrl+k>", "<enter>", "<ctrl+u>", `${KEY}<enter>`);
+  await soon(async () => {
+    await test.pass(10);
+    expect(test.screen.text()).toContain("This looks like the key itself.");
+  });
+  await test.play("<ctrl+u>", "ONE<enter>");
+  await soon(async () => {
+    await test.pass(10);
+    expect(test.screen.text()).toContain("[ONE, secret]");
+  });
+  await warns(true);
+  await test.play("<ctrl+k>", "<enter>", "<ctrl+u>", "TWO<enter>");
+  await warns(false);
+  await test.play("<enter>");
+  await soon(async () => {
+    await test.pass(10);
+    expect(sent).toHaveLength(1);
+  });
+  expect(sent[0]).toContain("NAME_13=13");
+  expect(sent[0]).not.toContain("ghp_");
+  expect(sent[0]!.match(/ONE \(saved in/gu)).toHaveLength(2);
+  expect(sent[0]!.match(/TWO \(saved in/gu)).toHaveLength(1);
+});

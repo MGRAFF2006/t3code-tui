@@ -1,4 +1,5 @@
 /** A secret for the agent that nobody finds in the conversation: only its name and where it lies go into the message. */
+import { whenBack } from "./came-late.ts";
 import type { NewSecret } from "../../client/areas/agent-settings/types.ts";
 import type { LineState } from "../../ui/blocks/line.ts";
 import { PIECE } from "../../ui/editor/cells.ts";
@@ -12,6 +13,8 @@ import { deskOf, type Desk } from "./types.ts";
 
 const PIECES = new RegExp(PIECE, "gu");
 const KEPT = "The agent can read it for a day, in a private file.";
+/** Anything shorter also stands in ordinary words. */
+const WORTH_LOOKING = 8;
 const canStore = (desk: Desk) => {
   const { storesTyped, storesReferences } = secretsOf(desk.app, desk.ref.environmentId).get();
   return { storesTyped, storesReferences };
@@ -44,8 +47,14 @@ async function store(
   instead: PastedKey | null,
 ): Promise<string | null> {
   const { app, handle, box } = desk;
+  const { isHere, isSameBox } = whenBack(desk);
   const stored = await app.busy("Keeping the secret", handle.storeSecret(name, secret));
   if (!stored.ok) return stored.message;
+  if (!isSameBox()) {
+    app.fail(`${name} is kept, but you went on, so the message does not have it. Give it again.`);
+    return null;
+  }
+  const value = "value" in secret ? secret.value : null;
   const piece = ofPiece({
     id: `secret:${stored.text}`,
     kind: "secret",
@@ -57,16 +66,19 @@ async function store(
     const before = line.document.text.slice(0, line.caret.at);
     const gap = before === "" || /\s$/u.test(before) ? "" : " ";
     box.change(insert(line, join(fromText(gap), piece, fromText(" "))));
-  } else if (box.mode() === null) {
+  } else if (box.mode()?.kind !== "find") {
     // It can stand there once more under another name.
     const rest = withoutKey(box.line(), instead.text, piece);
     box.change(withoutKey(rest, instead.value, piece));
   }
-  desk.go("write");
-  // Whoever has read that it is kept sends the message.
-  if (instead !== null && `${box.text()}${handle.draft.get()}`.includes(instead.value))
-    app.fail("It is kept, but it still stands in the box as text. Take it out before you send.");
-  else app.say(KEPT);
+  if (isHere()) desk.go("write");
+  // Whoever has read that it is kept sends the message, so the text that would go out decides.
+  if (value !== null && value.length >= WORTH_LOOKING && box.text().includes(value)) {
+    const inside = box.line().document.pieces.find(({ text }) => text.includes(value));
+    app.fail(
+      `It is kept, but the message still has it${inside ? ` in ${inside.label}` : ""}. Take it out before you send.`,
+    );
+  } else app.say(KEPT);
   return null;
 }
 
@@ -82,10 +94,13 @@ function askName(
     text: start,
     placeholder: "TEAM_TOKEN",
     enter: "next",
-    run: (typed) => {
+    run: async (typed) => {
       const name = typed.trim();
       if (!/^[A-Za-z_]\w{0,63}$/u.test(name))
         return "Letters, digits and _, not beginning with a digit.";
+      // The name goes into the message.
+      if (await desk.pastedKey.isKey(name))
+        return "This looks like the key itself. Give it a name.";
       return next(name) ?? null;
     },
   });
