@@ -247,4 +247,22 @@ export const SCENARIOS: ReadonlyArray<Scenario> = [
       ],
     ],
   },
+  {
+    id: "visual",
+    name: "Shows a page",
+    turns: [
+      [
+        { say: "I draw it." },
+        {
+          tool: "html_render",
+          input: {
+            title: "Snapshots by day",
+            height: 160,
+            html: "<!doctype html><html><body><h1>Snapshots by day</h1><svg width='300' height='60'><rect width='120' height='20'/><rect y='30' width='200' height='20'/></svg></body></html>",
+          },
+        },
+        { say: "Sunday is the longest." },
+      ],
+    ],
+  },
 ];

@@ -177,6 +177,19 @@ export function createEntries(
     label: string,
   ): Body => ({ ...base, kind: "elsewhere", what, label: ELSEWHERE[what] ?? (label || what) });
 
+  /** The same with what it is about. */
+  const named = (
+    base: Pick<Body, "key" | "at">,
+    { type, runId }: { readonly type: string; readonly runId: RunId | null },
+    about: string,
+  ): Body => ({
+    ...base,
+    runId,
+    kind: "elsewhere",
+    what: type,
+    label: `${ELSEWHERE[type]}: ${about}`,
+  });
+
   const subagentThread = (item: Extract<Item, { type: "subagent" }>): ThreadRef | null =>
     item.remoteChild
       ? { environmentId: item.remoteChild.environmentId, threadId: item.remoteChild.threadId }
@@ -415,6 +428,10 @@ export function createEntries(
           });
         return entries;
       }
+      case "html-render":
+        return [named(base, row, firstLine(row.render.title))];
+      case "mcp-app":
+        return [named(base, row, `${row.app.tool} of ${row.app.server}`)];
       default: {
         const other: { readonly type: string; readonly runId: RunId | null } = row;
         return [elsewhere({ ...base, runId: other.runId }, other.type, "")];
