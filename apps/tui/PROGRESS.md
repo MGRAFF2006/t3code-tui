@@ -1,6 +1,6 @@
 # Terminal client progress
 
-Upstream: `936c6b02dba` (the fetched [origin/main snapshot](https://github.com/pingdotgg/t3code/tree/d16198f5c8596a7c0a21aef3d9ff51611d139435))
+Upstream: `936c6b02dba012b740b0612a92fdf1f2d51cb3a8` (the fetched [origin/main snapshot](https://github.com/pingdotgg/t3code/tree/936c6b02dba012b740b0612a92fdf1f2d51cb3a8))
 
 The goal is full ability parity with web, desktop and mobile, in the [terminal's own interaction design](docs/design.md).
 
