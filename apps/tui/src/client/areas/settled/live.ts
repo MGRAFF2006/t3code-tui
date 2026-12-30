@@ -50,10 +50,19 @@ export function createSettled(atoms: Atoms, registry: AtomRegistry.AtomRegistry)
     const frontier = settledShelfFrontier([...get(shelfAtom).values()]);
     return (thread: EnvironmentThreadShell) => isListedSettledThread(thread.source, frontier);
   });
-  const settledRows = () =>
+  const settledThreads = () =>
     registry
       .get(atoms.threadShells.navigationThreadShellsAtom)
-      .filter((thread) => thread.settledOverride === "settled").length;
+      .filter((thread) => thread.settledOverride === "settled");
+  const settledRows = () => settledThreads().length;
+  /**
+   * A merge or close settles a thread at the time it was last used. It then waits below the frontier although this
+   * client has it, and without this nothing in the list would lead to it.
+   */
+  const heldBack = () => {
+    const isListed = registry.get(listedAtom);
+    return settledThreads().filter((thread) => !isListed(thread)).length;
+  };
 
   /** Rows the shelf should reach before loading stops. */
   let wanted = 0;
@@ -98,11 +107,13 @@ export function createSettled(atoms: Atoms, registry: AtomRegistry.AtomRegistry)
     const failed = states.includes("failed");
     older.set(
       keep(older.get(), {
-        count: unloadedOlderSettledCount({
-          olderSettled: (environmentId) => shelf.get(environmentId)?.older ?? null,
-          scopes,
-          threads: registry.get(atoms.threadShells.threadShellsAtom),
-        }),
+        count:
+          heldBack() +
+          unloadedOlderSettledCount({
+            olderSettled: (environmentId) => shelf.get(environmentId)?.older ?? null,
+            scopes,
+            threads: registry.get(atoms.threadShells.threadShellsAtom),
+          }),
         loading,
         problem: failed ? PROBLEM : null,
       }),
