@@ -37,6 +37,8 @@ import { createUndo } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
+/** In plain mode what is found is said this long after the last letter. */
+const WORD_MS = 600;
 
 export interface AppOptions {
   readonly terminal: Terminal;
@@ -125,11 +127,24 @@ export function createApp(options: AppOptions): RunningApp {
     active().event === undefined;
 
   let parts: PlainParts = { top: 1, raised: null, box: Infinity };
+  /** For plain mode: when the last letter was typed, and whether the last key moved the mark. */
+  let wroteAt = -Infinity;
+  let moved = false;
+  const noteKey = (event: TerminalEvent) => {
+    if (!settings.plain || event.type !== "key") return;
+    moved = ["up", "down", "pageup", "pagedown"].includes(event.key);
+    const isLetter = event.key === "backspace" || (event.text !== null && event.key !== "enter");
+    wroteAt = isLetter ? clock.now() : -Infinity;
+    if (!isLetter) return;
+    clock.later(WORD_MS, () => redraw("data"));
+  };
   const plain = createPlain(() => ({
     ...parts,
     key: active().key,
     grows: active().key.startsWith("thread:"),
     isTyping: isTyping(),
+    isInWord: isTyping() && clock.now() - wroteAt < WORD_MS,
+    isChoosing: moved,
     isNotice: feedback.notice() !== null,
     isShell: sheets.length === 0 && active().shell !== undefined,
   }));
@@ -607,6 +622,7 @@ export function createApp(options: AppOptions): RunningApp {
       usedAt = clock.now();
     // Whoever types is here, also when the terminal did not say so. A mouse only passing over it proves nothing.
     if (event.type === "key" || event.type === "paste") attend(true);
+    noteKey(event);
     if (event.type === "notification") {
       const row = steady.get().threads.find(({ key }) => key === event.id);
       if (row) app.openThread(row.ref);

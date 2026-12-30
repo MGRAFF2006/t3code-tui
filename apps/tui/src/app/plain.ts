@@ -31,6 +31,10 @@ export interface PlainPage {
   /** The first row of the line somebody writes in. The row above says how things stand. */
   readonly box: number;
   readonly isTyping: boolean;
+  /** A letter was typed a moment ago. What it finds can wait until the word is there. */
+  readonly isInWord: boolean;
+  /** The last key moved the mark, also from a line somebody writes in. */
+  readonly isChoosing: boolean;
   /** The last rows say something, in place of the keys. */
   readonly isNotice: boolean;
   /** A program has the page. Its rows are its own. */
@@ -84,6 +88,8 @@ export function createPlain(pageOf: () => PlainPage): Plain {
   return ({ rows, cursor }) => {
     const page = pageOf();
     const { raised, isShell } = page;
+    // A page or a sheet that has just come is said at once.
+    const known = laid.key === page.key && (laid.raised !== null) === (raised !== null);
     const width = rows[0]?.length ?? 0;
     const last = rows.length - 1;
     const foot = Math.min(page.box - 1, last);
@@ -159,12 +165,15 @@ export function createPlain(pageOf: () => PlainPage): Plain {
 
     if (!page.isNotice && !isShell)
       now[last] = fitting(`${page.isTyping ? "Writing. " : "Commands. "}${now[last]}`, width);
-    const target = cursor
+    const isOnMark = cursor === null || (page.isChoosing && marked >= 0);
+    const target = !isOnMark
       ? { x: said[cursor.y]?.at(cursor.x) ?? 0, y: placeOf[cursor.y] ?? -1 }
       : { x: 0, y: marked < 0 ? -1 : placeOf[marked]! };
-    const written = now.map((text, y) =>
-      y !== target.y && same(before[y], text) ? before[y]! : text,
-    );
+    const waits = page.isInWord && known && before.length === now.length;
+    const written = now.map((text, y) => {
+      const isLater = waits && y > 0 && y <= foot;
+      return y !== target.y && (isLater || same(before[y], text)) ? before[y]! : text;
+    });
     before = written;
     return { rows: written, cursor: target.y < 0 ? null : target };
   };

@@ -101,3 +101,22 @@ it("leaves the rows of a conversation where they are while it goes on", async ()
   expect(row()).toBe(first);
   expect(test.screen.find("Pending Approval")!.y).toBeGreaterThan(first!);
 });
+
+it("waits with what a word finds until it is there, and goes to the row an arrow chooses", async () => {
+  const test = createTestApp({ size: [100, 30], settings: PLAIN });
+  await test.play("<ctrl+k>");
+  const before = test.screen.row(3);
+  await test.play("golden");
+  expect(underCursor(test)).toBe("golden");
+  expect(test.screen.row(3)).toBe(before);
+  await test.pass(700);
+  expect(test.screen.text()).toContain("Done: Golden score timer");
+  expect(underCursor(test)).toBe("golden");
+  await test.play("<down>");
+  expect(underCursor(test)).not.toBe("golden");
+  expect(underCursor(test)).not.toBe("");
+  await test.play("<up>");
+  expect(underCursor(test)).toContain("Golden score timer");
+  await test.play("x");
+  expect(underCursor(test)).toBe("goldenx");
+});
