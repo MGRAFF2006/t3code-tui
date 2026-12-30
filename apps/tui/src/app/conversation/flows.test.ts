@@ -230,6 +230,23 @@ it("shows a declined command as declined, with the words", async () => {
   expect(test.screen.text()).toContain("❯ Use the copy");
 });
 
+it("does not count a declined command among those that ran", async () => {
+  const scene = asks.approval();
+  const test = await open(scene);
+  await test.play("n");
+  await test.pass(1_500);
+  const group = entry("work", "20:59", {
+    label: "Ran 2 commands",
+    state: "done",
+    startedAt: at("20:59"),
+    endedAt: at("21:00"),
+    run: "1",
+  });
+  scene.change({ requests: [], running: false }, [group]);
+  await test.pass(0);
+  expect(test.screen.text()).toContain("Ran 1 command, 1 declined");
+});
+
 it("shows a declined change as declined and not as a fault", async () => {
   const scene = asks.approval();
   const [request] = scene.client.open(scene.client.overview.get().threads[0]!.ref).get().requests;

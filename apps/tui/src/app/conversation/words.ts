@@ -134,11 +134,12 @@ export function withoutUpdates(label: string): string {
 }
 
 /** T3 says of a stopped command that it ran. What was declined it only calls tried. */
-export function whatRan(label: string, stopped: number, declined: number): string {
+/** `isRun`: how many of the declined ones T3 took for commands that ran. */
+export function whatRan(label: string, stopped: number, declined: number, isRun = 0): string {
   const ran = label
     .replace(/\bran (\d+) commands?/iu, (words, number: string) => {
-      const left = Number(number) - stopped;
-      if (stopped === 0 || left < 0) return words;
+      const left = Number(number) - stopped - isRun;
+      if (stopped + isRun === 0 || left < 0) return words;
       return left === 0 ? "" : words.replace(/\d+ commands?/u, count(left, "command"));
     })
     .replace(/^(?:, | and )|(?:, | and )$/gu, "")

@@ -336,12 +336,18 @@ export const makeBlock = (
       const isDeclined = (call: Tool) =>
         call.state === "declined" ||
         (call.state === "failed" && refused.wordsFor(call.runId, call.label) !== null);
-      // T3 counts once the work is over. Until then this page only knows what was declined from here.
-      const declined = live ? refused.count(entry.runId, startedAt, endedAt) : entry.declined;
+      // T3 counts once the work is over, but not with every agent.
+      const known = Math.max(refused.count(entry.runId, startedAt, endedAt), item.declined ?? 0);
+      const declined = live ? known : Math.max(entry.declined, known);
       const words =
         live && open && calls.length > 0
           ? groupWords(calls, isDeclined)
-          : whatRan(withoutUpdates(entry.label), entry.stopped, declined);
+          : whatRan(
+              withoutUpdates(entry.label),
+              entry.stopped,
+              declined,
+              live ? 0 : declined - entry.declined,
+            );
       const left = item.hidden === undefined ? "" : `, ${item.hidden} not shown`;
       return block(key, (width) => [
         header(

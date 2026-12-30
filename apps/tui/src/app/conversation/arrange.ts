@@ -35,6 +35,8 @@ export type Item = ItemBase &
         readonly calls: ReadonlyArray<Entry>;
         /** Those of them that a setting leaves out. */
         readonly hidden?: number;
+        /** Those that the person declined, once T3 says so. */
+        readonly declined?: number;
       }
     | {
         readonly kind: "agents";
@@ -260,7 +262,15 @@ export function arrange(
         }
         groupKey = key;
         const hidden = calls.filter((call) => isHidden(call, shown)).length;
-        items.push({ kind: "group", key, entry, calls, ...(hidden > 0 && { hidden }) });
+        const declined = calls.filter((call) => refusals.has(call.key)).length;
+        items.push({
+          kind: "group",
+          key,
+          entry,
+          calls,
+          ...(hidden > 0 && { hidden }),
+          ...(declined > 0 && { declined }),
+        });
         break;
       }
       case "subagent": {
