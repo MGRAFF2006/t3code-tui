@@ -16,6 +16,7 @@ export interface Desk {
   readonly source: () => DiffSource;
   readonly show: (source: DiffSource) => void;
   readonly commits: () => ReadonlyArray<Commit>;
+  readonly withoutCommits: () => string;
   /** Set when the page is about another repository than the thread's own folder. */
   readonly folder: string | undefined;
   /** The other repositories the thread works in. */

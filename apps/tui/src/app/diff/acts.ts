@@ -77,6 +77,7 @@ export function createActs(desk: Desk): Acts {
         now: desk.source(),
         thread: handle.get,
         commits: desk.commits,
+        withoutCommits: desk.withoutCommits,
         uncommitted: () => (repository.state().loading ? null : repository.state().files.length),
         repositories: () => {
           const names = new Set(

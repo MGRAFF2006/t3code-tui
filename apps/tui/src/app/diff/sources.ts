@@ -58,6 +58,8 @@ export function pickSource(
     readonly now: DiffSource;
     readonly thread: () => OpenThread;
     readonly commits: () => ReadonlyArray<Commit>;
+    /** Why there are none, or that they are on their way. */
+    readonly withoutCommits: () => string;
     readonly uncommitted: () => number | null;
     /** Repositories of the diff that is open, when there are several. */
     readonly repositories: () => ReadonlyArray<string>;
@@ -80,6 +82,7 @@ export function pickSource(
     readonly note?: string;
     readonly right?: string;
     readonly on: boolean;
+    readonly disabled?: string;
     readonly run: () => void;
   }
   const choices = (): ReadonlyArray<Choice> => {
@@ -121,6 +124,7 @@ export function pickSource(
         },
       ),
     );
+    const commits = input.commits();
     return [
       ...input.repositories().flatMap((name, index): ReadonlyArray<Choice> => [
         ...(index === 0
@@ -164,7 +168,18 @@ export function pickSource(
         of(name, "Against the main branch", { kind: "branch", base: null, repository }),
         another(name, repository),
       ]),
-      ...input.commits().map((commit) =>
+      ...(commits.length === 0 && (input.isRepository || input.folder !== undefined)
+        ? [
+            {
+              group: "Commits",
+              label: "None to show",
+              on: false,
+              disabled: input.withoutCommits(),
+              run: () => {},
+            },
+          ]
+        : []),
+      ...commits.map((commit) =>
         of(
           "Commits",
           `${commit.sha.slice(0, 7)} ${commit.subject}`,
@@ -208,6 +223,7 @@ export function pickSource(
             bold: choice.on,
             note: choice.note,
             right: choice.right,
+            disabled: choice.disabled,
             run: choice.run,
           };
         });

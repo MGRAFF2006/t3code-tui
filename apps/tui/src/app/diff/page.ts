@@ -87,6 +87,7 @@ export function createDiffPage(
   /** Without a wish the last turn is shown, as soon as it is known which one that is. */
   let undecided = start === null;
   let commits: ReadonlyArray<Commit> = [];
+  let withoutCommits = "Loading commits";
   let others: ReadonlyArray<Repository> = [];
   let only: string | null = back?.only ?? null;
   let place: Place = TOP;
@@ -150,6 +151,7 @@ export function createDiffPage(
   const loadCommits = () => {
     void client.commits(where).then((found) => {
       if (found.ok) commits = found.commits;
+      withoutCommits = found.ok ? "No commits on this branch" : found.message;
       app.redraw("data");
     });
   };
@@ -170,6 +172,7 @@ export function createDiffPage(
       restart(next);
     },
     commits: () => commits,
+    withoutCommits: () => withoutCommits,
     folder,
     others: () => others,
     files: () => files,

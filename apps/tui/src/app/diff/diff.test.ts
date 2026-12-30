@@ -186,3 +186,11 @@ it("stands beside the thread it was opened from, also after a filter", async () 
   await test.play("fgolden<enter><ctrl+d>");
   expect(test.screen.row(0)).toMatch(/Golden score timer.*changes/u);
 });
+
+it("says when the branch has no commits of its own", async () => {
+  const client = createFakeClient();
+  client.commits = async () => ({ ok: true, commits: [] });
+  const test = createTestApp({ client, size: [100, 40] });
+  await test.play("<enter><ctrl+d>", "o", "commits");
+  expect(test.screen.text()).toMatch(/None to show +No commits on this branch/u);
+});
