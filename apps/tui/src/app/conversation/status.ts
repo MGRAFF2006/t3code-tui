@@ -14,7 +14,7 @@ import { goneFrom, moveWords, readsOnly } from "./moved.ts";
 import { canAskToGoOn } from "./running.ts";
 import type { Sending } from "./sending.ts";
 import { secretsOf } from "../secrets/ask.ts";
-import { placeName } from "../place-name.ts";
+import { placeOf } from "../place-name.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
 const widthOf = (spans: ReadonlyArray<Span>) =>
@@ -355,15 +355,15 @@ function allHints(desk: Desk, acts: MarkedActs, suggests: string | null): Readon
 export function titleOf({ app, handle, row }: Desk): ReturnType<Page["title"]> {
   const now = row();
   const { parent } = handle.get();
-  const where = placeName(app, now);
+  const place = { ...placeOf(app, now), always: true };
   if (parent !== null)
     return {
       text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
-      ...(where !== "" && { where, always: true }),
+      ...place,
     };
   return {
     text: now?.title ?? handle.get().title,
-    ...(where !== "" && { where, always: true }),
+    ...place,
   };
 }
 

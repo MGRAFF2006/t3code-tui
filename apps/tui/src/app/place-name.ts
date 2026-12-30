@@ -1,10 +1,17 @@
+import type { Title } from "../ui/blocks/bars.ts";
 import type { ThreadRow } from "../client/types.ts";
 import type { App } from "./types.ts";
 
-/** Where a thread belongs, for titles: `homelab`, and `homelab on nas` where more than one machine is known. */
-export function placeName(app: App, row: ThreadRow | null): string {
-  if (row === null) return "";
+/** Where a thread belongs, for titles: its project, and its machine where more than one is known. */
+export function placeOf(app: App, row: ThreadRow | null): Pick<Title, "where" | "machine"> {
+  if (row === null) return {};
   const { hosts } = app.overview();
   const machine = hosts.find(({ environmentId }) => environmentId === row.ref.environmentId);
-  return [row.projectTitle, hosts.length > 1 ? machine?.label : null].filter(Boolean).join(" on ");
+  return { where: row.projectTitle, ...(hosts.length > 1 && { machine: machine?.label }) };
+}
+
+/** The same in words: `homelab`, or `homelab on nas`. */
+export function placeName(app: App, row: ThreadRow | null): string {
+  const { where, machine } = placeOf(app, row);
+  return [where, machine].filter(Boolean).join(" on ");
 }

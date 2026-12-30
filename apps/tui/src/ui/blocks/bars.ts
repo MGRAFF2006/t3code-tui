@@ -35,6 +35,8 @@ export interface Title {
   readonly text: string;
   /** The project, or what else says where this is. */
   readonly where?: string;
+  /** The machine of that project, where more than one is known. */
+  readonly machine?: string | undefined;
   /** Behind that, in colours of its own: `+42 −11`. */
   readonly more?: ReadonlyArray<Span>;
   /** Stands for `where` when that does not fit. */
@@ -51,13 +53,14 @@ const LEAST = 6;
 /** In a narrow window it only stands if this much of it does. */
 const LEAST_NARROW = 12;
 
-/** `scoreb… on laptop`: of a project and its machine the project gives way, because the machine is what differs. */
-function placeIn(where: string, room: number): string {
-  const at = where.lastIndexOf(" on ");
-  if (at < 0 || measure(where) <= room) return where;
-  const machine = where.slice(at);
-  const left = room - measure(machine);
-  return left < 4 ? machine.trim() : `${shorten(where.slice(0, at), left)}${machine}`;
+/** `scoreb… on laptop`: the project gives way first, because the machine is what differs. */
+function placeIn({ where = "", machine }: Title, room: number): string {
+  if (machine === undefined) return where;
+  if (where === "") return machine;
+  const end = ` on ${machine}`;
+  const left = room - measure(end);
+  if (measure(where) <= left) return `${where}${end}`;
+  return left < 4 ? end.trim() : `${shorten(where, left)}${end}`;
 }
 
 /** `right` always has its place. The title comes next, then `beside` it, then `soft`, such as the machine. */
@@ -80,7 +83,7 @@ export function drawTitle(
   const most = left - 3 - kept;
   const isNarrow = width < WHERE_FROM;
   const fits = title.short === undefined || measure(title.where ?? "") <= most;
-  const place = fits ? placeIn(title.where ?? "", most) : title.short!;
+  const place = fits ? placeIn(title, most) : title.short!;
   const where: ReadonlyArray<Span> =
     (!isNarrow || title.always === true) && (place !== "" || title.more)
       ? [quiet(place), ...(title.more ?? [])]

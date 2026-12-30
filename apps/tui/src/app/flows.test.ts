@@ -920,3 +920,13 @@ describe("what is typed for a machine stays when it is refused", () => {
     expect(test.screen.text()).not.toContain("sk-wrong");
   });
 });
+
+it("shortens the project in a title and never takes a word of its name for the machine", async () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const threads = all.threads.map((row) => ({ ...row, projectTitle: "notes on physics" }));
+  const overview = createSignal({ ...all, threads });
+  const test = createTestApp({ client: { ...client, overview }, size: [80, 24] });
+  await test.play("<ctrl+k>golden<enter>");
+  expect(test.screen.row(0)).toContain("note… on homelab-dev");
+});

@@ -14,7 +14,7 @@ import { nameOf } from "../keys.ts";
 import { leadsOut } from "../keys/rules.ts";
 import { partOf, terminalPiece, textOf, withContexts } from "../conversation/contexts.ts";
 import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
-import { placeName } from "../place-name.ts";
+import { placeName, placeOf } from "../place-name.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { createFind } from "./find.ts";
 import { askToEnd } from "./end.ts";
@@ -317,7 +317,7 @@ export function createTerminalPage(
       text: plain && of !== "" ? `Terminal ${of}` : name,
       always: true,
       // Before the place, which a narrow window cuts.
-      where: away() ? "" : placeName(app, thread),
+      ...(!away() && placeOf(app, thread)),
       more: [
         ...(away() ? [inked(`${away()}   `, "woke"), quiet(placeName(app, thread))] : []),
         quiet(
