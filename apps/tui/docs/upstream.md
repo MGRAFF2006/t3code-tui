@@ -49,6 +49,8 @@ Everything else lives in `apps/tui`.
 - **Stop one background task**, such as a dev server or a watcher an agent left running. T3 has no command for it:
   `thread.background-work.settle` belongs to the server itself, and T3's own apps stop the whole run. So do we. A single agent
   can be stopped, in the list of agents.
+- **Find "Größe" in a message by "groesse".** The machine searches what was said, and T3 folds "ö" to "o" and nothing else. In
+  titles both ways of writing are found, because the client looks through those itself.
 
 ## Licences of what the program contains
 

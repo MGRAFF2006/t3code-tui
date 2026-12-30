@@ -1,11 +1,14 @@
 /** Keeping order in the list of threads, with T3's own rules for places, groups and tags. */
-// oxlint-disable effecttsgo/global-date, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
+// oxlint-disable effecttsgo/global-date, effecttsgo/global-timers, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
 import {
   createArchivedThreadSnapshotsAtomFamily,
   makeArchivedThreadsEnvironmentKey,
 } from "@t3tools/client-runtime/state/threads";
 import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
-import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import {
+  type EnvironmentThreadShell,
+  threadRuntimeIsActive,
+} from "@t3tools/client-runtime/state/models";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { threadGroupName } from "@t3tools/client-runtime/state/thread-groups";
 import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/thread-list";
@@ -28,6 +31,7 @@ import { type UndoSteps, undoWith } from "./undo.ts";
 import type { ArchivedThread, ArchivedThreads, ManageArea, TagFilter } from "./types.ts";
 
 const GONE = "This thread is not in the list any more.";
+const ARRIVAL_MS = 3_000;
 const QUIET = { reportFailure: false } as const;
 const sorted = (tags: Iterable<string>) =>
   [...new Set(tags)].toSorted((a, b) => a.localeCompare(b));
@@ -75,7 +79,39 @@ export function createManage(
     );
 
   const undoPins = new Map<string, () => Promise<Result>>();
-  const move = async (ref: ThreadRef, destination: ThreadMoveDestination): Promise<Result> => {
+  /** The new places come with the list a moment after T3's answer, and the next move has to start from them. */
+  const arrived = (ref: ThreadRef, section: "pinned" | "active", orderKey: string) =>
+    new Promise<void>((resolve) => {
+      const isThere = () => {
+        const thread = shellOf(ref);
+        return (section === "pinned" ? thread?.pinOrderKey : thread?.activeOrderKey) === orderKey;
+      };
+      const finish = () => {
+        clearTimeout(limit);
+        stop();
+        resolve();
+      };
+      const limit = setTimeout(finish, ARRIVAL_MS);
+      const stop = registry.subscribe(threadShells.threadShellAtom(ref), () => {
+        if (isThere()) queueMicrotask(finish);
+      });
+      if (isThere()) finish();
+    });
+  let moving: Promise<unknown> = Promise.resolve();
+  /** One after the other, also when a key is held down. */
+  const move = (...input: Parameters<typeof moveNow>): Promise<Result> => {
+    const next = moving.then(() => moveNow(...input));
+    moving = next.catch(() => {});
+    return next;
+  };
+  const moveNow = async (
+    ref: ThreadRef,
+    destination: ThreadMoveDestination,
+    /** The list to find the place in, when it is not the one on the screen. */
+    among: (
+      rows: ReadonlyArray<EnvironmentThreadShell>,
+    ) => ReadonlyArray<EnvironmentThreadShell> = (rows) => rows,
+  ): Promise<Result> => {
     const thread = shellOf(ref);
     if (thread === null) return failure(GONE);
     const now = new Date().toISOString();
@@ -84,7 +120,7 @@ export function createManage(
     const ordered = getThreadListOrderedSection({ threads, section, now });
     const assignments = createThreadMovePlanner({
       allThreads: threads,
-      ordered,
+      ordered: among(ordered),
       section,
       reorderableEnvironmentIds: new Set(connectedIds((atom) => registry.get(atom))),
     })(keyOf(ref), destination);
@@ -101,11 +137,22 @@ export function createManage(
       if (!target) continue;
       const moved = await run(command, target, { orderKey }, "The thread could not be moved.");
       if (!moved.ok) return moved;
+      await arrived(target, section, orderKey);
     }
     return done;
   };
 
   const { putInGroup, membersOf } = groups;
+
+  const moveTo: ManageArea["moveInList"] = (ref, to) => {
+    const section = shellOf(ref)?.pinnedAt != null ? "pinned" : "active";
+    return move(
+      ref,
+      to === "up" || to === "down"
+        ? to
+        : { targetId: null, section, placement: to === "top" ? "before" : "after" },
+    );
+  };
 
   const tagFilterAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get): TagFilter => {
@@ -211,16 +258,7 @@ export function createManage(
       if (result.ok) undoPins.delete(keyOf(ref));
       return result;
     },
-    moveInList: (ref, to) => {
-      const thread = shellOf(ref);
-      const section = thread?.pinnedAt != null ? "pinned" : "active";
-      return move(
-        ref,
-        to === "up" || to === "down"
-          ? to
-          : { targetId: null, section, placement: to === "top" ? "before" : "after" },
-      );
-    },
+    moveInList: moveTo,
     regenerateTitle: async (ref) => {
       if (shellOf(ref)?.titleRegeneration != null)
         return failure("A new title is being written already.");
@@ -267,6 +305,52 @@ export function createManage(
       return putInGroup(members, { ...group, name: title });
     },
     ...groups.area,
+    moveGroup: async (member, to) => {
+      const thread = shellOf(member);
+      if (!thread?.group) return failure("This thread is in no group any more.");
+      const { id } = thread.group;
+      const threads = registry.get(threadShells.navigationThreadShellsAtom);
+      const members = getThreadListOrderedSection({
+        threads,
+        section: thread.pinnedAt != null ? "pinned" : "active",
+        now: new Date().toISOString(),
+      })
+        .filter(({ group }) => group?.id === id)
+        .map((one): ThreadRef => ({ environmentId: one.environmentId, threadId: one.id }));
+      const [first] = members;
+      const last = members.at(-1);
+      if (first === undefined || last === undefined)
+        return failure("A group can only be moved among the pinned or the active threads.");
+      if (to !== "bottom") return moveTo(to === "down" ? last : first, to);
+      let moved = 0;
+      for (const ref of members) {
+        const before = new Set(members.slice(0, moved).map(keyOf));
+        // Behind those that are down already. The list keeps a group together, so it shows them somewhere else until all are.
+        const result = await move(
+          ref,
+          {
+            targetId: null,
+            section: thread.pinnedAt != null ? "pinned" : "active",
+            placement: "after",
+          },
+          (rows) => {
+            const keyIn = (row: EnvironmentThreadShell) => `${row.environmentId}:${row.id}`;
+            const down = (row: EnvironmentThreadShell) => before.has(keyIn(row));
+            return [
+              ...rows.filter((row) => keyIn(row) === keyOf(ref)),
+              ...rows.filter((row) => row.group?.id !== id),
+              ...rows.filter(down),
+            ];
+          },
+        );
+        if (!result.ok)
+          return moved === 0
+            ? result
+            : failure(`${moved} of ${members.length} threads moved. ${result.message}`);
+        moved += 1;
+      }
+      return done;
+    },
     setTags: async (ref, tags) => {
       const thread = shellOf(ref);
       if (thread === null) return failure(GONE);

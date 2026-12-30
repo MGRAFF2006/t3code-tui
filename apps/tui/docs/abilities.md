@@ -93,6 +93,9 @@ These are in the client and work with made-up data. Nobody has seen them do the 
   server; the test server has no signed-in agent that could write one.
 - **The workflow runs of an issue or a pull request, with runs in them.** The question is asked and answered by a server, so far
   only with an empty list.
+- **Signing in to an MCP server.** Adding, editing with a kept secret, turning off and removing one are proven, and so is a server
+  that wants no sign-in. None that wants one was there to try.
+- **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.
 

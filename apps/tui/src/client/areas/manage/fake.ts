@@ -175,6 +175,27 @@ export function fakeManage(simulation: Simulation, world: ManageWorld): ManageAr
         for (const { ref, group } of members) world.change(ref, { group: { ...group!, color } });
         return members.length > 0 ? ok : fail("This group is not there any more.");
       }),
+    moveGroup: (member, to) =>
+      on("moveGroup", member, (row) => {
+        if (!row.group) return fail("This thread is in no group any more.");
+        const rows = world.rows();
+        const blocks = [
+          ...Map.groupBy(
+            rows.filter((other) => place(other) === place(row)),
+            (other) => other.group?.id ?? other.key,
+          ).values(),
+        ];
+        const at = blocks.findIndex((block) => block.includes(row));
+        const goal =
+          to === "top" ? 0 : to === "bottom" ? blocks.length - 1 : at + (to === "up" ? -1 : 1);
+        if (!MOVABLE.has(place(row)) || !blocks[goal]) return fail("It cannot go further.");
+        const [block] = blocks.splice(at, 1);
+        blocks.splice(goal, 0, block!);
+        const here = blocks.flat();
+        const keys = rows.map(({ key }) => key).filter((key) => !here.some((o) => o.key === key));
+        world.order([...here.map(({ key }) => key), ...keys]);
+        return ok;
+      }),
     disbandGroup: (id) =>
       simulation.act("disbandGroup", null, () => {
         const members = world.rows().filter(({ group }) => group?.id === id);

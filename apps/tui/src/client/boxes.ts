@@ -251,6 +251,7 @@ const PASSED_ON = [
   "renameGroup",
   "colorGroup",
   "disbandGroup",
+  "moveGroup",
   "suggestedScripts",
   "workflowRunsAbout",
   "setTags",

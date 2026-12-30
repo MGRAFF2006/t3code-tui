@@ -11,7 +11,7 @@ import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { projectMonogram } from "@t3tools/shared/projectMonogram";
 import type { Asker } from "../../ask.ts";
 import { commandResult, done, failure } from "../../errors.ts";
-import type { Result } from "../../types.ts";
+import type { Result, ThreadRef } from "../../types.ts";
 
 const QUIET = { reportFailure: false } as const;
 const NOT_THERE = "This group is not there any more.";
@@ -22,6 +22,11 @@ export interface GroupArea {
    * first letters of its name.
    */
   colorGroup(id: string, color: ProjectIconColor): Promise<Result>;
+  /**
+   * The members in the section where `member` stands, all together. A group stays at the place of its first member, so a
+   * step is one move; only the way to the bottom takes one for each. If one of those fails, the answer says how far it came.
+   */
+  moveGroup(member: ThreadRef, to: "up" | "down" | "top" | "bottom"): Promise<Result>;
   /** Every member leaves, also settled and snoozed ones. The threads stay. */
   disbandGroup(id: string): Promise<Result>;
 }
@@ -70,7 +75,7 @@ export function createGroups(services: Asker) {
     return done;
   };
 
-  const area: GroupArea = {
+  const area: Omit<GroupArea, "moveGroup"> = {
     colorGroup: async (id, color) => {
       const members = membersOf(id);
       const first = members[0]?.group;
