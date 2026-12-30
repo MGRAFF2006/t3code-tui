@@ -279,8 +279,14 @@ it("the words at the edges can be clicked", async () => {
   };
   await click("2 need you");
   expect(test.screen.row(0)).toContain("Add keyboard control");
+  await click("Waiting for you");
+  expect(test.screen.cursor).not.toBeNull();
   await click("Opus 5.5, High");
   expect(test.screen.text()).toContain("Options for this thread");
+  await test.play("<escape><escape><escape>", "<ctrl+k>golden<enter><escape>g");
+  await click("End for latest");
+  expect(test.screen.text()).toContain("All 48 tests pass");
+  expect(test.screen.text()).not.toContain("End for latest");
 });
 
 it("puts what begins with the typed letters first, and what cannot be chosen last", async () => {

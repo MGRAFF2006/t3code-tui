@@ -24,20 +24,20 @@
                                           │
                                           │ Threads and commands ───────────────────────────────────────────────────────
                                           │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
+                                          │   Search in files
                                           │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
                                           │   Move member list to server rendering  judo-club-site                   2h
                                           │   Run Dev server
                                           │   Open all tool calls                                                     a
                                           │   Open thread in the browser                                              b
+                                          │   Files                                                                  ^P
                                           │   Connect
                                           │
                                           │
                                           │
                                           │
                                           │
-                                          │
-                                          │
-──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 7 of 56
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 9 of 58
  scoreboard  Pending Approval  feat/pena… │ ❯ se
  Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
 ------------------------------------------------------------------------------------------------------------------------
@@ -65,13 +65,13 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           chiijjjjjjjjjjjjjiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji
+                                          c
                                           c g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
                                           c                                       dddddddddddddddd                   dd
                                           c
                                           c                                                                           d
                                           c                                                                           d
-                                          c
-                                          c
+                                          c                                                                          dd
                                           c
                                           c
                                           c

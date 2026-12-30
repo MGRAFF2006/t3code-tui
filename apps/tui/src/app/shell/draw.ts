@@ -129,11 +129,14 @@ function lineOf(options: DrawPage, width: number): PageLine | null {
   return line && { ...line, focused: line.focused && active && open === null };
 }
 
-function statusOf(
-  options: DrawPage,
-  width: number,
-  below: number,
-): { readonly left: ReadonlyArray<Span>; readonly right: ReadonlyArray<Span> } {
+interface StatusRow {
+  readonly left: ReadonlyArray<Span>;
+  /** Behind that: how much is hidden below. */
+  readonly more?: ReadonlyArray<Span>;
+  readonly right: ReadonlyArray<Span>;
+}
+
+function statusOf(options: DrawPage, width: number, below: number): StatusRow {
   const { sheet: open, page, busy } = options;
   if (open?.problem) return { left: [inked(open.problem, "woke")], right: [] };
   if (open?.sheet.kind === "ask") return { left: [bold(titleText(open.sheet.title))], right: [] };
@@ -148,7 +151,7 @@ function statusOf(
   if (below === 0) return { left: state, right };
   const latest = page.stays ? ", End for latest" : "";
   const more = `${state.length > 0 ? "   " : ""}↓ ${below} more${latest}`;
-  return { left: [...state, quiet(more)], right };
+  return { left: state, more: [quiet(more)], right };
 }
 
 const titleText = (title: string | ReadonlyArray<Span>) =>
@@ -229,16 +232,18 @@ export function drawPage(surface: Surface, options: DrawPage): void {
   if (bare) return;
   const own = statusOf(options, column.width, raised ? 0 : seen.below);
   // Without a rule under the title the lower one says what is hidden above.
-  const status =
+  const status: StatusRow =
     top === 1 && seen.above > 0 && sheet === null
-      ? { left: own.left, right: [quiet(`↑ ${seen.above} ${seen.above === 1 ? "line" : "lines"}`)] }
+      ? { ...own, right: [quiet(`↑ ${seen.above} ${seen.above === 1 ? "line" : "lines"}`)] }
       : own;
+  const { more = [] } = status;
+  const left = [...status.left, ...more];
   // What is going on is worth more than what stands beside it.
   const beside =
-    spansWidth(status.left) + spansWidth(status.right) + 8 > column.width && status.left.length > 0
+    spansWidth(left) + spansWidth(status.right) + 8 > column.width && left.length > 0
       ? []
       : status.right;
-  drawRule(surface, foot, column, status.left, beside);
+  drawRule(surface, foot, column, left, beside);
   const press = (x: number, y: number, cells: number, run: (() => void) | undefined) => {
     if (!run || cells <= 0) return;
     surface.hit({ x, y, width: cells, height: 1 }, (event) => {
@@ -247,6 +252,13 @@ export function drawPage(surface: Surface, options: DrawPage): void {
       return true;
     });
   };
+  if (sheet === null && active) {
+    const cells = spansWidth(status.left);
+    // Tab goes to what waits and back, and so does a click on the words about it.
+    if (dock) press(column.x + 1, foot, cells, page.moves?.other);
+    const edgeOf = page.moves?.edge;
+    if (edgeOf) press(column.x + 1 + cells, foot, spansWidth(more), () => edgeOf("end"));
+  }
   const edge = column.x + column.width - 1;
   const corner = spansWidth(options.corner);
   const machine = spansWidth(page.beside?.() ?? []);

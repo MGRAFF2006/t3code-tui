@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    New since you left, 30m ago ────────────────────────────
- Keys ─────────────────────────────────────────── ↓ 22 more
+ Keys ─────────────────────────────────────────── ↓ 23 more
    Reading
    e       edit from here, on your message
    x       remove a queued message

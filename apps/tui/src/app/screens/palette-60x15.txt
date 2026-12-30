@@ -8,11 +8,11 @@
 
  Threads and commands ──────────────────────────────────────
 ▎  Settle thread  This thread waits for your approval. Ans…
+   Search in files
  ✓ Golden score timer drifts after a pause  scoreboard  30m
    Move member list to server rendering  judo-club-site  2h
-   Run Dev server
-   ↓ 3 more
-─────────────────────────────────────────────────── 7 of 54
+   ↓ 5 more
+─────────────────────────────────────────────────── 9 of 56
  ❯ se
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -24,9 +24,9 @@
 
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddd
 effgggggggggggggffgggggggggggggggggggggggggggggggggggggggggf
+
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
                                        cccccccccccccccc  cc
-
    cccccccc
 ddddddddddddddddddddddddddddddddddddddddddddddddddd ccccccc
  i

@@ -42,10 +42,10 @@
                                                         │                    w       hide or show the thread li… ^O      model and options
                                                         │                    s z     settle, snooze              ^F      find
                                                         │                    ↑↓      move (also j k)             ^Q      quit, agents go on
-                                                        │                    Enter   open or close               ^T      terminal
-                                                        │                    n p     next, previous that matters ^Z      undo
-                                                        │                    Space   page (also PgUp PgDn)       ^R      retry, resume, reconnect
-                                                        │                    g G     start, end
+                                                        │                    Enter   open or close               ^P      files of the thread
+                                                        │                    n p     next, previous that matters ^T      terminal
+                                                        │                    Space   page (also PgUp PgDn)       ^Z      undo
+                                                        │                    g G     start, end                  ^R      retry, resume, reconnect
                                                         │
 ────────────────────────────────────────────────────────│───────────────── ^ means Ctrl ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  scoreboard  fix/golden-score                           │                  ❯ See the cursor: letters are text. No cursor: letters are commands.
@@ -94,9 +94,9 @@ d                                   dddddddddd      ddd c
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            aaaaaaaa
+                                                        c                    aaaaaaaa                            aaaaaaaa
                                                         c                    aaaaaaaa                            dddddddddddd
                                                         c                    aaaaaaaa                            aaaaaaaa
-                                                        c                    aaaaaaaa
                                                         c
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddddddddddddd                           c                  c dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd

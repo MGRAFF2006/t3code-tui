@@ -199,11 +199,11 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
       return true;
     },
-    copy: (text, what) => {
+    copy: (text, what, amount) => {
       void terminal.copy(text).then((how) => {
         if (how === "failed")
           app.fail("This terminal does not let programs copy. Mark the text with the mouse.");
-        else app.say(`${what} copied.`);
+        else app.say(`${what} copied${amount === undefined ? "" : `, ${amount}`}.`);
       });
     },
     suspend: async (run) => {

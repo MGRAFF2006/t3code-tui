@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
-▎
-▎  Checks that the new keys do not clash with the timer.
+   exec vitest run --reporter=dot src/input/keys.test.ts &&
+   git diff --stat
 
  ! Pending Approval  Run this command? ─────────────────────
  $ pnpm --filter @scoreboard/display exec vitest run
@@ -12,29 +12,28 @@
    y  Allow once
    a  Allow for this session
    n  Decline
- Waiting for you, 11m ────────────────────────── ↑ 13 lines
+ Waiting for you, 11m ─────────────────────────── ↑ 9 lines
  ❯ Tab to decline and say what to do instead
- ↑↓ move   Enter close   c copy   Esc threads    ? all keys
+ ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
-d
-d  ccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccc
 
- bbbbbbbbbbbbbbbbbb                    eeeeeeeeeeeeeeeeeeeee
+ bbbbbbbbbbbbbbbbbb                    ddddddddddddddddddddd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    ccccccccccccccccccccccccccccccccccccccccccccccccccccc
 
-   aaa
-   aaa
-   aaa
- ffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeee cccccccccc
- e ccccccccccccccccccccccccccccccccccccccccc
- aaccccc   aaaaacccccc   accccc   aaacccccccc    accccccccc
+   ccccccccccccc
+   ccccccccccccccccccccccccc
+   cccccccccc
+ eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddd ccccccccc
+ d ccccccccccccccccccccccccccccccccccccccccc
+ aaccccc   accccc   accccccc   aaacccccccc       accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
-d  accent
-e  rule
-f  needs
+d  rule
+e  needs

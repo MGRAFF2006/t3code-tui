@@ -1,16 +1,16 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Add keyboard control for penalties   scoreboard                 1 needs you ^G
-───────────────────────────────────────────────────────────────────── ↑ 3 lines
+────────────────────────────────────────────────────────────────────────────────
 
-   The keys are in place. I want to run the display tests next.
+ ❯ Let the table official add shido with the keyboard.                    20:48
 
-▎  Approval requested: pnpm --filter @scoreboard/display exec vitest run
-▎  --reporter=dot src/input/keys.test.ts && git diff --stat
-▎  pnpm --filter @scoreboard/display exec vitest run --reporter=dot
-▎  src/input/keys.test.ts && git diff --stat
-▎
-▎  Checks that the new keys do not clash with the timer.
+ ▸ Read 1 file and changed 1 file                                 20:48      3s
+
+▎  The keys are in place. I want to run the display tests next.
+
+   Approval requested: pnpm --filter @scoreboard/display exec vitest run
+   --reporter=dot src/input/keys.test.ts && git diff --stat
 
  ! Pending Approval  Run this command? ─────────────────────────────────────────
  $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot
@@ -23,32 +23,32 @@
 
  Waiting for you, 11m ────────────────────────────── Opus 5.5, High, Supervised
  ❯ Tab to decline and say what to do instead
- ↑↓ move   Enter close   c copy   s settle   Esc threads             ? all keys
+ ↑↓ move   c copy   s settle   Tab answer   Esc threads              ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 cccccccccccbbb
-ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                    bbbbb
 
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
 
-e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 e
-e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
  cccccccccccccccccc                    ddddddddddddddddddddddddddddddddddddddddd
  b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-   aaa
-   aaa
-   aaa
+   bbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbb
 
  ffffffffffffffffffff dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb             abbbbbbbbb
+ aabbbbb   abbbbb   abbbbbbb   aaabbbbbbb   aaabbbbbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

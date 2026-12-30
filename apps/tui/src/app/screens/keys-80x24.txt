@@ -18,9 +18,9 @@
    w       hide or show the thread li… ^O      model and options
    s z     settle, snooze              ^F      find
    ↑↓      move (also j k)             ^Q      quit, agents go on
-   Enter   open or close               ^T      terminal
-   n p     next, previous that matters ^Z      undo
-   Space   page (also PgUp PgDn)       ^R      retry, resume, reconnect
+   Enter   open or close               ^P      files of the thread
+   n p     next, previous that matters ^T      terminal
+   Space   page (also PgUp PgDn)       ^Z      undo
  ^ means Ctrl ──────────────────────────────────────────────────────────────────
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
@@ -44,8 +44,8 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
-   aaaaaaaa                            bbbbbbbbbbbb
    aaaaaaaa                            aaaaaaaa
+   aaaaaaaa                            bbbbbbbbbbbb
  bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbb   aabbbbbbbbbbbbbbbbbbbbbbbbb

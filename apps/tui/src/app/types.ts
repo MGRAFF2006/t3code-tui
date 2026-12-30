@@ -353,7 +353,8 @@ export interface App {
       readonly busy?: string;
     },
   ) => Promise<boolean>;
-  readonly copy: (text: string, what: string) => void;
+  /** `amount`, such as `12 lines`, is said with it. */
+  readonly copy: (text: string, what: string, amount?: string) => void;
   /** Gives the screen to another program, such as `$EDITOR`, and draws everything again once it is back. */
   readonly suspend: <A>(run: () => Promise<A>) => Promise<A>;
   readonly redraw: (reason?: "input" | "data") => void;
