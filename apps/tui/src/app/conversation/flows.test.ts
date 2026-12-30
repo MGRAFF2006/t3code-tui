@@ -19,12 +19,15 @@ const home = (test: TestApp) => test.app.overview().hosts[0]!.environmentId;
 const pasted = (text: string): TerminalEvent => ({ type: "paste", text });
 
 describe("requests", () => {
-  it("approves with y, after a moment, but not without details", async () => {
+  it("approves with y, but not with a key that came too soon or without details", async () => {
     const scene = scenes.approval();
     const test = createTestApp({ client: scene.client });
     await test.play(scene.keys, "y", "<enter>");
     expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await test.pass(400);
+    expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
+    await test.play("y");
+    await test.pass(250);
     expect(scene.calls).toContain("decide accept");
 
     const bare = scenes.approval(

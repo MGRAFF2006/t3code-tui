@@ -8,7 +8,7 @@ import type { Dock, PageLine } from "../types.ts";
 import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
-/** Keys that arrive this soon were meant for something else. */
+/** Nobody has read it this soon, so keys do nothing yet. */
 const GUARD_MS = 300;
 /** Somebody types words at a request. Each letter starts this again. */
 const LOCK_MS = 1_000;
@@ -136,17 +136,16 @@ export function createRequests(host: RequestHost): Requests {
     const request = current();
     return request?.kind === "question" ? request.questions[step] : undefined;
   };
-  let isNext = false;
   let appearedAt = -Infinity;
   /** When the last letter was pressed, also one that did nothing. */
   let letterAt = -Infinity;
   /** The answer that was pressed and waits for the end of the word. */
   let pending: { readonly run: () => void; readonly key: string } | null = null;
   const guard = (next: boolean) => {
-    isNext = next;
     appearedAt = host.now();
-    readyAt = appearedAt + (next ? NEXT_MS : GUARD_MS);
-    if (next) host.later(NEXT_MS, host.redraw);
+    const wait = next ? NEXT_MS : GUARD_MS;
+    readyAt = appearedAt + wait;
+    host.later(wait, host.redraw);
   };
   const flush = () => {
     const run = pending?.run;
@@ -157,7 +156,7 @@ export function createRequests(host: RequestHost): Requests {
     const mine = { key, run };
     pending = mine;
     if (index !== null) mark = index;
-    host.later(Math.max(WORD_MS, readyAt - host.now()), () => {
+    host.later(WORD_MS, () => {
       if (pending === mine) flush();
     });
     host.redraw();
@@ -451,7 +450,7 @@ export function createRequests(host: RequestHost): Requests {
         return secretKey(asks, event);
       if (event.ctrl || event.alt || event.key === "escape" || event.key === "tab") {
         // No word goes on like this, so the letter before it was an answer.
-        if (host.now() >= readyAt) flush();
+        flush();
         return false;
       }
       const request = current();
@@ -461,8 +460,8 @@ export function createRequests(host: RequestHost): Requests {
       const isDigit = /^\d$/u.test(event.key);
       const inWord = isLetter && host.now() - letterAt < WORD_MS;
       if (isLetter) letterAt = host.now();
-      const isEarly = host.now() < readyAt;
-      if (isEarly && (isNext || !isLetter)) return true;
+      // Nobody has read it yet.
+      if (host.now() < readyAt) return true;
       if (host.now() < lockedUntil) {
         lock();
         return true;
@@ -542,7 +541,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       if (request === null) return null;
       // Dim keys do nothing yet.
-      const focused = hasKeys && !(isNext && request.kind !== "secret" && host.now() < readyAt);
+      const focused = hasKeys && (request.kind === "secret" || host.now() >= readyAt);
       return drawRequest({
         request,
         from: host.from(request),

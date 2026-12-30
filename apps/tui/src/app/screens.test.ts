@@ -43,6 +43,8 @@ describe("pages", () => {
   it.each(screens)("$name", async ({ name, keys, size }) => {
     const test = createTestApp({ size });
     await test.play(...keys);
+    // A request is dim until it could be read.
+    if (/^(?:approval|question)-/u.test(name)) await test.pass(300);
     await stored(test, name);
   });
 });

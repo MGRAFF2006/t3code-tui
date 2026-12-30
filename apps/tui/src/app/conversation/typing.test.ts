@@ -1,4 +1,4 @@
-/** Somebody types while a request appears. Words never answer it, and a lone `y` does once. */
+/** Somebody types while a request appears. Words never answer it, and a lone `y` does once, when it could be read. */
 import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { createSignal } from "../../client/signal.ts";
@@ -135,7 +135,7 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
       await test.play(scene.keys);
       await test.pass(after);
       await type(test, words);
-      expect(test.screen.row(23)).toContain("Tab writes");
+      if (after >= 300) expect(test.screen.row(23)).toContain("Tab writes");
       await test.pass(1_500);
       await test.play("<enter>");
       await test.pass(1_500);
@@ -143,17 +143,20 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
     }
   });
 
-  it("is answered once by a lone y", async () => {
+  it(`is answered ${after < 300 ? "by no y, because nobody has read it" : "once by a lone y"}`, async () => {
     const { scene, client, ask, answers } = stage(who, true);
     ask([scenes.approvalRequest()]);
     const test = createTestApp({ client });
     await test.play(scene.keys);
     await test.pass(after);
+    const place = test.screen.find("y  Approve")!;
+    const isDim = test.screen.cell(place.x, place.y).ink === "quiet";
+    expect(isDim).toBe(after < 300);
     await test.play("y");
     expect(answers()).toEqual([]);
     await test.pass(1_500);
-    expect(answers()).toHaveLength(1);
-    expect(answers()[0]).toMatch(/accept$/u);
+    expect(answers()).toHaveLength(after < 300 ? 0 : 1);
+    if (after >= 300) expect(answers()[0]).toMatch(/accept$/u);
   });
 });
 
