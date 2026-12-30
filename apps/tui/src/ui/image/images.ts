@@ -2,11 +2,12 @@
  * Shows pictures over cells the text layer keeps free. A picture is sent again only when its cells were written, and
  * with the Kitty protocol only moved.
  */
+import { iterm2, type Pixels, sixel } from "../../term/pictures.ts";
 import type { Capabilities, FrameEncoder } from "../../term/types.ts";
 import type { Rect } from "../types.ts";
 import type { Grid } from "../screen/grid.ts";
-import { decodePng, type Pixels, pngSize, scale } from "./png.ts";
-import { halfBlocks, iterm2, sixel } from "./sequences.ts";
+import { halfBlocks } from "./half-blocks.ts";
+import { decodePng, pngSize, scale } from "./png.ts";
 
 export interface PlacedImage {
   readonly id: string;

@@ -121,6 +121,8 @@ export interface Surface {
 export interface Block {
   readonly key: string;
   lines(width: number): ReadonlyArray<Line>;
+  /** Roughly how many rows it will have, without laying it out. */
+  estimate?(width: number): number;
 }
 
 export interface Renderer {

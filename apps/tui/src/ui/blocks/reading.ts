@@ -3,7 +3,7 @@
  * above, and follows the end while it is there. Pure state; `drawReading` draws it.
  */
 import { icon } from "../icons.ts";
-import type { Block, Line, Surface } from "../types.ts";
+import type { Block, Surface } from "../types.ts";
 
 export interface Part {
   readonly block: Block;
@@ -28,12 +28,13 @@ export const AT_START: ReadingState = { mark: null, follow: false, anchor: null 
 
 const WHEEL_ROWS = 3;
 
-/** Blocks keep their own rows for a width, so asking again costs nothing. */
-const linesOf = (block: Block, width: number): ReadonlyArray<Line> => block.lines(width);
-
+/**
+ * Where the parts are. Only those near the screen are laid out; the others have a height we expect. Everything about
+ * rows goes through `settle` first, so what is on screen and a screen around it is always exact.
+ */
 export interface Measured {
   readonly parts: ReadonlyArray<Part>;
-  /** The first row of each part, and where the last one ends. */
+  /** The first row of each part. Far from the screen it is an estimate and may change. */
   readonly starts: ReadonlyArray<number>;
   readonly heights: ReadonlyArray<number>;
   readonly total: number;
@@ -41,18 +42,79 @@ export interface Measured {
   readonly height: number;
 }
 
-export function measureParts(parts: ReadonlyArray<Part>, width: number, height: number): Measured {
-  const starts: Array<number> = [];
-  const heights: Array<number> = [];
+interface Rows extends Measured {
+  readonly starts: Array<number>;
+  readonly heights: Array<number>;
+  readonly exact: Uint8Array;
+  total: number;
+}
+
+const GUESS = 3;
+const FEW = 50;
+/** The height a block had last, in any width. */
+const seen = new WeakMap<Block, { readonly width: number; readonly height: number }>();
+
+function expected(block: Block, width: number): number {
+  const known = seen.get(block);
+  if (known === undefined) return Math.max(1, Math.round(block.estimate?.(width) ?? GUESS));
+  if (known.width === width) return known.height;
+  return known.height === 0 ? 0 : Math.max(1, Math.round((known.height * known.width) / width));
+}
+
+function place(all: Rows): void {
   let total = 0;
-  parts.forEach((part, index) => {
-    const { length } = linesOf(part.block, width);
-    if (index > 0 && !part.tight && length > 0) total += 1;
-    starts.push(total);
-    heights.push(length);
-    total += length;
+  all.parts.forEach((part, index) => {
+    const height = all.heights[index]!;
+    if (index > 0 && !part.tight && height > 0) total += 1;
+    all.starts[index] = total;
+    total += height;
   });
-  return { parts, starts, heights, total, width, height: Math.max(1, height) };
+  all.total = total;
+}
+
+/** Lays out one part. True if it is higher or lower than expected. */
+function learn(all: Rows, index: number): boolean {
+  if (all.exact[index] === 1) return false;
+  all.exact[index] = 1;
+  const { block } = all.parts[index]!;
+  const { length: height } = block.lines(all.width);
+  seen.set(block, { width: all.width, height });
+  if (all.heights[index] === height) return false;
+  all.heights[index] = height;
+  return true;
+}
+
+/** Lays out a part and those around it, until this many rows above its start and below it are exact. */
+function settle(measured: Measured, index: number, above: number, below: number): void {
+  // `measureParts` is the only place that makes one.
+  const all = measured as Rows;
+  if (index < 0 || index >= all.parts.length) return;
+  let changed = false;
+  for (let at = index, rows = 0; at < all.parts.length && rows < below; at += 1) {
+    changed = learn(all, at) || changed;
+    rows += all.heights[at]!;
+  }
+  for (let at = index - 1, rows = 0; at >= 0 && rows < above; at -= 1) {
+    changed = learn(all, at) || changed;
+    rows += all.heights[at]!;
+  }
+  if (changed) place(all);
+}
+
+export function measureParts(parts: ReadonlyArray<Part>, width: number, height: number): Measured {
+  const all: Rows = {
+    parts,
+    starts: [],
+    heights: parts.map(({ block }) => expected(block, width)),
+    exact: new Uint8Array(parts.length),
+    total: 0,
+    width,
+    height: Math.max(1, height),
+  };
+  place(all);
+  // Laid out in no time, and then the numbers in the rules are right.
+  if (parts.length <= FEW) settle(all, 0, 0, Number.POSITIVE_INFINITY);
+  return all;
 }
 
 const lastTop = (all: Measured) => Math.max(0, all.total - all.height);
@@ -60,17 +122,47 @@ const indexOf = (all: Measured, key: string | null | undefined) =>
   key == null ? -1 : all.parts.findIndex((part) => part.block.key === key);
 
 export function topOf(state: ReadingState, all: Measured): number {
-  if (state.follow) return lastTop(all);
+  const margin = all.height;
+  if (state.follow) {
+    settle(all, all.parts.length - 1, margin * 2, 1);
+    return lastTop(all);
+  }
   const index = indexOf(all, state.anchor?.key);
-  const top = index < 0 ? 0 : all.starts[index]! + (state.anchor?.offset ?? 0);
+  const offset = state.anchor?.offset ?? 0;
+  settle(all, Math.max(0, index), margin, Math.max(0, offset) + margin * 2);
+  // Near the end the last screen decides how far down the top can be, so it has to reach back a full screen.
+  if ((all.starts[Math.max(0, index)] ?? 0) + offset > lastTop(all) - margin)
+    settle(all, all.parts.length - 1, margin * 2, 1);
+  const top = index < 0 ? 0 : all.starts[index]! + offset;
   return Math.max(0, Math.min(top, lastTop(all)));
 }
 
-/** The state with this row at the top. At the end it follows again, but only by a step of the person. */
+/**
+ * The state with this row at the top. At the end it follows again, but only by a step of the person. The row keeps its
+ * distance from the marked part when that comes into sight, also if the parts between turn out higher than expected.
+ */
 export function scrollTo(state: ReadingState, all: Measured, wanted: number): ReadingState {
-  const top = Math.max(0, Math.min(wanted, lastTop(all)));
-  let index = all.starts.findLastIndex((start) => start <= top);
-  if (index < 0) index = 0;
+  const mark = indexOf(all, state.mark);
+  settle(all, mark, 0, 1);
+  const isNear = (index: number) =>
+    index >= 0 &&
+    all.starts[index]! + all.heights[index]! > wanted &&
+    all.starts[index]! < wanted + all.height;
+  const from = isNear(mark)
+    ? mark
+    : Math.max(
+        0,
+        all.starts.findLastIndex((start) => start <= wanted),
+      );
+  const distance = wanted - (all.starts[from] ?? 0);
+  settle(all, from, all.height + Math.max(0, -distance), Math.max(0, distance) + all.height * 2);
+  const row = (all.starts[from] ?? 0) + distance;
+  if (row > lastTop(all) - all.height) settle(all, all.parts.length - 1, all.height * 2, 1);
+  const top = Math.max(0, Math.min((all.starts[from] ?? 0) + distance, lastTop(all)));
+  const index = Math.max(
+    0,
+    all.starts.findLastIndex((start) => start <= top),
+  );
   const part = all.parts[index];
   return {
     ...state,
@@ -91,21 +183,24 @@ export function markedIndex(state: ReadingState, all: Measured): number {
 
 /** The wheel moves the view and takes the mark along at the edge. */
 export function scrollBy(state: ReadingState, all: Measured, by: number): ReadingState {
-  const moved = scrollTo(state, all, topOf(state, all) + by);
+  // The view moves, not the mark, so the mark is no point to measure from.
+  const moved = scrollTo({ ...state, mark: null }, all, topOf(state, all) + by);
+  const kept = { ...moved, mark: state.mark };
   const marked = indexOf(all, state.mark);
-  if (marked < 0) return moved;
+  if (marked < 0) return kept;
   const top = topOf(moved, all);
   const inSight = (part: Part | undefined, at: number) =>
     canMark(part) && all.starts[at]! + all.heights[at]! > top && all.starts[at]! < top + all.height;
-  if (inSight(all.parts[marked], marked)) return moved;
+  if (inSight(all.parts[marked], marked)) return kept;
   const next = by > 0 ? all.parts.findIndex(inSight) : all.parts.findLastIndex(inSight);
-  return next < 0 ? moved : { ...moved, mark: all.parts[next]!.block.key };
+  return next < 0 ? kept : { ...moved, mark: all.parts[next]!.block.key };
 }
 
 /** Marks a part and scrolls no further than needed to show it, its beginning first. */
 export function markPart(state: ReadingState, all: Measured, index: number): ReadingState {
   const part = all.parts[index];
   if (!part) return state;
+  settle(all, index, 0, 1);
   const top = topOf(state, all);
   const start = all.starts[index]!;
   const end = start + all.heights[index]!;
@@ -119,6 +214,7 @@ export function markPart(state: ReadingState, all: Measured, index: number): Rea
 export function step(state: ReadingState, all: Measured, by: 1 | -1): ReadingState {
   const index = markedIndex(state, all);
   if (index < 0) return scrollBy(state, all, by);
+  settle(all, index, 0, 1);
   const top = topOf(state, all);
   const start = all.starts[index]!;
   const end = start + all.heights[index]!;
@@ -130,6 +226,7 @@ export function step(state: ReadingState, all: Measured, by: 1 | -1): ReadingSta
   while (next >= 0 && next < all.parts.length && !canMark(all.parts[next])) next += by;
   if (next < 0) return scrollTo(marked, all, 0);
   if (next >= all.parts.length) return scrollTo(marked, all, lastTop(all));
+  settle(all, next, 0, 1);
   const target = all.starts[next]!;
   // A long part comes in row by row from the side it is entered.
   if (all.heights[next]! > all.height) {
@@ -201,7 +298,7 @@ export function drawReading(
     const start = all.starts[index]! - top + shift;
     if (start >= height) break;
     const part = all.parts[index]!;
-    const lines = linesOf(part.block, width);
+    const lines = part.block.lines(width);
     for (let at = Math.max(0, -start); at < lines.length && start + at < height; at += 1) {
       surface.line(start + at, lines[at]!);
       if (index === marked) surface.text(0, start + at, [icon("bar")]);

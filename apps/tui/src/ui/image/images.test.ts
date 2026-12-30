@@ -2,11 +2,11 @@ import * as NodeZlib from "node:zlib";
 
 import { describe, expect, it } from "vite-plus/test";
 
+import { sixel } from "../../term/pictures.ts";
 import type { Capabilities } from "../../term/types.ts";
 import { createTestScreen } from "../testing.ts";
 import { imageCells } from "./images.ts";
 import { decodePng, scale } from "./png.ts";
-import { sixel } from "./sequences.ts";
 
 const chunk = (name: string, body: ReadonlyArray<number> | Uint8Array) => {
   const length = Buffer.alloc(4);

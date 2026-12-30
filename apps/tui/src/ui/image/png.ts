@@ -1,12 +1,7 @@
 /** Reads PNG files, for terminals that want pixels instead of files. */
 import * as NodeZlib from "node:zlib";
 
-export interface Pixels {
-  readonly width: number;
-  readonly height: number;
-  /** Red, green, blue and alpha, one byte each. */
-  readonly data: Uint8Array;
-}
+import type { Pixels } from "../../term/pictures.ts";
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };

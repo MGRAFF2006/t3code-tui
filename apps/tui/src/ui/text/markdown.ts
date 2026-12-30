@@ -81,11 +81,16 @@ function place(
 const roomFor = (width: number, { gutter = 3, right }: TextOptions) =>
   Math.max(4, width - gutter - 1 - (right === undefined ? 0 : spansWidth(right) + 2));
 
+/** Words leave about a fifth of a row empty, and blocks an empty row between them. */
+const estimateOf = (text: string, width: number, options: TextOptions) =>
+  1 + text.length / (roomFor(width, options) * 0.8);
+
 /** Text as it is: no Markdown, line breaks and spaces kept. */
 export function createText(key: string, text: string, options: TextOptions = {}): Block {
   let known: { readonly width: number; readonly lines: ReadonlyArray<Line> } | null = null;
   return {
     key,
+    estimate: (width) => estimateOf(text, width, options),
     lines(width) {
       if (known?.width !== width) {
         const { style } = options;
@@ -241,6 +246,7 @@ export function createMarkdown(key: string, options: MarkdownOptions = {}): Mark
 
   return {
     key,
+    estimate: (wanted) => estimateOf(source, wanted, options),
     update(text, isOpen = false) {
       if (text === source && isOpen === open) return;
       if (!text.startsWith(source)) {

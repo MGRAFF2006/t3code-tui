@@ -11,7 +11,8 @@ import argparse, fcntl, json, os, pty, random, re, select, shlex, signal, statis
 
 LETTERS = "ЖБГДЗИЙЛПФЦЧШЩЪЫЬЭЮЯ"  # never in the fixture or the stream, so an echo is unambiguous
 HZ = os.sysconf("SC_CLK_TCK")
-REPLIES = [(rb"\x1b\[\?(\d+)\$p", lambda m: b"\x1b[?%s;%d$y" % (m[1], 2 if m[1] in (b"2026", b"2004", b"1006", b"1004", b"25") else 0)),
+REPLIES = [(rb"\x1b\[5n", lambda m: b"\x1b[0n"),
+  (rb"\x1b\[\?(\d+)\$p", lambda m: b"\x1b[?%s;%d$y" % (m[1], 2 if m[1] in (b"2026", b"2004", b"1006", b"1004", b"25") else 0)),
   (rb"\x1b\[c", lambda m: b"\x1b[?6c"), (rb"\x1b\[>0?c", lambda m: b"\x1b[>0;2600;1c"), (rb"\x1b\[\?u", lambda m: b"\x1b[?0u"),
   (rb"\x1b\[6n", lambda m: b"\x1b[1;1R"), (rb"\x1b\[14t", lambda m: b"\x1b[4;800;1200t"), (rb"\x1b\[16t", lambda m: b"\x1b[6;20;10t"),
   (rb"\x1b\]1([01]);\?(?:\x07|\x1b\\)", lambda m: b"\x1b]1" + m[1] + (b";rgb:dddd/dddd/dddd" if m[1] == b"0" else b";rgb:1111/1111/1111") + b"\x1b\\"),
