@@ -1,0 +1,97 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Providers   homelab-dev                                       2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │ ✓ Codex                                    v0.92.0  Signed in · ChatGPT Pro
+ ! Add keyboard control for penalti…  11m │▎✓ Claude                                    v3.1.2   Signed in · Claude Max
+ ? Which date format for the traini…  19m │ ? Cursor                                    v1.4.0            Not signed in
+ ○ Watch the restore run               5m │ ? Pi                                                          Not installed
+ ○ Nightly backup check fails on pr…  43m │   OpenCode                                  v1.4.0                      Off
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│ 3 to look at ────────────────────────────────────────────────── 5 providers
+ scoreboard  Pinned                       │ Update available, v3.1.2 → v3.2.0
+ ↑↓ move   Enter update   m actions   Esc back                                                               ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaa   ddddddddddd                                       eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c f                                          ddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiii
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c k aaaaaa                                    dddddd
+ l ddddddddddddddddddddd               dd c k aa
+ l ddddddddddddddddddddddddddddddddd  ddd c   dddddddd                                  dddddd
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ l dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ l dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
+           dddddddd                       c
+ aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                               addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  done
+g  accent on marked
+h  done on marked
+i  text on marked
+j  woke on marked
+k  needs
+l  quiet bold
+m  done bold

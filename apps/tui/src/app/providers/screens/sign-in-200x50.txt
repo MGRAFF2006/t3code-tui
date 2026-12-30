@@ -1,0 +1,112 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Sign in to Cursor   homelab-dev                                                              2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+ ! Add keyboard control for penal…  scoreboard      11m │                    Open this page, on any device:
+ ? Which date format for the trai…  judo-club-site  19m │                    https://example.com/device
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │                    And enter this code there:  WDJB-MJHT
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    This goes on by itself once you are done there.
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│
+ scoreboard  Pinned                                     │
+ b browser   c copy   Esc cancel                                                                                                                                                             ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaa   ddddddddddd                                                              eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                    ffffffffffffffffffffffffff
+ g ddddddddddddddddddddd            ddddddd          dd c
+ g dddddddddddddddddddddddddddddd   ddddddd         ddd c                                                aaaaaaaaa
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ g dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddddddddddddddddddddddddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+ g dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd                                     c
+ adddddddd   addddd   aaaddddddd                                                                                                                                                             addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  text underline -> https://example.com/device
+g  quiet bold
+h  done bold

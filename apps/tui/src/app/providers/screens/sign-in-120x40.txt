@@ -1,0 +1,92 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Sign in to Cursor   homelab-dev                               2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │   Open this page, on any device:
+ ? Which date format for the traini…  19m │   https://example.com/device
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │   And enter this code there:  WDJB-MJHT
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   This goes on by itself once you are done there.
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│
+ scoreboard  Pinned                       │
+ b browser   c copy   Esc cancel                                                                             ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaa   ddddddddddd                               eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ffffffffffffffffffffffffff
+ g ddddddddddddddddddddd               dd c
+ g ddddddddddddddddddddddddddddddddd  ddd c                               aaaaaaaaa
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ g dddddddddddddddddddddddddddddd      dd c   ddddddddddddddddddddddddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c
+ g dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd                       c
+ adddddddd   addddd   aaaddddddd                                                                             addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  text underline -> https://example.com/device
+g  quiet bold
+h  done bold

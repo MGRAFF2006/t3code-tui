@@ -1,0 +1,62 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Providers   homelab-dev                                          2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ✓ Codex                                       v0.92.0  Signed in · ChatGPT Pro
+▎✓ Claude                                       v3.1.2   Signed in · Claude Max
+ ? Cursor                                       v1.4.0            Not signed in
+ ? Pi                                                             Not installed
+   OpenCode                                     v1.4.0                      Off
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 3 to look at ───────────────────────────────────────────────────── 5 providers
+ Update available, v3.1.2 → v3.2.0
+ ↑↓ move   Enter update   m actions   Esc back                       ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaa   bbbbbbbbbbb                                          ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ e                                             bbbbbbb
+fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhh
+ j aaaaaa                                       bbbbbb
+ j aa
+   bbbbbbbb                                     bbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb                       abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  done
+f  accent on marked
+g  done on marked
+h  text on marked
+i  woke on marked
+j  needs

@@ -10,7 +10,7 @@ tip=$(git -C "$root" rev-parse origin/main) base=$(git -C "$root" merge-base HEA
 bundle=$(mktemp); trap 'rm -f "$bundle"' EXIT
 git -C "$root" bundle create -q "$bundle" "$base..HEAD"
 "${box[@]}" 'mkdir -p ~/t/up-out && rm -rf ~/t/up-out/* && cat > ~/t/up-out/bundle' < "$bundle"
-"${box[@]}" "bash -s -- $tip $release" <<'BOX'
+"${box[@]}" 'cat > ~/t/up-out/run' <<'BOX'
 set -uo pipefail
 tip=$1 release=$2 out=~/t/up-out; exec </dev/null
 export PATH=$HOME/.local/share/vite-plus/bin:$HOME/.bun/bin:$PATH NO_COLOR=1
@@ -19,8 +19,8 @@ failed=0
 step() {
   local name=$1 from=$SECONDS; shift
   if "$@" > $out/"$name".txt 2>&1; then echo "ok    $name, $((SECONDS - from)) s"; else
-    failed=1; echo "FAIL  $name, $((SECONDS - from)) s, all of it in ~/t/up-out/$name.txt on the box"
-    grep -aE '×|FAIL|^error|error TS|failed' $out/"$name".txt | cut -c1-160 | head -20
+    failed=1; echo "FAIL  $name with $?, $((SECONDS - from)) s, all of it in ~/t/up-out/$name.txt on the box"
+    sed 's/\x1b\[[0-9;]*m//g' $out/"$name".txt | grep -aE '×|FAIL|^error|error TS|typescript\(|\[apps|failed' | cut -c1-160 | head -20
   fi
 }
 
@@ -37,7 +37,8 @@ echo "ok    merge, $(git rev-list --count refs/up/ours.."$tip") commits"
 step install vp i --no-frozen-lockfile
 git diff --quiet -- pnpm-lock.yaml || echo "note  the install changes pnpm-lock.yaml: run vp i after the real merge and commit it"
 step types-and-lint node_modules/.bin/effect-tsgo vp check --no-fmt apps/tui/src apps/tui/scripts
-step tests vp test run apps/tui
+# The box has little memory and others work on it.
+step tests vp test run apps/tui --maxWorkers=2
 step program apps/tui/scripts/build
 step starts apps/tui/dist/t3-tui --version
 
@@ -60,7 +61,13 @@ fi
 rm -f "$home/userdata/server-runtime.json"; cd ~/t/up/apps/server
 tmux new-session -d -s "up-$name" "PATH=$PATH T3CODE_HOME=$home T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0 T3CODE_NO_BROWSER=1 $* serve --base-dir $home --port $port --host 127.0.0.1 > ~/t/up-out/server-$name.txt 2>&1"
 for _ in $(seq 180); do [ -f "$home/userdata/server-runtime.json" ] && curl -s -o /dev/null "127.0.0.1:$port" && break; sleep 1; done
-[ -z "$fresh" ] || "$@" thread start "$project" "Say hello." --title First --provider devReplay --model multi-turn --base-dir "$home"
+# The probe wants a thread to find. The agent is there a little after the server.
+if [ -n "$fresh" ]; then
+  for _ in $(seq 10); do
+    "$@" thread start "$project" "Say hello." --title First --provider devReplay --model multi-turn --base-dir "$home" && break
+    sleep 3
+  done
+fi
 sleep 3
 SERVE
 probe() {
@@ -80,3 +87,4 @@ cd ~/w/repo; [ $failed = 1 ] || git worktree remove --force ~/t/up
 rm -rf ~/srv/up-new ~/srv/up-release ~/t/up-release $out/client-* $out/project-* $out/bundle
 [ $failed = 0 ] && echo "All good. The merge can be made." || exit 1
 BOX
+"${box[@]}" "bash ~/t/up-out/run $tip $release"

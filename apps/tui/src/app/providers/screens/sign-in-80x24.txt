@@ -1,0 +1,57 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Sign in to Cursor   homelab-dev                                  2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+   Open this page, on any device:
+   https://example.com/device
+
+   And enter this code there:  WDJB-MJHT
+
+   This goes on by itself once you are done there.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ b browser   c copy   Esc cancel                                     ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaa   bbbbbbbbbbb                                  ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+   eeeeeeeeeeeeeeeeeeeeeeeeee
+
+                               aaaaaaaaa
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ abbbbbbbb   abbbbb   aaabbbbbbb                                     abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  text underline -> https://example.com/device
