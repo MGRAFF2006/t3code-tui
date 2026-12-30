@@ -205,12 +205,15 @@ export const pullActions: ReadonlyArray<Action> = [
       else if (known) openReview(app, known.ref);
     },
   },
-  act("pull.submit", "Submit review", ["approve", "request changes", "comment"], {
-    can: ({ can, state }) =>
-      can.verdicts.length > 0 || (state === "open" ? "Your account may not review this." : false),
-    row: isOpenRow,
-    run: (app, pull) => openSubmit(app, pull, reviewDrafts(app, pull.get().ref)),
-  }),
+  {
+    ...act("pull.submit", "Submit review", ["approve", "request changes", "comment"], {
+      can: ({ can, state }) =>
+        can.verdicts.length > 0 || (state === "open" ? "Your account may not review this." : false),
+      row: isOpenRow,
+      run: (app, pull) => openSubmit(app, pull, reviewDrafts(app, pull.get().ref)),
+    }),
+    leads: (app) => ((pullPage(app) ?? reviewPage(app))?.drafts.get().comments.length ?? 0) > 0,
+  },
   act("pull.merge", "Merge", ["squash", "rebase"], {
     can: mergeable,
     row: (row) => isOpenRow(row) && !row.draft,

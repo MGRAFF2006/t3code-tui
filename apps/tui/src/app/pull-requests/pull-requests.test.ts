@@ -169,6 +169,23 @@ describe("a review", () => {
     expect(test.screen.text()).not.toContain("not submitted");
   });
 
+  it("comes first in the menu while comments wait, and takes words typed while reading", async () => {
+    const test = await open([80, 24], PULLS, "<down><enter>");
+    await test.play("m");
+    expect(test.screen.text()).not.toMatch(/▎ +Submit review/u);
+    await test.play("<escape>");
+    await test.pass(1_000);
+    await test.play("please", "<tab>");
+    expect(test.screen.text()).toContain("❯ please");
+    await test.play("<escape>", "<ctrl+d>", "<down><down><down>i", "Why?", "<enter>");
+    await test.play("m");
+    expect(test.screen.text()).toMatch(/▎ +Submit review/u);
+    await test.play("<escape>", "<down>");
+    await test.pass(1_000);
+    await test.play("wrong here", "<tab>");
+    expect(test.screen.text()).toContain("❯ wrong here");
+  });
+
   it("changes, removes and brings back a comment", async () => {
     const test = await open([80, 40], PULLS, "<down>", first, "<ctrl+d>");
     await test.play("<down><down><down>i", "Why?", "<enter><down>");

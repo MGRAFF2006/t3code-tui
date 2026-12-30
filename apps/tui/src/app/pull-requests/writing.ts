@@ -30,6 +30,8 @@ export interface Writing {
   readonly line: () => LineState;
   readonly change: (line: LineState) => void;
   readonly begin: (target: Target) => void;
+  /** Puts more behind what stands there. */
+  readonly add: (text: string) => void;
   /** Something was written for it and not sent. */
   readonly isBegun: (key: string) => boolean;
   readonly leave: () => void;
@@ -78,6 +80,15 @@ export function createWriting(app: App, scope: string, as: () => string): Writin
       line = createLine({
         text: begun(next.key) ?? next.text ?? "",
         multiline: next.multiline !== false,
+      });
+      app.redraw();
+    },
+    add: (text) => {
+      const before = lineText(line);
+      const space = before === "" || /\s$/u.test(before) ? "" : " ";
+      line = createLine({
+        text: `${before}${space}${text}`,
+        multiline: target?.multiline !== false,
       });
       app.redraw();
     },

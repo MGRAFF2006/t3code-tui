@@ -1,5 +1,5 @@
 /** Ctrl+K and `m`: everything by its name. */
-import type { Action, App } from "../types.ts";
+import type { Action, App, Possible } from "../types.ts";
 import { matching } from "../matching.ts";
 import { count } from "../format.ts";
 import { ticked } from "../threads/many.ts";
@@ -9,6 +9,14 @@ import { openSearches, recentSearches } from "./searches.ts";
 const copies = ({ keys = [] }: Action) => keys.includes("c");
 
 function openMenu(app: App) {
+  /** What was looked for keeps the order in which it fits. */
+  const rank = (
+    { action, possible }: { readonly action: Action; readonly possible: Possible },
+    query: string,
+  ) => {
+    if (possible !== true) return 2;
+    return query.trim() === "" && action.leads?.(app) === true ? 0 : 1;
+  };
   const kinds = app.page().marked?.() ?? [];
   const target = app.target();
   const together = ticked(app).length;
@@ -36,7 +44,7 @@ function openMenu(app: App) {
         return possible === false || name === "" ? [] : [{ action, possible, name }];
       });
       return matching(listed, query.trim(), ({ action, name }) => [name, ...(action.terms ?? [])])
-        .toSorted((a, b) => Number(a.possible !== true) - Number(b.possible !== true))
+        .toSorted((a, b) => rank(a, query) - rank(b, query))
         .map(({ action, possible, name }) => ({
           key: action.id,
           title: name,

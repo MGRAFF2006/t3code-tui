@@ -42,7 +42,10 @@ export interface ReadingOptions<About> {
 }
 
 type Reading = Required<
-  Pick<Page, "places" | "hints" | "body" | "status" | "line" | "moves" | "marked" | "back">
+  Pick<
+    Page,
+    "places" | "hints" | "body" | "status" | "line" | "moves" | "marked" | "back" | "words"
+  >
 >;
 export interface ReadingPage<About> extends Reading {
   readonly about: () => About | null;
@@ -194,6 +197,19 @@ export function createReadingPage<About>(
           if (typing() === null) write();
         },
       };
+    },
+    words: () => {
+      const target = typing() ? null : options.answer();
+      return (
+        target && {
+          key: "tab",
+          says: (quoted) => `Tab writes ${quoted}`,
+          take: (text) => {
+            writing.begin(target);
+            writing.add(text);
+          },
+        }
+      );
     },
     moves: {
       step: (by) => {

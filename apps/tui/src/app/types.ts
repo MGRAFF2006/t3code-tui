@@ -54,6 +54,8 @@ export interface Action {
   readonly many?: boolean;
   /** What Ctrl+K is most likely opened for while it is possible. It stands above everything then. */
   readonly first?: boolean;
+  /** In `m` it stands first while this is so: something was begun, and this finishes it. */
+  readonly leads?: (app: App) => boolean;
   /** Of use only with a key, and it has none by itself: the page of keys offers it, Ctrl+K only once it has one. */
   readonly needsKey?: boolean;
   /** It takes something away for good. In `m` it stands last, apart from the others. */

@@ -300,6 +300,19 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
         },
       };
     },
+    words: () => {
+      const takes = review.note()?.kind === "thread" || positionOf(review.item()) !== null;
+      if (typing() !== null || commit || !takes) return null;
+      return {
+        key: "tab",
+        says: (quoted) => `Tab writes ${quoted}`,
+        take: (text) => {
+          acts.comment();
+          // Without the right to comment that was said instead.
+          if (writing.target()) writing.add(text);
+        },
+      };
+    },
     moves: {
       step: (by) => {
         if (search.line()) search.next(by);
