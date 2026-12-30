@@ -72,14 +72,13 @@ export function setSignature(app: App, { host, task }: Task): void {
             enter: "keep",
             run: (text) => {
               if (text.trim() === "") return "Write the secret.";
-              void app.act(
+              return app.enter(
                 () =>
                   tasks.change(task.id, {
                     schedule: { ...schedule, signature: { ...GITHUB, secret: text.trim() } },
                   }),
                 { say: "Requests have to be signed now." },
               );
-              return null;
             },
           }),
       },

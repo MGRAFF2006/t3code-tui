@@ -3,13 +3,21 @@ import type { Machine } from "../../client/areas/machines/types.ts";
 import { browse } from "../browse.ts";
 import type { App, PickRow } from "../types.ts";
 
-export function openPorts(app: App, { environmentId, label }: Machine): void {
+export function openPorts(
+  app: App,
+  { environmentId, label }: Pick<Machine, "environmentId" | "label">,
+  text = "",
+): void {
   const ports = app.client.forwards(environmentId);
   const stop = ports.subscribe(() => app.redraw("data"));
   const start = (port: number) =>
     void app.busy(`Opening port ${port} of ${label}`, ports.start(port)).then((done) => {
       if (done.ok) app.say(`Port ${port} of ${label} is ${done.localAddress} here.`);
-      else app.fail(done.message);
+      else {
+        // The number is there again, to be put right.
+        if (app.isFree()) openPorts(app, { environmentId, label }, String(port));
+        app.fail(done.message);
+      }
     });
   const openPort = (port: number, address: string, problem: string | null) =>
     app.open({
@@ -36,6 +44,7 @@ export function openPorts(app: App, { environmentId, label }: Machine): void {
     kind: "pick",
     title: `Ports of ${label} on this computer`,
     placeholder: "A port, or part of a program's name",
+    text,
     enter: "open",
     get empty() {
       return ports.get().unavailable ?? "Nothing listens there right now. Write a port to open it.";

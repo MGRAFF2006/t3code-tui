@@ -65,8 +65,7 @@ function ask(
     enter: "link",
     run: (text) => {
       if (text.trim() === "") return "Paste its address first.";
-      void app.act(() => link(handle, text.trim()), { say: "Linked.", busy: "Linking" });
-      return null;
+      return app.enter(() => link(handle, text.trim()), { say: "Linked.", busy: "Linking" });
     },
   });
 }

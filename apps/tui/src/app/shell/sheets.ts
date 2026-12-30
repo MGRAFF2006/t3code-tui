@@ -29,6 +29,8 @@ export interface OpenSheet {
   line: LineState | null;
   /** Why the text cannot be used, until the next key. */
   problem: string | null;
+  /** What was typed is on its way. The line takes nothing meanwhile, but Esc leaves. */
+  waits: boolean;
   /** Enter came before the rows for this text. */
   enterFor: string | null;
 }
@@ -50,6 +52,7 @@ export const openSheet = (sheet: Sheet): OpenSheet => ({
       })
     : null,
   problem: null,
+  waits: false,
   enterFor: null,
 });
 
@@ -90,10 +93,14 @@ export interface SheetHost {
   readonly finish: (open: OpenSheet, run: () => void) => void;
   readonly cancel: (open: OpenSheet) => void;
   readonly fail: (reason: string) => void;
+  /** Whether it was not left meanwhile. */
+  readonly isOpen: (open: OpenSheet) => boolean;
+  readonly redraw: () => void;
   readonly copy: (text: string) => void;
 }
 
 export function takeLineStep(open: OpenSheet, step: LineStep, host: SheetHost): void {
+  if (open.waits) return;
   const before = open.line && lineText(open.line);
   open.line = step.state;
   if (step.copy !== null) host.copy(step.copy);
@@ -141,9 +148,28 @@ function submit(open: OpenSheet, host: SheetHost): void {
     if (mark !== null && (meant === undefined || meant === key)) choose(open, mark, host);
     return;
   }
-  const problem = sheet.run(line ? lineText(line) : "");
-  if (problem === null) host.finish(open, () => {});
-  else open.problem = problem;
+  if (open.waits) return;
+  const settle = (problem: string | null) => {
+    if (!host.isOpen(open)) {
+      // Whoever left still has to hear that it did not work.
+      if (problem !== null) host.fail(problem);
+    } else if (problem === null) host.finish(open, () => {});
+    else {
+      open.problem = problem;
+      host.redraw();
+    }
+  };
+  const answer = sheet.run(line ? lineText(line) : "");
+  if (!(answer instanceof Promise)) {
+    settle(answer);
+    return;
+  }
+  open.waits = true;
+  void answer
+    .finally(() => {
+      open.waits = false;
+    })
+    .then(settle);
 }
 
 /** Enter waited for the rows of this text, and they are there. Called before each frame. */
@@ -167,8 +193,10 @@ const MOVES: Readonly<Record<string, number>> = { up: -1, down: 1, pageup: -PAGE
 export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
   const { sheet, line } = open;
   if (event.type === "key" || event.type === "paste") open.enterFor = null;
+  if (event.type === "paste" && open.waits) return true;
   if (event.type === "key") {
     open.problem = null;
+    if (open.waits && event.key !== "escape") return true;
     const move = MOVES[event.key];
     const plain = !event.ctrl && !event.alt;
     if (event.key === "escape") {

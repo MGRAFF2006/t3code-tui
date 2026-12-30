@@ -176,6 +176,53 @@ export function createApp(options: AppOptions): RunningApp {
     later: (milliseconds) => void clock.later(milliseconds, () => redraw("data")),
   });
 
+  const act = async (
+    work: Parameters<App["act"]>[0],
+    done: NonNullable<Parameters<App["act"]>[1]> = {},
+    /** Takes what a failure says, for a line that is still open. */
+    refuse?: (message: string) => void,
+  ): Promise<boolean> => {
+    // What the last action said is over, and what this one says belongs to the page it began on.
+    if (feedback.notice()?.kind === "said") feedback.clear();
+    const from = active();
+    const visit = visitNow();
+    const working = (async () => work())();
+    // Most answers come at once. Only what takes longer says so.
+    const stopWaiting = clock.later(SLOW_MS, () => {
+      void app.busy(done.busy ?? "One moment", working);
+    });
+    // What is thrown is a mistake of this client. It must not take the program with it.
+    const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
+    stopWaiting();
+    if (!result.ok && refuse) {
+      refuse(result.message);
+      return false;
+    }
+    if (!result.ok) {
+      const elsewhere = active() === from ? null : from.thread?.();
+      const about = done.about ?? (elsewhere ? keyOf(elsewhere) : undefined);
+      const thread =
+        about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
+      // Meanwhile the row may have left and come back, and the bar with it to another one.
+      if (thread && done.about !== undefined) list.mark(thread.key);
+      const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
+      app.fail(`${name}${result.message}`, () => void act(work, done));
+      return false;
+    }
+    if (done.undo)
+      undo.push({
+        run: done.undo,
+        about: done.about,
+        undoes: done.undoes,
+        said: done.say ?? null,
+        page: pageOf(from),
+        visit,
+      });
+    if (done.say !== undefined && active() === from) app.say(done.say);
+    redraw();
+    return true;
+  };
+
   const app: App = {
     client,
     clock,
@@ -302,42 +349,13 @@ export function createApp(options: AppOptions): RunningApp {
       }
     },
     working: busyWords,
-    act: async (work, done = {}) => {
-      // What the last action said is over, and what this one says belongs to the page it began on.
-      if (feedback.notice()?.kind === "said") feedback.clear();
-      const from = active();
-      const visit = visitNow();
-      const working = (async () => work())();
-      // Most answers come at once. Only what takes longer says so.
-      const stopWaiting = clock.later(SLOW_MS, () => {
-        void app.busy(done.busy ?? "One moment", working);
+    act: (work, done) => act(work, done),
+    enter: async (work, done) => {
+      let why: string | null = null;
+      await act(work, done, (message) => {
+        why = message;
       });
-      // What is thrown is a mistake of this client. It must not take the program with it.
-      const result = await working.catch((): Result => ({ ok: false, message: MISTAKE }));
-      stopWaiting();
-      if (!result.ok) {
-        const elsewhere = active() === from ? null : from.thread?.();
-        const about = done.about ?? (elsewhere ? keyOf(elsewhere) : undefined);
-        const thread =
-          about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
-        // Meanwhile the row may have left and come back, and the bar with it to another one.
-        if (thread && done.about !== undefined) list.mark(thread.key);
-        const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
-        app.fail(`${name}${result.message}`, () => void app.act(work, done));
-        return false;
-      }
-      if (done.undo)
-        undo.push({
-          run: done.undo,
-          about: done.about,
-          undoes: done.undoes,
-          said: done.say ?? null,
-          page: pageOf(from),
-          visit,
-        });
-      if (done.say !== undefined && active() === from) app.say(done.say);
-      redraw();
-      return true;
+      return why;
     },
     copy: (text, what, amount) => {
       void terminal.copy(text).then((how) => {
@@ -434,6 +452,8 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     fail: app.fail,
+    isOpen: (open) => sheets.includes(open),
+    redraw,
     copy: (text) => app.copy(text, "Selection"),
     takeSelection: () => {
       const text = renderer.selection.text();

@@ -1,10 +1,10 @@
 /** Stands in place of everything while no machine is connected, and says what to do about it. */
 import type { Result } from "../../client/types.ts";
+import { onceFree } from "../once-free.ts";
 import { type Choice, createChoices } from "../shell/choices.ts";
 import type { App, Page } from "../types.ts";
 
 export function askForLink(app: App, done: () => void, typed = ""): void {
-  const from = app.page();
   app.open({
     kind: "ask",
     title: "Pair with a machine",
@@ -16,17 +16,15 @@ export function askForLink(app: App, done: () => void, typed = ""): void {
     run: (text) => {
       const link = text.trim();
       if (!URL.canParse(link)) return "This is not a link. It starts with https:// or http://";
-      void app.busy("Pairing", app.client.pair(link)).then((result) => {
-        if (result.ok) {
-          app.say("Paired. This machine is remembered.");
-          done();
-        } else {
-          // What was typed is there again, unless somebody went on to something else.
-          if (app.isFree() && app.page() === from) askForLink(app, done, link);
-          app.fail(result.message);
-        }
-      });
-      return null;
+      return app
+        .enter(() => app.client.pair(link), {
+          busy: "Pairing",
+          say: "Paired. This machine is remembered.",
+        })
+        .then((refused) => {
+          if (refused === null) onceFree(app, done);
+          return refused;
+        });
     },
   });
 }

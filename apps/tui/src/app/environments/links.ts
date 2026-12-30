@@ -35,13 +35,13 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
   };
   const act = (...given: Parameters<App["act"]>) => {
     working += 1;
-    void app.act(...given).finally(() => {
+    return app.act(...given).finally(() => {
       working -= 1;
       finish();
     });
   };
 
-  const chooseAccess = (name: string, target: LinkTarget) =>
+  const chooseAccess = (name: string, target: LinkTarget, again: () => void = () => {}) =>
     app.open({
       kind: "choose",
       title: `What may agents on ${label} do on ${name}?`,
@@ -50,38 +50,44 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
         label: words.padEnd(18),
         note,
         run: () =>
-          act(() => links.link(target, access), {
+          void act(() => links.link(target, access), {
             busy: `Linking ${name}`,
             say: `Agents on ${label} may work on ${name} now: ${words}.`,
+          }).then((ok) => {
+            if (!ok && app.isFree()) again();
           }),
       })),
     });
-  const byCode = () =>
+  const askCode = (address: string) =>
+    app.open({
+      kind: "ask",
+      title: `Code for ${new URL(address).hostname}`,
+      about: "Run `t3 pair` there. The code works once.",
+      placeholder: "The code it printed",
+      enter: "go on",
+      run: (code) => {
+        if (code.trim() === "") return "Without a code that machine lets nobody in.";
+        queueMicrotask(() =>
+          // A refused code is spent, but the address was right or can be seen again.
+          chooseAccess(new URL(address).hostname, { address, code: code.trim() }, () =>
+            byCode(address),
+          ),
+        );
+        return null;
+      },
+    });
+  const byCode = (before = "") =>
     app.open({
       kind: "ask",
       title: "Address of the other machine",
       placeholder: "https://homelab.example.ts.net",
+      text: before,
       enter: "go on",
       run: (typed) => {
         const address = typed.trim();
         if (!URL.canParse(address))
           return "This is not an address. It starts with http:// or https://";
-        queueMicrotask(() =>
-          app.open({
-            kind: "ask",
-            title: `Code for ${new URL(address).hostname}`,
-            about: "Run `t3 pair` there. The code works once.",
-            placeholder: "The code it printed",
-            enter: "go on",
-            run: (code) => {
-              if (code.trim() === "") return "Without a code that machine lets nobody in.";
-              queueMicrotask(() =>
-                chooseAccess(new URL(address).hostname, { address, code: code.trim() }),
-              );
-              return null;
-            },
-          }),
-        );
+        queueMicrotask(() => askCode(address));
         return null;
       },
     });
@@ -101,7 +107,7 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
           label: "Remove the link",
           note: "agents here can no longer work there",
           run: () =>
-            act(() => links.unlink(link.environmentId), {
+            void act(() => links.unlink(link.environmentId), {
               say: `${label} and ${link.label} are no longer linked in this direction.`,
             }),
         },
@@ -137,7 +143,7 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
             disabled: ready ? null : (why ?? "It cannot be linked now."),
             run: () => chooseAccess(name, { environmentId: id }),
           })),
-        { key: "code", title: "Link a machine by its address and a code", run: byCode },
+        { key: "code", title: "Link a machine by its address and a code", run: () => byCode() },
       ];
       const typed = query.trim().toLowerCase();
       return rows.filter(({ title }) => title.toLowerCase().includes(typed));

@@ -126,8 +126,7 @@ export function createBrowserPage(app: App, ref: ThreadRef): BrowserPage {
             : `${/^(?:localhost|127\.)/u.test(typed) ? "http" : "https"}://${typed}`;
         if (typed === "" || /\s/u.test(typed) || !URL.canParse(url))
           return "Write an address, or the number of a port.";
-        void app.act(() => previews.open(url), { say: "The tab is open there." });
-        return null;
+        return app.enter(() => previews.open(url), { say: "The tab is open there." });
       },
     });
   const enter = () => {

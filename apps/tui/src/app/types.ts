@@ -292,8 +292,11 @@ export interface AskSheet extends SheetBase {
   readonly left?: (text: string) => void;
   /** Said above the line. */
   readonly about?: string;
-  /** Returns a sentence when the text cannot be used. */
-  readonly run: (text: string) => string | null;
+  /**
+   * Returns a sentence when the text cannot be used. The line then stays, with the text and the sentence. What somebody
+   * else has to take, such as a machine, is a promise of `App.enter`: the line waits for the answer.
+   */
+  readonly run: (text: string) => string | null | Promise<string | null>;
 }
 
 /** Rows of name and value. The rows open other sheets or act. */
@@ -390,6 +393,11 @@ export interface App {
       readonly busy?: string;
     },
   ) => Promise<boolean>;
+  /** `act` for the line of a sheet: comes back with why it was refused, for the line to say, or with null. */
+  readonly enter: (
+    work: () => Promise<Result>,
+    done?: Parameters<App["act"]>[1],
+  ) => Promise<string | null>;
   /** `amount`, such as `12 lines`, is said with it. */
   readonly copy: (text: string, what: string, amount?: string) => void;
   /** Gives the screen to another program, such as `$EDITOR`, and draws everything again once it is back. */

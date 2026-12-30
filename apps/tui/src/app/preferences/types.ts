@@ -7,6 +7,11 @@ import type { App } from "../types.ts";
 /** What is kept elsewhere takes a moment: true once it is there, or what Ctrl+Z does then. Failures were said by then. */
 export type Done = void | Promise<boolean | string>;
 
+/** The line stays open with the text and says this. */
+export interface Refused {
+  readonly refused: string;
+}
+
 export interface Choice {
   readonly label: string;
   readonly note?: string;
@@ -25,8 +30,8 @@ export type Change =
       readonly placeholder: string;
       /** Prose over several lines. */
       readonly lines?: boolean;
-      /** Returns a sentence when the text cannot be used. */
-      readonly set: (text: string) => string | null | Promise<boolean | string>;
+      /** Returns a sentence when the text cannot be used. Where it is kept elsewhere, that comes as `refused`. */
+      readonly set: (text: string) => string | null | Promise<boolean | string | Refused>;
     }
   /** A list of its own, one Enter deeper. */
   | { readonly kind: "open"; readonly run: () => void };

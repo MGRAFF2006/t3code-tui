@@ -322,14 +322,13 @@ export const threadActions: ReadonlyArray<Action> = [
         enter: "rename",
         run: (text) => {
           if (text.trim() === "") return "A title cannot be empty.";
-          if (text.trim() !== title)
-            void app.act(() => app.client.rename(ref, text), {
-              say: "Renamed. ^Z undoes",
-              about: row.key,
-              undoes: "Renaming",
-              undo: () => app.client.rename(ref, title),
-            });
-          return null;
+          if (text.trim() === title) return null;
+          return app.enter(() => app.client.rename(ref, text), {
+            say: "Renamed. ^Z undoes",
+            about: row.key,
+            undoes: "Renaming",
+            undo: () => app.client.rename(ref, title),
+          });
         },
       });
     }),

@@ -51,7 +51,7 @@ async function load(
 
 export function saveCopy(app: App, ref: ThreadRef, path: string, bytes: Uint8Array | null): void {
   const save = (to: string, replace: boolean) =>
-    void app.act(() => load(app, ref, path, { path: to, replace }, bytes), {
+    app.enter(() => load(app, ref, path, { path: to, replace }, bytes), {
       say: `Saved as ${short(to)}`,
       busy: `Loading ${nameOf(path)}`,
     });
@@ -72,18 +72,19 @@ export function saveCopy(app: App, ref: ThreadRef, path: string, bytes: Uint8Arr
       const there = NodeFS.lstatSync(to, { throwIfNoEntry: false });
       if (there && NodeFS.statSync(to, { throwIfNoEntry: false })?.isDirectory())
         return `${short(to)} is a folder.`;
-      if (!there) save(to, false);
-      else
+      if (!there) return save(to, false);
+      return new Promise((resolve) =>
         app.open({
           kind: "choose",
+          closed: () => app.clock.later(0, () => resolve("Another name keeps both.")),
           title: `Replace ${short(to)}?`,
           text: "There is a file with this name. It cannot be brought back.",
           answers: [
-            { key: "y", label: "Replace it", run: () => save(to, true) },
+            { key: "y", label: "Replace it", run: () => resolve(save(to, true)) },
             { key: "n", label: "Keep it", run: () => {} },
           ],
-        });
-      return null;
+        }),
+      );
     },
   });
 }

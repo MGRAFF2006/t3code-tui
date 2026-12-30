@@ -68,11 +68,10 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
                   run: (text) => {
                     if (!URL.canParse(text.trim()))
                       return "This is not an address. It starts with http:// or https://";
-                    void app.act(() => list.changeAddress(environmentId, text.trim()), {
+                    return app.enter(() => list.changeAddress(environmentId, text.trim()), {
                       busy: "Trying the new address",
                       say: "Changed.",
                     });
-                    return null;
                   },
                 }),
             },
@@ -105,12 +104,11 @@ function rename(app: App, { environmentId, label }: Machine): void {
     enter: "rename",
     run: (text) => {
       const name = text.trim();
-      if (name !== label)
-        void app.act(() => app.client.renameMachine(environmentId, name), {
-          say: "Renamed. ^Z undoes",
-          undo: () => app.client.renameMachine(environmentId, label),
-        });
-      return null;
+      if (name === label) return null;
+      return app.enter(() => app.client.renameMachine(environmentId, name), {
+        say: "Renamed. ^Z undoes",
+        undo: () => app.client.renameMachine(environmentId, label),
+      });
     },
   });
 }
@@ -197,11 +195,10 @@ export function addRoute(app: App, list: MachineList, { environmentId, label }: 
     run: (text) => {
       const link = text.trim();
       if (!URL.canParse(link)) return "This is not a link. It starts with https:// or http://";
-      void app.act(() => list.addRoute(environmentId, link), {
+      return app.enter(() => list.addRoute(environmentId, link), {
         busy: `Looking whether this is ${label}`,
         say: "Added.",
       });
-      return null;
     },
   });
 }
