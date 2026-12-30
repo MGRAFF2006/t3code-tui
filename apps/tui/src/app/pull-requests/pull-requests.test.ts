@@ -1,5 +1,6 @@
 /** Pull requests and issues, as a person uses them. */
 import { describe, expect, it, vi } from "vite-plus/test";
+import { createFakeClient, type FakeClient } from "../../client/fake.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 const PULLS = "<ctrl+k>pull requests<enter>";
@@ -293,5 +294,66 @@ describe("as whom it goes out", () => {
     expect(test.screen.text()).toContain("Comment on #41  as judo-club");
     await test.play("<escape>", "mmerge<enter>");
     expect(test.screen.text().replace(/\s+/gu, " ")).toContain("It goes out as judo-club.");
+  });
+});
+
+describe("an answer that comes late", () => {
+  /** Pull requests that say nothing of themselves until they are let go. */
+  const slow = () => {
+    const fake = createFakeClient();
+    let isLet = false;
+    const looks: Array<() => void> = [];
+    const started: Array<Parameters<FakeClient["startThread"]>[0]> = [];
+    const client: FakeClient = {
+      ...fake,
+      pullRequest: (ref) => {
+        const pull = fake.pullRequest(ref);
+        return {
+          ...pull,
+          get: () => (isLet ? pull.get() : { ...pull.get(), details: null, loading: true }),
+          subscribe: (look) => {
+            looks.push(look);
+            return pull.subscribe(look);
+          },
+        };
+      },
+      startThread: (input) => {
+        started.push(input);
+        return fake.startThread(input);
+      },
+    };
+    const test = createTestApp({ client, size: [120, 40] });
+    const letGo = async () => {
+      isLet = true;
+      for (const look of looks) look();
+      await test.pass(50);
+    };
+    return { ...test, letGo, started };
+  };
+
+  it("merges nothing in front of whoever went on", async () => {
+    const test = slow();
+    await test.play(PULLS, "<down>", "mmerge<enter>", "<up>");
+    await test.letGo();
+    expect(test.app.isFree()).toBe(true);
+    expect(test.screen.text()).toContain("so nothing was done with #");
+  });
+
+  it("starts work on the one that was marked then, and opens no thread over another place", async () => {
+    const test = slow();
+    await test.play(PULLS, "<down>");
+    const meant = /#(\d+)/u.exec(
+      test.screen
+        .text()
+        .split("\n")
+        .find((row) => row.includes("▎"))!,
+    )![1];
+    await test.play("mwork on it<enter>", "<up>");
+    await test.letGo();
+    expect(test.started).toHaveLength(1);
+    expect(test.started[0]!.text).toContain(`#${meant} `);
+    const { workspace } = test.started[0]!;
+    expect(workspace).toMatchObject({ branch: details(test, Number(meant)).branch });
+    expect(test.app.page().places()).toContain("pulls");
   });
 });

@@ -192,11 +192,12 @@ export const projectActions: ReadonlyArray<Action> = needing(
         app.overview().hosts.some((host) => host.phase === "connected") ||
         "No machine is connected.",
       run: (app) =>
-        openAdd(app, (project) => {
+        openAdd(app, (project, isHere) => {
           const page = projectPage(app);
-          if (page) page.mark(keyOf(project));
-          else if (app.page().takesProject) app.page().takesProject?.(project);
-          else app.push(createProjects(app, project));
+          if (page) {
+            if (isHere()) page.mark(keyOf(project));
+          } else if (app.page().takesProject) app.page().takesProject?.(project);
+          else if (isHere()) app.push(createProjects(app, project));
           app.redraw();
           // While it is cloned the status rule says how far it is.
           if (cloningOf(app, project.environmentId, project.id) === null)

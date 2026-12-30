@@ -448,6 +448,7 @@ export function openTask(
       app.fail("The models of this machine are not known yet. Choose one, or try again.");
     else {
       const { project, when: _, ...rest } = draft;
+      const isHere = app.here();
       void app
         .busy(
           "Creating the task",
@@ -459,8 +460,10 @@ export function openTask(
             return;
           }
           mine.delete(environmentId);
-          app.closeSheets();
-          made(result.id);
+          if (isHere()) {
+            app.closeSheets();
+            made(result.id);
+          }
           app.say(`${draft.title} is set up.`);
         });
     }

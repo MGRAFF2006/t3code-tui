@@ -59,11 +59,13 @@ export async function openMerge(
   /** What a merge takes along, with what is known of it. */
   const layers = new Map<number, PullRequestDetails | null>([[ref.number, details]]);
   if (can.stacks) {
+    const isHere = app.here();
     const found = await app.busy("Looking what goes with it", pull.stack());
     if (!found.ok) {
       app.fail(found.message, () => void openMerge(app, pull, action));
       return;
     }
+    if (!isHere(`You went on, so #${ref.number} is not merged.`)) return;
     stack = found.stack;
     for (const layer of found.along) layers.set(layer.number, layer.details);
   }

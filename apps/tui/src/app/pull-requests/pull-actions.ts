@@ -103,9 +103,10 @@ const act = (
   },
   run: (app) => {
     giveBack(app);
+    const isHere = app.here();
     void withPull(app, (pull) => {
-      const { details } = pull.get();
-      if (!details) return;
+      const { details, ref } = pull.get();
+      if (!details || !isHere(`You went on, so nothing was done with #${ref.number}.`)) return;
       const can = options.can(details);
       if (can === true) options.run(app, pull);
       else app.fail(can === false ? "That is not possible here now." : can);
@@ -150,15 +151,14 @@ function context(app: App): string {
   return "";
 }
 
-function work(app: App, text: string): void {
-  void withPull(app, (pull) => {
-    const known = knownOf(app);
-    if (known) workOn(app, known, pull, text);
-  });
+function work(app: App, known: Known, text: string): void {
+  const isHere = app.here();
+  void withPull(app, (pull) => workOn(app, known, pull, text, isHere));
 }
 function askAgent(app: App): void {
   const known = knownOf(app);
-  if (known) askAbout(app, { known, context: context(app), start: (text) => work(app, text) });
+  if (known)
+    askAbout(app, { known, context: context(app), start: (text) => work(app, known, text) });
 }
 
 const linkedThreads = (app: App) => pullOf(app)?.get().threads ?? [];
@@ -231,6 +231,7 @@ export const pullActions: ReadonlyArray<Action> = [
       if (known)
         work(
           app,
+          known,
           `Work on ${reference(known)}. Read its description, its checks and its open discussions first.`,
         );
     },

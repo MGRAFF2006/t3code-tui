@@ -42,6 +42,7 @@ const named = (app: App): ReadonlyArray<FileReference> => {
 
 async function openInEditor(page: FilePage, app: App): Promise<void> {
   const ref = page.thread();
+  const isHere = app.here();
   const found = await app.client.editors(ref.environmentId);
   if (!found.ok || found.editors.length === 0) {
     app.fail(
@@ -62,6 +63,7 @@ async function openInEditor(page: FilePage, app: App): Promise<void> {
     open(usual);
     return;
   }
+  if (!isHere("You went on before the editors were known, so none was opened.")) return;
   app.open({
     kind: "pick",
     title: `Open ${page.path()} on the screen of that machine`,

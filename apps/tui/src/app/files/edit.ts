@@ -76,6 +76,7 @@ export function createEditing(
     waited: Pick<Unsaved, "text" | "base"> | null = null,
   ) => {
     const page = app.page();
+    const isHere = app.here();
     const say = unsaved.keep(path, text, base);
     const written = await app.busy(
       `Saving ${nameOf(path)}`,
@@ -110,7 +111,12 @@ export function createEditing(
       done(path);
       return;
     }
-    conflict(path, base ?? "", text, written.theirs, say);
+    const ask = () => conflict(path, base ?? "", text, written.theirs, say);
+    if (isHere()) ask();
+    else {
+      done(path);
+      app.fail(`${nameOf(path)} was changed while you edited it. ${say}.`, ask, "decides");
+    }
   };
 
   const conflict = (

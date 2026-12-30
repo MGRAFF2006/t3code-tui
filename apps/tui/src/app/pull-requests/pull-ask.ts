@@ -1,7 +1,7 @@
 /** Hands a pull request to an agent: in a new thread on its branch, or in one there is. */
 import type { PullRequest, PullRequestRef } from "../../client/areas/pulls/types.ts";
 import type { App } from "../types.ts";
-import { begin, intoBox, pickThread } from "./start.ts";
+import { type Begin, begin, intoBox, pickThread } from "./start.ts";
 
 export interface Known {
   readonly ref: PullRequestRef;
@@ -12,9 +12,15 @@ export interface Known {
 export const reference = ({ ref, title, url }: Known) =>
   `pull request #${ref.number} “${title}” (${url})`;
 
-export function workOn(app: App, known: Known, pull: PullRequest, text: string): void {
+export function workOn(
+  app: App,
+  known: Known,
+  pull: PullRequest,
+  text: string,
+  isHere = app.here(),
+): void {
   const { environmentId, projectId } = known.ref;
-  void begin(app, {
+  const wanted: Begin = {
     project: { environmentId, projectId },
     text,
     workspace: async () => {
@@ -32,7 +38,8 @@ export function workOn(app: App, known: Known, pull: PullRequest, text: string):
       return { ok: true, workspace: { kind: "existing", path: out.path, branch: out.branch } };
     },
     link: (handle) => handle.linkPullRequest(known.url),
-  });
+  };
+  void begin(app, wanted, isHere);
 }
 
 export interface Asked {

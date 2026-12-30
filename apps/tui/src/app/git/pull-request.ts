@@ -29,6 +29,7 @@ function openWriting(
   const go = async () => {
     going = true;
     app.closeSheets();
+    const isHere = app.here();
     let page: { readonly url: string; readonly withoutText: boolean } | null = null;
     await repository.run("Pushing", async (git) => {
       if (onNewBranch) {
@@ -46,6 +47,10 @@ function openWriting(
     all.delete(key);
     browse(app, opened.url);
     if (!opened.withoutText) return;
+    if (!isHere()) {
+      app.copy(own.text, "The text was too long for the address. It is");
+      return;
+    }
     app.open({
       kind: "text",
       title: "Paste the text yourself",
