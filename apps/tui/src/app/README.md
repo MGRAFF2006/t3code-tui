@@ -10,6 +10,7 @@ from that entry.
 - `where` lists the places its keys work in. Letters never work while the cursor is on the screen.
 - `when` returns false if it has nothing to do here, or a sentence saying why it cannot run now.
 - The common keys (arrows, Enter, `n` `p`, `c`, `f`, Tab) are in the table already. A page only fills in `moves`.
+- This program is `NAME` or `COMMAND` from `src/name.ts` in every text. “T3 Code” is only the server and T3's own apps.
 
 **A page** (`Page`) is an object that is asked again for every frame. `app.push(page)` opens it on top, `Esc` closes it and
 returns to the same row and scroll. Lists use `ui/blocks/list.ts`, text uses `ui/blocks/reading.ts`; both keep their
