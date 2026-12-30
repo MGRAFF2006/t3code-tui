@@ -1,5 +1,5 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { answerSshQuestions } from "./ssh.ts";
 import { createTestApp } from "../testing.ts";
 
@@ -27,6 +27,18 @@ it("puts a way first, updates T3 Code after asking", async () => {
   await test.play("y");
   await test.play("<ctrl+k>environments<enter>");
   expect(test.screen.text()).toMatch(/homelab-dev +\d+ threads +0\.1\.18 +Connected/u);
+});
+
+it("does not ask to update T3 Code in front of somebody who went on", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter><enter>", "<down><down><down><down>");
+  test.client.fake.latency(20);
+  await test.play("<enter>", "<escape><escape>");
+  await vi.waitFor(async () => {
+    await test.pass(0);
+    expect(test.screen.text()).toContain("T3 Code 0.1.18 is there for homelab-dev.");
+  });
+  expect(test.screen.text()).not.toContain("Update T3 Code on");
 });
 
 it("links a machine with the access that was chosen, and moves a thread to a linked one", async () => {
