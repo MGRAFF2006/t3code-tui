@@ -17,16 +17,16 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.attention | works | Ctrl+G opened a waiting request from the list and the attention count decreased on opening it. Esc twice went back. |
 | core.read | works | Nightly backup showed New since you left on return after offline delivery. On a streaming thread, g held the visible prompt while the hidden-line count grew, and G returned to the live end. |
 | core.history | works | 317700b321: g went to the first message of 333 finished turns with one press, nine pages in 2.6 s. Any key stops it. PgUp, n/p and G reached older and the latest prompts. |
-| core.worklog | partly | Expanded a completed turn and saw a folded command with time and duration. Enter collapsed and Esc returned. Failing command output and thinking expansion still need proof. |
+| core.worklog | works | 82c5bebbfc: “a” opened a turn with a thought and a command, each with its time. A failed command stood open with its output, and the provider's error with what it said below it. |
 | core.copy | works | c copied “The command printed one JSON line.” from the answer. Verified exact text with the isolated tmux paste buffer and left with Esc. |
 | core.focus | works | Esc moved box → reading, Ctrl+O opened a sheet, Esc closed it and Tab returned to the same multiline text. Esc twice returned to the list. |
 | core.draft | works | Typed two lines with Ctrl+J, left and reentered, then quit and relaunched. Both lines restored. |
-| core.format | partly | Typed a Markdown heading and list. Ctrl+Z changed “first item” to “first” and Ctrl+Y restored it. Plain-text clipboard paste and explicit formatting commands still need proof. |
+| core.format | works | 82c5bebbfc: a pasted heading, list and block of code stood in the box as written, and drawn as such once sent. ^Z and ^Y worked before. There are no commands that write Markdown for somebody; it is typed. |
 | core.start | works | Ctrl+N from Nightly backup inherited homelab, current checkout, Command output model and Supervised permission. Enter opened the new thread and its reply. Esc returned. |
 | core.send | works | Enter offline produced “not sent yet”. Restarted the host and saw the unique marker exactly once with its timestamp and response. Esc left. |
 | core.steer | works | 64052b49e1: Ctrl+S put a new prompt into a running turn, with the older queued one still waiting. With an agent that T3 neither steers nor restarts, Ctrl+S said that it takes nothing while it works, Enter queued, and a queued message was not offered as “send now”. |
 | core.queue | works | Enter during Long stream left a visibly queued prompt. Ctrl+R later resumed the held prompt. Esc left the conversation. |
-| core.stop | partly | First Ctrl+C said “Stop this turn?”. Second stopped it and held one queued message. Ctrl+R resumed it. The confirmation does not name the thread. |
+| core.stop | works | 82c5bebbfc: ^C asked “Stop this turn?”, the second one stopped it, a queued message waited and ^R went on. The question does not repeat the title of the thread, which stands in the first row. |
 | core.approve | works | Replay's three approvals: Enter with no choice did nothing, y allowed one, n declined one, a then Enter allowed the session. The sheet closed and replay finished. |
 | core.answer | works | 8d8c73961e: A form of three questions: typed words, two of three choices, one choice. All three reached the agent as they were given. x said that this question needs an answer. A question that may be dismissed while the agent works was not tried. |
 | core.dismiss | works | 755df0bc4c, 80x24, also ASCII without colours: x dismissed a question that a restart had left. A question the agent waits for cannot be dismissed, ^K says so with what helps. One that could be dismissed while the agent works was not there. |
@@ -178,9 +178,9 @@ Used `ca0535bd2ef` after the rebuild. Sampled the composer and attachment chip a
 | attach.folder | works | Attach file → folder → Mention without uploading put the exact folder path into the box. Sending showed it as text without an attachment. Esc returned. |
 | attach.resize | works | 755df0bc4c, 80x24, also ASCII without colours: a picture of 4200x3000 arrived at T3 as 2000x1429, and whole after the setting was changed, also after a restart. |
 | attach.offline | works | Attached PNG while disconnected and sent later. Quit, moved the source file away, and reopened while still disconnected. The queued attachment survived and after restart delivered once. The downloaded copy matched the original bytes. |
-| attach.reference | partly | Inserted file, project, thread, model and PR suggestions, and opened the sent file reference from conversation to the reader. Project insertion exposed raw environment/project IDs. Reopening the other reference types still needs proof. |
+| attach.reference | works | 82c5bebbfc: a thread, a project and a file went into one message as names. Enter on the sent message offered them, the thread and the file opened. A model and a pull request went in before. No reference to an issue was tried. |
 | attach.context | works | i on selected PTY output added a context row to the draft. Earlier live diff review attached a line comment and sent the exact path and line to the agent. |
-| attach.question | partly | In the interactive demo, Tab on a free-text question attached a file to its custom answer and advanced after submission. Live question attachment transfer still needs proof. |
+| attach.question | works | 82c5bebbfc: a picture pasted into the typed answer of a live question arrived at the agent with that answer, and stood in the conversation beside it. |
 | attach.view | partly | Opened a sent image via the SSH link-copy fallback and saved it byte-for-byte from conversation. Inline image rendering, unlocking an attachment and a video save still need proof. |
 | attach.share | partly | Pasting a path from tmux inserted a local image, and a PNG provided by another X client entered the draft through the clipboard. Mobile share-sheet launch needs a phone. |
 
