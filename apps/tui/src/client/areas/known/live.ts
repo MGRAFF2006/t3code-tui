@@ -18,7 +18,7 @@ import { SshFinder } from "../machines/ssh.ts";
 import { parseSshTarget } from "../machines/target.ts";
 import type { SshHost } from "../machines/types.ts";
 import { knownFrom, type LinkedName, type SavedMachine } from "./merge.ts";
-import type { Remote } from "./remote.ts";
+import { offerFor, type Remote } from "./remote.ts";
 import { createSeen } from "./seen.ts";
 import { runSetup, type SetupRun } from "./setup.ts";
 import type {
@@ -315,17 +315,20 @@ export function createKnown(
             `T3 Code does not run on ${name}, and its files are not in the usual folder there. Start it there with \`t3 serve\`.`,
           );
         const { NEWEST } = await import("../machines/ssh-gateway.ts");
-        const version = remote?.idleVersion ?? NEWEST;
-        const isThere = remote?.idleVersion != null;
+        const { version, installs } = offerFor(
+          { idleVersion: remote?.idleVersion ?? null, wrote: remote?.wrote ?? null },
+          NEWEST,
+        );
         const yes = await setup.ask({
-          kind: isThere ? "start" : "install",
+          kind: installs ? "install" : "start",
           machine: name,
           command: "t3 serve",
           version,
-          folder: isThere ? null : `~/.t3/runtime/versions/${version}`,
+          folder: installs ? `~/.t3/runtime/versions/${version}` : null,
+          hasData: remote?.hasData === true,
         });
         if (!yes) return;
-        const words = isThere ? "Starting" : `Installing and starting`;
+        const words = installs ? "Installing and starting" : "Starting";
         if (!setup.step("ssh", `${words} T3 Code ${version} on ${name}`)) return;
         await runAtomCommand(registry, allowStart, { target, version }, QUIET);
         const started = await runAtomCommand(registry, registerSsh, { target }, cancellable);

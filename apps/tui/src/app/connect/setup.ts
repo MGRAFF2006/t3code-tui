@@ -32,7 +32,7 @@ const THREADS_MS = 3_000;
 const LATER = "It goes on running there, and starts again when this program connects later.";
 /** Nothing is started or installed on another machine without this yes. */
 function ask(app: App, setup: Setup, question: SetupQuestion): void {
-  const { kind, machine, command, version, folder } = question;
+  const { kind, machine, command, version, folder, hasData } = question;
   const starts = kind === "start";
   let yes = false;
   app.open({
@@ -40,7 +40,7 @@ function ask(app: App, setup: Setup, question: SetupQuestion): void {
     title: `${starts ? "Start" : "Install"} T3 on ${machine}?`,
     text: starts
       ? `T3 Code ${version} is there and does not run. This would run there: ${command}. ${LATER}`
-      : `T3 Code is not there. Version ${version} would go into ${folder ?? "its folder"}, and this would run then: ${command}. ${LATER}`,
+      : `${hasData ? `T3 Code does not run on ${machine}, its data is there` : "T3 Code is not there"}. Version ${version} would go into ${folder ?? "its folder"}, and this would run then: ${command}. ${LATER}`,
     answers: [
       { key: "n", label: "Not now", run: () => {} },
       {

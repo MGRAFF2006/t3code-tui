@@ -46,6 +46,7 @@ export async function fakeSshSteps(host: string, { step, ask }: FakeRun): Promis
     machine: name,
     command: "t3 serve",
     version: "0.1.18",
+    hasData: false,
     folder: isThere ? null : "~/.t3/runtime/versions/0.1.18",
   });
   if (!yes) return false;

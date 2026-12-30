@@ -37,7 +37,7 @@ import type * as Path from "effect/Path";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import serverPackage from "../../../../../server/package.json" with { type: "json" };
 import { readText, writeText } from "../../files.ts";
-import { readRemote, type Remote } from "../known/remote.ts";
+import { offerFor, readRemote, type Remote } from "../known/remote.ts";
 import { SshFinder, type SshQuestions } from "./ssh.ts";
 import { startProblem } from "./ssh-reason.ts";
 import { layerReady } from "./ssh-ready.ts";
@@ -157,10 +157,13 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
     if (remote?.state !== "idle") return yield* cannotPrepare(looked.failure);
     const version = starts.of(key);
     if (version === null) return yield* doesNotRun(target);
-    const started = yield* attempt(remote.idleVersion ?? version);
+    const offer = offerFor(remote, version);
+    // The yes was for another one. This one would have to be downloaded, so it is asked again.
+    if (offer.installs && offer.version !== version) return yield* doesNotRun(target);
+    const started = yield* attempt(offer.version);
     if (started._tag === "Success") return started.success;
     const said = started.failure instanceof Error ? started.failure.message : "";
-    const why = startProblem(said, target.alias || target.hostname, remote.idleVersion ?? version);
+    const why = startProblem(said, target.alias || target.hostname, offer.version);
     return why === null
       ? yield* cannotPrepare(started.failure)
       : yield* new ConnectionTransientError({ reason: "remote-unavailable", detail: why });

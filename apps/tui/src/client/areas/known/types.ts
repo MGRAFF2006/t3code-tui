@@ -65,6 +65,8 @@ export interface SetupQuestion {
   readonly command: string;
   /** Of the T3 Code there, or of the one that is downloaded. */
   readonly version: string;
+  /** Threads and projects of a T3 Code are there, whether or not it is. */
+  readonly hasData: boolean;
   /** Where it goes, only for `install`: "~/.t3/runtime/versions/0.1.18". */
   readonly folder: string | null;
 }
