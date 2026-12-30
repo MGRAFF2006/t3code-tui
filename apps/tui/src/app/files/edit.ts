@@ -161,15 +161,25 @@ export function createEditing(
       ],
     });
   };
+  const notWell = (kept: string | null) =>
+    app.fail(
+      kept === null
+        ? `${editorCommand()} did not end well. Nothing was saved.`
+        : `${editorCommand()} was ended before it was done. ${kept}`,
+    );
   const lineOfMarks = (text: string) =>
     text.split("\n").findIndex((line) => line.startsWith("<<<<<<< ")) + 1;
 
   /** Opens the editor with `text` over the file as it is now. */
   const edited = async (file: WorkspaceFile, text: string, line: number) => {
     const base = file.text ?? "";
-    const next = await editText(app, { name: file.path, text, line });
+    let kept: string | null = null;
+    const next = await editText(app, { name: file.path, text, line }, (left) => {
+      kept = unsaved.keep(file.path, left, base);
+    });
     if (next === null) {
-      app.fail(`${editorCommand()} did not end well. Nothing was saved.`);
+      notWell(kept);
+      done(file.path);
       return;
     }
     if (next === base) {
@@ -212,12 +222,13 @@ export function createEditing(
       else await edited(file, mine?.text ?? file.text!, line);
     },
     create: async (path) => {
-      const text = await editText(app, {
-        name: path,
-        text: unsaved.look(path)?.text ?? "",
-        line: 1,
+      let kept: string | null = null;
+      const before = unsaved.look(path)?.text ?? "";
+      const text = await editText(app, { name: path, text: before, line: 1 }, (left) => {
+        // There is no file yet to press e on.
+        kept = unsaved.keep(path, left, "").replace("e goes on", "A new file of this name goes on");
       });
-      if (text === null) app.fail(`${editorCommand()} did not end well. Nothing was saved.`);
+      if (text === null) notWell(kept);
       else if (text === "") app.say("Nothing was written, so there is no new file.");
       else await save(path, null, text, null);
     },

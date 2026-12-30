@@ -200,6 +200,25 @@ describe("the editor", () => {
       expect(fast.look(path)).toBeNull();
     });
 
+    it("also from an editor that was killed, but not from one that was told to drop it", async () => {
+      const test = createTestApp();
+      const unsaved = unsavedTexts(test.app, golden(test));
+      editor('echo "// dropped" >> "$1"; exit 1');
+      await play(test, timer, "e");
+      await expect.poll(() => test.screen.text()).toContain("did not end well");
+      expect(unsaved.look(path)).toBeNull();
+      // As nano does it, and as one that knows nothing of signals.
+      for (const [script, left] of [
+        ['echo "// beside" > "$1.save"; exit 1', "// beside\n"],
+        ['echo "// in it" > "$1"; kill -KILL $$', "// in it\n"],
+      ] as const) {
+        editor(script);
+        await play(test, "e");
+        await expect.poll(() => unsaved.look(path)?.text).toBe(left);
+        await expect.poll(() => test.screen.text()).toContain("Your text is kept.");
+      }
+    });
+
     it("and says so when the disk does not take it", async () => {
       const file = settingsInMemory();
       const full = { ...file, kept: { ...file.kept, write: () => "The disk is full." } };
