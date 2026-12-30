@@ -9,19 +9,19 @@
    OpenCode                                     v1.4.0                      Off
    Another agent or account
 
+ ▸ 2 text generators
+
+ ▾ Usage sources
+ ✓ Club hub                                                            Key kept
+ ✗ quota.lan                                                  Could not be read
+   Add usage source
 
 
 
 
 
 
-
-
-
-
-
-
- 2 to look at ───────────────────────────────────────────────────── 5 providers
+ 2 to look at, 1 failed ─────────────────────────────────────────── 5 providers
  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back                       ? all keys
 --------------------------------------------------------------------------------
@@ -34,19 +34,19 @@ fghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhh
    bbbbbbbb                                     bbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbb
 
+ bbbbbbbbbbbbbbbbbbb
+
+ bbbbbbbbbbbbbbb
+ e
+ k                                                            kkkkkkkkkkkkkkkkk
+   bbbbbbbbbbbbbbbb
 
 
 
 
 
 
-
-
-
-
-
-
- bbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
 
  aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb                       abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -60,3 +60,4 @@ g  done on marked
 h  text on marked
 i  woke on marked
 j  needs
+k  failed

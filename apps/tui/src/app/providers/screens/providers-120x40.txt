@@ -9,14 +9,12 @@
  ○ Nightly backup check fails on pr…  43m │   OpenCode                                  v1.4.0                      Off
  ✓ Golden score timer drifts after…   30m │   Another agent or account
  ○ Plan the switch to ZFS mirrors      2d │
-   Move member list to server rende…   2h │
+   Move member list to server rende…   2h │ ▸ 2 text generators
  ○ Refactor the alert rules            1d │
-                                          │
- ▸ 1 snoozed   ▸ 61 settled               │
-                                          │
-                                          │
-                                          │
-                                          │
+                                          │ ▾ Usage sources
+ ▸ 1 snoozed   ▸ 61 settled               │ ✓ Club hub                                                         Key kept
+                                          │ ✗ quota.lan                                               Could not be read
+                                          │   Add usage source
                                           │
                                           │
                                           │
@@ -37,7 +35,9 @@
                                           │
                                           │
                                           │
-──────────────────────────────────────────│ 2 to look at ────────────────────────────────────────────────── 5 providers
+                                          │
+                                          │
+──────────────────────────────────────────│ 2 to look at, 1 failed ──────────────────────────────────────── 5 providers
  scoreboard  Pinned                       │ Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back                                                               ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -50,14 +50,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  l ddddddddddddddddddddddddddddddddd  ddd c   dddddddd                                  dddddd
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   dddddddddddddddddddddddd
  l dddddddddddddddddddddddddddddd      dd c
-   ddddddddddddddddddddddddddddddddd   dd c
+   ddddddddddddddddddddddddddddddddd   dd c ddddddddddddddddddd
  l dddddddddddddddddddddddd            dd c
-                                          c
- ddddddddddd   dddddddddddd               c
-                                          c
-                                          c
-                                          c
-                                          c
+                                          c ddddddddddddddd
+ ddddddddddd   dddddddddddd               c f
+                                          c n                                                         nnnnnnnnnnnnnnnnn
+                                          c   dddddddddddddddd
                                           c
                                           c
                                           c
@@ -78,7 +76,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc dddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddd cccccccccccccccccccccccccccccccccccccccc ddddddddddd
            dddddddd                       c
  aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                               addddddddd
 ------------------------------------------------------------------------------------------------------------------------
@@ -95,3 +95,4 @@ j  woke on marked
 k  needs
 l  quiet bold
 m  done bold
+n  failed

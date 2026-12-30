@@ -26,10 +26,12 @@ export function createMachineList(
     };
     /** Below all of them, once they are there. The bar would stay on it otherwise. */
     readonly last?: Item;
+    /** What stands apart below that. */
+    readonly below?: () => ReadonlyArray<Item>;
     readonly enter: () => void;
   },
 ): MachineList {
-  const { id, entries, last, enter } = options;
+  const { id, entries, last, below, enter } = options;
   const hosts = () => connectedHosts(app);
   const items = (): ReadonlyArray<Item> => {
     const several = hosts().length > 1;
@@ -42,7 +44,7 @@ export function createMachineList(
       return [{ kind: "heading", text }, ...own];
     });
     const isWhole = hosts().length > 0 && !hosts().some((host) => entries(host).loading === true);
-    return isWhole && last ? [...all, last] : all;
+    return isWhole ? [...all, ...(last ? [last] : []), ...(below?.() ?? [])] : all;
   };
   return {
     ...createList(app, {

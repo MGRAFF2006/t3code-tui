@@ -9,14 +9,12 @@
  ○ Nightly backup check fails on…   homelab         43m │                    OpenCode                                                                 v1.4.0                      Off
  ✓ Golden score timer drifts afte…  scoreboard      30m │                    Another agent or account
  ○ Plan the switch to ZFS mirrors   homelab          2d │
-   Move member list to server ren…  judo-club-site   2h │
+   Move member list to server ren…  judo-club-site   2h │                  ▸ 2 text generators
  ○ Refactor the alert rules         homelab          1d │
-                                                        │
- ▸ 1 snoozed   ▸ 61 settled                             │
-                                                        │
-                                                        │
-                                                        │
-                                                        │
+                                                        │                  ▾ Usage sources
+ ▸ 1 snoozed   ▸ 61 settled                             │                  ✓ Club hub                                                                                        Key kept
+                                                        │                  ✗ quota.lan                                                                              Could not be read
+                                                        │                    Add usage source
                                                         │
                                                         │
                                                         │
@@ -47,7 +45,9 @@
                                                         │
                                                         │
                                                         │
-────────────────────────────────────────────────────────│───────────────── 2 to look at ───────────────────────────────────────────────────────────────────────────────── 5 providers ──────────────────
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│───────────────── 2 to look at, 1 failed ─────────────────────────────────────────────────────────────────────── 5 providers ──────────────────
  scoreboard  Pinned                                     │                  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back                                                                                                                                               ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -60,14 +60,12 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  l dddddddddddddddddddddddddddddd   ddddddd         ddd c                    dddddddd                                                                 dddddd
  m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    dddddddddddddddddddddddd
  l dddddddddddddddddddddddddddddd   ddddddd          dd c
-   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                  ddddddddddddddddddd
  l dddddddddddddddddddddddd         ddddddd          dd c
-                                                        c
- ddddddddddd   dddddddddddd                             c
-                                                        c
-                                                        c
-                                                        c
-                                                        c
+                                                        c                  ddddddddddddddd
+ ddddddddddd   dddddddddddd                             c                  f
+                                                        c                  n                                                                                        nnnnnnnnnnnnnnnnn
+                                                        c                    dddddddddddddddd
                                                         c
                                                         c
                                                         c
@@ -98,7 +96,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c
                                                         c
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd cccccccccccccccccc
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddd cccccccccccccccccc
            dddddddd                                     c
  aaddddd   aaaaaddddddd   adddddddd   aaaddddd                                                                                                                                               addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -115,3 +115,4 @@ j  woke on marked
 k  needs
 l  quiet bold
 m  done bold
+n  failed

@@ -10,6 +10,7 @@ import type {
 import type { Host, Project } from "../../client/types.ts";
 import { secretSettings } from "../secrets/settings.ts";
 import { mayNot } from "../rights.ts";
+import { addTextGenerator } from "../providers/services.ts";
 import type { App } from "../types.ts";
 import { confirmed, riskOf } from "./risks.ts";
 import type { Change, Scope, Setting, Source } from "./types.ts";
@@ -28,6 +29,10 @@ function settingsOf(app: App, environmentId: EnvironmentId, project: Project | n
   return settings;
 }
 
+const WRITERS: ReadonlySet<string> = new Set([
+  "textGenerationModelSelection",
+  "sourceControlWriterModelSelection",
+]);
 const isModel = (value: SettingValue): value is ModelSelection =>
   typeof value === "object" && value !== null;
 
@@ -55,6 +60,18 @@ function pickModel(
   const stop = models.subscribe(() => app.redraw("data"));
   const { kind, label, value } = setting;
   const none = kind.type === "model" ? kind.off : null;
+  // Only short texts can come from a service that is no agent.
+  const writes = WRITERS.has(setting.id);
+  let services: Awaited<ReturnType<App["client"]["generatorModels"]>> = { models: [], problems: [] };
+  if (writes)
+    void app.client.generatorModels(environmentId).then((found) => {
+      services = found;
+      app.redraw("data");
+    });
+  const isNow = (selection: ModelSelection) =>
+    isModel(value) &&
+    value.model === selection.model &&
+    value.instanceId === selection.instanceId;
   app.open({
     kind: "pick",
     title: label,
@@ -71,13 +88,26 @@ function pickModel(
           key: `${selection.instanceId}:${selection.model}`,
           title,
           note: providerLabel,
-          bold:
-            isModel(value) &&
-            value.model === selection.model &&
-            value.instanceId === selection.instanceId,
+          bold: isNow(selection),
           disabled: unavailable,
           run: () => set(selection),
         })),
+        ...services.models.map(({ selection, label: title, service }) => ({
+          key: `${selection.instanceId}:${selection.model}`,
+          title,
+          note: service,
+          bold: isNow(selection),
+          run: () => set(selection),
+        })),
+        ...services.problems.map((problem) => ({
+          key: problem,
+          title: "Text generator",
+          disabled: problem,
+          run: () => {},
+        })),
+        ...(writes
+          ? [{ key: "add", title: "Add text generator", run: () => addTextGenerator(app) }]
+          : []),
       ].filter((row) =>
         `${row.title} ${"note" in row ? row.note : ""}`.toLowerCase().includes(typed),
       );

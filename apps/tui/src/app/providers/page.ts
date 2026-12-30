@@ -10,6 +10,7 @@ import type { App, HintEntry, Page } from "../types.ts";
 import { providersOf } from "./known.ts";
 import { addAgent } from "./add.ts";
 import { openAgentSettings } from "./agent-settings.ts";
+import { createServiceRows, type Marked } from "./services.ts";
 import { type Agent, nextStep, STEP_WORDS, take } from "./steps.ts";
 
 const ADD = "add";
@@ -24,6 +25,7 @@ const SYMBOL: Readonly<Record<ProviderInfo["state"], Span | null>> = {
 
 export interface ProvidersPage extends Page {
   readonly agent: () => Agent | null;
+  readonly service: () => Marked | null;
 }
 
 export function createProvidersPage(app: App): ProvidersPage {
@@ -35,8 +37,15 @@ export function createProvidersPage(app: App): ProvidersPage {
     );
   const keyOf = ({ host, info }: Agent) => `${host.environmentId}:${info.id}`;
   const agent = () => agents().find((each) => keyOf(each) === list.mark()) ?? null;
+  const services = createServiceRows(app);
+  const service = () => services.at(list.mark());
   const enter = () => {
     const now = agent();
+    const other = services.enter(list.mark());
+    if (other) {
+      other.run();
+      return;
+    }
     if (list.mark() === ADD) addAgent(app);
     else if (now && !take(app, now)) openAgentSettings(app, now);
   };
@@ -80,15 +89,17 @@ export function createProvidersPage(app: App): ProvidersPage {
       tone: "quiet",
       columns: [],
     },
+    below: services.items,
     enter: () => enter(),
   });
 
   return {
     key: "providers",
     agent,
+    service,
     title: () => ({ text: "Providers", ...list.where() }),
     places: () => ["providers", "read"],
-    marked: () => (agent() ? ["provider"] : []),
+    marked: () => (agent() ? ["provider"] : service() ? ["service"] : []),
     hints: (): ReadonlyArray<HintEntry> => {
       const now = agent();
       const step = now && nextStep(now.info);
@@ -96,9 +107,11 @@ export function createProvidersPage(app: App): ProvidersPage {
         "page.step",
         {
           id: "page.enter",
-          label: step ? STEP_WORDS[step] : list.mark() === ADD ? "add one" : "settings",
+          label:
+            services.enter(list.mark())?.words ??
+            (step ? STEP_WORDS[step] : list.mark() === ADD ? "add one" : "settings"),
         },
-        ...(now ? ["app.menu"] : []),
+        ...(now ? ["app.menu"] : service() ? ["services.turn", "services.remove"] : []),
         "page.back",
       ];
     },
@@ -107,13 +120,26 @@ export function createProvidersPage(app: App): ProvidersPage {
       const due = all.filter(
         ({ info }) => info.enabled && !isMissing(info) && nextStep(info) !== null,
       ).length;
+      const failed = services.failed();
       return {
-        left: due > 0 ? [quiet(`${due} to look at`)] : [],
+        left:
+          due + failed > 0
+            ? [
+                quiet(
+                  [
+                    ...(due > 0 ? [`${due} to look at`] : []),
+                    ...(failed > 0 ? [`${failed} failed`] : []),
+                  ].join(", "),
+                ),
+              ]
+            : [],
         right: all.length > 0 ? [quiet(count(all.length, "provider"))] : [],
       };
     },
     body: list.body,
     foot: () => {
+      const other = services.foot(list.mark());
+      if (other) return other;
       const now = agent();
       if (!now)
         return list.mark() === ADD
@@ -133,6 +159,8 @@ export function createProvidersPage(app: App): ProvidersPage {
       ...list.moves,
       copy: () => {
         const now = agent();
+        const other = service();
+        if (other) app.copy(other.one.address, "Address");
         if (now) app.copy(`${now.info.name} ${now.info.version ?? ""}`.trim(), "Name and version");
       },
     },

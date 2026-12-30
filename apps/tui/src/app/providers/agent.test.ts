@@ -91,7 +91,7 @@ it("adds an agent of others after a question, and makes a thread of a session it
   expect(test.screen.text()).toContain("with your rights.");
   await test.play("y");
   await test.pass(50);
-  await test.play("<escape>", "<ctrl+k>providers<enter>", "G", "k", "m", "settings of<enter>");
+  await test.play("<escape>", "<ctrl+k>providers<enter>", "<home>jjjjj", "m", "settings of<enter>");
   await test.play("f", "own sessions", "<enter>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/sessions-120x40.txt");
   await test.play("j", "<enter>");

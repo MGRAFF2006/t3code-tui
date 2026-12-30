@@ -8,11 +8,11 @@
    OpenCode                                             Off
    Another agent or account
 
+ ▸ 2 text generators
 
-
-
-
- 2 to look at ───────────────────────────────── 5 providers
+ ▾ Usage sources
+   ↓ 3 more
+ 2 to look at, 1 failed ─────────────────────── 5 providers
  Update available, v3.1.2 → v3.2.0
  ↑↓ move   Enter update   m actions   Esc back   ? all keys
 ------------------------------------------------------------
@@ -24,11 +24,11 @@ efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
    cccccccc
    cccccccccccccccccccccccc
 
+ ccccccccccccccccccc
 
-
-
-
- cccccccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccccccc
+ ccccccccccccccc
+   cccccccc
+ cccccccccccccccccccccc iiiiiiiiiiiiiiiiiiiiiii ccccccccccc
 
  aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
 ------------------------------------------------------------

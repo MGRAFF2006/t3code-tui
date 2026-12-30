@@ -6,6 +6,7 @@ import type { SignInPage } from "./sign-in-page.ts";
 import { addAgent } from "./add.ts";
 import { openAgentSettings } from "./agent-settings.ts";
 import { sessionActions } from "./sessions-page.ts";
+import { serviceActions } from "./services.ts";
 import { modelActions } from "./model-actions.ts";
 import { type Agent, install, setEnabled, signIn, signOut, update } from "./steps.ts";
 
@@ -49,7 +50,18 @@ export const providerActions: ReadonlyArray<Action> = [
   {
     id: "providers.open",
     name: "Providers",
-    terms: ["agents", "accounts", "sign in", "login", "install", "claude", "codex", "cursor"],
+    terms: [
+      "agents",
+      "accounts",
+      "sign in",
+      "login",
+      "install",
+      "claude",
+      "codex",
+      "cursor",
+      "text generators",
+      "usage sources",
+    ],
     when: (app) => pageOf(app) === null || OPEN_ALREADY,
     run: (app) => app.push(createProvidersPage(app)),
   },
@@ -120,6 +132,7 @@ export const providerActions: ReadonlyArray<Action> = [
       }),
     { terms: ["refresh", "health"] },
   ),
+  ...serviceActions((app) => pageOf(app)?.service() ?? null),
   ...modelActions,
   ...sessionActions,
   {
