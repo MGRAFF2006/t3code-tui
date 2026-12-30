@@ -188,7 +188,7 @@ export function startLive(
 
   const search = createSearch({ atoms, registry, overview, searchable });
   const terminals = createTerminals(services);
-  const { connectSsh, ...known } = createKnown(services);
+  const { connectSsh, ...known } = createKnown(services, folders.state);
   const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
   // A crash between copying a file and saving its draft leaves the copy behind.

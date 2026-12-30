@@ -83,6 +83,8 @@ async function ssh(client: T3Client) {
   const right = client.addSsh("box-locked");
   await until(client.sshQuestions, ({ questions }) => questions.length > 0, 40_000);
   client.answerSsh(client.sshQuestions.get().questions[0]!.id, "open sesame");
+  // An empty home: T3 Code is not there, and nothing happens without a yes.
+  if (await until(right, ({ state }) => state === "asks", 60_000)) right.answer(true);
   report(
     "with the right one T3 Code starts there",
     await until(right, ({ state }) => state !== "running", 100_000),

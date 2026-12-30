@@ -1,35 +1,25 @@
 /** Machines that are known and not used here, and how one of them is connected without a link that somebody copies. */
-import {
-  type ConnectionCatalogEntry,
-  ConnectionOnboarding,
-  connectionRoutes,
-  routeHttpBaseUrl,
-} from "@t3tools/client-runtime/connection";
+import { ConnectionOnboarding } from "@t3tools/client-runtime/connection";
 import { fetchRemoteEnvironmentDescriptor } from "@t3tools/client-runtime/environment";
 import { connectLinkedEnvironment } from "@t3tools/client-runtime/linked-thread";
 import { createPeerLinkEnvironmentAtoms } from "@t3tools/client-runtime/state/peerLinks";
-import {
-  createRuntimeCommand,
-  isAtomCommandInterrupted,
-  runAtomCommand,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+import { createRuntimeCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
 import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
 import type { PeerLinkClientPairingResult } from "@t3tools/contracts/peerLink";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import type { Asker } from "../../ask.ts";
-import { commandResult, errorSentence } from "../../errors.ts";
+import { askQuery, type Asker } from "../../ask.ts";
+import { commandResult } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import { SshFinder } from "../machines/ssh.ts";
 import { parseSshTarget } from "../machines/target.ts";
 import type { SshHost } from "../machines/types.ts";
 import { knownFrom, type LinkedName, type SavedMachine } from "./merge.ts";
 import type { Remote } from "./remote.ts";
+import { createSeen } from "./seen.ts";
 import { runSetup, type SetupRun } from "./setup.ts";
 import type {
   KnownArea,
@@ -39,24 +29,29 @@ import type {
   SetupFailure,
   SetupFailureKind,
 } from "./types.ts";
+import {
+  type Answer,
+  addressesOf,
+  hostsOf,
+  versions,
+  whyNoPairing,
+  whyUnsupported,
+} from "./words.ts";
 
 /** A failure can hold what was typed or a one-time code. */
 const QUIET = { reportFailure: false, reportDefect: false } as const;
 const PROBE_MS = 3_000;
 const BY_LINK = "`t3 pair` there prints a link that works.";
 
-/** Who answers at an address. */
-interface Answer {
-  readonly environmentId: string;
-  readonly label: string;
-  readonly protocol: number;
-}
-
-export function createKnown(services: Asker): KnownArea & {
+export function createKnown(
+  services: Asker,
+  folder: string,
+): KnownArea & {
   /** For a host that somebody typed or chose, known or not. */
   readonly connectSsh: (host: string) => Setup;
 } {
   const { atoms, registry, hostLabel } = services;
+  const seen = createSeen(folder);
   const peers = createPeerLinkEnvironmentAtoms(atoms.runtime);
   const onboarding = ConnectionOnboarding.ConnectionOnboarding;
   const pair = createRuntimeCommand(atoms.runtime, {
@@ -123,24 +118,6 @@ export function createKnown(services: Asker): KnownArea & {
     const answer = await runAtomCommand(registry, ask, address, QUIET);
     return answer._tag === "Success" ? Option.getOrNull(answer.value) : null;
   };
-  const versions = (
-    name: string,
-    { protocol }: Answer,
-  ): Pick<SetupFailure, "kind" | "text" | "older"> | null =>
-    protocol === ORCHESTRATION_PROTOCOL_VERSION
-      ? null
-      : protocol < ORCHESTRATION_PROTOCOL_VERSION
-        ? {
-            kind: "versions",
-            text: `T3 Code on ${name} is too old for this program. Update it there with \`t3 update\`.`,
-            older: "there",
-          }
-        : {
-            kind: "versions",
-            text: `T3 Code on ${name} is newer than this program. Update this one with \`t3-tui update\`.`,
-            older: "here",
-          };
-
   const savedAtom = Atom.make((get): ReadonlyArray<SavedMachine> => {
     const { entries } = get(atoms.catalog.catalogValueAtom);
     return [...entries].map(([environmentId, entry]) => ({
@@ -181,7 +158,7 @@ export function createKnown(services: Asker): KnownArea & {
     const hosts = get(hostsAtom);
     return {
       loading: hosts === null || !get(atoms.catalog.catalogValueAtom).isReady,
-      machines: knownFrom(get(linkedAtom), hosts ?? [], get(savedAtom)),
+      machines: knownFrom(get(linkedAtom), hosts ?? [], get(savedAtom), get(seen.atom)),
     };
   });
 
@@ -211,6 +188,9 @@ export function createKnown(services: Asker): KnownArea & {
       more: Partial<Pick<SetupFailure, "addresses" | "older" | "left">> = {},
     ) => setup.fail({ kind, text, addresses: [], older: null, left, ...more });
 
+    // What this client may do there is only known after it was read once.
+    await askQuery(services, atoms.session.sessionStateAtom(through), through, "");
+    if (!setup.running()) return;
     if (!registry.get(peers.pairClient.permissionAtom(through)))
       return fail(
         "no right",
@@ -238,7 +218,7 @@ export function createKnown(services: Asker): KnownArea & {
         const entry = registry.get(atoms.catalog.catalogValueAtom).entries.get(environmentId);
         const own = entry ? addressesOf(entry) : [];
         pairing = { ...result.value, urls: [...new Set([...result.value.urls, ...own])] };
-        setup.step("link", `Trying ${name}`);
+        if (pairing.type === "credential") setup.step("link", `Trying ${name}`);
         return pairing;
       },
       reaches: async (address) => {
@@ -294,6 +274,7 @@ export function createKnown(services: Asker): KnownArea & {
     setup: SetupRun,
     typed: DesktopSshEnvironmentTarget,
     machine: KnownMachine | null,
+    host: string,
   ): Promise<void> {
     const name = machine?.name ?? typed.alias;
     const left = leftFor(machine, "ssh");
@@ -306,9 +287,11 @@ export function createKnown(services: Asker): KnownArea & {
     /** An error of our gateway is a whole sentence already. */
     const said = (result: Parameters<typeof commandResult>[0], fallback: string) => {
       const answer = commandResult(result, name, fallback);
-      return answer.ok
-        ? fallback
-        : answer.message.replace(/^Could not reach T3 Code over SSH: /u, "");
+      if (answer.ok) return fallback;
+      const text = answer.message.replace(/^Could not reach T3 Code over SSH: /u, "");
+      return /backend readiness|readiness probe/iu.test(text)
+        ? `SSH works, but T3 Code on ${name} does not answer through it.`
+        : text;
     };
     const cancellable = { ...QUIET, signal: setup.signal };
 
@@ -346,7 +329,10 @@ export function createKnown(services: Asker): KnownArea & {
         if (!setup.step("ssh", `${words} T3 Code ${version} on ${name}`)) return;
         await runAtomCommand(registry, allowStart, { target, version }, QUIET);
         const started = await runAtomCommand(registry, registerSsh, { target }, cancellable);
-        if (started._tag === "Success") return setup.done(started.value);
+        if (started._tag === "Success") {
+          registry.set(seen.atom, seen.with(host, started.value));
+          return setup.done(started.value);
+        }
         await runAtomCommand(registry, allowStart, { target, version: null }, QUIET);
         if (setup.running())
           fail("no access", said(started, `T3 Code could not be started on ${name}.`));
@@ -363,6 +349,7 @@ export function createKnown(services: Asker): KnownArea & {
           left: ["by link"],
         });
       const environmentId = EnvironmentId.make(answer.environmentId);
+      registry.set(seen.atom, seen.with(host, environmentId));
       const address = await firstReached(setup, name, environmentId, remote);
       if (!setup.running()) return;
       if (address !== null) {
@@ -421,7 +408,7 @@ export function createKnown(services: Asker): KnownArea & {
           older: null,
           left: leftFor(machine, "ssh"),
         });
-      await bySsh(setup, target, machine);
+      await bySsh(setup, target, machine, host);
     });
 
   return {
@@ -465,67 +452,4 @@ export function createKnown(services: Asker): KnownArea & {
       });
     },
   };
-
-  function whyNoPairing(
-    result: Parameters<typeof isAtomCommandInterrupted>[0],
-    through: string,
-    name: string,
-  ): { readonly kind: SetupFailureKind; readonly text: string } {
-    if (isAtomCommandInterrupted(result))
-      return { kind: "other", text: `${through} is not connected any more.` };
-    const error: unknown = squashAtomCommandFailure(result as never);
-    const reason =
-      typeof error === "object" && error !== null && "reason" in error ? error.reason : null;
-    if (reason === "unknown_link" || reason === "expired")
-      return { kind: "not linked", text: `${through} is not linked to ${name} any more.` };
-    if (reason === "disabled")
-      return { kind: "refused", text: `${through} may not use its links to other machines.` };
-    if (reason === "unreachable")
-      return { kind: "out of its reach", text: `${through} does not reach ${name} now.` };
-    return {
-      kind: "other",
-      text: errorSentence(error, through, `${through} could not get access to ${name}.`),
-    };
-  }
-}
-
-const whyUnsupported = (
-  reason: Extract<PeerLinkClientPairingResult, { type: "unsupported" }>["reason"],
-  through: string,
-  name: string,
-): readonly [SetupFailureKind, string] => {
-  switch (reason) {
-    case "link_access":
-      return [
-        "narrow link",
-        `The link from ${through} to ${name} is too narrow to give access to others.`,
-      ];
-    case "version":
-      return ["old there", `T3 Code on ${name} is too old to give access this way.`];
-    case "refused":
-      return ["refused", `${name} does not let other machines give access.`];
-    case "unreachable":
-      return ["out of its reach", `${through} does not reach ${name} now.`];
-  }
-};
-
-function addressesOf(entry: ConnectionCatalogEntry): ReadonlyArray<string> {
-  return connectionRoutes(entry).flatMap((route) => {
-    const url = routeHttpBaseUrl(route);
-    // The end of a tunnel is an address of this computer.
-    return url === null || /^(?:127\.|localhost$|\[::1\]$)/u.test(new URL(url).hostname)
-      ? []
-      : [new URL(url).origin];
-  });
-}
-function hostsOf(entry: ConnectionCatalogEntry): ReadonlyArray<string> {
-  return [
-    ...addressesOf(entry).map((url) => new URL(url).hostname.replace(/^\[|\]$/gu, "")),
-    ...connectionRoutes(entry).flatMap(({ profile }) => {
-      const saved = Option.getOrNull(profile);
-      return saved?._tag === "SshConnectionProfile"
-        ? [saved.target.alias, saved.target.hostname]
-        : [];
-    }),
-  ];
 }

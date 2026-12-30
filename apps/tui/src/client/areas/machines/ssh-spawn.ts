@@ -30,6 +30,8 @@ export function taskOf({ command, args }: ChildProcess.StandardCommand): Task {
   if (!/(?:^|[\\/])ssh(?:\.exe)?$/u.test(command) || at < 0 || args.length <= at + 2) return "none";
   const last = args.at(-1);
   if (typeof last !== "string") return "other";
+  // The tunnel through a connection that `ssh` shares: it stays open as long as this does.
+  if (last.startsWith("sh -c 'exec cat ")) return "none";
   if (last.includes("exec sh -s -- ")) return "launch";
   return last.includes('exec sh -s"') ? "pair" : "other";
 }

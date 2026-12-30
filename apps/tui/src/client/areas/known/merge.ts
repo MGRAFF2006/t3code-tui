@@ -32,6 +32,7 @@ const FORGES = new Set([
   "vs-ssh.visualstudio.com",
   "aur.archlinux.org",
 ]);
+const LOOPBACK = /^(?:127\.|localhost$|::1$)/u;
 const isAddress = (host: string) => /^[\d.]+$|:/u.test(host);
 /** `Homelab-Dev.tail1234.ts.net` and `homelab-dev` are the same machine, `10.0.0.2` and `10.0.0.3` are not. */
 const shortNames = (host: string): ReadonlyArray<string> => {
@@ -49,6 +50,8 @@ export function knownFrom(
   linked: ReadonlyArray<LinkedName>,
   hosts: ReadonlyArray<SshHost>,
   saved: ReadonlyArray<SavedMachine>,
+  /** Which machine answered behind a name for `ssh` the last time. */
+  seen: Readonly<Record<string, string>> = {},
 ): ReadonlyArray<KnownMachine> {
   const works = saved.filter(({ refused }) => !refused);
   const isSaved = (ids: ReadonlySet<string>) =>
@@ -72,18 +75,26 @@ export function knownFrom(
     row.ways.push({ kind: "link", through, throughLabel });
     found.set(id, row);
   }
+  // Several machines can stand behind one address, each at a port of its own, and `ssh` alone knows which. Once too often
+  // in the list is better than missing.
+  const behind = (address: string) =>
+    LOOPBACK.test(address) ||
+    hosts.filter((one) => one.from === "config" && one.address === address).length > 1;
   for (const { name, address, from } of hosts) {
     const host = bare(name);
     if (FORGES.has(host.toLowerCase()) || FORGES.has(address.toLowerCase())) continue;
-    const ids = names([host, address]);
-    if (isSaved(ids)) continue;
+    const ids = names(behind(address) ? [host] : [host, address]);
+    const environmentId = Object.hasOwn(seen, name) ? seen[name] : undefined;
+    if (isSaved(ids) || works.some((one) => one.environmentId === environmentId)) continue;
     const way: KnownWay = {
       kind: "ssh",
       host: name,
       address,
       from: from === "config" ? "config" : "used before",
     };
-    const row = [...found.values()].find((one) => share(ids, one.names));
+    const row =
+      found.get(`link:${environmentId}`) ??
+      [...found.values()].find((one) => share(ids, one.names));
     // Two names of the SSH configuration can lead to one machine as different people, so each stays.
     if (row && !row.ways.some(({ kind }) => kind === "ssh")) row.ways.push(way);
     else if (!row)
