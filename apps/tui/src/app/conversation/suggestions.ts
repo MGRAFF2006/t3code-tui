@@ -108,12 +108,11 @@ export function createSuggesting(host: {
         : rich.filePiece(id.replace(/^[^:]*:/u, ""), insert.trimEnd());
     return join(ofPiece(piece), fromText(" "));
   };
-  /** One of our own commands, typed in full and marked. */
+  /** A command that is marked and already typed in full: nothing is left to take, so Enter runs it. */
   const isTyped = (state: NonNullable<ReturnType<typeof asking>>) => {
     const marked = state.items[pick.mark ?? 0];
     return (
-      marked?.id.startsWith("own:") === true &&
-      marked.label === state.text.slice(state.at.start, state.cursor)
+      marked?.kind === "command" && marked.label === state.text.slice(state.at.start, state.cursor)
     );
   };
   const take = (index: number) => {
