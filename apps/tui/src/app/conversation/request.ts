@@ -4,6 +4,7 @@ import type { KeyEvent } from "../../term/types.ts";
 import type { Answer, Attachment, Request } from "../../client/types.ts";
 import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
+import type { Block } from "../../ui/types.ts";
 import type { Dock, PageLine } from "../types.ts";
 import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
@@ -60,6 +61,8 @@ export interface RequestHost {
   ) => Promise<boolean>;
   readonly dismiss: (request: Question) => Promise<boolean>;
   readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
+  /** What the edit would change, null when T3 does not know. */
+  readonly change: (request: Asked) => Block | "loading" | null;
   /** The subagent that asks. null for the thread itself. */
   readonly from: (request: Asked) => string | null;
   readonly secret: (
@@ -545,6 +548,7 @@ export function createRequests(host: RequestHost): Requests {
       return drawRequest({
         request,
         from: host.from(request),
+        change: host.change(request),
         others: all.length - 1,
         step,
         choices: choices(),

@@ -3,7 +3,7 @@ import { INDENT, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts"
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import { measure } from "../../ui/text/cells.ts";
 import { clean } from "../../ui/text/clean.ts";
-import type { Line, Span, Style, Surface } from "../../ui/types.ts";
+import type { Block, Line, Span, Style, Surface } from "../../ui/types.ts";
 import type { Dock } from "../types.ts";
 import type { Asked, Choice } from "./request.ts";
 
@@ -18,6 +18,8 @@ export interface Scroll {
 
 export interface RequestView {
   readonly request: Asked;
+  /** What an edit would change. null when T3 does not know it. */
+  readonly change: Block | "loading" | null;
   /** The subagent that asks. */
   readonly from: string | null;
   /** How many more wait behind it. */
@@ -49,8 +51,19 @@ const hides = (text: string) => {
   return clean(plain) !== plain;
 };
 
+/** Nobody should believe they have read what they allow. */
+const changeLines = (change: RequestView["change"], width: number): ReadonlyArray<Line> => {
+  if (change === "loading") return paragraph("Loading the change", width, { style: QUIET });
+  if (change !== null) return change.lines(width);
+  return paragraph(
+    "T3 does not show the change before it is made. ^D shows it afterwards.",
+    width,
+    { style: QUIET },
+  );
+};
+
 function above(view: RequestView, width: number): ReadonlyArray<Line> {
-  const { request, typed } = view;
+  const { request, typed, change } = view;
   if (request.kind === "plan") return [];
   if (request.kind === "question") {
     const now = request.questions[view.step];
@@ -86,12 +99,7 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
         })
       : paragraph("The agent did not say what exactly.", width, { style: QUIET })),
     ...(reason && !dim ? paragraph(reason, width, { style: QUIET }) : []),
-    // Nobody should believe they have read what they allow.
-    ...(symbol === "changed" && !dim && !/^(?:@@ |diff --git )/mu.test(detail ?? "")
-      ? paragraph("T3 does not show the change before it is made. ^D shows it afterwards.", width, {
-          style: QUIET,
-        })
-      : []),
+    ...(symbol === "changed" && !dim ? changeLines(change, width) : []),
   ];
 }
 

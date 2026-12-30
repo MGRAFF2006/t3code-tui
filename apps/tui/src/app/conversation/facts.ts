@@ -15,7 +15,7 @@ export function createFacts(
   app: App,
   handle: ThreadHandle,
   host: {
-    readonly current: () => { readonly id: string } | null;
+    readonly current: () => { readonly id: string; readonly createdAt?: number } | null;
     readonly updatedAt: () => number | undefined;
     /** When it came, if that was while the thread was open. */
     readonly cameAt: (id: string) => number | null;
@@ -26,10 +26,10 @@ export function createFacts(
   const goesBack = new Map<string, boolean>();
   return {
     askedAt: () => {
-      const id = host.current()?.id;
+      const { id, createdAt } = host.current() ?? {};
       if (id === undefined) return app.clock.now();
       if (waits?.id !== id)
-        waits = { id, at: host.cameAt(id) ?? host.updatedAt() ?? app.clock.now() };
+        waits = { id, at: createdAt ?? host.cameAt(id) ?? host.updatedAt() ?? app.clock.now() };
       return waits.at;
     },
     canGoBack: ({ key, id }) => {

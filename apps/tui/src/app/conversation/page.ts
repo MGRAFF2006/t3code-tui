@@ -3,6 +3,8 @@ import type { Agents } from "../../client/areas/agents/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
+import { createDiff } from "../../ui/text/diff.ts";
+import type { Block } from "../../ui/types.ts";
 import { fromText } from "../../ui/editor/document.ts";
 import { type ArrangeOptions, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
@@ -160,7 +162,24 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       : result;
   };
   const appearedAt = (id: string) => arrivals.get(id)?.at ?? clock.now();
+  const changes = new Map<string, Block | "loading" | null>();
+  const readChange = (request: Asked) => {
+    if (request.kind !== "approval" || request.about !== "file-change" || changes.has(request.id))
+      return;
+    changes.set(request.id, "loading");
+    void handleOf(request)
+      .proposedChange(request.id)
+      .then((found) => {
+        const patch = found.ok ? found.patch : null;
+        changes.set(
+          request.id,
+          patch === null ? null : createDiff(request.id, patch, { split: false }),
+        );
+        dataCame();
+      });
+  };
   const requests = createRequests({
+    change: ({ id }) => changes.get(id) ?? null,
     from: ({ id }) => children.of(id)?.label ?? null,
     now: clock.now,
     later: clock.later,
@@ -346,6 +365,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     for (const { id } of all)
       if (!arrivals.has(id)) arrivals.set(id, { at: clock.now(), live: known });
     requests.update(all);
+    all.forEach(readChange);
     const now = requests.current();
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
