@@ -25,6 +25,7 @@ import { fakeAccess } from "./areas/access/fake.ts";
 import { fakeDevices } from "./areas/devices/fake.ts";
 import { fakeGuides } from "./areas/guide/fake.ts";
 import { fakeScripts } from "./areas/scripts/fake.ts";
+import { fakeTools } from "./areas/tools/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
 import { fakeGuests, type GuestControls } from "./areas/guests/fake.ts";
 import { fakeLinked } from "./areas/linked/fake.ts";
@@ -224,6 +225,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   function update(entry: Entry, patch: Partial<ThreadRow> = {}) {
     const { running, requests } = threadControls(entry.thread.projection);
     const request = requests[0];
+    const linked = entry.pullRequests?.[0];
     entry.row = {
       ...entry.row,
       updatedAt: entry.thread.now,
@@ -245,6 +247,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         entry.thread.projection.runs.some(
           ({ status, queueHeld }) => status === "queued" && queueHeld === true,
         ),
+      pullRequest: linked
+        ? {
+            number: linked.ref.number,
+            state: linked.state === "open" && linked.draft ? "draft" : linked.state,
+          }
+        : null,
       cutOff: !running && entry.thread.projection.runs.at(-1)?.status === "cancelled",
       planReady: !running && request === undefined ? entry.thread.planReady : false,
       hasDraft: entry.draft.get() !== "" || entry.draft.attachments.get().length > 0,
@@ -322,6 +330,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
           forkedFrom: ref,
           updatedAt: FAKE_NOW,
           usedAt: FAKE_NOW,
+          createdAt: FAKE_NOW,
           runningSince: null,
         },
       });
@@ -448,6 +457,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         terminalRunning: false,
         paused: false,
         cutOff: false,
+        createdAt: FAKE_NOW,
+        pullRequest: null,
         ...PLAIN,
         hasDraft: false,
         branch:
@@ -567,6 +578,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ),
     ...fakeSettings(simulation),
     ...fakeScripts(simulation),
+    ...fakeTools(simulation),
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
     ...machines.area,

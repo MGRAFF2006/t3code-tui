@@ -394,6 +394,10 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         });
     },
     hidden: () => {},
+    foldUpdates: (on) => {
+      feed.foldUpdates(on);
+      refresh();
+    },
     toggle: (key) => {
       const fold = entries.foldOf(key);
       if (fold !== null) feed.toggle(fold);

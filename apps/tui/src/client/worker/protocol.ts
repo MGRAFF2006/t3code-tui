@@ -114,6 +114,7 @@ export interface Watched {
   readonly workflowRun: Parameters<T3Client["workflowRun"]>;
   readonly reviewGuide: Parameters<T3Client["reviewGuide"]>;
   readonly scripts: Parameters<T3Client["scripts"]>;
+  readonly tools: Parameters<T3Client["tools"]>;
   readonly machineLinks: Parameters<T3Client["machineLinks"]>;
   readonly addSsh: Parameters<T3Client["addSsh"]>;
   readonly sshQuestions: readonly [];
@@ -122,7 +123,7 @@ export interface Watched {
   readonly usage: Parameters<T3Client["usage"]>;
   readonly clone: Parameters<T3Client["clone"]>;
   readonly uploads: readonly [];
-  readonly thread: readonly [ref: ThreadRef];
+  readonly thread: readonly [ref: ThreadRef, foldUpdates?: boolean];
   readonly models: readonly [environmentId: EnvironmentId, projectId: ProjectId];
   readonly newThreadDefaults: readonly [environmentId: EnvironmentId, projectId: ProjectId];
   readonly search: readonly [open: ThreadRef | null];

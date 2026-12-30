@@ -20,6 +20,7 @@ import { createAccess } from "./areas/access/live.ts";
 import { createDevices } from "./areas/devices/live.ts";
 import { createGuides } from "./areas/guide/live.ts";
 import { createScripts } from "./areas/scripts/live.ts";
+import { createTools } from "./areas/tools/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
 import { createGuests } from "./areas/guests/live.ts";
 import { createLinked } from "./areas/linked/live.ts";
@@ -226,6 +227,7 @@ export function startLive(
     ...createClones(services),
     ...createSettings(services),
     ...createScripts(services),
+    ...createTools(services),
     ...createSchedule(services),
     ...createAccess(services),
     forwards: forwards.forwards,

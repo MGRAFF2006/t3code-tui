@@ -32,6 +32,8 @@ export interface FeedSource {
 export interface Feed {
   /** Unchanged entries keep their identity between calls. */
   readonly build: (source: FeedSource) => ReadonlyArray<ThreadFeedEntry>;
+  /** Labs of T3's apps: updates in the background that a newer answer replaced go into the fold of their turn. */
+  readonly foldUpdates: (on: boolean) => void;
   /** Returns the work the server left out of a fold that was just opened. */
   readonly toggle: (id: string) => ReadonlyArray<string>;
   readonly groupTime: (groupId: string) => GroupTime | null;
@@ -72,6 +74,7 @@ export function createFeed(): Feed {
   let latest: ReturnType<typeof deriveThreadActivityRun> = null;
   let shown: ReadonlyArray<ThreadFeedEntry> = [];
   let source: FeedSource | null = null;
+  let foldBackgroundUpdates = false;
   /** Times never change once a group is finished, and its start not even before. */
   const times = new Map<string, GroupTime>();
 
@@ -98,6 +101,7 @@ export function createFeed(): Feed {
       withCache,
       {
         toolCallVisibility: "showAll",
+        foldBackgroundUpdates,
         revealedMessageId: null,
         cutOffRun: cutOffRun(
           hasEarlier ? projection.visibleTurnItems[0]?.item : undefined,
@@ -158,6 +162,9 @@ export function createFeed(): Feed {
         });
       }
       return times.get(groupId) ?? null;
+    },
+    foldUpdates: (on) => {
+      foldBackgroundUpdates = on;
     },
     toggle: (id) => {
       const fold = shown.find((entry) => entry.type === "run-fold" && entry.id === id);

@@ -71,8 +71,10 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
         ...row,
         hasDraft: drafts.has(row.key),
         terminalRunning: false,
-        // Written by a version that did not know it yet.
+        // Written by a version that did not know these yet.
         cutOff: row.cutOff ?? false,
+        createdAt: row.createdAt ?? 0,
+        pullRequest: row.pullRequest ?? null,
       })),
     };
   } catch {

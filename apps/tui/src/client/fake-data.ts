@@ -169,6 +169,8 @@ function entry(
       terminalRunning: false,
       paused: false,
       cutOff: false,
+      createdAt: FAKE_NOW - minutesAgo * MINUTE,
+      pullRequest: null,
       hasDraft: false,
       branch: null,
       worktree: null,

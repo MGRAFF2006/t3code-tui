@@ -1,7 +1,7 @@
 /** The commands a project offers by name. T3 runs some by itself: in a new worktree, or when a thread is settled. */
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ProjectScriptIcon } from "@t3tools/contracts/project";
-import type { Result, Signal } from "../../types.ts";
+import type { Failure, Result, Signal } from "../../types.ts";
 
 export interface ScriptInput {
   readonly name: string;
@@ -52,4 +52,13 @@ export interface Scripts extends Signal<ScriptsState> {
 export interface ScriptArea {
   /** Without a project: the list every project of the machine has until it gets its own. */
   scripts(environmentId: EnvironmentId, projectId?: ProjectId): Scripts;
+  /**
+   * What the project's `t3.json` offers and the project does not have yet. Nothing of it runs before somebody saves it. The
+   * file comes with the repository, so a stranger may have written it: the command is whole and unchanged, with every line
+   * end and control character. Show all of it before it is taken over.
+   */
+  suggestedScripts(
+    environmentId: EnvironmentId,
+    projectId: ProjectId,
+  ): Promise<{ readonly ok: true; readonly scripts: ReadonlyArray<ScriptInput> } | Failure>;
 }

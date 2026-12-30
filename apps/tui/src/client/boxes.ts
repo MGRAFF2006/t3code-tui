@@ -92,6 +92,10 @@ export function openThread(
     seen: (upTo) => void act("seen", upTo),
     hidden: () => void act("hidden"),
     toggle: (key) => void act("toggle", key),
+    foldUpdates: (on) => {
+      watch.again([ref, on]);
+      void act("foldUpdates", on);
+    },
     loadEarlier: () => act("loadEarlier"),
     images: (key) => watch.call("images", [key]),
     detail: (key) => watch.call("detail", [key], { otherwise: null }),
@@ -247,6 +251,7 @@ const PASSED_ON = [
   "renameGroup",
   "colorGroup",
   "disbandGroup",
+  "suggestedScripts",
   "workflowRunsAbout",
   "setTags",
   "setTagFilter",

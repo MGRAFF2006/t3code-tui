@@ -44,6 +44,7 @@ import type { WorkflowAboutArea } from "./areas/workflows/about.ts";
 import type { GuideArea } from "./areas/guide/types.ts";
 import type { GroupArea } from "./areas/manage/groups.ts";
 import type { ScriptArea } from "./areas/scripts/types.ts";
+import type { ToolArea } from "./areas/tools/types.ts";
 import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
@@ -156,6 +157,12 @@ export interface ThreadRow extends ManagedRow {
   /** What its next turn runs with. */
   readonly model: ModelSelection;
   readonly modelLabel: string;
+  readonly createdAt: number;
+  /** The one T3's apps show in the row: an open one before a finished one, else the newest. As the machine last heard of it. */
+  readonly pullRequest: {
+    readonly number: number;
+    readonly state: "open" | "draft" | "merged" | "closed";
+  } | null;
   /** T3's activity time: the last message or run. A rename does not move it. */
   readonly updatedAt: number;
   /** When the person last wrote there or opened it. 0 when they never did. */
@@ -426,6 +433,11 @@ export interface ThreadHandle
   hidden(): void;
   /** Opens or closes a `fold`, `work` or `subagents` entry. */
   toggle(key: string): void;
+  /**
+   * Whether short words of the agent about subagents and pull requests go into the `fold` of their turn once a newer answer
+   * replaced them. Off until somebody turns it on, as in T3's apps. `toggle` of that fold shows them.
+   */
+  foldUpdates(on: boolean): void;
   /** Puts older entries in front. The entries already there keep their keys. Fails after some 5,000
    * entries. */
   loadEarlier(): Promise<Result>;
@@ -537,6 +549,7 @@ export interface T3Client
     GuideArea,
     GroupArea,
     ScriptArea,
+    ToolArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

@@ -74,6 +74,7 @@ type Actions = Omit<
   | "seen"
   | "hidden"
   | "toggle"
+  | "foldUpdates"
   | "loadEarlier"
   | "detail"
   | "proposedChange"

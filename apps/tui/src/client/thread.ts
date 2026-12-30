@@ -473,6 +473,10 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       loadWork(feed.toggle(fold));
       emit();
     },
+    foldUpdates: (on) => {
+      feed.foldUpdates(on);
+      emit();
+    },
     loadEarlier: async () => {
       if (loadingEarlier || !state.get().hasEarlier) return done;
       if ((projection()?.visibleTurnItems.length ?? 0) >= MAX_LOADED_ITEMS)

@@ -2,7 +2,7 @@ import type { ProjectScript } from "@t3tools/contracts/project";
 import { fail, type Simulation } from "../../fake-simulate.ts";
 import { createSignal, type Source } from "../../signal.ts";
 import type { Result } from "../../types.ts";
-import { freeId, moved, problemWith, saved, scriptOf } from "./list.ts";
+import { freeId, moved, problemWith, saved, scriptOf, suggestions } from "./list.ts";
 import type { ScriptArea, ScriptsState } from "./types.ts";
 
 const ok: Result = { ok: true };
@@ -28,11 +28,36 @@ const FIRST: ReadonlyArray<ProjectScript> = [
   },
 ];
 
+/** What the `t3.json` of the scoreboard offers. */
+const OFFERED = [
+  { name: "Lint", command: "pnpm lint", icon: "lint" },
+  {
+    name: "Prepare the board",
+    command: "cp .env.example .env\npnpm db:reset\npnpm seed -- --bouts 12",
+    icon: "configure",
+    runOnWorktreeCreate: true,
+    async: false,
+  },
+] as const;
+
 /** A machine with three scripts, and projects that use those until they get their own. */
 export function fakeScripts(simulation: Simulation): ScriptArea {
   const lists = new Map<string, ReadonlyArray<ProjectScript>>();
   const open = new Map<string, Source<ScriptsState>>();
   return {
+    suggestedScripts: (environmentId, projectId) =>
+      simulation.act("scripts.suggested", environmentId, () => ({
+        ok: true as const,
+        scripts:
+          projectId === "scoreboard"
+            ? suggestions(
+                OFFERED,
+                lists.get(`${environmentId}:${projectId}`) ??
+                  lists.get(`${environmentId}:`) ??
+                  FIRST,
+              )
+            : [],
+      })),
     scripts: (environmentId, projectId) => {
       const own = `${environmentId}:${projectId ?? ""}`;
       const machine = `${environmentId}:`;

@@ -33,6 +33,8 @@ const UNKNOWN: Failure = {
 export interface Watch<S> extends Signal<S> {
   readonly models: Signal<ReadonlyArray<ModelChoice>>;
   call<A>(method: string, args: ReadonlyArray<unknown>, lost?: Lost<A>): Promise<A>;
+  /** What to ask of a new worker from now on. */
+  again(args: ReadonlyArray<unknown>): void;
   /** The output of a terminal. A new listener takes the place of the last one. */
   listen(listener: (chunk: OutputChunk) => void): () => void;
   close(): void;
@@ -61,7 +63,7 @@ export interface Bridge {
 
 interface OpenWatch {
   readonly name: WatchedName;
-  readonly args: ReadonlyArray<unknown>;
+  args: ReadonlyArray<unknown>;
   readonly state: Source<object>;
   readonly models: Source<ReadonlyArray<ModelChoice>>;
   listener: ((chunk: OutputChunk) => void) | null;
@@ -232,6 +234,10 @@ export function createBridge(options: {
         subscribe: state.subscribe,
         models,
         call: (method, input, lost) => call(watch, method, input, lost),
+        again: (next) => {
+          const open = watches.get(watch);
+          if (open !== undefined) open.args = next;
+        },
         listen: (listener) => {
           const open = watches.get(watch);
           if (open === undefined) return () => {};

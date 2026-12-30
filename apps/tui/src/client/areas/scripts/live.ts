@@ -9,6 +9,8 @@ import {
 import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
 import type { ProjectScript } from "@t3tools/contracts/project";
 import type { ServerSettings, ServerSettingsPatch } from "@t3tools/contracts/settings";
+import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/t3ProjectFile";
+import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { clearProjectSettingsOverrides } from "@t3tools/shared/projectSettings";
 import * as Equal from "effect/Equal";
@@ -18,7 +20,7 @@ import { ask, type Asker } from "../../ask.ts";
 import { done, failure } from "../../errors.ts";
 import { createSignal, keep } from "../../signal.ts";
 import type { Result } from "../../types.ts";
-import { freeId, moved, problemWith, saved, scriptOf } from "./list.ts";
+import { freeId, moved, problemWith, saved, scriptOf, suggestions } from "./list.ts";
 import type { ScriptArea, Scripts, ScriptsState } from "./types.ts";
 
 const CATCH_UP_MS = 3_000;
@@ -27,6 +29,28 @@ const GONE = "This script is not there any more.";
 export function createScripts(services: Asker): ScriptArea {
   const { atoms, registry, hostLabel } = services;
   return {
+    suggestedScripts: async (environmentId, projectId) => {
+      const project = registry.get(atoms.projects.projectAtom({ environmentId, projectId }));
+      const settings = registry.get(atoms.server.configValueAtom(environmentId))?.settings;
+      if (!project || !settings) return failure(`${hostLabel(environmentId)} is still loading.`);
+      const read = await ask(
+        services,
+        atoms.requests.readFile,
+        environmentId,
+        { cwd: project.workspaceRoot, relativePath: T3_PROJECT_FILE_NAME, allowMissing: true },
+        `${T3_PROJECT_FILE_NAME} could not be read.`,
+      );
+      if (!read.ok) return read;
+      const { contents, exists, truncated } = read.value;
+      if (exists === false) return { ok: true, scripts: [] };
+      const file = truncated ? null : parseT3ProjectFile(contents);
+      return file === null
+        ? failure(`T3 does not understand the ${T3_PROJECT_FILE_NAME} of this project.`)
+        : {
+            ok: true,
+            scripts: suggestions(file.scripts ?? [], resolveProjectScripts(settings, project)),
+          };
+    },
     scripts: (environmentId, projectId): Scripts => {
       const configAtom = atoms.server.configValueAtom(environmentId);
       const sessionAtom = atoms.session.sessionStateAtom(environmentId);

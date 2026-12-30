@@ -1,6 +1,7 @@
 /** What a change makes of a list of scripts. T3 has these rules only in apps/web (`projectScripts.ts`). */
 import { MAX_SCRIPT_ID_LENGTH } from "@t3tools/contracts/keybindings";
 import type { ProjectScript } from "@t3tools/contracts/project";
+import type { T3ProjectFileScript } from "@t3tools/contracts/t3ProjectFile";
 import type { Script, ScriptInput } from "./types.ts";
 
 export const scriptOf = (script: ProjectScript): Script => ({
@@ -15,6 +16,31 @@ export const scriptOf = (script: ProjectScript): Script => ({
   previewUrl: script.previewUrl ?? null,
   opensPreview: script.autoOpenPreview === true,
 });
+
+/** The scripts of a `t3.json` the project does not have, by the rule of apps/web (`ProjectScriptsControl.tsx`). */
+export const suggestions = (
+  offered: ReadonlyArray<T3ProjectFileScript>,
+  have: ReadonlyArray<ProjectScript>,
+): ReadonlyArray<ScriptInput> =>
+  offered
+    .filter(
+      ({ name, command }) =>
+        !have.some(
+          (script) =>
+            script.command === command || script.name.toLowerCase() === name.toLowerCase(),
+        ),
+    )
+    .map((script) => ({
+      name: script.name,
+      command: script.command,
+      icon: script.icon ?? "play",
+      onWorktree: script.runOnWorktreeCreate ?? false,
+      agentWaits: script.runOnWorktreeCreate === true && script.async === false,
+      onSettle: script.runOnSettle ?? false,
+      stopOnSettle: script.stopOnSettle ?? false,
+      previewUrl: script.previewUrl ?? null,
+      opensPreview: script.previewUrl !== undefined && script.autoOpenPreview === true,
+    }));
 
 const stored = (id: string, input: ScriptInput): ProjectScript => {
   const previewUrl = input.previewUrl?.trim() || null;

@@ -44,6 +44,7 @@ const OPEN: {
   workflowRun: (client, environmentId, runId) => client.workflowRun(environmentId, runId),
   reviewGuide: (client, ref) => client.reviewGuide(ref),
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
+  tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,
@@ -52,7 +53,11 @@ const OPEN: {
   usage: (client, days, environmentIds) => client.usage(days, environmentIds),
   clone: (client, environmentId, source) => client.clone(environmentId, source),
   uploads: (client) => client.uploads,
-  thread: (client, ref) => client.open(ref),
+  thread: (client, ref, foldUpdates = false) => {
+    const thread = client.open(ref);
+    if (foldUpdates) thread.foldUpdates(true);
+    return thread;
+  },
   newThreadDefaults: (client, environmentId, projectId) =>
     boxed(client.newThreadDefaults(environmentId, projectId)),
   models: (client, environmentId, projectId) => boxed(client.modelsFor(environmentId, projectId)),

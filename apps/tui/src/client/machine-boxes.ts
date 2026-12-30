@@ -22,6 +22,7 @@ import type {
 import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Scripts, ScriptsState } from "./areas/scripts/types.ts";
+import type { Tools, ToolsState } from "./areas/tools/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
@@ -57,6 +58,7 @@ export const machineBoxes = (
   T3Client,
   | "settings"
   | "scripts"
+  | "tools"
   | "providers"
   | "signInAgent"
   | "usage"
@@ -279,6 +281,31 @@ export const machineBoxes = (
           locked: null,
         }),
         ["save", "remove", "move", "useMachines"],
+      ),
+    tools: (environmentId, projectId) =>
+      forward<ToolsState, Tools>(
+        bridge.watch<"tools", ToolsState>("tools", [environmentId, projectId], {
+          loading: true,
+          problem: null,
+          servers: [],
+          skills: [],
+          approvals: [],
+          serversLocked: null,
+          locked: null,
+        }),
+        [
+          "turnServer",
+          "turnSkill",
+          "followMachine",
+          "form",
+          "save",
+          "remove",
+          "signIn",
+          "finishSignIn",
+          "signOut",
+          "forgetApproval",
+        ],
+        ["refresh"],
       ),
     providers: (environmentId) =>
       forward<ProvidersState, Providers>(

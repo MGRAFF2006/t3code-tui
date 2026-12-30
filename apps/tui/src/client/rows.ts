@@ -38,6 +38,7 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { ListedAtom } from "./areas/settled/live.ts";
+import { shownPullRequest } from "./areas/pulls/rows.ts";
 import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
@@ -330,6 +331,8 @@ export function createOverviewAtom(input: {
           get(atoms.server.providersValueAtom(thread.environmentId)) ?? [],
           thread.modelSelection,
         ),
+        createdAt: time(thread.createdAt) ?? 0,
+        pullRequest: shownPullRequest(thread.source.pullRequests),
         updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
         usedAt: threadRecentUse(threadSearchRecency(thread)),
         runningSince:

@@ -10,6 +10,7 @@ import {
   canResolvePullRequestThread,
 } from "@t3tools/client-runtime/pull-request-editing";
 import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
+import { resolveThreadCurrentPullRequestLink } from "@t3tools/client-runtime/thread-pull-requests";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   PullRequestAction,
@@ -23,6 +24,7 @@ import {
 import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
+import type { ThreadRow } from "../../types.ts";
 import type {
   Discussed,
   LinkedPullRequest,
@@ -184,6 +186,18 @@ export function pullRequestDetails(
 }
 
 /** Links keep a snapshot of the pull request, so they show without asking the forge. */
+/** The one T3's apps show in the row of a thread. */
+export function shownPullRequest(
+  links: ReadonlyArray<ThreadPullRequestLink> | undefined,
+): ThreadRow["pullRequest"] {
+  const link = resolveThreadCurrentPullRequestLink(links ?? []);
+  if (link == null) return null;
+  const { number, snapshot } = link;
+  // One that was linked just now is not looked at yet; T3 calls it open until then.
+  const state = snapshot?.state ?? "open";
+  return { number, state: state === "open" && snapshot?.isDraft === true ? "draft" : state };
+}
+
 export const linkedPullRequests = (
   links: ReadonlyArray<ThreadPullRequestLink> | undefined,
   environmentId: EnvironmentId,

@@ -24,6 +24,28 @@ import {
 } from "@t3tools/shared/paletteSearch";
 import type { FoundTitle, SearchPlace } from "./types.ts";
 
+const SPELLINGS: Readonly<Record<string, string>> = { ae: "a", oe: "o", ue: "u", ss: "ß" };
+/** More words than this are not tried in every mix. */
+const MIXED_WORDS = 3;
+
+/**
+ * What a query can also mean to somebody whose keyboard has no umlauts: "groesse" finds "Größe". T3 folds "ö" to "o" and
+ * knows nothing of "oe". Each word can be meant either way, "messe" is not "meße". The query itself comes first.
+ */
+export function readings(folded: string): ReadonlyArray<string> {
+  let found = [""];
+  let mixed = 0;
+  for (const word of folded.split(" ")) {
+    const other = word.replaceAll(/[aou]e|ss/gu, (letters) => SPELLINGS[letters]!);
+    const ways = other === word || mixed === MIXED_WORDS ? [word] : [word, other];
+    if (ways.length > 1) mixed += 1;
+    found = found.flatMap((before) =>
+      ways.map((way) => (before === "" ? way : `${before} ${way}`)),
+    );
+  }
+  return found;
+}
+
 export interface Ordered<T> {
   readonly hits: ReadonlyArray<{
     readonly thread: T;
@@ -82,9 +104,15 @@ export function orderThreads<T>(input: {
     ),
   );
 
-  const titles = rankSearchItems(threads, (thread, { typos }) =>
-    scoreThreadSearch(folded, subjectOf(thread), now, { typos: typos && !fits }),
-  );
+  const meant = readings(folded);
+  const titles = rankSearchItems(threads, (thread, { typos }) => {
+    const subject = subjectOf(thread);
+    for (const reading of meant) {
+      const match = scoreThreadSearch(reading, subject, now, { typos: typos && !fits });
+      if (match !== null) return match;
+    }
+    return null;
+  });
   // The open thread does not decide where the threads stand among the commands.
   const best = titles.find(({ item }) => keyOf(item) !== open)?.match;
   const named: Array<string> = [];
