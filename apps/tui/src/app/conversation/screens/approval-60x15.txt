@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   I have changed the pattern in `check-backup.sh`. To
+   prove it I need one real run against the backup host.
+
+ ! Pending Approval  Run this command? ─────────────────────
+ $ ssh backup 'zfs list -H -t snapshot -o name tank |
+   ./check-backup.sh --since 2026-12-27 --strict'
+   in ~/homelab, on proxmox
+
+   y  Approve
+   a  Always allow this session
+   n  Decline
+ Waiting for you, 11m ────────────────────────── ↑ 13 lines
+ ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   Esc read     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+                                 ddddddddddddddddd
+
+
+ bbbbbbbbbbbbbbbbbb                    eeeeeeeeeeeeeeeeeeeee
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   cccccccccccccccccccccccc
+
+   aaa
+   aaa
+   aaa
+ ffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeee cccccccccc
+ e ccccccccccccccccccccccccccccccccccccccccc
+ aaaaaccccccc   aaacccccccccccccc   aaaccccc     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  code
+e  rule
+f  needs

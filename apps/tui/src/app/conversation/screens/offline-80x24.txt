@@ -1,0 +1,63 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard                   offline
+──────────────────────────────────────────────────────────────────── ↑ 16 lines
+   Fixed. The drift came from `useMatchClock`: it counted ticks, and the
+   browser sends fewer of them while the tab is in the background. It now
+   stores when the clock started:
+
+     const now = pausedAt ?? performance.now();
+     return Math.max(0, limit - (now - startedAt));  // ms
+
+   Case                     Before   After
+   ───────────────────────────────────────
+   Pause of 5 s             +0.4 s   0.0 s
+   Tab in background        +1.1 s   0.0 s
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+   All 41 clock tests pass, and the shortcuts are untouched.
+
+ ± Changed 2 files  +42 −11                                             ^D diff
+
+ ❯ Zeig die Restzeit auch auf dem großen Display.                  not sent yet
+
+ ○ Reconnecting to homelab-dev ───────────────────────────── last contact 21:00
+ ❯ Keep writing. Messages are sent when homelab-dev is back.
+ Enter send later   ^R try now   Esc read   ^D diff             ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                   ccccccc
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+                              eeeeeeeeeeeeeee
+
+          aaaaaaaaaaaaaaaaaaaaaa
+
+     fffff
+     ffffff                                          ggggg
+
+   aaaa                     aaaaaa   aaaaa
+   ddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+ b                  hhhhiii                                             bbbbbbb
+
+ b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                  jjjjjjjjjjjj
+
+ jjjjjjjjjjjjjjjjjjjjjjjjjjjjj ddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbb
+ k bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbbbbbb   aabbbbbbbb   aaabbbbb   aabbbbb             aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  woke bold
+d  rule
+e  code
+f  keyword
+g  comment
+h  added
+i  removed
+j  woke
+k  accent bold

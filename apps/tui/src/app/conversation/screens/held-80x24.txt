@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 18 lines
+   stores when the clock started:
+
+     const now = pausedAt ?? performance.now();
+     return Math.max(0, limit - (now - startedAt));  // ms
+
+   Case                     Before   After
+   ───────────────────────────────────────
+   Pause of 5 s             +0.4 s   0.0 s
+   Tab in background        +1.1 s   0.0 s
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+   All 41 clock tests pass, and the shortcuts are untouched.
+
+ ❯ Zeig die Restzeit auch auf dem großen Display.                      not sent
+   homelab did not answer. Sending again cannot send it twice.
+
+▎❯ Danach bitte die Shido-Anzeige prüfen.                                queued
+ ❯ Then update the changelog.                                            queued
+
+ Stopped. 2 queued messages wait ────────────────── Opus 5.5, High, Full access
+ ❯ A new message starts the queue again too
+ ^R resume   Enter send now   e edit   x remove   Esc threads        ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+          aaaaaaaaaaaaaaaaaaaaaa
+
+     eeeee
+     eeeeee                                          fffff
+
+   aaaa                     aaaaaa   aaaaa
+   ddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                      gggggggg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+hb bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                bbbbbb
+ b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
+
+ iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  keyword
+f  comment
+g  failed
+h  accent
+i  woke

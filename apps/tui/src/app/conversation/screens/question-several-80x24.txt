@@ -1,0 +1,63 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+ ❯ Put the training times on the start page, sorted by day. Kinder,       13:55
+   Jugend und Erwachsene getrennt.
+
+ ▸ Read 9 files, ran 1 command                                    13:55     51s
+
+   The times are already in `content/training.json`, so the page needs no new
+   data. The dates are written in three different ways across the site, and I
+   would like to use one of them everywhere.
+
+ ? Awaiting Input  2 of 3 ──────────────────────────────────────────────────────
+   Which groups get their own colour?
+
+   1  ✓ Kinder
+   2    Jugend
+▎  3  ✓ Erwachsene
+
+ Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
+ ❯ Ask anything. @ files, $ skills, / commands
+ 1 2 3 choose   Enter next   Tab write instead   Esc read            ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       bbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbb                                    bbbbbbbbbbbbb
+
+                            eeeeeeeeeeeeeeeeeeeeeee
+
+
+
+ ccccccccccccccccbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+   aaaf aaaaaa
+   aaa
+ghhiiijhiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+ kkkkkkkkkkkkkkkkkkk dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaaaabbbbb   aaabbbbbbbbbbbbbb   aaabbbbb            abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  code
+f  done bold
+g  accent on marked
+h  text on marked
+i  text bold on marked
+j  done bold on marked
+k  needs

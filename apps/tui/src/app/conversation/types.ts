@@ -2,6 +2,7 @@
 import type { MessageId } from "@t3tools/contracts/baseSchemas";
 import type { Host, ThreadHandle, ThreadRef, ThreadRow } from "../../client/types.ts";
 import type { App, Page } from "../types.ts";
+import type { KnownAgents } from "./agents.ts";
 import type { Box } from "./box.ts";
 import type { Find } from "./find.ts";
 import type { Opens } from "./opens.ts";
@@ -66,16 +67,6 @@ export const CONVERSATION_PLACES = {
 } as const;
 export type Where = keyof typeof CONVERSATION_PLACES;
 
-/** The files a turn changed, or a word about why they are not there. */
-export type DiffFiles =
-  | string
-  | ReadonlyArray<{
-      readonly verb: string;
-      readonly path: string;
-      readonly additions: number;
-      readonly deletions: number;
-    }>;
-
 /** The parts of an open conversation, for the modules that act on several of them. */
 export interface Desk {
   readonly app: App;
@@ -86,6 +77,7 @@ export interface Desk {
   readonly requests: Requests;
   readonly opens: Opens;
   readonly find: Find;
+  readonly agents: KnownAgents;
   readonly where: () => Where;
   readonly go: (where: Where) => void;
   readonly row: () => ThreadRow | null;

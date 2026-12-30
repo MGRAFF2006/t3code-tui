@@ -1,0 +1,61 @@
+80x24, cursor 48,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 18 lines
+   clock started and work out the rest from that:
+
+     const now = pausedAt ?? performance.now();
+     return Math.max(0, limit - (now - startedAt));  // ms
+
+   Case                     Before   After
+   ───────────────────────────────────────
+   Pause of 5 s             +0.4 s   0.0 s
+   Tab in background        +1.1 s   0.0 s
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+ ▾ Changed 2 files, running 1 command                             20:59     29s
+     Edited  src/clock/useMatchClock.ts                                    0.2s
+     Edited  src/clock/useMatchClock.test.ts                               0.3s
+   $ Running vp test run src/clock --reporter=dot                           17s
+
+ ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem               queued
+   Seitenwechsel stimmt.
+
+ ● Working 2m 19s ───────────────────────────────── Opus 5.5, High, Full access
+ ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff        ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+   aaaaaaaaaaaaa
+
+     eeeee
+     eeeeee                                          fffff
+
+   aaaa                     aaaaaa   aaaaa
+   ddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                             bbbbbbbbbbbbb
+     bbbbbbbb                                                              bbbb
+     bbbbbbbb                                                              bbbb
+   g bbbbbbbb                                                               bbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb               bbbbbb
+   bbbbbbbbbbbbbbbbbbbbb
+
+ hhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ i
+ aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb        aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  keyword
+f  comment
+g  running
+h  working
+i  accent bold

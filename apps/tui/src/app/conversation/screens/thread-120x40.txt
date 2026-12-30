@@ -1,0 +1,98 @@
+120x40, cursor 91,38
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 2 lines
+▎  Golden score timer drifts after…   now │
+   Größere Anzeige für 日本語 names…   1h │ ▸ Worked for 1m 20s                                                   13:42
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │   Done. The buttons are covered in `controls.test.ts`, both by mouse and by
+ ○ Watch the restore run               5m │   keyboard.
+ ○ Nightly backup check fails on pr…  43m │
+ ○ Plan the switch to ZFS mirrors      2d │ ± Changed 1 file  +58 −0                                            ^D diff
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+                                          │   second off. Find out why and fix it. Leave the operator shortcuts
+ ▸ 1 snoozed   ▸ 61 settled               │   as they are.
+                                          │
+                                          │ ▸ Read 6 files, ran 2 commands                                14:02     38s
+                                          │
+                                          │   The drift comes from `useMatchClock`. It counts ticks, and the browser
+                                          │   sends fewer of them while the tab is in the background. I will store when
+                                          │   the clock started and work out the rest from that:
+                                          │
+                                          │     const now = pausedAt ?? performance.now();
+                                          │     return Math.max(0, limit - (now - startedAt));  // ms
+                                          │
+                                          │   Case                     Before   After
+                                          │   ───────────────────────────────────────
+                                          │   Pause of 5 s             +0.4 s   0.0 s
+                                          │   Tab in background        +1.1 s   0.0 s
+                                          │   Golden score, 3 pauses   +0.9 s   0.0 s
+                                          │
+                                          │ ▾ Changed 2 files, running 1 command                          20:59     29s
+                                          │     Edited  src/clock/useMatchClock.ts                                 0.2s
+                                          │     Edited  src/clock/useMatchClock.test.ts                            0.3s
+                                          │   $ Running vp test run src/clock --reporter=dot                        17s
+                                          │
+                                          │ ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem            queued
+                                          │   Seitenwechsel stimmt.
+                                          │
+──────────────────────────────────────────│ ● Working 2m 19s ────────────────────────────── Opus 5.5, High, Full access
+ scoreboard  fix/golden-score             │ ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                     ^K all commands
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
+d                                     ddd c
+   ddddddddddddddddddddddddddddddddd   dd c d ddddddddddddddddd                                                   ddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                    ffffffffffffffffff
+ g ddddddddddddddddddddd               dd c
+ g ddddddddddddddddddddddddddddddddd  ddd c
+ g dddddddddddddddddddddddddddddd      dd c d                 hhhhii                                            ddddddd
+   ddddddddddddddddddddddddddddddddd   dd c
+ g dddddddddddddddddddddddd            dd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ ddddddddddd   dddddddddddd               c   aaaaaaaaaaaa
+                                          c
+                                          c d dddddddddddddddddddddddddddd                                ddddddddddddd
+                                          c
+                                          c                        fffffffffffffff
+                                          c                                                                        aaaa
+                                          c   aaaaaaaaaaaaaaaaa
+                                          c
+                                          c     jjjjj
+                                          c     jjjjjj                                          kkkkk
+                                          c
+                                          c   aaaa                     aaaaaa   aaaaa
+                                          c   ccccccccccccccccccccccccccccccccccccccc
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c d dddddddddddddddddddddddddddddddddd                          ddddddddddddd
+                                          c     dddddddd                                                           dddd
+                                          c     dddddddd                                                           dddd
+                                          c   l dddddddd                                                            ddd
+                                          c
+                                          c d ddddddddddddddddddddddddddddddddddddddddddddddddddddddd            dddddd
+                                          c   ddddddddddddddddddddd
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc mmmmmmmmmmmmmmmm cccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd
+           dddddddddddddddddd             c n
+ aaaaadddddd   aadddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd                     aaddddddddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  code
+g  quiet bold
+h  added
+i  removed
+j  keyword
+k  comment
+l  running
+m  working
+n  accent bold

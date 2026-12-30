@@ -182,6 +182,10 @@ export function createSending(desk: Desk): Sending {
         go((text) => handle.redirect(text, shown));
         return;
       }
+      if (handle.get().parent?.readOnly) {
+        app.fail("This agent takes no messages. Write to the parent thread.");
+        return;
+      }
       const delivery = deliver(how);
       go((text) => handle.send(text, delivery));
     },

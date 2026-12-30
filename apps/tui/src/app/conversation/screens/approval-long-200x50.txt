@@ -1,0 +1,112 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 2 lines ──────────────────
+▎! Golden score timer drifts afte…  scoreboard      11m │
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ▸ Read 4 files, ran 7 commands                                                               03:12  2m 05s
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                    The check compares snapshot names, and the new ZFS version writes them with a time zone. Two snapshots
+ ○ Watch the restore run            homelab          5m │                    are therefore reported as missing although they exist:
+ ○ Nightly backup check fails on…   homelab         43m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    - `tank/vm@auto-2026-12-28_0300_CET`
+   Move member list to server ren…  judo-club-site   2h │                    - `tank/media@auto-2026-12-28_0300_CET`
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │                    I have changed the pattern in `check-backup.sh`. To prove it I need one real run against the backup
+ ▸ 1 snoozed   ▸ 61 settled                             │                    host.
+                                                        │
+                                                        │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────── ↓ 13 more lines  Space ──────────────────
+                                                        │                  $ step 1 --quiet && \
+                                                        │                    step 2 --quiet && \
+                                                        │                    step 3 --quiet && \
+                                                        │                    step 4 --quiet && \
+                                                        │                    step 5 --quiet && \
+                                                        │                    step 6 --quiet && \
+                                                        │                    step 7 --quiet && \
+                                                        │                    step 8 --quiet && \
+                                                        │                    step 9 --quiet && \
+                                                        │                    step 10 --quiet && \
+                                                        │                    step 11 --quiet && \
+                                                        │                    step 12 --quiet && \
+                                                        │                    step 13 --quiet && \
+                                                        │                    step 14 --quiet && \
+                                                        │                    step 15 --quiet && \
+                                                        │                    step 16 --quiet && \
+                                                        │                    step 17 --quiet && \
+                                                        │                    step 18 --quiet && \
+                                                        │                    step 19 --quiet && \
+                                                        │                    step 20 --quiet && \
+                                                        │                    step 21 --quiet && \
+                                                        │                    step 22 --quiet && \
+                                                        │                    step 23 --quiet && \
+                                                        │                    step 24 --quiet && \
+                                                        │                    step 25 --quiet && \
+                                                        │                    step 26 --quiet && \
+                                                        │                    step 27 --quiet && \
+                                                        │                    step 28 --quiet && \
+                                                        │
+                                                        │                    y  Approve
+                                                        │                    a  Always allow this session
+                                                        │                    n  Decline
+────────────────────────────────────────────────────────│───────────────── Waiting for you, 11m ───────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+ scoreboard  Pending Approval  fix/golden-score         │                  ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                  d dddddddddddddddddddddddddddd                                                               ddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ f ddddddddddddddddddddd            ddddddd          dd c
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c                    ddgggggggggggggggggggggggggggggggggg
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    ddggggggggggggggggggggggggggggggggggggg
+ f dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c                                                  ggggggggggggggggg
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        cccccccccccccccccc eeeeeeeeeeeeeeeeee                    ccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhaaaaaaa cccccccccccccccccc
+                                                        c                  d aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c
+                                                        c                    aaa
+                                                        c                    aaa
+                                                        c                    aaa
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+           hhhhhhhhhhhhhhhhhhdddddddddddddddddd         c                  c ddddddddddddddddddddddddddddddddddddddddd
+ aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                                                                                                     addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  quiet bold
+g  code
+h  needs

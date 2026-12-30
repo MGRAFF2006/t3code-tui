@@ -1,0 +1,41 @@
+60x15, cursor 48,13
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   Pause of 5 s             +0.4 s   0.0 s
+   Tab in background        +1.1 s   0.0 s
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+ ▾ Changed 2 files, running 1 command         20:59     29s
+     Edited  src/clock/useMatchClock.ts                0.2s
+     Edited  src/clock/useMatchClock.test.ts           0.3s
+   $ Running vp test run src/clock --reporter=dot       17s
+
+ ❯ Danach bitte auch prüfen, ob die Shido-Anzeige    queued
+   nach dem Seitenwechsel stimmt.
+ ● Working 2m 19s ────────────────────────────── ↑ 27 lines
+ ❯ Zeig die Restzeit auch auf dem großen Display
+ Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+
+
+
+
+ c cccccccccccccccccccccccccccccccccc         ccccccccccccc
+     cccccccc                                          cccc
+     cccccccc                                          cccc
+   d cccccccc                                           ccc
+
+ c cccccccccccccccccccccccccccccccccccccccccccccc    cccccc
+   cccccccccccccccccccccccccccccc
+ eeeeeeeeeeeeeeee ffffffffffffffffffffffffffffff cccccccccc
+ g
+ aaaaacccccc   aacccccc   aaaaccccc   aaaccccc   aaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  running
+e  working
+f  rule
+g  accent bold

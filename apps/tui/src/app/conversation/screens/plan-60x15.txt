@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+
+ ≡ Move to mirrors                                    15:12
+
+   1. Buy two more 8 TB disks
+   2. Create `tank2` from two mirrors
+   3. Send every dataset with `zfs send -R`
+   4. Swap the names and keep the old pool for a week
+
+ ≡ Plan Ready ──────────────────────────────────────────────
+   1  Implement
+   2  Implement in a new thread
+ Waiting for you ──────────────────────────────── ↑ 3 lines
+ ❯ Tab to say what to change
+ 1 2 answer   Esc read                           ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+
+ d aaaaaaaaaaaaaaa                                    ccccc
+
+   ccc
+   ccc       eeeeeee
+   ccc                        eeeeeeeeeeeee
+   ccc
+
+ bbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffffffffff
+   aaa
+   aaa
+ ddddddddddddddd ffffffffffffffffffffffffffffffff ccccccccc
+ f ccccccccccccccccccccccccc
+ aaaccccccc   aaaccccc                           accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  needs
+e  code
+f  rule

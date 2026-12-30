@@ -432,7 +432,7 @@ export const held = (): Scene =>
       entry("queued", "14:07", { text: "Danach bitte die Shido-Anzeige prüfen." }),
       entry("queued", "14:08", { text: "Then update the changelog." }),
     ],
-    { thread: { queuePaused: true } },
+    { thread: { queuePaused: true, resumable: "queue" } },
   );
 
 export const offline = (): Scene =>

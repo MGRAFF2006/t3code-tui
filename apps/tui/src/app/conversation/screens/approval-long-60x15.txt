@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   prove it I need one real run against the backup host.
+ ! Pending Approval  Run this c… ─── ↓ 36 more lines  Space
+ $ step 1 --quiet && \
+   step 2 --quiet && \
+   step 3 --quiet && \
+   step 4 --quiet && \
+   step 5 --quiet && \
+
+   y  Approve
+   a  Always allow this session
+   n  Decline
+ Waiting for you, 11m ────────────────────────── ↑ 14 lines
+ ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   Esc read     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+
+ bbbbbbbbbbbbbbbbbb              ddd eeeeeeeeeeeeeeeaaaaaaa
+ c aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+
+   aaa
+   aaa
+   aaa
+ eeeeeeeeeeeeeeeeeeee dddddddddddddddddddddddddd cccccccccc
+ d ccccccccccccccccccccccccccccccccccccccccc
+ aaaaaccccccc   aaacccccccccccccc   aaaccccc     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  needs

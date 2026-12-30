@@ -1,0 +1,112 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▎≡ Golden score timer drifts afte…  scoreboard      now │
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                  ❯ Plan the migration to mirrored vdevs.                                                              15:10
+                                                        │
+                                                        │                  ▸ Worked for 1m 40s                                                                                  15:12
+                                                        │
+                                                        │                  ≡ Move to mirrors                                                                                    15:12
+                                                        │
+                                                        │                    1. Buy two more 8 TB disks
+                                                        │                    2. Create `tank2` from two mirrors
+                                                        │                    3. Send every dataset with `zfs send -R`
+                                                        │                    4. Swap the names and keep the old pool for a week
+                                                        │
+                                                        │───────────────── ≡ Plan Ready ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                        │                    1  Implement
+                                                        │                    2  Implement in a new thread
+                                                        │
+────────────────────────────────────────────────────────│───────────────── Waiting for you ────────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+ scoreboard  Plan Ready  fix/golden-score               │                  ❯ Tab to say what to change
+ 1 2 answer   Tab say what to change   Esc read                                                                                                                                              ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ f ddddddddddddddddddddd            ddddddd          dd c
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+ f dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                              ddddd
+                                                        c
+                                                        c                  d ddddddddddddddddd                                                                                  ddddd
+                                                        c
+                                                        c                  g aaaaaaaaaaaaaaa                                                                                    ddddd
+                                                        c
+                                                        c                    ddd
+                                                        c                    ddd       hhhhhhh
+                                                        c                    ddd                        hhhhhhhhhhhhh
+                                                        c                    ddd
+                                                        c
+                                                        cccccccccccccccccc eeeeeeeeeeee cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                                        c                    aaa
+                                                        c                    aaa
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ggggggggggggggg cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+           ggggggggggggdddddddddddddddddd               c                  c ddddddddddddddddddddddddd
+ aaaddddddd   aaaddddddddddddddddddd   aaaddddd                                                                                                                                              addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  quiet bold
+g  needs
+h  code

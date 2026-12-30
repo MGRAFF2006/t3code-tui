@@ -11,13 +11,15 @@ import type { Desk, MarkedActs } from "./types.ts";
 const BACK_MS = 4_000;
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
 
-export interface Contact {
-  /** When the machine was last there, once it is gone. */
-  readonly lostAt: () => number | null;
-  readonly backAt: () => number | null;
+export interface Around {
+  readonly width: number;
+  /** When the machine came back. */
+  readonly backAt: number | null;
+  /** Lines above the screen that no other place mentions. */
+  readonly above: number;
 }
 
-export function statusOf(desk: Desk, sending: Sending, contact: Contact, width: number): Status {
+export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }: Around): Status {
   const { app, handle, box, requests, find } = desk;
   const thread = handle.get();
   const now = app.clock.now();
@@ -27,6 +29,7 @@ export function statusOf(desk: Desk, sending: Sending, contact: Contact, width: 
   }
   const { model, modelLabel, runtimeMode, interactionMode } = thread.settings;
   const settings = (): ReadonlyArray<Span> => {
+    if (above > 0) return [quiet(`↑ ${count(above, "line")}`)];
     // In a narrow terminal what waits is worth more than the name of the model.
     if (width <= (requests.current() ? 70 : 50) || modelLabel === "") return [];
     const choice = width > 70 ? choiceFor(handle.models.get(), model) : null;
@@ -58,17 +61,16 @@ export function statusOf(desk: Desk, sending: Sending, contact: Contact, width: 
           ? `Connecting to ${machine.label}`
           : machine.phase === "offline"
             ? `${machine.label} is offline`
-            : `Reconnecting to ${machine.label}`;
-    const lost = contact.lostAt();
+            : `Reconnecting to ${machine.label}${machine.retryAt !== null && machine.retryAt > now ? `, next try in ${running(now, machine.retryAt)}` : ""}`;
+    const lost = machine.lastContact;
     return {
       left: [icon("offline", { ink: "woke" }), inked(` ${words}`, "woke")],
       right: lost !== null && width > 70 ? [quiet(`last contact ${clockTime(lost)}`)] : settings(),
     };
   }
   const left = (): ReadonlyArray<Span> => {
-    const back = contact.backAt();
     if (thread.problem) return [inked(thread.problem, "woke")];
-    if (back !== null && now - back < BACK_MS) return [inked("Back", "done")];
+    if (backAt !== null && now - backAt < BACK_MS) return [inked("Back", "done")];
     if (requests.current()?.kind === "plan") return [inked("Waiting for you", "needs")];
     if (requests.current())
       return [inked(`Waiting for you, ${age(desk.row()?.updatedAt ?? now, now)}`, "needs")];
@@ -100,6 +102,7 @@ export function placeholderOf(desk: Desk): string {
   if (mode !== null) return "";
   const request = requests.current();
   const machine = desk.host();
+  if (handle.get().parent?.readOnly) return "Write to the parent thread, Esc goes there";
   if (machine && desk.away())
     return `Keep writing. Messages are sent when ${machine.label} is back.`;
   if (request?.kind === "approval")
@@ -118,12 +121,7 @@ export function placeholderOf(desk: Desk): string {
   return PLACEHOLDER;
 }
 
-export function hintsOf(
-  desk: Desk,
-  acts: MarkedActs,
-  suggests: boolean,
-  isChild: boolean,
-): ReadonlyArray<HintEntry> {
+export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): ReadonlyArray<HintEntry> {
   const { handle, box, requests } = desk;
   const request = requests.current();
   const where = desk.where();
@@ -167,9 +165,9 @@ export function hintsOf(
     ];
   }
   if (where === "read") {
-    const { queuePaused } = handle.get();
+    const { resumable } = handle.get();
     return [
-      ...(queuePaused || desk.away() ? ["app.goOn"] : []),
+      ...(resumable !== null || desk.away() ? ["app.goOn"] : []),
       ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
       ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
       "message.edit",
@@ -177,7 +175,7 @@ export function hintsOf(
       ...(acts.copy ? ["page.copy"] : []),
       ...(acts.edit === null && acts.remove === null ? ["thread.settle"] : []),
       { id: "page.other", label: request ? "answer" : "write" },
-      { id: "page.back", label: isChild ? "parent thread" : "threads" },
+      { id: "page.back", label: handle.get().parent ? "back" : "threads" },
       "turn.openAll",
       { id: "page.jump", label: "your messages" },
       "app.stop",
@@ -186,11 +184,12 @@ export function hintsOf(
   return [
     "box.send",
     "box.other",
-    ...(desk.away() ? ["app.goOn"] : []),
+    ...(desk.away() || handle.get().resumable !== null ? ["app.goOn"] : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request
       ? [{ id: "page.other", label: box.isEmpty() ? "answer" : "back to the request" }, "app.stop"]
       : ["app.stop", { id: "page.back", label: "read" }]),
+    "page.diff",
     "app.options",
     "box.newLine",
     ...(handle.get().running ? [] : ["app.new"]),

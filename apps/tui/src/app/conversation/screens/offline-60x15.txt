@@ -1,0 +1,42 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Golden score timer drifts after a pause            offline
+   Pause of 5 s             +0.4 s   0.0 s
+   Tab in background        +1.1 s   0.0 s
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+   All 41 clock tests pass, and the shortcuts are
+   untouched.
+
+ ± Changed 2 files  +42 −11                         ^D diff
+
+ ❯ Zeig die Restzeit auch auf dem großen       not sent yet
+   Display.
+ ○ Reconnecting to homelab-dev ───────────────── ↑ 27 lines
+ ❯ Keep writing. Messages are sent when homelab-dev is bac…
+ Enter send later   ^R try now   Esc read   ^D diff
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa            bbbbbbb
+
+
+
+
+
+
+
+ c                  ddddeee                         ccccccc
+
+ c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       ffffffffffff
+   aaaaaaaa
+ fffffffffffffffffffffffffffff ggggggggggggggggg cccccccccc
+ h cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ aaaaaccccccccccc   aacccccccc   aaaccccc   aaccccc
+------------------------------------------------------------
+a  text bold
+b  woke bold
+c  quiet
+d  added
+e  removed
+f  woke
+g  rule
+h  accent bold

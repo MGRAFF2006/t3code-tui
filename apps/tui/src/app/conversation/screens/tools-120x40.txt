@@ -1,0 +1,95 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Golden score timer drifts after a pause   scoreboard          2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+▎  Golden score timer drifts after…   now │
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │ ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a  14:02
+                                          │   second off. Find out why and fix it.
+                                          │
+                                          │ ▾ Worked for 2m 31s                                                   14:05
+                                          │
+                                          │ ▾ Read 6 files, ran 2 commands                                14:02     38s
+                                          │▎    Thought The clock may depend on requestAnimationFrame              6.1s
+                                          │     Read    src/clock/useMatchClock.ts                                 0.1s
+                                          │     Read    src/clock/useMatchClock.test.ts and 4 more                 0.4s
+                                          │   ✗ Ran     vp test run src/clock                                       21s
+                                          │             FAIL  useMatchClock > keeps time over a pause
+                                          │             expected 175000 to be 175412
+                                          │             … 38 more lines, Enter opens them
+                                          │     Ran     git log --oneline -5 -- src/clock                          0.1s
+                                          │
+                                          │   The drift comes from `useMatchClock`. I will store when the clock
+                                          │   started.
+                                          │
+                                          │ ▸ Changed 2 files, ran 1 command                              14:04     52s
+                                          │
+                                          │   Fixed. All 41 clock tests pass, and the shortcuts are untouched.
+                                          │
+                                          │ ± Changed 2 files  +42 −11                                          ^D diff
+                                          │
+──────────────────────────────────────────│──────────────────────────────────────────────── Opus 5.5, High, Full access
+ scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   c copy   s settle   Tab write   Esc threads   a open all   n p your messages         ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+d                                     ddd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ f ddddddddddddddddddddd               dd c
+ f ddddddddddddddddddddddddddddddddd  ddd c
+ f dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ f dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddddd
+                                          c   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                          c
+                                          c d ddddddddddddddddd                                                   ddddd
+                                          c
+                                          c d dddddddddddddddddddddddddddd                                ddddddddddddd
+                                          cg    dddddddd                                                           dddd
+                                          c     dddddddd                                                           dddd
+                                          c     dddddddd                                                           dddd
+                                          c   h dddddddd                                                            ddd
+                                          c             hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+                                          c             dddddddddddddddddddddddddddd
+                                          c             ddddddddddddddddddddddddddddddddd
+                                          c     dddddddd                                                           dddd
+                                          c
+                                          c                        iiiiiiiiiiiiiii
+                                          c
+                                          c
+                                          c d dddddddddddddddddddddddddddddd                              ddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c d                  jjjjkkk                                          ddddddd
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd
+           dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaaddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd         addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  quiet bold
+g  accent
+h  failed
+i  code
+j  added
+k  removed

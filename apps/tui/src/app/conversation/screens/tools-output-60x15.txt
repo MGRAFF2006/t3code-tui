@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+▎  ✗ Ran     vp test run src/clock                      21s
+▎    FAIL  useMatchClock > keeps time over a pause
+▎    expected 175000 to be 175412
+▎        at clock.ts:1:7
+▎        at clock.ts:2:7
+▎        at clock.ts:3:7
+▎        at clock.ts:4:7
+▎        at clock.ts:5:7
+▎        at clock.ts:6:7
+▎        at clock.ts:7:7
+▎        at clock.ts:8:7
+ ↓ 41 more, End for latest ───────────────────── ↑ 10 lines
+ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter close   c copy   Esc threads    ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+d  e cccccccc                                           ccc
+d    ccccccccccccccccccccccccccccccccccccccccccccc
+d    cccccccccccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+d    ccccccccccccccccccc
+ ccccccccccccccccccccccccc fffffffffffffffffffff cccccccccc
+ f ccccccccccccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaacccccc   accccc   aaacccccccc    accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  failed
+f  rule

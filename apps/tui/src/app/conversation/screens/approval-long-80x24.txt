@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 12 lines
+   I have changed the pattern in `check-backup.sh`. To prove it I need one real
+   run against the backup host.
+
+ ! Pending Approval  Run this command? ───────────────── ↓ 30 more lines  Space
+ $ step 1 --quiet && \
+   step 2 --quiet && \
+   step 3 --quiet && \
+   step 4 --quiet && \
+   step 5 --quiet && \
+   step 6 --quiet && \
+   step 7 --quiet && \
+   step 8 --quiet && \
+   step 9 --quiet && \
+   step 10 --quiet && \
+   step 11 --quiet && \
+
+   y  Approve
+   a  Always allow this session
+   n  Decline
+ Waiting for you, 11m ───────────────────────────── Opus 5.5, High, Full access
+ ❯ Tab to decline and say what to do instead
+ y a n answer   Tab write instead   ^C^C stop   Esc read             ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+                                 eeeeeeeeeeeeeeeee
+
+
+ cccccccccccccccccc                    ddddddddddddddddd fffffffffffffffaaaaaaa
+ b aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+
+   aaa
+   aaa
+   aaa
+ ffffffffffffffffffff ddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb             abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  code
+f  needs

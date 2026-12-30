@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+▎    Thought The clock may depend on requestAnima…     6.1s
+     Read    src/clock/useMatchClock.ts                0.1s
+     Read    …/useMatchClock.test.ts and 4 more        0.4s
+   ✗ Ran     vp test run src/clock                      21s
+             FAIL  useMatchClock > keeps time over a pause
+             expected 175000 to be 175412
+             … 38 more lines, Enter opens them
+     Ran     git log --oneline -5 -- src/clock         0.1s
+
+   The drift comes from `useMatchClock`. I will store when
+   the clock started.
+ ↓ 7 more, End for latest ─────────────────────── ↑ 7 lines
+ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   c copy   Esc threads     ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+d    cccccccc                                          cccc
+     cccccccc                                          cccc
+     cccccccc                                          cccc
+   e cccccccc                                           ccc
+             eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+             cccccccccccccccccccccccccccc
+             ccccccccccccccccccccccccccccccccc
+     cccccccc                                          cccc
+
+                        fffffffffffffff
+
+ cccccccccccccccccccccccc ggggggggggggggggggggggg ccccccccc
+ g ccccccccccccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   accccc   aaacccccccc     accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  failed
+f  code
+g  rule

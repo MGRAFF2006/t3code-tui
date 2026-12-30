@@ -8,6 +8,7 @@ import { createMarkdown, type MarkdownBlock } from "../../ui/text/markdown.ts";
 import type { Block, Line, Style } from "../../ui/types.ts";
 import { age, clockTime, count, running } from "../format.ts";
 import type { EntryOf, Item, Subagent, Tool } from "./arrange.ts";
+import { readableComments } from "./comments.ts";
 import { FEW, type Opens } from "./opens.ts";
 import {
   block,
@@ -23,7 +24,6 @@ import {
   underCall,
   verbColumn,
 } from "./rows.ts";
-import type { DiffFiles } from "./types.ts";
 import { callOf, groupWords, took, troubleIn } from "./words.ts";
 
 export interface BlockContext {
@@ -37,7 +37,7 @@ export interface BlockContext {
   readonly away: boolean;
   /** The key that opens the changes, once there is a page for them. */
   readonly diffKey: string | null;
-  readonly filesOf: (entry: EntryOf<"changes">) => DiffFiles | null;
+  readonly modelOf: (entry: Subagent) => string;
 }
 
 const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
@@ -95,7 +95,7 @@ function message(entry: EntryOf<"message">, before: Block | undefined): Block {
     breaks: true,
     ...(yours && { style: { bold: true } }),
   });
-  text.update(entry.text);
+  text.update(readableComments(entry.text));
   return entry.attachments.length === 0
     ? text
     : withRows(text, (width) => attachmentRows(entry.attachments, width));
@@ -114,7 +114,7 @@ function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Blo
     style: { bold: true },
     breaks: true,
   });
-  text.update(entry.text);
+  text.update(readableComments(entry.text));
   return withRows(text, (width) => [
     ...attachmentRows(entry.attachments, width),
     ...(entry.problem === null ? [] : paragraph(entry.problem, width, { style: QUIET })),
@@ -272,11 +272,12 @@ function fold({ key, agents, label, open }: EntryOf<"fold">, endedAt: number): B
   return block(key, (width) => [header(folded(open), words, [quiet(clockTime(endedAt))], width)]);
 }
 
-function agentRow(entry: Subagent, names: number, now: number): Block {
+function agentRow(entry: Subagent, names: number, { now, modelOf }: BlockContext): Block {
   const { label, state, startedAt, endedAt } = entry;
   // Many begin their answer with the name of their task, which already stands there.
   const progress = entry.progress ?? "";
-  const said = progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress;
+  const words = progress.startsWith(`${label}: `) ? progress.slice(label.length + 2) : progress;
+  const said = [modelOf(entry), words].filter(Boolean).join("  ");
   return block(entry.key, (width) => {
     const duration = [quiet(running(startedAt, endedAt ?? now))];
     const most = Math.max(12, Math.min(names, width - 20));
@@ -316,13 +317,9 @@ function agentsHeader(item: Extract<Item, { kind: "agents" }>, now: number): Blo
   ]);
 }
 
-function changes(
-  item: Extract<Item, { kind: "changes" }>,
-  { filesOf, diffKey }: BlockContext,
-): Block {
+function changes(item: Extract<Item, { kind: "changes" }>, { diffKey }: BlockContext): Block {
   const { entry, latest } = item;
-  const files = filesOf(entry);
-  return block(entry.key, (width) => [
+  return block(entry.key, () => [
     row(
       icon("changed"),
       [
@@ -331,17 +328,6 @@ function changes(
       ],
       latest && diffKey !== null ? [quiet(`${diffKey} diff`)] : undefined,
     ),
-    ...(files === null
-      ? []
-      : typeof files === "string"
-        ? [row(null, [quiet(files)])]
-        : files.map((file) =>
-            callRow({ verb: file.verb, what: file.path, isPath: true }, width, {
-              column: 8,
-              symbol: null,
-              right: plusMinus(file.additions, file.deletions),
-            }),
-          )),
   ]);
 }
 
@@ -404,14 +390,11 @@ export function variantOf(item: Item, context: BlockContext): string {
     return `${item.open}:${item.total}:${item.active}:${item.agents.map((agent) => agent.revision)}:${item.active > 0 ? second : ""}`;
   if (item.kind === "group")
     return `${item.calls.map((call) => call.revision)}:${item.entry.endedAt === null ? `${second}${context.waiting}` : ""}`;
-  if (item.kind === "changes") {
-    const files = context.filesOf(item.entry);
-    return `${item.latest}:${diffKey}:${files === null ? "" : JSON.stringify(files).length}`;
-  }
+  if (item.kind === "changes") return `${item.latest}:${diffKey}`;
   const { entry } = item;
   if (entry.kind === "fold") return `${item.endedAt}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
-  return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${"grouped" in entry && entry.kind === "tool" ? folder : ""}`;
+  return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${entry.kind === "tool" ? folder : entry.kind === "subagent" ? context.modelOf(entry) : ""}`;
 }
 
 export interface Neighbours {
@@ -507,20 +490,20 @@ function entryBlock(
     case "tasks":
       return tasks(entry, context);
     case "subagent":
-      return agentRow(entry, names, context.now);
+      return agentRow(entry, names, context);
     case "error":
       return trouble(entry, context);
     case "notice":
       return notice(entry, context);
-    case "queued": {
-      return block(key, (width) =>
-        paragraph(entry.text, width, {
+    case "queued":
+      return block(key, (width) => [
+        ...paragraph(readableComments(entry.text).trimEnd(), width, {
           symbol: icon("prompt", DIM),
           style: QUIET,
           right: [quiet("queued")],
         }),
-      );
-    }
+        ...attachmentRows(entry.attachments, width),
+      ]);
     case "unconfirmed":
       return unconfirmed(entry, context);
     case "elsewhere":

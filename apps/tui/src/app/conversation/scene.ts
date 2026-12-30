@@ -33,7 +33,7 @@ const DEFAULTS: Defaults = {
   subagent: { state: "done", progress: null, thread: null, more: true },
   error: { hint: null, retrying: false, more: false },
   notice: { level: "info", thread: null, more: false },
-  queued: {},
+  queued: { attachments: [] },
   unconfirmed: { attachments: [], problem: null },
   elsewhere: {},
 };
@@ -166,6 +166,7 @@ export function createScene(
       real.draft.set("");
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
+    resume: () => done("resume"),
     decide: (_id, decision) => done(`decide ${decision}`),
     answer: (_id, answers) => done(`answer ${JSON.stringify(answers)}`),
     retryUnconfirmed: async (id) => {

@@ -1,0 +1,59 @@
+80x24, cursor 73,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ❯ The nightly backup check on proxmox fails since the ZFS upgrade.       03:12
+   Please find the reason and repair it.
+
+ ▸ Read 4 files, ran 7 commands                                   03:12  2m 05s
+
+   The check compares snapshot names, and the new ZFS version writes them with
+   a time zone. Two snapshots are therefore reported as missing although they
+   exist:
+
+   - `tank/vm@auto-2026-12-28_0300_CET`
+   - `tank/media@auto-2026-12-28_0300_CET`
+
+   I have changed the pattern in `check-backup.sh`. To prove it I need one real
+   run against the backup host.
+
+ ! Pending Approval  Run this command? ─────────────────────────────────────────
+ $ ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since
+   2026-12-27 --strict'
+
+ Enter declines this and sends your message ────────────────────────────────────
+ ❯ Not on the backup host. Test it with the copy in ~/homelab/test first.
+ Enter decline and send   ^S queue   Tab back to the request    ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa       bbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                   bbbbbbbbbbbbb
+
+
+
+
+
+   bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+                                 eeeeeeeeeeeeeeeee
+
+
+ cccccccccccccccccc                    ddddddddddddddddddddddddddddddddddddddddd
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbb
+
+ ffffffffffffffffffffffffffffffffffffffffff dddddddddddddddddddddddddddddddddddd
+ g
+ aaaaabbbbbbbbbbbbbbbbb   aabbbbbb   aaabbbbbbbbbbbbbbbbbbbb    aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  code
+f  needs
+g  accent bold

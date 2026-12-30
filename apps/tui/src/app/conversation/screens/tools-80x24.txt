@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 4 lines
+
+ ▾ Read 6 files, ran 2 commands                                   14:02     38s
+▎    Thought The clock may depend on requestAnimationFrame                 6.1s
+     Read    src/clock/useMatchClock.ts                                    0.1s
+     Read    src/clock/useMatchClock.test.ts and 4 more                    0.4s
+   ✗ Ran     vp test run src/clock                                          21s
+             FAIL  useMatchClock > keeps time over a pause
+             expected 175000 to be 175412
+             … 38 more lines, Enter opens them
+     Ran     git log --oneline -5 -- src/clock                             0.1s
+
+   The drift comes from `useMatchClock`. I will store when the clock started.
+
+ ▸ Changed 2 files, ran 1 command                                 14:04     52s
+
+   Fixed. All 41 clock tests pass, and the shortcuts are untouched.
+
+ ± Changed 2 files  +42 −11                                             ^D diff
+
+─────────────────────────────────────────────────── Opus 5.5, High, Full access
+ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter open   c copy   s settle   Esc threads              ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                   bbbbbbbbbbbbb
+e    bbbbbbbb                                                              bbbb
+     bbbbbbbb                                                              bbbb
+     bbbbbbbb                                                              bbbb
+   f bbbbbbbb                                                               bbb
+             fffffffffffffffffffffffffffffffffffffffffffff
+             bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+             bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+     bbbbbbbb                                                              bbbb
+
+                        ggggggggggggggg
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
+
+
+
+ b                  hhhhiii                                             bbbbbbb
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb              abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  failed
+g  code
+h  added
+i  removed

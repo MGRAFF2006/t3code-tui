@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   Golden score, 3 pauses   +0.9 s   0.0 s
+
+   All 41 clock tests pass, and the shortcuts are
+   untouched.
+
+ ❯ Zeig die Restzeit auch auf dem großen Display.  not sent
+   homelab did not answer. Sending again cannot send it
+   twice.
+
+▎❯ Danach bitte die Shido-Anzeige prüfen.            queued
+ ❯ Then update the changelog.                        queued
+ Stopped. 2 queued messages wait ─────────────── ↑ 29 lines
+ ❯ A new message starts the queue again too
+ ^R resume   Enter send now   Esc threads        ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddd
+   cccccccccccccccccccccccccccccccccccccccccccccccccccc
+   cccccc
+
+ec cccccccccccccccccccccccccccccccccccccc            cccccc
+ c cccccccccccccccccccccccccc                        cccccc
+ fffffffffffffffffffffffffffffff ggggggggggggggg cccccccccc
+ g cccccccccccccccccccccccccccccccccccccccc
+ aaccccccc   aaaaaccccccccc   aaacccccccc        accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  failed
+e  accent
+f  woke
+g  rule

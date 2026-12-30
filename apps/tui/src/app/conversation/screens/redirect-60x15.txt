@@ -1,0 +1,41 @@
+60x15, cursor 24,13
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+
+   - `tank/vm@auto-2026-12-28_0300_CET`
+   - `tank/media@auto-2026-12-28_0300_CET`
+
+   I have changed the pattern in `check-backup.sh`. To
+   prove it I need one real run against the backup host.
+
+ ! Pending Approval  Run this command? ─────────────────────
+ $ ssh backup 'zfs list -H -t snapshot -o name tank |
+   ./check-backup.sh --since 2026-12-27 --strict'
+ Enter declines and sends ─────────────────────── ↑ 9 lines
+ ❯ Not on the backup host. Test it with the copy in
+   ~/homelab/test first.
+ Enter decline and send   ^S queue
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+
+   ccdddddddddddddddddddddddddddddddddd
+   ccddddddddddddddddddddddddddddddddddddd
+
+                                 ddddddddddddddddd
+
+
+ bbbbbbbbbbbbbbbbbb                    eeeeeeeeeeeeeeeeeeeee
+ c cccccccccccccccccccccccccccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccccccccccccc
+ ffffffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeee ccccccccc
+ g
+
+ aaaaaccccccccccccccccc   aacccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  code
+e  rule
+f  needs
+g  accent bold

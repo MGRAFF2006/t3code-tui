@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────── ↑ 1 line
+   Please find the reason and repair it.
+
+ ▸ Read 4 files, ran 7 commands                                   03:12  2m 05s
+
+   The check compares snapshot names, and the new ZFS version writes them with
+   a time zone. Two snapshots are therefore reported as missing although they
+   exist:
+
+   - `tank/vm@auto-2026-12-28_0300_CET`
+   - `tank/media@auto-2026-12-28_0300_CET`
+
+   I have changed the pattern in `check-backup.sh`. To prove it I need one real
+   run against the backup host.
+
+ ! Pending Approval  Run this command? ─────────────────────────────────────────
+   What it wants to do has not arrived yet.
+
+   n  Decline
+
+ Waiting for you, 11m ───────────────────────────── Opus 5.5, High, Full access
+ ❯ Tab to decline and say what to do instead
+ n answer   Tab write instead   ^C^C stop   Esc read                 ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                   bbbbbbbbbbbbb
+
+
+
+
+
+   bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+                                 eeeeeeeeeeeeeeeee
+
+
+ cccccccccccccccccc                    ddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   aaa
+
+ ffffffffffffffffffff ddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ abbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                 abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  code
+f  needs

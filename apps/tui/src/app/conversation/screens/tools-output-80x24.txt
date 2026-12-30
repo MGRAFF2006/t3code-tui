@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 4 lines
+
+ ▾ Read 6 files, ran 2 commands                                   14:02     38s
+     Thought The clock may depend on requestAnimationFrame                 6.1s
+     Read    src/clock/useMatchClock.ts                                    0.1s
+     Read    src/clock/useMatchClock.test.ts and 4 more                    0.4s
+▎  ✗ Ran     vp test run src/clock                                          21s
+▎    FAIL  useMatchClock > keeps time over a pause
+▎    expected 175000 to be 175412
+▎        at clock.ts:1:7
+▎        at clock.ts:2:7
+▎        at clock.ts:3:7
+▎        at clock.ts:4:7
+▎        at clock.ts:5:7
+▎        at clock.ts:6:7
+▎        at clock.ts:7:7
+▎        at clock.ts:8:7
+▎        at clock.ts:9:7
+▎        at clock.ts:10:7
+
+ ↓ 37 more, End for latest ──────────────────────── Opus 5.5, High, Full access
+ ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter close   c copy   s settle   Esc threads             ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+
+ b bbbbbbbbbbbbbbbbbbbbbbbbbbbb                                   bbbbbbbbbbbbb
+     bbbbbbbb                                                              bbbb
+     bbbbbbbb                                                              bbbb
+     bbbbbbbb                                                              bbbb
+e  f bbbbbbbb                                                               bbb
+e    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbb
+e    bbbbbbbbbbbbbbbbbbbb
+
+ bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb             abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  failed

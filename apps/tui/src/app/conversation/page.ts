@@ -6,8 +6,9 @@ import { choiceFor, modeGroup, modelGroups, permissionGroup } from "../options/g
 import { firstNew, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
 import { browse } from "./browse.ts";
+import { createAgents } from "./agents.ts";
+import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
-import { createChanges } from "./changes.ts";
 import { createFind } from "./find.ts";
 import { actsOf } from "./marked.ts";
 import { createOpens } from "./opens.ts";
@@ -45,9 +46,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const opened = clock.now();
   let where: Where = "write";
   let begunBefore = false;
-  let lostAt: number | null = null;
   let backAt: number | null = null;
-  let wasThere = false;
+  let wasAway = false;
+  let isSmall = false;
   /** Everything newer was not here when the person left. Taken once, so the line stays where it is. */
   let newSince: number | null = null;
   let known = false;
@@ -66,7 +67,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     redraw();
   });
   const opens = createOpens(handle, dataCame);
-  const changes = createChanges(client, ref, dataCame);
+  const agents = createAgents(client, ref, dataCame);
   const find = createFind(handle, {
     search: reader.search,
     isAbove: reader.isAbove,
@@ -105,7 +106,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return started.ok;
     },
   });
-  const view = createView({ app, handle, opens, changes, ref });
+  const view = createView({ app, handle, opens, agents, ref });
 
   const go = (next: Where) => {
     if (next === "request") {
@@ -124,6 +125,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     requests,
     opens,
     find,
+    agents,
     where: () => where,
     go,
     row,
@@ -138,7 +140,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     submit: () => sending.submit("enter"),
     redraw,
   });
-  const contact = { lostAt: () => lostAt, backAt: () => backAt };
 
   function loadEarlier() {
     const { hasEarlier, loadingEarlier } = handle.get();
@@ -179,12 +180,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       begunBefore = !box.isEmpty() && box.mode() === null;
     if (now === null && where === "request") where = "write";
     const phase = host()?.phase;
-    if (phase === "connected" && lostAt !== null) {
-      lostAt = null;
+    if (phase === "connected" && wasAway) {
+      wasAway = false;
       backAt = clock.now();
       clock.later(4_000, dataCame);
-    } else if (phase === "connected") wasThere = true;
-    else if (phase !== undefined && phase !== "connecting" && wasThere) lostAt ??= clock.now();
+    } else if (phase === "reconnecting" || phase === "offline") wasAway = true;
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     dataCame();
@@ -236,22 +236,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       });
   }
 
-  /** The thread whose agent started this one, if it is a subagent's. */
-  const parent = () => {
-    if (row() !== null) return null;
-    const start = handle.get().entries.find((entry) => entry.kind === "message");
-    return start?.kind === "message" && start.from === "other" ? start.thread : null;
-  };
   const openInBrowser = () => browse(app, handle.get().webUrl);
   const acts = () =>
     actsOf(desk, where === "read" ? reader.marked() : null, {
       browse: openInBrowser,
-      openChanges: (item) => {
-        // The page for changes takes over as soon as there is one.
-        if (app.table.find("page.diff")) app.table.run("page.diff");
-        else changes.toggle(item.entry);
-      },
-      changesOpen: (item) => item.kind === "changes" && changes.filesOf(item.entry) !== null,
+      openChanges: ({ entry }) => void openDiff(app, ref, { kind: "turn", runId: entry.runId }),
     });
   const markedTurn = () => {
     const marked = reader.marked();
@@ -295,22 +284,27 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     editOutside: editOutside(app, box),
     title: () => {
       const now = row();
-      const from = parent();
-      if (from !== null) {
-        const above = app.rowOf(from);
+      const { parent } = handle.get();
+      if (parent !== null)
         return {
-          text: `‹ ${above?.title ?? "Parent thread"}   ${now?.title ?? handle.get().title}`,
-          ...(above?.projectTitle && { where: above.projectTitle }),
+          text: `‹ ${parent.title}   ${now?.title ?? handle.get().title}`,
+          ...(now?.projectTitle && { where: now.projectTitle }),
         };
-      }
       return {
         text: now?.title ?? handle.get().title,
         ...(now?.projectTitle && { where: now.projectTitle }),
       };
     },
     places: () => CONVERSATION_PLACES[where],
-    hints: () => hintsOf(desk, acts(), suggesting.open(), parent() !== null),
-    status: (width) => statusOf(desk, sending, contact, width),
+    hints: () => hintsOf(desk, acts(), suggesting.open()),
+    status: (width) => {
+      return statusOf(desk, sending, {
+        width,
+        backAt,
+        // Without a rule under the title there is no other place that says it.
+        above: isSmall ? view.above() : 0,
+      });
+    },
     corner: () => {
       const phase = host()?.phase;
       return away() && phase !== "connecting" ? [inked("offline", "woke", { bold: true })] : null;
@@ -334,6 +328,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     body: (surface, { focused, small }) => {
       const thread = handle.get();
       const { width, height } = surface;
+      isSmall = small;
       if (thread.entries.length === 0) {
         view.nothingDrawn();
         if (!thread.loading) surface.text(3, 1, "Nothing was said here yet.", QUIET);
@@ -428,7 +423,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       },
     },
     stop: () => {
-      const { running, runningSince } = handle.get();
+      const { running, runningSince, background } = handle.get();
+      if (!running && background.length > 0)
+        return {
+          name: `Stop ${background.length === 1 ? background[0]!.label : "the work in the background"}`,
+          still: () => !handle.get().running && handle.get().background.length > 0,
+          run: () => void app.act(() => handle.interrupt(), { say: "Stopped." }),
+        };
       if (!running) return null;
       return {
         name: "Stop this turn",
@@ -441,17 +442,19 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const machine = host();
       if (machine && away() && !machine.signIn)
         return { words: "try now", run: () => client.retry(machine.environmentId) };
-      const { queuePaused, entries } = handle.get();
-      if (queuePaused && entries.some((entry) => entry.kind === "queued"))
-        return {
-          words: "resume",
-          run: () => void app.act(() => handle.resumeQueue(), { say: "The queue goes on." }),
-        };
-      return null;
+      const { resumable } = handle.get();
+      if (resumable === null) return null;
+      return {
+        words: "resume",
+        run: () =>
+          void app.act(() => handle.resume(), {
+            say: resumable === "queue" ? "The queue goes on." : "It goes on.",
+          }),
+      };
     },
     carries: () => {
-      const { model } = handle.get().settings;
-      return model.model === "" ? null : { model };
+      const { model, runtimeMode } = handle.get().settings;
+      return model.model === "" ? null : { model, runtimeMode };
     },
     options: () => {
       const { model, runtimeMode, interactionMode } = handle.get().settings;
@@ -485,7 +488,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     close: () => {
       for (const stop of stops) stop();
       suggesting.close();
-      changes.close();
+      agents.close();
       box.close();
       handle.close();
     },
@@ -501,6 +504,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return true;
     }
     if (event.type !== "key") return false;
+    // With a cursor it only takes back what was typed, never a thing done elsewhere.
+    if (
+      event.ctrl &&
+      event.key === "z" &&
+      (event.shift ? box.line().redo : box.line().undo) === null
+    )
+      return true;
     if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
       find.go(event.key === "up" ? "older" : "newer");
       return true;

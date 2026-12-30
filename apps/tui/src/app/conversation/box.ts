@@ -17,6 +17,7 @@ import {
 } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { pastedImage } from "./attach.ts";
+import { withComments } from "./comments.ts";
 
 /** Reads links to files and skills back into pieces. It loads T3's packages, so it comes after the first screen. */
 type Rich = typeof import("../../ui/editor/convert.ts");
@@ -75,13 +76,14 @@ export function createBox(
   let rich: Rich | null = null;
   let mode: Mode | null = null;
   let aside: LineState | null = null;
-  let line = createLine({ text: draft.get(), multiline: true });
+  let line = createLine({ multiline: true });
   /** Taken out of the text but not yet deleted, because undo may bring them back. */
   const removed = new Set<string>();
   let quiet = false;
   let sentTexts: ReadonlyArray<string> = [];
 
-  const documentOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
+  const plainOf = (text: string): Document => rich?.fromMessage(text) ?? fromText(text);
+  const documentOf = (text: string): Document => withComments(text, plainOf);
   const inText = (state: LineState) =>
     new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
 
@@ -149,12 +151,13 @@ export function createBox(
       host.changed();
     }),
   ];
+  if (draft.get() !== "") line = { ...insert(line, documentOf(draft.get())), undo: null };
   showFiles();
   void import("../../ui/editor/convert.ts").then((loaded) => {
     rich = loaded;
     // Links in a kept draft become readable, unless somebody already works on it.
     if (mode === null && line.undo === null && line.document.pieces.length === 0) {
-      const document = loaded.fromMessage(plainText(line.document));
+      const document = documentOf(plainText(line.document));
       if (document.pieces.length > 0) {
         line = { ...insert(createLine({ multiline: true }), document), undo: null };
         host.changed();

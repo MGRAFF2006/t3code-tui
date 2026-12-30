@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+ ❯ Plan the migration to mirrored vdevs.                                  15:10
+
+ ▸ Worked for 1m 40s                                                      15:12
+
+ ≡ Move to mirrors                                                        15:12
+
+   1. Buy two more 8 TB disks
+   2. Create `tank2` from two mirrors
+   3. Send every dataset with `zfs send -R`
+   4. Swap the names and keep the old pool for a week
+
+ ≡ Plan Ready ──────────────────────────────────────────────────────────────────
+   1  Implement
+   2  Implement in a new thread
+
+ Waiting for you ────────────────────────────────── Opus 5.5, High, Full access
+ ❯ Tab to say what to change
+ 1 2 answer   Tab say what to change   Esc read                      ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
+
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                  bbbbb
+
+ b bbbbbbbbbbbbbbbbb                                                      bbbbb
+
+ e aaaaaaaaaaaaaaa                                                        bbbbb
+
+   bbb
+   bbb       fffffff
+   bbb                        fffffffffffff
+   bbb
+
+ cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   aaa
+   aaa
+
+ eeeeeeeeeeeeeee dddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbb
+ aaabbbbbbb   aaabbbbbbbbbbbbbbbbbbb   aaabbbbb                      abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  needs
+f  code

@@ -3,9 +3,9 @@ import type { OpenThread, ThreadHandle, ThreadRef } from "../../client/types.ts"
 import type { Seen } from "../../ui/blocks/reading.ts";
 import type { Surface } from "../../ui/types.ts";
 import type { App } from "../types.ts";
+import type { KnownAgents } from "./agents.ts";
 import { arrange, type Item } from "./arrange.ts";
 import { isShortened } from "./blocks.ts";
-import type { Changes } from "./changes.ts";
 import type { Opens } from "./opens.ts";
 import { createParts, type ItemPart } from "./parts.ts";
 import type { Reader } from "./reader.ts";
@@ -28,6 +28,8 @@ export interface View {
   ) => Seen;
   /** The last frame showed the newest line, so everything up to it was there to be read. */
   readonly endWasDrawn: () => boolean;
+  /** Rows above the screen in the last frame. */
+  readonly above: () => number;
   readonly nothingDrawn: () => void;
 }
 
@@ -36,9 +38,9 @@ export function createView(input: {
   readonly handle: ThreadHandle;
   readonly ref: ThreadRef;
   readonly opens: Opens;
-  readonly changes: Changes;
+  readonly agents: KnownAgents;
 }): View {
-  const { app, handle, ref, opens, changes } = input;
+  const { app, handle, ref, opens, agents } = input;
   const partsOf = createParts();
   let arranged: {
     readonly by: string;
@@ -51,15 +53,16 @@ export function createView(input: {
     readonly parts: ReadonlyArray<ItemPart>;
   } | null = null;
   let endSeen = false;
+  let above = 0;
   let loadingSince: number | null = null;
 
   const folder = () => {
-    const title = app.rowOf(ref)?.projectTitle;
+    const id = app.rowOf(ref)?.projectId;
     return (
       app
         .overview()
         .projects.find(
-          (project) => project.environmentId === ref.environmentId && project.title === title,
+          (project) => project.environmentId === ref.environmentId && project.id === id,
         )?.path ?? null
     );
   };
@@ -94,9 +97,10 @@ export function createView(input: {
       const now = app.clock.now();
       const shown = items(newSince, asked);
       const moves = handle.get().running || handle.get().entries.some(isRunning);
-      const by = `${opens.changes()}:${changes.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
+      const by = `${opens.changes()}:${agents.version()}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
       if (kept?.items !== shown || kept.by !== by) {
         for (const item of shown) {
+          if (item.kind === "agents") agents.want();
           if (item.kind !== "entry") continue;
           const { entry } = item;
           const more = entry.kind === "plan" || ("more" in entry && entry.more);
@@ -114,17 +118,20 @@ export function createView(input: {
             waiting: handle.get().requests.length > 0,
             folder: folder(),
             diffKey: diffPage ? app.table.keyOf(diffPage) : null,
-            filesOf: changes.filesOf,
+            modelOf: (entry) => agents.find(entry)?.model ?? "",
           }),
         };
       }
       const seen = reader.draw(surface, kept.parts, { focused, find, onMark });
       endSeen = seen.below === 0;
+      above = seen.above;
       return seen;
     },
     endWasDrawn: () => endSeen,
+    above: () => above,
     nothingDrawn: () => {
       endSeen = false;
+      above = 0;
     },
   };
 }

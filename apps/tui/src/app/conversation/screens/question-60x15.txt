@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Golden score timer drifts after a pause      2 need you ^G
+   The times are already in `content/training.json`, so the
+   page needs no new data. The dates are written in three
+   different ways across the site, and I would like to use
+   one of them everywhere.
+
+ ? Awaiting Input  1 of 3 ──────────────────────────────────
+   Which date format should the training calendar use?
+
+   1  Mo, 12.01.2026     the usual form in German
+   2  2026-01-12         sorts well, unusual for parents
+   3  Montag, 12. Januar friendly, but long on phones
+ Waiting for you, 4m ──────────────────────────── ↑ 5 lines
+ ❯ Tab to type your answer
+ 1 2 3 answer   Tab type an answer   Esc read    ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+                            ddddddddddddddddddddddd
+
+
+
+
+ bbbbbbbbbbbbbbbbcccccccc eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+   aaa                   cccccccccccccccccccccccc
+   aaa                   ccccccccccccccccccccccccccccccc
+   aaa                   cccccccccccccccccccccccccccc
+ fffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeeeee ccccccccc
+ e ccccccccccccccccccccccc
+ aaaaaccccccc   aaaccccccccccccccc   aaaccccc    accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  code
+e  rule
+f  needs

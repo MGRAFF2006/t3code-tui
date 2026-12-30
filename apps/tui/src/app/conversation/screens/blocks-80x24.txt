@@ -1,0 +1,65 @@
+80x24, cursor 9,22
+--------------------------------------------------------------------------------
+ Golden score timer drifts after a pause   scoreboard             2 need you ^G
+───────────────────────────────────────────────────────────────────── ↑ 5 lines
+ ▾ 3 subagents, 1 working                                        10:22  10h 38m
+   ● Rewrite the loader       Reads the member table                     4m 15s
+   ✓ Check the search field                                              1m 02s
+   ✗ Measure the page weight  usage limit reached                            8s
+
+   The loader now reads all `members` in one query. Ein Mitglied ohne Verein
+   bekommt „ohne Verein“ statt einer leeren Zelle.
+
+ ✗ The agent stopped: the connection to Claude was lost.                  10:31
+   Nothing is lost. Send a message to continue.
+
+   Context compacted ──────────────────────────────────────────────────────────
+
+ ❯ Weiter bitte.                                                          10:44
+
+ ▾ Thinking                                                       20:59     14s
+   The member type has two optional fields that the table does not handle yet,
+   so I look at those first.
+
+ Find  4 of 4 ──────────────────────────────────────────────────────────────────
+ ❯ member
+ Enter older   ↑↓ older, newer   Tab read here   Esc back       ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+ b bbbbbbbbbbbbbbbbbbbbbb                                        bbbbbbbbbbbbbb
+   e                        bbbbbbbbbbbbffffffbbbbbb                     bbbbbb
+   g                                                                     bbbbbb
+   h                        bbbbbbbbbbbbbbbbbbbbb                            bb
+
+                            iffffffii
+
+
+ j hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh                  bbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ a aaaaaaaaaaaaa                                                          bbbbb
+
+ b bbbbbbbb                                                       bbbbbbbbbbbbb
+   kkkkllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+   kkkkkkkkkkkkkkkkkkkkkkkkk
+
+ aaaabbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ m
+ aaaaabbbbbb   aabbbbbbbbbbbbb   aaabbbbbbbbbb   aaabbbbb       aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  working
+f  text underline
+g  done
+h  failed
+i  code
+j  failed bold
+k  quiet italic
+l  text bold on selected
+m  accent bold

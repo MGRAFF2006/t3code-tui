@@ -14,7 +14,6 @@ export function actsOf(
   host: {
     readonly browse: () => void;
     readonly openChanges: (item: Extract<Item, { kind: "changes" }>) => void;
-    readonly changesOpen: (item: Item) => boolean;
   },
 ): MarkedActs {
   if (item === null) return NOTHING;
@@ -23,7 +22,7 @@ export function actsOf(
   const enter = (): MarkedActs["enter"] => {
     if (item.kind === "changes")
       return {
-        words: host.changesOpen(item) ? "close" : "open",
+        words: "open",
         run: () => host.openChanges(item),
       };
     if (item.kind === "entry") {
@@ -102,6 +101,28 @@ export function actsOf(
             },
           }),
       };
+    if (entry.kind === "subagent") {
+      const agent = desk.agents.find(entry);
+      if (!agent?.canStop) return null;
+      return {
+        words: "stop",
+        name: "Stop this agent",
+        run: () =>
+          app.open({
+            kind: "choose",
+            title: `Stop ${entry.label}?`,
+            text: "What it has done so far stays. It cannot go on afterwards.",
+            answers: [
+              {
+                key: "y",
+                label: "Stop it",
+                run: () => void app.act(() => desk.agents.stop(agent.key), { say: "Stopped." }),
+              },
+              { key: "n", label: "Let it work", run: () => {} },
+            ],
+          }),
+      };
+    }
     if (entry.kind !== "unconfirmed") return null;
     return {
       words: "discard",

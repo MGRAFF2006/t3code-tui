@@ -1,0 +1,118 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▎✓ Golden score timer drifts afte…  scoreboard      now │
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │                  ❯ Add a test for the hajime / matte buttons first, then we look at the clock.                        13:41
+                                                        │
+                                                        │                  ▸ Worked for 1m 20s                                                                                  13:42
+                                                        │
+                                                        │                    Done. The buttons are covered in `controls.test.ts`, both by mouse and by keyboard.
+                                                        │
+                                                        │                  ± Changed 1 file  +58 −0
+                                                        │
+                                                        │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
+                                                        │                    fix it. Leave the operator shortcuts as they are.
+                                                        │
+                                                        │                    New since you left, 6h ago ─────────────────────────────────────────────────────────────────────────────
+                                                        │
+                                                        │                  ▸ Worked for 2m 31s                                                                                  14:05
+                                                        │
+                                                        │                 ▎  Fixed. The drift came from `useMatchClock`: it counted ticks, and the browser sends fewer of them while
+                                                        │                 ▎  the tab is in the background. It now stores when the clock started:
+                                                        │                 ▎
+                                                        │                 ▎    const now = pausedAt ?? performance.now();
+                                                        │                 ▎    return Math.max(0, limit - (now - startedAt));  // ms
+                                                        │                 ▎
+                                                        │                 ▎  Case                     Before   After
+                                                        │                 ▎  ───────────────────────────────────────
+                                                        │                 ▎  Pause of 5 s             +0.4 s   0.0 s
+                                                        │                 ▎  Tab in background        +1.1 s   0.0 s
+                                                        │                 ▎  Golden score, 3 pauses   +0.9 s   0.0 s
+                                                        │                 ▎
+                                                        │                 ▎  All 41 clock tests pass, and the shortcuts are untouched.
+                                                        │
+                                                        │                  ± Changed 2 files  +42 −11                                                                         ^D diff
+                                                        │
+────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+ scoreboard  Done  fix/golden-score                     │                  ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                                      ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ g ddddddddddddddddddddd            ddddddd          dd c
+ g dddddddddddddddddddddddddddddd   ddddddd         ddd c
+ g dddddddddddddddddddddddddddddd   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+ g dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                        ddddd
+                                                        c
+                                                        c                  d ddddddddddddddddd                                                                                  ddddd
+                                                        c
+                                                        c                                                     hhhhhhhhhhhhhhhhhh
+                                                        c
+                                                        c                  d                 iiiijj
+                                                        c
+                                                        c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
+                                                        c                    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                        c
+                                                        c                    aaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                                        c
+                                                        c                  d ddddddddddddddddd                                                                                  ddddd
+                                                        c
+                                                        c                 k                             hhhhhhhhhhhhhhh
+                                                        c                 k                                              aaaaaaaaaaaaaaaaaaaaaa
+                                                        c                 k
+                                                        c                 k    lllll
+                                                        c                 k    llllll                                          mmmmm
+                                                        c                 k
+                                                        c                 k  aaaa                     aaaaaa   aaaaa
+                                                        c                 k  ccccccccccccccccccccccccccccccccccccccc
+                                                        c                 k
+                                                        c                 k
+                                                        c                 k
+                                                        c                 k
+                                                        c                 k
+                                                        c
+                                                        c                  d                  iiiijjj                                                                         ddddddd
+                                                        c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+           nnnnnndddddddddddddddddd                     c                  c ddddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                                                                                                      addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  done bold
+g  quiet bold
+h  code
+i  added
+j  removed
+k  accent
+l  keyword
+m  comment
+n  done

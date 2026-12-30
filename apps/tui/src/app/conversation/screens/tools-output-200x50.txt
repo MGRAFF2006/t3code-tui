@@ -1,0 +1,112 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Golden score timer drifts after a pause   scoreboard                                         2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▎  Golden score timer drifts afte…  scoreboard      now │                  ❯ Nach einer Pause läuft die Golden-Score-Uhr falsch weiter, up to a second off. Find out why and    14:02
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    fix it.
+ ! Add keyboard control for penal…  scoreboard      11m │
+ ? Which date format for the trai…  judo-club-site  19m │                  ▾ Worked for 2m 31s                                                                                  14:05
+ ○ Watch the restore run            homelab          5m │
+ ○ Nightly backup check fails on…   homelab         43m │                  ▾ Read 6 files, ran 2 commands                                                               14:02     38s
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                      Thought The clock may depend on requestAnimationFrame                                             6.1s
+   Move member list to server ren…  judo-club-site   2h │                      Read    src/clock/useMatchClock.ts                                                                0.1s
+ ○ Refactor the alert rules         homelab          1d │                      Read    src/clock/useMatchClock.test.ts and 4 more                                                0.4s
+                                                        │                 ▎  ✗ Ran     vp test run src/clock                                                                      21s
+ ▸ 1 snoozed   ▸ 61 settled                             │                 ▎            FAIL  useMatchClock > keeps time over a pause
+                                                        │                 ▎            expected 175000 to be 175412
+                                                        │                 ▎                at clock.ts:1:7
+                                                        │                 ▎                at clock.ts:2:7
+                                                        │                 ▎                at clock.ts:3:7
+                                                        │                 ▎                at clock.ts:4:7
+                                                        │                 ▎                at clock.ts:5:7
+                                                        │                 ▎                at clock.ts:6:7
+                                                        │                 ▎                at clock.ts:7:7
+                                                        │                 ▎                at clock.ts:8:7
+                                                        │                 ▎                at clock.ts:9:7
+                                                        │                 ▎                at clock.ts:10:7
+                                                        │                 ▎                at clock.ts:11:7
+                                                        │                 ▎                at clock.ts:12:7
+                                                        │                 ▎                at clock.ts:13:7
+                                                        │                 ▎                at clock.ts:14:7
+                                                        │                 ▎                at clock.ts:15:7
+                                                        │                 ▎                at clock.ts:16:7
+                                                        │                 ▎                at clock.ts:17:7
+                                                        │                 ▎                at clock.ts:18:7
+                                                        │                 ▎                at clock.ts:19:7
+                                                        │                 ▎                at clock.ts:20:7
+                                                        │                 ▎                at clock.ts:21:7
+                                                        │                 ▎                at clock.ts:22:7
+                                                        │                 ▎                at clock.ts:23:7
+                                                        │                 ▎                at clock.ts:24:7
+                                                        │                 ▎                at clock.ts:25:7
+                                                        │                 ▎                at clock.ts:26:7
+                                                        │                 ▎                at clock.ts:27:7
+                                                        │                 ▎                at clock.ts:28:7
+                                                        │                 ▎                at clock.ts:29:7
+                                                        │                 ▎                at clock.ts:30:7
+                                                        │                 ▎                at clock.ts:31:7
+                                                        │                 ▎                at clock.ts:32:7
+                                                        │
+────────────────────────────────────────────────────────│───────────────── ↓ 15 more, End for latest ──────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+ scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
+ ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                        ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+d                                   dddddddddd      ddd c                  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                    aaaaaaa
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  d ddddddddddddddddd                                                                                  ddddd
+ f ddddddddddddddddddddd            ddddddd          dd c
+ f dddddddddddddddddddddddddddddd   ddddddd         ddd c                  d dddddddddddddddddddddddddddd                                                               ddddddddddddd
+ f dddddddddddddddddddddddddddddd   ddddddd          dd c                      dddddddd                                                                                          dddd
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                      dddddddd                                                                                          dddd
+ f dddddddddddddddddddddddd         ddddddd          dd c                      dddddddd                                                                                          dddd
+                                                        c                 g  h dddddddd                                                                                           ddd
+ ddddddddddd   dddddddddddd                             c                 g            ddddddddddddddddddddddddddddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            ddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c                 g            dddddddddddddddddddd
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+           dddddddddddddddddd                           c                  c ddddddddddddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaadddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                                                                                        addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  quiet bold
+g  accent
+h  failed
