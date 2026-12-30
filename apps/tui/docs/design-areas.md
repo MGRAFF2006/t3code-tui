@@ -291,3 +291,181 @@ does not, each with one sentence, so that a search for it finds an answer: font 
 sideways), animations (none), HTML in answers (always the browser), what the thread details show (everything), what
 stands first in `^K` (what you used last), skills under `/` (always, and under `$`), merge method per repository (the
 last one is remembered), usage data (this program sends none).
+
+## Agents, tools, secrets and what came before
+
+Seven things people can set on a machine. None gets a new block, and only three get a page of their own in `^K`:
+
+| What | Where it stands | Why there |
+| --- | --- | --- |
+| Settings of an agent | a settings page, one Enter below its row in Providers | It is a list of names and values like every other. |
+| Another agent or account | last row of Providers | That is where the first one is missed. |
+| Tools: servers and skills | a list page, `^K` "Tools" | Both are what T3 gives to agents, and both go on and off alike. |
+| What runs without asking | a list page, `^K` by that name | It joins two things that only make sense together. |
+| Where secrets come from | a part of the settings of the machine | Most people have none or one. |
+| Earlier sessions | a list page, `^K` "Take over earlier sessions" | It is needed once per machine and fits nowhere else. |
+| Prices | in Usage | Whoever wonders about a price is looking at one. |
+
+**Typing a secret** is the same everywhere: an agent, a variable, a tool, a request in a thread. Enter on the row
+opens a pick "Where does it come from?": `Type it` first and marked, then every source by its name. Without a source
+the second row is dim and says why: `From 1Password homelab-dev reads from no source yet`. `Type it` opens the line,
+hidden. A source opens the line for a reference, `op://vault/item/field`, readable; the machine then reads it once and
+says only whether that worked. If not, the text is back in the line. A secret that is kept shows as `••••`, one from a
+source as `from Club`, and the foot has its reference. `x` takes it away and asks, because nobody can bring it back.
+
+### The settings of an agent
+
+What is needed often stands open: the account, the name, on or off, the models. What is set once a year is one fold.
+The rule needs no list of fields: a secret and the name stand above, every other field, the arguments and the
+variables are in the fold. The fold counts what is not usual, `3 changed`, so that nothing odd hides in it, and a
+filter finds what is inside.
+
+```text
+ Work   Claude, homelab-dev                                       2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Account
+▎  Signed in as                                  mathis@example.com, Claude Max
+   API key                                                                 none
+   Name                                                                    Work
+   Turned on                                                                yes
+
+   Models
+   Offered                                   4, 1 of them a favourite, 1 hidden
+
+ ▸ Program, folders and variables                                     3 changed
+
+   Remove Work
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────────── 11 settings
+ Enter signs out or in with another account.
+ ↑↓ move   Enter change   o other agent   m actions   Esc back       ? all keys
+```
+
+- It opens with Enter in Providers when nothing is more urgent there, and with "Settings of the agent" in `m`. `o`
+  changes to another agent. It is the settings page with an agent as its owner, so `f`, `x`, bold values, `^Z` and the
+  foot come with it.
+- `Signed in as` leads to the sign-in, or asks before it signs out, with the question T3 gives. `API key` says in the
+  foot that usage is billed by the API then.
+- A change counts from the next turn, because the program starts again. That is said once after a change: `Changed. It
+  counts from the next turn.`
+- `Remove Work` is the last row. For an agent that is always there it reads `Set Claude back`. Both ask, with T3's
+  question and its consequence.
+
+```text
+ Work   Claude, homelab-dev                                       2 need you ^G
+────────────────────────────────────────────────────────────────────── ↑ 6 more
+   Models
+   Offered                                   4, 1 of them a favourite, 1 hidden
+
+ ▾ Program, folders and variables                                     3 changed
+   Program                                                               claude
+▎  Home folder                                                   ~/.claude-work
+   Arguments                                                               none
+   Use its own browser                                                       on
+   HTTPS_PROXY                                            http://proxy.lan:3128
+   TEAM_TOKEN                                                              ••••
+   Add variable
+
+   Remove Work
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────────── 11 settings
+ Keeps a second account apart from the first.  Usually ~/.claude
+ ↑↓ move   Enter change   x default   o other agent   Esc back       ? all keys
+```
+
+- An empty text means the usual value, which is shown dim. A field that is locked is dim, and the foot says why.
+- **Arguments** are one line, written as in a shell: spaces part them, quotes keep them together. Without them there
+  is no row.
+- **Variables** stand among the fields by their own name. Enter opens a form: name, value, `Secret` yes or no. A
+  secret one cannot change its name or become readable unless it is typed again; the form says so on that row before
+  somebody tries.
+
+### The models of an agent
+
+```text
+ Models of Work   homelab-dev                                     2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Favourites
+   Claude Opus 5.5
+
+   Offered
+▎  Claude Sonnet 5.5
+   Claude Haiku 5.5
+   Club tuned                                                      added by you
+
+ ▸ 1 hidden
+   Add model
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────── 5 models
+ claude-sonnet-5-5
+ ↑↓ move   Enter favourite   v hide   Shift+↑↓ order   Esc back      ? all keys
+```
+
+- Three parts in T3's order: favourites, offered, and the hidden ones in a fold. The mark goes along with a model that
+  changes its part.
+- Enter makes it a favourite or takes that back, `v` offers or hides it, `Shift+↑↓` moves it within its part. All
+  three can be undone.
+- `m` has "Hide all 14 shown" and "Offer all 14 shown" for what a filter found, for agents that bring a hundred
+  models.
+- `Add model` asks for the id the agent knows it by, then for a name, which may stay empty. Only such a one has `x`.
+  On another `x` says: `It comes with the agent. v hides it.` One of your own cannot be hidden; `v` says so.
+
+### Another agent or account
+
+```text
+ Providers   homelab-dev                                          2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ✓ Codex                                     v0.92.0    Signed in · ChatGPT Pro
+ ✓ Claude                                     v3.1.2     Signed in · Claude Max
+   Pi                                                             Not installed
+   Another agent or account
+
+
+
+
+
+
+
+
+
+ Which agent? ──────────────────────────────────────────────────────────────────
+▎  Claude                                a second account, there is one already
+   Codex                                 a second account, there is one already
+   ChatGPT                         Codex with your subscription, T3 installs it
+   OpenCode
+
+──────────────────────────────────────────────────────────────────────── 4 of 4
+ ❯ Type to filter
+ Enter choose   ↑↓ move   Esc back                              ^K all commands
+```
+
+1. The last row of Providers, `Another agent or account`, opens a pick with the kinds of agents. The note says when it
+   would be a second account.
+2. The line asks for the name, with a free one already in it: `Claude 2`. Enter adds it.
+3. If there is one of this kind already and the program has a home folder, the line asks for that, filled in with
+   `~/.claude-2`. The words above it: `Without a folder of its own it shares the sign-in of Claude.` `Esc` leaves it
+   shared, and the settings say `the same as Claude` on that row.
+4. The sign-in opens by itself. `Esc` there leaves an agent that is not signed in: a row with `?` in Providers,
+   nothing lost.
+
+Installing comes in between where the program is missing, with its question. Nobody has to find the settings on the
+way.
