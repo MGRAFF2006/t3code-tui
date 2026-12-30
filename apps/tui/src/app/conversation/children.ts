@@ -31,6 +31,7 @@ const keyOf = ({ environmentId, threadId }: ThreadRef) => `${environmentId}:${th
 export function createChildren(client: T3Client, changed: () => void): Children {
   const open = new Map<string, Child & { readonly stop: () => void }>();
   let version = 0;
+  let isFollowing = false;
   const arrived = () => {
     version += 1;
     changed();
@@ -43,6 +44,9 @@ export function createChildren(client: T3Client, changed: () => void): Children 
   };
   return {
     follow: (agents, someoneAsks) => {
+      // Opening one can change the overview at once, and that comes back here.
+      if (isFollowing) return;
+      isFollowing = true;
       const followed = agents.flatMap(({ state, thread, label }) => {
         if (thread === null) return [];
         const isOpen = open.has(keyOf(thread));
@@ -63,6 +67,7 @@ export function createChildren(client: T3Client, changed: () => void): Children 
         const handle = client.open(ref);
         open.set(key, { label, ref, handle, stop: handle.subscribe(arrived) });
       }
+      isFollowing = false;
     },
     asking: (agent) => {
       const child = agent.thread && open.get(keyOf(agent.thread));
