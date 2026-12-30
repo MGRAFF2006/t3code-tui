@@ -158,6 +158,7 @@ function entry(
       shelf: "active",
       snoozedUntil: null,
       terminalRunning: false,
+      paused: false,
       hasDraft: false,
       branch: null,
       worktree: null,

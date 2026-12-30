@@ -185,6 +185,11 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       model: entry.thread.projection.thread.modelSelection,
       modelLabel: labelOf(entry.thread.projection.thread.modelSelection),
       runningSince: running ? (entry.row.runningSince ?? entry.thread.now) : null,
+      paused:
+        !running &&
+        entry.thread.projection.runs.some(
+          ({ status, queueHeld }) => status === "queued" && queueHeld === true,
+        ),
       planReady: !running && request === undefined ? entry.thread.planReady : false,
       hasDraft: entry.draft.get() !== "" || entry.draft.attachments.get().length > 0,
       ...patch,
@@ -361,6 +366,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         shelf: "active",
         snoozedUntil: null,
         terminalRunning: false,
+        paused: false,
         hasDraft: false,
         branch:
           workspace.kind === "worktree"

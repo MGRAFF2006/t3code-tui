@@ -231,6 +231,13 @@ export function createOverviewAtom(input: {
         projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
         hostLabel: labels.get(thread.environmentId) ?? "",
         status,
+        // `handoffBlocked` alone is also set while T3 compacts an idle thread, or while a wake for a pull
+        // request waits. The first needs a completed last run, the second would be the last run itself.
+        paused:
+          thread.source.handoffBlocked === true &&
+          thread.source.status === "interrupted" &&
+          thread.source.activeRunId === null &&
+          (thread.source.activityRunStatus ?? null) === null,
         // The other clients keep this rule in their apps; client-runtime only has the shell field.
         planReady:
           status === "ready" &&

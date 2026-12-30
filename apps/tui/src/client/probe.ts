@@ -119,11 +119,21 @@ async function basics(client: T3Client) {
   await pause(500);
   const { queuePaused } = thread.get();
   const left = ofKind(thread.get(), "queued");
+  const row = () =>
+    client.overview.get().threads.find(({ ref }) => ref.threadId === thread.get().ref.threadId);
+  report(
+    "the list says that it is paused",
+    await until(client.overview, () => row()?.paused === true),
+    row(),
+  );
   report("queue waits after a stop", queuePaused && left.length === 1, { queuePaused, left });
   report("resume queue", (await thread.resumeQueue()).ok);
   report("queued message runs", await until(thread, (value) => value.running));
+  report("and is not paused", await until(client.overview, () => row()?.paused === false));
   const again = await thread.interrupt();
   report("stop right after the start", again.ok && (await until(thread, (v) => !v.running)), again);
+  await pause(1_000);
+  report("a stop with an empty queue is no pause", row()?.paused === false, row()?.status);
   stop();
   thread.close();
 }
