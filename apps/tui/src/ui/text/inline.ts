@@ -10,6 +10,8 @@ export interface InlineOptions {
   readonly open?: boolean;
   /** Writes the address behind a link, for terminals that cannot open links. */
   readonly addresses?: boolean;
+  /** A formula as text, or null to leave it as it was written. */
+  readonly formula?: (tex: string) => string | null;
   readonly style?: Style;
 }
 
@@ -59,7 +61,9 @@ const SHAPING = new Set(
 );
 const DESTINATION =
   /\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
-const SPECIAL = /[\\`*_~[\]!&<\n]|https?:\/\/|www\./gi;
+const SPECIAL = /[\\`*_~[\]!&<\n$]|https?:\/\/|www\./gi;
+/** `$5 or $10` is none: no space inside the signs, and no digit behind them. */
+const FORMULA = /(\${1,2})(?![\s$])((?:\\.|[^\\$\n]|\n(?!\n))*?[^\s\\$])\1(?![\d$])/sy;
 
 const at = (pattern: RegExp, text: string, index: number) => {
   pattern.lastIndex = index;
@@ -125,7 +129,13 @@ function scan(text: string, options: InlineOptions, inLink: boolean): Array<Piec
     pending += text.slice(i, found.index);
     i = found.index;
     const char = text[i]!;
-    if (char === "\\") {
+    if (char === "$") {
+      const found = at(FORMULA, text, i);
+      // As it was written, or its stars and lines would be taken for Markdown.
+      const shown = found && (options.formula?.(found[2]!) ?? found[0].replaceAll("\n", " "));
+      push({ text: shown ?? char });
+      i += found?.[0].length ?? 1;
+    } else if (char === "\\") {
       const next = text[i + 1];
       if (next === "\n") push({ text: "\n" });
       else if (next !== undefined && ESCAPABLE.test(next)) pending += next;

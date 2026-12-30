@@ -21,6 +21,8 @@ export interface MarkdownOptions extends TextOptions {
   readonly breaks?: boolean;
   /** Writes addresses behind their links, for terminals that cannot open links. */
   readonly addresses?: boolean;
+  /** A formula as text, or null to leave it as it was written. */
+  readonly formula?: (tex: string) => string | null;
 }
 
 export interface MarkdownBlock extends Block {
@@ -138,6 +140,10 @@ function nodeLines(node: Node, width: number, context: Context): Array<Line> {
       return [{ spans: [{ text: "─".repeat(width), style: { ink: "rule" } }] }];
     case "code":
       return context.code(node, width);
+    case "formula": {
+      const shown = inline.formula?.(node.tex) ?? node.lines.join("\n");
+      return wrap([inline.style === undefined ? { text: shown } : { text: shown, style: inline.style }], width);
+    }
     case "table": {
       const cell = (text: string) =>
         parseInline(text, inline).map((span) =>

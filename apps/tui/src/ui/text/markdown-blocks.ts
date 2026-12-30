@@ -7,6 +7,8 @@ export type Node = (
   | { readonly kind: "heading"; readonly level: number; readonly text: string }
   | { readonly kind: "code"; readonly language: string; readonly lines: ReadonlyArray<string> }
   | { readonly kind: "rule" }
+  /** A formula of its own, between `$$`. `lines` are those of the source. */
+  | { readonly kind: "formula"; readonly tex: string; readonly lines: ReadonlyArray<string> }
   | {
       readonly kind: "quote";
       readonly alert: string | null;
@@ -140,6 +142,18 @@ export function parseBlocks(source: ReadonlyArray<string>, options: ParseOptions
       i++;
       nodes.push({ kind: "code", language, lines: body, ...place });
       continue;
+    }
+    if (/^ {0,3}\$\$/u.test(line)) {
+      let end = i;
+      const isEnd = (at: number) => lines[at]!.trimEnd().slice(at === start ? line.indexOf("$$") + 2 : 0).endsWith("$$");
+      while (end < lines.length && !isBlank(lines[end]!) && !isEnd(end)) end++;
+      if (end < lines.length && !isBlank(lines[end]!)) {
+        const body = lines.slice(start, end + 1);
+        const tex = body.join("\n").trim().slice(2, -2);
+        nodes.push({ kind: "formula", tex, lines: body, ...place });
+        i = end + 1;
+        continue;
+      }
     }
     if (options.open && last && UNDECIDED.test(line)) break;
     if (line.startsWith("    ")) {
