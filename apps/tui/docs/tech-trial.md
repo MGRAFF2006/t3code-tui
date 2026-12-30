@@ -150,6 +150,10 @@ brackets:
 | the same without focus | 11.6 (57) | 7.1 (54) |
 | the same in a detached tmux | 11.7 (77) | 6.5 (39) |
 
+Against 0.2.3 (b38de226cc0) in a run of their own, with tui/next of 158258eb46d: list 4.2 and 1.9 %, a thread at work in front 9.0 and
+8.3, without focus 8.7 and 5.4, detached 9.6 and 6.4. Written to disk 23 and 4 KB/s. Only the thread that draws the open conversation
+needs more than in 0.2.3 while it is in front: 2.0 instead of 1.5 %.
+
 - 4fce3f3a2f9: the list was made anew 320 times a minute and came out the same nearly every time. It asked whether a machine is live
   from a state that changes with every step of every agent. Now it is three or four times a minute.
 - 158258eb46d: a window nobody sees changes an open thread every two seconds and counts no seconds. Not less, because a window
