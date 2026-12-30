@@ -36,6 +36,7 @@ const said = ({ active, refused, found }: MachineRoute) =>
 function openRoute(app: App, list: MachineList, machine: Machine, route: MachineRoute): void {
   const { environmentId, routes } = machine;
   const { address } = route;
+  let refused: string | null = null;
   app.open({
     kind: "choose",
     title: `${route.name}, a way to ${machine.label}`,
@@ -66,12 +67,22 @@ function openRoute(app: App, list: MachineList, machine: Machine, route: Machine
                   text: address ?? "",
                   enter: "change",
                   run: (text) => {
-                    if (!URL.canParse(text.trim()))
+                    if (!/^https?:/iu.test(text.trim()) || !URL.canParse(text.trim()))
                       return "This is not an address. It starts with http:// or https://";
-                    return app.enter(() => list.changeAddress(environmentId, text.trim()), {
-                      busy: "Trying the new address",
-                      say: "Changed.",
-                    });
+                    const next = text.trim();
+                    // A machine can be off, so a second Enter takes what nobody answers at.
+                    const anyway = refused === next;
+                    refused = null;
+                    return app
+                      .enter(() => list.changeAddress(environmentId, next, anyway), {
+                        busy: "Trying the new address",
+                        say: "Changed.",
+                      })
+                      .then((why) => {
+                        if (why?.startsWith("Nothing answers") !== true) return why;
+                        refused = next;
+                        return `${why} Enter again takes it anyway.`;
+                      });
                   },
                 }),
             },

@@ -95,7 +95,12 @@ export interface MachineList extends Signal<MachinesState> {
     routeId: string,
     to: number,
   ) => Promise<Result>;
-  readonly changeAddress: (environmentId: EnvironmentId, address: string) => Promise<Result>;
+  /** Asks at the address first. `untried` keeps one where nothing answers right now, such as of a machine that is off. */
+  readonly changeAddress: (
+    environmentId: EnvironmentId,
+    address: string,
+    untried?: boolean,
+  ) => Promise<Result>;
   /** Asks GitHub for the newest release, once for every channel in use. */
   readonly lookForUpdates: () => Promise<Result>;
   /** Restarts T3 Code there, which may interrupt running threads: ask before. Comes back when it is done. */

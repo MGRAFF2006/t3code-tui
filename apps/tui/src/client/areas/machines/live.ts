@@ -54,6 +54,21 @@ const systemOf = ({ os, arch }: ExecutionEnvironmentPlatform) => {
   return name === null ? null : arch === "other" ? name : `${name} ${arch}`;
 };
 
+const TRY_MS = 8_000;
+/** The machine whose T3 Code answers at an address. null when nobody does. */
+async function whoAnswers(address: string): Promise<string | null> {
+  try {
+    // oxlint-disable-next-line effecttsgo/global-fetch -- one question outside of any connection
+    const answer = await fetch(new URL("/.well-known/t3/environment", address), {
+      signal: AbortSignal.timeout(TRY_MS),
+    });
+    const said = (await answer.json()) as { readonly environmentId?: unknown };
+    return typeof said.environmentId === "string" ? said.environmentId : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createMachineList(
   services: Asker,
   questions: SshQuestions,
@@ -348,12 +363,17 @@ export function createMachineList(
             "The order could not be changed.",
           );
         },
-        changeAddress: (environmentId, httpBaseUrl) =>
-          finish(
+        changeAddress: async (environmentId, httpBaseUrl, untried = false) => {
+          const who = untried ? environmentId : await whoAnswers(httpBaseUrl);
+          if (who === null) return failure(`Nothing answers at ${httpBaseUrl}.`);
+          if (who !== environmentId)
+            return failure(`Another T3 Code answers at ${httpBaseUrl}. Add it as a machine.`);
+          return finish(
             environmentId,
             runAtomCommand(registry, moveAddress, { environmentId, httpBaseUrl }, QUIET),
             "The address could not be changed.",
-          ),
+          );
+        },
         lookForUpdates,
         update: async (environmentId) => {
           const machine = find(environmentId);
