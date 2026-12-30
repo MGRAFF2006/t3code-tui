@@ -79,13 +79,20 @@ export function firstItems(
   ];
 }
 
-/** Enter alone leads to the work, if a machine is known where it can be. */
-export const firstMark = (app: App, machines: ReadonlyArray<KnownMachine>): string => {
-  const coming = app.overview().hosts.find(({ phase }) => phase === "connecting");
-  if (coming && !hasWorked(app)) return `${COMING}${coming.environmentId}`;
-  const known = machines.find(isLinked);
+/**
+ * Enter alone leads to the work, if a machine is known where it can be. Hosts that only SSH knows count as long as nothing
+ * was begun on this one that is still open or put off.
+ */
+export function firstMark(app: App, machines: ReadonlyArray<KnownMachine>): string {
+  const { hosts, threads } = app.overview();
+  if (hasWorked(app)) return NEW;
+  const coming = hosts.find(({ phase }) => phase === "connecting");
+  if (coming) return `${COMING}${coming.environmentId}`;
+  const known =
+    machines.find(isLinked) ??
+    (threads.every(({ shelf }) => shelf === "settled") ? machines[0] : undefined);
   return known ? `${KNOWN}${known.id}` : NEW;
-};
+}
 
 export const isFirstRow = (key: string | null): boolean => key?.startsWith("first:") === true;
 
