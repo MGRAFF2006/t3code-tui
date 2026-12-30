@@ -38,6 +38,7 @@ export const forgeAreas = (
         ref,
         details: null,
         threads: [],
+        stack: null,
       }),
       [
         "act",
@@ -55,6 +56,7 @@ export const forgeAreas = (
         "viewed",
         "setViewed",
         "checkOut",
+        "artifacts",
       ],
       ["refresh"],
     ),
@@ -71,7 +73,6 @@ export const forgeAreas = (
         truncated: false,
       }),
       ["patch"],
-        stack: null,
       ["refresh"],
     ),
   reviewGuide: (ref) =>
@@ -83,13 +84,13 @@ export const forgeAreas = (
         writingSince: null,
         failed: null,
         canWrite: false,
+        writer: null,
       }),
       ["write", "excerpt"],
       ["refresh"],
     ),
   issues: (search) =>
     forward<IssueListView, IssueList>(
-        "artifacts",
       bridge.watch<"issues", IssueListView>("issues", [search], {
         ...NOTHING_YET,
         search: { state: "open", involvement: "all", query: "", sort: "updated", ...search },
@@ -117,5 +118,4 @@ export const forgeAreas = (
       ],
       ["refresh"],
     ),
-        writer: null,
 });
