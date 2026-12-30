@@ -115,6 +115,31 @@ describe("terminal", () => {
     expect(hints(test)).toContain("Terminal 2 ended.");
   });
 
+  it("keeps what is typed from the page behind when the shell ends by itself", async () => {
+    const test = await open();
+    const ref = test.app.page().thread!()!;
+    const golden = () => test.app.rowOf(ref);
+    await test.play("git sta");
+    const [shell] = test.client.terminals.get().terminals;
+    await test.client.terminal(ref, shell!.id, { columns: 80, rows: 20 }).end();
+    await test.pass(100);
+    // Somebody types on without looking. Behind this page these would be commands, or a message.
+    await test.play("tus<enter>");
+    await test.pass(500);
+    await test.play("sss<enter>");
+    expect(test.screen.text()).toContain("Keys go nowhere now");
+    await test.pass(1_000);
+    expect(test.app.page().key).toMatch(/^thread:/u);
+    expect(golden()?.shelf).toBe("active");
+    expect(test.client.open(ref).draft.get()).toBe("");
+    expect(
+      test.client
+        .open(ref)
+        .get()
+        .entries.some((e) => "text" in e && e.text === "sss"),
+    ).toBe(false);
+  });
+
   it("runs the commands of the project in a shell of their own", async () => {
     const test = await open();
     await test.play("<ctrl+t><ctrl+k>run test<enter>");
