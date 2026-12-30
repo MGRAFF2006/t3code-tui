@@ -1,0 +1,84 @@
+/** Sends what starts one thread or several, where T3 or the person wants them. */
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ThreadRef } from "../../client/types.ts";
+import type { App } from "../types.ts";
+import type { Flight } from "./flight.ts";
+import type { Begun } from "./kept.ts";
+import { withLayout } from "./layout.ts";
+import { placed, type Spot } from "./placement.ts";
+
+type Start = Parameters<App["client"]["startThread"]>[0];
+
+export function launch(
+  app: App,
+  start: {
+    /** One for each model. They differ in nothing else. */
+    readonly inputs: ReadonlyArray<Start>;
+    readonly sent: Begun;
+    readonly group: { readonly id: string; readonly name: string } | null;
+    /** T3 chooses the machine for this model. null: it starts where it was written. */
+    readonly place: { readonly for: ModelSelection | null } | null;
+    /** What was typed since. */
+    readonly typed: () => string;
+    readonly flight: () => Flight | null;
+    readonly keep: (flight: Flight) => void;
+    readonly failed: (since: string, reason: string | null) => void;
+    /** `failure`: why some of them did not start. */
+    readonly started: (
+      started: ReadonlyArray<ThreadRef>,
+      since: string,
+      failure: string | null,
+    ) => void;
+  },
+): void {
+  const { client } = app;
+  const { inputs, sent, group, typed } = start;
+  const { environmentId, projectId, text } = sent;
+  const count = inputs.length;
+
+  const join = async (started: Awaited<ReturnType<App["client"]["startThread"]>>) => {
+    if (!started.ok || !group) return started;
+    const joined = await client.setGroup([started.ref], { id: group.id });
+    // The thread runs all the same, so this must not look like a start that failed.
+    if (!joined.ok) app.whenQuiet(`It is not in ${group.name}. ${joined.message}`);
+    return started;
+  };
+  const send = async (at: Spot, failed: (since: string, reason: string | null) => void) => {
+    const all = await app.busy(
+      count === 1 ? "Starting" : `Starting ${count} threads`,
+      Promise.all(inputs.map((input) => client.startThread({ ...input, ...at }).then(join))),
+    );
+    const refused = all.find((each) => !each.ok);
+    const reason = refused && !refused.ok ? refused.message : null;
+    const started = all.flatMap((each) => (each.ok ? [each.ref] : []));
+    if (started.length === 0) failed(typed(), reason);
+    else start.started(started, typed(), reason);
+  };
+  const begin = (at: Spot) => {
+    const isMoved = at.environmentId !== environmentId;
+    const flight = start.flight();
+    if (isMoved && flight) {
+      // The client sends what stands in the box of the place it starts in.
+      client.newDraft(environmentId, projectId).set("");
+      client.newDraft(at.environmentId, at.projectId).set(text);
+      start.keep({ ...flight, begun: { ...sent, ...at } });
+    }
+    const failed = (since: string, reason: string | null) => {
+      if (isMoved) client.newDraft(at.environmentId, at.projectId).set("");
+      start.failed(since, reason);
+    };
+    if (inputs[0]?.workspace.kind === "worktree")
+      void withLayout(
+        app,
+        at.environmentId,
+        at.projectId,
+        () => void send(at, failed),
+        () => failed(typed(), null),
+      );
+    else void send(at, failed);
+    app.redraw();
+  };
+  const here = { environmentId, projectId };
+  if (start.place) void placed(app, here, start.place.for).then(begin);
+  else begin(here);
+}

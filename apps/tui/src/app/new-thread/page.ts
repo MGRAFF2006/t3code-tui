@@ -5,25 +5,11 @@ import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
-import {
-  choiceFor,
-  fullName,
-  modeGroup,
-  modelGroups,
-  optionWords,
-  PERMISSION_NOTES,
-  permissionGroup,
-  PERMISSIONS,
-} from "../options/groups.ts";
+import { choiceFor, fullName, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
-import { loadPieces, richNow, withPieces } from "../conversation/pieces.ts";
-import { createSuggesting, type Suggesting } from "../conversation/suggestions.ts";
-import { openAdd } from "../projects/add.ts";
+import { loadPieces, withPieces } from "../conversation/pieces.ts";
 import { cloningOf } from "../projects/clones.ts";
-import { folderHint } from "../projects/names.ts";
-import { withLayout } from "./layout.ts";
 import {
   endFlight,
   type Flight,
@@ -35,14 +21,16 @@ import {
   together,
 } from "./flight.ts";
 import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } from "./kept.ts";
-import { canMove, placed, type Spot } from "./placement.ts";
-import { scratchProject, startingProject } from "./project.ts";
+import { launch } from "./launch.ts";
+import { createNamed } from "./named.ts";
+import { canMove } from "./placement.ts";
+import { startingProject } from "./project.ts";
+import { projectGroup } from "./project-group.ts";
 import { pickModels } from "./several.ts";
+import { drawValues } from "./values.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
-const NAMES = 14;
-const VALUES = 20;
 const SAVE_AFTER_MS = 300;
 
 export interface NewThreadPage extends Page {
@@ -69,7 +57,6 @@ export function createNewThread(
   },
 ): NewThreadPage {
   recoverFlight(app);
-  const { client } = app;
   const carried = app.page().carries?.() ?? null;
   const from = options.project
     ? { project: options.project, why: options.project.path, workspace: null }
@@ -339,92 +326,54 @@ export function createNewThread(
     };
     forgetBegun(app, from);
     keepFlight(app, flight);
-    const again = () => start(stay);
-    const join = async (started: Awaited<ReturnType<App["client"]["startThread"]>>) => {
-      const { group } = options;
-      if (!started.ok || !group) return started;
-      const joined = await app.client.setGroup([started.ref], { id: group.id });
-      // The thread runs all the same, so this must not look like a start that failed.
-      if (!joined.ok) app.whenQuiet(`It is not in ${group.name}. ${joined.message}`);
-      return started;
-    };
-
-    const launch = (at: Spot) => {
-      const isMoved = at.environmentId !== environmentId;
-      if (isMoved && flight) {
-        // The client sends what stands in the box of the place it starts in.
-        client.newDraft(environmentId, projectId).set("");
-        client.newDraft(at.environmentId, at.projectId).set(text);
-        flight = { ...flight, begun: { ...sent, ...at } };
-        keepFlight(app, flight);
-      }
-      const cameBack = (since: string, reason: string | null) => {
-        if (isMoved) client.newDraft(at.environmentId, at.projectId).set("");
-        giveBack(sent, since, reason, again);
-      };
-      if (place.kind === "worktree")
-        void withLayout(
-          app,
-          at.environmentId,
-          at.projectId,
-          () => send(at, cameBack),
-          () => cameBack(typed(), null),
-        );
-      else send(at, cameBack);
-      app.redraw();
-    };
-    const send = (at: Spot, cameBack: (since: string, reason: string | null) => void) => {
-      const count = inputs.length;
-      void app
-        .busy(
-          count === 1 ? "Starting" : `Starting ${count} threads`,
-          Promise.all(inputs.map((input) => client.startThread({ ...input, ...at }).then(join))),
-        )
-        .then((all) => {
-          const failed = all.find((each) => !each.ok);
-          const started = all.flatMap((each) => (each.ok ? [each.ref] : []));
-          const since = typed();
-          if (started.length === 0) {
-            cameBack(since, failed && !failed.ok ? failed.message : null);
-            return;
-          }
-          endFlight(app);
-          flight = null;
-          const wasInFront = isInFront();
-          const [ref] = started;
-          if (stay || count > 1) {
-            if (isClosed) putBack(app, sent, since);
-            else {
-              toDraft(since);
-              save();
-            }
-          } else {
-            handOver(app, ref!, since);
-            line = clearedLine(line);
-            touched = false;
-            toDraft("");
+    const [only] = chosenModels;
+    launch(app, {
+      inputs,
+      sent,
+      group: options.group ?? null,
+      place: movesOn(from, place) && only !== undefined ? { for: only } : null,
+      typed,
+      keep: (next) => {
+        flight = next;
+        keepFlight(app, next);
+      },
+      flight: () => flight,
+      failed: (since, reason) => giveBack(sent, since, reason, () => start(stay)),
+      started: (started, since, failure) => {
+        const count = inputs.length;
+        endFlight(app);
+        flight = null;
+        const wasInFront = isInFront();
+        const [ref] = started;
+        if (stay || count > 1) {
+          if (isClosed) putBack(app, sent, since);
+          else {
+            toDraft(since);
             save();
           }
-          if (failed && !failed.ok) {
-            app.fail(`${started.length} of ${count} threads started. ${failed.message}`);
-            return;
-          }
-          if (count > 1) {
-            if (!stay && since === "" && !isClosed) app.leave(page);
-            app.say(`${count} threads started, one for each model.`);
-          } else if (stay) app.say("Started. The box is free for the next one.");
-          else if (wasInFront) app.openThread(ref!);
-          else {
-            // Whoever went on to something else is not pulled away from it.
-            if (!isClosed) app.leave(page);
-            app.whenQuiet("Started. The thread is in the list.");
-          }
-        });
-    };
-    const [only] = chosenModels;
-    const here = { environmentId, projectId };
-    if (movesOn(from, place) && only !== undefined) void placed(app, here, only).then(launch);
-    else launch(here);
+        } else {
+          handOver(app, ref!, since);
+          line = clearedLine(line);
+          touched = false;
+          toDraft("");
+          save();
+        }
+        if (failure !== null) {
+          app.fail(`${started.length} of ${count} threads started. ${failure}`);
+          return;
+        }
+        if (count > 1) {
+          if (!stay && since === "" && !isClosed) app.leave(page);
+          app.say(`${count} threads started, one for each model.`);
+        } else if (stay) app.say("Started. The box is free for the next one.");
+        else if (wasInFront) app.openThread(ref!);
+        else {
+          // Whoever went on to something else is not pulled away from it.
+          if (!isClosed) app.leave(page);
+          app.whenQuiet("Started. The thread is in the list.");
+        }
+      },
+    });
   };
 
   const changeLine = (next: LineState) => {
@@ -434,32 +383,15 @@ export function createNewThread(
     toDraft(lineText(line));
     saveSoon();
   };
-  let suggesting: { readonly about: string; readonly now: Suggesting } | null = null;
-  /** They belong to the project and the model that stand on the page, and are made again when one of them changes. */
-  const suggestions = (): Suggesting | null => {
-    const selection = several[0] ?? (isWanted ? model : null) ?? choice()?.selection ?? null;
-    const about =
-      project && selection
-        ? `${project.environmentId}:${project.id}:${selection.instanceId}:${selection.model}`
-        : null;
-    if (suggesting?.about === about) return suggesting?.now ?? null;
-    suggesting?.now.close();
-    suggesting = null;
-    if (!project || !selection || about === null) return null;
-    const { environmentId, id: projectId } = project;
-    const now = createSuggesting({
-      box: { line: () => line, mode: () => null, rich: richNow, change: changeLine },
-      isNew: true,
-      // Files are named from the top of the project, so they are the same ones in a new worktree.
-      start: () => client.suggest({ environmentId, projectId, model: selection }),
-      isAsked: () => false,
-      submit: () => start(false),
-      redraw: () => app.redraw(),
-    });
-    suggesting = { about, now };
-    now.follow();
-    return now;
-  };
+  const suggestions = createNamed(app, {
+    about: () => ({
+      project,
+      model: several[0] ?? (isWanted ? model : null) ?? choice()?.selection ?? null,
+    }),
+    line: () => line,
+    change: changeLine,
+    submit: () => start(false),
+  });
   void loadPieces().then(() => {
     // A text that came back before this was there has its links written out.
     if (isClosed || line.undo !== null || line.document.pieces.length > 0) return;
@@ -467,51 +399,6 @@ export function createNewThread(
     app.redraw();
   });
 
-  const projectGroup = (): OptionGroup => {
-    const { projects, hosts } = app.overview();
-    const label = (each: Project) =>
-      hosts.length > 1
-        ? (hosts.find((host) => host.environmentId === each.environmentId)?.label ?? "")
-        : "";
-    return {
-      name: "Project",
-      values: [
-        ...projects
-          .filter((each) => !each.scratch && !each.archived)
-          .map((each) => ({
-            key: `project:${each.environmentId}:${each.id}`,
-            label: each.title,
-            note: [folderHint(app, each), label(each)].filter(Boolean).join("  "),
-            on: each === project,
-            set: () => {
-              isMachineNamed = true;
-              useProject(each, each.path);
-            },
-          })),
-        ...hosts
-          .filter((host) => host.phase === "connected")
-          .map((host) => ({
-            key: `scratch:${host.environmentId}`,
-            label: "No project",
-            note: hosts.length > 1 ? host.label : "",
-            terms: "scratch",
-            on: project?.scratch === true && project.environmentId === host.environmentId,
-            set: () =>
-              void scratchProject(app, host.environmentId).then((found) => {
-                if (found) useProject(found, "a folder of its own");
-              }),
-          })),
-        {
-          key: "project:add",
-          label: "Add project",
-          note: "a folder, or a repository to clone",
-          terms: "clone new",
-          on: false,
-          set: () => openAdd(app, (added) => useProject(added, added.path)),
-        },
-      ],
-    };
-  };
   const workspaceGroup = (): ReadonlyArray<OptionGroup> =>
     !project || project.scratch
       ? []
@@ -524,28 +411,6 @@ export function createNewThread(
             }),
           },
         ];
-
-  /** What only the machine knows. Without it nothing is on its way, so "Loading" would never end. */
-  const unknown = (): readonly [string, string] => {
-    const host = app.overview().hosts.find((each) => each.environmentId === project?.environmentId);
-    return host?.phase === "connected"
-      ? ["Loading", ""]
-      : ["not known", `until ${host?.label ?? "its machine"} is connected`];
-  };
-  const permissionWords = (picked: ModelChoice | null): readonly [string, string] => {
-    const from = defaults?.get();
-    const wanted = permissions ?? from?.runtimeMode;
-    if (wanted === undefined) return unknown();
-    const now = permissionOf(picked);
-    if (now === null) return [PERMISSIONS[wanted], "this model does not have it, ^O"];
-    if (now !== wanted)
-      return [PERMISSIONS[now], `because this model does not have “${PERMISSIONS[wanted]}”`];
-    if (permissions !== null) return [PERMISSIONS[now], PERMISSION_NOTES[now]];
-    return [
-      PERMISSIONS[now],
-      from?.runtimeModeFrom === "project" ? "from the project" : "from the machine's settings",
-    ];
-  };
 
   const page: NewThreadPage = {
     takeBack: (sent, text) => {
@@ -572,12 +437,12 @@ export function createNewThread(
     key: "new-thread",
     title: () => ({ text: "New thread" }),
     places: () => ["new-thread", "write"],
-    before: (event) => event.type === "key" && suggestions()?.key(event) === true,
-    dock: () => suggestions()?.dock() ?? null,
+    before: (event) => event.type === "key" && suggestions.now()?.key(event) === true,
+    dock: () => suggestions.now()?.dock() ?? null,
     hints: () =>
-      suggestions()?.open()
+      suggestions.now()?.open()
         ? [
-            { keys: "Enter", label: suggestions()!.enterWords() },
+            { keys: "Enter", label: suggestions.now()!.enterWords() },
             { keys: "↑↓", label: "move" },
             { id: "page.back", label: "close" },
           ]
@@ -590,7 +455,7 @@ export function createNewThread(
       focused: true,
       change: (next) => {
         changeLine(next);
-        suggestions()?.follow();
+        suggestions.now()?.follow();
       },
       focus: () => {},
     }),
@@ -598,7 +463,12 @@ export function createNewThread(
       title: "Options for the new thread",
       placeholder: "Type to filter: a project, worktree, sonnet, low",
       groups: () => [
-        projectGroup(),
+        projectGroup(app, project, {
+          use: (next, why, isNamed) => {
+            if (isNamed) isMachineNamed = true;
+            useProject(next, why);
+          },
+        }),
         ...workspaceGroup(),
         ...modelGroups({
           models: choices(),
@@ -624,67 +494,24 @@ export function createNewThread(
       enter: () => start(false),
     },
     body: (surface) => {
-      const { width, height } = surface;
-      const { threads, hosts } = app.overview();
-      const picked = choice();
-      const [place, note] = workspaceWords(ownWorktrees() ?? workspace(), branches);
-      const rows: ReadonlyArray<readonly [string, string, string]> = [
-        [
-          "Project",
-          project?.title ?? "none yet",
-          [project && why !== project.path ? folderHint(app, project) : null, why]
-            .filter(Boolean)
-            .join(", "),
-        ],
-        ...(project?.scratch ? [] : [["Workspace", place, note] as const]),
-        ...(options.group ? [["Group", options.group.name, ""] as const] : []),
-        several.length > 1
-          ? [
-              "Models",
-              `${several.length} of them`,
-              several.map((each) => choiceFor(choices(), each)?.label ?? each.model).join(", "),
-            ]
-          : [
-              "Model",
-              lost() ?? (picked ? fullName(picked) : unknown()[0]),
-              lost() !== null
-                ? "is not there any more, ^O chooses another"
-                : picked
-                  ? optionWords(picked, model, true)
-                  : unknown()[1],
-            ],
-        ["Permissions", ...permissionWords(picked)],
-        ...(mode === "plan" ? [["Mode", "Plan", "it only plans until you say go"] as const] : []),
-      ];
-      const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
-      surface.text(3, y, [bold("What should the agent do?")]);
-      const here = hosts.find((host) => host.environmentId === project?.environmentId);
-      const said =
-        here && here.phase !== "connected"
-          ? (here.problem ?? `Connecting to ${here.label}`)
-          : threads.length === 0 && here
-            ? `Connected to ${here.label}. There are no threads yet.`
-            : hosts.length > 1 && here
-              ? project && movesOn(project, workspace())
-                ? "On the machine with the most free room."
-                : `On ${here.label}.`
-              : "";
-      if (refused === null) surface.text(3, y + 1, said, QUIET, width - 4);
-      else surface.text(3, y + 1, `It did not start. ${refused}`, { ink: "failed" }, width - 4);
-      rows.forEach(([name, value, about], index) => {
-        surface.text(
-          3,
-          y + 3 + index,
-          [quiet(padded(name, NAMES)), { text: padded(`${value} `, VALUES) }, quiet(about)],
-          undefined,
-          width - 4,
-        );
-      });
-      surface.text(3, y + 4 + rows.length, [bold("^O"), quiet(" changes any of these")]);
-      surface.hit({ x: 0, y: y + 3, width, height: rows.length }, (event) => {
-        if (event.action !== "press") return false;
-        app.table.run("app.options");
-        return true;
+      drawValues(surface, app, {
+        project,
+        why,
+        workspace: workspaceWords(ownWorktrees() ?? workspace(), branches),
+        group: options.group?.name ?? null,
+        several: several.map((each) => choiceFor(choices(), each)?.label ?? each.model),
+        lost: lost(),
+        picked: choice(),
+        model,
+        permissions: {
+          wanted: permissions ?? defaults?.get()?.runtimeMode ?? null,
+          given: permissionOf(choice()),
+          isChosen: permissions !== null,
+          from: defaults?.get()?.runtimeModeFrom ?? null,
+        },
+        isPlan: mode === "plan",
+        isPlaced: project !== null && movesOn(project, workspace()),
+        refused,
       });
       return { above: 0, below: 0 };
     },
@@ -692,7 +519,7 @@ export function createNewThread(
       isClosed = true;
       save();
       stopModels();
-      suggesting?.now.close();
+      suggestions.close();
     },
   };
   return page;
