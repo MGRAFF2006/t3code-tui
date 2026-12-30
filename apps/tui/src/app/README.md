@@ -15,6 +15,11 @@ from that entry.
 returns to the same row and scroll. Lists use `ui/blocks/list.ts`, text uses `ui/blocks/reading.ts`; both keep their
 state as plain data in the page. `place: "wide"` is for diff, file and terminal.
 
+**A program inside a page** (`shell`, see `terminal/`) has everything between title and hints. While somebody types in it
+every event goes to it first, and only what it hands back reaches the action table.
+
+**Commands that come and go** (`Area.more`), such as those of the project, stand in Ctrl+K without being in the table.
+
 **Sheets** open with `app.open({ kind: "choose" | "pick" | "form" | "ask" | "text" })`.
 
 **Results:** `app.act(work, { say, undo })` waits for a result, says it for 4 seconds and gives Ctrl+Z its step. A failure
