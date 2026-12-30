@@ -44,10 +44,10 @@
                                                         │                    Old and new side by side: when there is room
                                                         │                    Files open at the start: the first ones
                                                         │                    Changes of blanks only: shown
-                                                        │                    Bell: off
-                                                        │                    ↓ 12 more
+                                                        │                    Colours of changes: red and green
+                                                        │                    ↓ 59 more
                                                         │
-────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 27 of 88 ──────────────────
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 74 of 136 ──────────────────
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ se
  Enter run   ↑↓ move   Esc back                                                                                                                                 the keys on the right are the short way
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c
                                                         c                    ddddddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccc
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd cccccccccccccccccc
            kkkkkkkkkkkkkkkkkkddddddddddddddddddd        c                  l
  aaaaadddd   aaddddd   aaaddddd                                                                                                                                dddddddddddddddddddddddddddddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

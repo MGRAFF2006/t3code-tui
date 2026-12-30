@@ -253,7 +253,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (now.places().includes("list")) return true;
     const other = now.thread?.()?.threadId;
     const parent = (now as Partial<Conversation>).desk?.handle.get().parent?.ref.threadId;
-    return other !== ref.threadId && parent !== ref.threadId;
+    // Projects, settings and the like belong to no thread, and whoever closes them goes on reading.
+    return other !== undefined && other !== ref.threadId && parent !== ref.threadId;
   };
   const arrive = () => {
     if (!wentAway || app.page() !== page) return;

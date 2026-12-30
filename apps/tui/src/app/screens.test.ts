@@ -30,7 +30,9 @@ const PAGES: Readonly<Record<string, ReadonlyArray<string>>> = {
 };
 
 const stored = async (test: TestApp, name: string) => {
-  await expect(test.screen.snapshot()).toMatchFileSnapshot(`./screens/${name}.txt`);
+  // Every new command would change how many there are.
+  const screen = test.screen.snapshot().replace(/─+ \d+ of \d+/gu, "─ n of m");
+  await expect(screen).toMatchFileSnapshot(`./screens/${name}.txt`);
 };
 
 describe("pages", () => {
@@ -88,11 +90,9 @@ describe("states of the connection", () => {
 it.each(SIZES.slice(1))("a wide page at %ix%i", async (columns, rows) => {
   const test = createTestApp({ size: [columns, rows] });
   await test.play("<down><down><down><down><down><enter><escape>");
-  const ref = test.app.page().thread?.() ?? null;
   test.app.push({
     key: "wide",
     place: "wide",
-    thread: () => ref,
     title: () => ({ text: "Turn changes", where: "2 files" }),
     places: () => ["read"],
     hints: () => ["page.back"],

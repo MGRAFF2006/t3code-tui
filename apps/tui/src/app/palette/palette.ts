@@ -121,7 +121,10 @@ export function openPalette(app: App, text = ""): void {
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
     long: true,
-    empty: "No thread and no command matches.",
+    get empty() {
+      const { pending, problem } = search?.get() ?? { pending: false, problem: null };
+      return pending ? "Looking in the messages" : (problem ?? "No thread and no command matches.");
+    },
     get right() {
       return hasKeys ? { keys: "", label: "the keys on the right are the short way" } : undefined;
     },

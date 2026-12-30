@@ -43,6 +43,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: projectActions, more: cloneCommands },
   { actions: connectActions },
   { actions: settingsActions, more: settingCommands },
+  { actions: providerActions },
   { actions: usageActions },
   { actions: keysActions },
 ];

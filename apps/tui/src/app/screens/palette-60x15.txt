@@ -11,8 +11,8 @@
    Search in files
    Settings
  ✓ Golden score timer drifts after a pause  scoreboard  30m
-   ↓ 23 more
-────────────────────────────────────────────────── 27 of 86
+   ↓ 70 more
+───────────────────────────────────────────────── 74 of 134
  ❯ se
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
@@ -28,7 +28,7 @@ effgggggggggggggffgggggggggggggggggggggggggggggggggggggggggf
 
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccc  ccc
    ccccccccc
-dddddddddddddddddddddddddddddddddddddddddddddddddd cccccccc
+ddddddddddddddddddddddddddddddddddddddddddddddddd ccccccccc
  i
  aaaaacccc   aaccccc   aaaccccc
 ------------------------------------------------------------

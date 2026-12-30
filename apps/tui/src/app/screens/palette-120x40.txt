@@ -35,9 +35,9 @@
                                           │   Width of the thread list: by the window
                                           │   Thread list beside a page: shown
                                           │   Old and new side by side: when there is room
-                                          │   ↓ 15 more
+                                          │   ↓ 62 more
                                           │
-──────────────────────────────────────────│─────────────────────────────────────────────────────────────────── 27 of 88
+──────────────────────────────────────────│────────────────────────────────────────────────────────────────── 74 of 136
  scoreboard  Pending Approval  feat/pena… │ ❯ se
  Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
                                           c   ddddddddd
                                           c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
            kkkkkkkkkkkkkkkkkkdddddddddddd c l
  aaaaadddd   aaddddd   aaaddddd                                                dddddddddddddddddddddddddddddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------

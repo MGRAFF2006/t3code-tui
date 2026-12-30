@@ -19,9 +19,9 @@
    Move member list to server rendering  judo-club-site                      2h
    Run Dev server
    While the agent works, Enter: queues
-   ↓ 20 more
+   ↓ 67 more
 
-────────────────────────────────────────────────────────────────────── 27 of 86
+───────────────────────────────────────────────────────────────────── 74 of 134
  ❯ se
  Enter run   ↑↓ move   Esc back         the keys on the right are the short way
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ effgggggggggggggfffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf
 
    bbbbbbbbb
 
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbb
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
  i
  aaaaabbbb   aabbbbb   aaabbbbb        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 --------------------------------------------------------------------------------
