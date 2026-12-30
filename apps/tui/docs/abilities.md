@@ -107,6 +107,22 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 - **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.
+- **Pull requests, the part one account alone cannot show.** Creating, reading, commenting, conflicts and merging were tried
+  against the real GitHub on 2026-12-30. Open are checks with content, a review by a second person with approval or a request for
+  changes, asking a reviewer, merging by itself once everything passed, and a pull request from a fork.
+- **Watching a pull request.** It can be switched on and off. That it wakes the agent was not seen: a comment by the own account did not
+  within 90 seconds, and no other account was there.
+- **A pull request in one's own words, the last step.** The address with title and text is right, but nobody has pressed the button on
+  GitHub's page behind it.
+
+## Limits of pull requests
+
+- T3 has no way to create one as a draft. It can be made a draft right after.
+- What others write or push shows on an open page after two minutes at most, because the server remembers the answers of the forge
+  for up to a minute. `^R` asks at once.
+- After a merge or close the forge may keep the branch. When it is gone, a closed pull request cannot be opened again; GitHub gives no
+  reason for that, so ours only names the likely one.
+- With old and new side by side, a comment on a removed line that stands beside an added one may not be drawn. It is counted and sent.
 
 ## What to build after the core loop
 
