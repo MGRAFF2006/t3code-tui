@@ -69,6 +69,13 @@ export interface Project {
   readonly path: string;
   /** The machine's Scratch project, for threads that belong to no project. */
   readonly scratch: boolean;
+  readonly pinned: boolean;
+  /** Only in lists that ask for it. */
+  readonly archived: boolean;
+  /** Threads in the lists of T3, settled and snoozed ones too. */
+  readonly threads: number;
+  /** null when T3 does not say: it only knows repositories with a remote by itself. `branches` finds out. */
+  readonly repository: boolean | null;
 }
 
 /** One row of the thread list, already resolved with T3's own status rules and order. */

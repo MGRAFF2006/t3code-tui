@@ -27,6 +27,14 @@ export const createRequests = <R, E>(
     label: "tui:open-in-editor",
     tag: WS_METHODS.shellOpenInEditor,
   }),
+  browse: createEnvironmentRpcCommand(runtime, {
+    label: "tui:browse",
+    tag: WS_METHODS.filesystemBrowse,
+  }),
+  scanFolders: createEnvironmentRpcCommand(runtime, {
+    label: "tui:scan-folders",
+    tag: WS_METHODS.workspaceScanFolders,
+  }),
   preparePullRequest: createEnvironmentRpcCommand(runtime, {
     label: "tui:prepare-pull-request",
     tag: WS_METHODS.gitPreparePullRequestThread,

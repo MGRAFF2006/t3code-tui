@@ -67,7 +67,10 @@ export function errorSentence(error: unknown, host: string, fallback: string): s
   const message = isGitManagerError(error) ? error.detail : errorDisplayMessage(error);
   if (tag === "EnvironmentNotRegisteredError" || isTransportConnectionErrorMessage(message))
     return notConnected(host);
-  return message === null ? fallback : asSentence(message);
+  // Said of a project whatever went wrong with it.
+  return message === null || message === "Failed to mutate project."
+    ? fallback
+    : asSentence(message);
 }
 
 /** The exit code of a Git that failed for a reason T3 has no word for. It keeps Git's own words on the server. */

@@ -8,6 +8,7 @@ import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { forgeAreas } from "./forge-boxes.ts";
+import { createProjectOrder } from "./project-order.ts";
 import { draftUploads } from "./draft-uploads.ts";
 import { clientFolders, dropFiles, readText, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
@@ -27,7 +28,7 @@ export interface ClientOptions {
 const SAVE_OVERVIEW_MS = 2_000;
 /** How long the sentence about a restarted worker stays after everything is back. */
 const RESTARTED_MS = 5_000;
-const OVERVIEW_VERSION = 3;
+const OVERVIEW_VERSION = 4;
 const EMPTY: Overview = {
   problem: null,
   freshness: "cached",
@@ -105,6 +106,13 @@ export function createClient(options: ClientOptions = {}): T3Client {
   });
   const watched = bridge.watch("overview", [], saved);
 
+  const order = createProjectOrder(NodePath.join(folders.state, "project-order.json"));
+  let ordered: { readonly from: Overview["projects"]; readonly to: Overview["projects"] } | null =
+    null;
+  const sorted = (from: Overview["projects"]) => {
+    if (ordered?.from !== from) ordered = { from, to: order.sorted(from) };
+    return ordered.to;
+  };
   let rows = new WeakMap<ThreadRow, ThreadRow>();
   const withDraft = (row: ThreadRow): ThreadRow => {
     const hasDraft = drafts.keys.get().has(row.key);
@@ -126,6 +134,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
       }, RESTARTED_MS);
     overview.set({
       ...now,
+      projects: sorted(now.projects),
       problem: bridge.problem.get() ?? now.problem,
       threads: now.threads.map(withDraft),
     });
@@ -190,6 +199,16 @@ export function createClient(options: ClientOptions = {}): T3Client {
       });
     },
     ...passedOn(bridge),
+    moveProject: async (environmentId, projectId, before) => {
+      try {
+        order.move(overview.get().projects, environmentId, projectId, before);
+      } catch {
+        return { ok: false, message: "The order could not be saved. Check the free disk space." };
+      }
+      ordered = null;
+      show();
+      return { ok: true };
+    },
     retry: (environmentId) => void bridge.call("retry", [environmentId]),
     forget: async (environmentId) => {
       const forgotten = await bridge.call<Awaited<ReturnType<T3Client["forget"]>>>("forget", [

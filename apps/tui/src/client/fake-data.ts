@@ -41,6 +41,10 @@ const project = (environmentId: EnvironmentId, id: string, path: string): Projec
   title: id,
   path,
   scratch: false,
+  pinned: false,
+  archived: false,
+  threads: 0,
+  repository: true,
 });
 export const fakeProjects = {
   scoreboard: project(HOMELAB, "scoreboard", "/home/mathis/Projects/scoreboard"),

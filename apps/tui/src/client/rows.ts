@@ -184,6 +184,11 @@ export function createOverviewAtom(input: {
       };
     });
     const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));
+    const counts = new Map<string, number>();
+    for (const thread of get(atoms.threadShells.navigationThreadShellsAtom)) {
+      const key = `${thread.environmentId}:${thread.projectId}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
     const projects = get(atoms.projects.projectsAtom).map((project): Project => ({
       environmentId: project.environmentId,
       id: project.id,
@@ -193,6 +198,10 @@ export function createOverviewAtom(input: {
         project,
         get(atoms.server.configValueAtom(project.environmentId))?.scratchWorkspaceRoot,
       ),
+      pinned: project.pinnedAt != null,
+      archived: project.archivedAt != null,
+      threads: counts.get(`${project.environmentId}:${project.id}`) ?? 0,
+      repository: project.repositoryIdentity == null ? null : true,
     }));
     const projectTitles = new Map(
       projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),

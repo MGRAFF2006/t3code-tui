@@ -23,6 +23,7 @@ import {
   waitingForApproval,
 } from "./probe-tools.ts";
 import { conversation } from "./probe-conversation.ts";
+import { places } from "./probe-places.ts";
 import { forge } from "./probe-forge.ts";
 import { work } from "./probe-work.ts";
 import { startWorker } from "./worker/bridge.ts";
@@ -483,6 +484,7 @@ const parts = {
   ...areas,
   ...work,
   ...forge,
+  ...places,
   ...conversation,
 };
 const only = process.env.PROBE_ONLY?.split(",");

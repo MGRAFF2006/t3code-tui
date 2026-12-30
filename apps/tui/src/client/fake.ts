@@ -115,7 +115,22 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     projects: Object.values(fakeProjects),
     threads: rows(),
   });
-  const publish = () => overview.set({ ...overview.get(), freshness, hosts, threads: rows() });
+  const counted = (projects: Overview["projects"]) => {
+    const listed = [...entries.values()].map(({ row }) => row);
+    return projects.map((project) => {
+      const threads = listed.filter(({ projectId }) => projectId === project.id).length;
+      return threads === project.threads ? project : { ...project, threads };
+    });
+  };
+  const publish = () =>
+    overview.set({
+      ...overview.get(),
+      freshness,
+      hosts,
+      projects: counted(overview.get().projects),
+      threads: rows(),
+    });
+  publish();
 
   function update(entry: Entry, patch: Partial<ThreadRow> = {}) {
     const { running, requests } = threadControls(entry.thread.projection);
@@ -399,12 +414,28 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       },
     ),
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
-    ...fakeProjectArea(
-      simulation,
-      () => overview.get().projects,
-      (project) =>
-        overview.set({ ...overview.get(), projects: [...overview.get().projects, project] }),
-    ),
+    ...fakeProjectArea(simulation, {
+      projects: () => overview.get().projects,
+      set: (projects) => {
+        overview.set({ ...overview.get(), projects });
+        publish();
+      },
+      dropThreads: (id) => {
+        for (const [key, entry] of entries) if (entry.row.projectId === id) entries.delete(key);
+      },
+      threadOf: ({ environmentId, threadId }) => {
+        const entry = entries.get(`${environmentId}:${threadId}`);
+        return entry
+          ? {
+              projectId: entry.row.projectId,
+              move: (to) => {
+                entry.thread.configure({ projectId: to.id });
+                update(entry, { projectId: to.id, projectTitle: to.title });
+              },
+            }
+          : null;
+      },
+    }),
     overview,
     newDraft,
     open: (ref) => {
