@@ -1,6 +1,7 @@
 /** Looks things up in the action table. Keys, hints, `?`, `m` and Ctrl+K all come from here. */
 import type { Hint } from "../../ui/blocks/bars.ts";
 import { shownKey } from "../keys.ts";
+import { keysOf } from "../keys/own.ts";
 import type { Action, ActionTable, App, Area, HintEntry, Possible } from "../types.ts";
 
 export const possible = (app: App, action: Action): Possible => action.when?.(app) ?? true;
@@ -8,7 +9,11 @@ export const possible = (app: App, action: Action): Possible => action.when?.(ap
 export const nameOf = (app: App, { name }: Action): string =>
   typeof name === "function" ? name(app) : (name ?? "");
 
-export const keyOf = ({ keys, shown }: Action): string => shown ?? shownKey(keys?.[0] ?? "");
+export const keyOf = (app: App, action: Action): string => {
+  const keys = keysOf(action, app.settings());
+  // How it is written belongs to the keys of the table.
+  return (keys === action.keys ? action.shown : undefined) ?? shownKey(keys[0] ?? "");
+};
 
 const LETTER = /^(shift\+)?.$/u;
 
@@ -23,7 +28,7 @@ export function actionFor(
   if (typing && (LETTER.test(key) || key === "space")) return null;
   let best: { action: Action; possible: true | string; rank: number } | null = null;
   for (const action of actions) {
-    if (!action.keys?.includes(key)) continue;
+    if (!keysOf(action, app.settings()).includes(key)) continue;
     const at = action.where ? places.findIndex((place) => action.where!.includes(place)) : 99;
     if (at < 0) continue;
     const now = possible(app, action);
@@ -46,7 +51,8 @@ export function createTable(app: () => App, areas: ReadonlyArray<Area>): ActionT
     more: () => areas.flatMap((area) => area.more?.(app()) ?? []),
     find: (id) => byId.get(id),
     nameOf: (action) => nameOf(app(), action),
-    keyOf,
+    keyOf: (action) => keyOf(app(), action),
+    keysOf: (action) => keysOf(action, app().settings()),
     possible: (action) => possible(app(), action),
     run: (id) => {
       const action = byId.get(id);
@@ -71,9 +77,11 @@ export function hintsOf(app: App, entries: ReadonlyArray<HintEntry>): ReadonlyAr
     const action = app.table.find(id);
     if (!action || possible(app, action) === false) continue;
     const label = words ?? (typeof action.hint === "function" ? action.hint(app) : action.hint);
-    if (label === undefined) continue;
+    const keys = keyOf(app, action);
+    // Without a key it is left to Ctrl+K.
+    if (label === undefined || (keys === "" && action.keys !== undefined)) continue;
     hints.push({
-      keys: keyOf(action),
+      keys,
       label,
       out: action.keys?.includes("escape") === true,
       // Several keys on one hint do several things, so a click could not say which.

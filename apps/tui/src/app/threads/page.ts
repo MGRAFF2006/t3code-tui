@@ -267,6 +267,7 @@ export function createThreadList(app: App): ThreadList {
           closed,
           width,
           now: app.clock.now(),
+          look: app.settings(),
         }),
       );
       state = reconcile(state, list, height);
@@ -299,7 +300,7 @@ export function createThreadList(app: App): ThreadList {
         callingWords: needWords,
         list,
         state,
-        columns: threadColumns(overview, width),
+        columns: threadColumns(overview, width, app.settings()),
         focused: view.active,
         open: app.openKey(),
         onClick: (key) => {

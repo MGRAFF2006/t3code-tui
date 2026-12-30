@@ -24,7 +24,16 @@ export const conversationActions: ReadonlyArray<Action> = [
   },
   {
     id: "box.other",
-    name: (app) => (conversation(app)?.canSendQueued() ? "Send the first queued message now" : ""),
+    name: (app) => {
+      const page = conversation(app);
+      if (page?.canSendQueued()) return "Send the first queued message now";
+      // With its key gone this is the only way to it.
+      if (!page || app.settings().enterInBox === "send") return "";
+      const words = page.submitWords("other");
+      return words === ""
+        ? ""
+        : `${words[0]!.toUpperCase()}${words.slice(1)} the message in the box`;
+    },
     keys: ["ctrl+s"],
     where: ["conversation"],
     hint: (app) => conversation(app)?.submitWords("other") ?? "steer",

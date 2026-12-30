@@ -28,8 +28,10 @@ export function createVisits(host: {
   readonly ref: ThreadRef;
   readonly now: () => number;
   readonly reader: Reader;
+  /** Where nothing is new: at the last message of the person, not at the end. */
+  readonly startsAtMine: () => boolean;
 }): Visits {
-  const { client, ref, now, reader } = host;
+  const { client, ref, now, reader, startsAtMine } = host;
   const opened = now();
   const places = placesLeft(client);
   const key = `${ref.environmentId}:${ref.threadId}`;
@@ -40,6 +42,8 @@ export function createVisits(host: {
   /** The thread as the person last saw all of it. */
   let seen: SeenThread | null = null;
   let left: News | null = null;
+  /** Their last message, while the thread is only being opened. */
+  let mine: string | null | undefined;
 
   const show = ({ entries, running }: OpenThread, since: News) => {
     const first = firstNew(entries, since, running);
@@ -80,7 +84,18 @@ export function createVisits(host: {
       return wasAway;
     },
     look: (thread) => {
-      if (looksFor === undefined) looksFor = firstVisit(thread);
+      if (looksFor === undefined) {
+        looksFor = firstVisit(thread);
+        mine = startsAtMine() ? null : undefined;
+      }
+      // The saved state can miss it, so it is looked for until the live one is there or a key was pressed.
+      if (mine !== undefined && firstNew(thread.entries, looksFor, thread.running) === null) {
+        const last = thread.entries.findLast(
+          (entry) => entry.kind === "message" && entry.from === "you",
+        );
+        if (last && last.key !== mine) reader.show(last.key);
+        mine = thread.freshness === "live" ? undefined : (last?.key ?? null);
+      }
       if (looksFor === null) return;
       if (news !== looksFor) show(thread, looksFor);
       // The first live state can still be the saved one, and what is missing follows in a moment.
@@ -88,6 +103,7 @@ export function createVisits(host: {
       if (liveSince !== null && now() - liveSince >= CATCH_UP_MS) looksFor = null;
     },
     isHere: () => {
+      mine = undefined;
       if (liveSince !== null) looksFor = null;
     },
   };

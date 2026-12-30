@@ -419,6 +419,8 @@ export interface ActionTable {
   readonly find: (id: string) => Action | undefined;
   readonly nameOf: (action: Action) => string;
   readonly keyOf: (action: Action) => string;
+  /** All of its keys, after the settings. */
+  readonly keysOf: (action: Action) => ReadonlyArray<string>;
   readonly possible: (action: Action) => Possible;
   readonly run: (id: string) => void;
 }

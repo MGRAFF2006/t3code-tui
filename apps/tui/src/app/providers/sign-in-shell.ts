@@ -4,7 +4,7 @@ import type { TerminalEvent } from "../../term/types.ts";
 import type { Emulator } from "../../ui/emulator/emulator.ts";
 import { QUIET } from "../../ui/blocks/text.ts";
 import type { Surface } from "../../ui/types.ts";
-import { nameOf } from "../keys.ts";
+import { leadsOut } from "../keys/rules.ts";
 import type { App } from "../types.ts";
 
 export interface SignInShell {
@@ -72,7 +72,7 @@ export function createSignInShell(app: App, account: SignIn): SignInShell {
       left = false;
     },
     send: (event) => {
-      if (event.type === "key" && nameOf(event) === "ctrl+t") {
+      if (event.type === "key" && leadsOut(app, event)) {
         left = true;
         app.redraw();
         return true;

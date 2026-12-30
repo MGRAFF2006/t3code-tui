@@ -26,6 +26,8 @@ export interface SheetRow {
   readonly danger?: boolean;
   /** It does what the form is for. The mark does not come to it by itself. */
   readonly acts?: boolean;
+  /** It cannot be chosen, but it is what was asked for, so it has the bar and says why. */
+  readonly meant?: boolean;
   /** The empty row before those. It cannot be marked. */
   readonly gap?: boolean;
 }
@@ -75,7 +77,11 @@ export function dangerLast<A extends SheetRow>(
 }
 
 const isHarmless = (row: SheetRow | undefined) =>
-  row !== undefined && !row.danger && !row.acts && !row.gap && row.disabled == null;
+  row !== undefined &&
+  !row.danger &&
+  !row.acts &&
+  !row.gap &&
+  (row.disabled == null || row.meant === true);
 const orNull = (index: number) => (index < 0 ? null : index);
 
 /** Where the mark is before anybody moved it. `asked`: the person typed words for what is listed. */

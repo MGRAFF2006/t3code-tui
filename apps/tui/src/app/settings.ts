@@ -4,7 +4,29 @@ import * as NodePath from "node:path";
 import { clientFolders, readText, writeText } from "../client/files.ts";
 import { type Kept, keptFiles, keptInMemory } from "./kept.ts";
 
+/** What a row of the thread list says behind its title, in this order. */
+export const COLUMNS = ["state", "project", "machine", "branch", "pull", "model", "age"] as const;
+export type ListColumn = (typeof COLUMNS)[number];
+
 export interface Settings {
+  /** Keys the person gave to actions, by the id of the action. Each takes the place of its usual ones. */
+  readonly keys: Readonly<Record<string, string>>;
+  readonly listColumns: ReadonlyArray<ListColumn>;
+  /** Pinned ones keep their own order. `created`: the newest first. */
+  readonly listOrder: "changed" | "created";
+  /** How the threads that are neither snoozed nor settled stand together. */
+  readonly listParts: "none" | "working" | "project";
+  /** Threads with one of these tags leave the list for a fold, unless they need somebody. */
+  readonly hiddenTags: ReadonlyArray<string>;
+  /** Which calls of the agent stand in the conversation. What runs or waits always does. */
+  readonly toolCalls: "all" | "failed" | "none";
+  /** `folded`: updates in the background that newer ones replaced go into the fold of their turn. */
+  readonly backgroundUpdates: "shown" | "folded";
+  readonly formulas: "source" | "unicode";
+  /** Where a thread opens when nothing in it is new. `mine`: at the last message of the person. */
+  readonly openAt: "end" | "mine";
+  /** `line`: Enter makes a new line in the box of a thread, and Ctrl+S sends. */
+  readonly enterInBox: "send" | "line";
   /** What Enter does while the agent works. Ctrl+S does the other one. */
   readonly enterWhileWorking: "queue" | "steer";
   /** Columns of the thread list at the side. null: by the width of the terminal. */
@@ -38,6 +60,16 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
+  keys: {},
+  listColumns: ["state", "project", "machine", "age"],
+  listOrder: "changed",
+  listParts: "none",
+  hiddenTags: [],
+  toolCalls: "all",
+  backgroundUpdates: "shown",
+  formulas: "source",
+  openAt: "end",
+  enterInBox: "send",
   enterWhileWorking: "queue",
   listWidth: null,
   listHidden: false,
@@ -69,8 +101,29 @@ const oneOf = <A>(value: unknown, allowed: ReadonlyArray<A>, fallback: A): A =>
   allowed.includes(value as A) ? (value as A) : fallback;
 
 function decode(raw: Readonly<Record<string, unknown>>): Settings {
-  const { listWidth } = raw;
+  const { listWidth, keys } = raw;
   return {
+    keys:
+      typeof keys === "object" && keys !== null && !Array.isArray(keys)
+        ? Object.fromEntries(
+            Object.entries(keys).filter(
+              (each): each is [string, string] => typeof each[1] === "string",
+            ),
+          )
+        : {},
+    listColumns: Array.isArray(raw.listColumns)
+      ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
+      : DEFAULTS.listColumns,
+    listOrder: oneOf(raw.listOrder, ["changed", "created"], "changed"),
+    listParts: oneOf(raw.listParts, ["none", "working", "project"], "none"),
+    hiddenTags: Array.isArray(raw.hiddenTags)
+      ? raw.hiddenTags.filter((tag): tag is string => typeof tag === "string")
+      : [],
+    backgroundUpdates: oneOf(raw.backgroundUpdates, ["shown", "folded"], "shown"),
+    formulas: oneOf(raw.formulas, ["source", "unicode"], "source"),
+    toolCalls: oneOf(raw.toolCalls, ["all", "failed", "none"], "all"),
+    openAt: oneOf(raw.openAt, ["end", "mine"], "end"),
+    enterInBox: oneOf(raw.enterInBox, ["send", "line"], "send"),
     enterWhileWorking: oneOf(raw.enterWhileWorking, ["queue", "steer"], "queue"),
     listWidth:
       typeof listWidth === "number" && Number.isInteger(listWidth) && listWidth > 0

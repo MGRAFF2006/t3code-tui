@@ -11,6 +11,7 @@ import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import { nameOf } from "../keys.ts";
+import { leadsOut } from "../keys/rules.ts";
 import { partOf, terminalPiece, textOf, withContexts } from "../conversation/contexts.ts";
 import { fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
@@ -150,7 +151,7 @@ export function createTerminalPage(
     if (data !== "") shell.terminal.write(data);
   };
   const send = (event: TerminalEvent): boolean => {
-    if (event.type === "key" && nameOf(event) === "ctrl+t") return false;
+    if (event.type === "key" && leadsOut(app, event)) return false;
     const isInput = event.type === "key" || event.type === "paste";
     if (emulator() === null && away() === null) {
       if (isInput) early = [...early, event];

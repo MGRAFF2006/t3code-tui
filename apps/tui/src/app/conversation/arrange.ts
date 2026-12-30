@@ -33,6 +33,8 @@ export type Item = ItemBase &
         readonly entry: EntryOf<"work">;
         /** The calls below it, once it is open. */
         readonly calls: ReadonlyArray<Entry>;
+        /** Those of them that a setting leaves out. */
+        readonly hidden?: number;
       }
     | {
         readonly kind: "agents";
@@ -65,7 +67,12 @@ export type Item = ItemBase &
     | { readonly kind: "earlier" }
   );
 
+/** Which calls are shown. What runs or waits for the person always is. */
+export type CallsShown = "all" | "failed" | "none";
+
 export interface ArrangeOptions {
+  /** Asked for each turn, because one can be opened with everything in it. */
+  readonly calls?: (runId: Entry["runId"]) => CallsShown;
   readonly running: boolean;
   /** Later entries are new, or null when nothing is. */
   readonly news: News | null;
@@ -152,11 +159,17 @@ const imageOf = (key: string, path: string): Attachment => {
 /** The call a picture belongs to, or null for a file of a message. */
 export const toolOf = ({ id }: Attachment) => (id.startsWith(TOOL) ? id.slice(TOOL.length) : null);
 
+const isHidden = (entry: Entry, shown: CallsShown) =>
+  shown !== "all" &&
+  entry.kind === "tool" &&
+  entry.endedAt !== null &&
+  (shown === "none" || entry.state === "done");
+
 export function arrange(
   entries: ReadonlyArray<Entry>,
   options: ArrangeOptions,
 ): ReadonlyArray<Item> {
-  const { running, asked, news, agentsOpen } = options;
+  const { running, asked, news, agentsOpen, calls: callsShown = () => "all" } = options;
   const live = liveFold(entries, running);
   const marker = firstNew(entries, news, running);
   const latestChanges = entries.findLast((entry) => entry.kind === "changes");
@@ -239,8 +252,15 @@ export function arrange(
           index += calls.length;
           break;
         }
+        const shown = callsShown(entry.runId);
+        const isOver = entry.state !== "running";
+        if (isOver && (shown === "none" || (shown === "failed" && entry.state === "done"))) {
+          index += calls.length;
+          break;
+        }
         groupKey = key;
-        items.push({ kind: "group", key, entry, calls });
+        const hidden = calls.filter((call) => isHidden(call, shown)).length;
+        items.push({ kind: "group", key, entry, calls, ...(hidden > 0 && { hidden }) });
         break;
       }
       case "subagent": {
@@ -293,6 +313,7 @@ export function arrange(
         break;
       default:
         if (entry.kind === "tool" && UNSAID.has(entry.label)) break;
+        if (isHidden(entry, callsShown(entry.runId))) break;
         if (entry.kind === "tool" && entry.endedAt === null && isAsked(entry.label, index)) break;
         items.push({
           kind: "entry",

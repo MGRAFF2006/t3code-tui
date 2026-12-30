@@ -7,6 +7,7 @@ import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
 import { askWhenListed } from "./preferences/symbols.ts";
 import { asRead } from "./palette/palette.ts";
+import { arrange } from "./conversation/arrange.ts";
 import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
 
@@ -658,6 +659,42 @@ it("opens the named thread once, also when opening it changes what is known", as
   expect(opened).toBeLessThan(5);
 });
 
+it("Enter can make a new line, and ^S sends then, in a thread and in a new one", async () => {
+  const test = createTestApp({ settings: { enterInBox: "line" }, size: [100, 30] });
+  await test.play("<ctrl+k>member<enter>", "One<enter>two");
+  expect(test.screen.text()).toMatch(/❯ One\n +two/u);
+  expect(hints(test)).toContain("^S send");
+  expect(hints(test)).not.toContain("Enter");
+  await test.play("<ctrl+s>");
+  expect(test.screen.text()).toMatch(/❯ One/u);
+  await test.play("Then<enter>two");
+  expect(hints(test)).toContain("^S queue");
+  await test.play("<ctrl+k>steer the message");
+  expect(test.screen.text()).toContain("Steer the message in the box");
+  await test.play("<escape><ctrl+s>");
+  expect(test.screen.text()).toMatch(/❯ Then +queued/u);
+  await test.play("<ctrl+n>First<enter>second");
+  expect(test.app.page().key).toBe("new-thread");
+  await test.play("<ctrl+s>");
+  expect(test.app.page().thread?.()).not.toBe(null);
+  // Sheets keep Enter.
+  await test.play("<ctrl+k>projects<enter>");
+  expect(test.app.page().key).toBe("projects");
+});
+
+it("opens a thread at my last message when nothing in it is new", async () => {
+  const first = createTestApp({ size: [80, 15] });
+  await first.play("<ctrl+k>golden score timer<enter>");
+  expect(first.screen.text()).not.toContain("❯ The golden score timer loses");
+  const test = createTestApp({ size: [80, 15], settings: { openAt: "mine" } });
+  await test.play("<ctrl+k>golden score timer<enter>");
+  // The first time something in it is new, and that comes first.
+  await test.play("<escape>G<escape><ctrl+k>member<enter><escape><escape>");
+  await test.pass(120_000);
+  await test.play("<ctrl+k>golden score timer<enter>");
+  expect(test.screen.text()).toContain("❯ The golden score timer loses");
+});
+
 it("says why nothing happens, and gives back what was typed when it did not work", async () => {
   const client = createFakeClient();
   const test = createTestApp({ client, size: [100, 30] });
@@ -676,4 +713,98 @@ it("/model begins at the models, also for a new thread", async () => {
   await test.play("<ctrl+n>/model<enter>");
   const row = test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
   expect(row).toMatch(/^▎ +Model /u);
+});
+
+it("leaves out tool calls that a setting hides, says how many, and `a` opens all of a turn", () => {
+  const at = Date.parse("2026-12-30T09:00:00Z");
+  const base = { runId: "run" as never, revision: 1, at };
+  const call = (key: string, state: "done" | "failed" | "running") =>
+    ({
+      ...base,
+      key,
+      kind: "tool",
+      action: "command",
+      label: `Ran ${key}`,
+      state,
+      grouped: true,
+      startedAt: at,
+      endedAt: state === "running" ? null : at,
+      more: false,
+    }) as const;
+  const group = (key: string, state: "done" | "failed" | "running") =>
+    ({
+      ...base,
+      key,
+      kind: "work",
+      label: key,
+      open: true,
+      state,
+      thought: null,
+      declined: 0,
+      stopped: 0,
+      startedAt: at,
+      endedAt: state === "running" ? null : at,
+    }) as const;
+  const entries = [
+    group("fine", "done"),
+    call("a", "done"),
+    group("broken", "failed"),
+    call("b", "done"),
+    call("c", "failed"),
+    group("now", "running"),
+    call("d", "done"),
+    call("e", "running"),
+  ] as unknown as Parameters<typeof arrange>[0];
+  const shown = (calls: "all" | "failed" | "none") =>
+    arrange(entries, {
+      running: true,
+      news: null,
+      loadingEarlier: false,
+      agentsOpen: () => false,
+      asked: [],
+      failed: false,
+      stopped: null,
+      calls: () => calls,
+    }).map((item) => ("hidden" in item && item.hidden ? `${item.key} -${item.hidden}` : item.key));
+  expect(shown("all")).toEqual(["fine", "a", "broken", "b", "c", "now", "d", "e"]);
+  expect(shown("failed")).toEqual(["broken -1", "c", "now -1", "e"]);
+  expect(shown("none")).toEqual(["now -1", "e"]);
+});
+
+it("the thread list has the columns and parts that were chosen, and hides tags but never what needs somebody", async () => {
+  const client = createFakeClient();
+  const calls = client.overview.get().threads.find(({ status }) => status === "approval")!;
+  const quiet = client.overview.get().threads.find(({ title }) => title.startsWith("Move member"))!;
+  for (const { ref } of [calls, quiet]) await client.setTags(ref, ["later"]);
+  const test = createTestApp({
+    client,
+    size: [110, 30],
+    settings: { listColumns: ["branch", "age"], listParts: "project", hiddenTags: ["later"] },
+  });
+  await test.pass(0);
+  const text = test.screen.text();
+  expect(text).toMatch(/^ {3}scoreboard +│/mu);
+  expect(text).toMatch(/^ {3}judo-club-site +│/mu);
+  expect(text).not.toContain("Pending Approval");
+  expect(text).toContain("1 with hidden tags");
+  expect(text).toContain(calls.title.slice(0, 25));
+  expect(text).not.toContain(quiet.title.slice(0, 25));
+  // Ticking a column again goes back with ^Z like every setting.
+  await test.play("<ctrl+k>settings<enter>", "fcolumns<enter>", "state<enter><escape>");
+  expect(test.settings().listColumns).toEqual(["state", "branch", "age"]);
+  await test.play("<ctrl+z>");
+  expect(test.settings().listColumns).toEqual(["branch", "age"]);
+});
+
+it("the list can be in the order of age, and says then why nothing can be moved in it", async () => {
+  const test = createTestApp({ size: [110, 30], settings: { listOrder: "created" } });
+  const { threads } = test.app.overview();
+  const newest = threads
+    .filter(({ shelf, pinned }) => shelf === "active" && !pinned)
+    .toSorted((a, b) => b.createdAt - a.createdAt)[0]!;
+  const pinned = threads.filter((row) => row.pinned).length;
+  await test.play("<home>", ...Array.from({ length: pinned }, () => "<down>"));
+  expect(test.app.target()?.key).toBe(newest.key);
+  await test.play("<shift+down>");
+  expect(hints(test)).toContain("The list is in the order of age.");
 });

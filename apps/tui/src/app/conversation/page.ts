@@ -43,6 +43,7 @@ const LOADING_AFTER_MS = 300;
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
+  if (app.settings().backgroundUpdates === "folded") handle.foldUpdates(true);
   const redraw = () => app.redraw();
   const dataCame = () => app.redraw("data");
   const opened = clock.now();
@@ -65,7 +66,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     loadEarlier();
     redraw();
   });
-  const visits = createVisits({ client, ref, now: clock.now, reader });
+  const visits = createVisits({
+    client,
+    ref,
+    now: clock.now,
+    reader,
+    startsAtMine: () => app.settings().openAt === "mine",
+  });
   const opens = createOpens(handle, dataCame);
   const children = createChildren(client, () => look());
   const agents = createAgents(client, ref, children, () => look());

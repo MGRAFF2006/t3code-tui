@@ -132,6 +132,8 @@ const canMove =
   (app: App): Possible => {
     const row = app.target();
     if (!row) return false;
+    if (!row.pinned && app.settings().listOrder === "created")
+      return "The list is in the order of age. Settings, “Order” changes that.";
     if (row.moves[to]) return true;
     if (row.shelf !== "active") return "Only threads that are not settled or snoozed can be moved.";
     const known = connected(app, row);

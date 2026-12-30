@@ -1,6 +1,7 @@
 /** Turns the thread into what is drawn, and only again when something in it changed. */
 import type { OpenThread, ThreadHandle, ThreadRef } from "../../client/types.ts";
 import type { Seen } from "../../ui/blocks/reading.ts";
+import { formula } from "../../ui/text/formula.ts";
 import type { Surface } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
@@ -93,7 +94,8 @@ export function createView(input: {
       app.clock.later(SLOW_MS, () => app.redraw("data"));
     }
     const slow = loadingSince !== null && app.clock.now() - loadingSince >= SLOW_MS;
-    const by = `${running}:${failed}:${slow}:${news?.since}:${opens.changes()}:${stopped?.to}:${asked.join("\n")}`;
+    const shown = app.settings().toolCalls;
+    const by = `${shown}:${running}:${failed}:${slow}:${news?.since}:${opens.changes()}:${stopped?.to}:${asked.join("\n")}`;
     if (arranged?.of !== entries || arranged.by !== by)
       arranged = {
         by,
@@ -107,6 +109,7 @@ export function createView(input: {
           asked,
           stopped,
           agentsOpen: opens.agentsOpen,
+          calls: (runId) => (opens.isTurnOpen(entries, runId) ? "all" : shown),
         }),
       };
     return arranged.items;
@@ -117,7 +120,8 @@ export function createView(input: {
     const now = awaySince ?? app.clock.now();
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const { formulas } = app.settings();
+    const by = `${formulas}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -143,6 +147,7 @@ export function createView(input: {
         refused,
         pictures,
         room,
+        formula: formulas === "unicode" ? formula : undefined,
       };
       kept = {
         items: shown,

@@ -19,6 +19,8 @@ export interface BlockContext {
   readonly agentOf: (entry: Subagent) => AgentRow | null;
   readonly refused: Refused;
   readonly pictures: Pictures;
+  /** Shows formulas as text. Without it they stay as they were written. */
+  readonly formula: ((tex: string) => string | null) | undefined;
   /** Rows the conversation has on the screen. */
   readonly room: number;
 }

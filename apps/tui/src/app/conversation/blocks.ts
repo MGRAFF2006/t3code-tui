@@ -237,7 +237,7 @@ function ownVariant(item: Item, context: BlockContext): string {
   if (item.kind === "agents")
     return `${item.open}:${item.total}:${item.active}:${item.agents.map((agent) => agent.revision)}:${item.active > 0 ? second : ""}`;
   if (item.kind === "group")
-    return `${item.calls.map((call) => call.revision)}:${item.entry.endedAt === null ? `${second}${context.waiting}` : ""}`;
+    return `${item.hidden}:${item.calls.map((call) => call.revision)}:${item.entry.endedAt === null ? `${second}${context.waiting}` : ""}`;
   if (item.kind === "changes") return `${item.latest}:${diffKey}`;
   if (item.kind === "attachment") {
     const picture = context.pictures.of(item.file);
@@ -247,7 +247,7 @@ function ownVariant(item: Item, context: BlockContext): string {
   const { entry } = item;
   if (entry.kind === "fold") return `${item.endedAt}:${item.byRestart === true}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
-  return `${opens.version(entry.key)}:${runs ? second : ""}::${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
+  return `${entry.kind === "message" && context.formula ? "unicode" : ""}:${opens.version(entry.key)}:${runs ? second : ""}::${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
 }
 
 export interface Neighbours {
@@ -334,10 +334,11 @@ export const makeBlock = (
         live && open && calls.length > 0
           ? groupWords(calls, isDeclined)
           : whatRan(withoutUpdates(entry.label), entry.stopped, declined);
+      const left = item.hidden === undefined ? "" : `, ${item.hidden} not shown`;
       return block(key, (width) => [
         header(
           folded(open),
-          thinks !== null && !open ? `${words}  ${thinks}` : words,
+          thinks !== null && !open ? `${words}  ${thinks}` : `${words}${left}`,
           until === undefined ? timed(startedAt, "") : lasted(startedAt, until, now),
           width,
         ),

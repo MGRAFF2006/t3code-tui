@@ -7,6 +7,7 @@ import { bold, inked, paragraph, QUIET } from "../../ui/blocks/text.ts";
 import type { Line } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
 import { row } from "../conversation/rows.ts";
+import { wayOut } from "../keys/rules.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import type { Agent } from "./steps.ts";
 import { createSignInShell } from "./sign-in-shell.ts";
@@ -228,7 +229,7 @@ export function createSignInPage(
     places: () => (shell.isTyping() ? ["sign-in:write", "sign-in"] : ["sign-in", "read"]),
     marked: () => ["sign-in"],
     hints: (): ReadonlyArray<HintEntry> => {
-      if (shell.isTyping()) return [{ keys: "^T", label: "leave the sign-in program" }];
+      if (shell.isTyping()) return [{ keys: wayOut(app), label: "leave the sign-in program" }];
       const words = enterWords();
       return [
         ...(words === null ? [] : [{ id: "page.enter", label: words }]),

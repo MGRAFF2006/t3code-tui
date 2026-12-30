@@ -1,3 +1,4 @@
+import { newLine } from "../../ui/blocks/line.ts";
 import { projectPage } from "../projects/target.ts";
 import type { Action, App } from "../types.ts";
 import { createFirstProject } from "./first-project.ts";
@@ -78,6 +79,8 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
   },
   {
     id: "new.another",
+    name: (app) =>
+      newPage(app) && app.settings().enterInBox === "line" ? "Start it and write the next one" : "",
     keys: ["ctrl+s"],
     where: ["new-thread"],
     hint: "start, next one",
@@ -92,5 +95,15 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     help: "new line",
     // The box itself takes this key before anything else sees it.
     run: () => {},
+  },
+  {
+    // It only has a key, Enter, when a setting gives it to new lines.
+    id: "box.enterLine",
+    keys: [],
+    where: ["conversation:write", "new-thread"],
+    run: (app) => {
+      const line = app.page().line?.();
+      if (line) line.change(newLine(line.state));
+    },
   },
 ];

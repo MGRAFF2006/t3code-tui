@@ -1,61 +1,9 @@
 /** The settings of this terminal client. They are kept on this machine and no other client reads them. */
-import { DEFAULTS, type Settings } from "../settings.ts";
 import type { App } from "../types.ts";
+import { backgroundUpdates, enterInBox, formulas, openAt, toolCalls } from "./chat.ts";
+import { listSettings } from "./list.ts";
+import { BACK, one, put } from "./own.ts";
 import type { Setting, Source } from "./types.ts";
-
-type Key = keyof Settings;
-type Value<K extends Key> = readonly [value: Settings[K], label: string, note?: string];
-type Words = Pick<Setting, "group" | "name" | "about"> & Partial<Pick<Setting, "terms" | "idle">>;
-
-const BACK = "^Z undoes";
-function put(app: App, next: Partial<Settings>): void {
-  const now = app.settings();
-  const before = Object.fromEntries(
-    Object.keys(next).map((key) => [key, now[key as Key]]),
-  ) as Partial<Settings>;
-  app.change(next);
-  app.undo.push(async () => {
-    app.change(before);
-    return { ok: true };
-  });
-}
-
-function one<K extends Key>(
-  app: App,
-  key: K,
-  values: ReadonlyArray<Value<K>>,
-  words: Words,
-): Setting {
-  // null stands for "not asked yet", which is the first value.
-  const usual = DEFAULTS[key] ?? values[0]![0];
-  const now = app.settings()[key] ?? usual;
-  const set = (value: Settings[K]) => put(app, { [key]: value } as Partial<Settings>);
-  const labelOf = (value: Settings[K]) =>
-    values.find(([each]) => each === value)?.[1] ?? String(value);
-  const other = values.find(([value]) => value !== now);
-  return {
-    id: key,
-    ...words,
-    value: labelOf(now),
-    usual: labelOf(usual),
-    changed: now !== usual,
-    change:
-      values.length === 2 && other
-        ? { kind: "flip", to: other[1], set: () => set(other[0]) }
-        : {
-            kind: "choose",
-            choices: () =>
-              values.map(([value, label, note]) => ({
-                label,
-                ...(note !== undefined && { note }),
-                on: value === now,
-                set: () => set(value),
-              })),
-          },
-    reset: () => set(usual),
-    back: BACK,
-  };
-}
 
 const ON_OFF = [
   [true, "on"],
@@ -105,6 +53,11 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
   const silent = !bell && !notifications ? "Both the bell and notifications are off." : null;
   const alerts = "Alerts while the terminal is not in front";
   return [
+    openAt(app),
+    toolCalls(app),
+    backgroundUpdates(app),
+    formulas(app),
+    enterInBox(app),
     one(
       app,
       "enterWhileWorking",
@@ -114,9 +67,15 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       ],
       {
         group: "Conversation",
-        name: "While the agent works, Enter",
+        name:
+          app.settings().enterInBox === "line"
+            ? "While the agent works, ^S"
+            : "While the agent works, Enter",
         terms: ["queue", "steer", "follow-up"],
-        about: "What Enter does with a message then. ^S does the other one.",
+        about:
+          app.settings().enterInBox === "line"
+            ? "What ^S does with a message then. ^K has the other one."
+            : "What Enter does with a message then. ^S does the other one.",
       },
     ),
     one(
@@ -134,6 +93,7 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
           "Whether a picture is made smaller before it goes to the agent. Only PNG pictures can be.",
       },
     ),
+    ...listSettings(app),
     one(
       app,
       "symbols",

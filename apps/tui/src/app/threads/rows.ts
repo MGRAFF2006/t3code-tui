@@ -7,15 +7,19 @@ import type { Host, Overview, ThreadRow } from "../../client/types.ts";
 import type { OlderSettled } from "../../client/areas/settled/types.ts";
 import { measure } from "../../ui/text/cells.ts";
 import { age, count, moment } from "../format.ts";
+import type { ListColumn, Settings } from "../settings.ts";
 import { stateIcon, stateOf } from "./state.ts";
 import { isAway } from "./steady.ts";
 
 const WORDS = 16;
 const PROJECT = 14;
+/** `#1234 merged` */
+const PULL = 13;
 const PROJECT_AND_HOST = 20;
 /** From here there is room for the machine behind the project. */
 const HOST_FROM = 72;
 
+export const HIDDEN = "fold:hidden";
 export const SNOOZED = "fold:snoozed";
 export const SETTLED = "fold:settled";
 export const OLDER = "fold:older";
@@ -39,7 +43,10 @@ function groupWords(members: ReadonlyArray<ThreadRow>, overview: Overview): stri
   return [count(members.length, "thread"), more].filter(Boolean).join(", ");
 }
 
+type Look = Pick<Settings, "listColumns" | "listOrder" | "listParts" | "hiddenTags">;
+
 export interface Shown {
+  readonly look: Look;
   readonly query: string;
   readonly open: ReadonlySet<string>;
   readonly older: OlderSettled;
@@ -55,11 +62,35 @@ const connected = (hosts: ReadonlyArray<Host>) =>
 const showsHosts = ({ hosts }: Overview, width: number) =>
   width >= HOST_FROM && connected(hosts) > 1;
 
-export const threadColumns = (overview: Overview, width: number): ReadonlyArray<ColumnSpec> => [
-  { width: WORDS },
-  { width: showsHosts(overview, width) ? PROJECT_AND_HOST : PROJECT },
-  {},
-];
+/** The machine stands behind its project, and has a column of its own only without it. */
+const columnsOf = (look: Look, hosts: boolean): ReadonlyArray<ListColumn> =>
+  look.listColumns.filter(
+    (column) => column !== "machine" || (hosts && !look.listColumns.includes("project")),
+  );
+const WIDTHS: Readonly<Record<ListColumn, number | null>> = {
+  state: WORDS,
+  project: PROJECT,
+  machine: PROJECT,
+  branch: PROJECT_AND_HOST,
+  pull: PULL,
+  model: PROJECT,
+  age: null,
+};
+
+export const threadColumns = (
+  overview: Overview,
+  width: number,
+  look: Look,
+): ReadonlyArray<ColumnSpec> => {
+  const hosts = showsHosts(overview, width);
+  return columnsOf(look, hosts).map((column) => {
+    const cells =
+      column === "project" && hosts && look.listColumns.includes("machine")
+        ? PROJECT_AND_HOST
+        : WIDTHS[column];
+    return cells === null ? {} : { width: cells };
+  });
+};
 
 const TICK: Span = { text: "+", style: { ink: "accent", bold: true } };
 
@@ -69,9 +100,22 @@ function toRow(
   hosts: boolean,
   now: number,
   ticked: ReadonlySet<string>,
+  look: Look,
 ): Row {
   const state = stateOf(row, overview);
   const project = row.projectTitle || "No project";
+  const words: Readonly<Record<ListColumn, () => Span>> = {
+    state: () => inked(state.words, state.ink),
+    project: () =>
+      quiet(
+        hosts && look.listColumns.includes("machine") ? `${project} @${row.hostLabel}` : project,
+      ),
+    machine: () => quiet(row.hostLabel),
+    branch: () => quiet(row.branch ?? ""),
+    pull: () => quiet(row.pullRequest ? `#${row.pullRequest.number} ${row.pullRequest.state}` : ""),
+    model: () => quiet(row.modelLabel),
+    age: () => quiet(age(row.updatedAt, now)),
+  };
   return {
     kind: "row",
     key: row.key,
@@ -79,11 +123,7 @@ function toRow(
     title: row.title || "Untitled",
     calls: state.calls,
     tone: state.loud ? "loud" : "quiet",
-    columns: [
-      inked(state.words, state.ink),
-      quiet(hosts ? `${project} @${row.hostLabel}` : project),
-      quiet(age(row.updatedAt, now)),
-    ],
+    columns: columnsOf(look, hosts).map((column) => words[column]()),
   };
 }
 
@@ -108,18 +148,46 @@ export function matches(row: ThreadRow, query: string, overview: Overview): bool
 }
 
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
-  const { query, open, closed, older, width, now, ticked } = shown;
+  const { query, open, closed, older, width, now, ticked, look } = shown;
   const filtered = query.trim() !== "";
   const hosts = showsHosts(overview, width);
   const rows = overview.threads.filter((row) => !filtered || matches(row, query, overview));
-  const shelf = (name: ThreadRow["shelf"]) => rows.filter((row) => row.shelf === name);
+  const isHidden = (row: ThreadRow) =>
+    row.shelf === "active" &&
+    row.tags.some((tag) => look.hiddenTags.includes(tag)) &&
+    !stateOf(row, overview).calls;
+  const shelf = (name: ThreadRow["shelf"]) =>
+    rows.filter((row) => row.shelf === name && !isHidden(row));
+  /** The part it stands in. Pinned ones stay on top of all of them. */
+  const partOf = (row: ThreadRow): string => {
+    if (row.pinned || look.listParts === "none") return "";
+    if (look.listParts === "project") return row.projectTitle || "No project";
+    return stateOf(row, overview).symbol === "working" ? "Working" : "";
+  };
+  const inOrder =
+    look.listOrder === "created"
+      ? shelf("active").toSorted((a, b) =>
+          a.pinned || b.pinned ? Number(b.pinned) - Number(a.pinned) : b.createdAt - a.createdAt,
+        )
+      : shelf("active");
+  const active = [...Map.groupBy(inOrder, partOf)].toSorted(
+    ([a], [b]) => Number(a !== "") - Number(b !== ""),
+  );
   const items: Array<Item> = [];
   let group: string | null = null;
-  for (const row of shelf("active")) {
+  let part = "";
+  for (const row of active.flatMap(([, members]) => members)) {
+    if (partOf(row) !== part) {
+      part = partOf(row);
+      group = null;
+      items.push({ kind: "heading", text: part });
+    }
     const mark = row.group;
     const key = mark && groupKey(row);
     if (key !== null && key !== group) {
-      const members = shelf("active").filter((each) => each.group && groupKey(each) === key);
+      const members = shelf("active").filter(
+        (each) => each.group && groupKey(each) === key && partOf(each) === part,
+      );
       const isOpen = filtered || !closed.has(key);
       items.push({
         kind: "fold",
@@ -132,7 +200,7 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     if (key === null && group !== null) items.push({ kind: "heading", text: "" });
     group = key;
     if (key !== null && !filtered && closed.has(key)) continue;
-    const shownRow = toRow(row, overview, hosts, now, ticked);
+    const shownRow = toRow(row, overview, hosts, now, ticked, look);
     items.push(key === null ? shownRow : { ...shownRow, title: `  ${shownRow.title}` });
   }
   const add = (
@@ -144,8 +212,9 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     if (kept.length + more === 0) return;
     const isOpen = filtered || open.has(key);
     items.push({ kind: "fold", key, label: label(kept.length + more), open: isOpen });
-    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now, ticked)));
+    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now, ticked, look)));
   };
+  add(HIDDEN, (number) => `${number} with hidden tags`, rows.filter(isHidden));
   add(SNOOZED, (number) => `${number} snoozed`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;
   const hasSettled = shelf("settled").length > 0;

@@ -40,6 +40,10 @@ export function updateLine(line: LineState, event: TerminalEvent): LineStep {
   if (event.type === "paste") return { state: paste(line, event.text), handled: true, copy: null };
   return ignored(line);
 }
+/** As Ctrl+J does it. */
+export const newLine = (line: LineState): LineState =>
+  press(line, { type: "key", key: "j", ctrl: true, alt: false, shift: false, text: null }).state;
+
 export const clearedLine = (line: LineState): LineState => cleared(line);
 
 export const withLineText = (line: LineState, text: string): LineState =>

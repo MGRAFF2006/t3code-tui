@@ -15,6 +15,7 @@ import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import type { TerminalRow } from "../../client/areas/terminals/types.ts";
 import { age, count } from "../format.ts";
+import { wayOut } from "../keys/rules.ts";
 import type { App, Page } from "../types.ts";
 import { openTerminal } from "./open.ts";
 import { askToEnd } from "./end.ts";
@@ -105,7 +106,7 @@ export function createTerminalList(app: App): TerminalListPage {
         surface.text(
           3,
           1,
-          "No terminal is open. ^T in a thread starts one.",
+          `No terminal is open. ${wayOut(app)} in a thread starts one.`,
           QUIET,
           surface.width - 4,
         );

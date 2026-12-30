@@ -2,7 +2,9 @@
 import { padded, QUIET } from "../../ui/blocks/text.ts";
 import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
+import { OPEN_ALREADY } from "../open-already.ts";
 import type { Action, App } from "../types.ts";
+import { createKeysPage, isKeysPage } from "./page.ts";
 
 const COLUMN = 36;
 const KEY = 8;
@@ -26,6 +28,8 @@ const NAMES: Readonly<Record<string, string>> = {
 function entries(app: App, actions: ReadonlyArray<Action>): ReadonlyArray<Entry> {
   return actions.flatMap((action): ReadonlyArray<Entry> => {
     const possible = app.table.possible(action);
+    // It lost its key to another one.
+    if (action.keys !== undefined && firstKey(app, action) === undefined) return [];
     if (action.help === undefined || (possible === false && action.where === undefined)) return [];
     return [
       {
@@ -37,11 +41,12 @@ function entries(app: App, actions: ReadonlyArray<Action>): ReadonlyArray<Entry>
   });
 }
 
-const isGlobal = ({ keys, where }: Action) =>
-  where === undefined && (keys?.[0]?.startsWith("ctrl+") ?? false);
+const firstKey = (app: App, action: Action) => app.table.keysOf(action)[0];
+const isGlobal = (app: App) => (action: Action) =>
+  action.where === undefined && (firstKey(app, action)?.startsWith("ctrl+") ?? false);
 /** The daily ones first. */
 const ORDER = "gkndofcqptzr";
-const orderOf = ({ keys }: Action) => ORDER.indexOf(keys?.[0]?.at(-1) ?? "");
+const orderOf = (app: App, action: Action) => ORDER.indexOf(firstKey(app, action)?.at(-1) ?? "");
 
 const cell = ({ keys, words, works }: Entry): ReadonlyArray<Span> => [
   { text: padded(keys, Math.max(KEY, measure(keys) + 1)), style: works ? { bold: true } : QUIET },
@@ -55,18 +60,19 @@ export function openKeys(app: App): void {
   const oncePerKey = (actions: ReadonlyArray<Action>) => {
     const works = (action: Action) => app.table.possible(action) === true;
     return actions.filter((action) => {
-      const key = action.keys?.[0];
+      const key = firstKey(app, action);
       const place = action.where?.[0];
       if (key === undefined || place === undefined || action.help === undefined) return true;
       const rivals = actions.filter(
-        (each) => each.help !== undefined && each.keys?.[0] === key && each.where?.[0] === place,
+        (each) =>
+          each.help !== undefined && firstKey(app, each) === key && each.where?.[0] === place,
       );
       return (rivals.find(works) ?? rivals[0]) === action;
     });
   };
   const everywhere = entries(
     app,
-    app.table.all.filter(isGlobal).toSorted((a, b) => orderOf(a) - orderOf(b)),
+    app.table.all.filter(isGlobal(app)).toSorted((a, b) => orderOf(app, a) - orderOf(app, b)),
   );
   const rank = ({ where }: Action) => {
     const at = where ? places.findIndex((name) => where.includes(name)) : -1;
@@ -77,7 +83,7 @@ export function openKeys(app: App): void {
     oncePerKey(app.table.all)
       .filter(
         (action) =>
-          !isGlobal(action) &&
+          !isGlobal(app)(action) &&
           (action.where === undefined || action.where.some((name) => places.includes(name))),
       )
       .toSorted((a, b) => rank(a) - rank(b)),
@@ -132,5 +138,43 @@ export const keysActions: ReadonlyArray<Action> = [
     keys: ["?", "f1"],
     hint: "all keys",
     run: openKeys,
+  },
+  {
+    id: "page.keys",
+    name: "Change keys",
+    terms: ["keybindings", "shortcuts", "rebind", "keyboard", "edit"],
+    when: (app) => !isKeysPage(app.page()) || OPEN_ALREADY,
+    run: (app) => app.push(createKeysPage(app)),
+  },
+  {
+    id: "keys.reset",
+    name: "Give the usual key back",
+    keys: ["x"],
+    where: ["keys"],
+    on: "keys",
+    hint: "usual key",
+    when: (app) => {
+      const page = app.page();
+      const action = isKeysPage(page) ? page.action() : null;
+      return (
+        action !== null && (app.settings().keys[action.id] !== undefined || "It is the usual one.")
+      );
+    },
+    run: (app) => {
+      const page = app.page();
+      if (isKeysPage(page)) page.giveBack("marked");
+    },
+  },
+  {
+    id: "keys.resetAll",
+    name: "Give all usual keys back",
+    on: "keys",
+    when: (app) =>
+      isKeysPage(app.page()) &&
+      (Object.keys(app.settings().keys).length > 0 || "All of them are the usual ones."),
+    run: (app) => {
+      const page = app.page();
+      if (isKeysPage(page)) page.giveBack("all");
+    },
   },
 ];

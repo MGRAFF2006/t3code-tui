@@ -86,14 +86,21 @@ export const shortened = (whole: Block, opens: boolean): Block => ({
 const onlyFiles = (key: string, symbol: Span, state: Span) =>
   block(key, () => [row(symbol, [], [state])]);
 
+/** A block keeps what it was made with, so another setting needs another one. */
+const madeWith = new WeakMap<Block, BlockContext["formula"]>();
+
 export function message(
   entry: EntryOf<"message">,
   before: Block | undefined,
-  { opens }: BlockContext,
+  { opens, formula }: BlockContext,
 ): Block {
   if (entry.from === "agent") {
-    const known = before && "update" in before ? (before as MarkdownBlock) : null;
-    const markdown = known ?? createMarkdown(entry.key);
+    const known =
+      before && "update" in before && madeWith.get(before) === formula
+        ? (before as MarkdownBlock)
+        : null;
+    const markdown = known ?? createMarkdown(entry.key, formula ? { formula } : {});
+    madeWith.set(markdown, formula);
     markdown.update(entry.text, entry.streaming);
     return markdown;
   }
