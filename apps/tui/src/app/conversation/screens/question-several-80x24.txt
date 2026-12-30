@@ -22,7 +22,7 @@
 ▎  3  ✓ Erwachsene
 
  Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
- ❯ Ask anything. @ files, $ skills, / commands
+ ❯ Tab to write to the agent instead
  1 2 3 choose   Enter next   Tab write instead   Esc read            ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
@@ -47,7 +47,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 ghhiiijhiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 
  kkkkkkkkkkkkkkkkkkk dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
- d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaaaabbbbb   aaabbbbbbbbbbbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold

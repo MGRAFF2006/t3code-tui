@@ -65,10 +65,10 @@ export function liveFold(entries: ReadonlyArray<Entry>, running: boolean): Entry
   return null;
 }
 
-/** The calls that follow an open group. */
-export function callsOf(entries: ReadonlyArray<Entry>, group: EntryOf<"work">): Array<Entry> {
+/** The calls that follow the open group at this place. */
+export function callsOf(entries: ReadonlyArray<Entry>, group: number): Array<Entry> {
   const calls: Array<Entry> = [];
-  for (let at = entries.indexOf(group) + 1; at < entries.length; at += 1) {
+  for (let at = group + 1; at < entries.length; at += 1) {
     const next = entries[at]!;
     if (!("grouped" in next && next.grouped)) break;
     calls.push(next);
@@ -76,11 +76,13 @@ export function callsOf(entries: ReadonlyArray<Entry>, group: EntryOf<"work">): 
   return calls;
 }
 
-const endOf = (entries: ReadonlyArray<Entry>, fold: EntryOf<"fold">) =>
-  Math.max(
-    fold.at,
-    ...entries.flatMap(({ runId, at }) => (runId === fold.runId && runId !== null ? [at] : [])),
-  );
+/** The newest moment of every turn. */
+function endsOf(entries: ReadonlyArray<Entry>): ReadonlyMap<Entry["runId"], number> {
+  const ends = new Map<Entry["runId"], number>();
+  for (const { runId, at } of entries)
+    if (runId !== null) ends.set(runId, Math.max(at, ends.get(runId) ?? 0));
+  return ends;
+}
 
 const newerThan = (since: number) => (entry: Entry) =>
   entry.at > since && !waits(entry) && !(entry.kind === "message" && entry.from === "you");
@@ -117,6 +119,7 @@ export function arrange(
   const folds = new Map(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
   );
+  const ends = endsOf(entries);
   const items: Array<Item> = [];
   if (options.loadingEarlier) items.push({ kind: "earlier", key: "earlier" });
   let groupKey: string | null = null;
@@ -149,7 +152,12 @@ export function arrange(
     switch (entry.kind) {
       case "fold":
         if (entry !== live)
-          items.push({ kind: "entry", key, entry, endedAt: endOf(entries, entry) });
+          items.push({
+            kind: "entry",
+            key,
+            entry,
+            endedAt: Math.max(entry.at, ends.get(entry.runId) ?? 0),
+          });
         else if (entry.agents && entry.agents.total > 0) {
           const own = entries.filter(
             (each): each is Subagent => each.kind === "subagent" && each.runId === entry.runId,
@@ -159,7 +167,7 @@ export function arrange(
         break;
       case "work": {
         groupKey = key;
-        items.push({ kind: "group", key, entry, calls: callsOf(entries, entry) });
+        items.push({ kind: "group", key, entry, calls: callsOf(entries, index) });
         break;
       }
       case "subagent": {

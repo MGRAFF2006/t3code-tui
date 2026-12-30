@@ -507,13 +507,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return true;
     }
     if (event.type !== "key") return false;
-    // With a cursor it only takes back what was typed, never a thing done elsewhere.
-    if (
-      event.ctrl &&
-      event.key === "z" &&
-      (event.shift ? box.line().redo : box.line().undo) === null
-    )
-      return true;
     if (box.mode()?.kind === "find" && (event.key === "up" || event.key === "down")) {
       find.go(event.key === "up" ? "older" : "newer");
       return true;

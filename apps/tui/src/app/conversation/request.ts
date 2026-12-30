@@ -70,6 +70,8 @@ export interface Requests {
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
+  /** Numbers switch answers on and off. */
+  readonly isMultiple: () => boolean;
 }
 
 export function createRequests(host: RequestHost): Requests {
@@ -262,6 +264,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       return { at: step, of: request?.kind === "question" ? request.questions.length : 1 };
     },
+    isMultiple: () => asked()?.multiple === true,
     canDismiss: () => {
       const request = current();
       return request?.kind === "question" && request.dismissible;

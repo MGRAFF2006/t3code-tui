@@ -115,6 +115,7 @@ export function placeholderOf(desk: Desk): string {
       : "Tab to say what to change";
   if (request && requests.takesWords())
     return desk.where() === "write" ? "Type your answer" : "Tab to type your answer";
+  if (request && desk.where() !== "write") return "Tab to write to the agent instead";
   const { queuePaused, entries } = handle.get();
   if (queuePaused && entries.some((entry) => entry.kind === "queued"))
     return "A new message starts the queue again too";
@@ -146,7 +147,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     return [
       {
         keys: requests.shortKeys(),
-        label: request.kind === "plan" || enter === null ? "answer" : "choose",
+        label: requests.isMultiple() ? "choose" : "answer",
       },
       ...(enter === null ? [] : [{ keys: "Enter", label: enter }]),
       {

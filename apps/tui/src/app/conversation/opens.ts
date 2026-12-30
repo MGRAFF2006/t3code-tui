@@ -138,7 +138,7 @@ export function createOpens(
       const { entries, running, requests } = thread;
       const live = liveFold(entries, running);
       const had = new Map(before.map((entry) => [entry.key, entry]));
-      for (const entry of entries) {
+      for (const [index, entry] of entries.entries()) {
         if (!openable(entry)) continue;
         if (asked.get(entry.key) === entry.open) asked.delete(entry.key);
         if (entry.kind === "subagents") {
@@ -167,7 +167,7 @@ export function createOpens(
           continue;
         }
         const id = groupId(entry);
-        const ends = callsOf(entries, entry).map((call) => ("endedAt" in call ? call.endedAt : 0));
+        const ends = callsOf(entries, index).map((call) => ("endedAt" in call ? call.endedAt : 0));
         if (ends.length > 0)
           lastEnds.set(id, ends.includes(null) ? null : Math.max(...ends.map(Number)));
         // While it waits for the person nothing runs.
@@ -180,7 +180,7 @@ export function createOpens(
           const isRead =
             reading !== null &&
             (reading.key === entry.key ||
-              callsOf(entries, entry).some(({ key }) => key === reading.key));
+              callsOf(entries, index).some(({ key }) => key === reading.key));
           if (!isRead) {
             opened.delete(id);
             ask(entry.key, false);
