@@ -155,6 +155,19 @@ export function modelChoices(input: {
   });
 }
 
+export const hasModel = (
+  providers: ReadonlyArray<ServerProvider>,
+  { instanceId, model }: ModelSelection,
+): boolean => {
+  const provider = providers.find((each) => each.instanceId === instanceId);
+  // One that has not looked yet lists none, and that says nothing.
+  return (
+    provider !== undefined &&
+    (provider.models.length === 0 ||
+      provider.models.some((each) => each.slug === model || each.aliases?.includes(model) === true))
+  );
+};
+
 export function modelLabel(
   providers: ReadonlyArray<ServerProvider>,
   selection: ModelSelection,

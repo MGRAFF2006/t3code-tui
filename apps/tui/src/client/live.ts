@@ -55,6 +55,7 @@ import { createSender } from "./send.ts";
 import { watchNewThreadDefaults } from "./new-thread-defaults.ts";
 import { createSignal, keepRows } from "./signal.ts";
 import { startThread } from "./start.ts";
+import { createPicks } from "./picks.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
 import { createTriage } from "./triage.ts";
 import { createUploads } from "./uploads.ts";
@@ -69,6 +70,7 @@ export function startLive(
   const store = openStore(folders.state, thisClient, PATIENCE_MS);
   const drafts = storedDrafts(store);
   const outbox = createOutbox(store);
+  const picks = createPicks(store);
   const files = createAttachmentFiles(folders.state);
   const overview = createSignal(shown);
   const sshQuestions = createSshQuestions();
@@ -163,6 +165,7 @@ export function startLive(
     atoms,
     registry,
     outbox,
+    picks,
     sender,
     uploads,
     keepFile: files.add,
@@ -294,6 +297,7 @@ export function startLive(
       for (const entry of outbox.get())
         if (entry.environmentId === environmentId) files.drop(entry.attachments);
       eventually(() => outbox.forget(environmentId));
+      eventually(() => picks.forget(environmentId));
       removeFile(cacheOf(folders.cache, environmentId));
       return forgotten;
     },
