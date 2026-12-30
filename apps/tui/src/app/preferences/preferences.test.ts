@@ -14,7 +14,7 @@ it.each([
   [200, 50],
 ] as const)("the page at %ix%i", async (columns, rows) => {
   const test = createTestApp({ size: [columns, rows], settings: { bell: true } });
-  await test.play(OPEN, "f", "alerts", "<enter>");
+  await test.play(OPEN, "f", "alerts", "<tab>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot(`screens/filter-${columns}x${rows}.txt`);
   await test.play("<escape>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot(
@@ -24,7 +24,7 @@ it.each([
 
 it("changes a value with Enter and brings the default back with x", async () => {
   const test = createTestApp();
-  await test.play(OPEN, "f", "bell", "<enter>", "<enter>");
+  await test.play(OPEN, "f", "bell", "<enter>");
   expect(test.settings().bell).toBe(true);
   expect(test.screen.text()).toContain("Bell: on");
   await test.play("x");
@@ -33,7 +33,7 @@ it("changes a value with Enter and brings the default back with x", async () => 
   expect(test.settings().bell).toBe(true);
   await test.play("<ctrl+z>");
   expect(test.settings().bell).toBe(false);
-  await test.play("<escape>f", "width", "<enter><enter>", "12<enter>");
+  await test.play("<escape>f", "width", "<enter>", "12<enter>");
   expect(test.screen.text()).toContain("Write a whole number from 20 on.");
   await test.play("<ctrl+u>", "48<enter>");
   expect(test.settings().listWidth).toBe(48);
@@ -53,13 +53,13 @@ it("changes what a machine keeps, and what a project of it uses instead", async 
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/machine-120x40.txt");
   // Enter rests for a moment when other rows came under the bar.
   await test.pass(500);
-  await test.play("f", "permissions", "<enter><enter>", "1");
+  await test.play("f", "permissions", "<enter>", "1");
   expect(test.screen.text()).toContain("Permissions: Supervised");
   await test.play("x");
   expect(test.screen.text()).toContain("may do more without asking");
   await test.play("y");
   expect(test.screen.text()).toContain("Permissions: Full access");
-  await test.play("<escape>f", "inactive", "<enter><enter>", "<ctrl+u>0<enter>");
+  await test.play("<escape>f", "inactive", "<enter>", "<ctrl+u>0<enter>");
   expect(test.screen.text()).toContain("Write a whole number from 1 to");
   await test.play("<escape>o", "scoreboard", "<enter>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/project-120x40.txt");

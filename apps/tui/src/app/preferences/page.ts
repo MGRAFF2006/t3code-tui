@@ -16,7 +16,7 @@ import {
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
-import type { App, HintEntry, Page } from "../types.ts";
+import type { App, HintEntry, Moves, Page } from "../types.ts";
 import { changeSetting, resetSetting } from "./change.ts";
 import { scopesOf } from "./sources.ts";
 import type { Scope, Setting } from "./types.ts";
@@ -122,12 +122,17 @@ export function createSettingsPage(
     });
   };
 
+  const keepFilter = () => {
+    typing = false;
+    app.redraw();
+  };
   const hints = (): ReadonlyArray<HintEntry> => {
     if (typing)
       return [
-        { id: "page.enter", label: elsewhere() ? "go there" : "to the rows" },
+        { id: "page.enter", label: elsewhere() ? "go there" : "change" },
         { keys: "↑↓", label: "move" },
-        { id: "page.back", label: "all" },
+        { keys: "Tab", label: "keep the filter", run: keepFilter },
+        { id: "page.back", label: "clear" },
       ];
     const now = setting();
     return [
@@ -138,6 +143,37 @@ export function createSettingsPage(
       "page.filter",
       "page.back",
     ];
+  };
+
+  const moves: Moves = {
+    step: (by) => set(move(state, list, height, by)),
+    turn: (by) => set(turnList(state, list, height, by)),
+    edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
+    enter: () => {
+      const other = elsewhere();
+      if (other) {
+        show(other.where.key);
+        wanted = other.first.id;
+      } else {
+        typing = false;
+        change();
+      }
+      app.redraw();
+    },
+    copy: () => {
+      const now = setting();
+      if (now) app.copy(`${now.name}: ${now.value}`, "Setting");
+    },
+    filter: () => {
+      filter ??= createLine();
+      typing = true;
+      app.redraw();
+    },
+    find: () => {
+      filter ??= createLine();
+      typing = true;
+      app.redraw();
+    },
   };
 
   return {
@@ -253,33 +289,8 @@ export function createSettingsPage(
           }
         : null,
     marked: () => (setting() ? ["setting"] : []),
-    moves: {
-      step: (by) => set(move(state, list, height, by)),
-      turn: (by) => set(turnList(state, list, height, by)),
-      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
-      enter: () => {
-        const other = elsewhere();
-        if (other) {
-          show(other.where.key);
-          wanted = other.first.id;
-        } else if (typing) typing = false;
-        else change();
-        app.redraw();
-      },
-      copy: () => {
-        const now = setting();
-        if (now) app.copy(`${now.name}: ${now.value}`, "Setting");
-      },
-      filter: () => {
-        filter ??= createLine();
-        typing = true;
-        app.redraw();
-      },
-      find: () => {
-        filter ??= createLine();
-        typing = true;
-        app.redraw();
-      },
+    get moves() {
+      return { ...moves, ...(typing && { other: keepFilter }) };
     },
     back: () => {
       if (filter === null) return false;

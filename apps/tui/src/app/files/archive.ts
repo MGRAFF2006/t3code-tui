@@ -17,7 +17,7 @@ import {
 import { quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import { count } from "../format.ts";
-import type { App, Page } from "../types.ts";
+import type { App, Page, Moves } from "../types.ts";
 import { loadBytes } from "./bytes.ts";
 import { sizeOf } from "./kinds.ts";
 import { openFile } from "./open.ts";
@@ -58,10 +58,30 @@ async function createArchivePage(
     }
     openFile(app, ref, { path: `${path}/${node.path}`, line: null, bytes: node.entry.bytes });
   };
+  const keepFilter = () => {
+    typing = false;
+    app.redraw();
+  };
   const beginFilter = () => {
     filter ??= createLine();
     typing = true;
     app.redraw();
+  };
+
+  const moves: Moves = {
+    step: (by) => set(move(state, list, height, by)),
+    turn: (by) => set(turnList(state, list, height, by)),
+    edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
+    enter: () => {
+      typing = false;
+      enter();
+    },
+    copy: () => {
+      const node = marked()?.node;
+      if (node) app.copy(node.path, "Path");
+    },
+    filter: beginFilter,
+    find: beginFilter,
   };
 
   return {
@@ -73,8 +93,10 @@ async function createArchivePage(
     hints: () =>
       typing
         ? [
-            { id: "page.enter", label: "to the rows" },
-            { id: "page.back", label: "all" },
+            { id: "page.enter", label: "open" },
+            { keys: "↑↓", label: "move" },
+            { keys: "Tab", label: "keep the filter", run: keepFilter },
+            { id: "page.back", label: "clear" },
           ]
         : ["page.step", { id: "page.enter", label: "open" }, "page.filter", "page.back"],
     status: () => ({
@@ -141,22 +163,8 @@ async function createArchivePage(
             },
           }
         : null,
-    moves: {
-      step: (by) => set(move(state, list, height, by)),
-      turn: (by) => set(turnList(state, list, height, by)),
-      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
-      enter: () => {
-        if (typing) {
-          typing = false;
-          app.redraw();
-        } else enter();
-      },
-      copy: () => {
-        const node = marked()?.node;
-        if (node) app.copy(node.path, "Path");
-      },
-      filter: beginFilter,
-      find: beginFilter,
+    get moves() {
+      return { ...moves, ...(typing && { other: keepFilter }) };
     },
     back: () => {
       if (filter === null) return false;
