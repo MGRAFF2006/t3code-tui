@@ -38,6 +38,7 @@ import { type Begun, begunFor, forgetBegun, keepBegun, lastBegun, notWider } fro
 import { canMove, placed, type Spot } from "./placement.ts";
 import { scratchProject, startingProject } from "./project.ts";
 import { pickModels } from "./several.ts";
+import { createSoon } from "./soon.ts";
 import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
@@ -217,12 +218,13 @@ export function createNewThread(
         };
   };
 
+  const isLoading = () => !defaults?.get() || choices().length === 0;
   /** Why it cannot start as it stands on the screen. */
   const obstacle = (): string | null => {
     const gone = lost();
     if (gone !== null) return `${gone} is not there any more. ^O chooses another model.`;
-    if (!defaults?.get() || choices().length === 0)
-      return "The settings of this machine are still loading. Your text stays here.";
+    // The rest is asked again once they are here.
+    if (isLoading()) return null;
     const all = several.length > 1 ? several.map((each) => choiceFor(choices(), each)) : [choice()];
     for (const one of all) {
       if (one?.unavailable) return one.unavailable;
@@ -240,6 +242,30 @@ export function createNewThread(
 
   /** The page is what the keys go to, sheets aside. */
   const isInFront = () => !isClosed && app.page() === page;
+
+  const soon = createSoon(app, {
+    environmentId: () => project?.environmentId,
+    isLoading,
+    shown: () => {
+      const picked = choice();
+      const wanted = picked?.selection ?? model;
+      const place = ownWorktrees() ?? workspace();
+      // The branches come by themselves, so only what was chosen of them counts.
+      const [kind, note] = workspaceWords(place, []);
+      return {
+        model: wanted && `${wanted.instanceId}:${wanted.model}`,
+        permissions: permissionOf(picked),
+        workspace: note === "" ? kind : `${kind} ${note}`,
+      };
+    },
+    isInFront,
+    follow: (run) => {
+      const stops = [models, defaults].map((each) => each?.subscribe(run));
+      return () => {
+        for (const stop of stops) stop?.();
+      };
+    },
+  });
 
   /** The start came to nothing: the text is back before what was typed since, wherever that is now. */
   const giveBack = (sent: Begun, typed: string, reason: string | null, again: () => void) => {
@@ -300,6 +326,10 @@ export function createNewThread(
     const problem = obstacle();
     if (problem !== null) {
       app.fail(problem);
+      return;
+    }
+    if (isLoading()) {
+      soon.wait(() => start(stay));
       return;
     }
     if (several.length > 1 && branches.length === 0) {
@@ -572,7 +602,14 @@ export function createNewThread(
     key: "new-thread",
     title: () => ({ text: "New thread" }),
     places: () => ["new-thread", "write"],
-    before: (event) => event.type === "key" && suggestions()?.key(event) === true,
+    before: (event) => {
+      // Any key takes a start that waits back. Esc does no more than that.
+      if (soon.takeBack() && event.type === "key" && event.key === "escape") {
+        app.say("Not started. Your text stays here.");
+        return true;
+      }
+      return event.type === "key" && suggestions()?.key(event) === true;
+    },
     dock: () => suggestions()?.dock() ?? null,
     hints: () =>
       suggestions()?.open()
@@ -690,6 +727,7 @@ export function createNewThread(
     },
     close: () => {
       isClosed = true;
+      soon.takeBack();
       save();
       stopModels();
       suggesting?.now.close();

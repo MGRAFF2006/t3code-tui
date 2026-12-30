@@ -206,3 +206,51 @@ it("plans with /plan from the first message on", async () => {
   expect(started(test).interactionMode).toBe("plan");
   expect(test.screen.text()).toContain("❯ Look at the clock");
 });
+
+it("starts by itself when the settings come late, with nothing else than what stood there", async () => {
+  const client = createFakeClient();
+  const { environmentId, id } = client.overview.get().projects[0]!;
+  const usual = client.newThreadDefaults(environmentId, id).get()!;
+  const known = createSignal<typeof usual | null>(null);
+  const late = {
+    ...client,
+    newThreadDefaults: () => known,
+  };
+  const test = createTestApp({ client: late, size: [100, 30] });
+  const last = () => test.screen.row(29);
+  const write = async () => {
+    known.set(null);
+    await test.play("<ctrl+n>Fix it<enter>");
+    expect(test.screen.text()).toContain("Starts as soon as the settings of");
+    expect(test.app.page().key).toBe("new-thread");
+  };
+  await write();
+  known.set(usual);
+  await test.pass(0);
+  expect(test.app.page().thread?.()).toBeDefined();
+
+  // Any key takes it back, and Esc does no more than that.
+  await test.play("<escape><escape>");
+  await write();
+  await test.play("<escape>");
+  expect(last()).toContain("Not started");
+  known.set(usual);
+  await test.pass(0);
+  expect(test.app.page().key).toBe("new-thread");
+  expect(test.screen.text()).toContain("❯ Fix it");
+
+  // Something else than what stood there is shown first.
+  await test.play("<ctrl+u>");
+  await write();
+  known.set({ ...usual, workspace: "worktree" });
+  await test.pass(0);
+  expect(last()).toContain("Not started. The workspace is another one now.");
+  expect(test.screen.text()).toMatch(/Workspace +New worktree/u);
+  expect(test.app.page().key).toBe("new-thread");
+
+  await test.play("<ctrl+u>");
+  await write();
+  await test.pass(10_000);
+  expect(last()).toContain("did not come. Your text stays here.");
+  expect(test.screen.text()).toContain("❯ Fix it");
+});
