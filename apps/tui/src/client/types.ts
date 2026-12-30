@@ -27,6 +27,7 @@ import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
 import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
+import type { ManageArea, ManagedRow } from "./areas/manage/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
@@ -61,6 +62,8 @@ export type Freshness = "cached" | "live";
 export interface Host {
   readonly environmentId: EnvironmentId;
   readonly label: string;
+  /** The T3 server of this computer, the one `connectLocal` finds. */
+  readonly local: boolean;
   readonly phase: "connecting" | "connected" | "reconnecting" | "offline" | "blocked";
   /** The machine refuses this client's access. Only the person may ask for new access: `signInLocal` or `pair`. */
   readonly signIn: boolean;
@@ -91,7 +94,7 @@ export interface Project {
 }
 
 /** One row of the thread list, already resolved with T3's own status rules and order. */
-export interface ThreadRow {
+export interface ThreadRow extends ManagedRow {
   readonly ref: ThreadRef;
   readonly key: string;
   readonly title: string;
@@ -437,6 +440,7 @@ export interface T3Client
     SettingsArea,
     MachinesArea,
     LinkArea,
+    ManageArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

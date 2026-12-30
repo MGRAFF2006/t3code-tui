@@ -1,10 +1,11 @@
 /** Moving threads between the shelves, and naming them. */
 // oxlint-disable effecttsgo/global-date -- the edge between atoms and the interface
 import { type AtomCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { executeThreadUndo, planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
+import { planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { resolveSnoozePresets } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type UndoSteps, undoWith } from "./areas/manage/undo.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { wokeAt } from "./rows.ts";
 import type { ThreadServices } from "./thread.ts";
@@ -20,7 +21,7 @@ export function createTriage({
 }: ThreadServices): Pick<
   T3Client,
   "settle" | "undoSettle" | "snooze" | "snoozeChoices" | "markUnread" | "markRead" | "rename"
-> {
+> & { readonly undoStep: UndoSteps } {
   const { commands } = atoms;
   const run = async <Input extends { readonly threadId: ThreadId }, A, E>(
     command: AtomCommand<{ readonly environmentId: EnvironmentId; readonly input: Input }, A, E>,
@@ -38,9 +39,34 @@ export function createTriage({
       hostLabel(environmentId),
       fallback,
     );
+  const undoStep: UndoSteps = async (ref, step) => {
+    switch (step.action) {
+      case "unsettle": {
+        const { restoreUnsettledAt } = step;
+        return run(
+          commands.unsettle,
+          ref,
+          { reason: "user", ...(restoreUnsettledAt === undefined ? {} : { restoreUnsettledAt }) },
+          REOPEN,
+        );
+      }
+      case "reorderActive":
+        return run(commands.reorderActive, ref, { orderKey: step.orderKey }, PLACE);
+      case "pin":
+        return run(commands.pin, ref, step.orderKey ? { orderKey: step.orderKey } : {}, PLACE);
+      case "snooze": {
+        // A time that has passed meanwhile leaves the thread awake.
+        if (Date.parse(step.snoozedUntil) <= Date.now()) return done;
+        return run(commands.snooze, ref, { snoozedUntil: step.snoozedUntil }, PLACE);
+      }
+      case "unsnooze":
+        return run(commands.unsnooze, ref, { reason: "user" }, PLACE);
+    }
+  };
   /** Threads as they were before they were settled here. */
   const before = new Map<string, EnvironmentThreadShell>();
   return {
+    undoStep,
     settle: async (ref, settled) => {
       const key = `${ref.environmentId}:${ref.threadId}`;
       if (!settled) {
@@ -57,42 +83,7 @@ export function createTriage({
       const shell = before.get(key);
       if (shell === undefined) return failure("There is nothing to undo for this thread.");
       const plan = planThreadUndo("settle", shell);
-      const result = await executeThreadUndo<Result>(
-        plan,
-        async (step) => {
-          switch (step.action) {
-            case "unsettle": {
-              const { restoreUnsettledAt } = step;
-              return run(
-                commands.unsettle,
-                ref,
-                {
-                  reason: "user",
-                  ...(restoreUnsettledAt === undefined ? {} : { restoreUnsettledAt }),
-                },
-                REOPEN,
-              );
-            }
-            case "reorderActive":
-              return run(commands.reorderActive, ref, { orderKey: step.orderKey }, PLACE);
-            case "pin":
-              return run(
-                commands.pin,
-                ref,
-                step.orderKey ? { orderKey: step.orderKey } : {},
-                PLACE,
-              );
-            case "snooze": {
-              // A time that has passed meanwhile leaves the thread awake.
-              if (Date.parse(step.snoozedUntil) <= Date.now()) return done;
-              return run(commands.snooze, ref, { snoozedUntil: step.snoozedUntil }, PLACE);
-            }
-            case "unsnooze":
-              return run(commands.unsnooze, ref, { reason: "user" }, PLACE);
-          }
-        },
-        ({ ok }) => ok,
-      );
+      const result = await undoWith(undoStep, ref, plan);
       if (result.ok) before.delete(key);
       return result;
     },

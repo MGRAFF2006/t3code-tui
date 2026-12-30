@@ -29,7 +29,7 @@ export interface ClientOptions {
 const SAVE_OVERVIEW_MS = 2_000;
 /** How long the sentence about a restarted worker stays after everything is back. */
 const RESTARTED_MS = 5_000;
-const OVERVIEW_VERSION = 5;
+const OVERVIEW_VERSION = 6;
 const EMPTY: Overview = {
   problem: null,
   freshness: "cached",

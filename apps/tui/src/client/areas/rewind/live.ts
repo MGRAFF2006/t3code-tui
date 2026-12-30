@@ -14,7 +14,10 @@ import {
   type MessageId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
-import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import {
+  isIntermediateCheckpointBaseline,
+  type OrchestrationV2ThreadProjection,
+} from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
 import { act, arrived, ask } from "../../ask.ts";
 import { done, errorSentence, failure, notConnected } from "../../errors.ts";
@@ -73,22 +76,28 @@ function rewindTarget(projection: Projection, messageId: MessageId) {
     turnCount,
     checkpoint,
     // Other threads may work in a shared folder too, so the server only restores files in a thread's own worktree.
+    // A snapshot of the folder it worked in before it moved is not one of the worktree.
     files:
       projection.thread.worktreePath !== null &&
+      projection.checkpointScopes.find(({ id }) => id === checkpoint.scopeId)?.cwd ===
+        projection.thread.worktreePath &&
+      !isIntermediateCheckpointBaseline(checkpoint) &&
       checkpoint.conversationOnly !== true &&
       checkpoint.status === "ready",
   };
 }
 
 /** Address of a thread in the web app that its machine serves. */
-export function webUrl({ atoms, registry }: ThreadServices, ref: ThreadRef): string | null {
-  const base = serverAddress(atoms, registry, ref.environmentId);
-  return base === null
+export const threadLink = (base: string | null, ref: ThreadRef): string | null =>
+  base === null
     ? null
     : new URL(
         `/${encodeURIComponent(ref.environmentId)}/${encodeURIComponent(ref.threadId)}`,
         base,
       ).toString();
+
+export function webUrl({ atoms, registry }: ThreadServices, ref: ThreadRef): string | null {
+  return threadLink(serverAddress(atoms, registry, ref.environmentId), ref);
 }
 
 const serverAddress = (
@@ -114,7 +123,18 @@ export function historyActions(
     const provider = registry
       .get(atoms.server.providersValueAtom(environmentId))
       ?.find((candidate) => candidate.instanceId === data?.thread.modelSelection.instanceId);
-    return found && provider && provider.supportsConversationRollback !== false ? found : null;
+    if (!found || !provider || provider.supportsConversationRollback === false) return null;
+    // T3 also keeps the files of a worktree that another thread works in.
+    const shared = registry
+      .get(atoms.threadShells.environmentThreadsAtom(environmentId))
+      .some(
+        ({ id, worktreePath, archivedAt, lineage }) =>
+          id !== threadId &&
+          archivedAt === null &&
+          worktreePath === data?.thread.worktreePath &&
+          lineage.relationshipToParent !== "subagent",
+      );
+    return shared ? { ...found, files: false } : found;
   };
   const baseUrl = () => serverAddress(atoms, registry, environmentId);
 

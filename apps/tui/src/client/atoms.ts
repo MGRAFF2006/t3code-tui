@@ -133,7 +133,14 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions) {
       label: "tui:thread-diff",
       tag: ORCHESTRATION_V2_WS_METHODS.getFullThreadDiff,
     }),
-    orchestration: createOrchestrationEnvironmentAtoms(runtime),
+    orchestration: createOrchestrationEnvironmentAtoms(runtime, {
+      shellState: shells.stateValueAtom,
+    }),
+    /** For the commands of T3 that `commands` has no name for. */
+    dispatch: createEnvironmentRpcCommand(runtime, {
+      label: "tui:dispatch",
+      tag: ORCHESTRATION_V2_WS_METHODS.dispatchCommand,
+    }),
   };
 }
 

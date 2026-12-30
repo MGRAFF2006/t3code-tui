@@ -15,6 +15,7 @@ import { createUsage } from "./areas/usage/live.ts";
 import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
 import { createLinks } from "./areas/links/live.ts";
+import { createManage } from "./areas/manage/live.ts";
 import { createSettings } from "./areas/settings/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
@@ -34,7 +35,7 @@ import { removeFile } from "./files.ts";
 import { createAttachmentFiles, dropStrayFiles } from "./attachments.ts";
 import { createMachines } from "./machines.ts";
 import { defaultModel, modelChoices } from "./models.ts";
-import { t3Home } from "./local.ts";
+import { environmentIdOf, t3Home } from "./local.ts";
 import { createOutbox } from "./outbox.ts";
 import { createOverviewAtom } from "./rows.ts";
 import { createSender } from "./send.ts";
@@ -84,6 +85,7 @@ export function startLive(
     clockAtom,
     onNextWake,
     initial: overview.get(),
+    localId: () => environmentIdOf(t3Home(home)),
   });
   stops.push(registry.subscribe(overviewAtom, overview.set, { immediate: true }));
 
@@ -178,6 +180,8 @@ export function startLive(
     Date.now(),
   );
 
+  const { undoStep, ...triage } = createTriage(services);
+
   return {
     overview,
     attach: files.add,
@@ -185,7 +189,8 @@ export function startLive(
     wantUploads: uploads.want,
     retryUpload: uploads.retry,
     ...createAttachments(services, files),
-    ...createTriage(services),
+    ...triage,
+    ...createManage(services, undoStep),
     ...search,
     ...createSuggest(services),
     ...createDiffs(services),

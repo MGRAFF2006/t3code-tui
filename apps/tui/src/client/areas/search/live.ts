@@ -168,7 +168,24 @@ export function createSearch(input: {
         read();
       };
 
-      const stopOverview = overview.subscribe(read);
+      // Words typed before a machine was there are asked again once it is.
+      const reachable = () =>
+        overview
+          .get()
+          .hosts.flatMap(({ environmentId, phase }) =>
+            phase === "connected" ? [environmentId] : [],
+          )
+          .join();
+      let reached = reachable();
+      const stopOverview = overview.subscribe(() => {
+        const now = reachable();
+        if (now === reached || query === "" || timer !== null) {
+          reached = now;
+          return read();
+        }
+        reached = now;
+        askServers();
+      });
       return {
         get: state.get,
         subscribe: state.subscribe,

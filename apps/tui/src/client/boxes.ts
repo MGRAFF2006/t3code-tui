@@ -263,6 +263,18 @@ const PASSED_ON = [
   "stopHandOff",
   "takeOver",
   "answerOffer",
+  "archiveThread",
+  "unarchiveThread",
+  "deleteThread",
+  "pin",
+  "undoPin",
+  "moveInList",
+  "regenerateTitle",
+  "autoSettle",
+  "setGroup",
+  "renameGroup",
+  "setTags",
+  "setTagFilter",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 
 export const passedOn = (bridge: Bridge) =>

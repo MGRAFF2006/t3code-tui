@@ -2,6 +2,7 @@
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { PLAIN } from "./areas/manage/fake.ts";
 import { FakeThread } from "./fake-thread.ts";
 import type { Host, ModelChoice, Project, ThreadRow } from "./types.ts";
 
@@ -16,6 +17,7 @@ export const fakeHosts: ReadonlyArray<Host> = [
   {
     environmentId: HOMELAB,
     label: "homelab-dev",
+    local: true,
     phase: "connected",
     signIn: false,
     problem: null,
@@ -26,6 +28,7 @@ export const fakeHosts: ReadonlyArray<Host> = [
   {
     environmentId: LAPTOP,
     label: "laptop",
+    local: false,
     phase: "offline",
     signIn: false,
     problem: "laptop does not answer. Check that it is awake and T3 Code is running there.",
@@ -167,6 +170,8 @@ function entry(
       modelLabel: labelOf(selection),
       updatedAt: thread.now,
       runningSince: null,
+      ...PLAIN,
+      link: `http://127.0.0.1:3773/${ref.environmentId}/${id}`,
       ...row,
     },
   };

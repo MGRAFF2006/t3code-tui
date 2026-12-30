@@ -12,6 +12,8 @@ import {
   createMemoizedSettledThreadSorter,
   partitionThreadList,
 } from "@t3tools/client-runtime/state/thread-list";
+import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/thread-list";
+import { computeThreadMoveAvailability } from "@t3tools/client-runtime/state/thread-order";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
   hasUnseenRunFailure,
@@ -30,9 +32,11 @@ import {
 import { forkedFrom } from "./relatives.ts";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
+import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { ListedAtom } from "./areas/settled/live.ts";
+import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
 import { errorSentence, hostProblem } from "./errors.ts";
@@ -79,6 +83,8 @@ export function createOverviewAtom(input: {
   readonly clockAtom: Atom.Atom<number>;
   readonly onNextWake: (at: string | null) => void;
   readonly initial: Overview;
+  /** The id of this computer's own server, once it has one. */
+  readonly localId: () => string | undefined;
   /** Settled rows wait until everything above them is loaded. */
   readonly listedAtom: ListedAtom;
 }): { readonly overviewAtom: Atom.Atom<Overview>; readonly searchable: () => Searchable } {
@@ -87,6 +93,7 @@ export function createOverviewAtom(input: {
     const session = AsyncResult.getOrElse(get(atoms.session.sessionStateAtom(id)), () => null);
     return session !== null && sessionGrantsScope(session, scope);
   };
+  let localId: string | undefined;
   let runningTerminals: ReadonlySet<string> = new Set();
   const runningTerminalsAtom = Atom.make((get) => {
     const running = new Set<string>();
@@ -154,6 +161,8 @@ export function createOverviewAtom(input: {
         });
       return shown;
     }
+    // The first start of a server writes its id, which can be after this client started.
+    localId ??= input.localId();
     const hosts = [...enabledEnvironmentIds(catalog)].map((environmentId): Host => {
       const view = get(atoms.presentations.presentationAtom(environmentId));
       const label =
@@ -170,6 +179,7 @@ export function createOverviewAtom(input: {
       return {
         environmentId,
         label,
+        local: environmentId === localId,
         phase,
         signIn:
           phase === "blocked" &&
@@ -216,6 +226,28 @@ export function createOverviewAtom(input: {
     });
     input.onNextWake(list.nextSnoozeWakeAt);
 
+    const reorderable = new Set(
+      hosts.flatMap(({ environmentId, phase }) => (phase === "connected" ? [environmentId] : [])),
+    );
+    const shells = get(atoms.threadShells.navigationThreadShellsAtom);
+    const moves = new Map(
+      (["pinned", "active"] as const).flatMap((section) => [
+        ...computeThreadMoveAvailability({
+          allThreads: shells,
+          ordered: getThreadListOrderedSection({ threads: shells, section, now }),
+          section,
+          reorderableEnvironmentIds: reorderable,
+        }),
+      ]),
+    );
+    const addresses = new Map(
+      hosts.map(({ environmentId }) => [
+        environmentId,
+        Option.getOrNull(get(atoms.session.preparedConnectionValueAtom(environmentId)))
+          ?.httpBaseUrl ?? null,
+      ]),
+    );
+
     const row = (
       thread: EnvironmentThreadShell,
       shelf: ThreadRow["shelf"],
@@ -231,6 +263,25 @@ export function createOverviewAtom(input: {
         projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
         hostLabel: labels.get(thread.environmentId) ?? "",
         status,
+        moves: {
+          up: moves.get(key)?.canMoveUp === true,
+          down: moves.get(key)?.canMoveDown === true,
+        },
+        titleRunning: thread.titleRegeneration != null,
+        autoSettle: thread.autoSettleDisabledAt == null,
+        group: thread.group
+          ? {
+              id: thread.group.id,
+              name: thread.group.name,
+              color:
+                thread.group.icon && "color" in thread.group.icon ? thread.group.icon.color : null,
+            }
+          : null,
+        tags: thread.source.tags ?? [],
+        link: threadLink(addresses.get(thread.environmentId) ?? null, {
+          environmentId: thread.environmentId,
+          threadId: thread.id,
+        }),
         // `handoffBlocked` alone is also set while T3 compacts an idle thread, or while a wake for a pull
         // request waits. The first needs a completed last run, the second would be the last run itself.
         paused:

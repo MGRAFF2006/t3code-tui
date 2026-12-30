@@ -29,6 +29,8 @@ const OPEN: {
   older: (client) => client.older,
   settings: (client, environmentId, projectId) => client.settings(environmentId, projectId),
   machines: (client) => client.machines(),
+  archivedThreads: (client) => client.archivedThreads(),
+  tagFilter: (client, environmentId) => client.tagFilter(environmentId),
   machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,

@@ -20,6 +20,7 @@ import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeStash } from "./areas/stash/fake.ts";
 import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
+import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakeUsage } from "./areas/usage/fake.ts";
@@ -157,8 +158,13 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   let sequence = 0;
   for (const entry of fakeEntries()) adopt(entry);
 
-  const rows = () =>
-    [...entries.values()].map((entry) => entry.row).toSorted((a, b) => section(a) - section(b));
+  const rows = () => {
+    const placed = arrange(
+      [...entries.values()].map((entry) => entry.row).toSorted((a, b) => section(a) - section(b)),
+    );
+    for (const row of placed) entries.get(row.key)!.row = row;
+    return placed;
+  };
   const overview = createSignal<Overview>({
     problem: null,
     freshness,
@@ -383,6 +389,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         snoozedUntil: null,
         terminalRunning: false,
         paused: false,
+        ...PLAIN,
         hasDraft: false,
         branch:
           workspace.kind === "worktree"
@@ -502,6 +509,33 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...providers.area,
     ...machines.area,
     ...between.area,
+    ...fakeManage(simulation, {
+      now: FAKE_NOW,
+      row: ({ environmentId, threadId }) => entries.get(`${environmentId}:${threadId}`)?.row,
+      rows,
+      change: ({ environmentId, threadId }, patch) => {
+        const entry = entries.get(`${environmentId}:${threadId}`);
+        if (entry) update(entry, patch);
+      },
+      order: (keys) => {
+        for (const key of keys) {
+          const entry = entries.get(key)!;
+          entries.delete(key);
+          entries.set(key, entry);
+        }
+        publish();
+      },
+      remove: ({ environmentId, threadId }) => {
+        const key = `${environmentId}:${threadId}`;
+        const entry = entries.get(key)!;
+        entries.delete(key);
+        publish();
+        return () => {
+          entries.set(key, entry);
+          publish();
+        };
+      },
+    }),
     ...fakeUsage(simulation, () => overview.get().hosts, FAKE_NOW),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);

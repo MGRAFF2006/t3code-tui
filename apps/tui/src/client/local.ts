@@ -81,6 +81,10 @@ export function readRunningServer(home: string): RunningServer | null {
   };
 }
 
+/** Whose server lives in this home. A server writes it on its first start and keeps it. */
+export const environmentIdOf = (home: string): string | undefined =>
+  readText(NodePath.join(home, "userdata", "environment-id"))?.trim();
+
 export async function findLocalServer(home: string): Promise<LocalServer | Failure> {
   const running = readRunningServer(home);
   if (running === null) return failure(NOT_RUNNING);
@@ -105,7 +109,7 @@ export async function findLocalServer(home: string): Promise<LocalServer | Failu
   }
   const { environmentId, orchestrationProtocolVersion: protocol = 1 } = descriptor;
   // A reused process id or port can belong to something else. Nothing secret is sent before this.
-  const expected = readText(NodePath.join(home, "userdata", "environment-id"))?.trim();
+  const expected = environmentIdOf(home);
   if (typeof environmentId !== "string" || environmentId !== expected)
     return failure(
       `Another program answers at ${running.origin} instead of this machine's T3 Code. Restart T3 Code.`,
