@@ -2,6 +2,8 @@
 import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { ThreadRef, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
+import { createNewThread } from "../new-thread/page.ts";
+import { projectOf } from "../new-thread/project.ts";
 import type { Action, App, PickRow } from "../types.ts";
 import { ticked } from "./many.ts";
 import type { ThreadList } from "./page.ts";
@@ -170,6 +172,24 @@ export const groupActions: ReadonlyArray<Action> = [
     hint: "tick its threads",
     when: (app) => markedGroup(app) !== null,
     run: (app) => list(app)?.tick(),
+  },
+  {
+    id: "group.new",
+    name: "New thread in group",
+    terms: ["start"],
+    on: "group",
+    when: (app) => markedGroup(app) !== null,
+    run: (app) => {
+      const group = markedGroup(app);
+      if (!group) return;
+      app.push(
+        createNewThread(app, {
+          folder: null,
+          project: projectOf(app, group.rows[0] ?? null),
+          group: { id: group.id, name: group.name },
+        }),
+      );
+    },
   },
   {
     id: "group.disband",

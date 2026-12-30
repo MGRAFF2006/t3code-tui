@@ -80,3 +80,12 @@ it("snoozes until a time that was typed", async () => {
   await test.play("<ctrl+u>2 days<enter>");
   expect(row(test, "Move member")?.shelf).toBe("snoozed");
 });
+
+it("starts a thread in a group", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<down>vv", "mgroup<enter>Verein<enter>", "<home><down>mnew thread in<enter>");
+  expect(test.screen.text()).toMatch(/Group +Verein/u);
+  await test.play("Look around<enter>");
+  await test.pass(0);
+  expect(row(test, "Look around")?.group?.name).toBe("Verein");
+});
