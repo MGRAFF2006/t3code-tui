@@ -263,6 +263,7 @@ export const blocks = (): Scene => {
         run: "1",
       }),
       entry("notice", "10:43", { text: "Context compacted", run: "1" }),
+      entry("notice", "10:43", { text: "Which table is right?", more: true, run: "1" }),
       you("10:44", "Weiter bitte.", "2"),
       entry("thought", "10:44", {
         text: "The member type has two optional fields that the table does not handle yet, so I look at those first.",
@@ -273,7 +274,10 @@ export const blocks = (): Scene => {
         run: "2",
       }),
     ],
-    { thread: working },
+    {
+      thread: working,
+      details: { notice: "Which table is right?\nThe one with the club's colours" },
+    },
   );
 };
 

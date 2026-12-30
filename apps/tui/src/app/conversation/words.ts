@@ -204,3 +204,17 @@ export function wordsOf(entry: Entry): string {
       return entry.label;
   }
 }
+
+/** What was asked and answered, when the details of a notice are that. T3 writes both under each other. */
+export function answersIn(
+  text: string,
+  detail: string | undefined,
+): ReadonlyArray<{ readonly question: string; readonly answer: string }> | null {
+  const lines = detail?.split("\n").filter((line) => line.trim() !== "") ?? [];
+  if (lines.length < 2 || lines.length % 2 !== 0 || !text.startsWith(lines[0]!.slice(0, 40)))
+    return null;
+  return Array.from({ length: lines.length / 2 }, (_, index) => ({
+    question: lines[index * 2]!,
+    answer: lines[index * 2 + 1]!,
+  }));
+}

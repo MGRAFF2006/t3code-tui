@@ -5,18 +5,18 @@
    I have changed the pattern in `check-backup.sh`. To prove it I need one real
    run against the backup host.
 
- ! Pending Approval  Run this command? ───────────────── ↓ 30 more lines  Space
- $ step 1 --quiet && \
-   step 2 --quiet && \
-   step 3 --quiet && \
-   step 4 --quiet && \
-   step 5 --quiet && \
-   step 6 --quiet && \
-   step 7 --quiet && \
-   step 8 --quiet && \
-   step 9 --quiet && \
-   step 10 --quiet && \
+ ! Pending Approval  Run this command? ───────────────── ↓ 20 more lines  Space
    step 11 --quiet && \
+   step 12 --quiet && \
+   step 13 --quiet && \
+   step 14 --quiet && \
+   step 15 --quiet && \
+   step 16 --quiet && \
+   step 17 --quiet && \
+   step 18 --quiet && \
+   step 19 --quiet && \
+   step 20 --quiet && \
+   step 21 --quiet && \
 
    y  Approve
    a  Always allow this session
@@ -31,15 +31,15 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
 
  cccccccccccccccccc                    ddddddddddddddddd fffffffffffffffaaaaaaa
- b aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
-   aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaaa
 

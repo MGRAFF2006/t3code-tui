@@ -72,8 +72,7 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     if (thread.problem) return [inked(thread.problem, "woke")];
     if (backAt !== null && now - backAt < BACK_MS) return [inked("Back", "done")];
     if (requests.current()?.kind === "plan") return [inked("Waiting for you", "needs")];
-    if (requests.current())
-      return [inked(`Waiting for you, ${age(desk.row()?.updatedAt ?? now, now)}`, "needs")];
+    if (requests.current()) return [inked(`Waiting for you, ${age(desk.askedAt(), now)}`, "needs")];
     const queued = thread.entries.filter((entry) => entry.kind === "queued").length;
     if (thread.queuePaused && queued > 0 && !thread.running)
       return [
@@ -142,6 +141,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       { id: "page.back", label: "close" },
     ];
   if (where === "request" && request) {
+    if (requests.isLocked()) return [{ id: "page.other", label: "writes" }];
     const enter = requests.enterWords();
     const { of } = requests.steps();
     return [

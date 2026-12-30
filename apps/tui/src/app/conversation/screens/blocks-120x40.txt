@@ -11,10 +11,8 @@
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
-                                          │
- ▸ 1 snoozed   ▸ 61 settled               │
                                           │ ❯ Move the member list to server rendering. Split the work if that    10:20
-                                          │   is faster.
+ ▸ 1 snoozed   ▸ 61 settled               │   is faster.
                                           │
                                           │ ▸ Tasks 2 of 4  Update the two pages that use the list        10:21
                                           │
@@ -30,6 +28,8 @@
                                           │   Nothing is lost. Send a message to continue.
                                           │
                                           │   Context compacted ───────────────────────────────────────────────────────
+                                          │
+                                          │ ? Which table is right?  The one with the club's colours              10:43
                                           │
                                           │ ❯ Weiter bitte.                                                       10:44
                                           │
@@ -52,10 +52,8 @@ d                                     ddd c
  f dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
  f dddddddddddddddddddddddd            dd c
-                                          c
- ddddddddddd   dddddddddddd               c
                                           c a aaaaaaaaaggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    ddddd
-                                          c   aaaaaaaaaa
+ ddddddddddd   dddddddddddd               c   aaaaaaaaaa
                                           c
                                           c d             dddddddddddddddddddddddddddddddddddddddd        ddddddddddddd
                                           c
@@ -71,6 +69,8 @@ d                                     ddd c
                                           c   dddddddddddddddddddddddddddddddddddddddddddd
                                           c
                                           c   dddddddddddddddddcccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          c
+                                          c d ddddddddddddddddddddddd                                             ddddd
                                           c
                                           c a aaaaaaaaaaaaa                                                       ddddd
                                           c

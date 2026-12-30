@@ -11,28 +11,28 @@
  ○ Plan the switch to ZFS mirrors      2d │   I have changed the pattern in `check-backup.sh`. To prove it I need one
    Move member list to server rende…   2h │   real run against the backup host.
  ○ Refactor the alert rules            1d │
-                                          │ ! Pending Approval  Run this command? ────────────── ↓ 20 more lines  Space
- ▸ 1 snoozed   ▸ 61 settled               │ $ step 1 --quiet && \
-                                          │   step 2 --quiet && \
-                                          │   step 3 --quiet && \
-                                          │   step 4 --quiet && \
-                                          │   step 5 --quiet && \
-                                          │   step 6 --quiet && \
-                                          │   step 7 --quiet && \
-                                          │   step 8 --quiet && \
-                                          │   step 9 --quiet && \
-                                          │   step 10 --quiet && \
-                                          │   step 11 --quiet && \
-                                          │   step 12 --quiet && \
-                                          │   step 13 --quiet && \
-                                          │   step 14 --quiet && \
-                                          │   step 15 --quiet && \
-                                          │   step 16 --quiet && \
-                                          │   step 17 --quiet && \
-                                          │   step 18 --quiet && \
-                                          │   step 19 --quiet && \
-                                          │   step 20 --quiet && \
-                                          │   step 21 --quiet && \
+                                          │ ! Pending Approval  Run this command? ────────────────────────── ↑ 20 above
+ ▸ 1 snoozed   ▸ 61 settled               │   step 21 --quiet && \
+                                          │   step 22 --quiet && \
+                                          │   step 23 --quiet && \
+                                          │   step 24 --quiet && \
+                                          │   step 25 --quiet && \
+                                          │   step 26 --quiet && \
+                                          │   step 27 --quiet && \
+                                          │   step 28 --quiet && \
+                                          │   step 29 --quiet && \
+                                          │   step 30 --quiet && \
+                                          │   step 31 --quiet && \
+                                          │   step 32 --quiet && \
+                                          │   step 33 --quiet && \
+                                          │   step 34 --quiet && \
+                                          │   step 35 --quiet && \
+                                          │   step 36 --quiet && \
+                                          │   step 37 --quiet && \
+                                          │   step 38 --quiet && \
+                                          │   step 39 --quiet && \
+                                          │   step 40 --quiet
+                                          │   in ~/homelab, on proxmox
                                           │
                                           │   y  Approve
                                           │   a  Always allow this session
@@ -52,16 +52,8 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
  g dddddddddddddddddddddddddddddd      dd c                                 fffffffffffffffff
    ddddddddddddddddddddddddddddddddd   dd c
  g dddddddddddddddddddddddd            dd c
-                                          c eeeeeeeeeeeeeeeeee                    cccccccccccccc hhhhhhhhhhhhhhhaaaaaaa
- ddddddddddd   dddddddddddd               c d aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
-                                          c   aaaaaaaaaaaaaaaaaaa
+                                          c eeeeeeeeeeeeeeeeee                    cccccccccccccccccccccccccc dddddddddd
+ ddddddddddd   dddddddddddd               c   aaaaaaaaaaaaaaaaaaaa
                                           c   aaaaaaaaaaaaaaaaaaaa
                                           c   aaaaaaaaaaaaaaaaaaaa
                                           c   aaaaaaaaaaaaaaaaaaaa
@@ -74,6 +66,14 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
                                           c   aaaaaaaaaaaaaaaaaaaa
                                           c   aaaaaaaaaaaaaaaaaaaa
                                           c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaaaaaaa
+                                          c   aaaaaaaaaaaaaaa
+                                          c   dddddddddddddddddddddddd
                                           c
                                           c   aaa
                                           c   aaa

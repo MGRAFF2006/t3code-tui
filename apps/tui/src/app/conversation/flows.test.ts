@@ -1,4 +1,5 @@
 /** What a person does in a conversation, from the keys to what stands on the screen and what was sent. */
+import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import type { TerminalEvent } from "../../term/types.ts";
@@ -35,6 +36,7 @@ describe("requests", () => {
     );
     const waiting = await open(bare);
     await waiting.play("ya");
+    await waiting.pass(1_100);
     expect(bare.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await waiting.play("n");
     expect(bare.calls).toContain("decide decline");
@@ -97,6 +99,74 @@ describe("requests", () => {
     await test.pass(400);
     await test.play("y");
     expect(scene.calls.filter((call) => /^(?:decide|redirect)/u.test(call))).toEqual([]);
+  });
+});
+
+it("goes from one approval to the next, and declines all of them with words", async () => {
+  const second = scenes.approvalRequest({
+    id: RuntimeRequestId.make("approval-2"),
+    detail: "rm -rf build",
+  });
+  const scene = scenes.approval(scenes.approvalRequest(), second);
+  const test = await open(scene);
+  expect(test.screen.text()).toContain("1 more after this");
+  await test.play("<tab>", "No");
+  expect(test.screen.text()).toContain("Enter declines all 2 and sends your message");
+  await test.play("<ctrl+u><tab>");
+  await test.pass(400);
+  await test.play("y");
+  scene.change({ requests: [second] });
+  // The next one appears under the same finger.
+  await test.play("y");
+  expect(test.screen.text()).toContain("rm -rf build");
+  expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual(["decide accept"]);
+  await test.pass(400);
+  await test.play("n");
+  expect(scene.calls).toContain("decide decline");
+});
+
+it("lets no word answer an approval, and asks again before what lasts longer", async () => {
+  const scene = scenes.approval();
+  const test = await open(scene);
+  const decided = () => scene.calls.filter((call) => call.startsWith("decide"));
+  await test.play("what a nice day");
+  expect(decided()).toEqual([]);
+  expect(hints(test)).toContain("Tab writes");
+  await test.pass(1_100);
+  await test.play("a");
+  expect(decided()).toEqual([]);
+  await test.play("<enter>");
+  expect(decided()).toEqual(["decide acceptForSession"]);
+});
+
+it("waits since the question came, says so for a stopped turn and an empty /", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>penalties<enter>");
+  await test.pass(400);
+  await test.play("<tab>", "later", "<ctrl+s>");
+  expect(test.screen.text()).toContain("Waiting for you, 11m");
+  const stopped = createTestApp();
+  await stopped.play("<ctrl+k>member<enter>", "Go<enter>");
+  await stopped.pass(2_000);
+  await stopped.play("<ctrl+c><ctrl+c>");
+  expect(stopped.screen.text()).toMatch(/You stopped after \d+s/u);
+  expect(stopped.screen.text()).not.toContain("New since you left");
+});
+
+describe("coming back", () => {
+  const news = async (test: TestApp, back: string) => {
+    await test.play("<ctrl+k>member<enter>", "Tell me more<enter>", "<escape><escape>");
+    for (let step = 0; step < 60; step += 1) test.client.fake.step();
+    await test.pass(0);
+    await test.play(back);
+  };
+  it.each(["<enter>", "<ctrl+k>member<enter>"])("shows what is new with %s", async (back) => {
+    const test = createTestApp();
+    await news(test, back);
+    expect(test.screen.text()).toContain("New since you left");
+    // And the keys are in the box, wherever they were before.
+    await test.play("next");
+    expect(test.screen.text()).toContain("❯ next");
   });
 });
 

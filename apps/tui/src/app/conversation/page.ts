@@ -1,17 +1,19 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
+import type { OpenThread } from "../../client/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
-import { choiceFor, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
-import { firstNew, waits } from "./arrange.ts";
+import { type ArrangeOptions, waits } from "./arrange.ts";
 import { clipboardImage } from "./attach.ts";
-import { browse } from "./browse.ts";
+import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBox } from "./box.ts";
+import { createFacts, threadOptions } from "./facts.ts";
 import { createFind } from "./find.ts";
 import { actsOf } from "./marked.ts";
+import { firstNew, leaving, type News, newAnswer } from "./news.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
@@ -30,6 +32,7 @@ import {
 import { createView } from "./view.ts";
 
 const LOADING_AFTER_MS = 300;
+const AWAY_MS = 60_000;
 const ANSWERING = "Sending your answer";
 
 const SAID: Partial<Record<Decision["id"], string>> = {
@@ -51,9 +54,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let backAt: number | null = null;
   let wasAway = false;
   let isSmall = false;
-  /** Everything newer was not here when the person left. Taken once, so the line stays where it is. */
-  let newSince: number | null = null;
+  /** What came while the person was away. It stays in sight until the next visit. */
+  let news: News | null = null;
   let known = false;
+  /** News since then, until the server's own state was looked at. */
+  let looksFor: News | null | undefined;
+  /** The thread as the person last saw all of it. */
+  let seenEntries: OpenThread["entries"] | null = null;
+  let left: News | null = null;
+  let cameFromList = false;
+  let stopped: ArrangeOptions["stopped"] = null;
   let searched: ReturnType<typeof handle.get>["entries"] = [];
 
   const row = () => app.rowOf(ref);
@@ -96,6 +106,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   });
   const requests = createRequests({
     now: clock.now,
+    later: clock.later,
     redraw,
     fail: app.fail,
     closed: () =>
@@ -146,6 +157,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     host,
     away,
     begunBefore: () => begunBefore,
+    ...createFacts(app, handle, {
+      current: requests.current,
+      updatedAt: () => row()?.updatedAt,
+      changed: dataCame,
+    }),
   };
   const sending = createSending(desk);
   const suggesting = createSuggesting({
@@ -171,22 +187,46 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       : [];
   };
 
+  const showNews = (since: News) => {
+    const { entries } = handle.get();
+    const first = firstNew(entries, since);
+    if (first === null) return;
+    news = since;
+    reader.show("new", newAnswer(entries, since) ?? first);
+  };
+  /** Opened again from the list: like the first time, but the page still knows where it was. */
+  const lookFor = () => {
+    if (left === null) return;
+    looksFor = left;
+    left = null;
+    look();
+  };
+  const arrive = () => {
+    if (!cameFromList || app.page() !== page) return;
+    cameFromList = false;
+    if (box.mode() !== null) return;
+    go(requests.current() !== null && box.isEmpty() ? "request" : "write");
+    lookFor();
+  };
+
   const look = () => {
     const thread = handle.get();
     const before = requests.current();
     requests.update(asked());
     const now = requests.current();
-    if (!known && !thread.loading && thread.entries.length > 0) {
-      known = true;
-      // Opened while something waits: that is what the keys are for. Later it never takes them.
-      if (now !== null && box.isEmpty() && where === "write") go("request");
-      const first = firstNew(thread.entries, thread.seenAt);
-      if (first !== null && !options.find) {
-        newSince = thread.seenAt;
-        const answer = thread.entries.findLast(
-          (entry) => entry.kind === "message" && entry.from === "agent" && entry.at > newSince!,
-        );
-        reader.show("new", answer?.key ?? first);
+    if (!thread.loading && thread.entries.length > 0) {
+      if (!known) {
+        known = true;
+        // Opened while something waits: that is what the keys are for. Later it never takes them.
+        if (now !== null && box.isEmpty() && where === "write") go("request");
+      }
+      // What was saved here comes first and may lack the news, so the server's state is looked at once too.
+      if (looksFor === undefined)
+        looksFor = thread.seenAt === null ? null : { since: thread.seenAt, known: null };
+      if (looksFor !== null && !options.find) {
+        const isLive = thread.freshness === "live" && thread.upTo > 0;
+        if (news !== looksFor) showNews(looksFor);
+        if (isLive) looksFor = null;
       }
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
@@ -212,7 +252,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           : [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean),
       );
 
-  const shown = () => ({ newSince, asked: requestTexts(), away: away() });
+  const shown = () => ({ news, asked: requestTexts(), away: away(), stopped });
 
   const stops = [
     handle.subscribe(look),
@@ -317,7 +357,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         ...(now?.projectTitle && { where: now.projectTitle }),
       };
     },
-    places: () => CONVERSATION_PLACES[where],
+    places: () => {
+      arrive();
+      return CONVERSATION_PLACES[where];
+    },
     hints: () => hintsOf(desk, acts(), suggesting.open()),
     status: (width) => {
       return statusOf(desk, sending, {
@@ -347,10 +390,22 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     drawn: () => {
       const { upTo, loading } = handle.get();
       if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
+      seenEntries = handle.get().entries;
       handle.seen(upTo);
     },
-    hidden: () => handle.hidden(),
+    shown: () => {
+      // Another window in front for a while is leaving too. A glance aside is not.
+      if (left !== null && clock.now() - left.since >= AWAY_MS) lookFor();
+      left = null;
+    },
+    hidden: () => {
+      if (seenEntries !== null) left ??= leaving(seenEntries, clock.now());
+      if (app.page().places().includes("list")) cameFromList = true;
+      handle.hidden();
+    },
     body: (surface, { focused, small }) => {
+      if (app.page().places().includes("list")) cameFromList = true;
+      else arrive();
       const thread = handle.get();
       const { width, height } = surface;
       isSmall = small;
@@ -407,7 +462,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       return true;
     },
     back: () => {
-      if (where === "read") return false;
+      if (where === "read") {
+        if (handle.get().parent === null) cameFromList = true;
+        return false;
+      }
       if (box.mode()?.kind === "find" && backTo !== null) {
         leaveMode(
           backTo.where === "request" && requests.current() === null ? "read" : backTo.where,
@@ -458,7 +516,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         name: "Stop this turn",
         // Another turn may have begun meanwhile, and nobody asked to stop that one.
         still: () => handle.get().running && handle.get().runningSince === runningSince,
-        run: () => void app.act(() => handle.interrupt(), { say: "Stopped." }),
+        run: () => {
+          const runId = handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
+          void app
+            .act(() => handle.interrupt(), { say: "Stopped." })
+            .then((done) => {
+              if (done) stopped = { runId, from: runningSince, to: clock.now() };
+            });
+        },
       };
     },
     goOn: () => {
@@ -479,35 +544,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const { model, runtimeMode } = handle.get().settings;
       return model.model === "" ? null : { model, runtimeMode };
     },
-    options: () => {
-      const { model, runtimeMode, interactionMode } = handle.get().settings;
-      if (model.model === "") return null;
-      return {
-        title: "Options for this thread",
-        placeholder: "Type to filter: sonnet, low, supervised, plan",
-        groups: () => {
-          const models = handle.models.get();
-          const choice = choiceFor(models, model);
-          return [
-            ...modelGroups({
-              models,
-              selection: model,
-              setModel: (next) => void app.act(() => handle.setModel(next)),
-            }),
-            permissionGroup(
-              choice,
-              runtimeMode,
-              (mode) => void app.act(() => handle.setRuntimeMode(mode)),
-            ),
-            ...modeGroup(
-              choice,
-              interactionMode,
-              (mode) => void app.act(() => handle.setInteractionMode(mode)),
-            ),
-          ];
-        },
-      };
-    },
+    options: () => threadOptions(app, handle),
     close: () => {
       for (const stop of stops) stop();
       suggesting.close();
@@ -518,6 +555,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   };
 
   const before = (event: TerminalEvent): boolean => {
+    arrive();
     if (where === "request") return event.type === "key" && requests.key(event);
     if (where !== "write") return false;
     if (event.type === "paste") {

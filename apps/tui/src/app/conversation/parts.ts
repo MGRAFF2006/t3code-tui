@@ -20,6 +20,7 @@ const entryOf = (item: Item): Entry | null => ("entry" in item ? item.entry : nu
 const canMark = (item: Item) =>
   item.kind !== "new" &&
   item.kind !== "earlier" &&
+  item.kind !== "stopped" &&
   !(item.kind === "entry" && item.entry.kind === "busy");
 
 export function createParts(): (

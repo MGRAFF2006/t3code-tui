@@ -39,7 +39,7 @@ const SCREENS: Readonly<Record<string, Shown>> = {
           detail: Array.from({ length: 40 }, (_, at) => `step ${at + 1} --quiet`).join(" && \\\n"),
         }),
       ),
-    keys: [" "],
+    keys: ["<space>"],
   },
   "approval-hidden": {
     scene: () => scenes.approval(scenes.approvalRequest({ detail: "rm -rf ./build‮/​ ./src" })),

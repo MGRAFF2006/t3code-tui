@@ -27,7 +27,7 @@ import {
   underCall,
   verbColumn,
 } from "./rows.ts";
-import { callOf, groupWords, took, troubleIn } from "./words.ts";
+import { answersIn, callOf, groupWords, took, troubleIn } from "./words.ts";
 
 export interface BlockContext {
   readonly now: number;
@@ -422,6 +422,16 @@ function trouble(entry: EntryOf<"error">, { opens }: BlockContext): Block {
 }
 
 function notice(entry: EntryOf<"notice">, { opens }: BlockContext): Block {
+  const answers = answersIn(entry.text, opens.detail(entry.key)?.full);
+  if (answers !== null)
+    return block(entry.key, (width) =>
+      answers.flatMap(({ question, answer }, index) =>
+        paragraph([quiet(`${question}  `), { text: answer }], width, {
+          symbol: icon("input", QUIET),
+          ...(index === 0 && { right: [quiet(clockTime(entry.at))] }),
+        }),
+      ),
+    );
   const more = opens.level(entry) > 0 ? opens.detail(entry.key) : undefined;
   const below = more?.full ? more.full.replace(entry.text, "").trim() : "";
   return block(entry.key, (width) => {
@@ -451,7 +461,7 @@ const agentWords = (entry: Subagent, { agentOf }: BlockContext) => {
 export function variantOf(item: Item, context: BlockContext): string {
   const { now, opens, away, folder, diffKey } = context;
   const second = Math.floor(now / 1_000);
-  if (item.kind === "earlier") return "";
+  if (item.kind === "earlier" || item.kind === "stopped") return "";
   if (item.kind === "new") return age(item.since, now);
   if (item.kind === "agents")
     return `${item.open}:${item.total}:${item.active}:${item.agents.map((agent) => agent.revision)}:${item.active > 0 ? second : ""}`;
@@ -512,6 +522,11 @@ export const makeBlock = (
           bold: true,
         }),
       ]);
+    }
+    case "stopped": {
+      const { from, to } = item;
+      const words = `You stopped${from === null ? "" : ` after ${running(from, to)}`}`;
+      return block(item.key, () => [row(icon("waiting"), [quiet(words)], [quiet(clockTime(to))])]);
     }
     case "agents":
       return agentsHeader(item, now);

@@ -8,6 +8,8 @@ import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Keys that arrive this soon were meant for something else. */
 const GUARD_MS = 300;
+/** Somebody types words at a request. Each letter starts this again. */
+const LOCK_MS = 1_000;
 
 export type Approval = Extract<Request, { kind: "approval" }>;
 export type Question = Extract<Request, { kind: "question" }>;
@@ -40,6 +42,7 @@ export interface Choice {
 
 export interface RequestHost {
   readonly now: () => number;
+  readonly later: (milliseconds: number, run: () => void) => void;
   /** Resolves to false when it did not work, so that it can be answered again. */
   readonly decide: (request: Approval, decision: Decision) => Promise<boolean>;
   readonly answer: (
@@ -70,6 +73,8 @@ export interface Requests {
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
+  /** Letters came that are no answer, so for a moment nothing answers. */
+  readonly isLocked: () => boolean;
   /** Numbers switch answers on and off. */
   readonly isMultiple: () => boolean;
 }
@@ -80,6 +85,7 @@ export function createRequests(host: RequestHost): Requests {
   let step = 0;
   let answers: Record<string, Answer> = {};
   let readyAt = 0;
+  let lockedUntil = 0;
   /** The one whose answer is on its way. */
   let sending: string | null = null;
   const scroll: Scroll = { top: 0, most: 0, page: 1, choices: 0 };
@@ -91,6 +97,11 @@ export function createRequests(host: RequestHost): Requests {
   };
   const guard = () => {
     readyAt = host.now() + GUARD_MS;
+  };
+  const lock = () => {
+    lockedUntil = host.now() + LOCK_MS;
+    host.later(LOCK_MS, host.redraw);
+    host.redraw();
   };
   const restart = () => {
     mark = null;
@@ -265,6 +276,7 @@ export function createRequests(host: RequestHost): Requests {
       return { at: step, of: request?.kind === "question" ? request.questions.length : 1 };
     },
     isMultiple: () => asked()?.multiple === true,
+    isLocked: () => host.now() < lockedUntil,
     canDismiss: () => {
       const request = current();
       return request?.kind === "question" && request.dismissible;
@@ -274,6 +286,10 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       if (request === null) return false;
       if (host.now() < readyAt) return true;
+      if (host.now() < lockedUntil) {
+        lock();
+        return true;
+      }
       const rows = choices();
       switch (event.key) {
         case "up":
@@ -307,7 +323,19 @@ export function createRequests(host: RequestHost): Requests {
           return true;
       }
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
-      if (index < 0) return false;
+      const isLetter = event.text !== null && [...event.key].length === 1;
+      if (index < 0) {
+        // `?` still shows the keys. Any other letter begins a word, and a word must not answer.
+        if (!isLetter || event.key === "?") return false;
+        lock();
+        return true;
+      }
+      // What lasts longer than this once is marked first, and Enter confirms it.
+      if (request.kind === "approval" && (event.key === "a" || event.key === "p")) {
+        mark = index;
+        host.redraw();
+        return true;
+      }
       choose(index);
       return true;
     },

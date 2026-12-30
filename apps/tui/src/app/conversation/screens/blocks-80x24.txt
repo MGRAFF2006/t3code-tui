@@ -1,9 +1,7 @@
 80x24, cursor 9,22
 --------------------------------------------------------------------------------
  Golden score timer drifts after a pause   scoreboard             2 need you ^G
-───────────────────────────────────────────────────────────────────── ↑ 5 lines
- ▾ 3 subagents, 1 working                                        10:22  10h 38m
-   ● Rewrite the loader       Reads the member table                     4m 15s
+───────────────────────────────────────────────────────────────────── ↑ 7 lines
    ✓ Check the search field                                              1m 02s
    ✗ Measure the page weight  usage limit reached                            8s
 
@@ -14,6 +12,8 @@
    Nothing is lost. Send a message to continue.
 
    Context compacted ──────────────────────────────────────────────────────────
+
+ ? Which table is right?  The one with the club's colours                 10:43
 
  ❯ Weiter bitte.                                                          10:44
 
@@ -27,39 +27,38 @@
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
- b bbbbbbbbbbbbbbbbbbbbbb                                        bbbbbbbbbbbbbb
-   e                        bbbbbbbbbbbbffffffbbbbbb                     bbbbbb
-   g                                                                     bbbbbb
-   h                        bbbbbbbbbbbbbbbbbbbbb                            bb
+   e                                                                     bbbbbb
+   f                        bbbbbbbbbbbbbbbbbbbbb                            bb
 
-                            iffffffii
+                            ghhhhhhgg
 
 
- j hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh                  bbbbb
+ i fffffffffffffffffffffffffffffffffffffffffffffffffffff                  bbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
    bbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
+ b bbbbbbbbbbbbbbbbbbbbbbb                                                bbbbb
+
  a aaaaaaaaaaaaa                                                          bbbbb
 
  b bbbbbbbb                                                       bbbbbbbbbbbbb
-   kkkkllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-   kkkkkkkkkkkkkkkkkkkkkkkkk
+   jjjjkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+   jjjjjjjjjjjjjjjjjjjjjjjjj
 
  aaaabbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- m
+ l
  aaaaabbbbbb   aabbbbbbbbbbbbb   aaabbbbbbbbbb   aaabbbbb       aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
 c  needs bold
 d  rule
-e  working
-f  text underline
-g  done
-h  failed
-i  code
-j  failed bold
-k  quiet italic
-l  text bold on selected
-m  accent bold
+e  done
+f  failed
+g  code
+h  text underline
+i  failed bold
+j  quiet italic
+k  text bold on selected
+l  accent bold

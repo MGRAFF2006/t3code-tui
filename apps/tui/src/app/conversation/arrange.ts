@@ -1,5 +1,6 @@
 /** Puts the entries of a thread in the order and the groups of the design. Pure: what is open comes from outside. */
 import type { Attachment, Entry } from "../../client/types.ts";
+import { firstNew, type News } from "./news.ts";
 
 export type EntryOf<K extends Entry["kind"]> = Extract<Entry, { kind: K }>;
 export type Tool = EntryOf<"tool">;
@@ -45,17 +46,25 @@ export type Item = ItemBase &
       }
     /** Everything below it came after the last visit. */
     | { readonly kind: "new"; readonly since: number }
+    /** The end of a turn that did not come to its own end. */
+    | { readonly kind: "stopped"; readonly from: number | null; readonly to: number }
     | { readonly kind: "earlier" }
   );
 
 export interface ArrangeOptions {
   readonly running: boolean;
   /** Later entries are new, or null when nothing is. */
-  readonly newSince: number | null;
+  readonly news: News | null;
   readonly loadingEarlier: boolean;
   readonly agentsOpen: (key: string, active: number) => boolean;
   /** What a request that waits already says above the box. */
   readonly asked: ReadonlyArray<string>;
+  /** The turn that was stopped from here, before T3 says so itself. */
+  readonly stopped: {
+    readonly runId: Entry["runId"];
+    readonly from: number | null;
+    readonly to: number;
+  } | null;
 }
 
 export const waits = (entry: Entry) => entry.kind === "queued" || entry.kind === "unconfirmed";
@@ -92,25 +101,6 @@ function endsOf(entries: ReadonlyArray<Entry>): ReadonlyMap<Entry["runId"], numb
   return ends;
 }
 
-const newerThan = (since: number) => (entry: Entry) =>
-  entry.at > since && !waits(entry) && !(entry.kind === "message" && entry.from === "you");
-
-/** Where "New since you left" stands: above the fold of a turn, never inside it. */
-export function firstNew(entries: ReadonlyArray<Entry>, since: number | null): string | null {
-  if (since === null) return null;
-  const index = entries.findIndex(newerThan(since));
-  // Above everything it would say nothing.
-  if (index <= 0) return null;
-  const { runId } = entries[index]!;
-  const fold = entries.findLast(
-    (entry, at) => at < index && entry.kind === "fold" && entry.runId === runId,
-  );
-  if (fold) return fold.key;
-  let at = index;
-  while (at > 0 && "grouped" in entries[at]! && (entries[at] as Tool).grouped) at -= 1;
-  return entries[at]!.key;
-}
-
 const repeats = (text: string, asked: ReadonlyArray<string>) => {
   const start = text.replace(/…$/u, "");
   return start !== "" && asked.some((each) => each.startsWith(start) || start.startsWith(each));
@@ -120,9 +110,9 @@ export function arrange(
   entries: ReadonlyArray<Entry>,
   options: ArrangeOptions,
 ): ReadonlyArray<Item> {
-  const { running, asked, newSince, agentsOpen } = options;
+  const { running, asked, news, agentsOpen } = options;
   const live = liveFold(entries, running);
-  const marker = firstNew(entries, newSince);
+  const marker = firstNew(entries, news);
   const latestChanges = entries.findLast((entry) => entry.kind === "changes");
   const folds = new Map(
     entries.flatMap((entry) => (entry.kind === "fold" ? [[entry.runId, entry] as const] : [])),
@@ -155,7 +145,7 @@ export function arrange(
   for (let index = 0; index < entries.length; index += 1) {
     const entry = entries[index]!;
     const { key } = entry;
-    if (key === marker) items.push({ kind: "new", key: "new", since: newSince! });
+    if (key === marker) items.push({ kind: "new", key: "new", since: news!.since });
     if (!("grouped" in entry && entry.grouped)) groupKey = null;
     switch (entry.kind) {
       case "fold":
@@ -174,6 +164,8 @@ export function arrange(
         }
         break;
       case "work": {
+        // The call that waits for the answer already stands in the request.
+        if (entry.state === "running" && !entry.open && repeats(entry.label, asked)) break;
         groupKey = key;
         items.push({ kind: "group", key, entry, calls: callsOf(entries, index) });
         break;
@@ -204,12 +196,20 @@ export function arrange(
         items.push({ kind: "changes", key, entry, latest: entry === latestChanges });
         break;
       case "notice":
-        if (!repeats(entry.text, asked)) items.push({ kind: "entry", key, entry });
+        // T3's words for the request itself. What came of it stands in the calls after it.
+        if (entry.text === "Approval requested" || repeats(entry.text, asked)) break;
+        if (entry.text === "Interrupted") {
+          const start = entries.findLast((each, at) => at < index && startsTurn(each));
+          items.push({ kind: "stopped", key, from: start?.at ?? null, to: entry.at });
+          break;
+        }
+        items.push({ kind: "entry", key, entry });
         break;
       case "queued":
         items.push({ kind: "entry", key, entry, tight: entries[index - 1]?.kind === "queued" });
         break;
       default:
+        if (entry.kind === "tool" && entry.endedAt === null && repeats(entry.label, asked)) break;
         items.push({
           kind: "entry",
           key,
@@ -231,6 +231,22 @@ export function arrange(
         });
       }
     }
+  }
+  const { stopped } = options;
+  if (stopped !== null && !items.some(({ kind }) => kind === "stopped")) {
+    const last = items.findLastIndex(
+      (item) => "entry" in item && item.entry.runId === stopped.runId && !waits(item.entry),
+    );
+    const next = items[last + 1];
+    // Once T3 has folded the turn, its fold says it.
+    const isFolded = entries.some((each) => each.kind === "fold" && each.runId === stopped.runId);
+    if (last >= 0 && !isFolded && (next?.kind !== "entry" || waits(next.entry)))
+      items.splice(last + 1, 0, {
+        kind: "stopped",
+        key: "stopped",
+        from: stopped.from,
+        to: stopped.to,
+      });
   }
   return items;
 }

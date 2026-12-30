@@ -14,20 +14,7 @@
                                                         │                    I have changed the pattern in `check-backup.sh`. To prove it I need one real run against the backup
  ▸ 1 snoozed   ▸ 61 settled                             │                    host.
                                                         │
-                                                        │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────── ↓ 13 more lines  Space ──────────────────
-                                                        │                  $ step 1 --quiet && \
-                                                        │                    step 2 --quiet && \
-                                                        │                    step 3 --quiet && \
-                                                        │                    step 4 --quiet && \
-                                                        │                    step 5 --quiet && \
-                                                        │                    step 6 --quiet && \
-                                                        │                    step 7 --quiet && \
-                                                        │                    step 8 --quiet && \
-                                                        │                    step 9 --quiet && \
-                                                        │                    step 10 --quiet && \
-                                                        │                    step 11 --quiet && \
-                                                        │                    step 12 --quiet && \
-                                                        │                    step 13 --quiet && \
+                                                        │───────────────── ! Pending Approval  Run this command? ───────────────────────────────────────────────────────── ↑ 13 above ──────────────────
                                                         │                    step 14 --quiet && \
                                                         │                    step 15 --quiet && \
                                                         │                    step 16 --quiet && \
@@ -43,6 +30,19 @@
                                                         │                    step 26 --quiet && \
                                                         │                    step 27 --quiet && \
                                                         │                    step 28 --quiet && \
+                                                        │                    step 29 --quiet && \
+                                                        │                    step 30 --quiet && \
+                                                        │                    step 31 --quiet && \
+                                                        │                    step 32 --quiet && \
+                                                        │                    step 33 --quiet && \
+                                                        │                    step 34 --quiet && \
+                                                        │                    step 35 --quiet && \
+                                                        │                    step 36 --quiet && \
+                                                        │                    step 37 --quiet && \
+                                                        │                    step 38 --quiet && \
+                                                        │                    step 39 --quiet && \
+                                                        │                    step 40 --quiet
+                                                        │                    in ~/homelab, on proxmox
                                                         │
                                                         │                    y  Approve
                                                         │                    a  Always allow this session
@@ -65,16 +65,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c                                                  ggggggggggggggggg
  ddddddddddd   dddddddddddd                             c
                                                         c
-                                                        cccccccccccccccccc eeeeeeeeeeeeeeeeee                    ccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhaaaaaaa cccccccccccccccccc
-                                                        c                  d aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
-                                                        c                    aaaaaaaaaaaaaaaaaaa
+                                                        cccccccccccccccccc eeeeeeeeeeeeeeeeee                    ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd cccccccccccccccccc
                                                         c                    aaaaaaaaaaaaaaaaaaaa
                                                         c                    aaaaaaaaaaaaaaaaaaaa
                                                         c                    aaaaaaaaaaaaaaaaaaaa
@@ -94,6 +85,15 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c                    aaaaaaaaaaaaaaaaaaaa
                                                         c                    aaaaaaaaaaaaaaaaaaaa
                                                         c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaaaaaaa
+                                                        c                    aaaaaaaaaaaaaaa
+                                                        c                    dddddddddddddddddddddddd
                                                         c
                                                         c                    aaa
                                                         c                    aaa

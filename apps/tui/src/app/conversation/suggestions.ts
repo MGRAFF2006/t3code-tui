@@ -16,12 +16,16 @@ import {
   restartPick,
   sizedPick,
 } from "../../ui/blocks/sheet.ts";
-import { bold, quiet } from "../../ui/blocks/text.ts";
+import { bold, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Dock } from "../types.ts";
 import type { Box } from "./box.ts";
 
 const MOST_ROWS = 8;
 const TITLES = { "@": "Files", $: "Skills", "/": "Commands and skills" } as const;
+const NOTHING: Readonly<Record<string, string>> = {
+  "/": "This agent has no commands or skills.",
+  $: "This agent has no skills.",
+};
 type Sign = keyof typeof TITLES;
 const STARTS = /(?:^|\s)[@$/]/u;
 
@@ -114,6 +118,18 @@ export function createSuggesting(host: {
     if (now.at === null) pick = PICK_START;
   }
 
+  /** A sign alone asks what there is, so it gets an answer. Later letters may be anything. */
+  const nothing = (state: NonNullable<ReturnType<typeof asking>>): Dock | null => {
+    const words = NOTHING[state.text[state.at.start]!];
+    if (words === undefined || state.pending || state.at.query !== "" || !matches(state))
+      return null;
+    return {
+      title: [bold(TITLES[state.text[state.at.start] as Sign])],
+      height: () => 1,
+      draw: (surface) => void surface.text(3, 0, state.problem ?? words, QUIET, surface.width - 4),
+    };
+  };
+
   return {
     follow,
     open: () => {
@@ -153,7 +169,8 @@ export function createSuggesting(host: {
     },
     dock: () => {
       const state = asking();
-      if (state === null || state.items.length === 0) return null;
+      if (state === null) return null;
+      if (state.items.length === 0) return nothing(state);
       const { items } = state;
       const sign = state.text[state.at.start] as Sign;
       return {

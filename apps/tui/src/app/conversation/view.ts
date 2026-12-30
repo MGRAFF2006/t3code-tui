@@ -4,19 +4,21 @@ import type { Seen } from "../../ui/blocks/reading.ts";
 import type { Surface } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 import type { KnownAgents } from "./agents.ts";
-import { arrange, type Item } from "./arrange.ts";
+import { arrange, type ArrangeOptions, type Item } from "./arrange.ts";
 import { type BlockContext, isShortened, pictureIn } from "./blocks.ts";
 import type { Pictures } from "./pictures.ts";
 import type { Opens } from "./opens.ts";
+import type { News } from "./news.ts";
 import { createParts, type ItemPart } from "./parts.ts";
 import type { Reader } from "./reader.ts";
 
 const SLOW_MS = 300;
 
 export interface Shown {
-  readonly newSince: number | null;
+  readonly news: News | null;
   readonly asked: ReadonlyArray<string>;
   readonly away: boolean;
+  readonly stopped: ArrangeOptions["stopped"];
 }
 
 export interface View {
@@ -75,7 +77,7 @@ export function createView(input: {
     );
   };
 
-  const items = (newSince: number | null, asked: ReadonlyArray<string>) => {
+  const items = ({ news, asked, stopped }: Shown) => {
     const { entries, running, loadingEarlier } = handle.get();
     if (!loadingEarlier) loadingSince = null;
     else if (loadingSince === null) {
@@ -83,34 +85,40 @@ export function createView(input: {
       app.clock.later(SLOW_MS, () => app.redraw("data"));
     }
     const slow = loadingSince !== null && app.clock.now() - loadingSince >= SLOW_MS;
-    const by = `${running}:${slow}:${newSince}:${opens.changes()}:${asked.join("\n")}`;
+    const by = `${running}:${slow}:${news?.since}:${opens.changes()}:${stopped?.to}:${asked.join("\n")}`;
     if (arranged?.of !== entries || arranged.by !== by)
       arranged = {
         by,
         of: entries,
         items: arrange(entries, {
           running,
-          newSince,
+          news,
           loadingEarlier: slow,
           asked,
+          stopped,
           agentsOpen: opens.agentsOpen,
         }),
       };
     return arranged.items;
   };
 
-  const partsNow = ({ newSince, asked, away }: Shown): ReadonlyArray<ItemPart> => {
+  const partsNow = (shownNow: Shown): ReadonlyArray<ItemPart> => {
+    const { news, away } = shownNow;
     const now = app.clock.now();
-    const shown = items(newSince, asked);
+    const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${newSince === null ? "" : Math.floor(now / 60_000)}`;
+    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
         if (item.kind !== "entry") continue;
         const { entry } = item;
         const more = entry.kind === "plan" || ("more" in entry && entry.more);
-        if (more && (opens.level(entry) > 0 || (entry.kind === "tool" && isShortened(entry))))
+        const isAnswer = entry.kind === "notice" && entry.level === "info";
+        if (
+          more &&
+          (isAnswer || opens.level(entry) > 0 || (entry.kind === "tool" && isShortened(entry)))
+        )
           opens.want(entry);
       }
       const diffPage = app.table.find("page.diff");

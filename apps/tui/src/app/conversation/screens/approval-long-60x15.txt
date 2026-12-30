@@ -2,12 +2,12 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    prove it I need one real run against the backup host.
- ! Pending Approval  Run this c… ─── ↓ 36 more lines  Space
- $ step 1 --quiet && \
-   step 2 --quiet && \
-   step 3 --quiet && \
-   step 4 --quiet && \
+ ! Pending Approval  Run this c… ─── ↓ 32 more lines  Space
    step 5 --quiet && \
+   step 6 --quiet && \
+   step 7 --quiet && \
+   step 8 --quiet && \
+   step 9 --quiet && \
 
    y  Approve
    a  Always allow this session
@@ -19,7 +19,7 @@
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
 
  bbbbbbbbbbbbbbbbbb              ddd eeeeeeeeeeeeeeeaaaaaaa
- c aaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaa

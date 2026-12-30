@@ -90,7 +90,9 @@ export function actsOf(
         ? "The agent is working. Stop it first with ^C ^C."
         : desk.away()
           ? "Going back needs the connection."
-          : null,
+          : desk.canGoBack(entry)
+            ? null
+            : `This thread cannot go back to ${clockTime(entry.at)}.`,
       run: () => {
         void handle.canRewind(entry.id).then((can) => {
           if (can === null) {

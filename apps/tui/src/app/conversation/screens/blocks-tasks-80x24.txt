@@ -21,7 +21,7 @@
 
  ✗ The agent stopped: the connection to Claude was lost.                  10:31
 
- ● Working 2m 19s   ↓ 9 more, End for latest ────── Opus 5.5, High, Full access
+ ● Working 2m 19s   ↓ 11 more, End for latest ───── Opus 5.5, High, Full access
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Esc threads             ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ e  b bbbbbbb
 
  j hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh                  bbbbb
 
- ggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbb dddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ ggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbb ddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb             abbbbbbbbb
 --------------------------------------------------------------------------------

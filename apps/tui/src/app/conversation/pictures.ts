@@ -9,7 +9,7 @@ import type { Attachment, Failure } from "../../client/types.ts";
 import { imageCells } from "../../ui/image/images.ts";
 import { pngSize } from "../../ui/image/png.ts";
 import type { App } from "../types.ts";
-import { browse, openHere } from "./browse.ts";
+import { browse, openHere } from "../browse.ts";
 
 type Bytes = { readonly ok: true; readonly bytes: Uint8Array } | Failure;
 /** The client can fetch what hangs on a message. It does not offer that yet everywhere. */
