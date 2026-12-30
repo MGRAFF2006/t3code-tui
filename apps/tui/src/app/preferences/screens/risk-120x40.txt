@@ -1,20 +1,20 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
-──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 45 lines
-   Größere Anzeige für 日本語 names…   1h │   Background activity                                              Balanced
- ! Add keyboard control for penalti…  11m │   Require approval for new devices                                      off
- ? Which date format for the traini…  19m │   Preview tunnel                                                         on
- ○ Watch the restore run               5m │
- ○ Nightly backup check fails on pr…  43m │   Storage
- ✓ Golden score timer drifts after…   30m │   Delete worktrees with deleted threads                                 off
- ○ Plan the switch to ZFS mirrors      2d │   Delete merged worktrees                                               off
-   Move member list to server rende…   2h │   Delete inactive worktrees                                             off
- ○ Refactor the alert rules            1d │   Delete settled worktrees                                              off
-                                          │   Delete unchanged worktrees                                            off
- ▸ 1 snoozed   ▸ 61 settled               │   Keep worktrees with local changes                     Uncommitted changes
-                                          │   Delete old browser artifacts                                          off
+──────────────────────────────────────────│───────────────────────────────────────────────────────────────── ↑ 48 lines
+   Größere Anzeige für 日本語 names…   1h │
+ ! Add keyboard control for penalti…  11m │   Storage
+ ? Which date format for the traini…  19m │   Delete worktrees with deleted threads                                 off
+ ○ Watch the restore run               5m │   Delete merged worktrees                                               off
+ ○ Nightly backup check fails on pr…  43m │   Delete inactive worktrees                                             off
+ ✓ Golden score timer drifts after…   30m │   Delete settled worktrees                                              off
+ ○ Plan the switch to ZFS mirrors      2d │   Delete unchanged worktrees                                            off
+   Move member list to server rende…   2h │   Keep worktrees with local changes                     Uncommitted changes
+ ○ Refactor the alert rules            1d │   Delete old browser artifacts                                          off
                                           │   Delete old rotated logs                                               off
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │   Usage
+                                          │   Keep usage data                                                   92 days
                                           │
                                           │   Privacy & telemetry
                                           │   Telemetry                                                         Minimal
@@ -37,24 +37,24 @@
                                           │   n  Leave it as it is
                                           │   y  Switch it on
                                           │
-──────────────────────────────────────────│──────────────────────────────────────────────────────────────── 56 settings
+──────────────────────────────────────────│──────────────────────────────────────────────────────────────── 57 settings
  scoreboard  Pinned                       │ Permanently delete tool calls and reasoning of threads that are idle for l…
  n y choose   Esc back                                                                                       ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaa   ddddddddddd                                        eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
    ddddddddddddddddddddddddddddddddd   dd c
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  f ddddddddddddddddddddd               dd c
- f ddddddddddddddddddddddddddddddddd  ddd c   ddddddd
+ f ddddddddddddddddddddddddddddddddd  ddd c
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
  f dddddddddddddddddddddddddddddd      dd c
    ddddddddddddddddddddddddddddddddd   dd c
  f dddddddddddddddddddddddd            dd c
                                           c
  ddddddddddd   dddddddddddd               c
-                                          c
+                                          c   ddddd
                                           c
                                           c
                                           c   ddddddddddddddddddd

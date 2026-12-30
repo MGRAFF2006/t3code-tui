@@ -98,6 +98,10 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 - **A secret out of 1Password.** Adding, changing and removing a source is proven, and that a wrong reference and a store nobody
   can open say so. No real store was there to read from. T3 itself hides this still: a machine has it only with
   `T3CODE_FEATURE_FLAGS=secret_providers`.
+- **Signing in a second account.** Adding another Claude, Codex or ChatGPT, its settings, variables, keys and models, and removing it
+  are proven. Nobody has signed one in on a test server.
+- **An outside agent that asks for access.** Answered on T3's page in the browser, `/connect-agent` in the web app. Here one opens
+  that page, sees such clients and takes their access away.
 - **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.

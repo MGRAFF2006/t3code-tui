@@ -105,6 +105,10 @@ const RISKS: Readonly<Record<string, Judge>> = {
   "storageCleanup.logsAfterDays": deleting(
     (place) => `T3 Code then deletes old log files on ${place}. They go`,
   ),
+  usageHistoryRetentionDays: deleting(
+    (place) =>
+      `T3 Code then forgets what it counted of tokens and costs on ${place}. What the agents keep themselves stays. The counts go`,
+  ),
   "storageCleanup.worktreeKeepWhen": loosening(
     ["any-local-files", "uncommitted-changes", "tracked-changes"],
     (place) =>

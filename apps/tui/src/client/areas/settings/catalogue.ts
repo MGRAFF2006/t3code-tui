@@ -407,6 +407,15 @@ export const CATALOGUE: ReadonlyArray<Definition> = [
       explanation: "Delete inactive rotated log files after this many days. Current logs are kept.",
     },
   ]),
+  ...inGroup("Usage", [
+    {
+      key: "usageHistoryRetentionDays",
+      label: "Keep usage data",
+      kind: { type: "number", least: 1, most: 3650, unit: "days", off: "Forever" },
+      explanation:
+        "How far back tokens and costs are counted. T3 forgets its older counts. What the agents keep themselves stays.",
+    },
+  ]),
   ...inGroup("Privacy & telemetry", [
     {
       key: "telemetryTier",

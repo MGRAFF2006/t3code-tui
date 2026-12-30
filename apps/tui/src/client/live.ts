@@ -22,6 +22,8 @@ import { createGuides } from "./areas/guide/live.ts";
 import { createScripts } from "./areas/scripts/live.ts";
 import { createTools } from "./areas/tools/live.ts";
 import { createSecrets } from "./areas/secrets/live.ts";
+import { createAgentSettings } from "./areas/agent-settings/live.ts";
+import { createEarlier } from "./areas/earlier/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
 import { createGuests } from "./areas/guests/live.ts";
 import { createLinked } from "./areas/linked/live.ts";
@@ -30,6 +32,7 @@ import { createPreviews } from "./areas/previews/live.ts";
 import { createStorage } from "./areas/storage/live.ts";
 import { createForwards } from "./areas/forwards/live.ts";
 import { createSchedule } from "./areas/schedule/live.ts";
+import { createWorkflowDefinitions } from "./areas/workflows/definitions.ts";
 import { createWorkflows } from "./areas/workflows/live.ts";
 import { createSettings } from "./areas/settings/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
@@ -187,6 +190,7 @@ export function startLive(
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
   const terminals = createTerminals(services);
+  const projects = createProjects(services);
   const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
   // A crash between copying a file and saving its draft leaves the copy behind.
@@ -224,12 +228,14 @@ export function startLive(
     ...search,
     ...createSuggest(services),
     ...createDiffs(services),
-    ...createProjects(services),
+    ...projects,
     ...createClones(services),
     ...createSettings(services),
     ...createScripts(services),
     ...createTools(services),
     ...createSecrets(services),
+    ...createAgentSettings(services),
+    ...createEarlier(services, projects.addProject),
     ...createSchedule(services),
     ...createAccess(services),
     forwards: forwards.forwards,
@@ -241,6 +247,7 @@ export function startLive(
     ...createGuests(services),
     ...createDevices(services),
     ...createWorkflows(services),
+    ...createWorkflowDefinitions(services),
     ...createLinks(services),
     ...createMachineList(services, sshQuestions),
     ...createProviders(services),

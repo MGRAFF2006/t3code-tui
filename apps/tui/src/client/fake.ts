@@ -27,6 +27,8 @@ import { fakeGuides } from "./areas/guide/fake.ts";
 import { fakeScripts } from "./areas/scripts/fake.ts";
 import { fakeTools } from "./areas/tools/fake.ts";
 import { fakeSecrets } from "./areas/secrets/fake.ts";
+import { fakeAgentSettings } from "./areas/agent-settings/fake.ts";
+import { fakeEarlier } from "./areas/earlier/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
 import { fakeGuests, type GuestControls } from "./areas/guests/fake.ts";
 import { fakeLinked } from "./areas/linked/fake.ts";
@@ -36,6 +38,10 @@ import { fakeStorage } from "./areas/storage/fake.ts";
 import { fakeForwards } from "./areas/forwards/fake.ts";
 import { fakeSchedule } from "./areas/schedule/fake.ts";
 import { fakeWorkflows } from "./areas/workflows/fake.ts";
+import {
+  type FakeDefinitions,
+  fakeWorkflowDefinitions,
+} from "./areas/workflows/definitions-fake.ts";
 import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakeUsage } from "./areas/usage/fake.ts";
@@ -93,6 +99,7 @@ export interface FakeControls
   readonly step: () => void;
   /** Someone else writes a file while it is open here, or removes it with null. */
   readonly changeFileBehind: FakeFiles["changeBehind"];
+  readonly changeWorkflowBehind: FakeDefinitions["changeWorkflowBehind"];
   /**
    * Whether threads in a new worktree show its setup from now on, one stage per `step`. `fail` breaks its script until
    * you switch to `show` and retry.
@@ -516,6 +523,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   );
   links = { linkPull, linkIssue };
   const { changeBehind, ...fileArea } = fakeFiles(simulation);
+  const definitions = fakeWorkflowDefinitions(simulation);
 
   return {
     ...fakeSettled(simulation, held, (loaded) => {
@@ -581,6 +589,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeScripts(simulation),
     ...fakeTools(simulation),
     ...fakeSecrets(simulation),
+    ...fakeAgentSettings(simulation),
+    ...fakeEarlier(simulation, FAKE_NOW),
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,
     ...machines.area,
@@ -623,6 +633,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       start: (environmentId, projectId, text) =>
         start({ environmentId, projectId, text, model: null, workspace: { kind: "project" } }),
     }),
+    ...definitions.area,
     ...fakeWorkflows(
       simulation,
       FAKE_NOW,
@@ -779,6 +790,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...between.controls,
       ...guests.controls,
       changeFileBehind: changeBehind,
+      changeWorkflowBehind: definitions.changeWorkflowBehind,
       printInTerminal,
       ask: (ref, what) =>
         during(ref, (entry) => {

@@ -120,6 +120,8 @@ it("asks before every setting that deletes something or lets more happen, and ne
     ["storageCleanup.worktreeSettledAfterDays", 1, 0],
     ["storageCleanup.browserArtifactsAfterDays", null, 30],
     ["storageCleanup.logsAfterDays", 14, 7],
+    ["usageHistoryRetentionDays", null, 92],
+    ["usageHistoryRetentionDays", 92, 30],
     ["storageCleanup.worktreeKeepWhen", "any-local-files", "uncommitted-changes"],
     ["deleteOldToolCalls", false, true],
     ["defaultRuntimeMode", "approval-required", "auto"],

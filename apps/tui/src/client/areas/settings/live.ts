@@ -39,6 +39,7 @@ function valueOf(settings: ServerSettings, { key, field }: Definition): SettingV
         ? "beforeCacheExpires"
         : "onReturn";
   const value = settings[key] as unknown;
+  if (key === "usageHistoryRetentionDays" && value === "unlimited") return null;
   return (
     field === undefined ? (value ?? null) : ((value as Record<string, unknown>)[field] ?? null)
   ) as SettingValue;
@@ -82,6 +83,8 @@ function patchOf(
   // Choosing a profile drops the intervals someone set by hand before.
   if (key === "backgroundActivity")
     return { backgroundActivity: { schemaVersion: 1, profile: value, overrides: {} } } as never;
+  if (key === "usageHistoryRetentionDays")
+    return { usageHistoryRetentionDays: (value as number | null) ?? "unlimited" };
   if (field === undefined) return { [key]: value };
   return { [key]: { ...(settings[key] as object), [field]: value } };
 }

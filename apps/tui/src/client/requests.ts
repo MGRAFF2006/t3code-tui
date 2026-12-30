@@ -55,6 +55,18 @@ export const createRequests = <R, E>(
     label: "tui:scan-folders",
     tag: WS_METHODS.workspaceScanFolders,
   }),
+  workflowDefinitions: createEnvironmentRpcCommand(runtime, {
+    label: "tui:workflow-definitions",
+    tag: WS_METHODS.workflowsGetDefinition,
+  }),
+  scanSessions: createEnvironmentRpcCommand(runtime, {
+    label: "tui:scan-sessions",
+    tag: WS_METHODS.agentSessionsScan,
+  }),
+  importSessions: createEnvironmentRpcCommand(runtime, {
+    label: "tui:import-sessions",
+    tag: WS_METHODS.agentSessionsImport,
+  }),
   preparePullRequest: createEnvironmentRpcCommand(runtime, {
     label: "tui:prepare-pull-request",
     tag: WS_METHODS.gitPreparePullRequestThread,

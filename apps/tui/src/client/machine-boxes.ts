@@ -24,6 +24,7 @@ import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Scripts, ScriptsState } from "./areas/scripts/types.ts";
 import type { Tools, ToolsState } from "./areas/tools/types.ts";
 import type { Secrets, SecretsState } from "./areas/secrets/types.ts";
+import type { AgentSettings, AgentSettingsState } from "./areas/agent-settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
@@ -61,6 +62,7 @@ export const machineBoxes = (
   | "scripts"
   | "tools"
   | "secrets"
+  | "agentSettings"
   | "providers"
   | "signInAgent"
   | "usage"
@@ -321,6 +323,35 @@ export const machineBoxes = (
           storesReferences: false,
         }),
         ["save", "remove", "check"],
+      ),
+    agentSettings: (environmentId, id) =>
+      forward<AgentSettingsState, AgentSettings>(
+        bridge.watch<"agentSettings", AgentSettingsState>("agentSettings", [environmentId, id], {
+          loading: true,
+          problem: null,
+          name: "",
+          program: "",
+          fields: [],
+          arguments: null,
+          variables: [],
+          models: [],
+          canAddModels: false,
+          removal: null,
+          locked: null,
+        }),
+        [
+          "set",
+          "setSecret",
+          "setArguments",
+          "setVariable",
+          "removeVariable",
+          "setFavorite",
+          "setHidden",
+          "moveModel",
+          "addModel",
+          "removeModel",
+          "remove",
+        ],
       ),
     providers: (environmentId) =>
       forward<ProvidersState, Providers>(

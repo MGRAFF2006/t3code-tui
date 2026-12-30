@@ -116,6 +116,7 @@ export interface Watched {
   readonly scripts: Parameters<T3Client["scripts"]>;
   readonly tools: Parameters<T3Client["tools"]>;
   readonly secrets: Parameters<T3Client["secrets"]>;
+  readonly agentSettings: Parameters<T3Client["agentSettings"]>;
   readonly machineLinks: Parameters<T3Client["machineLinks"]>;
   readonly addSsh: Parameters<T3Client["addSsh"]>;
   readonly sshQuestions: readonly [];
