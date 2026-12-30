@@ -6,7 +6,7 @@ import { clockTime, count } from "../format.ts";
 import type { App } from "../types.ts";
 import { mayNot } from "../rights.ts";
 import type { EntryOf, Item } from "./arrange.ts";
-import { chooseNamed, namedThings } from "./named-things.ts";
+import { chooseNamed, namedFiles, namedThings } from "./named-things.ts";
 import { openableOf } from "./opens.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 import { readDetail, wordsOf } from "./words.ts";
@@ -148,15 +148,16 @@ export function actsOf(
       }
     }
     const text = item.kind === "entry" && item.entry.kind === "message" ? item.entry.text : "";
-    const named = openableOf(item, opens) === null ? namedThings(desk, text) : [];
+    const openable = openableOf(item, opens);
+    const files = openable === null && item.kind === "entry" ? filesIn(item.entry) : [];
+    const others = openable === null ? namedThings(desk, text) : [];
+    const named = others.length === 0 ? [] : [...others, ...namedFiles(app, desk.ref, files)];
     const [only] = named;
     if (only)
       return {
         words: named.length === 1 ? `open the ${only.kind}` : "open what it names",
         run: () => (named.length === 1 ? only.open() : chooseNamed(app, named)),
       };
-    const openable = openableOf(item, opens);
-    const files = openable === null && item.kind === "entry" ? filesIn(item.entry) : [];
     if (files.length > 0)
       return {
         words: files.length === 1 ? "open the file" : "open a file",

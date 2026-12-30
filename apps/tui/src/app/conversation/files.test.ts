@@ -220,9 +220,14 @@ it("puts threads, models and pull requests in as pieces, and opens a thread it n
   expect(test.screen.text()).toContain(
     "❯ as in @Golden score timer drifts after a pause with @claude-opus-5-5 for #41",
   );
-  await test.play("<enter>");
+  await test.play(" in `src/timer.ts:12`<enter>");
   await test.pass(400);
   expect(test.screen.text()).toMatch(/❯ as in @Golden score timer drifts after a pause/u);
+  // A file beside them is in the same choice, or there would be no way to it from here.
+  await test.play("<escape>");
+  expect(hints(test)).toContain("Enter open what it names");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("src/timer.ts:12");
 });
 
 it("puts a draft aside with its files, and back into an empty box", async () => {

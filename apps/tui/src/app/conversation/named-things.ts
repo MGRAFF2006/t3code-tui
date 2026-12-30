@@ -1,4 +1,7 @@
 /** Threads and pull requests that a message names, to open them from there. */
+import type { ThreadRef } from "../../client/types.ts";
+import { openFile } from "../files/open.ts";
+import type { FileReference } from "../files/references.ts";
 import { matching } from "../matching.ts";
 import { openPromptLink } from "../prompt-links/open.ts";
 import type { App } from "../types.ts";
@@ -9,7 +12,7 @@ const PROMPT = /https:\/\/app\.t3\.codes\/new\?[^\s)\]>"]+/gu;
 
 interface Named {
   readonly key: string;
-  readonly kind: "thread" | "pull request" | "prompt link";
+  readonly kind: "thread" | "pull request" | "prompt link" | "file";
   readonly title: string;
   readonly open: () => void;
 }
@@ -43,6 +46,19 @@ export function namedThings({ app, ref, row }: Desk, text: string): ReadonlyArra
   ];
   return all.filter(({ key }, index) => all.findIndex((each) => each.key === key) === index);
 }
+
+/** Files stand behind the others in the same choice. */
+export const namedFiles = (
+  app: App,
+  ref: ThreadRef,
+  files: ReadonlyArray<FileReference>,
+): ReadonlyArray<Named> =>
+  files.map((file) => ({
+    key: `file:${file.path}:${file.line}`,
+    kind: "file",
+    title: file.line === null ? file.path : `${file.path}:${file.line}`,
+    open: () => void openFile(app, ref, { ...file, named: true }),
+  }));
 
 export const chooseNamed = (app: App, named: ReadonlyArray<Named>): void =>
   app.open({
