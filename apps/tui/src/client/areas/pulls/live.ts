@@ -184,6 +184,15 @@ export function createPullRequests(services: Asker): PullRequestArea {
           ? found
           : failure(STACK_UNREAD);
       },
+      layer: async (number) => {
+        const found = await askQuery(
+          services,
+          pullRequests.detail({ environmentId, input: { ...reference, number } }),
+          environmentId,
+          UNREADABLE,
+        );
+        return found.ok ? pullRequestDetails(found.value, null) : null;
+      },
     });
 
     return {
