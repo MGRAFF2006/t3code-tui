@@ -1,0 +1,42 @@
+60x15, no cursor
+------------------------------------------------------------
+ #41 fix(timer): keep the exact rest          2 need you ^G
+▎  Open  humunkulud wants to merge fix/golden-score      6h
+▎  into main
+▎? Changes were requested, asked: kanako
+▎  Labels  bug, timer
+
+   The interval was made again on every resume.
+
+   - `Timer` stores the deadline
+   - 48 tests pass
+
+   Closes #12.
+ ↓ 15 more ─────────────────────────────────────────────────
+ ❯ Tab to comment
+ ↑↓ move   ^D changes   Esc back                 ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbccc
+d  eeeecccccccccccccccccccccccccccccccccccccccccccc      cc
+d  ccccccccc
+df                       ccccccccccccccc
+d  cccccccccccccccccc
+
+
+
+   ccggggggg            aaaaaaaa
+   cc
+
+
+ ccccccccc hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+ h cccccccccccccc
+ aaccccc   aacccccccc   aaaccccc                 accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  done bold
+f  needs
+g  code
+h  rule

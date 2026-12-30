@@ -1,0 +1,62 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ #41 fix(timer): keep the exact rest   scoreboard                 2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  Open  humunkulud wants to merge fix/golden-score into main                6h
+▎? Changes were requested, asked: kanako
+▎  Labels  bug, timer
+
+   The interval was made again on every resume.
+
+   - `Timer` stores the deadline
+   - 48 tests pass
+
+   Closes #12.
+
+   💙 1
+
+ ▸ 2 checks, all passed
+
+ ▸ 2 commits
+ ± Changed 4 files  +7 −4                                               ^D diff
+
+   Thread  Golden score timer drifts after a pause
+ ↓ 6 more ──────────────────────────────────────────────────────────────────────
+ ❯ Tab to comment
+ ↑↓ move   ^D changes   m review, merge   b browser   Esc back       ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+e  ffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                bb
+eg                       bbbbbbbbbbbbbbb
+e  bbbbbbbbbbbbbbbbbb
+
+
+
+   bbhhhhhhh            aaaaaaaa
+   bb
+
+
+
+   bbbb
+
+ b bbbbbbbbbbbbbbbbbbbb
+
+ b bbbbbbbbb
+ b                  iiijj                                               bbbbbbb
+
+   bbbbbbbb
+ bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ d bbbbbbbbbbbbbb
+ aabbbbb   aabbbbbbbb   abbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb       abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  done bold
+g  needs
+h  code
+i  added
+j  removed

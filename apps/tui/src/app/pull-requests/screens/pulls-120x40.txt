@@ -1,0 +1,97 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Pull requests   open, all projects                            2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │ ? fix(timer): keep the exact rest                scoreboard        #41   1h
+ ! Add keyboard control for penalti…  11m │▎! feat(display): names in 日本語 and Umlaute     scoreboard        #43   2h
+ ? Which date format for the traini…  19m │ ✎ chore: update the build                        scoreboard        #38   1d
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │ ▸ 1 project could not be read
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │
+   Move member list to server rende…   2h │
+ ○ Refactor the alert rules            1d │
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│ 3 of 3 ─────────────────────────────────────────────────────────────────────
+ scoreboard  Pinned                       │ Waits for your review   kanako, branch feat/names
+ ↑↓ move   Enter open   f filter   m actions   o other views   Esc back   b browser                          ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaa   dddddddddddddddddd                            eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                dddddddddd        ddd   dd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cghijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiikkkkkkkkkkiiiiiiiikkkiiikki
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c d ddddddddddddddddddddddd                        dddddddddd        ddd   dd
+ l ddddddddddddddddddddd               dd c
+ l ddddddddddddddddddddddddddddddddd  ddd c ddddddddddddddddddddddddddddd
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ l dddddddddddddddddddddddddddddd      dd c
+   ddddddddddddddddddddddddddddddddd   dd c
+ l dddddddddddddddddddddddd            dd c
+                                          c
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+           dddddddd                       c fffffffffffffffffffffdddddddddddddddddddddddddddd
+ aaddddd   aaaaaddddd   addddddd   adddddddd   adddddddddddd   aaaddddd   adddddddd                          addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  needs
+g  accent on marked
+h  needs on marked
+i  text on marked
+j  text bold on marked
+k  quiet on marked
+l  quiet bold
+m  done bold

@@ -1,0 +1,44 @@
+60x15, no cursor
+------------------------------------------------------------
+ Pull requests                                2 need you ^G
+ ? fix(timer): keep the exact rest                 #41   1h
+▎! feat(display): names in 日本語 and Umlaute      #43   2h
+ ✎ chore: update the build                         #38   1d
+
+ ▸ 1 project could not be read
+
+
+
+
+
+
+ 3 of 3 ────────────────────────────────────────────────────
+ Waits for your review   kanako, branch feat/names
+ ↑↓ move   Enter open   f filter   Esc back      ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaa                                bbbbbbbbbbccc
+ d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ccc   cc
+efghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggiiigggiig
+ c ccccccccccccccccccccccc                         ccc   cc
+
+ ccccccccccccccccccccccccccccc
+
+
+
+
+
+
+ cccccc jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+ dddddddddddddddddddddcccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  needs
+e  accent on marked
+f  needs on marked
+g  text on marked
+h  text bold on marked
+i  quiet on marked
+j  rule

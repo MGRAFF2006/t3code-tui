@@ -93,6 +93,7 @@ export function createApp(options: AppOptions): RunningApp {
       if (problem !== null) app.fail(problem);
       redraw();
     },
+    kept: options.settings.kept,
     overview: steady.get,
     capabilities: () => renderer.capabilities,
     page: active,

@@ -1,0 +1,47 @@
+60x15, no cursor
+------------------------------------------------------------
+ #43 feat(display): names in 日本語 and Um…   2 need you ^G
+ ▾ src/timer/timer.ts                                 +3 −2
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;
+▎  13 -   timer.interval = setInterval(tick, 1000);
+      │ You, not submitted yet
+      │ Bitte 日本語 prüfen.
+   13 +   timer.deadline = now + timer.left;
+   14 +   schedule(timer.deadline);
+      │ kanako                                           3h
+      │ Please say in the name that this is a point in
+      │ time.
+ File 1 of 4   1 comment not submitted   ↓ 22 more ─────────
+ ❯ i to comment on this line
+ It waits until you submit the review, with m.   ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbccc
+ c aaaaaaaaaaaaaaaaaa                                 dddee
+        ffffffffffffffffffffffffffffffffffffffffffffffffff
+cccccccc
+gccccchhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+      c jjjjjjjjjjjjjjjjjjjjjj
+      c
+cccccckklllllllllllllllllllllllllllllllllllllllllllllllllll
+cccccckklllllllllllllllllllllllllllllllllllllllllllllllllll
+      c aaaaaa                                           cc
+      c
+      c
+ cccccccccccjjjjjjjjjjjjjjjjjjjjjjjjjjcccccccccccc mmmmmmmmm
+ m ccccccccccccccccccccccccc
+                                                 accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  added
+e  removed
+f  quiet italic
+g  accent
+h  removed on removed
+i  text on removed
+j  woke
+k  added on added
+l  text on added
+m  rule

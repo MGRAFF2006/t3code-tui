@@ -1,0 +1,62 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Pull requests   open, all projects                               2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ? fix(timer): keep the exact rest                   scoreboard        #41   1h
+▎! feat(display): names in 日本語 and Umlaute        scoreboard        #43   2h
+ ✎ chore: update the build                           scoreboard        #38   1d
+
+ ▸ 1 project could not be read
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 3 of 3 ────────────────────────────────────────────────────────────────────────
+ Waits for your review   kanako, branch feat/names
+ ↑↓ move   Enter open   f filter   m actions   Esc back              ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbb                               ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                   bbbbbbbbbb        bbb   bb
+fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhjjjjjjjjjjhhhhhhhhjjjhhhjjh
+ b bbbbbbbbbbbbbbbbbbbbbbb                           bbbbbbbbbb        bbb   bb
+
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ eeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb              abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  needs
+f  accent on marked
+g  needs on marked
+h  text on marked
+i  text bold on marked
+j  quiet on marked

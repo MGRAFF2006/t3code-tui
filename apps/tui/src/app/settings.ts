@@ -2,6 +2,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- read before anything heavy loads
 import * as NodePath from "node:path";
 import { clientFolders, readText, writeText } from "../client/files.ts";
+import { type Kept, keptFiles, keptInMemory } from "./kept.ts";
 
 export interface Settings {
   /** What Enter does while the agent works. Ctrl+S does the other one. */
@@ -55,6 +56,7 @@ export interface SettingsFile {
   readonly read: () => Settings;
   /** Returns a sentence when it could not be saved. */
   readonly write: (settings: Settings) => string | null;
+  readonly kept: Kept;
 }
 
 const oneOf = <A>(value: unknown, allowed: ReadonlyArray<A>, fallback: A): A =>
@@ -106,6 +108,7 @@ export function settingsFile(folder?: string): SettingsFile {
     }
   };
   return {
+    kept: keptFiles(folder),
     read: () => decode(raw()),
     write: (settings) => {
       try {
@@ -122,6 +125,7 @@ export function settingsFile(folder?: string): SettingsFile {
 export function settingsInMemory(initial: Partial<Settings> = {}): SettingsFile {
   let current: Settings = { ...DEFAULTS, ...initial };
   return {
+    kept: keptInMemory(),
     read: () => current,
     write: (settings) => {
       current = settings;

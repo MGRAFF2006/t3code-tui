@@ -11,6 +11,7 @@ import type { SheetRow } from "../ui/blocks/sheet.ts";
 import type { MessageId } from "@t3tools/contracts/baseSchemas";
 import type { Line, Span, Surface } from "../ui/types.ts";
 import type { Overview, Project, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
+import type { Kept } from "./kept.ts";
 import type { Settings } from "./settings.ts";
 
 /** Time from outside, so that tests decide when it passes. */
@@ -312,6 +313,8 @@ export interface App {
   readonly change: (settings: Partial<Settings>) => void;
   readonly overview: () => Overview;
   /** What the screen can show, after theme and wishes. The same object until it changes. */
+  /** Texts that outlive the program: what was written and not sent, saved views. */
+  readonly kept: Kept;
   readonly capabilities: () => Capabilities;
   /** The page the keys go to, sheets aside. */
   readonly page: () => Page;

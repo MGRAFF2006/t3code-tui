@@ -1,0 +1,228 @@
+/** One pull request to read, with what can be written on it. */
+import type { PullRequest, PullRequestRef, Remark } from "../../client/areas/pulls/types.ts";
+import { inked } from "../../ui/blocks/text.ts";
+import { browse } from "../browse.ts";
+import { count } from "../format.ts";
+import type { App, Page } from "../types.ts";
+import { sortChecks } from "./checks.ts";
+import type { Piece } from "./parts.ts";
+import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
+import { createReadingPage } from "./reading-page.ts";
+import { replyTarget } from "./reply.ts";
+import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
+import { openReview } from "./review.ts";
+import { createWriting, type Target } from "./writing.ts";
+
+const MINUTE = 60_000;
+
+export interface PullPage extends Page {
+  readonly pull: PullRequest;
+  readonly drafts: ReviewDrafts;
+  readonly about: () => PullAbout | null;
+  readonly write: (what: "comment" | "reply" | "edit" | "title" | "text") => void;
+}
+
+export const isPullPage = (page: Page): page is PullPage => page.places().includes("pull");
+
+export function createPullPage(app: App, ref: PullRequestRef): PullPage {
+  const pull = app.client.pullRequest(ref);
+  const drafts = reviewDrafts(app, ref);
+  const writing = createWriting(app, `${ref.host}/${ref.repository}#${ref.number}`);
+  const opens = new Map<string, boolean>();
+  let changes = 0;
+  let known: {
+    readonly by: ReadonlyArray<unknown>;
+    readonly pieces: ReadonlyArray<Piece<PullAbout>>;
+  } | null = null;
+  const stop = pull.subscribe(() => app.redraw("data"));
+
+  const isOpen = (key: string, otherwise: boolean) => opens.get(key) ?? otherwise;
+  const toggle = (key: string, now: boolean) => {
+    opens.set(key, !now);
+    changes += 1;
+  };
+  const pieces = () => {
+    const { details, threads } = pull.get();
+    if (!details) return [];
+    const by = [details, threads, changes, Math.floor(app.clock.now() / MINUTE)];
+    if (!known || by.some((value, index) => value !== known!.by[index]))
+      known = { by, pieces: pullPieces({ details, threads, now: app.clock.now(), isOpen }) };
+    return known.pieces;
+  };
+
+  const comment = (): Target => ({
+    key: "comment",
+    label: `Comment on #${ref.number}`,
+    placeholder: "What do you want to say?",
+    enter: "comment",
+    needed: "Write the comment first, or leave with Esc.",
+    send: (text) => pull.comment(text),
+    said: "Commented.",
+  });
+  /** What Tab answers: the discussion under the bar, else the pull request. */
+  const answer = (): Target | null => {
+    const { details } = pull.get();
+    if (!details?.can.comment) return null;
+    const about = page.about();
+    return about?.kind === "thread" ? replyTarget(pull, about.thread) : comment();
+  };
+  const own = (): Remark | null => {
+    const about = page.about();
+    if (about?.kind === "remark") return about.remark.editable === null ? null : about.remark;
+    if (about?.kind !== "thread") return null;
+    // The last one of yours: that is the one somebody wants to correct.
+    return about.thread.remarks.findLast(({ editable }) => editable !== null) ?? null;
+  };
+  const edit = (remark: Remark): Target => ({
+    key: `edit:${remark.id}`,
+    label: "Change your comment",
+    placeholder: "",
+    enter: "save",
+    text: remark.text,
+    needed: "A comment cannot be empty.",
+    send: (text) => pull.editRemark(remark.id, remark.editable ?? "issue-comment", text),
+    said: "Changed.",
+  });
+
+  const page = createReadingPage<PullAbout>(app, {
+    place: "pull",
+    pieces,
+    nothing: () => pull.get().problem ?? "Loading",
+    writing,
+    answer,
+    loading: () => pull.get().loading,
+    hints: [
+      "page.step",
+      "pull.changes",
+      { id: "app.menu", label: "review, merge" },
+      "pull.browser",
+      "page.back",
+      "page.jump",
+    ],
+    enterWords: (about) => {
+      if (about.kind === "fold")
+        return isOpen(about.key, about.key === "checks" && opensAtStart()) ? "close" : "open";
+      if (about.kind === "thread")
+        return about.thread.remarks.length + about.thread.hidden > 1 || about.thread.resolved
+          ? isOpen(threadKey(about.thread), false)
+            ? "close"
+            : "open"
+          : null;
+      if (about.kind === "changes" || about.kind === "commit" || about.kind === "link")
+        return "open";
+      return about.kind === "check" && about.check.url !== null ? "see its log" : null;
+    },
+    enter: (about) => {
+      if (about.kind === "fold")
+        toggle(about.key, isOpen(about.key, about.key === "checks" && opensAtStart()));
+      else if (about.kind === "thread") {
+        const key = threadKey(about.thread);
+        toggle(key, isOpen(key, false));
+      } else if (about.kind === "changes") openReview(app, ref);
+      else if (about.kind === "commit") openReview(app, ref, { commit: about });
+      else if (about.kind === "link") {
+        const thread = pull.get().threads[about.index];
+        if (thread) app.openThread(thread.ref, { over: true });
+      } else if (about.kind === "check" && about.check.url !== null) browse(app, about.check.url);
+    },
+    kinds: (about) => [
+      ...(about?.kind === "remark" ? ["remark"] : about?.kind === "thread" ? ["discussion"] : []),
+      "pull",
+    ],
+    status: () => {
+      const waiting = drafts.get().comments.length;
+      return waiting === 0 ? [] : [inked(`${count(waiting, "comment")} not submitted`, "woke")];
+    },
+    copy: (about) => {
+      if (about?.kind === "remark") app.copy(about.remark.text, "Comment");
+      else if (about?.kind === "thread")
+        app.copy(about.thread.remarks.map(({ text }) => text).join("\n\n"), "Discussion");
+      else if (about?.kind === "text") app.copy(pull.get().details?.text ?? "", "Description");
+      else if (about?.kind === "commit") app.copy(about.sha, "Commit");
+      else if (about?.kind === "check") app.copy(about.check.url ?? about.check.name, "Check");
+      else app.copy(pull.get().details?.url ?? `#${ref.number}`, "Link");
+    },
+  });
+  const opensAtStart = () => sortChecks(pull.get().details?.checks ?? []).loud.length > 0;
+
+  return {
+    ...page,
+    key: `pull:${ref.host}/${ref.repository}#${ref.number}`,
+    pull,
+    drafts,
+    title: () => {
+      const { details } = pull.get();
+      const project = app
+        .overview()
+        .projects.find(
+          (each) => each.environmentId === ref.environmentId && each.id === ref.projectId,
+        );
+      return {
+        text: `#${ref.number}${details ? ` ${details.title}` : ""}`,
+        where: project?.title ?? ref.repository,
+      };
+    },
+    write: (what) => {
+      const { details } = pull.get();
+      if (!details) return;
+      if (what === "comment") writing.begin(comment());
+      else if (what === "reply") {
+        const target = answer();
+        if (target) writing.begin(target);
+      } else if (what === "edit") {
+        const remark = own();
+        if (remark) writing.begin(edit(remark));
+        else app.fail("Only your own comments can be changed.");
+      } else if (what === "title")
+        writing.begin({
+          key: "title",
+          label: "Title",
+          placeholder: "What it does, in a line",
+          enter: "save",
+          text: details.title,
+          multiline: false,
+          needed: "It needs a title.",
+          send: (title) => pull.edit({ title }),
+          said: "Renamed.",
+        });
+      else
+        writing.begin({
+          key: "text",
+          label: "Description",
+          placeholder: "What it changes, and why",
+          enter: "save",
+          text: details.text,
+          send: (text) => pull.edit({ text }),
+          said: "Changed.",
+        });
+    },
+    goOn: () =>
+      pull.get().problem === null ? null : { words: "read again", run: () => pull.refresh() },
+    close: () => {
+      // What is in the line stays for the next time.
+      writing.leave();
+      stop();
+      pull.close();
+    },
+  };
+}
+
+export function openPull(app: App, ref: PullRequestRef): PullPage {
+  const page = createPullPage(app, ref);
+  app.push(page);
+  return page;
+}
+
+/** From an address found on another page of the same machine. */
+export function openPullAt(
+  app: App,
+  from: Pick<PullRequestRef, "environmentId" | "projectId">,
+  {
+    url,
+    repository,
+    number,
+  }: Pick<PullRequestRef, "repository" | "number"> & { readonly url: string },
+): void {
+  const { environmentId, projectId } = from;
+  openPull(app, { environmentId, projectId, host: new URL(url).host, repository, number });
+}

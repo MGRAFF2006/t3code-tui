@@ -10,6 +10,7 @@ import { keysActions } from "./keys/sheet.ts";
 import { newThreadActions } from "./new-thread/actions.ts";
 import { optionActions } from "./options/actions.ts";
 import { paletteActions } from "./palette/actions.ts";
+import { forgeActions } from "./pull-requests/actions.ts";
 import { settingCommands, settingsActions } from "./preferences/actions.ts";
 import { projectActions } from "./projects/actions.ts";
 import { cloneCommands } from "./projects/clones.ts";
@@ -36,6 +37,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: terminalActions, more: terminalCommands },
   { actions: diffActions },
   { actions: fileActions },
+  { actions: forgeActions },
   { actions: newThreadActions(() => folder) },
   { actions: projectActions, more: cloneCommands },
   { actions: connectActions },

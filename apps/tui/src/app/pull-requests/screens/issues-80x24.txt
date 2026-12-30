@@ -1,0 +1,60 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Issues   open, all projects                                      2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎● Golden score verliert Sekunden                    scoreboard        #12  12h
+ ◌ Größere Schrift für die Halle                     scoreboard        #19  19h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 2 of 2 ────────────────────────────────────────────────────────────────────────
+ Open   assigned to humunkulud, written by trainer-jo, 1 comment
+ ↑↓ move   Enter open   f filter   m actions   Esc back              ? all keys
+--------------------------------------------------------------------------------
+ aaaaaa   bbbbbbbbbbbbbbbbbb                                      ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+efgggggggggggggggggggggggggggggggggggggggggggggggggggffffffffffggggggggfffggfffg
+ b                                                   bbbbbbbbbb        bbb  bbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ hhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb              abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  quiet on marked
+g  text on marked
+h  done

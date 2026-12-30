@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ #12 Golden score verliert Sekunden   scoreboard                  2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  Open  trainer-jo wrote it                                                 1d
+▎  Assigned to humunkulud
+▎  Labels  bug, timer
+
+   Beim Turnier am Samstag lief die Zeit nach jeder Pause eine Sekunde zu
+   schnell ab.
+
+ ± Pull request #41  fix(timer): keep the exact rest          closes this, open
+   Thread  Golden score timer drifts after a pause
+
+ ❯ humunkulud                                                               14h
+   I can see it too, twelve pauses cost ten seconds.
+
+   trainer-jo added the bug label                                           13h
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Tab to comment
+ ↑↓ move   m start work, state   b browser   Esc back                ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                  ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+e  ffffbbbbbbbbbbbbbbbbbbbbb                                                 bb
+e  bbbbbbbbbbbbbbbbbbbbbb
+e  bbbbbbbbbbbbbbbbbb
+
+
+
+
+ b bbbbbbbbbbbbbbbbbb                                         bbbbbbbbbbbbbbbbb
+   bbbbbbbb
+
+ b aaaaaaaaaa                                                               bbb
+
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                           bbb
+
+
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ d bbbbbbbbbbbbbb
+ aabbbbb   abbbbbbbbbbbbbbbbbb   abbbbbbbb   aaabbbbb                abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  done bold
