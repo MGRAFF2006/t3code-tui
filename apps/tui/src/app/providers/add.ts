@@ -9,6 +9,7 @@ import { askCommand, pickFromRegistry } from "./registry.ts";
 import { openAgentSettings } from "./agent-settings.ts";
 import { agentsOf, agentSettingsOf, providersOf } from "./known.ts";
 import { type Agent, install, signIn } from "./steps.ts";
+import { asAnswer } from "../../origin.ts";
 
 /**
  * Where a second account of these keeps its own sign-in. Codex makes this folder itself; its config folder it would only
@@ -49,7 +50,7 @@ function goOn(app: App, host: Host, id: ProviderInstanceId): void {
       signIn(app, agent, `${agent.info.name} is added, not signed in. Providers has it.`);
     else openAgentSettings(app, agent);
   };
-  const stop = providers.subscribe(look);
+  const stop = providers.subscribe(asAnswer(look));
   const giveUp = app.clock.later(20_000, () => finish());
   function finish() {
     over = true;

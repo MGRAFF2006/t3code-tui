@@ -110,14 +110,16 @@ it("may go on from what it opened itself, and from an answer to its own question
   expect(test.app.page().key).toBe("Second");
 });
 
-it("keeps to it through timers, and lets through what looked itself", async () => {
-  const timed = await waits(
-    (app) => void app.clock.later(1_000, () => app.open(question("Later?"))),
-  );
-  await timed.answer();
-  await timed.play("<escape>");
-  await timed.pass(2_000);
-  expect(timed.app.isFree()).toBe(true);
+it("keeps to it through a pause that is awaited, and lets through what looked itself", async () => {
+  const pause = (app: App) => new Promise<void>((resolve) => app.clock.later(1_000, resolve));
+  const paused = await waits(async (app) => {
+    await pause(app);
+    app.open(question("Later?"));
+  });
+  await paused.answer();
+  await paused.play("<escape>");
+  await paused.pass(2_000);
+  expect(paused.app.isFree()).toBe(true);
   const anyway = await waits((app) => app.anyway(() => app.open(question("Password?"))));
   await anyway.play("<escape>");
   await anyway.answer();

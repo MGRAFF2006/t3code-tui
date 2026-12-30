@@ -91,7 +91,8 @@ export function createSignInPage(
   };
   const watch = () => {
     const { loading, phase, install } = account.get();
-    if (!loading && !begun) start();
+    // Its first question comes when the machine has answered, and only over this page. Enter begins it otherwise.
+    if (!loading && !begun && app.page() === page) app.anyway(start);
     else if (what === "install" && install.phase === "done")
       finish(`${info.program} is installed on ${host.label}.`);
     else if (what === "sign in" && begun && phase === "done")

@@ -2,6 +2,7 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { Clone } from "../../client/areas/clone/types.ts";
 import type { Action, App } from "../types.ts";
+import { asAnswer } from "../../origin.ts";
 
 interface Cloning {
   readonly environmentId: EnvironmentId;
@@ -53,7 +54,7 @@ function follow(app: App, one: Cloning): void {
       }
       if (state !== "running") resolve();
     };
-    stop = clone.subscribe(look);
+    stop = clone.subscribe(asAnswer(look));
     look();
   });
   void app

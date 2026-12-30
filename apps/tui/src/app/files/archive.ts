@@ -22,6 +22,7 @@ import { loadBytes } from "./bytes.ts";
 import { sizeOf } from "./kinds.ts";
 import { openFile } from "./open.ts";
 import { unzip } from "./unzip.ts";
+import { asAnswer } from "../../origin.ts";
 
 const LARGEST = 50 * 1024 * 1024;
 const EMPTY: Arranged = { body: [], pinned: [] };
@@ -186,7 +187,10 @@ export async function openArchive(app: App, ref: ThreadRef, path: string): Promi
     if (opened.ok) {
       const page = await createArchivePage(app, ref, path, opened.entries);
       // After the line for the password is gone.
-      app.clock.later(0, () => app.push(page));
+      app.clock.later(
+        0,
+        asAnswer(() => app.push(page)),
+      );
     }
     return opened;
   };

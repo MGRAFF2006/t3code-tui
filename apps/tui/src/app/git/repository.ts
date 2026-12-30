@@ -5,6 +5,7 @@ import type { Line } from "../../ui/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { running } from "../format.ts";
 import type { App } from "../types.ts";
+import { asAnswer } from "../../origin.ts";
 
 /** The server hands on what the program behind its model printed, which says nothing about what to do. */
 const WRITING_FAILED = /^Text generation failed/u;
@@ -133,6 +134,6 @@ export function withRepository(
     }
     void Promise.resolve(use(repository)).finally(repository.close);
   };
-  stop = repository.subscribe(look);
+  stop = repository.subscribe(asAnswer(look));
   look();
 }

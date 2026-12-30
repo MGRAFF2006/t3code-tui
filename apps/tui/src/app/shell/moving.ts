@@ -68,6 +68,7 @@ export function createMoving(host: {
   readonly columns: () => number;
   readonly redraw: (reason?: "input" | "data") => void;
   readonly whenQuiet: (text: string, offer?: Offer) => void;
+  readonly unsaid: Parameters<typeof createWorks>[1];
   /** What was said is about the place before. */
   readonly hush: () => void;
 }): Moving {
@@ -94,7 +95,7 @@ export function createMoving(host: {
     keyOf,
     quietly: (text) => host.app().whenQuiet(text),
   });
-  const works = createWorks(here);
+  const works = createWorks(here, host.unsaid);
   /** What comes late waits behind a key, in place of standing in front of somebody who went on. */
   const late = (name: string, run: () => void, dropped = () => {}) => {
     host.whenQuiet(`“${shorten(name, LATE)}” came late.`, { does: "opens it", run, dropped });
