@@ -1147,12 +1147,12 @@ there.
    Issues from                                            Linear judo-club: SCO
 
    Accounts
- ✓ GitHub                               2 accounts, 1 exception         someone
- ? GitLab                                          git.club.lan   token refused
+ ✓  GitHub  2 accounts, 1 exception                                      someone
+ ?  GitLab  git.club.lan                                                 refused
 
    Issue trackers
- ✓ Linear judo-club                                   1 project         Someone
- ✓ Linear second-club                            no project yet    Someone else
+ ✓  Linear judo-club  1 project                                          Someone
+ ✓  Linear second-club  no project yet                              Someone else
 
  ▸ Connect Bitbucket, Jira or 6 others
 
@@ -1175,7 +1175,7 @@ there.
   that machine, an SSH key or what Git has saved, whatever account is chosen here. The row says which way, `over SSH`
   or `over HTTPS`, never a name, because nobody can know it before.
 - **`Accounts` and `Issue trackers`** have a row for everything in use or broken: `✓`, `?` signed out or refused,
-  name, how many accounts and exceptions if there is more than one, the account at the edge. A tracker has one row for
+  name, behind it how many accounts and exceptions if there is more than one, the account at the edge. A tracker has one row for
   each account. A forge that is turned off keeps a dim row. What was never set up is one fold at the end that names
   what is in it.
 - **Where you act it stands again.** The question before a merge always says it: `It goes out as judo-club.`
@@ -1219,8 +1219,7 @@ there.
   is saved.
 - **`Account`** is a pick: `as gh has it` first, then every account that is signed in, a refused one dim with the
   reason. The value names both, `someone, as gh has it`, so a change with `gh auth switch` is no surprise.
-- **An exception** is one row, `judo-club, all of it` or `judo-club/scoreboard`, with its account. Enter picks the
-  account, `x` takes the exception away, `^Z` brings it back. `Add exception` is one pick of the owners and
+- **An exception** is one row, `judo-club, all of it` or `judo-club/scoreboard`, with its account. Enter picks the account, with the mark on the one it has now, `x` takes the exception away, `^Z` brings it back. `Add exception` is one pick of the owners and
   repositories of your projects, a typed `owner` or `owner/name` counts too, then the pick of the account. The
   narrower one wins: repository, owner, host.
 - **`What counts first`** has a `✓` at what T3 uses for this host. The whole order: a saved token, an
@@ -1301,8 +1300,8 @@ there.
   says so, `from second-club: WEB`, dim.
 - **Enter on a project** is a pick with ticks of the teams, in Jira of the projects there. The first one ticked gets
   the issues that agents write, and says so at its right. To make another one the first, take the ticks off and begin
-  with it. A project reads from one account at a time: the sheet says `It stops reading from second-club` before
-  Enter. No tick ends it.
+  with it. A project reads from one account at a time: the last row, `Read SCO, WEB`, says `it stops reading from
+  second-club` and is what keeps the ticks. `Esc` changes nothing. No tick ends it.
 - **Connecting** is Enter on a tracker in the fold, or `Another account`. A form: what the tracker needs, for Jira
   site and email, then the key in the hidden field, and a row `Make one` that opens its page in the browser. It is
   tried at once. A wrong one keeps the form open with the tracker's own words, everything but the key still there.
