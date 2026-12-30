@@ -226,6 +226,9 @@ export function makeState(me: string, stack: ReadonlyArray<number> = []) {
       switch (op) {
         case "PullRequestBaseMergeRules":
           return { repository: { ...settings, ref: null } };
+        // `gh auth status` asks this and the address without a path.
+        case "UserCurrent":
+          return { viewer: user(me) };
         case "PullRequestSchema":
           return { __type: { name: "MergeQueue" } };
         case "ReviewThreads":
