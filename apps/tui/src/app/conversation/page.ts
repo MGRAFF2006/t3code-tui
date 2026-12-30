@@ -172,6 +172,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const suggesting = createSuggesting({
     box,
     start: () => client.suggest(ref),
+    isAsked: () => requests.current() !== null,
     submit: () => sending.submit("enter"),
     redraw,
   });

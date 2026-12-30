@@ -138,6 +138,9 @@ export function arrange(
         : [],
     ),
   );
+  // The same question may have been asked and answered in an earlier turn.
+  const turnAt = entries.findLastIndex(startsTurn);
+  const isAsked = (text: string, index: number) => index > turnAt && repeats(text, asked);
   const items: Array<Item> = [];
   if (options.loadingEarlier) items.push({ kind: "earlier", key: "earlier" });
   let groupKey: string | null = null;
@@ -185,9 +188,19 @@ export function arrange(
         break;
       case "work": {
         // The call that waits for the answer already stands in the request.
-        if (entry.state === "running" && !entry.open && repeats(entry.label, asked)) break;
+        const calls = callsOf(entries, index);
+        const isWaiting = (call: Entry) =>
+          (call.kind === "tool" && call.endedAt === null && isAsked(call.label, index)) ||
+          (call.kind === "notice" && call.text.startsWith("Approval requested"));
+        if (
+          entry.state === "running" &&
+          (entry.open ? calls.length > 0 && calls.every(isWaiting) : isAsked(entry.label, index))
+        ) {
+          index += calls.length;
+          break;
+        }
         groupKey = key;
-        items.push({ kind: "group", key, entry, calls: callsOf(entries, index) });
+        items.push({ kind: "group", key, entry, calls });
         break;
       }
       case "subagent": {
@@ -218,8 +231,8 @@ export function arrange(
       case "notice":
         // T3's words for the request itself. What came of it stands in the calls after it.
         if (
-          entry.text === "Approval requested" ||
-          repeats(entry.text, asked) ||
+          entry.text.startsWith("Approval requested") ||
+          isAsked(entry.text, index) ||
           (DECIDED.test(entry.text) && callFor(entries, entry) !== null)
         )
           break;
@@ -234,7 +247,7 @@ export function arrange(
         items.push({ kind: "entry", key, entry, tight: entries[index - 1]?.kind === "queued" });
         break;
       default:
-        if (entry.kind === "tool" && entry.endedAt === null && repeats(entry.label, asked)) break;
+        if (entry.kind === "tool" && entry.endedAt === null && isAsked(entry.label, index)) break;
         items.push({
           kind: "entry",
           key,

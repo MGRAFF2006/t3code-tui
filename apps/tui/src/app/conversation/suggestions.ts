@@ -42,6 +42,8 @@ export function createSuggesting(host: {
   readonly box: Box;
   readonly start: () => Suggester;
   /** Enter was pressed and there was nothing to suggest after all. */
+  /** The place above the box belongs to a request. */
+  readonly isAsked: () => boolean;
   readonly submit: () => void;
   readonly redraw: () => void;
 }): Suggesting {
@@ -121,7 +123,13 @@ export function createSuggesting(host: {
   /** A sign alone asks what there is, so it gets an answer. Later letters may be anything. */
   const nothing = (state: NonNullable<ReturnType<typeof asking>>): Dock | null => {
     const words = NOTHING[state.text[state.at.start]!];
-    if (words === undefined || state.pending || state.at.query !== "" || !matches(state))
+    if (
+      host.isAsked() ||
+      words === undefined ||
+      state.pending ||
+      state.at.query !== "" ||
+      !matches(state)
+    )
       return null;
     return {
       title: [bold(TITLES[state.text[state.at.start] as Sign])],

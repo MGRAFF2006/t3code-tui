@@ -168,6 +168,8 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
   if (where === "read") {
     const { resumable } = handle.get();
     return [
+      // Somebody waits for an answer, so the way to it comes first.
+      ...(request ? [{ id: "page.other", label: "answer" }] : []),
       ...(resumable !== null || desk.away() ? ["app.goOn"] : []),
       ...(acts.edit === null && acts.remove === null ? ["page.step"] : []),
       ...(acts.enter ? [{ id: "page.enter", label: acts.enter.words }] : []),
@@ -175,7 +177,7 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
       "message.remove",
       ...(acts.copy ? ["page.copy"] : []),
       ...(acts.edit === null && acts.remove === null ? ["thread.settle"] : []),
-      { id: "page.other", label: request ? "answer" : "write" },
+      ...(request ? [] : [{ id: "page.other", label: "write" }]),
       { id: "page.back", label: handle.get().parent ? "back" : "threads" },
       "turn.openAll",
       { id: "page.jump", label: "your messages" },
