@@ -7,6 +7,8 @@ import { compareSemverVersions } from "@t3tools/shared/semver";
 /** Marks our lines: a login shell can print anything before them. */
 const MARK = "T3TUI";
 const WAIT_SECONDS = 10;
+/** So long another program of that machine may take. */
+const LIMIT_SECONDS = 3;
 
 /** The state file is one line of JSON or many. Our keys come before the nested ones. */
 const COMMON = `t3_home="\${T3CODE_HOME:-$HOME/.t3}"
@@ -26,9 +28,19 @@ pid="$(field pid)"
 version="$(field serverVersion)"
 `;
 
-/** Prints what is there. Its last line is what T3's tunnel wants to know, and only there when T3 Code runs. */
-export const FIND_SCRIPT = `set -u
+/** Prints what is there. `answer` is what T3's tunnel wants to know, and only there when T3 Code runs. */
+export const FIND_SCRIPT = `printf '\\n'
+set -u
 {
+# Into a file: what a program that was ended had started could hold a pipe open.
+limited() {
+  into="$(mktemp 2>/dev/null)" || return 0
+  "$@" </dev/null >"$into" 2>/dev/null & asked=$!
+  { sleep ${LIMIT_SECONDS}; kill -9 "$asked"; } </dev/null >/dev/null 2>&1 & limit=$!
+  wait "$asked" 2>/dev/null
+  kill "$limit" 2>/dev/null
+  cat "$into"; rm -f "$into"
+}
 say() { printf '${MARK} %s %s\\n' "$1" "$2"; }
 ${COMMON}
 port="$(field port)"
@@ -57,13 +69,13 @@ if ours "$pid" && [ -n "$port" ]; then
   esac
   for tailscale in tailscale /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
     command -v "$tailscale" >/dev/null 2>&1 || continue
-    say tailscale "$("$tailscale" status --json --peers=false 2>/dev/null | tr -d '\\n')"
-    say serve "$("$tailscale" serve status --json 2>/dev/null | tr -d '\\n')"
+    say tailscale "$(limited "$tailscale" status --json --peers=false | tr -d '\\n')"
+    say serve "$(limited "$tailscale" serve status --json | tr -d '\\n')"
     break
   done
   inner=
   case "$origin" in *'[::1]'*) inner='"remoteHost":"::1",' ;; esac
-  printf '{"remotePort":%s,%s"serverKind":"external"}\\n' "$port" "$inner"
+  say answer "{\\"remotePort\\":$port,$inner\\"serverKind\\":\\"external\\"}"
   exit 0
 fi
 t3="$(command -v t3 2>/dev/null || true)"
@@ -90,13 +102,14 @@ exit 3
  * Has the T3 Code that runs there make a one-time access. Its own program comes first: a newer one could change the
  * database below it, which T3 only refuses from 0.1.10 on. The same rule as for this computer in `local-process.ts`.
  */
-export const pairScript = (scopes: ReadonlyArray<string>): string => `set -u
+export const pairScript = (scopes: ReadonlyArray<string>): string => `printf '\\n'
+set -u
 {
 ${COMMON}
 try() {
   answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label 'T3 Code terminal' --json ${scopes.map((scope) => `--scope ${scope}`).join(" ")} 2>/dev/null)" ||
     answer="$("$@" auth pairing create --base-dir "$t3_home" --ttl 5m --label 'T3 Code terminal' --json 2>/dev/null)" || return 0
-  case "$answer" in *'"credential"'*) printf '%s\\n' "$answer"; exit 0 ;; esac
+  case "$answer" in *'"credential"'*) printf '${MARK} answer %s\\n' "$(printf '%s' "$answer" | tr -d '\\n')"; exit 0 ;; esac
 }
 strict=no
 case "$version" in ''|0.0.*|0.1.[0-9]|0.1.[0-9][!0-9]*) strict=yes ;; esac
@@ -128,6 +141,17 @@ printf 'T3 Code runs there and gave no access. Restart it there, or run t3 pair 
 exit 5
 }
 `;
+
+/**
+ * What T3's tunnel gets of all that was printed: it takes the first {} it finds for its answer, and a login shell, a greeting
+ * or Tailscale can print such as well. T3's own script ends with its answer.
+ */
+export function answerOf(output: string, script: "ours" | "of T3"): string {
+  const lines = output.split("\n").map((line) => line.trim());
+  const start = script === "ours" ? `${MARK} answer {` : "{";
+  const line = lines.findLast((each) => each.startsWith(start) && each.endsWith("}"));
+  return line === undefined ? "" : `${line.slice(start.length - 1)}\n`;
+}
 
 export interface Remote {
   /** What came of the look. `silent`: it runs and does not answer. */

@@ -11,7 +11,7 @@ import * as PlatformError from "effect/PlatformError";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { FIND_SCRIPT, pairScript } from "../known/remote.ts";
+import { answerOf, FIND_SCRIPT, pairScript } from "../known/remote.ts";
 import { LOCAL_SCOPES } from "../../scopes.ts";
 
 export interface Allowed {
@@ -78,7 +78,6 @@ export function taskOf({ command, args: words }: ChildProcess.StandardCommand): 
 }
 
 const encoder = new TextEncoder();
-const decoder = new TextDecoder();
 const withScript = (command: ChildProcess.StandardCommand, script: string) =>
   ChildProcess.make(command.command, command.args, {
     ...command.options,
@@ -102,25 +101,27 @@ export const layerAllowed = Layer.effect(
             method: "spawn",
             description: "T3 wants to run something over SSH that this program does not know.",
           });
-        if (task === "local" || (task === "launch" && start !== null)) return yield* spawn(command);
-        const handle = yield* spawn(
-          withScript(
-            command,
-            task === "launch" ? FIND_SCRIPT : task === "pair" ? pairScript(LOCAL_SCOPES) : NOTHING,
+        if (task === "local") return yield* spawn(command);
+        const isOfT3 = task === "launch" && start !== null;
+        const script =
+          task === "launch" ? FIND_SCRIPT : task === "pair" ? pairScript(LOCAL_SCOPES) : NOTHING;
+        const handle = yield* spawn(isOfT3 ? command : withScript(command, script));
+        const decoder = new TextDecoder();
+        let output = "";
+        const read = handle.stdout.pipe(
+          Stream.tap((bytes) =>
+            Effect.sync(() => {
+              output += decoder.decode(bytes, { stream: true });
+              if (task === "launch" && !isOfT3) found(output);
+            }),
           ),
         );
-        if (task !== "launch") return handle;
-        let output = "";
+        const answer = Stream.sync(() =>
+          encoder.encode(answerOf(output, isOfT3 ? "of T3" : "ours")),
+        );
         return ChildProcessSpawner.makeHandle({
           ...handle,
-          stdout: handle.stdout.pipe(
-            Stream.tap((bytes) =>
-              Effect.sync(() => {
-                output += decoder.decode(bytes, { stream: true });
-                found(output);
-              }),
-            ),
-          ),
+          stdout: Stream.concat(Stream.drain(read), answer),
         });
       }),
     ),
