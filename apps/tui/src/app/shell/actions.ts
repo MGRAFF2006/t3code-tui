@@ -1,5 +1,6 @@
 /** What works on every page. */
 import { shownKey } from "../keys.ts";
+import { count } from "../format.ts";
 import { nextForYou } from "../threads/state.ts";
 import { listFits, listWidth } from "./layout.ts";
 import type { Action, App } from "../types.ts";
@@ -38,6 +39,26 @@ const widen = (app: App, columns: number, by: number) => {
   const now = listWidth(columns, app.settings().listWidth);
   app.change({ listWidth: listWidth(columns, now + by) });
 };
+
+/** As many as T3's other apps have keys for. */
+const PLACES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const toPlace = (place: number): Action => ({
+  id: `thread.place${place}`,
+  name: `Go to thread ${place}`,
+  terms: ["jump", "number"],
+  needsKey: true,
+  when: (app) => {
+    const { length } = app.listed();
+    return (
+      length >= place ||
+      (length === 0 ? "The list has no threads." : `The list has only ${count(length, "thread")}.`)
+    );
+  },
+  run: (app) => {
+    const row = app.listed()[place - 1];
+    if (row) app.openThread(row.ref);
+  },
+});
 
 export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
   {
@@ -176,4 +197,5 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
       );
     },
   },
+  ...PLACES.map(toPlace),
 ];

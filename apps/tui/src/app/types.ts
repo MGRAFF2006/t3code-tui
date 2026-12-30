@@ -54,6 +54,8 @@ export interface Action {
   readonly many?: boolean;
   /** What Ctrl+K is most likely opened for while it is possible. It stands above everything then. */
   readonly first?: boolean;
+  /** Of use only with a key, and it has none by itself: the page of keys offers it, Ctrl+K only once it has one. */
+  readonly needsKey?: boolean;
   /** It takes something away for good. In `m` it stands last, apart from the others. */
   readonly danger?: boolean;
 }
@@ -370,6 +372,8 @@ export interface App {
   readonly rowOf: (ref: ThreadRef) => ThreadRow | null;
   /** The key of the thread that is open, also while the keys are in the list. */
   readonly openKey: () => string | null;
+  /** The threads as they stand in the list now, sorted and filtered. */
+  readonly listed: () => ReadonlyArray<ThreadRow>;
 
   readonly openThread: (ref: ThreadRef, options?: OpenOptions) => void;
   readonly push: (page: Page) => void;

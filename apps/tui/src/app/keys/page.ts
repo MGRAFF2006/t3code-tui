@@ -54,7 +54,10 @@ export function createKeysPage(app: App): KeysPage {
     return name === "" ? "" : `${name[0]!.toUpperCase()}${name.slice(1)}`;
   };
   const listed = () =>
-    app.table.all.filter((action) => (action.keys?.length ?? 0) > 0 && nameOfAction(action) !== "");
+    app.table.all.filter(
+      (action) =>
+        ((action.keys?.length ?? 0) > 0 || action.needsKey === true) && nameOfAction(action) !== "",
+    );
   const found = () =>
     listed().filter((action) =>
       filter.fits(

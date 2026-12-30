@@ -102,7 +102,9 @@ const inOrder = (more: ReadonlyArray<Action>, fixed: ReadonlyArray<Action>) => [
 export function openPalette(app: App, text = ""): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
   const usable = (action: Action) =>
-    app.table.nameOf(action) !== "" && app.table.possible(action) !== false;
+    app.table.nameOf(action) !== "" &&
+    app.table.possible(action) !== false &&
+    !(action.needsKey === true && app.table.keyOf(action) === "");
   const fixed = app.table.all.filter(usable);
   let more = app.table.more().filter(usable);
   let commands = inOrder(more, fixed);

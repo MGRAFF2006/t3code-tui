@@ -61,6 +61,7 @@ export interface ThreadList extends Page {
   readonly group: () => (ThreadGroupMark & { readonly rows: ReadonlyArray<ThreadRow> }) | null;
   readonly untick: (rows: ReadonlyArray<ThreadRow>) => void;
   readonly mark: (key: string) => void;
+  readonly listed: () => ReadonlyArray<ThreadRow>;
 }
 
 function readClosed(app: App): ReadonlySet<string> {
@@ -387,6 +388,11 @@ export function createThreadList(app: App): ThreadList {
       state = LIST_START;
       best = true;
       app.redraw();
+    },
+    listed: () => {
+      fit();
+      const rows = new Map(app.overview().threads.map((row) => [row.key, row]));
+      return list.body.flatMap((item) => (item?.kind === "row" && rows.get(item.key)) || []);
     },
     mark: (key) => {
       wanted = key;

@@ -195,6 +195,7 @@ export function createApp(options: AppOptions): RunningApp {
       const ref = stack.top()?.thread?.();
       return ref ? keyOf(ref) : null;
     },
+    listed: () => list.listed(),
     openThread: (ref, { over = false, aside = false, find } = {}) => {
       app.closeSheets();
       noteWork(app, true);

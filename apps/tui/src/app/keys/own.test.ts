@@ -139,3 +139,27 @@ it("finds an action by its name or its key", async () => {
   await test.play("<ctrl+u>settle th<enter>y");
   expect(test.settings().keys).toEqual({ "thread.settle": "y" });
 });
+
+it("offers keys for the places in the list, which go by how it is sorted and filtered", async () => {
+  const test = createTestApp({ size: [110, 40] });
+  await test.play("<ctrl+k>go to thread 2");
+  expect(test.screen.text()).not.toMatch(/Go to thread \d/u);
+  await test.play("<escape>");
+  await to(test, "Go to thread 2");
+  await test.play("<enter><f6>");
+  await to(test, "Go to thread 9");
+  await test.play("<enter><f9>", "<escape><home>");
+  const [, second] = test.app.listed();
+  await test.play("<f6>");
+  expect(test.app.openKey()).toBe(second!.key);
+  await test.play("<ctrl+k>go to thread");
+  expect(test.screen.text()).toMatch(/Go to thread 2 +F6/iu);
+  expect(test.screen.text()).not.toContain("Go to thread 3");
+  await test.play("<escape><escape><escape>", "/scoreboard<tab>");
+  const found = test.app.listed();
+  expect(found.length).toBeLessThan(9);
+  await test.play("<f9>");
+  expect(hints(test)).toContain(`The list has only ${found.length} threads.`);
+  await test.play("<f6>");
+  expect(test.app.openKey()).toBe(found[1]!.key);
+});
