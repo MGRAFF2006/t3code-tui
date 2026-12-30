@@ -170,4 +170,37 @@ describe("renderer", () => {
     screen.send();
     expect(screen.row(0)).toBe("a••••b");
   });
+
+  it("turns a frame into plain text, writes only what is new of it, and hides in that text", () => {
+    const screen = createTestScreen({ columns: 30, rows: 3 });
+    let title = "日本 timer";
+    screen.renderer.setView((surface) => {
+      surface.text(0, 0, "│");
+      surface.text(2, 0, [{ text: title, style: { bold: true } }]);
+      surface.text(2, 2, "kim@judo.club");
+      surface.cursor(2, 2);
+    });
+    screen.renderer.configure({
+      plain: ({ rows, cursor }) => ({
+        rows: rows.map((cells) => cells.join("").replaceAll("│", "").trim()).filter(Boolean),
+        cursor: cursor && { x: 0, y: 1 },
+      }),
+    });
+    screen.send();
+    expect(screen.text().trimEnd()).toBe("日本 timer\nkim@judo.club");
+    expect(screen.cursor).toMatchObject({ x: 0, y: 1 });
+    expect(screen.cell(2, 0).text).toBe("日");
+    title = "日本 timers";
+    const before = screen.frames.length;
+    screen.renderer.request("input");
+    screen.send();
+    expect(screen.frames.slice(before).join("")).toContain("s");
+    expect(screen.frames.slice(before).join("")).not.toContain("timer");
+    screen.renderer.configure({ hide: () => [{ x: 0, y: 1, width: 13 }] });
+    screen.send();
+    expect(screen.row(1)).toBe("•••••••••••••");
+    screen.renderer.configure({ plain: null, hide: null });
+    screen.send();
+    expect(screen.row(0)).toBe("│ 日本 timers");
+  });
 });
