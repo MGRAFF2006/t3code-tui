@@ -760,3 +760,56 @@ same reason stands wherever a secret is typed, so that nobody has to come here t
 - A price of your own is bold, and the foot names the usual one if there is one. `x` brings that back. It belongs to
   the machine and holds in every app, which the foot says too, because the page adds up several machines.
 - Prices change what is shown, never what is paid. The sentence about API prices stays above.
+
+### Text generators and usage sources
+
+Both are rows in Providers, as in the desktop app, in two folds below the agents. They answer this machine, have an
+address and a key and go on and off like an agent, so a page of their own would only repeat this one. Each fold is
+closed while it is empty or everything in it is well, and open when something failed. Its name then says how many
+there are, `▸ 2 text generators`.
+
+```text
+ Providers   homelab-dev                                          2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+ ✓ Codex                                     v0.92.0    Signed in · ChatGPT Pro
+ ✓ Claude                                     v3.1.2     Signed in · Claude Max
+   Another agent or account
+
+ ▾ Text generators
+▎✓ Club server                                                           No key
+   OpenRouter                                                               Off
+   Add text generator
+
+ ▾ Usage sources
+ ✓ Club hub                                                         Read 2m ago
+ ✗ quota.lan                                                  Could not be read
+   Add usage source
+
+
+
+
+
+
+ 1 failed ───────────────────────────────────────────────────────── 6 providers
+ http://ollama.lan:11434/v1   Writes titles and commit messages here.
+ ↑↓ move   Enter change   v off   x remove   o machine   Esc back    ? all keys
+```
+
+- **Text generators** write titles, commit messages and pull requests. No thread runs on them; the foot says so. `Add
+  text generator` is a pick of the known services and `Your own address`. A known one only asks for its key, one of
+  your own for the address and then for a key, which may stay empty. T3 asks the service for its models before it
+  keeps it, and the status rule says so.
+- Enter opens a form: name, address, key, `Try it`. `Try it` has a model answer once and says which one did; the foot
+  of the row says that this costs a fraction of a cent.
+- **Who uses it** is decided where the text is written: "Text generation model" and "Source control writer model" in
+  the settings of the machine. Their pick has the models of the agents first, then those of every text generator under
+  its name, and `Add text generator` as the last row. A generator that does not answer stands there dim with the
+  reason. After the first one was added, the hint line says `Added. ^K “Text generation model” chooses it.`
+- **Usage sources** know what is left of a subscription. `Add usage source` asks with `1` a CLIProxyAPI hub or `2` an
+  address in T3's format, then for the address and the key; only a hub needs one.
+- A source that cannot be read keeps its last limits in Usage, and there one line under them names it. Enter on that
+  line leads here. `m` in Usage has "Usage sources".
+- A new address needs its key again, because T3 never sends a key to another one. The form empties the key as soon as
+  the address changes and says why.
+- `v` turns off and on, `x` removes and asks. The question for a text generator says what writes the texts from then
+  on.
