@@ -69,6 +69,31 @@ it("goes on by itself for whoever waits, and not for whoever writes on in the th
   expect(writes.screen.text()).toContain("one more thing");
 });
 
+it("times to snooze that come late do not open over another thread", async () => {
+  const test = held("snoozeChoices");
+  await test.play(MEMBER, "<ctrl+k>snooze thread<enter>", GOLDEN);
+  await test.answer();
+  expect(test.app.isFree()).toBe(true);
+  expect(test.screen.text()).toContain("so nothing is snoozed");
+  await test.play("1");
+  expect(
+    test.app
+      .overview()
+      .threads.some(({ title, shelf }) => title.startsWith("Move member") && shelf === "snoozed"),
+  ).toBe(false);
+});
+
+it("nor in the list, once the bar stands on another row", async () => {
+  const test = held("snoozeChoices");
+  await test.to("Golden");
+  await test.play("z", "<down>");
+  await test.answer();
+  expect(test.app.isFree()).toBe(true);
+  await test.play("<up>", "z");
+  await test.answer();
+  expect(test.app.isFree()).toBe(false);
+});
+
 it("a refusal that comes late names its thread and leaves the bar where it was put", async () => {
   const test = held("settle");
   test.client.fake.failNext("settle", "It is asleep.");

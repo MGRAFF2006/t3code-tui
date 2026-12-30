@@ -118,7 +118,9 @@ function chooseSnooze(
   title: string,
   use: (until: number | null, words: string) => void,
 ) {
+  const isHere = app.here();
   void app.client.snoozeChoices(row.ref.environmentId).then((choices) => {
+    if (!isHere("You went on before the times came, so nothing is snoozed.")) return;
     const names = Math.max(...choices.map(({ label }) => label.length));
     app.open({
       kind: "choose",
