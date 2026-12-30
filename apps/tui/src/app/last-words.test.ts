@@ -24,3 +24,20 @@ it("keeps why it ended, without addresses and tokens, one after the other", () =
     NodeFS.rmSync(root, { recursive: true, force: true });
   }
 });
+
+it("cannot steer the terminal that shows it later, and an older file becomes private too", () => {
+  const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-tui-words-"));
+  try {
+    NodeFS.writeFileSync(NodePath.join(root, "ended.txt"), "before\n", { mode: 0o644 });
+    const error = new Error("\x1b]52;c;ZXZpbA==\x07 \x9b2J \u202e ü 🥋");
+    error.name = "\x1b[2JError";
+    const file = keepReason(root, reasonText(error, "0.2.1", 0))!;
+    const text = NodeFS.readFileSync(file, "utf8");
+    expect(text).toContain(String.raw`\u{1b}[2JError: \u{1b}]52;c;ZXZpbA==\u{7} \u{9b}2J \u{202e} ü 🥋`);
+    // oxlint-disable-next-line no-control-regex -- that is what is looked for
+    expect(text).not.toMatch(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/u);
+    expect(NodeFS.statSync(file).mode & 0o777).toBe(0o600);
+  } finally {
+    NodeFS.rmSync(root, { recursive: true, force: true });
+  }
+});

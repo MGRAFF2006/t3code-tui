@@ -6,19 +6,22 @@
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { privateFolder } from "../client/files.ts";
+import { plainly, withoutSecrets } from "../client/secrets.ts";
 
 const MOST = 40_000;
 
 /** Addresses and anything as long as a token stay out of it. */
-const masked = (text: string) => text.replace(/\w+:\/\/\S+|[^\s/\\]{24,}/gu, "(left out)");
+const masked = (text: string) =>
+  plainly(withoutSecrets(text.replace(/\w+:\/\/\S+|[^\s/\\]{24,}/gu, "(left out)")));
 
 export function reasonText(cause: unknown, version: string, at: number): string {
   const head = `${new Date(at).toISOString()} t3-tui ${version}, process ${process.pid}`;
   if (!(cause instanceof Error)) return `${head}\n${masked(String(cause))}\n\n`;
   const calls = (cause.stack ?? "")
     .split("\n")
-    .filter((line) => line.trimStart().startsWith("at "));
-  return [head, `${cause.name}: ${masked(cause.message)}`, ...calls, "", ""].join("\n");
+    .filter((line) => line.trimStart().startsWith("at "))
+    .map((line) => plainly(withoutSecrets(line)));
+  return [head, `${masked(cause.name)}: ${masked(cause.message)}`, ...calls, "", ""].join("\n");
 }
 
 /** Returns the file, or null when it could not be written. */
@@ -28,6 +31,8 @@ export function keepReason(folder: string, text: string): string | null {
     privateFolder(folder);
     const before = NodeFS.existsSync(file) ? NodeFS.readFileSync(file, "utf8") : "";
     NodeFS.writeFileSync(file, `${before}${text}`.slice(-MOST), { mode: 0o600 });
+    // The mode above only counts for a new file.
+    NodeFS.chmodSync(file, 0o600);
     return file;
   } catch {
     return null;
