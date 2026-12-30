@@ -57,7 +57,7 @@ itself more clearly, and a word never does anything.
 ### The thick line
 
 **Where letters are text the rule above the cursor is thick and in the accent colour. Everywhere else every rule is
-thin, and no `❯` is to be seen.** The shell already has it under its title. Now the box has it, and every filter, menu
+thin, and the line has no `❯`.** In front of your own messages it stays. The shell already has it under its title. Now the box has it, and every filter, menu
 and one-line field.
 
 ```text
