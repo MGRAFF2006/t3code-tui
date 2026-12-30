@@ -15,6 +15,20 @@ export interface GuideOrder {
   readonly close: () => void;
 }
 
+/** What became of a guide while a page of its pull request is open. A try can fail before anybody saw it at work. */
+export function tellNews(
+  app: App,
+  before: ReviewGuideState,
+  now: ReviewGuideState,
+  isNamed = true,
+): void {
+  if (before.loading) return;
+  if (now.failed !== null && now.failedAt !== before.failedAt)
+    app.fail(`The review guide was not written. ${now.failed}`);
+  else if (now.guide && now.guide.at !== before.guide?.at)
+    app.whenQuiet(`The review guide is ready.${isNamed ? " o shows it." : ""}`);
+}
+
 export function createGuideOrder(app: App, ref: PullRequestRef): GuideOrder {
   const guide = app.client.reviewGuide(ref);
   const name = `review-order:${ref.host}/${ref.repository}#${ref.number}`;
@@ -34,11 +48,7 @@ export function createGuideOrder(app: App, ref: PullRequestRef): GuideOrder {
       stopCounting?.();
       stopCounting = null;
     }
-    if (before.writingSince !== null && now.writingSince === null) {
-      if (now.failed !== null) app.fail(`There is no new review guide: ${now.failed}`);
-      else if (now.guide)
-        app.whenQuiet(`The review guide is ready.${isChosen ? "" : " o shows it."}`);
-    }
+    tellNews(app, before, now, !isChosen);
     before = now;
     app.redraw("data");
   };
@@ -70,11 +80,13 @@ export function hasGuide(state: ReviewGuideState): Possible {
   if (problem !== null) return problem;
   return failed === null
     ? "Nobody asked for a review guide yet. “Write a review guide” does."
-    : `There is no review guide: ${failed}`;
+    : "The last try gave none. “Write a review guide” says why.";
 }
 
-export function mayWrite({ unavailable, canWrite, writingSince }: ReviewGuideState): Possible {
+export function mayWrite(state: ReviewGuideState): Possible {
+  const { unavailable, noWriter, canWrite, writingSince } = state;
   if (unavailable !== null) return unavailable;
+  if (noWriter !== null) return noWriter;
   if (!canWrite) return "Your access to this machine does not allow it.";
   return writingSince === null || "An agent writes one already.";
 }
@@ -85,7 +97,7 @@ export function askToWrite(app: App, guide: ReviewGuide, number: number): void {
     app,
     `Write a review guide for #${number}?`,
     [
-      `${writer ?? "The model set for review guides"} reads the whole change and writes it.`,
+      `${writer ?? "An agent of this machine"} reads the whole change and writes it.`,
       "That uses your plan, takes some minutes and goes on when you close this.",
       ...(old ? ["The one there is stays until then."] : []),
       ...(failed === null ? [] : [`The last try gave none: ${failed}`]),

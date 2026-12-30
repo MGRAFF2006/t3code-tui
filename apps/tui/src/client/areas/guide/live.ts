@@ -9,7 +9,15 @@ import {
   rowsToPatch,
 } from "@t3tools/client-runtime/review-guide-tour";
 import type { PullRequestDiffResult } from "@t3tools/contracts/pullRequest";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
+import {
+  isProviderAvailable,
+  isProviderCheckoutInvestigationCapable,
+  isProviderTextGenerationCapable,
+  type ServerConfig,
+  type ServerProvider,
+} from "@t3tools/contracts/server";
 import { resolveReviewGuideModelSelection } from "@t3tools/shared/serverSettings";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
@@ -32,6 +40,32 @@ const UNREADABLE = "The review guide could not be read.";
 /** T3 puts what the agent left out into a last stop of its own. Here the page says that itself, of all files there are now. */
 const isLeftOver = ({ title, summary }: PullRequestReviewGuide["stops"][number]) =>
   title === "Other files" && summary === "Changed files the tour does not otherwise cover.";
+
+/** Whose agent is there, signed in and able to look around in a checkout. T3 takes another one when the chosen is not. */
+const isReady = (provider: ServerProvider): boolean =>
+  provider.enabled &&
+  provider.installed &&
+  provider.status !== "error" &&
+  provider.auth.status !== "unauthenticated" &&
+  isProviderAvailable(provider) &&
+  isProviderTextGenerationCapable(provider) &&
+  isProviderCheckoutInvestigationCapable(provider);
+
+function writerOf(
+  { settings, providers }: ServerConfig,
+  projectId: ProjectId,
+): Pick<ReviewGuideState, "writer" | "noWriter"> {
+  const selection = resolveReviewGuideModelSelection(settings, providers, projectId);
+  const chosen = providers.find(({ instanceId }) => instanceId === selection.instanceId);
+  if (chosen === undefined || isReady(chosen))
+    return { writer: modelLabel(providers, selection), noWriter: null };
+  return {
+    writer: null,
+    noWriter: providers.some(isReady)
+      ? null
+      : `No agent is ready that could write one. ${chosen.displayName ?? chosen.driver} is ${chosen.installed ? "not signed in or does not answer" : "not installed"}.`,
+  };
+}
 
 const stopsOf = (guide: PullRequestReviewGuide): ReadonlyArray<GuideStop> =>
   guide.stops
@@ -74,8 +108,10 @@ export function createGuides(services: Asker): GuideArea {
         guide: null,
         writingSince: null,
         failed: null,
+        failedAt: null,
         canWrite: false,
         writer: null,
+        noWriter: null,
       });
       let saved: PullRequestReviewGuide | null = null;
       let stops: ReadonlyArray<GuideStop> = [];
@@ -115,13 +151,9 @@ export function createGuides(services: Asker): GuideArea {
             },
             writingSince: writing ? Date.parse(run.startedAt) : null,
             failed: writing ? null : failed,
+            failedAt: !writing && run?._tag === "Failed" ? Date.parse(run.failedAt) : null,
             canWrite: canWrite && !off,
-            writer: config
-              ? modelLabel(
-                  config.providers,
-                  resolveReviewGuideModelSelection(config.settings, config.providers, projectId),
-                )
-              : null,
+            ...(config ? writerOf(config, projectId) : { writer: null, noWriter: null }),
           }),
         );
         if (writing) timer ??= setTimeout(askAgain, ASK_AGAIN_MS);
@@ -143,14 +175,18 @@ export function createGuides(services: Asker): GuideArea {
       return {
         get: state.get,
         subscribe: state.subscribe,
-        write: () =>
-          act(
+        write: async () => {
+          const started = await act(
             services,
             pullRequests.generateReviewGuide,
             environmentId,
             reference,
             "The guide could not be started. Check its model in the settings under source control.",
-          ),
+          );
+          // One that fails at once would otherwise never have been seen at work.
+          if (started.ok && !closed) registry.refresh(guideAtom);
+          return started;
+        },
         excerpt: async (stopIndex, excerptIndex) => {
           const guide = saved;
           const wanted = guide?.stops[stopIndex]?.excerpts[excerptIndex];

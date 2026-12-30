@@ -12,7 +12,7 @@ import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { replyTarget } from "./reply.ts";
-import { askToWrite } from "./review-guide.ts";
+import { askToWrite, mayWrite, tellNews } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { openReview } from "./review.ts";
 import { createRuns, openRun } from "./runs.ts";
@@ -54,7 +54,14 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     runs.look();
     app.redraw("data");
   });
-  const stopGuide = guide.subscribe(() => app.redraw("data"));
+  let toldOf = guide.get();
+  const stopGuide = guide.subscribe(() => {
+    const now = guide.get();
+    // The review says it itself while it is in front.
+    if (!app.page().places().includes("review")) tellNews(app, toldOf, now);
+    toldOf = now;
+    app.redraw("data");
+  });
 
   const isOpen = (key: string, otherwise: boolean) => opens.get(key) ?? otherwise;
   const toggle = (key: string, now: boolean) => {
@@ -158,7 +165,11 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
       if (about.kind === "changes" || ["commit", "link", "run", "layer"].includes(about.kind))
         return "open";
       if (about.kind === "guide")
-        return guide.get().guide ? "open" : guide.get().writingSince === null ? "write one" : null;
+        return guide.get().guide
+          ? "open"
+          : guide.get().writingSince === null
+            ? "see why, try again"
+            : null;
       return about.kind === "check" && about.check.url !== null ? "see its log" : null;
     },
     enter: (about) => {
@@ -172,7 +183,11 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
         openPull(app, { ...ref, number: about.number });
       else if (about.kind === "guide") {
         if (guide.get().guide) openReview(app, ref, { byGuide: true });
-        else if (guide.get().writingSince === null) askToWrite(app, guide, ref.number);
+        else {
+          const can = mayWrite(guide.get());
+          if (can === true) askToWrite(app, guide, ref.number);
+          else if (can !== false) app.fail(can);
+        }
       } else if (about.kind === "link") {
         const thread = pull.get().threads[about.index];
         if (thread) app.openThread(thread.ref, { over: true });

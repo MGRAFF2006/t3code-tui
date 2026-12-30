@@ -74,6 +74,21 @@ describe("a review by its guide", () => {
   });
 });
 
+describe("a guide that could not be written", () => {
+  it("says so when it happens, and Enter on its row gives the whole reason", async () => {
+    const test = await open([80, 24], "f", "build", "<enter>", "<enter>");
+    await test.play("mwrite a review<enter>", "y");
+    await test.pass(5_000);
+    await vi.waitFor(() => expect(guideOf(test, 38).get().writingSince).toBeNull());
+    await test.pass(0);
+    expect(test.screen.text()).toContain("The review guide was not written.");
+    await test.play("/No review guide", "<escape>", "<enter>");
+    expect(test.screen.text().replace(/\s+/gu, " ")).toContain(
+      "The last try gave none: The model answered without a guide.",
+    );
+  });
+});
+
 describe("a guide that does not fit", () => {
   const stop = (index: number): Guide["stops"][number] => ({
     title: `Stop ${index}`,

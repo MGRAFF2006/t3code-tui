@@ -58,9 +58,13 @@ export interface ReviewGuideState {
   readonly writingSince: number | null;
   /** Why the last try for this commit gave none. */
   readonly failed: string | null;
+  /** When that was. Another try that fails the same way has another time. */
+  readonly failedAt: number | null;
   readonly canWrite: boolean;
-  /** The model that would write the next one. null: not known. */
+  /** The model that would write the next one. null: not known, or its agent is not ready and T3 takes another one. */
   readonly writer: string | null;
+  /** Why none can be written now although they are on: no agent is ready that could. */
+  readonly noWriter: string | null;
 }
 
 export interface ReviewGuide extends Signal<ReviewGuideState> {

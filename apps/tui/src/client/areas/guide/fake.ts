@@ -6,6 +6,7 @@ import { splitPatch } from "../diffs/patch.ts";
 import type { Guide, GuideArea, ReviewGuideState } from "./types.ts";
 
 const HOUR = 3_600_000;
+const NO_GUIDE = "The model answered without a guide.";
 /** How long the fake's agent reads the change. */
 const WRITES_MS = 400;
 
@@ -105,7 +106,9 @@ export function fakeGuides(simulation: Simulation, now: number): GuideArea {
     unavailable: null,
     guide: number === 41 ? guide(now - 3 * HOUR, true) : null,
     writingSince: null,
-    failed: number === 38 ? "The model answered without a guide." : null,
+    failed: number === 38 ? NO_GUIDE : null,
+    failedAt: number === 38 ? now - HOUR : null,
+    noWriter: null,
     canWrite: true,
     writer: "Claude Opus 5.5",
   });
@@ -120,10 +123,18 @@ export function fakeGuides(simulation: Simulation, now: number): GuideArea {
         write: () =>
           simulation.act("guide.write", ref.environmentId, () => {
             if (state.get().writingSince !== null) return { ok: true as const };
-            state.set({ ...state.get(), writingSince: now, failed: null });
+            state.set({ ...state.get(), writingSince: now, failed: null, failedAt: null });
             // It goes on when nobody looks, as the real one does.
             setTimeout(
-              () => state.set({ ...state.get(), writingSince: null, guide: guide(now, false) }),
+              () =>
+                state.set({
+                  ...state.get(),
+                  writingSince: null,
+                  // The one whose first try failed fails every time.
+                  ...(ref.number === 38
+                    ? { failed: NO_GUIDE, failedAt: now }
+                    : { guide: guide(now, false) }),
+                }),
               WRITES_MS,
             );
             return { ok: true as const };
