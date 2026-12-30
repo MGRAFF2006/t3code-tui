@@ -13,7 +13,9 @@ export function createSignal<A>(initial: A): Source<A> {
     set: (next) => {
       if (Object.is(next, value)) return;
       value = next;
-      for (const listener of listeners) listener();
+      // A listener that leaves and joins again while it is told would otherwise be told again, for ever.
+      const present = [...listeners];
+      for (const listener of present) if (listeners.has(listener)) listener();
     },
     subscribe: (listener) => {
       // A wrapper of its own, so one function can subscribe twice and leave once.

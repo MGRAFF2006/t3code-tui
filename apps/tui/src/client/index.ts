@@ -148,14 +148,25 @@ export function createClient(options: ClientOptions = {}): T3Client {
       threads: now.threads.map(withDraft),
     });
   };
+  let closed = false;
+  let showing = false;
+  /** Drafts change inside calls of the interface. A listener that calls again from there would go round without end. */
+  const showSoon = () => {
+    if (showing) return;
+    showing = true;
+    queueMicrotask(() => {
+      showing = false;
+      if (!closed) show();
+    });
+  };
   const stops = [
     watched.subscribe(show),
-    bridge.problem.subscribe(show),
-    drafts.problem.subscribe(show),
+    bridge.problem.subscribe(showSoon),
+    drafts.problem.subscribe(showSoon),
     drafts.keys.subscribe(() => {
       // A mark is right or wrong for a row until the drafts change.
       rows = new WeakMap();
-      show();
+      showSoon();
     }),
   ];
 
@@ -182,7 +193,6 @@ export function createClient(options: ClientOptions = {}): T3Client {
     }),
   );
 
-  let closed = false;
   // Whatever ends the program, a signal or an error: what was typed last goes to the disk first.
   process.once("exit", drafts.leave);
   return {
@@ -237,7 +247,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
         return { ok: false, message: "The order could not be saved. Check the free disk space." };
       }
       ordered = null;
-      show();
+      showSoon();
       return { ok: true };
     },
     retry: (environmentId) => void bridge.call("retry", [environmentId]),
