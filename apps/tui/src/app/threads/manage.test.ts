@@ -137,21 +137,32 @@ it("quits at the second press where a setting wants two, and another key takes t
   expect(test.hasQuit()).toBe(true);
 });
 
-it("moves a whole group, and gives it a colour for the other apps", async () => {
-  const test = createTestApp({ size: [100, 30] });
-  await test.play("<down><down>vv", "mgroup<enter>Verein<enter>");
-  const order = () => test.app.overview().threads.map(({ group, key }) => group?.name ?? key);
-  const at = order().indexOf("Verein");
-  while (!test.screen.text().split("\n")[test.screen.find("▎")!.y]!.includes("▾ Verein"))
-    await test.play("<up>");
+it("moves a whole group among the groups, and gives it a colour for the other apps", async () => {
+  const client = createFakeClient();
+  const active = client.overview
+    .get()
+    .threads.filter(({ shelf, pinned }) => shelf === "active" && !pinned);
+  await client.setGroup([active[1]!.ref, active[2]!.ref], { name: "Verein" });
+  const test = createTestApp({ client, size: [100, 30] });
+  const order = () => [
+    ...new Set(test.app.overview().threads.flatMap(({ group }) => (group ? [group.name] : []))),
+  ];
+  const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+  while (!marked().includes("▾ Verein")) await test.play("<down>");
   await test.play("<shift+down>");
-  expect(order().indexOf("Verein")).toBe(at + 1);
-  expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain("▾ Verein");
-  await test.play("<shift+up>");
-  expect(order().indexOf("Verein")).toBe(at);
+  expect(test.screen.row(29)).toContain("It is the only group here");
+  await client.setGroup([active[4]!.ref], { name: "Zuhause" });
+  await test.pass(3_000);
+  expect(order()).toEqual(["Verein", "Zuhause"]);
+  while (!marked().includes("▾ Zuhause")) await test.play("<down>");
+  for (let step = 0; step < 4 && order()[0] === "Verein"; step += 1) await test.play("<shift+up>");
+  expect(order()).toEqual(["Zuhause", "Verein"]);
+  expect(marked()).toContain("▾ Zuhause");
   await test.pass(3_000);
   await test.play("m", "colour of<enter>", "teal<enter>");
-  expect(test.app.overview().threads.find(({ group }) => group)?.group?.color).toBe("teal");
+  expect(
+    test.app.overview().threads.find(({ group }) => group?.name === "Zuhause")?.group?.color,
+  ).toBe("teal");
 });
 
 it("asks before archiving ends what runs in a terminal of the thread, and only then", async () => {

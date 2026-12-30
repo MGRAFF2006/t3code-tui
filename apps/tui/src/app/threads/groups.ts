@@ -74,7 +74,7 @@ function set(
     .then((done) => done && list(app)?.untick(rows));
 }
 
-/** Whether a step does something: T3 counts a group as one, at the place of its first thread. */
+/** Whether a step does something: T3 moves a group as one, and keeps all open groups above the threads without one. */
 const canMove =
   (to: "up" | "down") =>
   (app: App): Possible => {
@@ -83,10 +83,21 @@ const canMove =
     const first = group.rows[0]!;
     if (!first.pinned && app.settings().listOrder === "created")
       return "The list is in the order of age. Settings, “Order” changes that.";
-    return (
-      (to === "up" ? first : group.rows.at(-1)!).moves[to] ||
-      `It is the ${to === "up" ? "first" : "last"} here already.`
-    );
+    const last = group.rows.at(-1)!;
+    const none = `It is the ${to === "up" ? "first" : "last"} here already.`;
+    if (first.pinned) return (to === "up" ? first : last).moves[to] || none;
+    const groups = [
+      ...new Set(
+        app
+          .overview()
+          .threads.flatMap((row) =>
+            row.shelf === "active" && !row.pinned && row.group ? [row.group.id] : [],
+          ),
+      ),
+    ];
+    if (groups.length < 2)
+      return "It is the only group here, and groups always stand above the other threads.";
+    return groups.at(to === "up" ? 0 : -1) === group.id ? none : true;
   };
 const moveTo = (to: "up" | "down" | "top") => (app: App) => {
   const group = markedGroup(app);
