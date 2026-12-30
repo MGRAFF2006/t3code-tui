@@ -4,7 +4,7 @@ import {
   pullRequestProjectQueries,
 } from "@t3tools/client-runtime/pull-request-list-merge";
 import { parsePullRequestQuery } from "@t3tools/client-runtime/pull-request-query";
-import type { Asker } from "../../ask.ts";
+import { act, type Asker } from "../../ask.ts";
 import { openPagedList, type Rereadable } from "../paged-list.ts";
 import { pullRequestRow } from "./rows.ts";
 import type { PullRequestList, PullRequestSearch } from "./types.ts";
@@ -22,6 +22,14 @@ export function openPullRequestList(
     start,
     unreadable: "The pull requests could not be read.",
     query: atoms.pullRequests.list,
+    forget: (environmentId) =>
+      act(
+        services,
+        atoms.pullRequests.invalidate,
+        environmentId,
+        {},
+        "The list was not read again.",
+      ),
     targets: (get, { state, involvement, query }, connected) => {
       const { text, filters } = parsePullRequestQuery(query);
       // A repository that is on two machines is only read by one of them.
