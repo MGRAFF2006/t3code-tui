@@ -1,0 +1,87 @@
+/** Settings, agents and usage of machines, as the interface uses them. */
+import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
+import type { Settings, SettingsState } from "./areas/settings/types.ts";
+import type { Usage, UsageState } from "./areas/usage/types.ts";
+import type { T3Client } from "./types.ts";
+import type { Bridge } from "./worker/bridge.ts";
+import { forward } from "./worker/forward.ts";
+
+const NOTHING_COUNTED: Omit<UsageState, "days"> = {
+  loading: true,
+  refreshing: false,
+  limits: [],
+  limitNotes: [],
+  total: {
+    tokens: 0,
+    cost: 0,
+    input: 0,
+    cached: 0,
+    cacheWritten: 0,
+    output: 0,
+    thinking: 0,
+    sessions: 0,
+    partlyUnpriced: false,
+  },
+  agents: [],
+  models: [],
+  timeline: [],
+  problems: [],
+  questions: [],
+};
+
+export const machineBoxes = (
+  bridge: Bridge,
+): Pick<T3Client, "settings" | "providers" | "signInAgent" | "usage"> => ({
+  settings: (environmentId, projectId) =>
+    forward<SettingsState, Settings>(
+      bridge.watch<"settings", SettingsState>("settings", [environmentId, projectId], {
+        loading: true,
+        problem: null,
+        settings: [],
+      }),
+      ["set", "reset"],
+    ),
+  providers: (environmentId) =>
+    forward<ProvidersState, Providers>(
+      bridge.watch<"providers", ProvidersState>("providers", [environmentId], {
+        loading: true,
+        problem: null,
+        providers: [],
+        locked: null,
+      }),
+      ["refresh", "setEnabled", "update"],
+    ),
+  signInAgent: (environmentId, id) =>
+    forward<SignInState, SignIn>(
+      bridge.watch<"signInAgent", SignInState>("signInAgent", [environmentId, id], {
+        loading: true,
+        phase: "idle",
+        message: null,
+        methods: [],
+        step: null,
+        install: { phase: "none", message: null, percent: null, note: null },
+      }),
+      [
+        "start",
+        "opened",
+        "paste",
+        "enter",
+        "type",
+        "resize",
+        "allow",
+        "cancel",
+        "signOut",
+        "install",
+        "cancelInstall",
+      ],
+    ),
+  usage: (days, environmentIds) =>
+    forward<UsageState, Usage>(
+      bridge.watch<"usage", UsageState>("usage", [days, environmentIds], {
+        ...NOTHING_COUNTED,
+        days,
+      }),
+      ["refresh", "useReset", "answer"],
+      ["period"],
+    ),
+});

@@ -19,6 +19,8 @@ import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeStash } from "./areas/stash/fake.ts";
+import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
+import { fakeUsage } from "./areas/usage/fake.ts";
 import { fakeSettings } from "./areas/settings/fake.ts";
 import { fakeIssues } from "./areas/issues/fake.ts";
 import { fakePulls } from "./areas/pulls/fake.ts";
@@ -62,7 +64,7 @@ import { threadControls } from "./view.ts";
 
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 
-export interface FakeControls extends SimulationControls {
+export interface FakeControls extends SimulationControls, ProviderControls {
   /**
    * Every working thread gets one more word group. After the last one the turn ends, in plan mode with a plan. A message
    * that speaks of a "picture" lets the agent open one first.
@@ -115,6 +117,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     (environmentId) =>
       hosts.find((host) => host.environmentId === environmentId)?.label ?? "This machine",
   );
+  const providers = fakeProviders(simulation, FAKE_NOW);
   const adopt = (entry: FakeEntry): Entry => {
     const adopted: Entry = Object.assign(entry, {
       changed: new Set<() => void>(),
@@ -474,6 +477,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         null,
     ),
     ...fakeSettings(simulation),
+    ...providers.area,
+    ...fakeUsage(simulation, () => overview.get().hosts, FAKE_NOW),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
       const { scoreboard } = fakeProjects;
@@ -590,6 +595,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     close: () => Promise.resolve(),
     fake: {
       ...simulation.controls,
+      ...providers.controls,
       changeFileBehind: changeBehind,
       printInTerminal,
       ask: (ref, what) =>

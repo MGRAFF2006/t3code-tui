@@ -88,6 +88,9 @@ export interface Watched {
   readonly overview: readonly [];
   readonly older: readonly [];
   readonly settings: Parameters<T3Client["settings"]>;
+  readonly providers: Parameters<T3Client["providers"]>;
+  readonly signInAgent: Parameters<T3Client["signInAgent"]>;
+  readonly usage: Parameters<T3Client["usage"]>;
   readonly clone: Parameters<T3Client["clone"]>;
   readonly uploads: readonly [];
   readonly thread: readonly [ref: ThreadRef];
