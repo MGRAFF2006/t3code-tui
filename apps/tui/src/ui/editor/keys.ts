@@ -95,7 +95,7 @@ const toLineStart = (text: string, at: number) => {
 };
 
 export function copySelection(state: EditorState, cut: boolean): Step {
-  if (!hasSelection(state)) return ignored(state);
+  if (!hasSelection(state) || state.options.secret) return ignored(state);
   const range = selection(state);
   const document = slice(state.document, range.start, range.end);
   const text = plainText(document);

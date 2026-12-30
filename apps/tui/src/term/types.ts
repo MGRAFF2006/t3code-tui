@@ -68,7 +68,8 @@ export interface Capabilities {
   readonly styledUnderline: boolean;
   readonly links: boolean;
   readonly clipboardWrite: "yes" | "no" | "unknown";
-  readonly notifications: boolean;
+  /** Who shows them: the terminal, also over SSH, or the desktop of this machine. macOS never says what was clicked. */
+  readonly notifications: "terminal" | "desktop" | "macos" | null;
   /** Says when it comes to the front and when it leaves. tmux only does with `focus-events on`. */
   readonly focusEvents: boolean;
   readonly progress: boolean;
@@ -155,8 +156,8 @@ export interface Terminal {
   /** OSC 52, or the system tool when that is local and certain. Resolves to how it was copied. */
   copy(text: string): Promise<"terminal" | "system" | "failed">;
   /**
-   * Nothing happens where the terminal has no notifications. A newer one with the same `id` takes the place of the
-   * older. Kitty and foot say when somebody clicks it; the others only bring the terminal to the front.
+   * Nothing happens where neither terminal nor desktop has notifications. A newer one with the same `id` takes the
+   * place of the older. Kitty, foot and the desktop say when somebody clicks it; other terminals only come to the front.
    */
   notify(title: string, body: string, id: string): void;
   /** Takes back what was notified, where that is possible. */

@@ -21,9 +21,16 @@ export type LineStep = Step;
 const TEXT_AT = 3;
 
 export const createLine = (
-  options: { readonly text?: string; readonly multiline?: boolean } = {},
+  options: {
+    readonly text?: string;
+    readonly multiline?: boolean;
+    readonly secret?: boolean;
+  } = {},
 ): LineState =>
-  createEditor({ multiline: options.multiline ?? false }, fromText(options.text ?? ""));
+  createEditor(
+    { multiline: options.multiline ?? false, secret: options.secret ?? false },
+    fromText(options.text ?? ""),
+  );
 
 export const lineText = (line: LineState): string => plainText(line.document);
 export const lineIsEmpty = (line: LineState): boolean => isEmpty(line.document);

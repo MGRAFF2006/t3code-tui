@@ -10,11 +10,17 @@ const PIECE_STYLE: Style = { underline: true };
 const PIECE_SELECTED: Style = { underline: true, paper: "selected" };
 
 const PLAIN_TEXT = /^[\x20-\x7e]+$/;
-const drawn = (cell: Cell) => (cell.text === "\t" ? " ".repeat(cell.cells) : cell.text);
+
 
 /** `focused` puts the one real cursor here. The surface is `state.width` wide and at least `height(state)` high. */
 export function draw(state: EditorState, surface: Surface, focused: boolean): void {
   const { document, options, caret, top } = state;
+  const drawn = (cell: Cell) =>
+    options.secret
+      ? "*".repeat(cell.cells)
+      : cell.text === "\t"
+        ? " ".repeat(cell.cells)
+        : cell.text;
   const shown = layout(state);
   const visible = Math.min(height(state), surface.height);
   const left = inset(state);

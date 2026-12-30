@@ -9,6 +9,7 @@ import {
   type Answers,
   type Env,
 } from "./capabilities.ts";
+import { openDesktop, type Desktop, type OpenDesktop } from "./desktop.ts";
 import { createEncoder } from "./encoder.ts";
 import { openTty, type TerminalIo } from "./io.ts";
 import { guard } from "./lifecycle.ts";
@@ -24,6 +25,8 @@ export interface TerminalOptions {
   /** A stand-in for the real terminal. Then signals and crashes are left alone as well. */
   readonly io?: TerminalIo;
   readonly env?: Env;
+  /** A stand-in for the desktop. With a stand-in for the terminal there is none otherwise. */
+  readonly desktop?: OpenDesktop;
   /** Sees every byte in both directions, for recordings. */
   readonly trace?: (direction: "in" | "out", bytes: Uint8Array) => void;
 }
@@ -87,6 +90,8 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   let entered = false;
   let asked = false;
   let size = io.size();
+  let desktop: Desktop | null = null;
+  let desktopAsked = false;
   let current: Capabilities = judge(env, answers);
   /** Attribute questions on the way. Each closes a round. */
   let rounds = 0;
@@ -122,10 +127,33 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
   const publish = () => {
     if (publishTimer !== null) clearTimeout(publishTimer);
     publishTimer = null;
-    const next = judge(env, answers);
+    if (answers.settled) askDesktop();
+    const judged = judge(env, answers);
+    const next = { ...judged, notifications: judged.notifications ?? desktop?.kind ?? null };
     if (JSON.stringify(next) === JSON.stringify(current)) return;
     current = next;
     if (state === "running") send({ type: "changed" });
+  };
+
+  /** Once, and only when the terminal has no notifications of its own. */
+  const askDesktop = () => {
+    const open = options.desktop ?? (options.io === undefined ? openDesktop : null);
+    if (desktopAsked || open === null || notificationForm(answers) !== null) return;
+    desktopAsked = true;
+    const click = (id: string) => {
+      if (state === "running") send({ type: "notification", id });
+    };
+    const gone = () => {
+      desktop = null;
+      publish();
+    };
+    void open(env, { click, gone }).then((opened) => {
+      if (state === "over") opened?.stop();
+      else {
+        desktop = opened;
+        publish();
+      }
+    });
   };
 
   const ask = (questions: string) => {
@@ -303,6 +331,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     const wasAway = state === "away";
     state = "over";
     unguard();
+    desktop?.stop();
     if (!wasAway) leave();
   };
 
@@ -410,8 +439,12 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
     },
     notify(heading, body, id) {
       const form = notificationForm(answers);
-      if (form === null || state !== "running") return;
+      if (state !== "running") return;
       const [head, text] = [plain(heading), plain(body)];
+      if (form === null) {
+        desktop?.notify(head, text, id);
+        return;
+      }
       const st = Sequences.ST;
       const known = [...notified].find(([, each]) => each === id)?.[0];
       const number = known ?? `t3-${process.pid}-${(notifications += 1)}`;
@@ -425,6 +458,7 @@ export function openTerminal(options: TerminalOptions = {}): OpenTerminal {
       output.write(outside(sequence));
     },
     clearNotifications() {
+      desktop?.clear();
       if (notificationForm(answers) === 99 && state === "running")
         for (const number of notified.keys())
           output.write(outside(`\x1b]99;i=${number}:p=close;${Sequences.ST}`));

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "@effect/vitest";
 import type { Env } from "./capabilities.ts";
 import type { TerminalIo } from "./io.ts";
+import type { OpenDesktop } from "./desktop.ts";
 import { openTerminal } from "./terminal.ts";
 import type { CellStyle, TerminalEvent } from "./types.ts";
 
@@ -20,7 +21,9 @@ const STYLE: CellStyle = {
 };
 
 /** A terminal that keeps what it is sent, answers like Ghostty and can stop reading. */
-function fakeTerminal(options: { readonly env?: Env; readonly answers?: boolean } = {}) {
+function fakeTerminal(
+  options: { readonly env?: Env; readonly answers?: boolean; readonly desktop?: OpenDesktop } = {},
+) {
   let input: ((bytes: Uint8Array) => void) | null = null;
   let waiting = "";
   const screen = { written: "", room: Infinity, cooked: 0 };
@@ -45,7 +48,11 @@ function fakeTerminal(options: { readonly env?: Env; readonly answers?: boolean 
     cooked: () => void screen.cooked++,
     sleep: (milliseconds) => void vi.advanceTimersByTime(milliseconds),
   };
-  const terminal = openTerminal({ io, env: options.env ?? { TERM: "xterm-256color" } });
+  const terminal = openTerminal({
+    io,
+    env: options.env ?? { TERM: "xterm-256color" },
+    ...(options.desktop && { desktop: options.desktop }),
+  });
   const events: Array<TerminalEvent> = [];
   terminal.onEvent((event) => events.push(event));
   return { terminal, screen, events, type };
@@ -170,6 +177,31 @@ it("says which notification was clicked, and takes them back", () => {
   expect(events).toEqual([{ type: "notification", id: "thread" }]);
   terminal.clearNotifications();
   expect(screen.written).toContain(`99;i=${number}:p=close;`);
+});
+
+it("asks the desktop only where the terminal has no notifications", async () => {
+  const told: Array<string> = [];
+  const desktop: OpenDesktop = async (_, { click }) => ({
+    kind: "desktop",
+    notify: (title, body, id) => {
+      told.push(`${title}: ${body}`);
+      click(id);
+    },
+    clear: () => void told.push("cleared"),
+    stop: () => void told.push("stopped"),
+  });
+  const kitty = fakeTerminal({ desktop });
+  kitty.type("\x1bP>|kitty(0.51.1)\x1b\\\x1b[?62;22c");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(kitty.terminal.capabilities.notifications).toBe("terminal");
+  const { terminal, events, type } = fakeTerminal({ desktop });
+  type("\x1b[?62;22c");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(terminal.capabilities.notifications).toBe("desktop");
+  terminal.notify("Input needed", "Which format?", "thread");
+  expect(events.at(-1)).toEqual({ type: "notification", id: "thread" });
+  terminal.restore();
+  expect(told).toEqual(["Input needed: Which format?", "stopped"]);
 });
 
 it("never sends control characters from outside", async () => {

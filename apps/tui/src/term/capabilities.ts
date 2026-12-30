@@ -291,7 +291,7 @@ export function capabilities(env: Env, answers: Answers): Capabilities {
       !answers.version?.startsWith("XTerm") &&
       (answers.tmux === null || answers.tmux.features.includes("hyperlinks")),
     clipboardWrite: simple ? "no" : clipboard(answers),
-    notifications: notificationForm(answers) !== null,
+    notifications: notificationForm(answers) === null ? null : "terminal",
     focusEvents: !simple && (answers.tmux === null || answers.tmux.focusEvents),
     progress: showsProgress(version) && (answers.tmux === null || answers.tmux.passthrough),
     images: images(env, answers),

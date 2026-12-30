@@ -37,6 +37,7 @@ export const openSheet = (sheet: Sheet): OpenSheet => ({
     ? createLine({
         text: sheet.text ?? "",
         multiline: sheet.kind === "ask" && sheet.multiline === true,
+        secret: sheet.kind === "ask" && sheet.secret === true,
       })
     : null,
   problem: null,
@@ -132,6 +133,7 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       tab.run();
       return true;
     }
+    if (line === null && event.key === "/") return false;
     if (sheet.kind === "text" && plain) {
       sheet.keys?.find(({ key }) => key === event.key)?.run();
       return true;
@@ -160,10 +162,12 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
     label,
     run: () => submit(open, host),
   });
+  const marked = open.pick.mark === null ? undefined : rowsOf(open)[open.pick.mark];
+  const own = marked && "enter" in marked ? marked.enter : undefined;
   const out: Hint = { keys: "Esc", label: "back", out: true, run: () => host.cancel(open) };
   const move: Hint = { keys: "↑↓", label: "move" };
   if (sheet.kind === "pick")
-    return [enter(sheet.enter ?? "choose"), move, ...(sheet.hints ?? []), out];
+    return [enter(own ?? sheet.enter ?? "choose"), move, ...(sheet.hints ?? []), out];
   if (sheet.kind === "ask")
     return [
       enter(sheet.enter),

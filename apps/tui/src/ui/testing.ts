@@ -28,7 +28,7 @@ export const TEST_CAPABILITIES: Capabilities = {
   styledUnderline: true,
   links: true,
   clipboardWrite: "yes",
-  notifications: true,
+  notifications: "terminal",
   focusEvents: true,
   progress: true,
   images: null,

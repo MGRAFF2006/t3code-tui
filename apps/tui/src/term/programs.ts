@@ -73,6 +73,14 @@ export const backspaceIsDelete = async () =>
 export const copyWithTmux = async (text: string) =>
   (await run("tmux", ["load-buffer", "-w", "-"], text)) !== null;
 
+const MAC_SCRIPT = `on run argv
+display notification (item 2 of argv) with title (item 1 of argv)
+end run`;
+
+/** The texts are arguments, never part of the script. */
+export const notifyWithMac = (title: string, body: string) =>
+  void run("osascript", ["-e", MAC_SCRIPT, "--", title, body], null);
+
 /** Over SSH the clipboard of this machine is the wrong one. */
 function clipboardProgram(env: Env): ReadonlyArray<ReadonlyArray<string>> {
   if (env.SSH_CONNECTION || env.SSH_TTY || env.SSH_CLIENT) return [];

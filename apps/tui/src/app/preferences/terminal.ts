@@ -48,6 +48,12 @@ const ON_OFF = [
   [false, "off"],
 ] as const;
 
+const WAYS = {
+  terminal: "Shown by your terminal, also over SSH.",
+  desktop: "Shown by the desktop of this machine, since this terminal has none. Not over SSH.",
+  macos: "Shown by macOS, since this terminal has none. A click cannot lead to the thread.",
+} as const;
+
 const NARROWEST = 20;
 
 function listWidth(app: App): Setting {
@@ -196,12 +202,13 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       group: alerts,
       name: "Notifications",
       terms: ["system", "desktop", "alert", "banner"],
-      about: "From your desktop, through the terminal, also over SSH.",
-      idle: screen.notifications
-        ? null
-        : screen.multiplexer === "tmux"
-          ? "Here they need `allow-passthrough on` in tmux and a terminal that has them."
-          : "This terminal has none. The bell works.",
+      about: WAYS[screen.notifications ?? "terminal"],
+      idle:
+        screen.notifications !== null
+          ? null
+          : screen.multiplexer === "tmux"
+            ? "Here they need `allow-passthrough on` in tmux and a terminal that has them."
+            : "Neither this terminal nor its desktop has them here. The bell works.",
     }),
     one(app, "alertNeeds", ON_OFF, {
       group: alerts,

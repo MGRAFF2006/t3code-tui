@@ -17,6 +17,8 @@ export interface Options {
   /** False for a filter or a name: no line breaks, a paste stays plain. */
   readonly multiline: boolean;
   readonly placeholder: string;
+  /** Shows a star for each letter and never copies them. */
+  readonly secret: boolean;
   /** Stands quietly before the text, such as `Filter`. */
   readonly label: string;
   /** A paste longer than this becomes one piece. */
@@ -71,6 +73,7 @@ export interface Range {
 const DEFAULTS: Options = {
   multiline: true,
   placeholder: "",
+  secret: false,
   label: "",
   foldFrom: { lines: 10, characters: 1000 },
   foldedLabel: (number, lines, characters) =>

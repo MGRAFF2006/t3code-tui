@@ -184,6 +184,7 @@ export async function openArchive(app: App, ref: ThreadRef, path: string): Promi
         title: "Password of the archive",
         about: "It is only used to open it now and is not kept.",
         placeholder: "Password",
+        secret: true,
         enter: "open",
         run: (text) => {
           if (text === "") return "Write the password.";
