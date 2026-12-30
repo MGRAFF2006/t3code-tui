@@ -51,6 +51,7 @@ export const forgeAreas = (
         "viewed",
         "setViewed",
         "checkOut",
+        "stack",
       ],
       ["refresh"],
     ),

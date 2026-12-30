@@ -1,6 +1,6 @@
 /** What changes the state of a pull request. A merge names its method and its target and is confirmed. */
 import type { PullRequestAction, PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
-import type { PullRequest, PullRequestDetails } from "../../client/areas/pulls/types.ts";
+import type { PullRequest, PullRequestDetails, Stack } from "../../client/areas/pulls/types.ts";
 import { count } from "../format.ts";
 import type { App, Possible } from "../types.ts";
 import { sortChecks } from "./checks.ts";
@@ -39,16 +39,30 @@ function warnings({ checks, behind, base, review }: PullRequestDetails): string 
     .join(" ");
 }
 
-export function openMerge(
+export async function openMerge(
   app: App,
   pull: PullRequest,
   action: "merge" | "enable-auto-merge" = "merge",
-): void {
+): Promise<void> {
   const { details, ref } = pull.get();
   if (!details) return;
-  const { base, branch, commits, can } = details;
+  const { branch, commits, can } = details;
+  let stack: Stack | null = null;
+  if (can.stacks) {
+    const found = await app.busy("Looking what goes with it", pull.stack());
+    if (!found.ok) {
+      app.fail(found.message, () => void openMerge(app, pull, action));
+      return;
+    }
+    stack = found.stack;
+  }
+  if (stack?.blocked != null) {
+    app.fail(stack.blocked);
+    return;
+  }
+  const base = stack?.base ?? details.base;
   const run = (mergeMethod: PullRequestMergeMethod) =>
-    void app.act(() => pull.act(action, { mergeMethod, headSha: details.headSha }), {
+    void app.act(() => pull.act(action, { mergeMethod, headSha: details.headSha, stack }), {
       busy: action === "merge" ? `Merging into ${base}` : "Switching it on",
       say:
         action === "merge"
@@ -61,7 +75,12 @@ export function openMerge(
     return;
   }
   // They may still be on their way.
-  const what = `${commits.length > 0 ? `${count(commits.length, "commit")} of ` : ""}${branch}.`;
+  const own = `${commits.length > 0 ? `${count(commits.length, "commit")} of ` : ""}${branch}.`;
+  // The forge does not merge a layer without those below it.
+  const what =
+    stack !== null && stack.merges.length > 1
+      ? `It stands on others, so these are merged together: ${stack.merges.map((number) => `#${number}`).join(", ")}.`
+      : own;
   app.open({
     kind: "choose",
     title:

@@ -179,6 +179,7 @@ export function pullRequestDetails(
       reviewers: capabilities.reviewers.request && may.requestReviewers,
       react: capabilities.reactions === true,
       markViewed: capabilities.viewedFiles !== undefined,
+      stacks: capabilities.stacks === true,
     },
   };
 }

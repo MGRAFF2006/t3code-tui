@@ -91,6 +91,18 @@ describe("the list", () => {
     expect(details(test, 41).state).toBe("merged");
     expect(said(test)).toContain("Merged into main.");
   });
+
+  it("names what a merge takes along, and does not merge while nobody knows", async () => {
+    const test = await open([80, 24], PULLS, "<down>");
+    test.client.fake.failNext("pulls.stack", "The forge did not say.");
+    await test.play("mmerge<enter>");
+    await test.pass(0);
+    expect(test.screen.text()).toContain("The forge did not say.");
+    expect(test.screen.text()).not.toContain("Merge #43");
+    await test.play("mmerge<enter>");
+    await test.pass(0);
+    expect(test.screen.text()).toContain("these are merged together: #41, #43.");
+  });
 });
 
 describe("a pull request", () => {

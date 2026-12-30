@@ -13,6 +13,7 @@ import type {
   PullRequestRow,
   PullRequestState,
   Remark,
+  Stack,
 } from "./types.ts";
 
 const HOUR = 3_600_000;
@@ -24,6 +25,30 @@ const PEOPLE = [
   ["trainer-jo", "Johanna"],
 ] as const;
 const ok: Result = { ok: true };
+/** 43 stands on 41. */
+const STACK: Stack = {
+  number: 7,
+  base: "main",
+  layers: [
+    {
+      number: 41,
+      title: "fix(timer): keep the exact rest",
+      state: "open",
+      draft: false,
+      headSha: "9c0d1e2f3a4b",
+    },
+    {
+      number: 43,
+      title: "feat(display): names in 日本語 and Umlaute",
+      state: "open",
+      draft: false,
+      headSha: "9c0d1e2f3a4b",
+    },
+  ],
+  merges: [41, 43],
+  asOne: false,
+  blocked: null,
+};
 
 const remark = (id: string, author: string, text: string, at: number): Remark => ({
   id,
@@ -102,6 +127,7 @@ function start(project: Project, now: number) {
     draft,
     branch,
     base,
+    ref: { number },
     ...entry
   }: PullRequestRow): PullRequestDetails => {
     const open = state === "open";
@@ -208,6 +234,7 @@ function start(project: Project, now: number) {
         reviewers: open,
         react: true,
         markViewed: true,
+        stacks: number === 43,
       },
     };
   };
@@ -418,6 +445,11 @@ export function fakePulls(
               : `/home/mathis/.t3/worktrees/scoreboard/pr-${ref.number}`,
           current: true,
           branch: row?.branch ?? "main",
+        })),
+      stack: () =>
+        simulation.act("pulls.stack", ref.environmentId, () => ({
+          ok: true as const,
+          stack: ref.number === 43 ? STACK : null,
         })),
       refresh: () => {},
       close: () => {},

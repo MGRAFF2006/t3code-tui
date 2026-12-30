@@ -156,7 +156,28 @@ export interface PullRequestDetails {
     readonly reviewers: boolean;
     readonly react: boolean;
     readonly markViewed: boolean;
+    /** The forge knows stacks, so a merge has to ask for one first. */
+    readonly stacks: boolean;
   };
+}
+
+/** Pull requests that build on each other, from the one on `base` upwards. */
+export interface Stack {
+  readonly number: number;
+  readonly base: string;
+  readonly layers: ReadonlyArray<{
+    readonly number: number;
+    readonly title: string | null;
+    readonly state: "open" | "closed" | "merged";
+    readonly draft: boolean;
+    readonly headSha: string | null;
+  }>;
+  /** What a merge of this one brings in: the open ones below it, and itself. */
+  readonly merges: ReadonlyArray<number>;
+  /** GitHub is asked to merge them as one. Other forges take those below along with a plain merge. */
+  readonly asOne: boolean;
+  /** Why these cannot be merged now. */
+  readonly blocked: string | null;
 }
 
 export interface PullRequestState {
@@ -197,6 +218,8 @@ export interface PullRequest extends Signal<PullRequestState> {
       readonly updateMethod?: PullRequestUpdateMethod;
       /** The commit the person decided on. Left out: the newest one this client knows. */
       readonly headSha?: string | null;
+      /** For a merge: the stack the person saw. One that belongs to another, or to one nobody saw, is not merged. */
+      readonly stack?: Stack | null;
     },
   ): Promise<Result>;
   edit(change: { readonly title?: string; readonly text?: string }): Promise<Result>;
@@ -235,6 +258,8 @@ export interface PullRequest extends Signal<PullRequestState> {
       }
     | Failure
   >;
+  /** The stack it is in as the forge has it now, or null. */
+  stack(): Promise<{ readonly ok: true; readonly stack: Stack | null } | Failure>;
   refresh(): void;
   close(): void;
 }

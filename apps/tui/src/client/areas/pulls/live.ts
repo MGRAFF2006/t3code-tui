@@ -18,12 +18,21 @@ import { createSignal, keep } from "../../signal.ts";
 import { createDiff, type Loaded } from "../diffs/handle.ts";
 import { splitPatch } from "../diffs/patch.ts";
 import type { DiffFile } from "../diffs/types.ts";
+import type { Failure } from "../../types.ts";
 import { openLists } from "../paged-list.ts";
 import { openPullRequestList } from "./list.ts";
 import { pullRequestDetails } from "./rows.ts";
-import type { PullRequest, PullRequestArea, PullRequestRef, PullRequestState } from "./types.ts";
+import { headsOf, isSameMerge, stackOf } from "./stack.ts";
+import type {
+  PullRequest,
+  PullRequestArea,
+  PullRequestRef,
+  PullRequestState,
+  Stack,
+} from "./types.ts";
 
 const UNREADABLE = "This pull request could not be read.";
+const STACK_UNREAD = "The forge did not say whether it stands on others, so nothing was merged.";
 const NOT_DONE = "The forge did not do this.";
 /** The forge hands out a large change in pages. More than this nobody reads here. */
 const DIFF_PAGES = 30;
@@ -62,6 +71,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
     const activityAtom = pullRequests.activity(target);
     const checksAtom = pullRequests.checks(target);
     const threadsAtom = pullRequests.linkedThreads(target);
+    const stackAtom = atoms.pullRequestStack(target);
 
     const detailNow = Atom.make((get) => {
       const detail = get(detailAtom);
@@ -166,11 +176,45 @@ export function createPullRequests(services: Asker): PullRequestArea {
       return result;
     };
     const headSha = () => registry.get(detailNow).detail?.headSha;
+    const stackNow: PullRequest["stack"] = async () => {
+      const capabilities = registry.get(detailNow).detail?.capabilities;
+      if (capabilities?.stacks !== true) return { ok: true, stack: null };
+      // The server would answer from memory, and what was put below it since would be missing.
+      const forgotten = await forget(ref);
+      if (!forgotten.ok) return forgotten;
+      registry.refresh(stackAtom);
+      const found = await askQuery(services, stackAtom, environmentId, STACK_UNREAD);
+      if (!found.ok) return found;
+      // What was saved on this machine is no answer to what a merge takes along.
+      if (!registry.get(atoms.pullRequestStack.answered(target))) return failure(STACK_UNREAD);
+      const { value } = found;
+      return {
+        ok: true,
+        stack: value && stackOf(value, ref.number, capabilities.stackActions === true),
+      };
+    };
+    /** Some forges merge what is below a layer along with it, so nobody does that without having seen it. */
+    const otherStack = async (seen: Stack | null | undefined): Promise<Failure | null> => {
+      // GitHub compares every commit itself.
+      if (seen?.asOne) return null;
+      const now = await stackNow();
+      if (!now.ok) return now;
+      const isSeen = seen && now.stack ? isSameMerge(seen, now.stack) : !seen && !now.stack;
+      return isSeen
+        ? null
+        : failure(
+            "What would be merged with it changed, so nothing was merged. Ask again to see it.",
+          );
+    };
 
     return {
       get: state.get,
       subscribe: state.subscribe,
-      act: (action, { headSha: decided, ...options } = {}) => {
+      act: async (action, { headSha: decided, stack, ...options } = {}) => {
+        const isMerge = action === "merge" || action === "enable-auto-merge";
+        const other = isMerge ? await otherStack(stack) : null;
+        if (other) return other;
+        const inStack = stack?.asOne === true && isMerge;
         const sha = decided ?? headSha();
         const acted = changeRow(
           act(
@@ -181,6 +225,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
               ...reference,
               action,
               ...options,
+              ...(inStack ? { stackNumber: stack.number, expectedStackHeads: headsOf(stack) } : {}),
               // Nobody merges what they have not seen.
               ...(action === "merge" && sha !== undefined ? { expectedHeadSha: sha } : {}),
             },
@@ -427,6 +472,7 @@ export function createPullRequests(services: Asker): PullRequestArea {
           current: isOnPullRequestHead,
         };
       },
+      stack: stackNow,
       refresh: () => void forget(ref).then(refresh),
       close: () => {
         clearTimeout(late);
