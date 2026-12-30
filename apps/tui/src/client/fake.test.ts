@@ -40,6 +40,20 @@ it("offers only a refusal until the details of an approval are there", () => {
     request?.kind === "approval" ? request.decisions.map((decision) => decision.id) : [];
   expect(ids(complete)).toContain("accept");
   expect(ids(early)).toEqual(["decline"]);
+  const asks = (prompt: string) =>
+    threadControls({
+      ...projection,
+      turnItems: projection.turnItems.map((item) =>
+        item.type === "approval_request" ? { ...item, prompt } : item,
+      ),
+    }).requests[0];
+  expect(asks('mcp__scales__weigh: {"fruit":"melon"}')).toMatchObject({
+    title: "Use this tool?",
+    detail: 'scales: weigh\n{"fruit":"melon"}',
+  });
+  // Whatever is not surely a tool is shown as the command it may be.
+  for (const command of ["mcp__a__b: {}; rm -rf .", "mcp__a__b && rm x"])
+    expect(asks(command)).toMatchObject({ title: "Run this command?", detail: command });
 });
 
 it("declines only the approvals that were shown", async () => {

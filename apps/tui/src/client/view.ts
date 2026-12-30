@@ -55,6 +55,21 @@ const DEFAULT_DECISIONS = [
 const refuses = (decision: ProviderApprovalDecision) =>
   decision === "decline" || decision === "cancel";
 
+/** `mcp__scales__weigh: {"fruit":"melon"}`: T3 asks for the tool of an MCP server as if it was a command. */
+function toolIn({ requestKind, detail }: ThreadPendingApproval): string | null {
+  if (requestKind !== "command") return null;
+  const [, server, tool, input] =
+    /^mcp__(.+?)__([\w.-]+)(?::\s*(\{.*\}))?$/su.exec(detail?.trim() ?? "") ?? [];
+  if (server === undefined || tool === undefined) return null;
+  try {
+    // Anything but its input behind the name could be a command after all.
+    if (input !== undefined) JSON.parse(input);
+  } catch {
+    return null;
+  }
+  return `${server}: ${tool}${input === undefined ? "" : `\n${input}`}`;
+}
+
 /** The provider can ask before the server knows what for. Nobody may allow what they cannot read. */
 function approval(
   request: ThreadPendingApproval,
@@ -62,6 +77,7 @@ function approval(
   canSaveRules: boolean,
 ): Request {
   const hooks = request.pushHooks;
+  const tool = toolIn(request);
   const decisions =
     request.options
       ?.filter((option) => option.scope !== "project" || canSaveRules)
@@ -81,12 +97,14 @@ function approval(
       ? "The agent asks for something. Details are still loading."
       : hooks
         ? "Run this repository's push hooks?"
-        : (request.appName ?? APPROVAL_TITLES[request.requestKind] ?? "Allow this?"),
+        : tool !== null && !request.appName
+          ? "Use this tool?"
+          : (request.appName ?? APPROVAL_TITLES[request.requestKind] ?? "Allow this?"),
     detail: hooks
       ? pushHooksApprovalRows(hooks)
           .map((row) => `${row.label}: ${row.code}`)
           .join("\n")
-      : (request.detail ?? null),
+      : (tool ?? request.detail ?? null),
     reason: request.reason ?? null,
     blocked: request.responseCapability === "live" ? null : GONE,
     decisions: loading ? decisions.filter((option) => refuses(option.id)) : decisions,

@@ -59,7 +59,9 @@ export function callOf(entry: Tool, folder: string | null): Call {
     return { verb: "Could not", what: `${deed} ${fromProject(about, folder)}`, isPath: false };
   const [, first, rest] = FIRST_WORD.exec(label) ?? [];
   if (action === "command") {
-    const what = first === "Ran" || first === "Running" ? rest! : label;
+    // T3 puts its own word before what the agent said about the command.
+    const [, said] = /^(?:Running|Stopped|Declined|Failed) · (.+)$/su.exec(label) ?? [];
+    const what = said ?? (first === "Ran" || first === "Running" ? rest! : label);
     return { verb: COMMAND[state], what, isPath: false };
   }
   if (first !== undefined && rest !== undefined) {

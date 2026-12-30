@@ -7,10 +7,16 @@ import { isFresh, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
 import { NEXT_IN_LINE, takesNothing } from "./marked.ts";
 import { NOT_YET } from "./request.ts";
-import type { Question } from "./request-types.ts";
+import type { Letter, Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
+const PLAIN: Readonly<Record<Letter, readonly [hint: string, rule: string]>> = {
+  y: ["allow once", "allows this once"],
+  a: ["allow for the session", "allows this for the session"],
+  p: ["always allow here", "always allows this in the project"],
+  n: ["decline", "declines this"],
+};
 const QUEUED_AFTER_MS = 400;
 const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
@@ -58,9 +64,11 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     return { id: request.id, closes: request.dismissible };
   };
   /** Habit types `y` and Enter. A single word that can only be an answer is one. */
-  const plainAnswer = (): "y" | "n" | null => {
+  const plainAnswer = (): Letter | null => {
     if (!isApproval()) return null;
     const word = box.text().trim().toLowerCase();
+    // The list above the box offers these letters too.
+    if ((word === "a" || word === "p") && requests.decisionFor(word) !== null) return word;
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
   /** The same habit with the number of an answer. */
@@ -242,6 +250,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
+        if (how === "enter" && answers() && !requests.isFresh()) requests.skip()?.();
         return;
       }
       if (how === "enter" && requests.isFresh() && desk.where() === "write") {
@@ -351,11 +360,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (how === "enter" && numbered() !== null) return "answer";
       if (how === "enter" && answers()) {
         const { at, of } = requests.steps();
+        if (box.isEmpty()) return requests.skip() === null ? "" : at + 1 < of ? "skip" : "send";
         return at + 1 < of ? "next" : "answer";
       }
-      if (how === "enter" && besides()?.closes) return "dismiss and send";
+      if (how === "enter" && !box.isEmpty() && besides()?.closes) return "dismiss and send";
       const plain = how === "enter" ? plainAnswer() : null;
-      if (plain !== null) return plain === "y" ? "allow once" : "decline";
+      if (plain !== null) return PLAIN[plain][0];
       if (how === "enter" && declines() > 0)
         return firstQueued() ? "decline, then pass on" : "decline and send";
       if (desk.away()) return "send later";
@@ -380,7 +390,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       const chosen = numbered();
       if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
-      if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
+      if (plain !== null) return `Enter ${PLAIN[plain][1]}`;
       const number = declines();
       // Whether it gets past those that wait depends on the agent.
       if (number > 0 && firstQueued())

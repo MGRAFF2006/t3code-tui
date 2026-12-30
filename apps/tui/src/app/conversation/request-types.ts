@@ -85,16 +85,21 @@ export interface RequestHost {
   readonly write: (text: string) => void;
 }
 
+/** `y` once, `a` this session, `p` this project, `n` decline. */
+export type Letter = "y" | "a" | "p" | "n";
+
 export interface Requests {
   readonly current: () => Asked | null;
   readonly update: (asked: ReadonlyArray<Asked>) => void;
-  /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
-  readonly decisionFor: (letter: "y" | "n") => Decision | null;
-  readonly answerWith: (letter: "y" | "n") => void;
+  /** The answer to an approval that a letter stands for, if it can be given now. */
+  readonly decisionFor: (letter: Letter) => Decision | null;
+  readonly answerWith: (letter: Letter) => void;
   /** The one choice of a question or a plan that has this number, if a number answers it at once. */
   readonly numbered: (
     text: string,
   ) => { readonly label: string; readonly choose: () => void } | null;
+  /** Enter in the empty box: leaves this question of several without an answer. null where it needs one. */
+  readonly skip: () => (() => void) | null;
   /** `active`: the keys are at the request. Otherwise it is drawn dim, because its keys do nothing. */
   readonly dock: (active: boolean, typing: boolean) => Dock | null;
   readonly key: (event: KeyEvent) => boolean;

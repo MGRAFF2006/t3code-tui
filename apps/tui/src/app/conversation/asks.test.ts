@@ -315,10 +315,12 @@ it("asks for as many answers as the question takes, and takes none where that is
   test.client.fake.ask(ref, "two or three");
   await settled(test);
   expect(test.screen.text()).toContain("Choose 2 or 3");
-  await test.play("<tab>1<enter>");
+  await test.play("<tab>1");
+  expect(test.screen.row(23)).not.toContain("Enter");
+  await test.play("<enter>");
   await settled(test);
   // It says so before anything goes out.
-  expect(test.screen.row(23)).toContain("Choose 2 or 3.");
+  expect(test.screen.row(23)).toContain("Choose 2 or 3. 1 is chosen.");
   expect(test.client.open(ref).get().requests).toHaveLength(1);
   await test.play("2<enter>");
   await settled(test);

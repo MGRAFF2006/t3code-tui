@@ -144,7 +144,8 @@ export function createRequests(host: RequestHost): Requests {
     if (request?.kind !== "question" || !now) return;
     const problem = wrongChoice([now], answers);
     if (problem !== null) {
-      host.fail(problem);
+      const { length } = answers[now.id]?.selected ?? [];
+      host.fail(`${problem} ${length} ${length === 1 ? "is" : "are"} chosen.`);
       return;
     }
     if (now.required && !now.mayBeNone && !answered(now)) {
@@ -323,6 +324,15 @@ export function createRequests(host: RequestHost): Requests {
       const choice = choices()[index];
       return choice ? { label: choice.label, choose: () => choose(index) } : null;
     },
+    skip: () => {
+      const request = current();
+      const now = asked();
+      if (request?.kind !== "question" || request.questions.length < 2 || !now) return null;
+      if (answered(now) || (now.required && !now.mayBeNone)) return null;
+      return () => {
+        if (open()) advance();
+      };
+    },
     answerWith: (letter) => {
       const request = current();
       if (request?.kind !== "approval") return;
@@ -339,6 +349,8 @@ export function createRequests(host: RequestHost): Requests {
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
       if (pending !== null) return pending.key === "x" ? "dismiss it" : "now";
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
+      // Enter does nothing then but to say how many it takes.
+      if (wrongChoice([now], answers) !== null) return null;
       if (!answered(now) && now.mayBeNone) return mark === null ? "none of these" : "choose";
       if (!answered(now) && now.required) return mark === null ? null : "choose";
       return step + 1 < request.questions.length ? (answered(now) ? "next" : "skip") : "send";

@@ -8,6 +8,7 @@ import type { Suggestions } from "../../client/areas/suggest/types.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { at, createScene, entry } from "./scene.ts";
 import * as asks from "./scenes-asks.ts";
+import { callOf } from "./words.ts";
 
 const TIMES = [0, 50, 300, 600, 1_500];
 const WORDS = ["you are", "yes also", "and", "no wait", "are you done<enter>"];
@@ -211,6 +212,54 @@ it("says at once what a letter is about to do, and lets it be confirmed or taken
   expect(answers()).toHaveLength(1);
   await test.pass(1_500);
   expect(answers()).toHaveLength(1);
+});
+
+it("takes a lone a in the box for the answer the list offers, and names a tool that is no command", async () => {
+  const { scene, client, ask, answers } = stage("the thread", false);
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  ask([asks.approvalRequest()]);
+  await test.pass(1_500);
+  await test.play("a");
+  expect(test.screen.text()).toContain("Enter allows this for the session");
+  await test.play("<enter>");
+  expect(answers()).toEqual([expect.stringMatching(/acceptForSession$/u)]);
+  expect(
+    callOf(
+      {
+        ...entry("tool", "20:50", { label: "Stopped · Sleep 40 seconds" }),
+        state: "stopped",
+      } as never,
+      null,
+    ),
+  ).toMatchObject({ verb: "Stopped", what: "Sleep 40 seconds" });
+});
+
+it("leaves a question of several out with Enter in the empty box, where it may be left out", async () => {
+  const scene = asks.question();
+  const [request] = scene.client.open(scene.client.overview.get().threads[0]!.ref).get().requests;
+  if (request?.kind !== "question") throw new Error("No question.");
+  scene.change({
+    requests: [
+      {
+        ...request,
+        questions: request.questions
+          .slice(0, 2)
+          .map((each, at) => ({ ...each, required: at === 1, mayBeNone: false, freeText: true })),
+      },
+    ],
+  });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(1_500);
+  await test.play("<tab>");
+  expect(test.screen.row(23)).toContain("Enter skip");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("2 of 2");
+  // This one needs an answer, so nothing is promised.
+  await test.play("<tab>");
+  expect(test.screen.row(23)).not.toMatch(/Enter (?:next|skip|send|answer)/u);
 });
 
 describe("a number at a question", () => {
