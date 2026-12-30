@@ -21,6 +21,9 @@ Rules:
 - Upstream files are not changed. The unavoidable ones (`pnpm-lock.yaml`) are listed in `apps/tui/docs/upstream.md`.
 - An action exists once, in the action table, with name, key, when it applies and what it does. No key handling elsewhere.
 - What is not built is not shown. What the terminal cannot do is not shown either.
+- The start only reads what the list, an open thread, a new one and Ctrl+K need. In the worker everything else goes into
+  `client/late.ts`, which loads with the first page that asks for it. In the interface nothing imports a value of
+  `@t3tools/contracts`: that brings Effect along, and `scripts/build` refuses it. A page that needs one opens with `openLate`.
 - Files stay below about 500 lines, one screen or concern each.
 - Pages are built from the four blocks in [design-areas.md](design-areas.md), which exist once in `src/ui/blocks`.
 - Tests run screens against `client/fake.ts` and a screen in memory, and compare what a person would see.
