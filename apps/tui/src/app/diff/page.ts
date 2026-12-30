@@ -1,5 +1,7 @@
 /** The changes of a thread: files, their lines, and comments on them. Uncommitted ones can be committed from here. */
 import type { Commit, DiffFile, DiffSource } from "../../client/areas/diffs/types.ts";
+import type { Repository } from "../../client/areas/repositories/types.ts";
+import type { Place as Folder } from "../../client/place.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
 import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
@@ -37,6 +39,8 @@ const CUT = "The server cut this diff at its size limit. Some files or lines may
 
 export interface DiffPage extends Page {
   readonly thread: () => ThreadRef;
+  /** The thread, with the repository the page is about when that is not its own folder. */
+  readonly where: Folder;
   readonly source: () => DiffSource;
   readonly show: (source: DiffSource) => void;
   readonly repository: Desk["repository"];
@@ -59,15 +63,22 @@ export interface DiffPage extends Page {
   readonly again: () => void;
 }
 
+const repositoryOf = (source: DiffSource) =>
+  "repository" in source ? source.repository : undefined;
+
 export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | null): DiffPage {
   const { client, clock } = app;
   const handle = client.open(ref);
-  const repository = openRepository(app, ref);
+  /** Another repository the thread works in. Its changes and commits have a page of their own. */
+  const folder = start && "repository" in start ? start.repository : undefined;
+  const where = folder === undefined ? ref : { ...ref, repository: folder };
+  const repository = openRepository(app, where);
   const opened = clock.now();
   let source: DiffSource = start ?? { kind: "working" };
   /** Without a wish the last turn is shown, as soon as it is known which one that is. */
   let undecided = start === null;
   let commits: ReadonlyArray<Commit> = [];
+  let others: ReadonlyArray<Repository> = [];
   let only: string | null = null;
   let place: Place = TOP;
   let width = 80;
@@ -128,7 +139,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
   };
 
   const loadCommits = () => {
-    void client.commits(ref).then((found) => {
+    void client.commits(where).then((found) => {
       if (found.ok) commits = found.commits;
       app.redraw("data");
     });
@@ -140,11 +151,17 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     repository,
     source: () => source,
     show: (next) => {
+      if (next.kind !== "turn" && next.kind !== "thread" && repositoryOf(next) !== folder) {
+        app.push(createDiffPage(app, ref, next));
+        return;
+      }
       only = null;
       place = TOP;
       restart(next);
     },
     commits: () => commits,
+    folder,
+    others: () => others,
     files: () => files,
     comments,
     place: () => place,
@@ -166,6 +183,10 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
       restart(source);
     },
   };
+  void client.repositories(ref).then((found) => {
+    if (found.ok) others = found.repositories.filter(({ state }) => state === "repository");
+    app.redraw("data");
+  });
   const writing = createWriting(desk);
   const search = createSearch(desk);
   const act = createActs(desk);
@@ -193,6 +214,10 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     }
     wasRunning = running;
     app.redraw("data");
+  };
+  const nameOf = () => {
+    const name = others.find((each) => each.folder === folder)?.name;
+    return name === undefined || repositoryOf(source) === undefined ? "" : ` in ${name}`;
   };
   let known = "";
   const watchGit = () => {
@@ -416,6 +441,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
       return app.settings().diffLayout === "split" ? ("full" as const) : ("wide" as const);
     },
     thread: () => ref,
+    where,
     source: () => source,
     show: desk.show,
     repository,
@@ -423,8 +449,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     file: () => fileAt(desk),
     comment: () => commentAt(desk),
     included,
-    several: () =>
-      !repository.state().repository && files.state().files.some((file) => file.repository),
+    several: () => folder === undefined && !repository.state().repository && others.length > 0,
     isOut,
     committed: () => {
       out.clear();
@@ -437,7 +462,10 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     writing,
     act,
     again: desk.again,
-    title: () => ({ text: sourceTitle(source, files.state().base, commits), more: titleEnd(desk) }),
+    title: () => ({
+      text: `${sourceTitle(source, files.state().base, commits)}${nameOf()}`,
+      more: titleEnd(desk),
+    }),
     places: () => (typing() ? ["diff:write", "diff", "write"] : ["diff:read", "diff"]),
     marked: () => {
       if (commentAt(desk)) return ["comment", "diff"];

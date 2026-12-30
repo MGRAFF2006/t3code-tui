@@ -1,6 +1,6 @@
 /** The repository of a thread's folder, for actions that start on other pages too. */
 import type { Git, GitDone, GitState } from "../../client/areas/git/types.ts";
-import type { ThreadRef } from "../../client/types.ts";
+import type { Place } from "../../client/place.ts";
 import type { Line } from "../../ui/types.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
 import { running } from "../format.ts";
@@ -48,7 +48,16 @@ function showOutput(app: App, title: string, output: string): void {
 }
 
 /** T3 keeps Git's own words to itself, so the command is there to run where they are seen. */
-function offerShell(app: App, ref: ThreadRef, message: string, command: string): void {
+function offerShell(app: App, ref: Place, message: string, wanted: string): void {
+  if (!("threadId" in ref)) {
+    app.fail(message);
+    return;
+  }
+  // The shell opens in the thread's own folder.
+  const command =
+    ref.repository === undefined
+      ? wanted
+      : wanted.replace(/^git /u, `git -C '${ref.repository.replaceAll("'", `'\\''`)}' `);
   app.open({
     kind: "choose",
     title: "It stopped here",
@@ -67,7 +76,7 @@ function offerShell(app: App, ref: ThreadRef, message: string, command: string):
   });
 }
 
-export function openRepository(app: App, ref: ThreadRef): Repository {
+export function openRepository(app: App, ref: Place): Repository {
   const git = app.client.git(ref);
   let busy = false;
   let closing = false;
@@ -86,7 +95,14 @@ export function openRepository(app: App, ref: ThreadRef): Repository {
       if (done.ok) app.say(done.detail ? `${done.title}  ${done.detail}` : done.title);
       else if (done.output) {
         showOutput(app, done.message, done.output);
-      } else if (done.shell) offerShell(app, ref, done.message, done.shell);
+      } else if (done.shell)
+        // Without a name for the other side Git only complains about that.
+        offerShell(
+          app,
+          ref,
+          done.message,
+          done.shell === "git push" && !git.get().tracked ? "git push -u origin HEAD" : done.shell,
+        );
       else
         app.fail(
           WRITING_FAILED.test(done.message)
@@ -107,7 +123,7 @@ export function openRepository(app: App, ref: ThreadRef): Repository {
 /** Waits until the state of the repository is known, then goes on with it. */
 export function withRepository(
   app: App,
-  ref: ThreadRef,
+  ref: Place,
   use: (repository: Repository) => Promise<unknown> | void,
 ): void {
   const repository = openRepository(app, ref);

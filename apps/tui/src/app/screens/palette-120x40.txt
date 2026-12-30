@@ -25,19 +25,19 @@
                                           │ Threads and commands ───────────────────────────────────────────────────────
                                           │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
                                           │   Search in files
+                                          │   Settings
                                           │ ✓ Golden score timer drifts after a pause  scoreboard                   30m
                                           │   Move member list to server rendering  judo-club-site                   2h
                                           │   Run Dev server
-                                          │   Open all tool calls                                                     a
-                                          │   Open thread in the browser                                              b
-                                          │   Files                                                                  ^P
-                                          │   Connect
+                                          │   While the agent works, Enter: queues
+                                          │   Symbols: plain
+                                          │   Light or dark: like the terminal
+                                          │   Width of the thread list: by the window
+                                          │   Thread list beside a page: shown
+                                          │   Old and new side by side: when there is room
+                                          │   ↓ 15 more
                                           │
-                                          │
-                                          │
-                                          │
-                                          │
-──────────────────────────────────────────│──────────────────────────────────────────────────────────────────── 9 of 58
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────── 27 of 83
  scoreboard  Pending Approval  feat/pena… │ ❯ se
  Enter run   ↑↓ move   Esc back                                                 the keys on the right are the short way
 ------------------------------------------------------------------------------------------------------------------------
@@ -66,19 +66,19 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           chiijjjjjjjjjjjjjiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji
                                           c
+                                          c
                                           c g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddd                   ddd
                                           c                                       dddddddddddddddd                   dd
                                           c
-                                          c                                                                           d
-                                          c                                                                           d
-                                          c                                                                          dd
                                           c
                                           c
                                           c
                                           c
                                           c
                                           c
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd
+                                          c   ddddddddd
+                                          c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd
            kkkkkkkkkkkkkkkkkkdddddddddddd c l
  aaaaadddd   aaddddd   aaaddddd                                                dddddddddddddddddddddddddddddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------

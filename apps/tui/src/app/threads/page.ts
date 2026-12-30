@@ -31,6 +31,8 @@ const needWords = (threads: number) => `${threads} ${threads === 1 ? "needs" : "
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface ThreadList extends Page {
+  /** Only the threads these words are about. */
+  readonly narrow: (words: string) => void;
   readonly mark: (key: string) => void;
 }
 
@@ -113,6 +115,12 @@ export function createThreadList(app: App): ThreadList {
   };
 
   const page: ThreadList = {
+    narrow: (words) => {
+      filter = createLine({ text: words });
+      typing = false;
+      state = LIST_START;
+      app.redraw();
+    },
     mark: (key) => {
       wanted = key;
     },

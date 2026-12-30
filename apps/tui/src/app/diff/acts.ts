@@ -87,7 +87,9 @@ export function createActs(desk: Desk): Acts {
           return names.size > 1 ? [...names] : [];
         },
         repository: desk.only(),
-        isRepository: repository.state().repository,
+        isRepository: desk.folder !== undefined || repository.state().repository,
+        folder: desk.folder,
+        others: desk.others(),
         choose: desk.show,
         chooseRepository: (name) => {
           desk.setOnly(name);

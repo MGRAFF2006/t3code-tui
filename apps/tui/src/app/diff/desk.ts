@@ -1,5 +1,6 @@
 /** What the parts of the diff page share: the changes that are open, their rows, and where the bar stands. */
 import type { Commit, DiffFile, DiffSource } from "../../client/areas/diffs/types.ts";
+import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { ThreadHandle, ThreadRef } from "../../client/types.ts";
 import type { openRepository } from "../git/repository.ts";
 import type { App } from "../types.ts";
@@ -15,6 +16,10 @@ export interface Desk {
   readonly source: () => DiffSource;
   readonly show: (source: DiffSource) => void;
   readonly commits: () => ReadonlyArray<Commit>;
+  /** Set when the page is about another repository than the thread's own folder. */
+  readonly folder: string | undefined;
+  /** The other repositories the thread works in. */
+  readonly others: () => ReadonlyArray<Repository>;
   readonly files: () => Files;
   readonly comments: () => ReadonlyArray<Comment>;
   readonly place: () => Place;

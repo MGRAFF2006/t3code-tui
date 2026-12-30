@@ -1,5 +1,10 @@
-import type { Action } from "../types.ts";
-import { createNewThread, startAnother } from "./page.ts";
+import { projectPage } from "../projects/target.ts";
+import type { Action, App } from "../types.ts";
+import { createNewThread, type NewThreadPage } from "./page.ts";
+import { projectOf } from "./project.ts";
+
+const newPage = (app: App): NewThreadPage | null =>
+  app.page().key === "new-thread" ? (app.page() as NewThreadPage) : null;
 
 export const newThreadActions = (folder: () => string | null): ReadonlyArray<Action> => [
   {
@@ -12,8 +17,42 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     when: (app) =>
       app.overview().hosts.length > 0 || "Connect to a machine first. ^K “Connect” does it.",
     run: (app) => {
-      if (app.page().key !== "new-thread") app.push(createNewThread(app, { folder: folder() }));
+      if (app.page().key !== "new-thread")
+        app.push(
+          createNewThread(app, { folder: folder(), project: projectPage(app)?.project() ?? null }),
+        );
     },
+  },
+  {
+    id: "new.onBranch",
+    name: (app) => {
+      const branch = app.target()?.branch;
+      return branch ? `New thread on ${branch}` : "";
+    },
+    terms: ["branch", "worktree", "same", "beside"],
+    on: "thread",
+    when: (app) => newPage(app) === null && app.target()?.branch != null,
+    run: (app) => {
+      const row = app.target();
+      if (!row) return;
+      app.push(
+        createNewThread(app, {
+          folder: folder(),
+          project: projectOf(app, row),
+          workspace:
+            row.worktree === null
+              ? null
+              : { kind: "existing", path: row.worktree, branch: row.branch },
+        }),
+      );
+    },
+  },
+  {
+    id: "new.several",
+    name: "Send to several models",
+    terms: ["multiple", "compare", "models"],
+    when: (app) => newPage(app) !== null,
+    run: (app) => newPage(app)?.chooseSeveral(),
   },
   {
     id: "new.start",
@@ -29,7 +68,7 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     where: ["new-thread"],
     hint: "start, next one",
     help: "start it and write the next one",
-    run: (app) => startAnother.get(app.page())?.(),
+    run: (app) => newPage(app)?.startAnother(),
   },
   {
     id: "box.newLine",

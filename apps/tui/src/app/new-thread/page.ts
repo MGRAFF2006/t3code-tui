@@ -1,6 +1,6 @@
 /** Ctrl+N: the box and the values a new thread starts with, taken from the thread that was open. */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, Project, Signal } from "../../client/types.ts";
 import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
@@ -8,6 +8,7 @@ import { bold, padded, quiet, QUIET } from "../../ui/blocks/text.ts";
 import {
   choiceFor,
   fullName,
+  modeGroup,
   modelGroups,
   optionWords,
   PERMISSION_NOTES,
@@ -15,20 +16,41 @@ import {
   PERMISSIONS,
 } from "../options/groups.ts";
 import type { App, OptionGroup, Page } from "../types.ts";
+import { openAdd } from "../projects/add.ts";
+import { cloningOf } from "../projects/clones.ts";
+import { withLayout } from "./layout.ts";
 import { startingProject } from "./project.ts";
+import { pickModels } from "./several.ts";
+import { workspaceValues, workspaceWords } from "./workspaces.ts";
 
 const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
 const NAMES = 14;
 const VALUES = 20;
 
-export function createNewThread(app: App, options: { readonly folder: string | null }): Page {
+export interface NewThreadPage extends Page {
+  readonly startAnother: () => void;
+  readonly chooseSeveral: () => void;
+}
+
+export function createNewThread(
+  app: App,
+  options: {
+    /** The folder the program was started in. */
+    readonly folder: string | null;
+    readonly project?: Project | null;
+    readonly workspace?: Workspace | null;
+  },
+): NewThreadPage {
   const carried = app.page().carries?.() ?? null;
-  const from = startingProject(app, options.folder);
+  const from = options.project
+    ? { project: options.project, why: options.project.path }
+    : startingProject(app, options.folder);
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
   let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
   /** null: as the project is set. */
   let permissions: RuntimeMode | null = carried?.runtimeMode ?? null;
+  let mode: ProviderInteractionMode = "default";
   let workspace: Workspace = { kind: "project" };
   let branches: ReadonlyArray<Branch> = [];
   let models: Signal<ReadonlyArray<ModelChoice>> | null = null;
@@ -36,6 +58,8 @@ export function createNewThread(app: App, options: { readonly folder: string | n
   let draft: Draft | null = null;
   let line: LineState = createLine({ multiline: true });
   let starting = false;
+  /** One message for all of these, if there are any. */
+  let several: ReadonlyArray<ModelSelection> = [];
 
   const useProject = (next: Project, note: string) => {
     const typed = lineText(line);
@@ -59,22 +83,21 @@ export function createNewThread(app: App, options: { readonly folder: string | n
     app.redraw();
   };
   if (project) useProject(project, why);
+  workspace = options.workspace ?? workspace;
 
   const choices = () => models?.get() ?? [];
   const choice = () => choiceFor(choices(), model) ?? choiceFor(choices(), null);
-  const current = () => branches.find((branch) => branch.current)?.name ?? "";
-  const mainBranch = () => branches.find((branch) => branch.isDefault)?.name ?? "";
-  /** The main branch has a row of its own, and its copy on the remote is the same choice. */
-  const isMain = ({ name, isDefault, remote }: Branch) =>
-    isDefault || (remote && mainBranch() !== "" && name.endsWith(`/${mainBranch()}`));
-  const workspaceWords = (): readonly [value: string, note: string] =>
-    workspace.kind === "project"
-      ? ["Current checkout", current()]
-      : workspace.kind === "existing"
-        ? ["Existing worktree", workspace.branch ?? workspace.path]
-        : ["New worktree", `from ${workspace.base ?? (mainBranch() || "the default branch")}`];
+  /** Several models would write over each other in one folder. */
+  const ownWorktrees = (): Workspace | null =>
+    several.length < 2 || workspace.kind === "worktree"
+      ? null
+      : {
+          kind: "worktree",
+          base: workspace.kind === "existing" ? workspace.branch : null,
+          fromOrigin: null,
+        };
 
-  const start = (stay: boolean) => {
+  const start = (stay: boolean, isApproved = false) => {
     const text = lineText(line);
     if (starting) return;
     if (!project) {
@@ -85,31 +108,67 @@ export function createNewThread(app: App, options: { readonly folder: string | n
       app.fail("Write what the agent should do first.");
       return;
     }
-    starting = true;
     const { environmentId, id: projectId } = project;
-    void app
-      .busy(
-        "Starting",
-        app.client.startThread({
-          environmentId,
-          projectId,
-          text,
-          model,
-          workspace,
-          ...(permissions === null ? {} : { runtimeMode: permissions }),
-        }),
-      )
-      .then((started) => {
+    const cloning = cloningOf(app, environmentId, projectId);
+    if (cloning !== null) {
+      app.fail(`${cloning}. Your text stays here until it is done.`);
+      return;
+    }
+    if (several.length > 1 && branches.length === 0) {
+      app.fail("Several models need a project with Git, so that each gets a worktree of its own.");
+      return;
+    }
+    if (!isApproved && (ownWorktrees() ?? workspace).kind === "worktree") {
+      starting = true;
+      const go = () => {
         starting = false;
-        if (!started.ok) {
-          app.fail(started.message, () => start(stay));
-          return;
-        }
-        // Only what was sent goes. More may have been typed meanwhile.
-        if (lineText(line) === text) line = clearedLine(line);
-        if (!stay) app.openThread(started.ref);
-        else app.say("Started. The box is free for the next one.");
+        start(stay, true);
+      };
+      void withLayout(app, environmentId, projectId, go, () => {
+        starting = false;
       });
+      return;
+    }
+    starting = true;
+    const startWith = (one: ModelSelection | null) =>
+      app.client.startThread({
+        environmentId,
+        projectId,
+        text,
+        model: one,
+        workspace: ownWorktrees() ?? workspace,
+        interactionMode: mode,
+        ...(permissions === null ? {} : { runtimeMode: permissions }),
+      });
+    if (several.length > 1) {
+      const wanted = several.length;
+      void app
+        .busy(`Starting ${wanted} threads`, Promise.all(several.map(startWith)))
+        .then((all) => {
+          starting = false;
+          const failed = all.find((each) => !each.ok);
+          const begun = all.filter((each) => each.ok).length;
+          if (begun > 0 && lineText(line) === text) line = clearedLine(line);
+          if (failed && !failed.ok) {
+            app.fail(`${begun} of ${wanted} threads started. ${failed.message}`);
+            return;
+          }
+          if (!stay) app.leave(page);
+          app.say(`${wanted} threads started, one for each model.`);
+        });
+      return;
+    }
+    void app.busy("Starting", startWith(several[0] ?? model)).then((started) => {
+      starting = false;
+      if (!started.ok) {
+        app.fail(started.message, () => start(stay));
+        return;
+      }
+      // Only what was sent goes. More may have been typed meanwhile.
+      if (lineText(line) === text) line = clearedLine(line);
+      if (!stay) app.openThread(started.ref);
+      else app.say("Started. The box is free for the next one.");
+    });
   };
 
   const projectGroup = (): OptionGroup => {
@@ -122,7 +181,7 @@ export function createNewThread(app: App, options: { readonly folder: string | n
       name: "Project",
       values: [
         ...projects
-          .filter((each) => !each.scratch)
+          .filter((each) => !each.scratch && !each.archived)
           .map((each) => ({
             key: `project:${each.environmentId}:${each.id}`,
             label: each.title,
@@ -166,61 +225,42 @@ export function createNewThread(app: App, options: { readonly folder: string | n
                 );
               }),
           })),
+        {
+          key: "project:add",
+          label: "Add project",
+          note: "a folder, or a repository to clone",
+          terms: "clone new",
+          on: false,
+          set: () => openAdd(app, (added) => useProject(added, added.path)),
+        },
       ],
     };
   };
-  const workspaceGroup = (): ReadonlyArray<OptionGroup> => {
-    if (!project || project.scratch) return [];
-    const use = (next: Workspace) => () => {
-      workspace = next;
-      app.redraw();
-    };
-    return [
-      {
-        name: "Workspace",
-        values: [
+  const workspaceGroup = (): ReadonlyArray<OptionGroup> =>
+    !project || project.scratch
+      ? []
+      : [
           {
-            key: "workspace:project",
-            label: "Current checkout",
-            note: current(),
-            on: workspace.kind === "project",
-            set: use({ kind: "project" }),
+            name: "Workspace",
+            values: workspaceValues(branches, workspace, (next) => {
+              workspace = next;
+              app.redraw();
+            }),
           },
-          ...(branches.length > 0
-            ? [
-                {
-                  key: "workspace:worktree",
-                  label: "New worktree",
-                  note: `from ${mainBranch() || "the default branch"}`,
-                  on: workspace.kind === "worktree" && workspace.base === null,
-                  set: use({ kind: "worktree", base: null, fromOrigin: null }),
-                },
-              ]
-            : []),
-          ...branches
-            .filter((branch) => branch.worktree !== null && !branch.current)
-            .map((branch) => ({
-              key: `workspace:existing:${branch.name}`,
-              label: `Worktree of ${branch.name}`,
-              terms: "existing",
-              on: workspace.kind === "existing" && workspace.path === branch.worktree,
-              set: use({ kind: "existing", path: branch.worktree!, branch: branch.name }),
-            })),
-          ...branches
-            .filter((branch) => !isMain(branch))
-            .map((branch) => ({
-              key: `workspace:${branch.name}`,
-              label: `New worktree from ${branch.name}`,
-              terms: "branch",
-              on: workspace.kind === "worktree" && workspace.base === branch.name,
-              set: use({ kind: "worktree", base: branch.name, fromOrigin: null }),
-            })),
-        ],
-      },
-    ];
-  };
+        ];
 
-  const page: Page = {
+  const page: NewThreadPage = {
+    startAnother: () => start(true),
+    chooseSeveral: () =>
+      pickModels(app, {
+        models: choices,
+        chosen: () => (several.length > 0 ? several : choice() ? [choice()!.selection] : []),
+        set: (next) => {
+          several = next;
+          if (next.length === 1) model = next[0]!;
+          app.redraw();
+        },
+      }),
     key: "new-thread",
     title: () => ({ text: "New thread" }),
     places: () => ["new-thread", "write"],
@@ -233,6 +273,7 @@ export function createNewThread(app: App, options: { readonly folder: string | n
       "app.quit",
     ],
     status: () => ({ left: [], right: [] }),
+    takesProject: (added) => useProject(added, added.path),
     line: () => ({
       state: line,
       placeholder: PLACEHOLDER,
@@ -255,11 +296,16 @@ export function createNewThread(app: App, options: { readonly folder: string | n
           selection: choice() === null ? null : (model ?? choice()!.selection),
           setModel: (next) => {
             model = next;
+            several = [];
             app.redraw();
           },
         }),
         permissionGroup(choice(), permissions, (next) => {
           permissions = next;
+          app.redraw();
+        }),
+        ...modeGroup(choice(), mode, (next) => {
+          mode = next;
           app.redraw();
         }),
       ],
@@ -271,20 +317,27 @@ export function createNewThread(app: App, options: { readonly folder: string | n
       const { width, height } = surface;
       const { threads, hosts } = app.overview();
       const picked = choice();
-      const [place, note] = workspaceWords();
+      const [place, note] = workspaceWords(ownWorktrees() ?? workspace, branches);
       const rows: ReadonlyArray<readonly [string, string, string]> = [
         ["Project", project?.title ?? "none yet", why],
         ...(project?.scratch ? [] : [["Workspace", place, note] as const]),
-        [
-          "Model",
-          picked ? fullName(picked) : models ? "Loading" : "",
-          picked ? optionWords(picked, model) : "",
-        ],
+        several.length > 1
+          ? [
+              "Models",
+              `${several.length} of them`,
+              several.map((each) => choiceFor(choices(), each)?.label ?? each.model).join(", "),
+            ]
+          : [
+              "Model",
+              picked ? fullName(picked) : models ? "Loading" : "",
+              picked ? optionWords(picked, model) : "",
+            ],
         [
           "Permissions",
           permissions === null ? "As the project is set" : PERMISSIONS[permissions],
           permissions === null ? "" : PERMISSION_NOTES[permissions],
         ],
+        ...(mode === "plan" ? [["Mode", "Plan", "it only plans until you say go"] as const] : []),
       ];
       const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
       surface.text(3, y, [bold("What should the agent do?")]);
@@ -317,9 +370,5 @@ export function createNewThread(app: App, options: { readonly folder: string | n
     },
     close: () => stopModels(),
   };
-  startAnother.set(page, () => start(true));
   return page;
 }
-
-/** What Ctrl+S does on a page of this kind. */
-export const startAnother = new WeakMap<Page, () => void>();

@@ -1,5 +1,6 @@
 /** Every area of the program, one line each. The order is that of Ctrl+K. */
 import type { Area } from "./types.ts";
+import { checkpointActions } from "./checkpoints/actions.ts";
 import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
 import { diffActions } from "./diff/actions.ts";
@@ -10,6 +11,8 @@ import { newThreadActions } from "./new-thread/actions.ts";
 import { optionActions } from "./options/actions.ts";
 import { paletteActions } from "./palette/actions.ts";
 import { settingCommands, settingsActions } from "./preferences/actions.ts";
+import { projectActions } from "./projects/actions.ts";
+import { cloneCommands } from "./projects/clones.ts";
 import { shellActions } from "./shell/actions.ts";
 import { moveActions } from "./shell/moves.ts";
 import { terminalActions, terminalCommands } from "./terminal/actions.ts";
@@ -27,12 +30,14 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: paletteActions },
   { actions: threadActions },
   { actions: conversationActions },
+  { actions: checkpointActions },
   { actions: optionActions },
   { actions: gitActions },
   { actions: terminalActions, more: terminalCommands },
   { actions: diffActions },
   { actions: fileActions },
   { actions: newThreadActions(() => folder) },
+  { actions: projectActions, more: cloneCommands },
   { actions: connectActions },
   { actions: settingsActions, more: settingCommands },
   { actions: keysActions },

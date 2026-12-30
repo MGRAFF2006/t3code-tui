@@ -15,8 +15,9 @@ const diffOf = (app: App): DiffPage | null => {
   const page = app.page();
   return page.places().includes("diff") ? (page as DiffPage) : null;
 };
-const SEVERAL =
-  "This folder holds several repositories. ^K “Terminal” is the way to Git in one of them.";
+const SEVERAL = "This folder holds several repositories. o picks the one to work on.";
+const OWN_ONLY =
+  "T3 only lists the branches of the thread's own folder. ^T gives you a shell for this one.";
 const refOf = (app: App): ThreadRef | null => app.page().thread?.() ?? null;
 
 const NO_REPOSITORY = "This folder has no Git repository. “Make it a repository” in m makes one.";
@@ -43,7 +44,7 @@ const withGit =
   (app: App) => {
     const ref = refOf(app);
     if (!ref) return;
-    withRepository(app, ref, (repository) => {
+    withRepository(app, diffOf(app)?.where ?? ref, (repository) => {
       const state = repository.state();
       const why = state.repository ? reason(state) : NO_REPOSITORY;
       if (why !== null) {
@@ -56,7 +57,9 @@ const withGit =
 /** Until a sheet is closed or what it began is done. */
 const until = (open: (close: () => void) => void) => new Promise<void>((resolve) => open(resolve));
 
-const key = (ref: ThreadRef) => `${ref.environmentId}:${ref.threadId}`;
+/** What was written is kept for each repository of a thread. */
+const key = (app: App, ref: ThreadRef) =>
+  `${ref.environmentId}:${ref.threadId}:${diffOf(app)?.where.repository ?? ""}`;
 
 const commit = (after: After) =>
   withGit(unavailable("commit"), (app, ref, repository) => {
@@ -64,7 +67,10 @@ const commit = (after: After) =>
     const working = page?.source().kind === "working" ? page : null;
     // Nobody commits what they have not had before their eyes.
     if (!page) openDiff(app, ref, { kind: "working" });
-    else if (!working) page.show({ kind: "working" });
+    else if (!working) {
+      const { repository: other } = page.where;
+      page.show({ kind: "working", ...(other !== undefined && { repository: other }) });
+    }
     const files = working?.included() ?? null;
     if (files?.length === 0) {
       app.fail("Every file was taken out. v takes one in again.");
@@ -72,7 +78,7 @@ const commit = (after: After) =>
     }
     return until((close) =>
       openCommit(app, {
-        key: key(ref),
+        key: key(app, ref),
         repository,
         files,
         counts: working?.counts() ?? {
@@ -111,7 +117,8 @@ const createPullRequest = withGit(
     state.pullRequest?.state === "open"
       ? `There is one already: #${state.pullRequest.number} ${state.pullRequest.title}`
       : unavailable("create_pr")(state),
-  (app, ref, repository) => until((close) => openPullRequest(app, key(ref), repository, close)),
+  (app, ref, repository) =>
+    until((close) => openPullRequest(app, key(app, ref), repository, close)),
 );
 
 export const gitActions: ReadonlyArray<Action> = [
@@ -181,7 +188,8 @@ export const gitActions: ReadonlyArray<Action> = [
     name: "Switch branch",
     terms: ["checkout", "create branch", "new branch", "git"],
     on: "diff",
-    when: possible(() => null),
+    when: (app) =>
+      diffOf(app)?.where.repository === undefined ? possible(() => null)(app) : OWN_ONLY,
     run: withGit(
       () => null,
       (app, ref, repository) => until((close) => openSwitch(app, ref, repository, close)),

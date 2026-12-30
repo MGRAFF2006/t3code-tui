@@ -10,7 +10,7 @@ import type { LineState } from "../ui/blocks/line.ts";
 import type { SheetRow } from "../ui/blocks/sheet.ts";
 import type { MessageId } from "@t3tools/contracts/baseSchemas";
 import type { Line, Span, Surface } from "../ui/types.ts";
-import type { Overview, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
+import type { Overview, Project, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
 import type { Settings } from "./settings.ts";
 
 /** Time from outside, so that tests decide when it passes. */
@@ -149,6 +149,8 @@ export interface Page {
     readonly model: ModelSelection;
     readonly runtimeMode?: RuntimeMode;
   } | null;
+  /** A project that was just added, for a page that waits for one. */
+  readonly takesProject?: (project: Project) => void;
   /** What is over the count at the top right, such as `offline`. */
   readonly corner?: () => ReadonlyArray<Span> | null;
   /** Left of that count, and the first to go when room is short: the machine. */

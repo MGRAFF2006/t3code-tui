@@ -27,7 +27,7 @@ export function browse(app: App, url: string | null): void {
   }
   const command = opener();
   if (command === null) {
-    app.copy(url, "Link");
+    app.copy(url, "No browser here, link");
     return;
   }
   const child = NodeChildProcess.spawn(command, [url], { detached: true, stdio: "ignore" });

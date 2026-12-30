@@ -1,5 +1,6 @@
 /** What a diff can show, by name, and the pick that changes it. */
 import type { Commit, DiffSource } from "../../client/areas/diffs/types.ts";
+import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { Entry, OpenThread } from "../../client/types.ts";
 import { padded, QUIET } from "../../ui/blocks/text.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
@@ -61,7 +62,11 @@ export function pickSource(
     /** Repositories of the diff that is open, when there are several. */
     readonly repositories: () => ReadonlyArray<string>;
     readonly repository: string | null;
+    /** The thread's own folder is one. */
     readonly isRepository: boolean;
+    /** The repository this page is about, when it is one of the others. */
+    readonly folder: string | undefined;
+    readonly others: ReadonlyArray<Repository>;
     readonly choose: (source: DiffSource) => void;
     readonly chooseRepository: (name: string | null) => void;
     readonly chooseBranch: () => void;
@@ -131,9 +136,14 @@ export function pickSource(
               "Git",
               "Uncommitted",
               { kind: "working" },
-              files === null ? {} : { note: count(files, "file") },
+              files === null || input.folder !== undefined ? {} : { note: count(files, "file") },
             ),
             of("Git", "Against the main branch", { kind: "branch", base: null }),
+          ]
+        : []),
+      // The machine only lists the branches of the thread's own folder.
+      ...(input.isRepository && input.folder === undefined
+        ? [
             {
               group: "Git",
               label: "Against another branch",
@@ -143,11 +153,24 @@ export function pickSource(
             },
           ]
         : []),
+      ...input.others.flatMap(({ name, folder: repository }) => [
+        of(
+          name,
+          "Uncommitted",
+          { kind: "working", repository },
+          files === null || input.folder !== repository ? {} : { note: count(files, "file") },
+        ),
+        of(name, "Against the main branch", { kind: "branch", base: null, repository }),
+      ]),
       ...input.commits().map((commit) =>
         of(
           "Commits",
           `${commit.sha.slice(0, 7)} ${commit.subject}`,
-          { kind: "commit", sha: commit.sha },
+          {
+            kind: "commit",
+            sha: commit.sha,
+            ...(input.folder !== undefined && { repository: input.folder }),
+          },
           {
             right: age(commit.committedAt, at),
           },
