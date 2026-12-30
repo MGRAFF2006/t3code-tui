@@ -264,7 +264,40 @@ describe("the queue", () => {
     expect(test.screen.text()).not.toContain("Later this");
     await test.play("<escape><ctrl+z>");
     await test.pass(100);
-    expect(test.screen.text()).toMatch(/Later this +queued/u);
+    expect(test.screen.text()).toContain("❯ Later this");
+    expect(test.screen.text()).not.toMatch(/Later this +queued/u);
+    expect(hints(test)).toContain("Back in the box, not sent.");
+  });
+
+  it("never starts the agent by an undo, and keeps what stands in the box", async () => {
+    for (const draft of ["", "half a thought"]) {
+      const test = createTestApp();
+      await test.play("<ctrl+k>golden<enter>", "Go on<enter>", "Later this ");
+      await test.send({ type: "paste", text: "/tmp/foto.png" });
+      await test.play("<enter>", draft, "<ctrl+c><ctrl+c>");
+      await test.pass(100);
+      const thread = () => test.client.open(test.app.page().thread!()!).get();
+      const said = thread().entries.filter(({ kind }) => kind === "message").length;
+      expect(thread().queuePaused).toBe(true);
+      await test.play("<escape>", "G", "x");
+      await test.pass(100);
+      expect(hints(test)).toContain("Removed. ^Z undoes");
+      await test.play("<ctrl+z>");
+      await test.pass(100);
+      expect(thread().running).toBe(false);
+      expect(thread().entries.filter(({ kind }) => kind === "message")).toHaveLength(said);
+      expect(thread().entries.some(({ kind }) => kind === "queued")).toBe(false);
+      if (draft === "") {
+        expect(hints(test)).toContain("Back in the box, not sent.");
+        expect(test.screen.text()).toMatch(/❯ \[Image 1: foto\.png.*\] Later this/u);
+        continue;
+      }
+      expect(hints(test)).toContain("Put aside, not sent.");
+      expect(test.screen.text()).toContain("❯ half a thought");
+      expect(test.client.stash.get()).toMatchObject([
+        { text: expect.stringContaining("Later this"), attachments: [{ name: "foto.png" }] },
+      ]);
+    }
   });
 
   it("puts one message before another", async () => {

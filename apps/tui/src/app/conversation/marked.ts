@@ -1,5 +1,5 @@
 /** What can be done with the marked thing: open, answer, change, remove, copy. */
-import type { Entry } from "../../client/types.ts";
+import type { Entry, Result } from "../../client/types.ts";
 import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
 import { clockTime, count } from "../format.ts";
@@ -25,20 +25,48 @@ export function editQueued(desk: Desk, entry: EntryOf<"queued">, back: "read" | 
   desk.go("write");
 }
 
-export function removeQueued({ app, handle }: Desk, entry: EntryOf<"queued">): void {
-  void app.act(
-    () => handle.cancelQueued(entry.key),
-    // Its files are gone with it, so half of it would come back.
-    entry.attachments.length > 0
-      ? { say: "Removed." }
-      : {
-          say: "Removed. ^Z undoes",
-          undo: async () => {
-            const back = await handle.send(entry.text, "queue");
-            return back.ok ? { ok: true } : back;
-          },
-        },
-  );
+/**
+ * Its undo never sends it again: the turn could be over by then, and that would start the agent. It goes back to where it
+ * was written, with its files, or to what was put aside when something else stands there.
+ */
+export function removeQueued({ app, handle, ref }: Desk, entry: EntryOf<"queued">): void {
+  let files: ReadonlyArray<{ readonly name: string; readonly bytes: Uint8Array }> = [];
+  const remove = async (): Promise<Result> => {
+    // Once it is removed nobody has them any more.
+    const read = await Promise.all(
+      entry.attachments.map((file) => app.client.attachmentBytes(ref.environmentId, file)),
+    );
+    files = read.flatMap((file, index) =>
+      file.ok ? [{ name: entry.attachments[index]!.name, bytes: file.bytes }] : [],
+    );
+    return handle.cancelQueued(entry.key);
+  };
+  const bringBack = async (): Promise<Result> => {
+    // The page may be closed by now.
+    const open = app.client.open(ref);
+    try {
+      const { draft } = open;
+      const isFree = draft.get() === "" && draft.attachments.get().length === 0;
+      const box = isFree ? draft : open.queuedBox(entry.key);
+      box.set(entry.text);
+      let lost = entry.attachments.length - files.length;
+      for (const file of files) if (!(await box.attach(file)).ok) lost += 1;
+      if (!isFree) {
+        const aside = await app.client.stashDraft(box, ref.environmentId);
+        if (!aside.ok) return aside;
+      }
+      const where = isFree
+        ? "Back in the box, not sent."
+        : "Put aside, not sent. ^S in an empty box brings it back.";
+      const missing = lost > 0 ? ` ${count(lost, "file")} could not be brought back.` : "";
+      // After the general words for an undo.
+      app.clock.later(0, () => app.say(`${where}${missing}`));
+      return { ok: true };
+    } finally {
+      open.close();
+    }
+  };
+  void app.act(remove, { say: "Removed. ^Z undoes", undo: bringBack });
 }
 
 function nameOf(item: Item): string {
