@@ -57,6 +57,33 @@ Loaded on the main thread after the first paint, it blocks typing for 215 ms und
 worker thread the slowest key takes 8 and 7 ms. Everything together (Bun, worker): paint 18 ms, threads 332 ms, 99 MB.
 It also needs `initializeGT()` from `gt-i18n` before it starts, which the old client did not have to do.
 
+## The real program
+
+2026-12-30, the committed program as `scripts/build` makes it, against a real server on a quiet box (4 cores, load 0.6)
+with the replayed agent writing. 120x40, warm. Script: [`bench/program.py`](../bench/program.py), 300 keys per row.
+Next to it `ui/measure.ts`: only the drawing layer with the same conversation, without a client.
+Targets: first paint 40 ms, key to output 4 ms.
+
+| | Program, 201 messages | Program, 2,001 | Drawing layer, 200 | Drawing layer, 2,000 |
+| --- | --- | --- | --- | --- |
+| First paint, median and p95 (ms) | 33, 55 | 28, 44 | 30, 53 | 39, 54 |
+| Named thread readable (ms) | 553 | 392 | | |
+| Key to output while streaming, median, p95, p99 (ms) | 1.8, 3.4, 4.3 | 1.7, 2.7, 3.5 | 1.2, 2.5, 3.2 | 1.0, 2.0, 4.0 |
+| Key to output, idle, median, p95, p99 (ms) | 2.0, 3.5, 4.4 | 2.0, 4.0, 5.4 | | |
+| CPU streaming / idle (%) | 2.8 / 2.1 | 3.8 / 1.8 | 3.2 / 0.2 | 5.9 / 0.2 |
+| Memory idle / streaming, RSS (MB) | 133 / 158 | 132 / 156 | 37 / 52 | 40 / 53 |
+
+Medians and the p95 of the keys meet the targets. **The p95 of the first paint does not** (44 to 55 ms), nor does the drawing
+layer alone: it varies between runs by about as much as it misses, so most of it is starting the process.
+
+- The first paint is the list of threads from the last visit. The first run had 41 and 45 ms, because one file of the whole program was
+  read before anything was drawn. `splitting` in the build leaves pages, client and emulator for later.
+- A thread named at the start waits for the connection (0.4 to 0.55 s), not for the drawing. Two runs, one each, so the
+  difference between them says nothing about length.
+- The idle CPU covers the first 14 seconds, in which the client still catches up. Later it is 0.3 to 0.6 %: Bun's garbage
+  collector and the check of the database lock, each once a second. Nothing is written to the terminal while idle.
+- The extra 95 MB over the drawing layer are the client in its worker, as measured above.
+
 ## Protocols
 
 | | Own | OpenTUI | Ink | ratatui |
