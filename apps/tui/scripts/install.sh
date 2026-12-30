@@ -7,6 +7,7 @@ set -eu
 
 repository=MGRAFF2006/t3code-tui
 temporary=
+why=
 
 say() { for sentence in "$@"; do printf '%s\n' "$sentence"; done; }
 fail() {
@@ -18,17 +19,39 @@ fail() {
 has() { command -v "$1" >/dev/null 2>&1; }
 clean() { [ -z "$temporary" ] || rm -rf "$temporary"; }
 
-# fetch ADDRESS FILE [show]: shows progress only for the big file, and only to a person.
+# fetch ADDRESS FILE [show]: shows progress only for the big file, and only to a person. Says in $why what went wrong.
+# GitHub refuses now and then for a moment, so that and a lost connection are tried again. What is not there stays so.
 fetch() {
-  if has curl; then
-    if [ "${3-}" = show ] && [ -t 2 ]; then
-      curl -fL --connect-timeout 15 --retry 2 --progress-bar -o "$2" "$1"
+  for pause in 1 3 5 0; do
+    code=
+    status=0
+    if has curl; then
+      if [ "${3-}" = show ] && [ -t 2 ]; then
+        code=$(curl -fL --connect-timeout 15 --progress-bar -w '%{http_code}' -o "$2" "$1") || status=$?
+      else
+        code=$(curl -fsL --connect-timeout 15 -w '%{http_code}' -o "$2" "$1") || status=$?
+      fi
+      # Only of what a server or the way to it can do. A full disk is no better a second later.
+      case "$status" in 0) return 0 ;; 5 | 6 | 7 | 16 | 18 | 28 | 35 | 52 | 55 | 56 | 92) code=000 ;; 22) ;; *) code=no ;; esac
     else
-      curl -fsSL --connect-timeout 15 --retry 2 -o "$2" "$1"
+      wget -nv -T 30 -t 1 -O "$2" "$1" 2>"$temporary/said" || status=$?
+      [ "$status" != 0 ] || return 0
+      # `ERROR 503: ` or, on small systems, `HTTP/1.1 503 `
+      code=$(sed -n 's/.*ERROR \([0-9]\{3\}\):.*/\1/p; s/.*HTTP\/[0-9.]* \([0-9]\{3\}\).*/\1/p' "$temporary/said" | tail -n 1)
+      [ "$status" != 3 ] || code=no
     fi
-  else
-    wget -q -T 30 -t 3 -O "$2" "$1"
-  fi
+    case "$code" in
+      '' | 000) why="GitHub did not answer. Are you online?" ;;
+      403 | 429) why="GitHub refused with $code. It allows only 60 questions an hour." ;;
+      no) why="the file could not be written. Is the disk full?" ;;
+      *) why="GitHub answered with $code." ;;
+    esac
+    case "$code" in '' | 000 | 408 | 429 | 5??) ;; *) return 1 ;; esac
+    [ "$pause" != 0 ] || return 1
+    case "$code" in '' | 000) short="No answer" ;; *) short="GitHub answered with $code" ;; esac
+    printf '%s. Trying again in %s s.\n' "$short" "$pause" >&2
+    sleep "$pause"
+  done
 }
 
 platform() {
@@ -122,7 +145,7 @@ main() {
   trap 'exit 143' TERM HUP
 
   fetch "$api/repos/$repository/releases?per_page=30" "$temporary/releases" ||
-    fail "GitHub did not answer. Are you online? It also refuses more than 60 questions an hour." "Nothing was changed."
+    fail "$why" "Nothing was changed."
   tag=$(newest "$temporary/releases")
   [ -n "$tag" ] || fail "there is no release yet at https://github.com/$repository/releases."
   version=${tag#tui-v}
@@ -140,9 +163,9 @@ main() {
     say "t3-tui $version is already the newest."
   else
     say "Getting t3-tui $version for $system"
-    fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" || fail "its checksums could not be loaded." "Nothing was changed."
+    fetch "$from/SHA256SUMS" "$temporary/SHA256SUMS" || fail "its checksums could not be loaded. $why" "Nothing was changed."
     fetch "$from/$file" "$temporary/$file" show ||
-      fail "$file could not be loaded completely." "Nothing was changed. Try again."
+      fail "$file could not be loaded completely. $why" "Nothing was changed. Try again."
     checked "$temporary" "$file"
     gzip -dc "$temporary/$file" >"$temporary/t3-tui" ||
       fail "the file could not be unpacked. Is the disk full?" "Nothing was changed."
