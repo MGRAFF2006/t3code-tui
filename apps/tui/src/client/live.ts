@@ -95,11 +95,14 @@ export function startLive(
     timer.unref?.();
     wake = { at, timer };
   };
+  const unsentAtom = Atom.make(outbox.get()).pipe(Atom.keepAlive);
+  stops.push(outbox.subscribe(() => registry.set(unsentAtom, outbox.get())));
   const settled = createSettled(atoms, registry);
   const { overviewAtom, searchable } = createOverviewAtom({
     atoms,
     listedAtom: settled.listedAtom,
     clockAtom,
+    unsentAtom,
     onNextWake,
     initial: overview.get(),
     localId: () => environmentIdOf(t3Home(home)),

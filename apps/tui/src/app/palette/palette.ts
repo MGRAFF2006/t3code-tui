@@ -2,6 +2,7 @@
 import type { Search, SearchHit } from "../../client/areas/search/types.ts";
 import type { ThreadRow } from "../../client/types.ts";
 import { matching } from "../matching.ts";
+import { matches } from "../threads/rows.ts";
 import { stateIcon, stateOf } from "../threads/state.ts";
 import { age } from "../format.ts";
 import type { Action, App, PickRow } from "../types.ts";
@@ -130,8 +131,14 @@ export function openPalette(app: App, text = ""): void {
     const first = ranked
       .filter((action) => app.table.nameOf(action).toLowerCase().startsWith(start))
       .slice(0, FIRST_COMMANDS);
+    // The machines do not know these, so they do not find them.
+    const unsent = app
+      .overview()
+      .threads.filter((row) => row.unsent && matches(row, query, app.overview()))
+      .map((row) => threadRow(app, { row, snippet: null, messageId: null }, query));
     const rows = [
       ...first.map((action) => commandRow(app, action)),
+      ...unsent,
       ...hits.filter((hit) => hit.snippet === null).map((hit) => threadRow(app, hit, query)),
       ...ranked
         .filter((action) => !first.includes(action))

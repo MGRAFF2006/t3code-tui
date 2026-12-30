@@ -36,6 +36,7 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { ListedAtom } from "./areas/settled/live.ts";
+import type { OutboxEntry } from "./outbox.ts";
 import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
@@ -81,6 +82,8 @@ export function createOverviewAtom(input: {
   readonly atoms: Atoms;
   /** Bumped when a snooze ends. */
   readonly clockAtom: Atom.Atom<number>;
+  /** Messages that wait on this computer. */
+  readonly unsentAtom: Atom.Atom<ReadonlyArray<OutboxEntry>>;
   readonly onNextWake: (at: string | null) => void;
   readonly initial: Overview;
   /** The id of this computer's own server, once it has one. */
@@ -143,6 +146,9 @@ export function createOverviewAtom(input: {
       throw new Error("There are no threads yet.");
     },
   };
+
+  /** Threads whose first message left, until their machine tells of them. Without it their row would be gone for a moment. */
+  const leaving = new Map<string, ThreadRow>();
 
   const overviewAtom = Atom.make((get): Overview => {
     get(input.clockAtom);
@@ -298,6 +304,7 @@ export function createOverviewAtom(input: {
           thread.source.latestRunStopRequested !== true &&
           thread.source.activeRunId === null &&
           (thread.source.activityRunStatus ?? null) === null,
+        unsent: false,
         // The other clients keep this rule in their apps; client-runtime only has the shell field.
         planReady:
           status === "ready" &&
@@ -330,6 +337,62 @@ export function createOverviewAtom(input: {
               : null,
       };
     };
+    const known = new Set(shells.map((thread) => `${thread.environmentId}:${thread.id}`));
+    /** Threads that begin with a message still waiting here. Their machine has no row for them. */
+    const waitingHere = get(input.unsentAtom).flatMap((entry): ReadonlyArray<ThreadRow> => {
+      const { start } = entry;
+      const environmentId = entry.environmentId as EnvironmentId;
+      const key = `${environmentId}:${entry.threadId}`;
+      if (start === null || known.has(key) || !labels.has(environmentId)) return [];
+      const model = entry.modelSelection as ThreadRow["model"];
+      const at = time(entry.createdAt) ?? 0;
+      const row: ThreadRow = {
+        ref: { environmentId, threadId: entry.threadId as ThreadRow["ref"]["threadId"] },
+        key,
+        title: start.title,
+        projectId: start.projectId as ThreadRow["projectId"],
+        projectTitle: projectTitles.get(`${environmentId}:${start.projectId}`) ?? "",
+        hostLabel: labels.get(environmentId) ?? "",
+        status: entry.problem === null ? "ready" : "failed",
+        moves: { up: false, down: false },
+        titleRunning: false,
+        autoSettle: true,
+        group: null,
+        tags: [],
+        link: null,
+        paused: false,
+        cutOff: false,
+        unsent: true,
+        planReady: false,
+        unread: false,
+        woke: false,
+        pinned: false,
+        shelf: "active",
+        snoozedUntil: null,
+        terminalRunning: false,
+        hasDraft: false,
+        branch: start.folder?.branch ?? start.worktree?.baseBranch ?? null,
+        worktree: start.folder?.worktreePath ?? null,
+        forkedFrom: null,
+        model,
+        modelLabel: modelLabel(get(atoms.server.providersValueAtom(environmentId)) ?? [], model),
+        updatedAt: at,
+        runningSince: null,
+      };
+      // Only one that left and was not refused goes on without its message here. Every other one was dropped.
+      if (entry.attempted && entry.problem === null)
+        leaving.set(key, { ...row, unsent: false, status: "preparing" });
+      else leaving.delete(key);
+      return [row];
+    });
+    const here = new Set(waitingHere.map(({ key }) => key));
+    for (const key of leaving.keys()) if (known.has(key)) leaving.delete(key);
+    const unsent = [
+      ...waitingHere,
+      ...[...leaving.values()].filter(
+        ({ key, ref }) => !here.has(key) && labels.has(ref.environmentId),
+      ),
+    ];
     const shelves = new Map<EnvironmentThreadShell, ThreadRow["shelf"]>([
       ...list.snoozedThreads.map((thread) => [thread, "snoozed"] as const),
       ...list.settledThreads.map((thread) => [thread, "settled"] as const),
@@ -361,6 +424,7 @@ export function createOverviewAtom(input: {
             shown.threads,
             [
               ...list.pinnedThreads.map((thread) => row(thread, "active", true)),
+              ...unsent.toReversed(),
               ...list.activeThreads.map((thread) => row(thread, "active", false)),
               ...list.snoozedThreads.map((thread) => row(thread, "snoozed", false)),
               ...list.settledThreads

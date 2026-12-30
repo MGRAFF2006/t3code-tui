@@ -166,6 +166,7 @@ function entry(
       terminalRunning: false,
       paused: false,
       cutOff: false,
+      unsent: false,
       hasDraft: false,
       branch: null,
       worktree: null,

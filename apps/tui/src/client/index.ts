@@ -72,6 +72,7 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
         terminalRunning: false,
         // Written by a version that did not know it yet.
         cutOff: row.cutOff ?? false,
+        unsent: row.unsent ?? false,
       })),
     };
   } catch {

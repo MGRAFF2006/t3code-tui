@@ -82,3 +82,24 @@ it("n goes to the working ones when they are out of sight, and p back", async ()
   await test.play("p");
   expect(marked()).toContain("Thread 0");
 });
+
+it("shows and finds a thread that waits on this computer, also while its machine is away", async () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const away = all.hosts.find(({ phase }) => phase !== "connected")!;
+  const usual = all.threads.find(({ ref }) => ref.environmentId === away.environmentId)!;
+  const unsent: ThreadRow = {
+    ...usual,
+    ref: { ...usual.ref, threadId: "waits" as ThreadRow["ref"]["threadId"] },
+    key: `${away.environmentId}:waits`,
+    title: "Count the mats",
+    status: "ready",
+    shelf: "active",
+    unsent: true,
+  };
+  const overview = createSignal({ ...all, threads: [unsent, ...all.threads] });
+  const test = createTestApp({ client: { ...client, overview }, size: [80, 24] });
+  expect(test.screen.text()).toMatch(/✎ Count the mats +Not sent yet/u);
+  await test.play("<ctrl+k>mats");
+  expect(test.screen.text()).toMatch(/▎✎ Count the mats/u);
+});

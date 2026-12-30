@@ -466,6 +466,7 @@ export function createFakeClient(
         terminalRunning: false,
         paused: false,
         cutOff: false,
+        unsent: false,
         ...PLAIN,
         hasDraft: false,
         branch:
