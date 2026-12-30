@@ -20,6 +20,8 @@ export interface Notice {
 export interface Feedback {
   readonly notice: () => Notice | null;
   readonly show: (notice: Partial<Notice> & Pick<Notice, "text" | "kind">) => void;
+  /** This sentence stands there now. */
+  readonly says: (text: string) => boolean;
   readonly clear: () => void;
 }
 
@@ -33,6 +35,7 @@ export function createFeedback(clock: Clock, redraw: () => void): Feedback {
   };
   return {
     notice: () => current,
+    says: (text) => current?.text === withoutNumbers(text),
     clear,
     show: (notice) => {
       clear();

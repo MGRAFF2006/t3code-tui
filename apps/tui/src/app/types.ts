@@ -414,6 +414,8 @@ export interface App {
 
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
+  /** Takes this sentence away if it still stands there, because it is not true any more. */
+  readonly unsay: (text: string) => void;
   /** Said once nothing else stands there and nobody is in the middle of something. */
   readonly whenQuiet: (text: string) => void;
   /** Stands in the title of the window before everything else, for what must be seen from elsewhere. null: over. */

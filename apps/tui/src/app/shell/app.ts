@@ -324,6 +324,11 @@ export function createApp(options: AppOptions): RunningApp {
       if (text.includes("^Z")) undo.name(text);
       feedback.show({ text, kind: "said" });
     },
+    unsay: (text) => {
+      if (!feedback.says(text)) return;
+      feedback.clear();
+      redraw();
+    },
     fail: (text, retry, does = "tries again") =>
       feedback.show({ text, kind: "failed", run: retry ?? null, does }),
     idleFor: () => clock.now() - usedAt,

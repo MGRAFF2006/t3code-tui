@@ -43,6 +43,8 @@ export function createQueuedEdit(
   const saved = new Map<string, { readonly old: string; readonly now: string }>();
   let left: ReadonlyArray<string> | null = null;
   let said = "";
+  /** Said while the machine was away. */
+  let kept: string | null = null;
   let untold: (() => void) | null = null;
   let endedAt = -Infinity;
 
@@ -113,6 +115,10 @@ export function createQueuedEdit(
 
   const follow = (): boolean => {
     const { loading, entries } = handle.get();
+    if (kept !== null && !desk.away()) {
+      app.unsay(kept);
+      kept = null;
+    }
     if (loading || entries.length === 0) return false;
     if (left === null && (!desk.away() || handle.editsLeft().every((key) => waiting(key)))) {
       left = handle.editsLeft();
@@ -205,7 +211,7 @@ export function createQueuedEdit(
         if (isWaiting)
           app.fail(
             desk.away()
-              ? `${desk.host()?.label ?? "The machine"} is not connected. Your change is still in the box.`
+              ? (kept = `${desk.host()?.label ?? "The machine"} is not connected. Your change is still in the box.`)
               : result.message,
           );
       });

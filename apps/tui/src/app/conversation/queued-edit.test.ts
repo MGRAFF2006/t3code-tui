@@ -135,6 +135,26 @@ describe("an edit of a message that leaves the queue", () => {
     expect(test.screen.text()).not.toContain("Edit the queued message");
   });
 
+  it("does not say any more that the machine is away once it is back", async () => {
+    const { scene } = open();
+    let isAway = true;
+    const editQueued = async () => ({ ok: !isAway, message: "" }) as never;
+    const test = createTestApp({
+      client: { ...scene.client, open: (ref) => ({ ...scene.client.open(ref), editQueued }) },
+    });
+    await test.play(scene.keys, "<up>", ", and the docs");
+    const home = test.app.overview().hosts[0]!.environmentId;
+    test.client.fake.disconnect(home);
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(said(test)).toContain("Your change is still in the box.");
+    isAway = false;
+    test.client.fake.reconnect(home);
+    await test.pass(100);
+    expect(said(test)).not.toContain("still in the box");
+    expect(test.screen.text()).toContain("❯ Then the tests, and the docs");
+  });
+
   it("goes on after a restart of the page, and is dropped when it was saved after all", async () => {
     const { scene, test, begin } = open();
     await begin();

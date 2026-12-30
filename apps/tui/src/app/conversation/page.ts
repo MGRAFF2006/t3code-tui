@@ -305,6 +305,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       });
     toSecret();
     machine.look();
+    running.look();
     const marked = place.where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     if (place.hasEntries) lookAtChanges();

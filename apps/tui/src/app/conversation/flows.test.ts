@@ -385,6 +385,26 @@ it("stops counting what ran when the machine went away", async () => {
   expect(test.screen.text()).toContain("Reconnecting to homelab-dev");
 });
 
+it("does not say that it stopped once the agent works again", async () => {
+  const you = entry("message", "14:00", { from: "you", text: "Go" });
+  const scene = createScene([you], { thread: { running: true, runningSince: 1 } });
+  const interrupt = async () => ({ ok: true as const });
+  const test = createTestApp({
+    client: { ...scene.client, open: (ref) => ({ ...scene.client.open(ref), interrupt }) },
+  });
+  await test.play(scene.keys, "<ctrl+c><ctrl+c>");
+  await test.pass(100);
+  // T3 says a moment later that nothing runs.
+  scene.change({});
+  expect(hints(test)).toContain("Stopped.");
+  scene.change({ running: false });
+  await test.pass(100);
+  expect(hints(test)).toContain("Stopped.");
+  scene.change({ running: true });
+  await test.pass(100);
+  expect(hints(test)).not.toContain("Stopped.");
+});
+
 it("goes to the first message of all, however many pages that takes, until a key is pressed", async () => {
   for (const stops of [false, true]) {
     const said = (from: number) =>

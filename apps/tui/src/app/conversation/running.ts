@@ -11,12 +11,15 @@ export interface Running {
   readonly goOn: NonNullable<Page["goOn"]>;
   /** The turn that was stopped from here, before T3 says so itself. */
   readonly stopped: () => ArrangeOptions["stopped"];
+  /** After every change of the thread. */
+  readonly look: () => void;
   /** An agent the provider runs by itself is stopped through the thread it belongs to. */
   readonly belongsTo: (agents: Agents) => void;
   readonly close: () => void;
 }
 
 const GO_ON = "Go on.";
+const STOPPED = "Stopped.";
 
 export const lastTurn = ({ handle }: Pick<Desk, "handle">) =>
   handle.get().entries.findLast((entry) => !waits(entry))?.runId ?? null;
@@ -38,6 +41,8 @@ export function createRunning(desk: Desk): Running {
   const { clock } = app;
   let siblings: Agents | null = null;
   let stopped: ArrangeOptions["stopped"] = null;
+  /** "Stopped." was said, and since then the agent was seen at rest. T3 says so a moment later. */
+  let rests: "said" | "seen" | null = null;
 
   return {
     stop: () => {
@@ -87,9 +92,11 @@ export function createRunning(desk: Desk): Running {
         run: () => {
           const runId = lastTurn(desk);
           void app
-            .act(() => handle.interrupt(), { say: "Stopped." })
+            .act(() => handle.interrupt(), { say: STOPPED })
             .then((done) => {
-              if (done) stopped = { runId, from: runningSince, to: clock.now() };
+              if (!done) return;
+              stopped = { runId, from: runningSince, to: clock.now() };
+              rests = "said";
             });
         },
       };
@@ -131,6 +138,14 @@ export function createRunning(desk: Desk): Running {
       };
     },
     stopped: () => stopped,
+    look: () => {
+      if (rests === null) return;
+      if (!handle.get().running) rests = "seen";
+      else if (rests === "seen") {
+        app.unsay(STOPPED);
+        rests = null;
+      }
+    },
     belongsTo: (agents) => {
       siblings = agents;
     },
