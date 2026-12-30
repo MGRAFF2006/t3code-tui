@@ -5,18 +5,14 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { Attachment, Failure } from "../../client/types.ts";
+import type { Attachment, Failure, ThreadHandle } from "../../client/types.ts";
 import { imageCells } from "../../ui/image/images.ts";
 import { pngSize } from "../../ui/image/png.ts";
 import type { App } from "../types.ts";
+import { toolOf } from "./arrange.ts";
 import { browse, openHere } from "../browse.ts";
 
 type Bytes = { readonly ok: true; readonly bytes: Uint8Array } | Failure;
-/** The client can fetch what hangs on a message. It does not offer that yet everywhere. */
-interface Fetches {
-  readonly attachmentBytes?: (environmentId: EnvironmentId, file: Attachment) => Promise<Bytes>;
-}
-
 export type Picture = "loading" | { readonly failed: string } | { readonly png: Uint8Array };
 
 export interface Pictures {
@@ -26,8 +22,7 @@ export interface Pictures {
   readonly enter: (file: Attachment) => void;
   readonly enterWords: (file: Attachment) => string;
   readonly view: (file: Attachment) => void;
-  /** null while files cannot be fetched. */
-  readonly save: ((file: Attachment) => void) | null;
+  readonly save: (file: Attachment) => void;
   readonly cells: (
     png: Uint8Array,
     most: { readonly width: number; readonly height: number },
@@ -82,30 +77,36 @@ async function writeNew(wanted: string, bytes: Uint8Array): Promise<string> {
 export function createPictures(
   app: App,
   environmentId: EnvironmentId,
-  host: { readonly changed: () => void; readonly webUrl: () => string | null },
+  host: {
+    readonly changed: () => void;
+    readonly webUrl: () => string | null;
+    readonly images: ThreadHandle["images"];
+  },
 ): Pictures {
   const open = new Map<string, Picture>();
   let version = 0;
-  const { attachmentBytes } = app.client as Fetches;
   const set = (file: Attachment, picture: Picture | null) => {
     if (picture === null) open.delete(file.id);
     else open.set(file.id, picture);
     version += 1;
     host.changed();
   };
-  const fetchOf = (file: Attachment): Promise<Bytes> =>
-    attachmentBytes?.(environmentId, file) ??
-    Promise.resolve({ ok: false, message: "Files cannot be fetched here yet." });
+  const fetchOf = async (file: Attachment): Promise<Bytes> => {
+    const call = toolOf(file);
+    if (call === null) return app.client.attachmentBytes(environmentId, file);
+    const found = await host.images(call);
+    if (!found.ok) return found;
+    const image = found.images.find(({ name }) => name === file.name) ?? found.images[0];
+    return image
+      ? { ok: true, bytes: image.bytes }
+      : { ok: false, message: "This picture is not kept any more." };
+  };
   const showsHere = (file: Attachment) =>
-    attachmentBytes !== undefined &&
-    file.type === "image" &&
-    file.mimeType === "image/png" &&
-    app.capabilities().images !== null;
+    file.type === "image" && file.mimeType === "image/png" && app.capabilities().images !== null;
 
   const view = (file: Attachment) => {
-    if (attachmentBytes === undefined || !openHere() || !canView(file)) {
-      if (attachmentBytes !== undefined && openHere())
-        app.fail(`${file.name} is not a kind of file to look at. Save it with m.`);
+    if (!openHere() || !canView(file)) {
+      if (openHere()) app.fail(`${file.name} is not a kind of file to look at. Save it with m.`);
       else browse(app, host.webUrl());
       return;
     }
@@ -145,27 +146,24 @@ export function createPictures(
       }
     },
     view,
-    save:
-      attachmentBytes === undefined
-        ? null
-        : (file) =>
-            app.open({
-              kind: "ask",
-              title: `Save ${file.name}`,
-              placeholder: "Where to",
-              text: `~/Downloads/${safeName(file.name)}`,
-              enter: "save",
-              run: (text) => {
-                if (text.trim() === "" || text.trim().endsWith("/")) return "It needs a file name.";
-                void app
-                  .busy(`Fetching ${file.name}`, fetchOf(file))
-                  .then(async (got) => {
-                    if (!got.ok) app.fail(got.message);
-                    else app.say(`Saved as ${await writeNew(home(text), got.bytes)}.`);
-                  })
-                  .catch(() => app.fail(`${text.trim()} could not be written.`));
-                return null;
-              },
-            }),
+    save: (file) =>
+      app.open({
+        kind: "ask",
+        title: `Save ${file.name}`,
+        placeholder: "Where to",
+        text: `~/Downloads/${safeName(file.name)}`,
+        enter: "save",
+        run: (text) => {
+          if (text.trim() === "" || text.trim().endsWith("/")) return "It needs a file name.";
+          void app
+            .busy(`Fetching ${file.name}`, fetchOf(file))
+            .then(async (got) => {
+              if (!got.ok) app.fail(got.message);
+              else app.say(`Saved as ${await writeNew(home(text), got.bytes)}.`);
+            })
+            .catch(() => app.fail(`${text.trim()} could not be written.`));
+          return null;
+        },
+      }),
   };
 }

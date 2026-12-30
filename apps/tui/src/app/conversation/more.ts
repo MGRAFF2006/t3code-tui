@@ -163,10 +163,10 @@ export const moreActions: ReadonlyArray<Action> = [
     terms: ["download", "attachment"],
     where: READ,
     on: "message",
-    when: (app) => itemOf(app)?.kind === "attachment" && deskOf(app)?.pictures.save != null,
+    when: (app) => itemOf(app)?.kind === "attachment",
     run: (app) => {
       const item = itemOf(app);
-      if (item?.kind === "attachment") deskOf(app)?.pictures.save?.(item.file);
+      if (item?.kind === "attachment") deskOf(app)?.pictures.save(item.file);
     },
   },
   {

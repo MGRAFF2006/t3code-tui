@@ -5,7 +5,7 @@ import { firstNew, type News } from "./news.ts";
 
 export type EntryOf<K extends Entry["kind"]> = Extract<Entry, { kind: K }>;
 export type Tool = EntryOf<"tool">;
-export type Holder = EntryOf<"message" | "queued" | "unconfirmed">;
+export type Holder = EntryOf<"message" | "queued" | "unconfirmed" | "tool">;
 export type Subagent = EntryOf<"subagent">;
 
 interface ItemBase {
@@ -118,6 +118,22 @@ const callFor = (entries: ReadonlyArray<Entry>, notice: EntryOf<"notice">) =>
       entry.runId === notice.runId &&
       isSameCall(entry.label, notice.text.replace(DECIDED, "")),
   ) ?? null;
+
+/** A picture an agent looked at, as a file that can be opened like those of messages. */
+const TOOL = "tool:";
+const imageOf = (key: string, path: string): Attachment => {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const kind = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+  return {
+    id: `${TOOL}${key}`,
+    type: "image",
+    name,
+    mimeType: `image/${kind === "jpg" ? "jpeg" : kind}`,
+    sizeBytes: 0,
+  };
+};
+/** The call a picture belongs to, or null for a file of a message. */
+export const toolOf = ({ id }: Attachment) => (id.startsWith(TOOL) ? id.slice(TOOL.length) : null);
 
 export function arrange(
   entries: ReadonlyArray<Entry>,
@@ -256,6 +272,16 @@ export function arrange(
           ...(groupKey !== null && { tight: true, parent: groupKey }),
         });
     }
+    if (entry.kind === "tool" && entry.image !== undefined && items.at(-1)?.key === key)
+      items.push({
+        kind: "attachment",
+        key: `${key}:image`,
+        entry,
+        file: imageOf(entry.key, entry.image),
+        number: 0,
+        tight: true,
+        ...(groupKey !== null && { parent: groupKey }),
+      });
     if (entry.kind === "message" || entry.kind === "queued" || entry.kind === "unconfirmed") {
       const numbers = { image: 0, file: 0 };
       for (const file of entry.attachments) {

@@ -95,6 +95,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const agents = createAgents(client, ref, dataCame);
   const pictures = createPictures(app, ref.environmentId, {
     webUrl: () => handle.get().webUrl,
+    images: handle.images,
     changed: () => {
       const marked = reader.marked();
       if (marked?.kind === "attachment") reader.showWhole(marked.key);
@@ -556,6 +557,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const machine = host();
       if (machine && away() && !machine.signIn)
         return { words: "try now", run: () => client.retry(machine.environmentId) };
+      const failed = box.failedUploads();
+      if (failed !== null) return { words: "upload again", run: failed.retry };
       const { resumable } = handle.get();
       if (resumable === null) return null;
       return {

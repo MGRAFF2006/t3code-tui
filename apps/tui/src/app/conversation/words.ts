@@ -95,46 +95,6 @@ export function groupWords(calls: ReadonlyArray<Entry>): string {
   return text === "" ? "Thinking" : text[0]!.toUpperCase() + text.slice(1);
 }
 
-interface RawItem {
-  readonly type?: string;
-  readonly oldStr?: string;
-  readonly newStr?: string;
-  readonly prompt?: string;
-  readonly result?: string;
-  readonly prose?: string;
-  readonly questions?: ReadonlyArray<{ readonly question: string }>;
-  readonly answers?: Readonly<Record<string, unknown>>;
-}
-
-const signed = (text: string | undefined, sign: string) =>
-  text ? text.split("\n").map((line) => `${sign}${line}`) : [];
-
-/** The client hands over the raw record where T3 has no text for it. Only what a person can read stays. */
-function fromRecord(text: string): string | null {
-  let item: RawItem;
-  try {
-    item = (JSON.parse(text) as { readonly item?: RawItem }).item ?? {};
-  } catch {
-    return text;
-  }
-  const parts = [
-    ...signed(item.oldStr, "-"),
-    ...signed(item.newStr, "+"),
-    ...(item.questions ?? []).map(({ question }) => question),
-    ...Object.values(item.answers ?? {}).map((answer) => `${SAID} ${plainAnswer(answer)}`),
-    ...(item.prompt ? [item.prompt] : []),
-    ...(item.result ? [item.result] : []),
-  ];
-  return parts.length === 0 ? null : parts.join("\n");
-}
-const SAID = "❯";
-const plainAnswer = (answer: unknown): string =>
-  Array.isArray(answer)
-    ? answer.map(plainAnswer).join(", ")
-    : typeof answer === "string"
-      ? answer
-      : JSON.stringify(answer);
-
 /** Text a program printed, as a terminal would have left it. */
 export function printed(text: string): string {
   return NodeUtil.stripVTControlCharacters(text)
@@ -157,13 +117,17 @@ export interface Detail {
 }
 
 export function readDetail(entry: Entry, raw: string | null): Detail | null {
-  const text = raw?.startsWith('{\n  "visibility"') ? fromRecord(raw) : raw;
-  if (text === null) return null;
-  const full = printed(text);
+  if (raw === null) return null;
+  const full = printed(raw);
   if (entry.kind !== "tool")
     return { full, command: null, output: full === "" ? [] : full.split("\n") };
-  // A call is handed over as its input, an empty line, and its output.
-  const call = entry.action === "command" ? /^\$ .*?(?:\n\n|$)/su : /^\{\n.*?\n\}(?:\n\n|$)/su;
+  // A call is handed over as its input, an empty line, and its output. What was read stands in the row already.
+  const call =
+    entry.action === "command"
+      ? /^\$ .*?(?:\n\n|$)/su
+      : entry.action === "read" || entry.action === "search" || entry.action === "web"
+        ? /^.*?\n\n/su
+        : /^$/u;
   const output = full.replace(call, "").replace(/^\n+/u, "");
   const command =
     entry.action === "command" ? (call.exec(full)?.[0].trim().replace(/^\$ /u, "") ?? null) : null;

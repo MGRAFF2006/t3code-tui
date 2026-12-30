@@ -69,6 +69,8 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     };
   }
   const left = (): ReadonlyArray<Span> => {
+    const failed = box.failedUploads();
+    if (failed !== null) return [inked(failed.why, "woke")];
     if (thread.problem) return [inked(thread.problem, "woke")];
     if (backAt !== null && now - backAt < BACK_MS) return [inked("Back", "done")];
     if (requests.current()?.kind === "plan") return [inked("Waiting for you", "needs")];
@@ -191,7 +193,9 @@ export function hintsOf(desk: Desk, acts: MarkedActs, suggests: boolean): Readon
     "box.send",
     ...(needsNewLine && !request ? ["box.newLine"] : []),
     "box.other",
-    ...(desk.away() || handle.get().resumable !== null ? ["app.goOn"] : []),
+    ...(desk.away() || handle.get().resumable !== null || box.failedUploads() !== null
+      ? ["app.goOn"]
+      : []),
     // Then Tab is the way out, and Esc needs no place of its own.
     ...(request
       ? [{ id: "page.other", label: box.isEmpty() ? "answer" : "back to the request" }, "app.stop"]

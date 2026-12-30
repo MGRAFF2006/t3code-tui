@@ -431,7 +431,7 @@ export const held = (): Scene =>
       ...finished().slice(0, -1),
       entry("unconfirmed", "14:06", {
         text: "Zeig die Restzeit auch auf dem großen Display.",
-        problem: "homelab did not answer. Sending again cannot send it twice.",
+        state: "uncertain",
       }),
       entry("queued", "14:07", { text: "Danach bitte die Shido-Anzeige prüfen." }),
       entry("queued", "14:08", { text: "Then update the changelog." }),
@@ -442,7 +442,10 @@ export const held = (): Scene =>
 export const offline = (): Scene =>
   createScene([
     ...finished(),
-    entry("unconfirmed", "14:06", { text: "Zeig die Restzeit auch auf dem großen Display." }),
+    entry("unconfirmed", "14:06", {
+      text: "Zeig die Restzeit auch auf dem großen Display.",
+      state: "waiting",
+    }),
   ]);
 
 export const plan = (): Scene =>

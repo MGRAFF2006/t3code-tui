@@ -107,11 +107,10 @@ export function createView(input: {
 
   const partsNow = (shownNow: Shown): ReadonlyArray<ItemPart> => {
     const { news, awaySince } = shownNow;
-    const away = awaySince !== null;
     const now = awaySince ?? app.clock.now();
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${away}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const by = `${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -129,7 +128,7 @@ export function createView(input: {
       context = {
         now,
         opens,
-        away,
+        machine: app.rowOf(ref)?.hostLabel ?? "The machine",
         waiting: handle.get().requests.length > 0,
         folder: folder(),
         diffKey: diffPage ? app.table.keyOf(diffPage) : null,

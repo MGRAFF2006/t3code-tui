@@ -37,8 +37,8 @@ export interface BlockContext {
   readonly folder: string | null;
   /** Nothing goes on until the person answers. */
   readonly waiting: boolean;
-  /** The machine is not there, so messages wait. */
-  readonly away: boolean;
+  /** What the machine of the thread is called. */
+  readonly machine: string;
   /** The key that opens the changes, once there is a page for them. */
   readonly diffKey: string | null;
   readonly agentOf: (entry: Subagent) => AgentRow | null;
@@ -81,9 +81,16 @@ function attachment(
 ): Block {
   const picture = pictures.of(file);
   return block(key, (width) => {
-    const name = `[${file.type === "image" ? "Image" : "File"} ${number}: ${file.name}]`;
+    const name =
+      number === 0
+        ? `[${file.name}]`
+        : `[${file.type === "image" ? "Image" : "File"} ${number}: ${file.name}]`;
     const lines: Array<Line> = [
-      row(null, [quiet(shorten(name, width - 14))], [quiet(sizeOf(file.sizeBytes))]),
+      row(
+        null,
+        [quiet(shorten(name, width - 14))],
+        file.sizeBytes > 0 ? [quiet(sizeOf(file.sizeBytes))] : undefined,
+      ),
     ];
     if (picture === null) return lines;
     if (picture === "loading") return [...lines, row(null, [quiet("Loading")])];
@@ -160,25 +167,33 @@ function message(
   return opens.level(entry) > 0 ? text : shortened(text, isLong(entry.text));
 }
 
-function unconfirmed(entry: EntryOf<"unconfirmed">, { away }: BlockContext): Block {
-  const waiting = entry.problem === null;
-  const state = !waiting
-    ? inked("not sent", "failed")
-    : away
-      ? inked("not sent yet", "woke")
-      : quiet("sending");
-  const symbol = icon("prompt", waiting && away ? QUIET : { bold: true });
-  if (entry.text.trim() === "" && waiting) return onlyFiles(entry.key, symbol, state);
-  const text = createMarkdown(entry.key, {
-    symbol: icon("prompt", waiting && away ? QUIET : { bold: true }),
-    right: [state],
-    style: { bold: true },
-    breaks: true,
-  });
-  text.update(readableComments(entry.text));
-  return withRows(shortened(text, false), (width) => [
-    ...(entry.problem === null ? [] : paragraph(entry.problem, width, { style: QUIET })),
-  ]);
+function unconfirmed(entry: EntryOf<"unconfirmed">, { machine }: BlockContext): Block {
+  const { key, state, problem } = entry;
+  const says = {
+    sending: quiet("sending"),
+    waiting: inked("not sent yet", "woke"),
+    uncertain: inked("not confirmed", "woke"),
+    refused: inked("not sent", "failed"),
+  }[state];
+  const symbol = icon("prompt", state === "waiting" ? QUIET : { bold: true });
+  const why =
+    problem ??
+    (state === "uncertain"
+      ? `${machine} did not answer. Sending again cannot send it twice.`
+      : null);
+  const text =
+    entry.text.trim() === ""
+      ? onlyFiles(key, symbol, says)
+      : createMarkdown(key, {
+          symbol,
+          right: [says],
+          style: { bold: true },
+          breaks: true,
+        });
+  if ("update" in text) (text as MarkdownBlock).update(readableComments(entry.text));
+  return withRows(shortened(text, false), (width) =>
+    why === null ? [] : paragraph(why, width, { style: QUIET }),
+  );
 }
 
 /** What a call printed, as much of it as is open. */
@@ -212,7 +227,13 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
   if (lines.length === 0) return [...command, ...said("No output")];
   if (/^(?:diff --git |--- |@@ )/u.test(lines[0]!)) {
     const shown = createDiff(entry.key, lines.join("\n"), { split: false }).lines(width);
-    if (shown.length > 0) return [...shown];
+    if (shown.length > 0)
+      return level === 1 && shown.length > 2 * FEW
+        ? [
+            ...shown.slice(0, FEW),
+            ...said(`… ${count(shown.length - FEW, "more line")}, Enter opens them`),
+          ]
+        : [...shown];
   }
   const few = level === 1 && lines.length > FEW;
   // While it runs the news is at the end.
@@ -488,7 +509,7 @@ export function variantOf(item: Item, context: BlockContext): string {
   return `${ownVariant(item, context)}:${context.refused.version()}:${item.kind === "entry" && item.refused === true}`;
 }
 function ownVariant(item: Item, context: BlockContext): string {
-  const { now, opens, away, folder, diffKey } = context;
+  const { now, opens, folder, diffKey } = context;
   const second = Math.floor(now / 1_000);
   if (item.kind === "earlier" || item.kind === "stopped") return "";
   if (item.kind === "new") return age(item.since, now);
@@ -505,7 +526,7 @@ function ownVariant(item: Item, context: BlockContext): string {
   const { entry } = item;
   if (entry.kind === "fold") return `${item.endedAt}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
-  return `${opens.version(entry.key)}:${runs ? second : ""}:${entry.kind === "unconfirmed" ? away : ""}:${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
+  return `${opens.version(entry.key)}:${runs ? second : ""}::${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
 }
 
 export interface Neighbours {

@@ -34,7 +34,7 @@ const DEFAULTS: Defaults = {
   error: { hint: null, retrying: false, more: false },
   notice: { level: "info", thread: null, more: false },
   queued: { attachments: [] },
-  unconfirmed: { attachments: [], problem: null },
+  unconfirmed: { attachments: [], problem: null, state: "sending" },
   elsewhere: {},
 };
 

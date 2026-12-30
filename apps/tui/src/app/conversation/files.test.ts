@@ -12,13 +12,6 @@ import * as scenes from "./scenes.ts";
 
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 const home = (test: TestApp) => test.app.overview().hosts[0]!.environmentId;
-/** One white pixel. */
-const PNG = new Uint8Array(
-  Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
-    "base64",
-  ),
-);
 const picture: Attachment = {
   id: "picture",
   type: "image",
@@ -91,6 +84,18 @@ describe("files", () => {
     expect(test.screen.text()).not.toContain("foto.png");
   });
 
+  it("shows how far an upload is, and tries again with Ctrl+R", async () => {
+    const client = createFakeClient();
+    const test = createTestApp({ client });
+    await test.play("<ctrl+k>member<enter>");
+    client.fake.failNext("upload", "homelab-dev has no room left.");
+    await test.send({ type: "paste", text: "/tmp/foto.png" });
+    expect(test.screen.text()).toContain("[Image 1: foto.png, not uploaded]");
+    expect(test.screen.text()).toContain("homelab-dev has no room left.");
+    await test.play("<ctrl+r>");
+    expect(test.screen.text()).toContain("[Image 1: foto.png]");
+  });
+
   it("picks a file from the folders of this machine", async () => {
     const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "attach-"));
     NodeFS.mkdirSync(NodePath.join(folder, "plans"));
@@ -106,17 +111,10 @@ describe("files", () => {
   });
 
   it("shows a picture in place where the terminal can, and copies the link over SSH", async () => {
-    const scene = () => {
-      const made = createScene([
+    const scene = () =>
+      createScene([
         entry("message", "14:00", { from: "you", text: "See this", attachments: [picture] }),
       ]);
-      return {
-        ...made,
-        client: Object.assign(made.client, {
-          attachmentBytes: async () => ({ ok: true as const, bytes: PNG }),
-        }),
-      };
-    };
     const kitty = scene();
     const test = createTestApp({
       client: kitty.client,

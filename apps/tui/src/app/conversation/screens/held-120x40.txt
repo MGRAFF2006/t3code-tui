@@ -31,8 +31,8 @@
                                           │
                                           │   All 41 clock tests pass, and the shortcuts are untouched.
                                           │
-                                          │ ❯ Zeig die Restzeit auch auf dem großen Display.                   not sent
-                                          │   homelab did not answer. Sending again cannot send it twice.
+                                          │ ❯ Zeig die Restzeit auch auf dem großen Display.              not confirmed
+                                          │   homelab-dev did not answer. Sending again cannot send it twice.
                                           │
                                           │▎❯ Danach bitte die Shido-Anzeige prüfen.                             queued
                                           │ ❯ Then update the changelog.                                         queued
@@ -72,10 +72,10 @@ d                                     ddd c
                                           c
                                           c
                                           c
-                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                   llllllll
-                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                                          c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa              bbbbbbbbbbbbb
+                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c
-                                          cmnonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnooooooooooooooooooooooooooooonnnnnno
+                                          clmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmn
                                           c d dddddddddddddddddddddddddd                                         dddddd
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccc ddddddddddddddddddddddddddd
@@ -93,7 +93,6 @@ h  added
 i  removed
 j  keyword
 k  comment
-l  failed
-m  accent on marked
-n  quiet on marked
-o  text on marked
+l  accent on marked
+m  quiet on marked
+n  text on marked

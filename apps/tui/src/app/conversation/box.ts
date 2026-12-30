@@ -16,6 +16,8 @@ import {
   type Piece,
 } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
+import { changePiece } from "../../ui/editor/state.ts";
+import type { Upload } from "../../client/areas/attachments/types.ts";
 import { pastedImage } from "./attach.ts";
 import { withComments } from "./comments.ts";
 
@@ -66,6 +68,8 @@ export interface Box {
   readonly attach: (source: Parameters<Draft["attach"]>[0]) => Promise<boolean>;
   /** The messages Up brings back, oldest first. */
   readonly offerSent: (texts: ReadonlyArray<string>) => void;
+  /** Files that did not get to the machine, to try again. */
+  readonly failedUploads: () => { readonly why: string; readonly retry: () => void } | null;
   readonly rich: () => Rich | null;
   readonly close: () => void;
 }
@@ -74,6 +78,11 @@ const attachmentOf = ({ data }: Piece): string | null =>
   typeof data === "object" && data !== null && "attachment" in data
     ? String(data.attachment)
     : null;
+
+const labelled = (name: string, upload: Upload | undefined) => {
+  if (upload?.state === "uploading") return `[${name}, ${upload.percent} %]`;
+  return upload?.state === "failed" ? `[${name}, not uploaded]` : `[${name}]`;
+};
 
 export function createBox(
   draft: Draft,
@@ -102,17 +111,20 @@ export function createBox(
   const inText = (state: LineState) =>
     new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
 
+  const stateOf = (id: string): Upload | undefined =>
+    mode?.files?.draft.uploads.get()[id] ?? draft.uploads.get()[id];
   const pieceFor = (file: Attachment): Piece => {
     const image = file.type === "image";
     const number =
       1 +
       line.document.pieces.filter(({ kind }) => kind === (image ? "image" : "attachment")).length;
+    const name = `${image ? "Image" : "File"} ${number}: ${file.name}`;
     return {
       id: `attachment:${file.id}`,
       kind: image ? "image" : "attachment",
-      label: `[${image ? "Image" : "File"} ${number}: ${file.name}]`,
+      label: labelled(name, stateOf(file.id)),
       text: "",
-      data: { attachment: file.id },
+      data: { attachment: file.id, name },
     };
   };
   /** Files of the draft that the text does not show yet get their piece where the cursor is. */
@@ -134,6 +146,20 @@ export function createBox(
     }
   };
   const takesFiles = (): Draft | null => (mode === null ? draft : (mode.files?.draft ?? null));
+  /** Says at each file how far it is. Neither undo nor the cursor notices. */
+  const showUploads = () => {
+    for (const { id, data } of line.document.pieces) {
+      const own = data as { readonly attachment?: string; readonly name?: string } | undefined;
+      if (own?.attachment === undefined || own.name === undefined) continue;
+      const label = labelled(own.name, stateOf(own.attachment));
+      const before = line;
+      line = changePiece(line, id, (piece) =>
+        piece.label === label ? piece : { ...piece, label },
+      );
+      if (began === before.document) began = line.document;
+    }
+    host.changed();
+  };
   const store = (text: string) => {
     quiet = true;
     draft.set(text);
@@ -172,6 +198,7 @@ export function createBox(
       }
       host.changed();
     }),
+    draft.uploads.subscribe(showUploads),
     draft.attachments.subscribe(() => {
       showFiles();
       host.changed();
@@ -205,11 +232,14 @@ export function createBox(
         insert(createLine({ multiline: next.kind !== "find" }), documentOf(next.text ?? ""));
       stopMode();
       offered.clear();
-      stopMode =
-        next.files?.draft.attachments.subscribe(() => {
+      const stopsOfMode = next.files && [
+        next.files.draft.attachments.subscribe(() => {
           showFiles();
           host.changed();
-        }) ?? (() => {});
+        }),
+        next.files.draft.uploads.subscribe(showUploads),
+      ];
+      stopMode = () => stopsOfMode?.forEach((stop) => stop());
       showFiles();
       began = line.document;
       host.changed();
@@ -286,6 +316,22 @@ export function createBox(
         return;
       sentTexts = texts;
       if (mode === null) line = withSent(line, texts.map(documentOf));
+    },
+    failedUploads: () => {
+      const from = takesFiles();
+      if (from === null) return null;
+      const states = from.uploads.get();
+      const failed = [...inText(line)].flatMap((id) => {
+        const state = states[id];
+        return state?.state === "failed" ? [{ id, why: state.message }] : [];
+      });
+      if (failed.length === 0) return null;
+      return {
+        why: failed[0]!.why,
+        retry: () => {
+          for (const { id } of failed) from.retryUpload(id);
+        },
+      };
     },
     rich: () => rich,
     close: () => {

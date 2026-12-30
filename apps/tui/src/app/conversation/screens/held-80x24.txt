@@ -15,8 +15,8 @@
 
    All 41 clock tests pass, and the shortcuts are untouched.
 
- ❯ Zeig die Restzeit auch auf dem großen Display.                      not sent
-   homelab did not answer. Sending again cannot send it twice.
+ ❯ Zeig die Restzeit auch auf dem großen Display.                 not confirmed
+   homelab-dev did not answer. Sending again cannot send it twice.
 
 ▎❯ Danach bitte die Shido-Anzeige prüfen.                                queued
  ❯ Then update the changelog.                                            queued
@@ -40,13 +40,13 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
 
 
- a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                      gggggggg
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ggggggggggggg
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 hijiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiij
  b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
 
- kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ ggggggggggggggggggggggggggggggg dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -56,8 +56,7 @@ c  needs bold
 d  rule
 e  keyword
 f  comment
-g  failed
+g  woke
 h  accent on marked
 i  quiet on marked
 j  text on marked
-k  woke

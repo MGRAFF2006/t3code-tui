@@ -1,18 +1,18 @@
 60x15, no cursor
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
-   Golden score, 3 pauses   +0.9 s   0.0 s
 
    All 41 clock tests pass, and the shortcuts are
    untouched.
 
- ❯ Zeig die Restzeit auch auf dem großen Display.  not sent
-   homelab did not answer. Sending again cannot send it
+ ❯ Zeig die Restzeit auch auf dem großen      not confirmed
+   Display.
+   homelab-dev did not answer. Sending again cannot send it
    twice.
 
 ▎❯ Danach bitte die Shido-Anzeige prüfen.            queued
  ❯ Then update the changelog.                        queued
- Stopped. 2 queued messages wait ─────────────── ↑ 29 lines
+ Stopped. 2 queued messages wait ─────────────── ↑ 30 lines
  ❯ A new message starts the queue again too
  ^R resume   Enter send now   Esc threads        ? all keys
 ------------------------------------------------------------
@@ -21,23 +21,22 @@
 
 
 
-
- a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddd
-   cccccccccccccccccccccccccccccccccccccccccccccccccccc
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      ddddddddddddd
+   aaaaaaaa
+   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    cccccc
 
 efgffffffffffffffffffffffffffffffffffffffggggggggggggffffffg
  c cccccccccccccccccccccccccc                        cccccc
- hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh iiiiiiiiiiiiiii cccccccccc
- i cccccccccccccccccccccccccccccccccccccccc
+ ddddddddddddddddddddddddddddddd hhhhhhhhhhhhhhh cccccccccc
+ h cccccccccccccccccccccccccccccccccccccccc
  aaccccccc   aaaaaccccccccc   aaacccccccc        accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
-d  failed
+d  woke
 e  accent on marked
 f  quiet on marked
 g  text on marked
-h  woke
-i  rule
+h  rule
