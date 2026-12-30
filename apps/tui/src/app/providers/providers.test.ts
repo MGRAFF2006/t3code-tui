@@ -1,7 +1,8 @@
-import { afterAll, expect, it, vi } from "vite-plus/test";
+import { afterAll, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp } from "../testing.ts";
+import { soon } from "../testing-soon.ts";
 
 afterAll(serveEmulator());
 
@@ -93,7 +94,7 @@ it("gives the keys to a sign-in program until Ctrl+T, and stops it with Esc", as
   client.fake.signInAsks({ kind: "terminal", output: "Which account?\r\n> " });
   const test = createTestApp({ client });
   await test.play(OPEN, "jj", "<enter>");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(10);
     expect(test.screen.text()).toContain("Which account?");
   });

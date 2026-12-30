@@ -1,6 +1,7 @@
 /** Secrets out of a source, for the agent without being asked, and a key that was pasted by mistake. */
-import { expect, it, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import { createTestApp } from "../testing.ts";
+import { soon } from "../testing-soon.ts";
 
 const golden = async () => {
   const test = createTestApp({ size: [120, 40] });
@@ -36,7 +37,7 @@ it("notices a pasted key and turns it into a secret, which Ctrl+Z does not bring
   const { test, draft } = await golden();
   await test.play("Take ");
   await test.send({ type: "paste", text: KEY });
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(10);
     expect(test.screen.text()).toContain("This looks like a key.");
   });
@@ -56,13 +57,13 @@ it("takes every pasted key out, also of a folded paste and where it stands twice
     text: [...rows, `GITHUB_TOKEN=${KEY}`, `OTHER_TOKEN=${OTHER}`, `AGAIN=${KEY}`].join("\n"),
   });
   for (const key of [KEY, OTHER]) {
-    await vi.waitFor(async () => {
+    await soon(async () => {
       await test.pass(10);
       expect(test.screen.text()).toContain("This looks like a key.");
     });
     expect(draft()).toContain(key);
     await test.play("<ctrl+k>", "<enter>", "<enter>");
-    await vi.waitFor(async () => {
+    await soon(async () => {
       await test.pass(10);
       expect(draft()).not.toContain(key);
     });

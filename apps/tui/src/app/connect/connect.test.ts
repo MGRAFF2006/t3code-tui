@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import { askWhenListed } from "../preferences/symbols.ts";
 import { createTestApp } from "../testing.ts";
+import { soon } from "../testing-soon.ts";
 
 const away = (how: "answers" | "silent", size: [number, number] = [80, 24]) => {
   const client = createFakeClient({ away: how });
@@ -89,7 +90,7 @@ it("Esc ends the search for a machine, and its failure takes no keys from somebo
   await test.play("a<enter>");
   await test.pass(500);
   await test.play("<down>");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await settled();
     expect(text()).toContain("could not be connected");
   });

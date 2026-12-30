@@ -1,10 +1,11 @@
-import { expect, it, vi } from "@effect/vitest";
+import { expect, it } from "@effect/vitest";
 import { choiceRule } from "./areas/asks/choice.ts";
 import type { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { createFakeClient, type FakeClient } from "./fake.ts";
 import { threadControls } from "./view.ts";
 import { FakeThread } from "./fake-thread.ts";
 import { fakeEntries } from "./fake-data.ts";
+import { soon } from "../app/testing-soon.ts";
 
 const open = (client: FakeClient, title: string) =>
   client.open(client.overview.get().threads.find((row) => row.title.startsWith(title))!.ref);
@@ -118,7 +119,7 @@ it("tells of a template Codex saved, and names the file it cites", async () => {
   client.fake.saveTemplate(handle.get().ref);
   const last = () => handle.get().entries.findLast(({ kind }) => kind === "message");
   // The rules for it load with the first message that needs them.
-  await vi.waitFor(() => expect(last()).toHaveProperty("templates"), 10_000);
+  await soon(() => expect(last()).toHaveProperty("templates"));
   expect(last()).toMatchObject({
     text: expect.stringMatching(/\[head\.md\][^]*\*\*Club letter\*\*[^]*Document template/u),
     templates: [

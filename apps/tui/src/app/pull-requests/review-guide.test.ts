@@ -1,8 +1,9 @@
 /** The review in the order of its guide, with guides that do not fit the changes. */
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import type { Guide } from "../../client/areas/guide/types.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { byGuide } from "./guide-rows.ts";
+import { soon } from "../testing-soon.ts";
 
 const PULLS = "<ctrl+k>pull requests<enter>";
 const SIZES = [
@@ -68,7 +69,7 @@ describe("a review by its guide", () => {
     expect(test.screen.text()).toContain("your plan");
     await test.play("y");
     await test.pass(5_000);
-    await vi.waitFor(() => expect(guideOf(test, 43).get().guide).not.toBeNull());
+    await soon(() => expect(guideOf(test, 43).get().guide).not.toBeNull());
     await test.pass(0);
     expect(test.screen.text()).toContain("The review guide is ready. o shows it.");
   });
@@ -79,7 +80,7 @@ describe("a guide that could not be written", () => {
     const test = await open([80, 24], "f", "build", "<enter>", "<enter>");
     await test.play("mwrite a review<enter>", "y");
     await test.pass(5_000);
-    await vi.waitFor(() => expect(guideOf(test, 38).get().writingSince).toBeNull());
+    await soon(() => expect(guideOf(test, 38).get().writingSince).toBeNull());
     await test.pass(0);
     expect(test.screen.text()).toContain("The review guide was not written.");
     await test.play("/No review guide", "<escape>", "<enter>");

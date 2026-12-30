@@ -10,6 +10,7 @@ import { asRead } from "./palette/palette.ts";
 import { arrange } from "./conversation/arrange.ts";
 import { openWhenKnown } from "./open-thread.ts";
 import { createTestApp } from "./testing.ts";
+import { soon } from "./testing-soon.ts";
 
 const hints = (test: ReturnType<typeof createTestApp>) =>
   test.screen.row(test.screen.terminal.rows - 1);
@@ -889,7 +890,7 @@ describe("what is typed for a machine stays when it is refused", () => {
     fake.failNext("rename", "This title is taken.", 2);
     await test.play(RENAME, "<ctrl+u>Clock<enter>", "sss<enter>");
     const said = () =>
-      vi.waitFor(async () => {
+      soon(async () => {
         await test.pass(1);
         expect(hints(test) + test.screen.text()).toContain("This title is taken.");
       });

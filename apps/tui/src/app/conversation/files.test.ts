@@ -11,6 +11,7 @@ import { createTestApp, type TestApp } from "../testing.ts";
 import { createScene, entry } from "./scene.ts";
 import * as asks from "./scenes-asks.ts";
 import * as scenes from "./scenes.ts";
+import { soon } from "../testing-soon.ts";
 
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 const home = (test: TestApp) => test.app.overview().hosts[0]!.environmentId;
@@ -72,10 +73,10 @@ it("takes the output of a terminal along, in the form every client reads", async
   const stop = serveEmulator();
   const test = createTestApp();
   await test.play("<ctrl+k>golden<enter>", "why ", "<ctrl+k>attach terminal<enter>");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(0);
     expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\]/u);
-  }, 10_000);
+  });
   await test.play(" so slow?<enter>");
   await test.pass(100);
   expect(test.screen.text()).toMatch(/❯ why \[pnpm dev, lines 1-\d+\] so slow\?/u);
@@ -201,7 +202,7 @@ it("saves a file next to what has its name, and never through a link", async () 
   await test.play(scene.keys, "<escape>", "<ctrl+k>save the file<enter>", "<ctrl+u>");
   await test.send({ type: "paste", text: wanted });
   await test.play("<enter>");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(0);
     expect(NodeFS.readdirSync(folder).toSorted()).toEqual(["foto (2).png", "foto.png", "secret"]);
   });

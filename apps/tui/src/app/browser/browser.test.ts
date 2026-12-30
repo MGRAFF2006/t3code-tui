@@ -1,5 +1,6 @@
-import { expect, it, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
+import { soon } from "../testing-soon.ts";
 
 const OPEN = "<ctrl+k>golden<enter><ctrl+k>browser<enter>";
 const tabsOf = (test: TestApp) => {
@@ -69,7 +70,7 @@ it("asks before it takes a tab from an agent, and puts a picture into the messag
   await test.play("m", "give control<enter>");
   expect(tabsOf(test)[0]?.held).toBe(false);
   await test.play("i");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(0);
     expect(test.screen.text()).toContain("The picture is in your next message.");
   });

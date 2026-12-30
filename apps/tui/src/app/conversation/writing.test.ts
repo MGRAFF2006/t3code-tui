@@ -7,6 +7,7 @@ import { insert } from "../../ui/editor/paste.ts";
 import { createTestApp } from "../testing.ts";
 import { FORMATS } from "./format-text.ts";
 import { at, createScene, entry } from "./scene.ts";
+import { soon } from "../testing-soon.ts";
 
 const lineWith = (text: string, anchor: number, caret: number): LineState => ({
   ...insert(createLine({ multiline: true }), fromText(text)),
@@ -135,7 +136,7 @@ it("opens a pull request that a message names", async () => {
   await test.play(scene.keys, "<escape>");
   expect(test.screen.row(23)).toContain("Enter open the pull request");
   await test.play("<enter>");
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(0);
     expect(test.screen.row(0)).toContain("41");
   });
@@ -211,10 +212,10 @@ it("begins a message with a template that the agent saved, behind what stands th
   test.client.fake.saveTemplate(ref);
   await test.play("For the club.<escape><end>");
   // T3's rules for what Codex writes come with the first such message.
-  await vi.waitFor(async () => {
+  await soon(async () => {
     await test.pass(100);
     expect(test.screen.text()).toContain("Document template");
-  }, 10_000);
+  });
   await test.play("<ctrl+k>use template<enter>");
   await test.pass(100);
   const text = test.client.open(ref).draft.get();

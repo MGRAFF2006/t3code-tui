@@ -5,6 +5,7 @@ import { key, mouse } from "../../ui/testing.ts";
 import { serveEmulator } from "../../ui/emulator/testing.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { findRows } from "./reading.ts";
+import { soon } from "../testing-soon.ts";
 
 let stopServing = () => {};
 beforeAll(() => {
@@ -16,7 +17,7 @@ const keyOf = (name: string) => key(name.replace(/^<|>$/gu, ""));
 const hints = (test: TestApp) => test.screen.row(test.screen.terminal.rows - 1);
 /** The emulator loads outside of the clock of the test. */
 const shows = (test: TestApp, text: string) =>
-  vi.waitFor(async () => {
+  soon(async () => {
     await test.pass(0);
     expect(test.screen.text()).toContain(text);
   });
