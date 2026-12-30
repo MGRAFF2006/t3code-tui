@@ -14,8 +14,8 @@ host name `tuibox`.
   and takes screenshots. Script lines: `key ctrl+k`, `type text`, `sleep 1`, `shot name`, `click X Y`, `move X Y`.
 - The box is shared by several agents (8 cores, 16 GB, about 7 GB of it taken by Boat itself). Use your own directory under
   `~/t/<name>`, your own server and port, no repo-wide checks, and stop what you started.
-- **One heavy job at a time: `~/bin/one COMMAND...`.** Whole test runs, builds and `scripts/smoke` go through it; it waits until the
-  job before is done. Test runs of one or two files do not need it. On 2026-12-30 at 10:29 three at once used up the memory, and
+- **At most two heavy jobs at a time: `~/bin/one COMMAND...`.** Whole test runs, builds and `scripts/smoke` go through it; it waits
+  for a place and for enough memory. Long tries by hand or by script with one server do not belong in it. Test runs of one or two files do not need it. On 2026-12-30 at 10:29 three at once used up the memory, and
   the servers and tmux sessions of everybody ended.
 - `apps/tui/scripts/box-sync NAME` copies this checkout's `apps/tui` into an installed worktree `~/t/NAME` on the box.
   Check there with `cd ~/t/NAME && node_modules/.bin/effect-tsgo vp check apps/tui` (format, lint, types) and `vp test run apps/tui/src/...`.
