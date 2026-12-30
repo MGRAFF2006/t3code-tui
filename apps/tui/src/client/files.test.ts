@@ -5,9 +5,12 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { expect, it, onTestFinished } from "@effect/vitest";
 import { BearerConnectionCredential, CredentialStore } from "@t3tools/client-runtime/connection";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { createAttachmentFiles } from "./attachments.ts";
 import { createDrafts } from "./drafts.ts";
+import { createPicks } from "./picks.ts";
 import * as Storage from "./storage.ts";
 import { openDatabase, openStore } from "./store.ts";
 import { createSignal } from "./signal.ts";
@@ -99,4 +102,27 @@ it("keeps what is typed, forgotten and cleared while another client holds the fi
   expect(next.open("env:thread").get()).toBe("typed under the lock");
   expect(next.of("gone")).toEqual([]);
   expect(next.of("env")).toEqual([{ key: "env:thread", text: "typed under the lock" }]);
+});
+
+it("keeps the chosen model of a thread for every window and after the end, also in a file of an older version", async () => {
+  const state = folder();
+  const ref = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("thread") };
+  const chosen = { instanceId: ProviderInstanceId.make("other"), model: "large" };
+  const older = openStore(state, "1-0");
+  older.database.exec("DROP TABLE picks; PRAGMA user_version = 1;");
+  older.close();
+
+  const first = createPicks(openStore(state, "1-0", 10));
+  const second = createPicks(openStore(state, "1-1", 10));
+  expect(second.get(ref)).toBe(null);
+  const holder = openDatabase(NodePath.join(state, "client.sqlite"));
+  holder.exec("BEGIN IMMEDIATE");
+  first.set(ref, chosen);
+  expect(first.get(ref)).toEqual(chosen);
+  holder.exec("COMMIT");
+  await expect.poll(() => second.get(ref)).toEqual(chosen);
+  expect(createPicks(openStore(state, "1-2")).get(ref)).toEqual(chosen);
+  // Sent from one window, so no other one sends it again.
+  second.set(ref, null);
+  await expect.poll(() => first.get(ref)).toBe(null);
 });

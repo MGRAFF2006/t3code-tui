@@ -60,6 +60,8 @@ export interface ThreadCore {
   readonly refresh: () => void;
   readonly pickedModel: () => ModelSelection | null;
   readonly pickModel: (selection: ModelSelection | null) => void;
+  /** A message went out with this model. Without one it told the person that their choice is gone. */
+  readonly tookModel: (selection: ModelSelection | null) => void;
 }
 
 type Actions = Omit<
@@ -153,7 +155,7 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       draftKey,
     });
     if (!result.ok) return result;
-    if (core.pickedModel() === model) core.pickModel(null);
+    core.tookModel(model);
     return result.state === "delivered" && running && delivery !== "restart"
       ? { ...result, delivery: (await arrival(result.id)) ?? delivery }
       : result;
@@ -380,20 +382,23 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
         startTurn: send(commands.startTurn),
         resumeQueue: send(commands.resumeThreadQueue),
       });
-      if (result._tag === "Success" && core.pickedModel() === model) core.pickModel(null);
+      if (result._tag === "Success") core.tookModel(model);
       return commandResult(result, host(), "The agent could not go on.");
     },
     setModel: async (selection) => {
       const current = projection()?.thread.modelSelection;
       const elsewhere = current !== undefined && current.instanceId !== selection.instanceId;
-      core.pickModel(elsewhere ? selection : null);
-      return elsewhere
-        ? done
-        : run(
-            atoms.commands.setModelSelection,
-            { modelSelection: selection },
-            "The model could not be changed.",
-          );
+      if (elsewhere) {
+        core.pickModel(selection);
+        return done;
+      }
+      const changed = await run(
+        atoms.commands.setModelSelection,
+        { modelSelection: selection },
+        "The model could not be changed.",
+      );
+      if (changed.ok) core.pickModel(null);
+      return changed;
     },
     setRuntimeMode: (runtimeMode) =>
       run(atoms.commands.setRuntimeMode, { runtimeMode }, "The access mode could not be changed."),

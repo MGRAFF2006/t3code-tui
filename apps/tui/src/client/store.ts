@@ -14,7 +14,7 @@ import type { Signal } from "./types.ts";
 const WATCH_MS = 30_000;
 const NOTICED_MS = 50;
 const BUSY_MS = 2_000;
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 /**
  * How long a client stands still for a lock of another one. The keyboard waits with the interface, and everything that
  * T3 sends waits with the worker, so both would rather try again.
@@ -131,6 +131,10 @@ const SCHEMA = `
     text TEXT NOT NULL,
     attachments TEXT NOT NULL,
     at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS picks (
+    key TEXT PRIMARY KEY,
+    selection TEXT NOT NULL
   );
   PRAGMA user_version = ${SCHEMA_VERSION};
 `;
