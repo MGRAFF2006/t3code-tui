@@ -237,16 +237,33 @@ export function wordsOf(entry: Entry): string {
   }
 }
 
-/** What was asked and answered, when the details of a notice are that. T3 writes both under each other. */
+const flat = (text: string) => text.replace(/\s+/gu, " ").trim();
+/**
+ * What was asked and answered. T3 names the questions in one line, `One? · Two?`, and has a block for each in the detail:
+ * the question, then the answer and its files, or nothing when it was skipped. null when nobody answered any.
+ */
 export function answersIn(
   text: string,
   detail: string | undefined,
-): ReadonlyArray<{ readonly question: string; readonly answer: string }> | null {
-  const lines = detail?.split("\n").filter((line) => line.trim() !== "") ?? [];
-  if (lines.length < 2 || lines.length % 2 !== 0 || !text.startsWith(lines[0]!.slice(0, 40)))
-    return null;
-  return Array.from({ length: lines.length / 2 }, (_, index) => ({
-    question: lines[index * 2]!,
-    answer: lines[index * 2 + 1]!,
-  }));
+): ReadonlyArray<{ readonly question: string; readonly answer: string | null }> | null {
+  let left = flat(text);
+  const found: Array<{ question: string; answer: string | null }> = [];
+  for (const part of detail?.trim().split(/\n{2,}/u) ?? []) {
+    const lines = part.split("\n");
+    const isQuestion = (words: string) =>
+      left === words ||
+      left.startsWith(`${words} · `) ||
+      (left.endsWith("…") && words.startsWith(left.slice(0, -1)));
+    const until = lines.findIndex((_, index) =>
+      isQuestion(flat(lines.slice(0, index + 1).join(" "))),
+    );
+    const last = found.at(-1);
+    if (until >= 0) {
+      const question = flat(lines.slice(0, until + 1).join(" "));
+      found.push({ question, answer: flat(lines.slice(until + 1).join(" ")) || null });
+      left = left.slice(question.length).replace(/^ · /u, "");
+    } else if (last) last.answer = flat(`${last.answer ?? ""} ${part}`);
+    else return null;
+  }
+  return found.some(({ answer }) => answer !== null) ? found : null;
 }
