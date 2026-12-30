@@ -10,7 +10,11 @@ const TAG = /^(?:~?[\w.-]+\/)*\w*(?:Error|Exception|Defect):\s+/u;
 export function inWords(cause: string): string {
   let words = cause.split("\n")[0]!.trim();
   while (TAG.test(words) && words.replace(TAG, "") !== "") words = words.replace(TAG, "");
-  return words;
+  const missing = /^NotFound: (ChildProcess|FileSystem)\.\w+ \((.+)\)$/u.exec(words);
+  if (missing === null) return words;
+  return missing[1] === "ChildProcess"
+    ? `A program is not there: ${missing[2]!.split(" ")[0]!}`
+    : `A file is not there: ${missing[2]!}`;
 }
 
 /** The steps of one failure as one: they all failed as often, for the same reason. */
@@ -58,6 +62,7 @@ const apart = (name: string) =>
 
 /** `ws.rpc.pullRequests.checks` as `Pull requests: checks`. */
 export function stepInWords(name: string): string {
+  if (/^(?:GET|POST|PUT|PATCH|DELETE)$/u.test(name)) return `Web request (${name})`;
   const parts = name.replace(/^(?:ws\.rpc|mcp\.tool|orchestrationV2)\./u, "").split(".");
   if (parts.some((part) => !/^[\w-]+$/u.test(part))) return name;
   const [what, ...rest] = parts.slice(-2);

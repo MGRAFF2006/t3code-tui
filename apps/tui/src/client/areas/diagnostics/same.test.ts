@@ -15,6 +15,9 @@ it("makes one failure of the steps it went through, and says it without the name
   ]);
   expect(inWords(cause)).toBe("Text generation failed: Codex CLI command failed");
   expect(inWords(other)).toBe("ACP protocol terminated.");
+  expect(inWords("PlatformError: NotFound: ChildProcess.spawn (tailscale status --json)")).toBe(
+    "A program is not there: tailscale",
+  );
 });
 
 it("counts a warning that comes again, but not together with an error", () => {
@@ -33,5 +36,6 @@ it.each([
   ["ws.rpc.pullRequests.checks", "Pull requests: checks"],
   ["ProjectionStoreV2.getShell", "Projection: get shell"],
   ["sqlite", "Sqlite"],
+  ["GET", "Web request (GET)"],
   ["session/prompt", "session/prompt"],
 ])("says %s in words", (name, words) => expect(stepInWords(name)).toBe(words));
