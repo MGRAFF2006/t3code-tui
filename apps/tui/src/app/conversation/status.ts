@@ -8,6 +8,7 @@ import { choiceFor, optionWords, PERMISSIONS } from "../options/groups.ts";
 import type { HintEntry, Status } from "../types.ts";
 import { goalWords } from "./goal.ts";
 import type { Entry } from "../../client/types.ts";
+import { shareWords } from "./share.ts";
 import type { Sending } from "./sending.ts";
 import type { Desk, MarkedActs } from "./types.ts";
 
@@ -117,7 +118,9 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
   const says = left();
   const right = settings();
   const room = width - 8 - widthOf(says) - widthOf(right);
-  const goal = goalWords(thread.goal, room);
+  const shared = shareWords(thread.share, now);
+  const goal =
+    shared !== null && shared.length <= room ? [quiet(shared)] : goalWords(thread.goal, room);
   return {
     left: [...says, ...(says.length > 0 && goal.length > 0 ? [{ text: "  " }] : []), ...goal],
     right,
