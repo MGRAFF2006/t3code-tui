@@ -12,7 +12,7 @@ import {
   plainText,
 } from "../../ui/editor/document.ts";
 import { readableComments } from "./comments.ts";
-import { readableReferences, readableSecrets } from "./references.ts";
+import { readableReferences, readableSecrets, withCuts } from "./references.ts";
 
 /** Lines of a terminal, counted from the start of what it still has. */
 export interface TerminalPart {
@@ -111,22 +111,23 @@ const KINDS: Readonly<Record<string, string>> = {
 };
 const named = (kind: string, label: string) => `[${KINDS[kind] ?? ""}${label || kind}]`;
 
-function withLinks(text: string, rest: (text: string) => Document): Document {
-  if (!text.includes("](t3-context:")) return rest(text);
-  let at = 0;
-  const made: Array<Document> = [];
-  for (const { 0: source, 1: label = "", 2: kind = "", index } of text.matchAll(LINK)) {
-    const piece = {
-      id: `context:${index}`,
-      kind: "context",
-      label: named(kind, label),
-      text: source,
-    };
-    made.push(rest(text.slice(at, index)), ofPiece(piece));
-    at = index + source.length;
-  }
-  return join(...made, rest(text.slice(at)));
-}
+const withLinks = (text: string, rest: (text: string) => Document): Document =>
+  text.includes("](t3-context:")
+    ? withCuts(
+        text,
+        rest,
+        text.matchAll(LINK),
+        ({ 0: source, 1: label = "", 2: kind = "", index }) => ({
+          start: index,
+          piece: {
+            id: `context:${index}`,
+            kind: "context",
+            label: named(kind, label),
+            text: source,
+          },
+        }),
+      )
+    : rest(text);
 
 /** Splits a stored or sent text at its output and references, and makes the rest with `rest`. */
 export function withContexts(text: string, rest: (text: string) => Document): Document {
