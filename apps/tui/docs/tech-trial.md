@@ -84,6 +84,61 @@ layer alone: it varies between runs by about as much as it misses, so most of it
   collector and the check of the database lock, each once a second. Nothing is written to the terminal while idle.
 - The extra 95 MB over the drawing layer are the client in its worker, as measured above.
 
+## A whole day
+
+2026-12-30: does anything grow in a program that stays open, what does it cost when nobody looks, and is it slower than 0.2.0?
+
+**142 minutes** on homelab-dev, a machine shared with other work: a real server with 200 threads in 40 projects, six of them with
+replayed agents that write most of the time from minute 10 to 122. Nine programs in terminals of their own, sampled once a
+minute from `/proc`. The server restarted at 30, 60 and 100, the network was gone from 45 to 49, the server away from 75 to 79.
+Two of the programs also counted their objects and timers every five minutes, after a full collection.
+
+**Nothing grows without end.** Per window, 0.2.0 before the slash, tui/next after it:
+
+| | List | A long, finished thread | A thread at work |
+| --- | --- | --- | --- |
+| CPU under load (% of a core) | 2.2 / 2.0 | 2.5 / 2.2 | 4.6 / 5.3¹ |
+| CPU while nothing happens (%) | 0.25 / 0.22 | 0.21 / 0.29 | 0.31 / 0.53¹ |
+| Private memory under load, median (MB) | 109 / 117 | 117 / 129 | 185 / 180¹ |
+| Private memory in the quiet at the end (MB) | 91 / 114 | 109 / 116 | 169 / 165¹ |
+| Written to disk under load (KB/s) | 52 / 9.8 | 52 / 9.5 | 56 / 16 |
+| Open files | 17 to 19 / 18 to 20 | 17 to 19 / 18 to 20 | 17 to 19 / 18 to 20 |
+
+¹ With the counting built in, which costs a little itself.
+
+- Heap of the list: 7.0 to 7.6 MB in the main thread, 28 to 35 MB in the worker, over the whole time. With a thread at work the worker
+  goes from 38 to 55 MB along with the conversation, and is at 42 MB after the load.
+- Timers: 2 to 5 in the main thread, 4 to 19 in the worker, 5 at the end. Most are those of client-runtime that let go of what nobody
+  looks at after five minutes.
+- **Nobody looks:** a window without the focus needs 4.8 % with the thread at work, one in a detached tmux 5.2 %, so as much as one
+  in front. 3.1 % of it is the worker that takes in what the server sends, 0.6 to 0.9 % the main thread that draws. We leave it.
+- Places opened and left 60 to 300 times, 17 of them, in memory: nothing stays behind.
+
+**The list with 2,000 threads in 40 projects.** [`bench/list.ts`](../bench/list.ts), time of the best quarter in ms, on the test box:
+
+| | 0.2.0 | tui/next before | after |
+| --- | --- | --- | --- |
+| Bar down | 1.2 | 2.9 | 0.9 |
+| A change of one thread | 1.1 | 3.0 | 1.7 |
+| the same with a filter | 8.7 | 7.4 | 2.4 |
+| A letter in the filter | 1.7 | 3.6 | 1.5 |
+| ^K and Esc | 6.1 | 10.7 | 8.0 |
+| A letter in ^K | 2.1 | 4.8 | 2.6 |
+
+With the built programs and a real server with 2,000 threads: the saved list is there after 107, 135 and 85 ms (median of nine starts on
+the test box). Memory 20 s after the start differs more from start to start (172 to 263 MB) than between versions: medians 220 MB for
+0.2.0, 223 before and 197 for tui/next of that evening, five starts each. While agents work, all three need about 13.5 % of a core,
+10.5 of it in the worker, and write 372, 372 and 95 KB/s.
+
+What was repaired:
+
+- fbbc6b31865: every row of the list was made anew for each key and each change. Rows are kept while their thread stays the same.
+- 7c664cdb3f8 and eab5e0ba315: the saved list and the saved state of a machine were written after every change, now once a minute.
+- Tried and left out: keeping the rows in the worker as well. 21.9 and 21.8 % CPU, then 20.2 and 19.6 %: nothing to see.
+
+So we are not slower than 0.2.0, except for ^K, by 2 ms, and for a change of one thread, by half a millisecond. What stays open is the
+worker with very many threads: 10 % of a core with 2,000 of them, in 0.2.0 too. Where that goes was not traced.
+
 ## Protocols
 
 | | Own | OpenTUI | Ink | ratatui |
