@@ -92,7 +92,8 @@ export function modelGroups(input: {
     ...(current?.options ?? []).map((option) => {
       const value = optionValue(selection, option);
       return {
-        name: nameOf(option),
+        // T3 has a mode of its own, which stands beside it with the same two choices.
+        name: nameOf(option) === "Mode" ? "Agent’s mode" : nameOf(option),
         ...(isEffort(option) && { terms: EFFORT_WORDS }),
         values: option.choices.map((each) => ({
           key: `${option.id}:${each.value}`,
