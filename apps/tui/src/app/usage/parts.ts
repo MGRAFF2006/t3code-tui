@@ -1,0 +1,253 @@
+/** What stands on the usage page: limits first, then what was counted. */
+import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
+import type {
+  AccountLimits,
+  LimitWindow,
+  UsageAmount,
+  UsagePeriod,
+  UsageQuestion,
+  UsageState,
+} from "../../client/areas/usage/types.ts";
+import type { Part } from "../../ui/blocks/reading.ts";
+import { bold, inked, padded, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
+import { measure, shorten } from "../../ui/text/cells.ts";
+import type { Line, Span } from "../../ui/types.ts";
+import { block, row } from "../conversation/rows.ts";
+import { clockTime, count, moment } from "../format.ts";
+
+export const PERIODS: Readonly<Record<UsagePeriod, string>> = {
+  1: "Last 24 hours",
+  7: "Last 7 days",
+  30: "Last 30 days",
+  90: "Last 90 days",
+};
+
+export type About =
+  | { readonly kind: "account"; readonly account: AccountLimits }
+  | { readonly kind: "question"; readonly question: UsageQuestion }
+  | { readonly kind: "text" };
+export interface Piece {
+  readonly part: Part;
+  readonly about: About;
+}
+
+const TEXT: About = { kind: "text" };
+const NEARLY = 80;
+const WIDE = 70;
+
+const tokens = (value: number) => formatTokens(value, "en-US");
+const cost = (value: number | null) => (value === null ? "no price" : formatUsd(value, "en-US"));
+/** What is not nothing never reads 0 %. */
+const percent = (share: number) => {
+  const value = Math.round(share * 100);
+  return value === 0 && share > 0 ? "<1 %" : `${value} %`;
+};
+
+function limitLine(name: string, limit: LimitWindow, width: number, now: number): Line {
+  const { used, resetsAt, pace } = limit;
+  const isUp = used >= 100;
+  const amount = isUp ? "used up" : `${Math.floor(used)} %`;
+  const ink = isUp ? "failed" : used >= NEARLY ? "woke" : null;
+  const resets = resetsAt === null ? "" : `resets ${moment(Date.parse(resetsAt), now)}`;
+  // A clock needs less room than a day, and the percentages should still stand under each other.
+  const column = width >= WIDE ? "resets Wednesday 09:00".length : "resets 2027-01-14 09:00".length;
+  const room = width - 6 - 10 - column;
+  const early = "faster than the time   ";
+  const hasRoom = measure(name) + measure(early) + 2 <= room;
+  const right: ReadonlyArray<Span> = [
+    quiet(pace === "ahead" && !isUp && hasRoom ? early : ""),
+    ink === null ? { text: amount.padStart(7) } : inked(amount.padStart(7), ink),
+    quiet(`   ${padded(resets, column)}`),
+  ];
+  return row(isUp ? icon("limited") : null, [{ text: shorten(name, Math.max(8, room)) }], right);
+}
+
+/** Two accounts of one agent are told apart by their address. */
+export const accountName = (account: AccountLimits, all: ReadonlyArray<AccountLimits>) =>
+  account.email !== null && all.filter(({ name }) => name === account.name).length > 1
+    ? `${account.name} ${account.email}`
+    : account.name;
+
+const nameWidth = (width: number) => Math.max(12, width - 3 - 7 - 10 - 12 - 2);
+const amountsRow = (
+  name: string,
+  note: string,
+  share: number | null,
+  amount: UsageAmount,
+  width: number,
+): Line => {
+  const room = nameWidth(width);
+  const short = shorten(name, room);
+  const hasNote = note !== "" && measure(short) + measure(note) + 2 <= room;
+  const right = `${(share === null ? "" : percent(share)).padStart(7)}${tokens(amount.tokens).padStart(10)}${cost(amount.cost).padStart(12)}`;
+  return row(null, [{ text: short }, ...(hasNote ? [quiet(`  ${note}`)] : [])], [{ text: right }]);
+};
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function dayRows(state: UsageState, width: number): ReadonlyArray<Line> {
+  const most = Math.max(1, ...state.timeline.map((slot) => slot.tokens));
+  const bars = Math.min(40, width - 3 - 16 - 10 - 12 - 3);
+  return state.timeline.toReversed().map((slot) => {
+    const at = Date.parse(slot.at);
+    // oxlint-disable-next-line effecttsgo/global-date -- a calendar day, its weekday is the same everywhere
+    const weekday = WEEKDAYS[new Date(at).getUTCDay()];
+    const name = state.days === 1 ? clockTime(at) : `${weekday} ${slot.at}`;
+    if (slot.tokens === 0) return row(null, [quiet(name)]);
+    const bar = bars < 8 ? "" : "─".repeat(Math.max(1, Math.round((slot.tokens / most) * bars)));
+    return row(
+      null,
+      [{ text: padded(name, 16) }, inked(bar, "accent")],
+      [{ text: `${tokens(slot.tokens).padStart(10)}${cost(slot.cost).padStart(12)}` }],
+    );
+  });
+}
+
+const text = (
+  key: string,
+  make: (width: number) => ReadonlyArray<Line>,
+  more: Partial<Part> = {},
+): Piece => ({ part: { block: block(key, make), ...more }, about: TEXT });
+const heading = (key: string, words: string): Piece =>
+  text(key, () => [row(null, [bold(words)])], { markable: false });
+
+function limits(state: UsageState, now: number): ReadonlyArray<Piece> {
+  if (state.limits.length + state.limitNotes.length + state.questions.length === 0) return [];
+  return [
+    heading("limits", "Limits"),
+    ...state.limits.map((account, index): Piece => ({
+      about: { kind: "account", account },
+      part: {
+        tight: index === 0,
+        stop: true,
+        block: block(`account:${account.id}`, (width) => {
+          const name = accountName(account, state.limits);
+          return [
+            ...(account.windows.length === 0
+              ? [row(null, [{ text: name }], [quiet("no limits known")])]
+              : account.windows.map((limit) =>
+                  limitLine(`${name}, ${limit.label.toLowerCase()}`, limit, width, now),
+                )),
+            ...account.resets.flatMap(({ summary }) => paragraph(summary, width, { style: QUIET })),
+          ];
+        }),
+      },
+    })),
+    ...state.limitNotes.map((note, index) =>
+      text(`note:${note}`, (width) => paragraph(note, width, { style: QUIET }), {
+        tight: index > 0,
+        markable: false,
+      }),
+    ),
+    ...state.questions.map((question): Piece => ({
+      about: { kind: "question", question },
+      part: {
+        stop: true,
+        block: block(`question:${question.id}`, (width) =>
+          paragraph(
+            [
+              bold(`May T3 Code read what ${question.name} wrote on ${question.machine}?`),
+              ...(question.explanation === null ? [] : [quiet(` ${question.explanation}`)]),
+            ],
+            width,
+            { symbol: icon("input") },
+          ),
+        ),
+      },
+    })),
+  ];
+}
+
+function counted(state: UsageState): ReadonlyArray<Piece> {
+  const { total, days } = state;
+  const period = heading("period", PERIODS[days]);
+  const problems = state.problems.map(({ machine, message }) =>
+    text(
+      `problem:${machine}`,
+      (width) => paragraph(`Without ${machine}. ${message}`, width, { symbol: icon("offline") }),
+      { markable: false },
+    ),
+  );
+  if (state.loading)
+    return [
+      period,
+      text(
+        "loading",
+        (width) =>
+          paragraph("Counting. The first time this can take a minute.", width, { style: QUIET }),
+        { tight: true },
+      ),
+      ...problems,
+    ];
+  if (total.tokens === 0)
+    return [
+      period,
+      text(
+        "nothing",
+        (width) =>
+          paragraph("No agent used anything in this time. o picks another one.", width, {
+            style: QUIET,
+          }),
+        { tight: true },
+      ),
+      ...problems,
+    ];
+  const parts = [
+    [total.input, "sent"],
+    [total.cached, "from the cache"],
+    [total.cacheWritten, "into the cache"],
+    [total.output, "answered"],
+    [total.thinking, "of that thinking"],
+  ] as const;
+  return [
+    period,
+    text(
+      "total",
+      (width) => [
+        ...paragraph(
+          [
+            bold(`${tokens(total.tokens)} tokens`),
+            { text: `, ${count(total.sessions, "session")}` },
+            ...(total.cost === null
+              ? []
+              : [
+                  { text: `, ${total.partlyUnpriced ? "at least " : ""}${cost(total.cost)}` },
+                  quiet(" at API prices, not what your subscriptions cost"),
+                ]),
+          ],
+          width,
+        ),
+        ...paragraph(
+          parts
+            .filter(([value]) => value > 0)
+            .map(([value, words]) => `${tokens(value)} ${words}`)
+            .join(", "),
+          width,
+          { style: QUIET },
+        ),
+      ],
+      { tight: true, stop: true },
+    ),
+    ...problems,
+    heading("agents", "By agent"),
+    text(
+      "agents:rows",
+      (width) => state.agents.map((agent) => amountsRow(agent.name, "", agent.share, agent, width)),
+      { tight: true, stop: true },
+    ),
+    heading("models", "By model"),
+    text(
+      "models:rows",
+      (width) =>
+        state.models.map((model) => amountsRow(model.name, model.agent, model.share, model, width)),
+      { tight: true, stop: true },
+    ),
+    heading("days", days === 1 ? "By hour" : "By day"),
+    text("days:rows", (width) => dayRows(state, width), { tight: true, stop: true }),
+  ];
+}
+
+export const usagePieces = (state: UsageState, now: number): ReadonlyArray<Piece> => [
+  ...limits(state, now),
+  ...counted(state),
+];

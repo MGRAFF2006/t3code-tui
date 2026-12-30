@@ -1,0 +1,39 @@
+60x15, no cursor
+------------------------------------------------------------
+ Usage                                        2 need you ^G
+   claude-haiku-5-5  Claude      20 %     37.2M      $24.80
+   local  Pi                      2 %     3.72M    no price
+
+   By day
+▎  Tue 2026-12-29  ────────────────         66M      $44.00
+▎  Mon 2026-12-28  ──────                   24M      $16.00
+▎  Sun 2026-12-27
+▎  Sat 2026-12-26
+▎  Fri 2026-12-25  ───────                  30M      $20.00
+▎  Thu 2026-12-24  ─────────────            54M      $36.00
+▎  Wed 2026-12-23  ───                      12M       $8.00
+──────────────────────────────────────────────── ↑ 31 lines
+
+ ↑↓ move   o period   Esc back                   ? all keys
+------------------------------------------------------------
+ aaaaa                                        bbbbbbbbbbccc
+                   cccccccc
+        cccc
+
+   aaaaaa
+d                  dddddddddddddddd
+d                  dddddd
+d  cccccccccccccc
+d  cccccccccccccc
+d                  ddddddd
+d                  ddddddddddddd
+d                  ddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee cccccccccc
+
+ aaccccc   accccccc   aaaccccc                   accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  rule

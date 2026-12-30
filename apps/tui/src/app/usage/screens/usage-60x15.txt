@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Usage                                        2 need you ^G
+   Limits
+▎  Claude, session           62 %   resets 23:05
+▎  Claude, weekly            81 %   resets Friday 21:00
+▎  Claude, opus weekly       24 %   resets Friday 21:00
+
+ ▲ Codex, session         used up   resets 21:40
+   Codex, weekly             55 %   resets Saturday 21:00
+   1 reset credit banked · next expires in 12d 0h
+
+   Cursor: Could not read limits.
+
+ ↓ 31 more ─────────────────────────────────────────────────
+ Max 20x, on homelab-dev, read 1m ago
+ ↑↓ move   o period   Esc back                   ? all keys
+------------------------------------------------------------
+ aaaaa                                        bbbbbbbbbbccc
+   aaaaaa
+d                                cccccccccccccccccccccccccc
+d                         eeeeeeecccccccccccccccccccccccccc
+d                                cccccccccccccccccccccccccc
+
+ e                        fffffffcccccccccccccccccccccccccc
+                                 cccccccccccccccccccccccccc
+   cccccccccccccccccccccccccccccccccccccccccccccc
+
+   cccccccccccccccccccccccccccccc
+
+ ccccccccc ggggggggggggggggggggggggggggggggggggggggggggggggg
+ cccccccccccccccccccccccccccccccccccc
+ aaccccc   accccccc   aaaccccc                   accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  woke
+f  failed
+g  rule

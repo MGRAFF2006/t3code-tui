@@ -1,0 +1,57 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Usage   Last 7 days                                              2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 22 lines
+   By agent
+   Claude                                            70 %      130M      $86.80
+   Codex                                             28 %     52.1M      $34.72
+   Pi                                                 2 %     3.72M    no price
+
+   By model
+   claude-opus-5-5  Claude                           50 %       93M      $62.00
+   gpt-6  Codex                                      28 %     52.1M      $34.72
+   claude-haiku-5-5  Claude                          20 %     37.2M      $24.80
+   local  Pi                                          2 %     3.72M    no price
+
+   By day
+▎  Tue 2026-12-29  ────────────────────────────────────         66M      $44.00
+▎  Mon 2026-12-28  ─────────────                                24M      $16.00
+▎  Sun 2026-12-27
+▎  Sat 2026-12-26
+▎  Fri 2026-12-25  ────────────────                             30M      $20.00
+▎  Thu 2026-12-24  ─────────────────────────────                54M      $36.00
+▎  Wed 2026-12-23  ───────                                      12M       $8.00
+────────────────────────────────────────────────────────────────────────────────
+
+ ↑↓ move   o period   n p next, previous   Esc back                  ? all keys
+--------------------------------------------------------------------------------
+ aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+   aaaaaaaa
+
+
+
+
+   aaaaaaaa
+                  bbbbbbbb
+        bbbbbbb
+                   bbbbbbbb
+        bbbb
+
+   aaaaaa
+e                  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+e                  eeeeeeeeeeeee
+e  bbbbbbbbbbbbbb
+e  bbbbbbbbbbbbbb
+e                  eeeeeeeeeeeeeeee
+e                  eeeeeeeeeeeeeeeeeeeeeeeeeeeee
+e                  eeeeeee
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+ aabbbbb   abbbbbbb   aaabbbbbbbbbbbbbbb   aaabbbbb                  abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
