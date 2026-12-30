@@ -10,6 +10,7 @@ import type { Action, App, PickRow } from "../types.ts";
 const THREADS_AT_START = 20;
 /** Commands that begin with what was typed stand before the threads, but never push them away. */
 const FIRST_COMMANDS = 3;
+const IN_SIGHT = 10;
 
 /** The words found, from the beginning of a word. */
 const fromWord = (snippet: string) =>
@@ -23,6 +24,7 @@ function threadRow(app: App, { row, snippet, messageId }: SearchHit, query: stri
     key: row.key,
     icon: stateIcon(state) ?? undefined,
     title: row.title,
+    enter: "open",
     bold: state.loud,
     note: row.projectTitle,
     right: snippet !== null ? fromWord(snippet) : age(row.updatedAt, app.clock.now()),
@@ -70,6 +72,7 @@ export function openPalette(app: App): void {
   let stop = () => {};
   let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
   let lastHits: unknown = null;
+  let hasKeys = false;
 
   /** The commands of the project come from its machine, so they can arrive while the sheet is open. */
   const refresh = () => {
@@ -115,18 +118,26 @@ export function openPalette(app: App): void {
     enter: "run",
     long: true,
     empty: "No thread and no command matches.",
-    right: { keys: "", label: "the keys on the right are the short way" },
+    get right() {
+      return hasKeys ? { keys: "", label: "the keys on the right are the short way" } : undefined;
+    },
     total: () => app.overview().threads.length + commands.length,
     rows: (query) => {
       refresh();
-      return query.trim() === ""
-        ? [
-            ...recentThreads(app).map((row) =>
-              threadRow(app, { row, snippet: null, messageId: null }, ""),
-            ),
-            ...commands.map((action) => commandRow(app, action)),
-          ]
-        : find(query.trim());
+      const rows =
+        query.trim() === ""
+          ? [
+              ...recentThreads(app).map((row) =>
+                threadRow(app, { row, snippet: null, messageId: null }, ""),
+              ),
+              ...commands.map((action) => commandRow(app, action)),
+            ]
+          : find(query.trim());
+      // The first rows are those in sight.
+      hasKeys = rows
+        .slice(0, IN_SIGHT)
+        .some(({ enter, right }) => enter === undefined && right !== "");
+      return rows;
     },
     closed: () => {
       stop();

@@ -1,5 +1,5 @@
 /** Going back in a conversation, branching off from it, and bringing a branch back. */
-import type { Entry } from "../../client/types.ts";
+import type { Entry, ThreadRef } from "../../client/types.ts";
 import type { Conversation, Desk } from "../conversation/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Action, App } from "../types.ts";
@@ -110,6 +110,12 @@ async function mergeBack(app: App, desk: Desk): Promise<void> {
 }
 
 const away = (desk: Desk): true | string => !desk.away() || "This needs the connection.";
+/** The thread a fork came from. */
+const sourceOf = (app: App): ThreadRef | null => {
+  const page = conversation(app);
+  if (!page) return null;
+  return page.desk.handle.get().mergeTarget ?? app.rowOf(page.desk.ref)?.forkedFrom ?? null;
+};
 const isForkable = ({ handle }: Desk) =>
   handle.get().entries.some((entry) => entry.kind === "message" && entry.from === "agent");
 
@@ -180,13 +186,18 @@ export const checkpointActions: ReadonlyArray<Action> = [
   {
     id: "thread.mergeBack",
     name: (app) => {
-      const target = conversation(app)?.desk.handle.get().mergeTarget;
-      return target ? `Merge back to ${app.rowOf(target)?.title ?? "the source thread"}` : "";
+      const source = sourceOf(app);
+      return source ? `Merge back to ${app.rowOf(source)?.title ?? "the source thread"}` : "";
     },
     terms: ["fork", "source"],
     when: (app) => {
       const page = conversation(app);
-      return page?.desk.handle.get().mergeTarget ? away(page.desk) : false;
+      if (!page || sourceOf(app) === null) return false;
+      const { mergeTarget, running } = page.desk.handle.get();
+      if (mergeTarget !== null) return away(page.desk);
+      return running
+        ? "The agent is still working here."
+        : "First let the agent finish a turn in this fork.";
     },
     run: (app) => {
       const page = conversation(app);

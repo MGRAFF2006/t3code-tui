@@ -4,6 +4,7 @@ import { count } from "../format.ts";
 import { projectOf } from "../new-thread/project.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { openAdd } from "./add.ts";
+import { cloningOf } from "./clones.ts";
 import { openFolders } from "./folders.ts";
 import { createProjects } from "./page.ts";
 import { keyOf, projectPage, targetProject } from "./target.ts";
@@ -181,7 +182,10 @@ export const projectActions: ReadonlyArray<Action> = [
         if (page) page.mark(keyOf(project));
         else if (app.page().takesProject) app.page().takesProject?.(project);
         else app.push(createProjects(app, project));
-        app.say(`${project.title} is a project now. ^N starts a thread in it.`);
+        app.redraw();
+        // While it is cloned the status rule says how far it is.
+        if (cloningOf(app, project.environmentId, project.id) === null)
+          app.say(`${project.title} is a project now. ^N starts a thread in it.`);
       }),
   },
   {

@@ -95,14 +95,7 @@ export function openRepository(app: App, ref: Place): Repository {
       if (done.ok) app.say(done.detail ? `${done.title}  ${done.detail}` : done.title);
       else if (done.output) {
         showOutput(app, done.message, done.output);
-      } else if (done.shell)
-        // Without a name for the other side Git only complains about that.
-        offerShell(
-          app,
-          ref,
-          done.message,
-          done.shell === "git push" && !git.get().tracked ? "git push -u origin HEAD" : done.shell,
-        );
+      } else if (done.shell) offerShell(app, ref, done.message, done.shell);
       else
         app.fail(
           WRITING_FAILED.test(done.message)

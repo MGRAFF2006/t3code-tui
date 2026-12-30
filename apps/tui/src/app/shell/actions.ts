@@ -45,10 +45,13 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     keys: ["ctrl+g"],
     hint: "next",
     help: "next that needs you",
-    when: (app) => nextForYou(app) !== null || "No thread needs you and none has news.",
+    when: (app) => {
+      const next = nextForYou(app);
+      return "none" in next ? next.none : true;
+    },
     run: (app) => {
-      const row = nextForYou(app);
-      if (row) app.openThread(row.ref);
+      const next = nextForYou(app);
+      if (!("none" in next)) app.openThread(next.ref);
     },
   },
   {
@@ -70,7 +73,7 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     keys: ["ctrl+c"],
     shown: "^C^C",
     hint: "stop",
-    help: "stop the agent, or quit",
+    help: "stop, in the list quit",
     when: (app) => app.page().stop?.() != null,
     run: (app, key) => {
       const stop = app.page().stop?.();
@@ -83,7 +86,10 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     id: "app.leave",
     keys: ["ctrl+c"],
     when: (app) => app.page().stop?.() == null,
-    run: (app) => app.arm(quitWords, app.quit, () => true),
+    run: (app) => {
+      if (app.page().places().includes("list")) app.arm(quitWords, app.quit, () => true);
+      else app.say("Nothing runs. ^Q quits.");
+    },
   },
   {
     id: "app.undo",
@@ -130,7 +136,7 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     name: (app) => (app.settings().listHidden ? "Show the thread list" : "Hide the thread list"),
     terms: ["sidebar"],
     keys: ["w"],
-    help: "hide or show the thread list",
+    help: "hide or show the list",
     where: ["list", "read"],
     when: () => listFits(columns()) || "Here the list has the whole screen. Esc goes to it.",
     run: (app) => {

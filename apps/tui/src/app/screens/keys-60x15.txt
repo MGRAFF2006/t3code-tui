@@ -4,12 +4,12 @@
    New since you left, 30m ago ────────────────────────────
  Keys ─────────────────────────────────────────── ↓ 23 more
    Reading
-   e       edit from here, on your message
+   e       edit your message from here
    x       remove a queued message
-   a       open or close all calls of the turn
+   a       open or close all calls
    b       open in the browser
    Shift+↑↓ move a queued message
-   ^S      steer instead of queue, or the other way round
+   ^S      steer, or queue instead
    ^V      paste an image
    + -     width of the thread list
  ^ means Ctrl ──────────────────────────────────────────────
@@ -20,12 +20,12 @@
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaa ddddddddddddddddddddddddddddddddddddddddddd ccccccccc
    ccccccc
-   ccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccccccc
    ccccccccccccccccccccccccccccccc
    aaaaaaaa
    aaaaaaaa
    cccccccccccccccccccccccccccccc
-   cccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ccccccccccccccccccccccccccccccc
    aaaaaaaa
    cccccccccccccccccccccccccccccccc
  cccccccccccc dddddddddddddddddddddddddddddddddddddddddddddd

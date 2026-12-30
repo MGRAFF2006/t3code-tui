@@ -82,20 +82,25 @@ const withNews = (overview: Overview): ReadonlyArray<ThreadRow> =>
 const passed = new WeakMap<App["client"], Set<string>>();
 const markOf = (row: ThreadRow) => `${row.key} ${row.updatedAt} ${row.status}`;
 
-/** Those that wait for you first, then those with news, in the order of the list. After the last one it starts again. */
-export function nextForYou(app: App): ThreadRow | null {
+/**
+ * All that wait for you, in the order of the list and again from the start; only when there is none, those with news.
+ * `none` says why there is nothing to go to.
+ */
+export function nextForYou(app: App): ThreadRow | { readonly none: string } {
   const seen = passed.get(app.client) ?? new Set<string>();
   passed.set(app.client, seen);
   const page = app.page().thread?.();
   const here = page && !app.page().places().includes("list") ? app.rowOf(page) : null;
   if (here) seen.add(markOf(here));
   const overview = app.overview();
-  const wanted = [...waiting(overview), ...withNews(overview)].filter(
-    (row) => row.key !== here?.key,
-  );
+  const all = waiting(overview);
+  const others = all.filter((row) => row.key !== here?.key);
+  if (others.length === 0 && all.length > 0) return { none: "No other thread needs you." };
+  const wanted =
+    others.length > 0 ? others : withNews(overview).filter((row) => row.key !== here?.key);
   const next = wanted.find((row) => !seen.has(markOf(row)));
   if (next) return next;
   seen.clear();
   if (here) seen.add(markOf(here));
-  return wanted[0] ?? null;
+  return wanted[0] ?? { none: "No thread needs you and none has news." };
 }

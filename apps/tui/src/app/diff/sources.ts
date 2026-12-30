@@ -69,7 +69,8 @@ export function pickSource(
     readonly others: ReadonlyArray<Repository>;
     readonly choose: (source: DiffSource) => void;
     readonly chooseRepository: (name: string | null) => void;
-    readonly chooseBranch: () => void;
+    /** In the thread's own folder, or in another repository. */
+    readonly chooseBranch: (repository: string | undefined) => void;
   },
 ): void {
   const { now, choose, chooseRepository } = input;
@@ -98,6 +99,17 @@ export function pickSource(
       run: () => choose(source),
       ...more,
     });
+    const base = now.kind === "branch" ? now.base : null;
+    const another = (group: string, repository: string | undefined): Choice => {
+      const on = base !== null && input.folder === repository;
+      return {
+        group,
+        label: "Against another branch",
+        on,
+        ...(on && { note: base }),
+        run: () => input.chooseBranch(repository),
+      };
+    };
     const turnChoices = turns.map((turn, index) =>
       of(
         "Turns",
@@ -139,18 +151,7 @@ export function pickSource(
               files === null || input.folder !== undefined ? {} : { note: count(files, "file") },
             ),
             of("Git", "Against the main branch", { kind: "branch", base: null }),
-          ]
-        : []),
-      // The machine only lists the branches of the thread's own folder.
-      ...(input.isRepository && input.folder === undefined
-        ? [
-            {
-              group: "Git",
-              label: "Against another branch",
-              on: now.kind === "branch" && now.base !== null,
-              ...(now.kind === "branch" && now.base !== null && { note: now.base }),
-              run: input.chooseBranch,
-            },
+            another("Git", undefined),
           ]
         : []),
       ...input.others.flatMap(({ name, folder: repository }) => [
@@ -161,6 +162,7 @@ export function pickSource(
           files === null || input.folder !== repository ? {} : { note: count(files, "file") },
         ),
         of(name, "Against the main branch", { kind: "branch", base: null, repository }),
+        another(name, repository),
       ]),
       ...input.commits().map((commit) =>
         of(

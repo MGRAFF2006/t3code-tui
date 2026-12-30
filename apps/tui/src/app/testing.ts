@@ -2,7 +2,7 @@
 import { createFakeClient, FAKE_NOW, type FakeClient } from "../client/fake.ts";
 import type { TerminalEvent } from "../term/types.ts";
 import { createTestScreen, key, type TestScreen } from "../ui/testing.ts";
-import type { Settings } from "./settings.ts";
+import type { Settings, SettingsFile } from "./settings.ts";
 import { settingsInMemory } from "./settings.ts";
 import { STEADY_MS } from "./threads/steady.ts";
 import { createApp, type RunningApp } from "./shell/app.ts";
@@ -19,6 +19,7 @@ export interface TestApp {
   readonly send: (event: TerminalEvent) => Promise<void>;
   readonly pass: (milliseconds: number) => Promise<void>;
   readonly settings: () => Settings;
+  readonly file: SettingsFile;
   readonly hasQuit: () => boolean;
 }
 
@@ -32,6 +33,8 @@ export function createTestApp(
     readonly size?: readonly [columns: number, rows: number];
     readonly settings?: Partial<Settings>;
     readonly client?: FakeClient;
+    /** What an earlier run left on the disk. */
+    readonly file?: SettingsFile;
     readonly folder?: string;
     /** False: the bar stays where it begins for a person. */
     readonly fromTop?: boolean;
@@ -41,7 +44,7 @@ export function createTestApp(
   const [columns, rows] = options.size ?? [80, 24];
   const screen = createTestScreen({ columns, rows, ...options.screen });
   const client = options.client ?? createFakeClient();
-  const settings = settingsInMemory(options.settings);
+  const settings = options.file ?? settingsInMemory(options.settings);
   const timers = new Set<{ readonly at: number; readonly run: () => void }>();
   // The first seconds are over: machines that are away show it.
   let now = FAKE_NOW - STEADY_MS;
@@ -95,6 +98,7 @@ export function createTestApp(
     client,
     screen,
     settings: settings.read,
+    file: settings,
     hasQuit: () => quit,
     pass,
     send: async (event) => {

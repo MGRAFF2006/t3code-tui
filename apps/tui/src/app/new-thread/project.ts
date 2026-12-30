@@ -15,12 +15,15 @@ export const projectOf = (app: App, row: ThreadRow | null): Project | null =>
 export function startingProject(
   app: App,
   folder: string | null,
+  /** Where something is written and not sent yet. */
+  begun: Project | null,
 ): { readonly project: Project; readonly why: string } | null {
   const { projects, threads } = app.overview();
   const own = projects.filter((project) => !project.scratch && !project.archived);
   const ofThread = (row = app.target()) => projectOf(app, row);
   const open = app.openKey() === null ? null : ofThread();
   if (open) return { project: open, why: "from the open thread" };
+  if (begun) return { project: begun, why: "where you began this" };
   const here =
     folder === null
       ? undefined

@@ -75,11 +75,16 @@ export const moveActions: ReadonlyArray<Action> = [
   {
     id: "page.find",
     name: "Find in this page",
-    keys: ["ctrl+f"],
+    keys: ["ctrl+f", "/"],
     hint: "find",
-    help: "find",
-    when: has("find"),
-    run: (app) => app.page().moves?.find?.(),
+    help: "find (also /)",
+    // Whoever types a word after `/` must have a cursor for it, so without anything to find in, everything is searched.
+    run: (app) => {
+      const { find, filter } = app.page().moves ?? {};
+      if (find) find();
+      else if (filter) filter();
+      else app.table.run("app.commands");
+    },
   },
   {
     id: "page.back",

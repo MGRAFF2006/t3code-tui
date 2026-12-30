@@ -163,7 +163,7 @@ export function sheetHints(open: OpenSheet, host: SheetHost): ReadonlyArray<Hint
     run: () => submit(open, host),
   });
   const marked = open.pick.mark === null ? undefined : rowsOf(open)[open.pick.mark];
-  const own = marked && "enter" in marked ? marked.enter : undefined;
+  const own = (marked as PickRow | undefined)?.enter;
   const out: Hint = { keys: "Esc", label: "back", out: true, run: () => host.cancel(open) };
   const move: Hint = { keys: "↑↓", label: "move" };
   if (sheet.kind === "pick")

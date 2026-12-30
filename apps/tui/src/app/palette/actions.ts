@@ -1,20 +1,31 @@
 /** Ctrl+K and `m`: everything by its name. */
 import type { Action, App } from "../types.ts";
 import { matching } from "../matching.ts";
+import { count } from "../format.ts";
+import { ticked } from "../threads/many.ts";
 import { openPalette } from "./palette.ts";
 
 function openMenu(app: App) {
   const kinds = app.page().marked?.() ?? [];
   const target = app.target();
+  const together = ticked(app).length;
   app.open({
     kind: "pick",
-    title: kinds[0] === "thread" && target ? `Actions for ${target.title}` : "Actions",
+    title:
+      together > 0
+        ? `Actions for ${count(together, "thread")}`
+        : kinds[0] === "thread" && target
+          ? `Actions for ${target.title}`
+          : "Actions",
     placeholder: "Type to filter",
     enter: "run",
     rows: (query) => {
       const known = kinds.flatMap((kind) => app.table.all.filter((action) => action.on === kind));
       const listed = known.flatMap((action) => {
-        const possible = app.table.possible(action);
+        const possible =
+          together > 1 && action.many !== true
+            ? app.table.possible(action) !== false && "only for one thread at a time"
+            : app.table.possible(action);
         const name = app.table.nameOf(action);
         return possible === false || name === "" ? [] : [{ action, possible, name }];
       });

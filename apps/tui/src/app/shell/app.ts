@@ -3,6 +3,7 @@ import type { Terminal } from "../../term/types.ts";
 import { drawHints } from "../../ui/blocks/bars.ts";
 import { bold, inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
+import { shorten } from "../../ui/text/cells.ts";
 import { wrap } from "../../ui/text/wrap.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
 import type { T3Client, ThreadRef } from "../../client/types.ts";
@@ -26,6 +27,8 @@ import { createUndo } from "./undo.ts";
 
 const SECOND = 1_000;
 const MINUTE = 60_000;
+/** Letters of a title in front of what failed. */
+const NAMED = 32;
 const SLOW_MS = 300;
 
 export interface AppOptions {
@@ -192,7 +195,13 @@ export function createApp(options: AppOptions): RunningApp {
       const result = await working;
       stopWaiting();
       if (!result.ok) {
-        app.fail(result.message, () => void app.act(work, done));
+        const { about } = done;
+        const thread =
+          about === undefined ? undefined : steady.get().threads.find(({ key }) => key === about);
+        // Meanwhile the row may have left and come back, and the bar with it to another one.
+        if (thread) list.mark(thread.key);
+        const name = thread ? `${shorten(thread.title, NAMED)}: ` : "";
+        app.fail(`${name}${result.message}`, () => void app.act(work, done));
         return false;
       }
       if (done.undo) undo.push(done.undo, done.about);

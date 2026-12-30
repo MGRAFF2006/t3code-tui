@@ -13,7 +13,7 @@
    Project       scoreboard          the folder you started in
    Workspace     Current checkout    main
    Model         Claude Opus 5.5     High
-   Permissions   As the project is set
+   Permissions   Full access         from the project
 
    ^O changes any of these
 
@@ -38,7 +38,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    cccccccccccccc                    ccccccccccccccccccccccccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccc
-   cccccccccccccc
+   cccccccccccccc                    cccccccccccccccc
 
    aaccccccccccccccccccccc
 

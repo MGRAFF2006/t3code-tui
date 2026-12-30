@@ -67,7 +67,7 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     keys: ["ctrl+s"],
     where: ["new-thread"],
     hint: "start, next one",
-    help: "start it and write the next one",
+    help: "start, then write another",
     run: (app) => newPage(app)?.startAnother(),
   },
   {

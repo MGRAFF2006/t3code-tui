@@ -16,8 +16,6 @@ const diffOf = (app: App): DiffPage | null => {
   return page.places().includes("diff") ? (page as DiffPage) : null;
 };
 const SEVERAL = "This folder holds several repositories. o picks the one to work on.";
-const OWN_ONLY =
-  "T3 only lists the branches of the thread's own folder. ^T gives you a shell for this one.";
 const refOf = (app: App): ThreadRef | null => app.page().thread?.() ?? null;
 
 const NO_REPOSITORY = "This folder has no Git repository. “Make it a repository” in m makes one.";
@@ -188,11 +186,11 @@ export const gitActions: ReadonlyArray<Action> = [
     name: "Switch branch",
     terms: ["checkout", "create branch", "new branch", "git"],
     on: "diff",
-    when: (app) =>
-      diffOf(app)?.where.repository === undefined ? possible(() => null)(app) : OWN_ONLY,
+    when: possible(() => null),
     run: withGit(
       () => null,
-      (app, ref, repository) => until((close) => openSwitch(app, ref, repository, close)),
+      (app, ref, repository) =>
+        until((close) => openSwitch(app, diffOf(app)?.where ?? ref, repository, close)),
     ),
   },
   {

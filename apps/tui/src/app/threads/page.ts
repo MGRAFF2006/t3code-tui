@@ -33,6 +33,10 @@ const EMPTY: Arranged = { body: [], pinned: [] };
 export interface ThreadList extends Page {
   /** Only the threads these words are about. */
   readonly narrow: (words: string) => void;
+  /** Threads one action is meant for together. */
+  readonly ticked: () => ReadonlyArray<ThreadRow>;
+  readonly tick: () => void;
+  readonly untick: (rows: ReadonlyArray<ThreadRow>) => void;
   readonly mark: (key: string) => void;
 }
 
@@ -40,6 +44,7 @@ export function createThreadList(app: App): ThreadList {
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
   let height = 10;
+  let ticks: ReadonlySet<string> = new Set();
   let filter: LineState | null = null;
   let typing = false;
   let open: ReadonlySet<string> = new Set();
@@ -114,7 +119,23 @@ export function createThreadList(app: App): ThreadList {
     return "No threads yet. ^N starts the first one.";
   };
 
+  const ticked = () => app.overview().threads.filter(({ key }) => ticks.has(key));
+
   const page: ThreadList = {
+    ticked,
+    tick: () => {
+      const row = marked();
+      if (!row) return;
+      const next = new Set(ticks);
+      if (!next.delete(row.key)) next.add(row.key);
+      ticks = next;
+      set(move(state, list, height, 1));
+    },
+    untick: (rows) => {
+      const gone = new Set(rows.map(({ key }) => key));
+      ticks = new Set([...ticks].filter((key) => !gone.has(key)));
+      app.redraw();
+    },
     narrow: (words) => {
       filter = createLine({ text: words });
       typing = false;
@@ -137,17 +158,25 @@ export function createThreadList(app: App): ThreadList {
               { keys: "Tab", label: "keep the filter", run: () => page.moves?.other?.() },
               { id: "page.back", label: "clear" },
             ]
-          : [
-              "page.step",
-              "page.enter",
-              ...(markedAway() ? ["app.goOn"] : []),
-              "page.filter",
-              "thread.settle",
-              "app.quit",
-              "thread.snooze",
-              "app.new",
-              "app.next",
-            ],
+          : ticked().length > 0
+            ? [
+                "thread.tick",
+                "thread.settle",
+                "thread.snooze",
+                "app.menu",
+                { keys: "Esc", label: "none", run: () => app.back() },
+              ]
+            : [
+                "page.step",
+                "page.enter",
+                ...(markedAway() ? ["app.goOn"] : []),
+                "page.filter",
+                "thread.settle",
+                "app.quit",
+                "thread.snooze",
+                "app.new",
+                "app.next",
+              ],
     beside: machine,
     marked: () => (marked() ? ["thread"] : []),
     thread: () => marked()?.ref ?? null,
@@ -160,6 +189,7 @@ export function createThreadList(app: App): ThreadList {
           query: query(),
           open,
           older: app.client.older.get(),
+          ticked: ticks,
           width,
           now: app.clock.now(),
         }),
@@ -214,6 +244,12 @@ export function createThreadList(app: App): ThreadList {
     },
     status: () => {
       const { threads } = app.overview();
+      const together = ticked().length;
+      if (together > 0 && !typing)
+        return {
+          left: [{ text: `${count(together, "thread")} ticked`, style: { bold: true } }],
+          right: [],
+        };
       if (filter === null || query().trim() === "")
         return { left: typing ? [{ text: "Filter", style: { bold: true } }] : [], right: [] };
       const found = threads.filter((row) => matches(row, query(), app.overview())).length;
@@ -267,6 +303,10 @@ export function createThreadList(app: App): ThreadList {
       },
     },
     back: () => {
+      if (ticked().length > 0 && !typing) {
+        ticks = new Set();
+        return true;
+      }
       if (filter === null) return false;
       filter = null;
       typing = false;

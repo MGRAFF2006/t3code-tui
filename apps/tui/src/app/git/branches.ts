@@ -1,13 +1,12 @@
 /** Picks a branch, by typing. For switching, creating and comparing. */
 import type { Branch } from "../../client/areas/projects/types.ts";
-import type { ThreadRef } from "../../client/types.ts";
+import type { Place } from "../../client/place.ts";
 import type { App, PickRow } from "../types.ts";
-import { projectOf } from "../new-thread/project.ts";
 import type { Repository } from "./repository.ts";
 
 export function pickBranch(
   app: App,
-  ref: ThreadRef,
+  ref: Place,
   input: {
     readonly title: string;
     readonly enter: string;
@@ -19,29 +18,21 @@ export function pickBranch(
     readonly current: string | null;
   },
 ): void {
-  const project = projectOf(app, app.rowOf(ref));
-  if (!project) {
-    app.fail("The project of this thread is not known until its machine is connected.");
-    input.closed?.();
-    return;
-  }
   let asked: string | null = null;
   let branches: ReadonlyArray<Branch> = [];
   let words = "Loading";
   const ask = (query: string) => {
     asked = query;
-    void app.client
-      .branches(project.environmentId, project.id, query || undefined)
-      .then((found) => {
-        if (asked !== query) return;
-        branches = found.ok ? found.branches : [];
-        words = found.ok
-          ? found.isRepository
-            ? "No branch matches."
-            : "This folder has no Git repository."
-          : found.message;
-        app.redraw("data");
-      });
+    void app.client.branches(ref, query || undefined).then((found) => {
+      if (asked !== query) return;
+      branches = found.ok ? found.branches : [];
+      words = found.ok
+        ? found.isRepository
+          ? "No branch matches."
+          : "This folder has no Git repository."
+        : found.message;
+      app.redraw("data");
+    });
   };
   app.open({
     kind: "pick",
@@ -83,12 +74,7 @@ export function pickBranch(
 }
 
 /** Switches, or creates what does not exist yet. */
-export function openSwitch(
-  app: App,
-  ref: ThreadRef,
-  repository: Repository,
-  close: () => void,
-): void {
+export function openSwitch(app: App, ref: Place, repository: Repository, close: () => void): void {
   let chosen = false;
   const run = (
     words: string,

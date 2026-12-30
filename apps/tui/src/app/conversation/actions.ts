@@ -24,7 +24,7 @@ export const conversationActions: ReadonlyArray<Action> = [
     keys: ["ctrl+s"],
     where: ["conversation"],
     hint: (app) => conversation(app)?.submitWords("other") ?? "steer",
-    help: "steer instead of queue, or the other way round",
+    help: "steer, or queue instead",
     when: (app) => conversation(app)?.canSubmitOther() === true,
     run: (app) => conversation(app)?.submit("other"),
   },
@@ -53,7 +53,7 @@ export const conversationActions: ReadonlyArray<Action> = [
     where: READ,
     on: "message",
     hint: (app) => conversation(app)?.acts().edit?.words ?? "edit",
-    help: "edit from here, on your message",
+    help: "edit your message from here",
     when: (app) => {
       const edit = conversation(app)?.acts().edit;
       return edit ? (edit.blocked ?? true) : false;
@@ -79,7 +79,7 @@ export const conversationActions: ReadonlyArray<Action> = [
     keys: ["a"],
     where: READ,
     hint: (app) => (conversation(app)?.openAll.isOpen() ? "close all" : "open all"),
-    help: "open or close all calls of the turn",
+    help: "open or close all calls",
     when: (app) => conversation(app) !== null,
     run: (app) => conversation(app)?.openAll.run(),
   },

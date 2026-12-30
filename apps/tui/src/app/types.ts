@@ -50,6 +50,8 @@ export interface Action {
   readonly helpKeys?: string;
   /** The kind of thing it acts on, see `Page.marked`. It is then listed in `m`. */
   readonly on?: string;
+  /** It can be done with several ticked rows at once. */
+  readonly many?: boolean;
 }
 
 /** One hint: an action by its id, with other words where they say more, or something of the page's own. */
@@ -237,6 +239,8 @@ export interface ChooseSheet extends SheetBase {
 
 export interface PickRow extends SheetRow {
   readonly run: () => void;
+  /** What Enter does here when it is not what it does on the other rows. */
+  readonly enter?: string;
   /** Stays open after Enter, for switches. */
   readonly keep?: boolean;
 }
@@ -255,7 +259,7 @@ export interface PickSheet extends SheetBase {
   /** How many there are without a filter. */
   readonly total?: () => number;
   readonly empty?: string;
-  readonly right?: Hint;
+  readonly right?: Hint | undefined;
   readonly enter?: string;
 }
 
@@ -267,10 +271,10 @@ export interface AskSheet extends SheetBase {
   readonly enter: string;
   /** Ctrl+J begins a new line. */
   readonly multiline?: boolean;
-  /** Esc gives the text here, for what took a while to write. */
-  readonly left?: (text: string) => void;
   /** Not to be seen while it is typed. */
   readonly secret?: boolean;
+  /** Esc gives the text here, for what took a while to write. */
+  readonly left?: (text: string) => void;
   /** Said above the line. */
   readonly about?: string;
   /** Returns a sentence when the text cannot be used. */
@@ -313,10 +317,10 @@ export interface App {
   readonly clock: Clock;
   readonly settings: () => Settings;
   readonly change: (settings: Partial<Settings>) => void;
-  readonly overview: () => Overview;
-  /** What the screen can show, after theme and wishes. The same object until it changes. */
   /** Texts that outlive the program: what was written and not sent, saved views. */
   readonly kept: Kept;
+  readonly overview: () => Overview;
+  /** What the screen can show, after theme and wishes. The same object until it changes. */
   readonly capabilities: () => Capabilities;
   /** The page the keys go to, sheets aside. */
   readonly page: () => Page;

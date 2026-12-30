@@ -104,7 +104,7 @@ it("a failed action says why and tries again with Ctrl+R", async () => {
   const test = createTestApp();
   test.client.fake.failNext("settle", "homelab-dev did not answer.");
   await test.play("s");
-  expect(hints(test)).toContain("homelab-dev did not answer.   ^R tries again");
+  expect(hints(test)).toContain("Größere Anzeige für 日本語 name…: homelab-dev did not answer.");
   await test.pass(10_000);
   expect(hints(test)).toContain("did not answer");
   await test.play("<ctrl+r>");
@@ -340,4 +340,57 @@ it("answers that last only mark their row, and a sentence typed by mistake answe
   // Each letter begins the second again.
   expect(pressAnswer(state, answers, "n", 1_400).chosen).toBeNull();
   expect(pressAnswer(state, answers, "n", 1_600).chosen).toBe(2);
+});
+
+it("searches for what is typed after /, also where nothing can be found, and runs none of it", async () => {
+  const test = createTestApp();
+  await test.play("/settle");
+  expect(test.screen.text()).toContain("❯ settle");
+  expect(test.app.overview().threads.filter(({ shelf }) => shelf === "settled")).toHaveLength(1);
+  await test.play("<escape>", "<ctrl+k>member<enter>", "<escape>/filter");
+  expect(test.screen.text()).toContain("❯ filter");
+  await test.play("<escape><escape><ctrl+g>");
+  await test.pass(400);
+  await test.play("/yes");
+  expect(test.app.overview().threads[1]?.status).toBe("approval");
+});
+
+it("stays with those that wait before it goes to news, and only quits from the list", async () => {
+  const test = createTestApp();
+  const at = () => test.app.rowOf(test.app.page().thread!()!)!.status;
+  await test.play("<ctrl+g>");
+  expect(at()).toBe("approval");
+  await test.play("<ctrl+g>");
+  expect(at()).toBe("input");
+  await test.play("<ctrl+g>");
+  expect(at()).toBe("approval");
+  await test.pass(400);
+  await test.play("y<ctrl+g><ctrl+g>");
+  expect(hints(test)).toContain("No other thread needs you.");
+  await test.play("<ctrl+k>member<enter><ctrl+c><ctrl+c>");
+  expect(hints(test)).toContain("Nothing runs. ^Q quits.");
+  expect(test.hasQuit()).toBe(false);
+});
+
+it("settles ticked threads together, names the one that cannot, and brings them back in one step", async () => {
+  const test = createTestApp();
+  const settled = () =>
+    test.app.overview().threads.filter(({ shelf }) => shelf === "settled").length;
+  const before = settled();
+  await test.play("vv<down><down><down>v");
+  expect(test.screen.text()).toContain("3 threads ticked");
+  await test.play("s");
+  expect(test.screen.text()).toContain("2 of 3 threads settled. Add keyboard control");
+  expect(settled()).toBe(before + 2);
+  await test.play("<escape><ctrl+z>");
+  expect(settled()).toBe(before);
+});
+
+it("says every key in full at 80 columns", async () => {
+  const test = createTestApp();
+  const keys = () => test.screen.text().split(" Keys ")[1];
+  await test.play("?");
+  expect(keys()).not.toContain("…");
+  await test.play("<escape><ctrl+k>member<enter><escape>?");
+  expect(keys()).not.toContain("…");
 });

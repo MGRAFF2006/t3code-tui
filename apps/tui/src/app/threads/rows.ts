@@ -24,6 +24,7 @@ export interface Shown {
   readonly query: string;
   readonly open: ReadonlySet<string>;
   readonly older: OlderSettled;
+  readonly ticked: ReadonlySet<string>;
   readonly width: number;
   readonly now: number;
 }
@@ -39,13 +40,21 @@ export const threadColumns = (overview: Overview, width: number): ReadonlyArray<
   {},
 ];
 
-function toRow(row: ThreadRow, overview: Overview, hosts: boolean, now: number): Row {
+const TICK: Span = { text: "+", style: { ink: "accent", bold: true } };
+
+function toRow(
+  row: ThreadRow,
+  overview: Overview,
+  hosts: boolean,
+  now: number,
+  ticked: ReadonlySet<string>,
+): Row {
   const state = stateOf(row, overview);
   const project = row.projectTitle || "No project";
   return {
     kind: "row",
     key: row.key,
-    icon: stateIcon(state),
+    icon: ticked.has(row.key) ? TICK : stateIcon(state),
     title: row.title || "Untitled",
     calls: state.calls,
     tone: state.loud ? "loud" : "quiet",
@@ -76,12 +85,12 @@ export function matches(row: ThreadRow, query: string, overview: Overview): bool
 }
 
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
-  const { query, open, older, width, now } = shown;
+  const { query, open, older, width, now, ticked } = shown;
   const filtered = query.trim() !== "";
   const hosts = showsHosts(overview, width);
   const rows = overview.threads.filter((row) => !filtered || matches(row, query, overview));
   const shelf = (name: ThreadRow["shelf"]) => rows.filter((row) => row.shelf === name);
-  const items: Array<Item> = shelf("active").map((row) => toRow(row, overview, hosts, now));
+  const items: Array<Item> = shelf("active").map((row) => toRow(row, overview, hosts, now, ticked));
   const add = (
     key: string,
     label: (number: number) => string,
@@ -91,7 +100,7 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
     if (kept.length + more === 0) return;
     const isOpen = filtered || open.has(key);
     items.push({ kind: "fold", key, label: label(kept.length + more), open: isOpen });
-    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now)));
+    if (isOpen) items.push(...kept.map((row) => toRow(row, overview, hosts, now, ticked)));
   };
   add(SNOOZED, (number) => `${number} snoozed`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;

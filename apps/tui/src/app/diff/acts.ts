@@ -95,12 +95,17 @@ export function createActs(desk: Desk): Acts {
           desk.setOnly(name);
           set(TOP);
         },
-        chooseBranch: () =>
-          pickBranch(app, ref, {
+        chooseBranch: (other) =>
+          pickBranch(app, other === undefined ? ref : { ...ref, repository: other }, {
             title: "Compare with",
             enter: "compare",
-            current: repository.state().branch,
-            choose: (base) => desk.show({ kind: "branch", base }),
+            current: other === desk.folder ? repository.state().branch : null,
+            choose: (base) =>
+              desk.show({
+                kind: "branch",
+                base,
+                ...(other !== undefined && { repository: other }),
+              }),
           }),
       }),
     pickFile: () =>

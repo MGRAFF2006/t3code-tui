@@ -21,16 +21,16 @@
                                           │
                                           │ Keys ───────────────────────────────────────────────────────────────────────
                                           │   Reading                             Tab     write, and back to reading
-                                          │   e       edit from here, on your me… c       copy
+                                          │   e       edit your message from here c       copy
                                           │   x       remove a queued message     Esc     one place back
-                                          │   a       open or close all calls of… m       all its actions
+                                          │   a       open or close all calls     m       all its actions
                                           │   b       open in the browser         Everywhere
                                           │   Shift+↑↓ move a queued message      ^G      next that needs you
-                                          │   ^S      steer instead of queue, or… ^K      threads and commands
+                                          │   ^S      steer, or queue instead     ^K      threads and commands
                                           │   ^V      paste an image              ^N      new thread
                                           │   + -     width of the thread list    ^D      diff, and back
-                                          │   w       hide or show the thread li… ^O      model and options
-                                          │   s z     settle, snooze              ^F      find
+                                          │   w       hide or show the list       ^O      model and options
+                                          │   s z     settle, snooze              ^F      find (also /)
                                           │   ↑↓      move (also j k)             ^Q      quit, agents go on
                                           │   Enter   open or close               ^P      files of the thread
                                           │   n p     next, previous that matters ^T      terminal
@@ -67,7 +67,7 @@ d                                     ddd c   dd
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            dddddddddd
                                           c   dddddddddddddddddddddddddddddd      aaaaaaaa
-                                          c   ddddddddddddddddddddddddddddddddddd aaaaaaaa
+                                          c   ddddddddddddddddddddddddddddddd     aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
