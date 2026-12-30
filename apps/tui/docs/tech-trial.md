@@ -163,6 +163,24 @@ needs more than in 0.2.3 while it is in front: 2.0 instead of 1.5 %.
   machines (7 of the 13 agents). Without graphics hardware its drawing is not comparable, but 7.1 % of it is the page itself.
 - Compare only what ran side by side. The machine had other work, and the same program needed up to twice as much an hour later.
 
+**An idea for after 0.3: let go of the open thread when nobody looks.** Not built. After some minutes without focus and without a key
+the client would end its subscription of the open thread. Title, bell and counts come from the list anyway. The first focus or key
+subscribes again.
+
+- **What it saves:** at most the difference to a window with only the list: 3.5 to 4.6 points of a core of the 5.4 to 7.1 that such a
+  window needs with 13 agents at work. The server is also spared sending it.
+- **Catching up** does not take longer after a longer time. Let go beside 12 other agents and opened again from ^K after 2, 10, 30 and
+  60 minutes, the newest state was there after 5.7, 4.7, 1.8 and 0.2 s. One try each on a busy machine, so read it as "up to six
+  seconds". After 2 minutes the old state stood there first, for five seconds, after 10 minutes nothing for almost five. The program
+  used 1.0 to 2.1 s of CPU in the 12 s after the key, where a thread at work needs about 1.0 s anyway. It pays after half a minute.
+- **Against it:** we cannot tell a window nobody sees from one that somebody watches beside their editor, without a key for minutes.
+  That one would stand still, which looks like an agent that hangs. It would have to say so, or it only fits where nobody can be
+  looking, such as a tmux session without a client, and that we would have to ask tmux for.
+- The first key would meet an old state. An approval that was answered meanwhile must not be answered again, so keys that act would
+  have to wait for the new state.
+- Whoever read far up loses that place: earlier pages are only kept for five minutes.
+- To look at before building it: whether requests of subagents, which an open thread keeps loaded, still call from the list alone.
+
 ## Protocols
 
 | | Own | OpenTUI | Ink | ratatui |
