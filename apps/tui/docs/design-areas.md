@@ -628,3 +628,135 @@ way.
 - Ways here: `^K` ("approvals", "permissions" and "always allow" find it), `m` in Tools, and after `p` the hint line
   says `Allowed in scoreboard from now on. ^K “Without asking” takes it back.`
 - Empty lower half: `Nothing is allowed for good. p on a request of Codex for a tool of T3 does it.`
+
+### Where secrets come from
+
+It is a part named `Secrets` in the settings of a machine, not a page: one row for each source, its name and
+`1Password`, and `Add 1Password` at the end. Enter opens a form: name, account, `Try it`, and `Used by` with what
+reads from it. `Try it` asks for one reference, has the machine read it once and says only `It works.` or why not; the
+line above warns that 1Password may ask for a finger on that machine. `x` asks, and the question lists what becomes
+empty: `Codex loses its OPENAI_API_KEY.` A source of a kind this program does not know can only be removed.
+
+A machine that cannot read from a source has one dim row, `Secrets typed ones only`, with T3's reason in the foot. The
+same reason stands wherever a secret is typed, so that nobody has to come here to learn it:
+
+```text
+ Work   Claude, homelab-dev                                       2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Account
+   Signed in as                                  mathis@example.com, Claude Max
+   API key                                                                 none
+   Name                                                                    Work
+   Turned on                                                                yes
+
+   Models
+   Offered                                   4, 1 of them a favourite, 1 hidden
+
+
+
+
+
+
+
+ Where does the API key come from? ─────────────────────────────────────────────
+▎  Type it                               kept on homelab-dev, never shown again
+   From 1Password                          homelab-dev reads from no source yet
+
+──────────────────────────────────────────────────────────────────────── 2 of 2
+ ❯ Type to filter
+ Enter choose   ↑↓ move   Esc back                              ^K all commands
+```
+
+- **For a request of an agent:** the field for typing has the cursor at once, as today. If there is a source and the
+  request is for a single value, the hints have `^O from 1Password`; the line then takes a reference, and `^O` goes
+  back to typing.
+- **A secret for the agent without being asked:** `^K` "Give the agent a secret", also with a draft in the box. The
+  line asks for its name, `TEAM_TOKEN`, then the pick above follows. What comes back goes into the box where the
+  cursor was, `[TEAM_TOKEN, secret]`, and nothing is sent. The rule says once: `The agent can read it for a day, in a
+  private file.` Backspace takes the words out of the message, not the file, and the hint line says so.
+- A key pasted into the box by mistake: the rule says `This looks like a key. ^K keeps it as a secret`, and that
+  command stands first there and turns it into such a piece. Enter still sends it as it is. A warning is no wall.
+
+### Taking over earlier sessions
+
+```text
+ Earlier sessions   homelab-dev                                   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  scoreboard                          Claude, Codex    14 conversations     5h
+   lab-protocols                              Claude     3 conversations     3d
+   exam-notes                                     Pi    22 conversations    4mo
+
+ ▸ 1 folder is in T3 already
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+───────────────────────────────────────────────────────────────────── 4 folders
+ ~/Projects/scoreboard   They go into the project you have.
+ ↑↓ move   Enter take over   v tick   o machine   Esc back           ? all keys
+```
+
+- What people did with Claude, Codex or Pi before T3, by folder, the newest first. Columns: agent, how many, when
+  last. Looking takes seconds; the status rule says `Looking through homelab-dev`, and nothing is read before the page
+  is opened.
+- Enter asks: `Take over 14 conversations? They become threads in scoreboard. Claude and Codex keep their own copies.`
+  It says too that there is no undo, only deleting them in the list. If T3 has no project for the folder, it says that
+  one is made.
+- `v` ticks several folders; the question then counts them all, and they are taken one after the other. A folder that
+  fails does not stop the next one.
+- While it runs the row says `taking over`. After that the result stands for 4 seconds, `13 taken over, 1 was empty or
+  here already`, and the row goes into the fold. Enter on a row in the fold shows its threads in the list.
+- The row comes back when there are new conversations in the folder. If T3 stopped looking, the last row says: `There
+  may be more. T3 looked at the newest.`
+- Ways here: `^K`, `m` in Projects, and one line on the page for the first thread while a machine has no threads at
+  all.
+
+### Prices
+
+```text
+ Usage   Last 7 days                                              2 need you ^G
+──────────────────────────────────────────────────────────────────── ↑ 31 lines
+   By model
+   claude-opus-5-5  Claude                         50 %        93M       $62.00
+   gpt-6  Codex                                    28 %      52.1M       $34.72
+   claude-haiku-5-5  Claude                        20 %      37.2M       $24.80
+▎  local  Pi                                        2 %      3.72M     no price
+
+   Prices
+   412 models                                                    fetched 2h ago
+
+
+ What does local cost? ─────────────────────────────────────────────────────────
+   Input           $0.30 for a million tokens
+▎  Output          not set
+   From the cache  like input
+   Into the cache  like input
+   Counts as       itself
+
+   Save
+
+────────────────────────────────────────────────────────────────────────────────
+
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+```
+
+- Prices belong to Usage, below `By model`: how many T3 knows and when they were fetched. `m` has "Fetch newer
+  prices"; the result says how many there are now, and the costs above follow.
+- A row under `By model` can be marked, as a tool call in its group. Enter opens the form for this model. `no price`
+  is the place where most people will find it, so its foot says: `Enter sets what it costs.`
+- The form has dollars for a million tokens. Input and output are needed, the cache may stay like input. `Counts as`
+  picks another model whose price and sums it joins, for a preview or a second name of the same one; the four prices
+  are dim then.
+- A price of your own is bold, and the foot names the usual one if there is one. `x` brings that back. It belongs to
+  the machine and holds in every app, which the foot says too, because the page adds up several machines.
+- Prices change what is shown, never what is paid. The sentence about API prices stays above.
