@@ -198,6 +198,8 @@ export function createFakeClient(
   let freshness: Overview["freshness"] = options.cached ? "cached" : "live";
   let sequence = 0;
   for (const entry of fakeEntries()) adopt(entry);
+  // The usual laptop has open threads, and the one of `away` has none.
+  const elsewhere = new Set(away === null ? [] : entries.keys());
   if (away !== null) for (const entry of fakeLaptop.entries()) adopt(entry);
 
   const rows = () => {
@@ -205,8 +207,10 @@ export function createFakeClient(
       [...entries.values()]
         .map((entry) => entry.row)
         .filter(
-          ({ ref }) =>
-            away === null || hosts.some((host) => host.environmentId === ref.environmentId),
+          ({ key, ref }) =>
+            away === null ||
+            (hosts.some((host) => host.environmentId === ref.environmentId) &&
+              !(elsewhere.has(key) && ref.environmentId === fakeLaptop.host.environmentId)),
         )
         .toSorted((a, b) => section(a) - section(b)),
     );

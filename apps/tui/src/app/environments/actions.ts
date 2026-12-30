@@ -6,7 +6,6 @@ import { openLinks } from "./links.ts";
 import { addRoute, forget, openDiagnosis, turn, update } from "./machine.ts";
 import { openPorts } from "./ports.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
-import { openSsh } from "./ssh.ts";
 
 const pageOf = (app: App): EnvironmentPage | null => {
   const page = app.page();
@@ -32,12 +31,6 @@ export const environmentActions: ReadonlyArray<Action> = [
     terms: ["machines", "hosts", "servers", "connections", "remote"],
     when: (app) => pageOf(app) === null || "This page is open already.",
     run: (app) => app.push(createEnvironments(app)),
-  },
-  {
-    id: "environment.ssh",
-    name: "Connect over SSH",
-    terms: ["machine", "environment", "remote", "server", "add"],
-    run: openSsh,
   },
   {
     id: "environment.retry",

@@ -22,6 +22,7 @@ import type { Action, App, Clock, Page, Sheet } from "../types.ts";
 import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
+import { noteWork } from "../connect/known.ts";
 import { isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { route, type RouteHost } from "./route.ts";
 import { enterIfDue, openSheet, type OpenSheet, rowsOf, sheetHints } from "./sheets.ts";
@@ -206,6 +207,7 @@ export function createApp(options: AppOptions): RunningApp {
     },
     openThread: (ref, { over = false, find } = {}) => {
       app.closeSheets();
+      noteWork(app, true);
       const { hosts } = app.overview();
       const from = active().through?.() ?? active().thread?.()?.environmentId;
       const isKnown = hosts.some(({ environmentId }) => environmentId === ref.environmentId);

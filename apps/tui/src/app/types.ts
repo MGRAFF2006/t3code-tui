@@ -263,6 +263,8 @@ export interface PickSheet extends SheetBase {
   readonly rows: (query: string) => ReadonlyArray<PickRow>;
   /** For lists without an end: a third of the screen, so that the page behind stays readable. */
   readonly long?: boolean;
+  /** The best row comes first, maybe a moment later than the others. The mark stays on the first one until it is moved. */
+  readonly best?: boolean;
   /** The rows for this text are still on their way, so Enter waits for them. */
   readonly waits?: (query: string) => boolean;
   /** Such as why nothing matches. */

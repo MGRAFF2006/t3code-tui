@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Threads   laptop
+────────────────────────────────────────────────────────────────────────────────
+   Nothing is open here. This is laptop, the computer you are at.
+
+   Is your work on another machine?
+▎  homelab-dev                                                  laptop knows it
+   judo-pi                                                 in your SSH settings
+   homelab                                                 in your SSH settings
+   Another machine                                        over SSH or by a link
+   New thread                                                         on laptop
+
+ ▸ Settled 61
+
+
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────── no open threads
+ Enter connects it and shows what is open there.
+ ↑↓ move   Enter connect   ^K all commands   ^Q quit                 ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffe
+                                                           bbbbbbbbbbbbbbbbbbbb
+                                                           bbbbbbbbbbbbbbbbbbbb
+                                                          bbbbbbbbbbbbbbbbbbbbb
+                                                                      bbbbbbbbb
+
+ bbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbb   aabbbbbbbbbbbbb   aabbbbb                 abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  accent on marked
+e  text on marked
+f  quiet on marked

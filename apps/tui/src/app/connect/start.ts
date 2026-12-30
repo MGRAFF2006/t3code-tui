@@ -30,7 +30,8 @@ export function firstThread(app: App): void {
     const { freshness, threads, hosts } = app.overview();
     if (hosts.length === 0 || freshness !== "live") return;
     stop();
-    if (threads.length === 0 && app.page().key === "threads") app.table.run("app.new");
+    if (threads.length + app.client.older.get().count === 0 && app.page().key === "threads")
+      app.table.run("app.new");
   };
   stop = app.client.overview.subscribe(look);
   look();

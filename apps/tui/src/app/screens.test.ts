@@ -66,8 +66,9 @@ describe("states of the connection", () => {
   it("opens the box for the first thread when there is none yet", async () => {
     const client = createFakeClient();
     const overview = createSignal({ ...client.overview.get(), threads: [] });
+    const older = createSignal({ ...client.older.get(), count: 0 });
     const test = createTestApp({
-      client: { ...client, overview },
+      client: { ...client, overview, older },
       folder: "/home/mathis/Projects/scoreboard",
     });
     firstThread(test.app);

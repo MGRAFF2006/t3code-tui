@@ -1,0 +1,37 @@
+60x15, no cursor
+------------------------------------------------------------
+ Threads   laptop
+────────────────────────────────────────────────── ↑ 1 more
+   Is your work on another machine?
+   ↓ 5 more
+ ▸ Settled 61
+ homelab-dev could not be connected ────────────────────────
+   laptop got access for you, but http://homelab-dev:3773
+   does not answer from this computer.
+
+   1  Go through SSH  it may ask for a password
+   2  By a link  `t3 pair` on homelab-dev prints it
+   3  Try again
+─────────────────────────────────────────── no open threads
+ Enter connects it and shows what is open there.
+ 1 2 3 choose   Esc back                         ? all keys
+------------------------------------------------------------
+ aaaaaaa   bbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbb
+ bbbbbbbbbbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccc
+
+
+
+   aaa              bbbbbbbbbbbbbbbbbbbbbbbbbbb
+   aaa         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   aaa
+ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aaabbbbb                         abbbbbbbbb
+------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule

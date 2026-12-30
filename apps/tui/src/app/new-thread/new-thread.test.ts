@@ -72,7 +72,11 @@ it("leads to a first project, beginning with the folder the program was started 
   const client = createFakeClient();
   for (const { environmentId, id } of client.overview.get().projects)
     await client.removeProject(environmentId, id, { threads: "delete" });
-  const test = createTestApp({ client, folder: "/home/mathis/Projects/homelab" });
+  const older = createSignal({ ...client.older.get(), count: 0 });
+  const test = createTestApp({
+    client: { ...client, older },
+    folder: "/home/mathis/Projects/homelab",
+  });
   firstThread(test.app);
   await test.pass(0);
   const text = test.screen.text();

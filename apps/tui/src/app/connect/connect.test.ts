@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vite-plus/test";
+import { createFakeClient } from "../../client/fake.ts";
+import { createSignal } from "../../client/signal.ts";
+import { askWhenListed } from "../preferences/symbols.ts";
+import { createTestApp } from "../testing.ts";
+
+const away = (how: "answers" | "silent", size: [number, number] = [80, 24]) => {
+  const client = createFakeClient({ away: how });
+  const test = createTestApp({ client, size, fromTop: false });
+  const text = () => test.screen.text();
+  const marked = () => text().split("\n")[test.screen.find("▎")!.y]!;
+  /** A setup goes on in steps of its own. */
+  const settled = async () => {
+    for (let step = 0; step < 6; step += 1) await test.pass(500);
+  };
+  return { test, client, text, marked, settled };
+};
+
+it("with nothing open, Enter alone leads to the machine with the work, and its line goes away", async () => {
+  const { test, text, marked, settled } = away("answers");
+  askWhenListed(test.app);
+  await test.pass(0);
+  expect(text()).toContain("Nothing is open here.");
+  expect(text()).toContain("Is your work on another machine?");
+  expect(marked()).toMatch(/homelab-dev +laptop knows it/u);
+  expect(text()).toMatch(/judo-pi +in your SSH settings/u);
+  await test.play("<enter>");
+  await settled();
+  expect(text()).toMatch(/homelab-dev is connected\. 2 need you\./u);
+  expect(test.screen.row(0)).toContain("homelab-dev, laptop");
+  expect(text()).not.toContain("is not connected");
+  expect(marked()).toContain("Pending Approval");
+  // Nothing covers the list before a thread was opened.
+  await test.pass(300);
+  expect(test.app.isFree()).toBe(true);
+});
+
+it("a machine that a connected one knows has a line above the rows, until it is left out", async () => {
+  const { test, text } = away("answers");
+  await test.play("<ctrl+k>new thread<enter>Look around<enter>");
+  await test.pass(0);
+  await test.play("<escape><escape>");
+  expect(text()).toMatch(/○ homelab-dev is not connected +a connect it/u);
+  expect(test.app.target()).not.toBe(null);
+  await test.play("<ctrl+k>leave homelab<enter>");
+  expect(text()).not.toMatch(/○ homelab-dev is not connected/u);
+  await test.play("<ctrl+k>environments<enter><end><up>");
+  expect(text()).toContain("Name homelab-dev again");
+  await test.play("<enter><escape>");
+  expect(text()).toMatch(/○ homelab-dev is not connected/u);
+});
+
+it("says what failed, and goes from T3 to SSH only when somebody wants that", async () => {
+  const { test, text, settled } = away("silent");
+  await test.play("a<enter>");
+  await settled();
+  expect(text()).toContain("homelab-dev could not be connected");
+  expect(text()).toContain("does not answer from");
+  expect(text()).toMatch(/1 +Go through SSH/u);
+  await test.play("1");
+  await settled();
+  expect(text()).toContain("homelab-dev is connected.");
+});
+
+it("starts or installs nothing on another machine without a yes", async () => {
+  const { test, text, settled } = away("answers");
+  await test.play("ajudo<enter>");
+  await settled();
+  expect(text()).toContain("Start T3 on judo-pi?");
+  await test.play("<escape>");
+  await settled();
+  expect(text()).toContain("Stopped connecting to judo-pi.");
+  await test.play("auser@new-pi<enter>");
+  await settled();
+  expect(text()).toContain("Install T3 on new-pi?");
+  await test.play("y");
+  await settled();
+  expect(text()).toContain("is connected.");
+});
+
+it("keeps the bar on the best machine when that is known a moment after the others", async () => {
+  const client = createFakeClient({ away: "answers" });
+  const all = client.knownMachines();
+  const { machines } = all.get();
+  const state = createSignal({ loading: true, machines: machines.slice(1) });
+  const test = createTestApp({
+    client: { ...client, knownMachines: () => ({ ...all, ...state }) },
+    size: [80, 24],
+    fromTop: false,
+  });
+  const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+  await test.pass(0);
+  expect(marked()).toContain("New thread");
+  await test.play("a");
+  expect(marked()).toContain("judo-pi");
+  state.set({ loading: false, machines: [...machines] });
+  await test.pass(0);
+  expect(marked()).toContain("homelab-dev");
+  await test.play("<escape>");
+  expect(marked()).toContain("homelab-dev");
+});
+
+describe("screens", () => {
+  it.each([
+    [80, 24],
+    [60, 15],
+    [120, 40],
+  ] as const)("at %ix%i", async (columns, rows) => {
+    const stored = (test: ReturnType<typeof createTestApp>, name: string) =>
+      expect(test.screen.snapshot()).toMatchFileSnapshot(
+        `./screens/${name}-${columns}x${rows}.txt`,
+      );
+    const { test, settled } = away("silent", [columns, rows]);
+    await test.pass(0);
+    await stored(test, "first");
+    await test.play("a");
+    await stored(test, "sheet");
+    await test.play("<enter>");
+    await settled();
+    await stored(test, "failed");
+    await test.play("<escape>");
+    await test.play("<ctrl+n>Look around<enter>");
+    await test.pass(0);
+    await test.play("<escape><escape>");
+    await stored(test, "line");
+  });
+});

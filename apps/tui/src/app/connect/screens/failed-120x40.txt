@@ -1,0 +1,87 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads   laptop                         │
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Nothing is open here. This is laptop,… │
+                                          │
+   Is your work on another machine?       │
+   homelab-dev            laptop knows it │
+   judo-pi           in your SSH settings │
+   homelab           in your SSH settings │
+   Another machine  over SSH or by a link │
+   New thread                   on laptop │
+                                          │
+ ▸ Settled 61                             │
+                                          │
+                                          │
+                                          │   Enter opens the marked thread
+                                          │   ^N    starts a new one
+                                          │   ^K    finds threads and commands
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ homelab-dev could not be connected ─────────────────────────────────────────
+                                          │   laptop got access for you, but http://homelab-dev:3773 does not answer
+                                          │   from this computer.
+                                          │
+                                          │   1  Go through SSH  it may ask for a password
+                                          │   2  By a link  `t3 pair` on homelab-dev prints it
+                                          │   3  Try again
+                                          │
+───────────────────────── no open threads │─────────────────────────────────────────────────────────────────────────────
+ Enter connects it and shows what is ope… │
+ 1 2 3 choose   Esc back                                                                                     ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb                         c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c
+                                          c
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       c
+                          bbbbbbbbbbbbbbb c
+                     bbbbbbbbbbbbbbbbbbbb c
+                     bbbbbbbbbbbbbbbbbbbb c
+                    bbbbbbbbbbbbbbbbbbbbb c
+                                bbbbbbbbb c
+                                          c
+ bbbbbbbbbbbb                             c
+                                          c
+                                          c
+                                          c   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   aabbbbbbbbbbbbbbbbbbbb
+                                          c   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccc
+                                          c
+                                          c
+                                          c
+                                          c   aaa              bbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   aaa         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   aaa
+                                          c
+ccccccccccccccccccccccccc bbbbbbbbbbbbbbb cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c
+ aaaaabbbbbbb   aaabbbbb                                                                                     abbbbbbbbb
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule

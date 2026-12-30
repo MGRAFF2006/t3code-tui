@@ -1,0 +1,60 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Threads   laptop
+────────────────────────────────────────────────────────────────────────────────
+   Nothing is open here. This is laptop, the computer you are at.
+
+   Is your work on another machine?
+   homelab-dev                                                  laptop knows it
+   judo-pi                                                 in your SSH settings
+   homelab                                                 in your SSH settings
+   Another machine                                        over SSH or by a link
+   New thread                                                         on laptop
+
+ ▸ Settled 61
+
+
+
+ Connect a machine ─────────────────────────────────────────────────────────────
+▎  homelab-dev                                                  laptop knows it
+   judo-pi  pi@192.0.2.14                                  in your SSH settings
+   homelab  root@192.0.2.10                                in your SSH settings
+   By a link  `t3 pair` prints it there
+
+──────────────────────────────────────────────────────────────────────── 4 of 4
+ ❯ A name, or user@host
+ Enter connect   ↑↓ move   Esc back                             ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaa   bbbbbb
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                                bbbbbbbbbbbbbbb
+                                                           bbbbbbbbbbbbbbbbbbbb
+                                                           bbbbbbbbbbbbbbbbbbbb
+                                                          bbbbbbbbbbbbbbbbbbbbb
+                                                                      bbbbbbbbb
+
+ bbbbbbbbbbbb
+
+
+
+ aaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+deefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggggggggge
+          bbbbbbbbbbbbbbb                                  bbbbbbbbbbbbbbbbbbbb
+          bbbbbbbbbbbbbbbbb                                bbbbbbbbbbbbbbbbbbbb
+            bbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbb
+ h bbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbbb   aabbbbb   aaabbbbb                             aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  rule
+d  accent on marked
+e  text on marked
+f  text bold on marked
+g  quiet on marked
+h  accent bold

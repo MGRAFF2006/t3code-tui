@@ -269,6 +269,8 @@ it("asks for the symbols once, when nothing else waits", async () => {
   askWhenListed(test.app);
   await test.pass(300);
   expect(test.screen.text()).not.toContain("Which row looks right?");
+  // Before a thread was opened the list is there to find the work.
+  await test.play("<enter><escape><escape>");
   for (const row of client.overview.get().threads)
     if (row.status === "approval" || row.status === "input") await client.settle(row.ref, true);
   await test.pass(300);

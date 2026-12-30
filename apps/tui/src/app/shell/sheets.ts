@@ -70,7 +70,11 @@ const textOf = ({ line }: OpenSheet) => (line === null ? "" : lineText(line).tri
 export function markedRows(open: OpenSheet): ReadonlyArray<SheetRow> {
   const rows = rowsOf(open);
   // Who types asks for the best of what fits, also when that arrives later. Moving the bar chooses another row.
-  if (open.sheet.kind === "pick" && textOf(open) !== "" && open.pick.moved !== true)
+  if (
+    open.sheet.kind === "pick" &&
+    (open.sheet.best || textOf(open) !== "") &&
+    open.pick.moved !== true
+  )
     open.pick = { ...open.pick, key: undefined, top: 0 };
   if (open.sheet.kind === "pick" || open.sheet.kind === "form")
     open.pick = followPick(
