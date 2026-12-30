@@ -24,6 +24,20 @@ export interface Sending {
   readonly declines: () => number;
 }
 
+/** What the setting for Enter means for this thread right now. */
+export function deliveryOf(
+  { app, handle }: Pick<Desk, "app" | "handle">,
+  how: "enter" | "other",
+): Delivery {
+  const { running, deliveries } = handle.get();
+  if (!running) return "send";
+  const enter = app.settings().enterWhileWorking;
+  const wanted = how === "enter" ? enter : enter === "queue" ? "steer" : "queue";
+  return deliveries.includes(wanted)
+    ? wanted
+    : (deliveries.find((each) => each === "queue") ?? deliveries[0] ?? "send");
+}
+
 export function createSending(desk: Desk, commands: Commands): Sending {
   const { app, handle, box, requests, reader } = desk;
 
@@ -58,17 +72,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const canSendQueued = () =>
     !desk.away() && box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
 
-  const deliver = (how: "enter" | "other"): Delivery => {
-    const { running, deliveries } = handle.get();
-    if (!running) return "send";
+  const deliver = (how: "enter" | "other"): Delivery =>
     // T3 never puts such a message into a turn that runs.
-    if (declines() > 0 || isFresh(desk)) return "queue";
-    const enter = app.settings().enterWhileWorking;
-    const wanted = how === "enter" ? enter : enter === "queue" ? "steer" : "queue";
-    return deliveries.includes(wanted)
-      ? wanted
-      : (deliveries.find((each) => each === "queue") ?? deliveries[0] ?? "send");
-  };
+    handle.get().running && (declines() > 0 || isFresh(desk)) ? "queue" : deliveryOf(desk, how);
 
   const failed = (sent: Sent, message: string) => {
     // A refused message stands in the conversation with its reason. Everything else goes back into the box.

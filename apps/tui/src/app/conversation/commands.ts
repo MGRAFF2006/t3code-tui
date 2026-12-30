@@ -2,6 +2,7 @@
 import type { Suggester, Suggestion } from "../../client/areas/suggest/types.ts";
 import type { App } from "../types.ts";
 import { setFresh, toggleFresh } from "./fresh.ts";
+import { deliveryOf } from "./sending.ts";
 import type { Desk } from "./types.ts";
 
 interface Command {
@@ -81,7 +82,8 @@ export function createCommands(host: {
     box.replace(rest);
     const sent = box.take();
     reader.toEnd();
-    const result = await handle.send(sent.text, "send");
+    // Like any message: while the agent works it waits or steers, as Enter is set.
+    const result = await handle.send(sent.text, deliveryOf(host.desk(), "enter"));
     if (result.ok) return;
     box.putBack(sent);
     app.fail(result.message);

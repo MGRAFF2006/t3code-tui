@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ───────────────────────────────────────────────────────────────────── ↑ 3 lines
    New since you left, 30m ago ────────────────────────────────────────────────
 
@@ -25,7 +25,7 @@
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  c change them   Esc back   ^K find any command by name
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 

@@ -1,6 +1,6 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev,…   laptop offline │ Add keyboard control for penalties   scoreboard              1 needs you ^G
+ Threads   homelab-dev,…   laptop offline │ Add keyboard control for penalties   scoreboard on homela…   1 needs you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │
 ▎! Add keyboard control for penalti…  11m │
@@ -41,7 +41,7 @@
  scoreboard  Pending Approval  feat/pena… │ ❯ Tab to decline and say what to do instead
  Tab answer   ↑↓ move   c copy   s settle   Esc threads   a open all   n p your messages   ^C^C stop         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb              eeeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbb   cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
 be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d

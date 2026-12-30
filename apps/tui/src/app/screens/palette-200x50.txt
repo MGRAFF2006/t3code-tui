@@ -1,6 +1,6 @@
 200x50, cursor 82,48
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-dev, laptop           laptop offline │                  Add keyboard control for penalties   scoreboard                                             1 needs you ^G
+ Threads   homelab-dev, laptop           laptop offline │                  Add keyboard control for penalties   scoreboard on homelab-dev                              1 needs you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 nam…  scoreboard       1h │
 ▎! Add keyboard control for penal…  scoreboard      11m │
@@ -51,7 +51,7 @@
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ score
  Enter open   ↑↓ move   Esc back                                                                                                                                                        ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                                             eeeeeeeeeeebbb
+ aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                              eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
 be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d

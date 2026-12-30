@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Uncommitted   fix/golden-score ↑1   4 files +6 −4                2 need you ^G
+ Uncommitted   fix/golden-score ↑1   4 files +6 −4   Golden sc…   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
  ▾ src/timer/timer.ts                                                     +3 −2
         export function start(timer: Timer, now: number) {
@@ -25,7 +25,7 @@
  ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push          ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeebbb
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg

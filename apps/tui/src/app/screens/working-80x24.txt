@@ -1,6 +1,6 @@
 80x24, cursor 48,22
 --------------------------------------------------------------------------------
- Watch the restore run   homelab                                        offline
+ Watch the restore run   homelab on laptop                              offline
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -25,7 +25,7 @@
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter send later   ^R try now   ^C^C stop   Esc read           ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaa   bbbbbbb                                        ccccccc
+ aaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbb                              ccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

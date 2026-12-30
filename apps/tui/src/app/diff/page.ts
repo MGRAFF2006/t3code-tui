@@ -30,6 +30,7 @@ import {
 } from "./rows.ts";
 import { createSearch } from "./search.ts";
 import { sourceTitle, turnsOf } from "./sources.ts";
+import { placeName } from "../place-name.ts";
 import { titleEnd, wordsForNothing } from "./words.ts";
 import { createWriting, type Writing } from "./writing.ts";
 
@@ -277,6 +278,10 @@ export function createDiffPage(
   };
 
   const typing = () => writing.line() ?? search.line();
+  const belongsTo = () => {
+    const row = app.rowOf(ref);
+    return row === null ? [] : [quiet(`   ${row.title}   ${placeName(app, row)}`)];
+  };
   const leaveLine = () => {
     writing.leave();
     search.leave();
@@ -497,7 +502,8 @@ export function createDiffPage(
     again: desk.again,
     title: () => ({
       text: `${sourceTitle(source, files.state().base, commits)}${nameOf()}`,
-      more: titleEnd(desk),
+      // What it belongs to stands last, so that a narrow window cuts it and not the branch or the numbers.
+      more: [...titleEnd(desk), ...belongsTo()],
     }),
     places: () => (typing() ? ["diff:write", "diff", "write"] : ["diff:read", "diff"]),
     marked: () => {

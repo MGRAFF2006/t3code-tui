@@ -1,6 +1,6 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
 import type { TerminalEvent } from "../../term/types.ts";
-import { inked, QUIET } from "../../ui/blocks/text.ts";
+import { inked, paragraph, QUIET } from "../../ui/blocks/text.ts";
 import { mayNot } from "../rights.ts";
 import { pasteImage } from "./attach.ts";
 import { browse } from "../browse.ts";
@@ -40,6 +40,8 @@ import { createVisits } from "./visits.ts";
 
 /** As in T3's other clients, so that every agent takes it. */
 const LARGEST_IMAGE = 2_000;
+/** For so long somebody may still follow the hint that stood there before. */
+const READ_HINT_MS = 1_500;
 const OPENING_MS = 2_000;
 const LOADING_AFTER_MS = 300;
 export const createConversation: CreateConversation = (app, ref, options) => {
@@ -55,6 +57,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   let known = false;
   let wentAway = false;
   let touched = false;
+  /** A request came or went since the last key, so the hint that somebody read may name another way for Tab. */
+  let changed: { readonly to: "asked" | "free"; readonly at: number } | null = null;
   const statusAtOpen = app.rowOf(ref)?.status;
   const waitedAtOpen = statusAtOpen === "approval" || statusAtOpen === "input";
   /** Tab left the field of a secret for the box, so an empty box is meant. */
@@ -275,6 +279,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (now?.id !== before?.id && now !== null && where !== "request")
       begunBefore = !box.isEmpty() && box.mode() === null;
     if (now?.id !== before?.id) leftSecret = false;
+    if ((now === null) !== (before === null))
+      changed = { to: now === null ? "free" : "asked", at: clock.now() };
     // The secret had taken the cursor by itself, so what follows it does not get it.
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (where === "request" && (now === null || wasSecret)) where = "write";
@@ -398,6 +404,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (thread.entries.length === 0) {
         view.nothingDrawn();
         if (!thread.loading) surface.text(3, 1, "Nothing was said here yet.", QUIET);
+        else if (away() && clock.now() - opened >= LOADING_AFTER_MS)
+          // Only what was open before is kept on this computer.
+          paragraph(
+            `This thread is not saved here yet. It comes when ${host()?.label ?? "its machine"} is back.`,
+            surface.width - 4,
+            { style: QUIET },
+          ).forEach((line, index) => surface.line(1 + index, line));
         else if (clock.now() - opened >= LOADING_AFTER_MS) surface.text(3, 1, "Loading", QUIET);
         return { above: 0, below: 0 };
       }
@@ -495,6 +508,14 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           return;
         }
         const waiting = requests.current() !== null && readsOnly(desk) === null;
+        const since = changed;
+        changed = null;
+        // "Tab write instead" was meant for the box, and the cursor is there by now. Out of it letters would be commands.
+        if (where === "write" && since?.to === "free") return;
+        if (where === "read" && since?.to === "asked" && clock.now() - since.at < READ_HINT_MS) {
+          go("write");
+          return;
+        }
         if (waiting) requests.noticed();
         if (where === "write") go(waiting ? "request" : "read");
         else {
@@ -534,6 +555,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     // From now on somebody is here, and nothing moves under their hands.
     visits.isHere();
     touched = true;
+    if (event.type === "paste" || (event.type === "key" && event.key !== "tab")) changed = null;
     if (where === "request")
       return event.type === "key" ? requests.key(event) : requests.paste(event);
     if (where !== "write") return false;

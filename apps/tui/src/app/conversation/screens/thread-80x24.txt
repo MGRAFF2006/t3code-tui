@@ -1,6 +1,6 @@
 80x24, cursor 48,22
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ──────────────────────────────────────────────────────────────────── ↑ 18 lines
    clock started and work out the rest from that:
 
@@ -25,7 +25,7 @@
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff        ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
    aaaaaaaaaaaaa
 

@@ -1,6 +1,6 @@
 120x40, cursor 46,38
 ------------------------------------------------------------------------------------------------------------------------
- Threads   homelab-…   2 machines offline │ Golden score timer drifts after a pause   scoreboard                offline
+ Threads   homelab-…   2 machines offline │ Golden score timer drifts after a pause   scoreboard on homelab-…   offline
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
 ▎○ Golden score timer drifts after…   now │ ❯ Add a test for the hajime / matte buttons first, then we look at    13:41
  ○ Größere Anzeige für 日本語 names…   1h │   the clock.
@@ -41,7 +41,7 @@
  scoreboard  Offline  The connection dro… │ ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff   ^O options   ^J new line   ^N new thread          ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa   bbbbbbbbb   cccccccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                eeeeeee
+ aaaaaaa   bbbbbbbbb   cccccccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbb   eeeeeee
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 bf                                    bbb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    bbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaaaaaaa

@@ -1,6 +1,6 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard             2 need you ^G
+ Golden score timer drifts after a pause   scoreboard on homel…   2 need you ^G
 ──────────────────────────────────────────────────────────────────── ↑ 12 lines
    I have changed the pattern in `check-backup.sh`. To prove it I need one real
    run against the backup host.
@@ -25,7 +25,7 @@
  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read             ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
                                  eeeeeeeeeeeeeeeee
 

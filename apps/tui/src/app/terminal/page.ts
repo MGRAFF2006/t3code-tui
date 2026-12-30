@@ -127,6 +127,7 @@ export function createTerminalPage(
     app.say(words);
   };
 
+  const sayEnding = (words: string) => app.say(`${words} Keys go nowhere now.`);
   /**
    * It ended by itself while somebody types. Behind this page letters are commands and Enter sends a message, so the page
    * stays and takes the keys until the hands rest.
@@ -137,7 +138,7 @@ export function createTerminalPage(
       return;
     }
     ending = words;
-    app.say(`${words} Keys go nowhere now.`);
+    sayEnding(words);
     const look = () => {
       if (ending === null) return;
       const left = lastKey.at + HANDS_REST_MS - app.clock.now();
@@ -183,7 +184,11 @@ export function createTerminalPage(
     const isInput = event.type === "key" || event.type === "paste";
     if (isInput)
       lastKey = { at: app.clock.now(), enter: event.type === "key" && event.key === "enter" };
-    if (ending !== null) return isInput;
+    if (ending !== null) {
+      // Enter takes an old notice away, and this one still holds.
+      if (isInput) sayEnding(ending);
+      return isInput;
+    }
     if (emulator() === null && away() === null) {
       if (isInput) early = [...early, event];
       return isInput;

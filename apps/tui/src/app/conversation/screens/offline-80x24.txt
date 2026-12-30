@@ -1,6 +1,6 @@
 80x24, cursor 3,22
 --------------------------------------------------------------------------------
- Golden score timer drifts after a pause   scoreboard                   offline
+ Golden score timer drifts after a pause   scoreboard on homelab-dev    offline
 ──────────────────────────────────────────────────────────────────── ↑ 16 lines
    Fixed. The drift came from `useMatchClock`: it counted ticks, and the
    browser sends fewer of them while the tab is in the background. It now
@@ -25,7 +25,7 @@
  ❯ Keep writing. Messages are sent when homelab-dev is back.
  Enter send later   ^R try now   Esc read   ^D diff             ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                   ccccccc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb    ccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
                               eeeeeeeeeeeeeee
 
