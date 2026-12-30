@@ -241,19 +241,27 @@ it.each(["@m3", "#41", "$re"])(
     await test.pass(0);
     expect(sent()).toEqual([]);
     expect(test.screen.text()).toMatch(/❯ \S*m3\.ts/u);
+    // A name that is typed in full needs no second one.
+    await test.play("<ctrl+u>");
+    state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
+    await test.play(`${word}<enter>`);
+    answer([{ ...row, label: word.slice(1), insert: "[whole](src/m3.ts) " }]);
+    await test.pass(0);
+    expect(sent()).toEqual(["send [whole](src/m3.ts) send"]);
+    const whole = sent().length;
     // Another key takes Enter back.
     await test.play("<ctrl+u>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
     await test.play(`${word}<enter><escape>`);
     answer([]);
     await test.pass(0);
-    expect(sent()).toEqual([]);
+    expect(sent()).toHaveLength(whole);
     // Without a row the text goes as it stands.
     await test.play("<tab>");
     state.set({ ...state.get(), text: "", cursor: 0, at: null, items: [] });
     await test.play("<enter>");
     answer([]);
     await test.pass(0);
-    expect(sent()).toEqual([`send ${word} send`]);
+    expect(sent().slice(whole)).toEqual([`send ${word} send`]);
   },
 );

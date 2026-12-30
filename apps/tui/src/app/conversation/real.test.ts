@@ -485,7 +485,7 @@ it("names a project by its name, and sends its folder", async () => {
   };
   const test = createTestApp({ client: { ...scene.client, suggest: () => suggester } });
   await loadPieces();
-  await test.play(scene.keys, "@scoreboard", "<enter>");
+  await test.play(scene.keys, "@scoreboard", "<tab>");
   expect(test.screen.text()).toContain("❯ @scoreboard");
   await test.play("<escape>", "<tab>", "tidy up", "<enter>");
   const sent = scene.calls.find((call) => call.startsWith("send"));
