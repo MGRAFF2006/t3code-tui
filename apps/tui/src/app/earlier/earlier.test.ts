@@ -28,3 +28,29 @@ it("takes over several folders, and one that fails does not stop the next", asyn
   expect(test.screen.text()).toContain("scoreboard: The folder cannot be read.");
   expect(test.screen.text()).toContain("3 folders with a project in T3 already");
 });
+
+it("takes every folder over on the machine where it was ticked, whatever machine is shown by then", async () => {
+  const client = createFakeClient();
+  const asked: Array<string> = [];
+  let goOn = () => {};
+  for (const { environmentId } of client.overview.get().hosts) client.fake.reconnect(environmentId);
+  const test = createTestApp({
+    client: {
+      ...client,
+      takeOverEarlier: async (environmentId, path) => {
+        asked.push(environmentId);
+        if (asked.length === 1) await new Promise<void>((resolve) => (goOn = resolve));
+        return client.takeOverEarlier(environmentId, path);
+      },
+    },
+    size: [120, 40],
+  });
+  await test.play(OPEN, "v", "j", "j", "v", "<enter>", "y");
+  await test.play("o", "laptop<enter>");
+  expect(test.screen.text()).toMatch(/Earlier sessions +laptop/u);
+  goOn();
+  await test.pass(50);
+  expect(asked).toHaveLength(2);
+  expect(new Set(asked).size).toBe(1);
+  expect(test.screen.text()).toContain("on homelab-dev.");
+});

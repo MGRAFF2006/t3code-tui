@@ -87,6 +87,7 @@ function serverOf(
     where: mcpServerTransportSummary(config.transport),
     on,
     switchedHere: override !== undefined,
+    onMachine: config.enabled,
     state,
     note:
       state === "needs sign-in"
@@ -143,6 +144,7 @@ export function serversOf(known: Known): ReadonlyArray<ToolServer> {
         where: server.transport ? mcpServerTransportSummary(server.transport) : "",
         on,
         switchedHere: false,
+        onMachine: on,
         state: !on
           ? "off"
           : wantsSignIn

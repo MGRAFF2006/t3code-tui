@@ -32,7 +32,8 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
   let look = 0;
   let looking = false;
   let isOpen = true;
-  let taking: string | null = null;
+  /** Another machine can be shown meanwhile, with a folder of the same path. */
+  let taking: { readonly at: Host; readonly path: string } | null = null;
   const ticked = new Set<string>();
 
   const read = () => {
@@ -49,19 +50,21 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
       app.redraw("data");
     });
   };
+  const isShown = (at: Host) => at.environmentId === host.environmentId;
   const isKnown = ({ projectId }: EarlierFolder) => projectId !== null;
   const folder = () => folders.find(({ path }) => path === list.mark()) ?? null;
   const rowOf = (one: EarlierFolder): Item => {
     const { path, title, agents, conversations, lastAt } = one;
+    const isTaken = path === taking?.path && isShown(taking.at);
     return {
       kind: "row",
       key: path,
-      icon: path === taking ? icon("working") : ticked.has(path) ? icon("done") : null,
+      icon: isTaken ? icon("working") : ticked.has(path) ? icon("done") : null,
       title,
       tone: "normal",
       columns: [
         quiet(agents.join(", ")),
-        path === taking ? { text: "taking over" } : { text: count(conversations, "conversation") },
+        isTaken ? { text: "taking over" } : { text: count(conversations, "conversation") },
         quiet(lastAt === null ? "" : age(lastAt, app.clock.now())),
       ],
     };
@@ -88,30 +91,31 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
     ];
   };
 
-  /** One after the other: each can take a minute, and one that fails does not stop the next. */
-  const takeAll = async (all: ReadonlyArray<EarlierFolder>) => {
+  /** One after the other: each can take a minute, and one that fails does not stop the next. `at` is where they lie. */
+  const takeAll = async (at: Host, all: ReadonlyArray<EarlierFolder>) => {
     let [taken, skipped] = [0, 0];
     const failed: Array<string> = [];
     for (const { path, title } of all) {
-      taking = path;
+      taking = { at, path };
       app.redraw();
-      const answer = await app.client.takeOverEarlier(host.environmentId, path);
+      const answer = await app.client.takeOverEarlier(at.environmentId, path);
       if (answer.ok) {
         taken += answer.taken;
         skipped += answer.skipped;
-        ticked.delete(path);
+        if (isShown(at)) ticked.delete(path);
       } else failed.push(all.length > 1 ? `${title}: ${answer.message}` : answer.message);
     }
     taking = null;
-    read();
+    if (isShown(at)) read();
     const words =
       taken + skipped === 0
         ? "All of them are threads already."
-        : `${taken} taken over${skipped === 0 ? "" : `, ${skipped} ${skipped === 1 ? "was" : "were"} empty or here already`}.`;
+        : `${taken} taken over${skipped === 0 ? "" : `, ${skipped} ${skipped === 1 ? "was" : "were"} empty or here already`}${isShown(at) ? "" : ` on ${at.label}`}.`;
     if (failed.length > 0) app.fail([...(taken > 0 ? [words] : []), ...failed].join(" "));
     else app.say(words);
   };
   const take = () => {
+    const at = host;
     const now = folder();
     const all = ticked.size > 0 ? folders.filter(({ path }) => ticked.has(path)) : now ? [now] : [];
     if (taking !== null) {
@@ -135,11 +139,11 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
         "There is no undo, only deleting them in the list.",
       ].join(" "),
       "Take them over",
-      () => void app.busy("Taking over", takeAll(all)),
+      () => void app.busy("Taking over", takeAll(at, all)),
     );
   };
 
-  const stop = whenBack(app, start.environmentId, read);
+  let stop = whenBack(app, start.environmentId, read);
   const page: EarlierPage = {
     key: "earlier",
     folder,
@@ -169,6 +173,8 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
                 host = each;
                 folders = [];
                 ticked.clear();
+                stop();
+                stop = whenBack(app, each.environmentId, read);
                 read();
               },
             })),

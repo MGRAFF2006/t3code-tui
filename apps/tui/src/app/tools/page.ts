@@ -319,7 +319,7 @@ export function createToolsPage(app: App, start: Place, first: string | null = n
         ];
       if (!now) return [quiet("What agents can load when a task needs it")];
       const note = now.switchedHere
-        ? `${hostName()} has it ${now.on ? "off" : "on"}.`
+        ? `${hostName()} has it ${now.onMachine ? "on" : "off"}.`
         : !now.on && now.from === "agent"
           ? `It stays in ${now.agents.join(" and ")}, only threads of T3 do without it.`
           : now.note;

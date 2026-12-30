@@ -33,6 +33,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, ask, type Asker } from "../../ask.ts";
 import { commandResult, errorSentence, failure, onlyRead } from "../../errors.ts";
+import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { draftFrom, formOf, problemOf } from "./form.ts";
@@ -149,6 +150,19 @@ export function createTools(services: Asker): ToolArea {
         }),
       );
 
+      const { inOrder, write } = createWrites(services, environmentId, NOT_SAVED);
+      /** One at a time, each from the settings that the one before left: T3 takes what a project set as a whole. */
+      const changed = (
+        blocked: () => string | null,
+        change: (now: ServerSettings) => {
+          readonly patch: ServerSettingsPatch;
+          readonly isThere: (settings: ServerSettings) => boolean;
+        },
+      ) =>
+        inOrder(blocked, ({ settings: now }) => {
+          const next = change(now);
+          return write(next.patch, (config) => next.isThere(config.settings));
+        });
       const settings = (): ServerSettings | null => registry.get(configAtom)?.settings ?? null;
       const patch = (change: ServerSettingsPatch, fallback = NOT_SAVED): Promise<Result> =>
         act(services, server.updateSettings, environmentId, { patch: change }, fallback);
@@ -226,53 +240,93 @@ export function createTools(services: Asker): ToolArea {
         turnServer: async (id, on) => {
           const found = find(id);
           if (!found) return failure(GONE);
-          const { now, name, from, row, config } = found;
+          const { name, from, row } = found;
           if (!row.can.turn)
             return failure(state.get().serversLocked ?? row.note ?? state.get().locked ?? GONE);
+          // T3 changes these one by one.
           if (from === "agent") return patch({ setAgentMcpServerOff: { name, off: !on } });
-          if (from === "project")
-            return patch(saveMcpServerPatch(name, { ...config!, enabled: on }, projectId));
-          if (projectId === undefined)
-            return patch(saveMcpServerPatch(name, { ...config!, enabled: on }, undefined));
-          const { mcpServers } = now.projectSettingsOverrides[projectId] ?? {};
-          return patch(
-            inProject(now, projectId, { mcpServers: { ...mcpServers, [name]: { enabled: on } } }),
+          if (from === "project" || projectId === undefined)
+            return inOrder(
+              () => null,
+              async () => {
+                const config = find(id)?.config;
+                return config
+                  ? write(
+                      saveMcpServerPatch(
+                        name,
+                        { ...config, enabled: on },
+                        from === "project" ? projectId : undefined,
+                      ),
+                      () => find(id)?.config?.enabled === on,
+                    )
+                  : failure(GONE);
+              },
+            );
+          return changed(
+            () => null,
+            (now) => ({
+              patch: inProject(now, projectId, {
+                mcpServers: {
+                  ...now.projectSettingsOverrides[projectId]?.mcpServers,
+                  [name]: { enabled: on },
+                },
+              }),
+              isThere: ({ projectSettingsOverrides }) =>
+                projectSettingsOverrides[projectId]?.mcpServers?.[name]?.enabled === on,
+            }),
           );
         },
-        turnSkill: async (name, on) => {
-          const now = settings();
-          const { locked } = state.get();
-          if (now === null || locked !== null) return failure(locked ?? GONE);
-          if (projectId) {
-            const { disabledSkills } = now.projectSettingsOverrides[projectId] ?? {};
-            return patch(
-              inProject(now, projectId, { disabledSkills: { ...disabledSkills, [name]: !on } }),
-            );
-          }
-          const others = now.disabledSkills.filter(
-            (skill) => skill.toLowerCase() !== name.toLowerCase(),
-          );
-          return patch({ disabledSkills: on ? others : [...others, name] });
+        turnSkill: (name, on) => {
+          const isIt = (skill: string) => skill.toLowerCase() === name.toLowerCase();
+          const locked = () => state.get().locked;
+          if (projectId)
+            return changed(locked, (now) => ({
+              patch: inProject(now, projectId, {
+                disabledSkills: {
+                  ...now.projectSettingsOverrides[projectId]?.disabledSkills,
+                  [name]: !on,
+                },
+              }),
+              isThere: ({ projectSettingsOverrides }) =>
+                projectSettingsOverrides[projectId]?.disabledSkills?.[name] === !on,
+            }));
+          return changed(locked, (now) => {
+            const others = now.disabledSkills.filter((skill) => !isIt(skill));
+            return {
+              patch: { disabledSkills: on ? others : [...others, name] },
+              isThere: ({ disabledSkills }) => disabledSkills.some(isIt) === !on,
+            };
+          });
         },
         followMachine: async (what, name) => {
-          const now = settings();
-          if (now === null || projectId === undefined)
-            return failure("This is the page of the machine.");
-          const { mcpServers = {}, disabledSkills = {} } =
-            now.projectSettingsOverrides[projectId] ?? {};
-          if (what === "server") {
-            if (mcpServers[name]?.transport)
-              return failure("This server belongs to the project. Remove it instead.");
-            const { [name]: _gone, ...rest } = mcpServers;
-            return patch(inProject(now, projectId, { mcpServers: rest }));
-          }
-          return patch(
-            inProject(now, projectId, {
-              disabledSkills: Object.fromEntries(
-                Object.entries(disabledSkills).filter(
-                  ([skill]) => skill.toLowerCase() !== name.toLowerCase(),
+          if (projectId === undefined) return failure("This is the page of the machine.");
+          const own = (now: ServerSettings) => now.projectSettingsOverrides[projectId] ?? {};
+          if (what === "server")
+            return changed(
+              () => {
+                const now = settings();
+                return now !== null && own(now).mcpServers?.[name]?.transport
+                  ? "This server belongs to the project. Remove it instead."
+                  : null;
+              },
+              (now) => {
+                const { [name]: _gone, ...mcpServers } = own(now).mcpServers ?? {};
+                return {
+                  patch: inProject(now, projectId, { mcpServers }),
+                  isThere: (next) => own(next).mcpServers?.[name] === undefined,
+                };
+              },
+            );
+          const isIt = (skill: string) => skill.toLowerCase() === name.toLowerCase();
+          return changed(
+            () => null,
+            (now) => ({
+              patch: inProject(now, projectId, {
+                disabledSkills: Object.fromEntries(
+                  Object.entries(own(now).disabledSkills ?? {}).filter(([skill]) => !isIt(skill)),
                 ),
-              ),
+              }),
+              isThere: (next) => !Object.keys(own(next).disabledSkills ?? {}).some(isIt),
             }),
           );
         },
