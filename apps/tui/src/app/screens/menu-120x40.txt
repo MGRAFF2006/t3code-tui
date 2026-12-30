@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                                                         ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c                                                               dddddddddddee
+ aaaaaaa                   bbbbbbbbbbbbbb c                                                               ddddddddddeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c

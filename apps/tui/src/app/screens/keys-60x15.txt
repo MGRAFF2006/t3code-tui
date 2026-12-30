@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Golden score timer drifts after a pause      2 need you ^G
    New since you left, 30m ago ────────────────────────────
- Keys ─────────────────────────────────────────── ↓ 20 more
+ Keys ─────────────────────────────────────────── ↓ 21 more
    Reading
    ↑↓      move (also j k)
    Enter   open or close
@@ -16,7 +16,7 @@
  ❯ Without a cursor, letters are commands.
  Esc back   ^K find any command by name
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaa ddddddddddddddddddddddddddddddddddddddddddd ccccccccc
    ccccccc

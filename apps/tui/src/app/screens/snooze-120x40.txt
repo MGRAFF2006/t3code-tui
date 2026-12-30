@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │
  1 2 3 4 choose   Esc back                                                                                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c                                                               dddddddddddee
+ aaaaaaa                   bbbbbbbbbbbbbb c                                                               ddddddddddeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c

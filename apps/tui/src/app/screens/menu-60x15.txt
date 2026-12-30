@@ -16,7 +16,7 @@
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd

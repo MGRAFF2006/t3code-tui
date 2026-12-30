@@ -51,7 +51,7 @@
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeedd
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c

@@ -16,7 +16,7 @@
  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   Esc read    ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbccc
  c cccccccccccccccccccccccccccccccccccccccc   ccccccccccccc
 
  bbbbbbbbbbbbbbbbcccccccc dddddddddddddddddddddddddddddddddd

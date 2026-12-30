@@ -25,7 +25,7 @@
  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   Esc read            ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb   ccccccccccccbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbb   cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

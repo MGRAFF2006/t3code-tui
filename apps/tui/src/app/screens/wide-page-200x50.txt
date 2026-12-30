@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │ i to comment on this line
  Esc back                                                                                                                                                                                    ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaaaaaa   ddddddd                                                 eeeeeeeeeeedd
+ aaaaaaa               bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                     c aaaaaaaaaaaa   ddddddd                                                 eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddd   dd c                                                                          c
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c

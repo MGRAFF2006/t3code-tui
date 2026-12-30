@@ -1,0 +1,254 @@
+/** `^P`: a pick over the files of the thread's folder. Changed files first, folders open while typing, Tab looks inside. */
+import type { FolderEntry, TextMatch } from "../../client/areas/files/types.ts";
+import type { ThreadRef } from "../../client/types.ts";
+import { bold, quiet } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
+import { openRepository } from "../git/repository.ts";
+import type { App, PickRow, PickSheet } from "../types.ts";
+import { createEditing } from "./edit.ts";
+import { filesRead } from "./known.ts";
+import { openFile, placeIn } from "./open.ts";
+
+const LOOK_AFTER_MS = 40;
+const SEARCH_AFTER_MS = 150;
+const LEAST_LETTERS = 2;
+const FEW_CHANGED = 12;
+
+type Mode = "names" | "text";
+
+/** A question to the machine whose answer comes later. Only the newest one counts. */
+interface Asked<A> {
+  readonly query: string;
+  readonly answer: A | null;
+  readonly problem: string | null;
+}
+
+const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
+const hasWords = (query: string) => {
+  const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
+  return (text: string) => words.every((word) => text.toLowerCase().includes(word));
+};
+
+export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode?: Mode } = {}) {
+  const { client, clock } = app;
+  const repository = openRepository(app, ref);
+  const folders = new Map<string, ReadonlyArray<FolderEntry> | "asked" | "none">();
+  let named: Asked<{ readonly entries: ReadonlyArray<FolderEntry>; readonly truncated: boolean }> = {
+    query: "",
+    answer: null,
+    problem: null,
+  };
+  let inside: Asked<{ readonly matches: ReadonlyArray<TextMatch>; readonly truncated: boolean }> = {
+    query: "",
+    answer: null,
+    problem: null,
+  };
+  let mode: Mode = start.mode ?? "names";
+  let query = start.text ?? "";
+  let showIgnored = false;
+  let isOpen = false;
+  let stopWaiting = () => {};
+  const redraw = () => isOpen && app.redraw("data");
+  const stopRepository = repository.subscribe(redraw);
+
+  const branch = () => repository.state().branch;
+  const project = app.rowOf(ref)?.projectTitle ?? "";
+
+  const listFolder = (path: string) => {
+    if (folders.has(path)) return;
+    folders.set(path, "asked");
+    void client.listFolder(ref, path).then((listed) => {
+      folders.set(path, listed.ok ? listed.entries : "none");
+      if (!listed.ok && path === "") named = { ...named, problem: listed.message };
+      redraw();
+    });
+  };
+  const askNames = (wanted: string) => {
+    if (named.query === wanted) return;
+    named = { ...named, query: wanted, problem: null };
+    stopWaiting();
+    if (wanted.trim() === "") return;
+    stopWaiting = clock.later(LOOK_AFTER_MS, () => {
+      void client.findFiles(ref, wanted).then((found) => {
+        if (named.query !== wanted) return;
+        named = found.ok
+          ? { query: wanted, answer: { ...found, entries: found.entries }, problem: null }
+          : { ...named, problem: found.message };
+        answered = wanted;
+        redraw();
+      });
+    });
+  };
+  /** The words the list of names answers. While the next answer is on its way only what fits both is shown. */
+  let answered = "";
+  const askInside = (wanted: string) => {
+    if (inside.query === wanted) return;
+    inside = { query: wanted, answer: null, problem: null };
+    stopWaiting();
+    if (wanted.trim().length < LEAST_LETTERS) return;
+    stopWaiting = clock.later(SEARCH_AFTER_MS, () => {
+      void client
+        .searchText(ref, { query: wanted, caseSensitive: wanted !== wanted.toLowerCase() })
+        .then((found) => {
+          if (inside.query !== wanted) return;
+          inside = found.ok
+            ? { query: wanted, answer: found, problem: null }
+            : { query: wanted, answer: null, problem: found.message };
+          redraw();
+        });
+    });
+  };
+
+  const show = (text: string) => {
+    query = text;
+    app.closeSheets();
+    isOpen = true;
+    app.open(sheet());
+  };
+  const editing = createEditing(app, ref, (path) => void openFile(app, ref, { path, line: null }));
+
+  const fileRow = (path: string, line: number | null = null): PickRow => {
+    const isChanged = repository.state().files.some((file) => file.path === path);
+    return {
+      key: `file:${path}`,
+      title: path,
+      path: true,
+      bold: isChanged,
+      ...(isChanged && { icon: icon("changed"), right: "changed" }),
+      run: () => void openFile(app, ref, { path, line }),
+    };
+  };
+  const folderRow = (path: string, ignored = false): PickRow => ({
+    key: `folder:${path}`,
+    title: `${path}/`,
+    path: true,
+    right: ignored ? "folder, ignored" : "folder",
+    run: () => show(`${path}/`),
+  });
+  const entryRow = ({ path, kind, ignored }: FolderEntry, line: number | null): PickRow =>
+    kind === "folder"
+      ? folderRow(path, ignored)
+      : { ...fileRow(path, line), ...(ignored && { right: "ignored" }) };
+
+  const nameRows = (typed: string): ReadonlyArray<PickRow> => {
+    const wanted = typed.trimStart();
+    // What a program printed can be pasted as it is.
+    const { path, line } = placeIn(wanted);
+    const folder = folderOf(path);
+    const isElsewhere = path.startsWith("/") || path.startsWith("~/");
+    if (!isElsewhere) {
+      listFolder(folder.slice(0, -1));
+      askNames(path);
+    }
+    const rows = new Map<string, PickRow>();
+    const add = (row: PickRow) => rows.has(row.key) || rows.set(row.key, row);
+    const fits = hasWords(path);
+    // A folder that is new as a whole is one entry of Git, and no file.
+    const changed = repository.state().files.filter((file) => !file.path.endsWith("/"));
+    const listed = folders.get(folder.slice(0, -1));
+    const entries = Array.isArray(listed) ? (listed as ReadonlyArray<FolderEntry>) : [];
+    const ignored = entries.filter((entry) => entry.ignored);
+    const rest = path.slice(folder.length).toLowerCase();
+    const here = entries.filter(
+      (entry) => (!entry.ignored || showIgnored) && entry.name.toLowerCase().includes(rest),
+    );
+    if (isElsewhere) {
+      if (!path.endsWith("/")) add({ ...fileRow(path, line), right: "outside of this folder" });
+      return [...rows.values()];
+    }
+    if (path === "") {
+      for (const file of changed.slice(0, FEW_CHANGED)) add(fileRow(file.path));
+      for (const file of filesRead(ref)) add({ right: "read", ...fileRow(file) });
+    } else for (const file of changed) if (fits(file.path)) add(fileRow(file.path, line));
+    if (folder !== "" || path === "") for (const entry of here) add(entryRow(entry, line));
+    if (path !== "")
+      for (const entry of named.answer?.entries ?? [])
+        if (answered === path || fits(entry.path)) add(entryRow(entry, line));
+    if (path !== "" && folder === "") for (const entry of here) add(entryRow(entry, line));
+    if (ignored.length > 0 && (folder !== "" || path === ""))
+      add({
+        key: "ignored",
+        title: showIgnored ? "Hide what Git ignores" : `Show ${ignored.length} that Git ignores`,
+        keep: true,
+        run: () => {
+          showIgnored = !showIgnored;
+          redraw();
+        },
+      });
+    const isKnown = [...rows.values()].some((row) => row.title === path);
+    if (answered === path && !path.endsWith("/") && path !== "" && !isKnown)
+      add({
+        key: "new",
+        title: `New file ${path}`,
+        right: "opens your editor",
+        run: () => void editing.create(path),
+      });
+    return [...rows.values()];
+  };
+
+  const matchRows = (typed: string): ReadonlyArray<PickRow> => {
+    askInside(typed);
+    return (inside.answer?.matches ?? []).map(({ path, line, text }, index) => ({
+      key: `${path}:${line}:${index}`,
+      title: text.trim().slice(0, 300) || " ",
+      right: `${path.slice(folderOf(path).length)}:${line}`,
+      run: () => void openFile(app, ref, { path, line, find: typed }),
+    }));
+  };
+
+  const empty = () => {
+    if (mode === "names") {
+      if (named.problem !== null) return named.problem;
+      return answered === named.query && folders.get("") !== "asked" ? "No file is called that." : "Looking";
+    }
+    if (inside.problem !== null) return inside.problem;
+    if (query.trim().length < LEAST_LETTERS) return "Two letters are enough to begin.";
+    return inside.answer === null ? "Looking" : "That is in no file.";
+  };
+
+  const sheet = (): PickSheet => ({
+    kind: "pick",
+    long: true,
+    get title() {
+      const cut =
+        mode === "names" ? named.answer?.truncated && answered !== "" : inside.answer?.truncated;
+      const where = [project, branch()].filter(Boolean).join(", ");
+      return [
+        bold(mode === "names" ? "Files" : "Search in files"),
+        quiet(`  ${where}${cut ? ", only the first ones" : ""}`),
+      ];
+    },
+    placeholder: mode === "names" ? "Name, folder/ or path:line" : "Text in the files",
+    text: query,
+    enter: "open",
+    hints: [
+      {
+        keys: "Tab",
+        label: mode === "names" ? "search inside files" : "find by name",
+        run: () => {
+          mode = mode === "names" ? "text" : "names";
+          show(query);
+        },
+      },
+    ],
+    get empty() {
+      return empty();
+    },
+    rows: (typed) => {
+      query = typed;
+      return mode === "names" ? nameRows(typed) : matchRows(typed);
+    },
+    closed: () => {
+      isOpen = false;
+      // Going into a folder or to the other search closes one sheet and opens the next.
+      queueMicrotask(() => {
+        if (isOpen) return;
+        stopWaiting();
+        stopRepository();
+        repository.close();
+      });
+    },
+  });
+  isOpen = true;
+  app.open(sheet());
+}

@@ -12,11 +12,11 @@
    Move member list to server rendering  judo-club-site  2h
    Open all tool calls                                    a
    ↓ 2 more
-─────────────────────────────────────────────────── 6 of 44
+─────────────────────────────────────────────────── 6 of 49
  ❯ se
  Enter run   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
  c cccccccccccccccccccccccccccccc             ccccccccccccc
 
 

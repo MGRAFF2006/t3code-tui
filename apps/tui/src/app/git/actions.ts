@@ -5,7 +5,7 @@ import type { DiffPage } from "../diff/page.ts";
 import { openDiff } from "../diff/open.ts";
 import { projectOf } from "../new-thread/project.ts";
 import type { Action, App, Possible } from "../types.ts";
-import { browse } from "../conversation/browse.ts";
+import { browse } from "../browse.ts";
 import { openSwitch } from "./branches.ts";
 import { type After, confirmed, openCommit } from "./commit.ts";
 import { type Repository, withRepository } from "./repository.ts";

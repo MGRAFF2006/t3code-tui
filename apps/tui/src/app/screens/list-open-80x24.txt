@@ -25,7 +25,7 @@
  ❯ Tab to decline and say what to do instead
  ↑↓ move   c copy   s settle   Tab answer   Esc threads              ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccccbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

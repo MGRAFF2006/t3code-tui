@@ -25,7 +25,7 @@
  ❯ i to comment on this line
  Enter change   ↑↓ move   Esc back                                   ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeeebb
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b bbbbbbbbbbbbbbbbbb                                  bbbbbbbbbbbbbbbbbbbcccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg

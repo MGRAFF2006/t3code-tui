@@ -16,7 +16,7 @@
  ❯ Type to filter: sonnet, low, supervised, plan
  Enter choose   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddd
  aaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddd
    ccccccccccccccccccaaaaaaaaaaaaaaaaa

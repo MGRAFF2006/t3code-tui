@@ -6,6 +6,9 @@ import { paragraph } from "../../ui/blocks/text.ts";
 import { running } from "../format.ts";
 import type { App } from "../types.ts";
 
+/** The server hands on what the program behind its model printed, which says nothing about what to do. */
+const WRITING_FAILED = /^Text generation failed/u;
+
 export interface Repository {
   readonly state: () => GitState;
   readonly subscribe: (listener: () => void) => () => void;
@@ -34,8 +37,8 @@ function showOutput(app: App, title: string, output: string): void {
   app.open({
     kind: "text",
     title,
-    status: "Nothing was committed or pushed by this step",
-    foot: () => "This is what the repository's own check printed.",
+    status: "It stopped here. Steps before this one are done",
+    foot: () => "What Git and the checks of the repository printed.",
     keys: [{ key: "c", label: "copy", run: () => app.copy(text, "Output") }],
     lines: (width) => {
       if (known?.width !== width) known = { width, lines: paragraph(text, width) };
@@ -63,7 +66,14 @@ export function openRepository(app: App, ref: ThreadRef): Repository {
       if (done.ok) app.say(done.detail ? `${done.title}  ${done.detail}` : done.title);
       else if (done.output) {
         showOutput(app, done.message, done.output);
-      } else app.fail(done.message);
+      } else
+        app.fail(
+          WRITING_FAILED.test(done.message)
+            ? words.includes("pull request")
+              ? "The branch is on the remote, but T3 could not write the pull request: its model did not answer. Try again later, or create it in the browser."
+              : "T3 could not write the message, because its model did not answer. Write one yourself: m, Commit, Message."
+            : done.message,
+        );
       return done;
     },
     close: () => {

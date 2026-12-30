@@ -21,11 +21,11 @@
 
 
 
-─────────────────────────────────────────────────────────────────────── 6 of 44
+─────────────────────────────────────────────────────────────────────── 6 of 49
  ❯ se
  Enter run   ↑↓ move   Esc back         the keys on the right are the short way
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 ccccccccccccbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

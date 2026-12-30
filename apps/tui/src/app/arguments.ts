@@ -24,6 +24,8 @@ export const HELP = `T3 Code in the terminal
   )
     .slice(1, 4)
     .join(", ")})
+  t3-tui update          brings the newest version
+  t3-tui --uninstall     removes the program, and your data if you want
   t3-tui --version
   t3-tui --licenses
   t3-tui --help

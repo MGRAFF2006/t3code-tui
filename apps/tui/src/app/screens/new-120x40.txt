@@ -41,7 +41,7 @@
  scoreboard  Pinned                       │ ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back   ^S start, next one   ^Q quit                       ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaa                                                    dddddddddddee
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaa                                                    ddddddddddeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c

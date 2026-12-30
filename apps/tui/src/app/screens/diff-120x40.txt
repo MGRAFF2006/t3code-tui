@@ -41,7 +41,7 @@
  ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file                 ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                                                        eeeeeeeeeeebb
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                                                        eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                                                             cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg

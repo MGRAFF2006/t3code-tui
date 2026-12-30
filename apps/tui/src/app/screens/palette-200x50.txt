@@ -47,11 +47,11 @@
                                                         │
                                                         │
                                                         │
-────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 6 of 46 ──────────────────
+────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 6 of 51 ──────────────────
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ se
  Enter run   ↑↓ move   Esc back                                                                                                                                 the keys on the right are the short way
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeedd
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                             eeeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c

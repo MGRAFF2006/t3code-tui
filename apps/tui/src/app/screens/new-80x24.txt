@@ -25,7 +25,7 @@
  ❯ Ask anything. @ files, $ skills, / commands
  Enter start   ^J new line   ^O options   Esc back              ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaaaaa                                                       bbbbbbbbbbbcc
+ aaaaaaaaaa                                                       bbbbbbbbbbccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 

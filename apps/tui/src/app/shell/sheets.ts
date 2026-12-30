@@ -125,6 +125,11 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       submit(open, host);
       return true;
     }
+    const tab = sheet.hints?.find(({ keys }) => keys === "Tab");
+    if (event.key === "tab" && plain && !event.shift && tab?.run) {
+      tab.run();
+      return true;
+    }
     if (sheet.kind === "text" && plain) {
       sheet.keys?.find(({ key }) => key === event.key)?.run();
       return true;

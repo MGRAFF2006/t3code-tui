@@ -14,9 +14,9 @@
    ^O      model and options           g G     start, end
    ^F      find                        Tab     write, and back to reading
    ^Q      quit, agents go on          c       copy
-   ^Z      undo: There is nothing to…  Esc     one place back
-   ^R      retry, resume, reconnect    + -     width of the thread list: The l…
-                                       w       hide or show the thread list: H…
+   ^T      terminal                    Esc     one place back
+   ^Z      undo: There is nothing to…  + -     width of the thread list: The l…
+   ^R      retry, resume, reconnect    w       hide or show the thread list: H…
                                        m       all actions for the marked one
                                        s z     settle, snooze
                                        ^S      steer instead of queue, or the…
@@ -25,7 +25,7 @@
  ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
 --------------------------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             cccccccccccbb
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb             ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddd
 
@@ -39,9 +39,9 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
    aaaaaaaa                            aaaaaaaa
-           bbbbbbbbbbbbbbbbbbbbbbbbbb  aaaaaaaa
+   aaaaaaaa                            aaaaaaaa
+           bbbbbbbbbbbbbbbbbbbbbbbbbb          bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    aaaaaaaa                                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                               bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                        aaaaaaaa
                                        aaaaaaaa
                                                bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

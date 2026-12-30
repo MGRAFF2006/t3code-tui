@@ -25,7 +25,7 @@
  ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push          ? all keys
 --------------------------------------------------------------------------------
- aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeeebb
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg

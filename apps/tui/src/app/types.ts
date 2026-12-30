@@ -319,6 +319,8 @@ export interface App {
 
   /** A result, in place of the hints for 4 seconds. */
   readonly say: (text: string) => void;
+  /** Said once nothing else stands there and nobody is in the middle of something. */
+  readonly whenQuiet: (text: string) => void;
   /** A failure stays until a key is pressed. `retry` is what Ctrl+R does. */
   readonly fail: (text: string, retry?: () => void) => void;
   /** Work that takes time. Words that change are asked again each second. Shown in the status rule until it is done. */

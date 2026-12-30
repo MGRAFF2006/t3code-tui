@@ -80,14 +80,26 @@ function key(host: RouteHost, event: KeyEvent): void {
   if (!runKey(host, name, false)) page.event?.(event);
 }
 
+/**
+ * Enter pressed while the program was starting arrives as Ctrl+J, because the terminal still had the shell's settings.
+ * Without a cursor Ctrl+J means nothing else.
+ */
+function asEnter(host: RouteHost, event: KeyEvent): KeyEvent {
+  if (nameOf(event) !== "ctrl+j") return event;
+  const sheet = host.sheet();
+  const { line, shell } = host.app.page();
+  const typing = sheet ? sheet.line !== null : line?.()?.focused === true || shell?.typing();
+  return typing ? event : { ...event, key: "enter", ctrl: false };
+}
+
 export function route(host: RouteHost, event: TerminalEvent): void {
   const { shell } = host.app.page();
-  if (shell?.typing() === true && host.sheet() === null && shell.send(event)) {
-    if (host.feedback.notice()?.kind !== "said") host.feedback.clear();
-    return;
+  if (shell?.typing() === true && host.sheet() === null) {
+    if (event.type === "key" && host.feedback.notice()?.kind !== "said") host.feedback.clear();
+    if (shell.send(event)) return;
   }
   if (event.type === "key") {
-    for (const each of pressed(event)) key(host, each);
+    for (const each of pressed(event)) key(host, asEnter(host, each));
     return;
   }
   if (event.type !== "paste") return;

@@ -16,7 +16,7 @@
  ❯ Tab to decline and say what to do instead
  ↑↓ move   c copy   s settle   Esc threads       ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
 d
 d
 

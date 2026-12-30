@@ -16,7 +16,7 @@
  ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back       ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaa                                  bbbbbbbbbbbcc
+ aaaaaaaaaaa                                  bbbbbbbbbbccc
  c aaaaaaaaaaaaaaaaaa                                 dddee
         ffffffffffffffffffffffffffffffffffffffffffffffffff
 cccccccc

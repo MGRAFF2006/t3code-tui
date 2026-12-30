@@ -16,7 +16,7 @@
  judo-club-site  Awaiting Input
  ↑↓ move   Enter open   f filter   s settle      ? all keys
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd

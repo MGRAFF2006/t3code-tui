@@ -92,6 +92,15 @@ export const settingsActions: ReadonlyArray<Action> = [
     ]),
   },
   {
+    id: "setting.updates",
+    name: "Look for new versions",
+    terms: ["update", "upgrade"],
+    run: choose("Look for new versions", "updateCheck", [
+      [true, "Once a day", "asks GitHub and sends nothing about you"],
+      [false, "Never", "`t3-tui update` still works"],
+    ]),
+  },
+  {
     id: "setting.bell",
     name: "Bell when a thread needs you",
     terms: ["sound", "notification"],

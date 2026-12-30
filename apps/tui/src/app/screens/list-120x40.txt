@@ -41,7 +41,7 @@
  judo-club-site  Awaiting Input           │
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze   ^N new thread   ^G next                   ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c                                                               dddddddddddee
+ aaaaaaa                   bbbbbbbbbbbbbb c                                                               ddddddddddeee
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   ee c
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eee c

@@ -5,6 +5,10 @@
 // oxlint-disable effecttsgo/global-console, effecttsgo/global-timers -- the outermost layer
 import { licenses, version } from "./about.ts";
 import { HELP, readArguments } from "./app/arguments.ts";
+import { ownCommand, watchForUpdate } from "./update.ts";
+
+const code = await ownCommand(process.argv.slice(2));
+if (code !== null) process.exit(code);
 
 const given = readArguments(process.argv.slice(2));
 
@@ -87,4 +91,8 @@ async function start({ thread, pair, demo }: Extract<typeof given, { kind: "run"
   if (thread === null) firstThread(app);
   askWhenListed(app);
   await loadMatching();
+  watchForUpdate({
+    enabled: demo === null && app.settings().updateCheck,
+    onNewer: (newest) => app.whenQuiet(`Version ${newest} is there. \`t3-tui update\` brings it.`),
+  });
 }

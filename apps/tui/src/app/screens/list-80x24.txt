@@ -25,7 +25,7 @@
  judo-club-site  Awaiting Input  GPT-5.4
  ↑↓ move   Enter open   f filter   s settle   ^Q quit   z snooze     ? all keys
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd

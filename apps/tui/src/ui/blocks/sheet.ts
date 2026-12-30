@@ -15,6 +15,8 @@ export interface SheetRow {
   readonly before?: ReadonlyArray<Span>;
   readonly title: string;
   readonly note?: string | undefined;
+  /** The title is a path. Without room its beginning gives way, not the name at its end. */
+  readonly path?: boolean;
   readonly right?: string | undefined;
   readonly bold?: boolean;
   /** Set when it cannot be chosen now. The reason stands at the right. */
@@ -57,6 +59,18 @@ export const clickedRow = (state: PickState, index: number): PickState => ({
 /** New text: the best match is marked again. */
 export const restartPick = (state: PickState): PickState => ({ ...state, mark: 0, top: 0 });
 
+/** `…/clock/useMatchClock.ts`: whole folders go first, and what is left keeps its end. */
+export function shortenPath(path: string, width: number): string {
+  if (measure(path) <= width) return path;
+  let rest = path;
+  while (measure(rest) + 2 > width) {
+    const next = rest.indexOf("/", 1);
+    if (next < 0 || next === rest.length - 1) break;
+    rest = rest.slice(next + 1);
+  }
+  return `…/${rest}`;
+}
+
 export function drawRows(
   surface: Surface,
   state: PickState,
@@ -94,7 +108,8 @@ export function drawRows(
     const rightRoom = Math.min(cells, Math.max(Math.min(cells, 5), width - 1 - wanted));
     const edge = width - 1 - (cells > 0 ? rightRoom + 1 : 0);
     const style: Style = off ? QUIET : row.bold || marked ? { bold: true } : {};
-    const spans: Array<Span> = [...before, { text: row.title, style }];
+    const title = row.path ? shortenPath(row.title, edge - INDENT - spansWidth(before)) : row.title;
+    const spans: Array<Span> = [...before, { text: title, style }];
     if (row.note) spans.push({ text: `  ${row.note}`, style: QUIET });
     surface.text(INDENT, y, spans, undefined, edge - INDENT);
     if (cells > 0) surface.text(width - 1 - rightRoom, y, right, QUIET, rightRoom);

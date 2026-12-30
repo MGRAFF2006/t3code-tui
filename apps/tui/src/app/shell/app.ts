@@ -70,6 +70,9 @@ export function createApp(options: AppOptions): RunningApp {
       theme: settings.colours === "terminal" ? {} : { assume: settings.colours },
     });
 
+  /** News that can wait until the hint line is free. */
+  const quiets: Array<string> = [];
+
   const app: App = {
     client,
     clock,
@@ -144,6 +147,10 @@ export function createApp(options: AppOptions): RunningApp {
       redraw();
     },
     isFree: () => sheets.length === 0,
+    whenQuiet: (text) => {
+      quiets.push(text);
+      redraw();
+    },
     say: (text) => feedback.show({ text, kind: "said" }),
     fail: (text, retry) => feedback.show({ text, kind: "failed", run: retry ?? null }),
     arm: (text, run, still) => feedback.show({ text, kind: "armed", run, still }),
@@ -340,6 +347,8 @@ export function createApp(options: AppOptions): RunningApp {
     drawBottom(surface, sheet, bottom);
     show(drawn);
     schedule(drawn);
+    if (quiets.length > 0 && feedback.notice() === null && sheets.length === 0)
+      app.say(quiets.shift()!);
   }
 
   /** A failure is said in full. When it does not fit in the last row, the page gives up one or two. */
@@ -410,9 +419,9 @@ export function createApp(options: AppOptions): RunningApp {
       else if (phase === "connected" && lost.delete(environmentId) && !feedback.notice())
         app.say(`${label} is back.`);
     for (const { environmentId, notice } of client.overview.get().hosts)
-      if (notice !== null && !told.has(environmentId) && !feedback.notice()) {
+      if (notice !== null && !told.has(environmentId)) {
         told.add(environmentId);
-        app.say(notice);
+        quiets.push(notice);
       }
     redraw("data");
   });

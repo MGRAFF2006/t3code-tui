@@ -82,9 +82,8 @@ export function createThreadList(app: App): ThreadList {
           "woke",
         ),
       ];
-    return hosts.length === 0
-      ? []
-      : [quiet(hosts.length === 1 ? hosts[0]!.label : count(hosts.length, "machine"))];
+    // With one machine its name says nothing. With several it says that they are all there.
+    return hosts.length > 1 ? [quiet(count(hosts.length, "machine"))] : [];
   };
 
   const nothingHere = (): string => {

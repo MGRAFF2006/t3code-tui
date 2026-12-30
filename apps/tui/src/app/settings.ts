@@ -13,6 +13,8 @@ export interface Settings {
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
   readonly bell: boolean;
+  /** Asks GitHub once a day whether there is a newer version. */
+  readonly updateCheck: boolean;
   /** Old and new side by side: where there is room for it, always, or never. */
   readonly diffLayout: "auto" | "split" | "stacked";
   readonly diffIgnoreWhitespace: boolean;
@@ -27,6 +29,7 @@ export const DEFAULTS: Settings = {
   symbols: null,
   colours: "terminal",
   bell: false,
+  updateCheck: true,
   diffLayout: "auto",
   diffIgnoreWhitespace: false,
   diffFiles: "some",
@@ -53,6 +56,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
     bell: raw.bell === true,
+    updateCheck: raw.updateCheck !== false,
     diffLayout: oneOf(raw.diffLayout, ["auto", "split", "stacked"], "auto"),
     diffIgnoreWhitespace: raw.diffIgnoreWhitespace === true,
     diffFiles: oneOf(raw.diffFiles, ["some", "open", "closed"], "some"),

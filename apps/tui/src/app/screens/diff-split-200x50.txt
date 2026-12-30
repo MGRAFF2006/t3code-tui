@@ -3,28 +3,28 @@
  Uncommitted   fix/golden-score ↑1   4 files +6 −4                                                                                                                                        2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ▎▾ src/timer/timer.ts                                                                                                                                                                             +3 −2
-        Loading
+        export function start(timer: Timer, now: number) {
+   12     timer.pausedAt = null;                                                                   │   12     timer.pausedAt = null;
+   13 -   timer.interval = setInterval(tick, 1000);                                                │   13 +   timer.deadline = now + timer.left;
+                                                                                                   │   14 +   schedule(timer.deadline);
+   14   }                                                                                          │   15   }
+   15                                                                                              │   16
+   16   export function remaining(timer: Timer, now: number) {                                     │   17   export function remaining(timer: Timer, now: number) {
+   17 -   return timer.left;                                                                       │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline - timer.pausedAt;
+   18   }                                                                                          │   19   }
+   19                                                                                              │   20
 
  ▾ docs/Zeitmessung.md                                                                                                                                                                       new  +3 −0
-        Loading
+                                                                                                   │    1 + # Zeitmessung
+                                                                                                   │    2 +
+                                                                                                   │    3 + Der Timer speichert das Ende, nicht den Rest.
 
  ▾ src/timer/interval.ts                                                                                                                                                                 deleted  +0 −2
-        Loading
+    1 - export const TICK = 1000;                                                                  │
+    2 - export const start = () => setInterval(() => {}, TICK);                                    │
 
  ▾ src/timer/clock.ts  from src/timer/zeit.ts                                                                                                                                            renamed  +0 −0
-        Loading
-
-
-
-
-
-
-
-
-
-
-
-
+        Only the name changed.
 
 
 
@@ -51,31 +51,31 @@
  ❯ i to comment on this line
  ↑↓ line   n p file   i comment   Esc back   m commit, push   v in or out   Enter close file   o other changes                                                                               ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                                                                                                                                        eeeeeeeeeeebb
+ aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccdd                                                                                                                                        eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 gb aaaaaaaaaaaaaaaaaa                                                                                                                                                                             cccdd
-        bbbbbbb
+        hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbbb                                                                                           fbbbbbbbb
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbb                                                                                           fbbbbbbbb
+bbbbbbbb                                                                                           fbbbbbbbb
+bbbbbbbb                                                                                           fbbbbbbbb
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbb                                                                                           fbbbbbbbb
+bbbbbbbb                                                                                           fbbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaa                                                                                                                                                                       bbbbbcccdd
-        bbbbbbb
+                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 
  b aaaaaaaaaaaaaaaaaaaaa                                                                                                                                                                 bbbbbbbbbcccdd
-        bbbbbbb
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjf
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjf
 
  b aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbb                                                                                                                                            bbbbbbbbbcccdd
-        bbbbbbb
-
-
-
-
-
-
-
-
-
-
-
-
+        bbbbbbbbbbbbbbbbbbbbbb
 
 
 
@@ -109,3 +109,8 @@ d  removed
 e  needs bold
 f  rule
 g  accent
+h  quiet italic
+i  removed on removed
+j  text on removed
+k  added on added
+l  text on added

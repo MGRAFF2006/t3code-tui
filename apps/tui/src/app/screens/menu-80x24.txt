@@ -25,7 +25,7 @@
  ❯ Type to filter
  Enter run   ↑↓ move   Esc back                                 ^K all commands
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd

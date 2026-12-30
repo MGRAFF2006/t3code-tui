@@ -25,7 +25,7 @@
  scoreboard  Opus 5.5  Pinned
  1 2 3 4 choose   Esc back                                           ? all keys
 --------------------------------------------------------------------------------
- aaaaaaa                                         bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                                         bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd                      dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  dddddddddd      ddd

@@ -16,7 +16,7 @@
  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   Esc read     ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
 
 
 

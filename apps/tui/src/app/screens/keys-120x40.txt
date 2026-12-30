@@ -25,9 +25,9 @@
                                           │   ^O      model and options           g G     start, end
                                           │   ^F      find                        Tab     write, and back to reading
                                           │   ^Q      quit, agents go on          c       copy
-                                          │   ^Z      undo: There is nothing to…  Esc     one place back
-                                          │   ^R      retry, resume, reconnect    + -     width of the thread list
-                                          │                                       w       hide or show the thread list
+                                          │   ^T      terminal                    Esc     one place back
+                                          │   ^Z      undo: There is nothing to…  + -     width of the thread list
+                                          │   ^R      retry, resume, reconnect    w       hide or show the thread list
                                           │                                       m       all actions for the marked o…
                                           │                                       s z     settle, snooze
                                           │                                       ^S      steer instead of queue, or t…
@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ See the cursor: letters are text. No cursor: letters are commands.
  Esc back   ^K find any command by name
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddd
    ddddddddddddddddddddddddddddddddd   dd c     ffffff ffffffff
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c       ffffff
@@ -66,9 +66,9 @@ d                                     ddd c   aaaa        aaaaaa   aaaaa
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
+                                          c   aaaaaaaa                            aaaaaaaa
                                           c           dddddddddddddddddddddddddd  aaaaaaaa
                                           c   aaaaaaaa                            aaaaaaaa
-                                          c                                       aaaaaaaa
                                           c                                       aaaaaaaa
                                           c                                       aaaaaaaa
                                           c                                               ddddddddddddddddddddddddddddd

@@ -16,7 +16,7 @@
  ❯ Größere Anzeige für 日本語 names 🥋
  Enter rename   Esc back
 ------------------------------------------------------------
- aaaaaaa                     bbbbbbbbbbbbbb   cccccccccccdd
+ aaaaaaa                     bbbbbbbbbbbbbb   ccccccccccddd
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    ddddddddddddddddddddddddddddddddddd  dddddddddd       dd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd      ddd
