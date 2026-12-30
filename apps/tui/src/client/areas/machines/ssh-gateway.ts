@@ -34,6 +34,7 @@ import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import serverPackage from "../../../../../server/package.json" with { type: "json" };
 import { readText, writeText } from "../../files.ts";
 import type { SshQuestions } from "./ssh.ts";
+import { layerTied } from "./tied.ts";
 
 /** Servers record which client started them, and only that one stops them. It has to outlive restarts. */
 function launcherId(folder: string): string {
@@ -178,5 +179,6 @@ export const layerGateway = (folder: string, questions: SshQuestions) =>
     ),
     Layer.provide(Layer.succeed(SshPasswordPrompt, questions.service)),
     Layer.provide(Net.layer),
+    Layer.provide(layerTied),
     Layer.provide(NodeServices.layer),
   );
