@@ -24,8 +24,23 @@ every event goes to it first, and only what it hands back reaches the action tab
 
 **Sheets** open with `app.open({ kind: "choose" | "pick" | "form" | "ask" | "text" })`.
 
-**Results:** `app.act(work, { say, undo })` waits for a result, says it for 4 seconds and gives Ctrl+Z its step. A failure
-stays until a key is pressed, with Ctrl+R to try again. `app.busy(words, work)` shows work that takes time.
+**Results:** `app.act(work, { say, undo })` waits for a result, says it for 4 seconds or until the next key and gives
+Ctrl+Z its step. A failure stays until a key is pressed, with Ctrl+R to try again. `app.busy(words, work)` shows work
+that takes time.
+
+## What opens after a wait
+
+Only `await` carries the key, everything called back belongs to no key, and what says neither fails in a test and opens
+for the person.
+
+- **After an `await`** nothing has to be said ([works.ts](shell/works.ts)). What opens stands in front of somebody who is
+  still where they were. Whoever went on gets “… came late” and `^R`.
+- **Called back** is what a signal, a timer or a frame runs. If it is the answer to the key that set it up, wrap it:
+  `signal.subscribe(asAnswer(look))` ([origin.ts](../origin.ts)). It then counts as after an `await`.
+- **`app.anyway(run)`** is for what looks itself whether it may come, or has to come whatever the person does, such as a
+  question of SSH.
+- **Neither of them** throws in every test that runs into it. In the program it opens, because keeping back what somebody
+  waits for is worse, and `last-crash.txt` says where.
 
 ## What the shell expects of the conversation page
 

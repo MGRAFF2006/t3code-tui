@@ -69,8 +69,19 @@ export function createConnectPage(app: App, initial: string | null): Page {
   const body = createChoices(app, {
     key: "connect",
     title: "Connect",
-    heading: () => (working ? "Connecting" : "Not connected to T3 Code"),
-    text: () => (working ? "One moment." : (problem ?? "No machine is connected yet.")),
+    // It leaves when a machine is there, except behind something that is open. What it says is true then as well.
+    heading: () =>
+      connected() > 0
+        ? "Connected to T3 Code"
+        : working
+          ? "Connecting"
+          : "Not connected to T3 Code",
+    text: () =>
+      connected() > 0
+        ? "A machine is connected. Esc leads to its threads."
+        : working
+          ? "One moment."
+          : (problem ?? "No machine is connected yet."),
     choices: () => choices,
   });
   const page: Page = { ...body, close: stop };

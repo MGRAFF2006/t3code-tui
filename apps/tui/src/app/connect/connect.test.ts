@@ -251,3 +251,21 @@ it("a machine gets a name from its menu", async () => {
   await test.play("<enter>");
   expect(test.screen.text()).toContain("Name of the machine");
 });
+
+it("the page for no machine is not offered while one is connected, and never says something untrue", async () => {
+  const client = createFakeClient();
+  const all = client.overview.get();
+  const overview = createSignal<typeof all>({ ...all, hosts: [], threads: [] });
+  const test = createTestApp({ client: { ...client, overview }, size: [140, 40] });
+  await test.play("<ctrl+k>connect");
+  expect(test.screen.text()).toMatch(/ Connect +/u);
+  await test.play("<escape>");
+  test.app.push(createConnectPage(test.app, null));
+  await test.pass(0);
+  expect(test.screen.text()).toContain("No machine is connected yet.");
+  test.app.toList();
+  overview.set(all);
+  await test.pass(0);
+  expect(test.screen.text()).not.toContain("No machine is connected yet.");
+  expect(test.app.table.possible(test.app.table.find("connect.open")!)).toBe(false);
+});
