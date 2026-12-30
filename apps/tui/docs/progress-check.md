@@ -79,28 +79,28 @@ Git writes targeted only the disposable scoreboard checkout and its local bare r
 | git.status | works | Ctrl+D showed main, nine changed files, ahead one and behind one. Cross-checked the disposable checkout and returned with Esc. |
 | git.branch | works | Listed local and remote refs, created progress-check-branch and switched to origin/peer-branch, then back to main. Verified each ref on disk. A working thread initially blocked switching with its name and a reason. |
 | git.sync | works | Pushed an ahead commit to the local bare remote and verified its SHA there. Made a peer commit, selected Pull and verified the pulled file. Esc exited. |
-| git.commit | partly | v excluded .gitignore and the form committed the other eight files under a typed message. Verified the excluded file stayed untracked. Generated messages and hook approval still need proof. |
+| git.commit | works | A typed message and an excluded file as before. With pull requests #1, #4 and #6 on GitHub: a generated message, and a hook that refused, shown with what the hook said. A stand-in for Codex wrote the texts. |
 | git.init | works | On an empty fixture, Ctrl+D → Actions → Make it a repository. Git confirmed it was initialized. Esc returned. |
 | forge.account | not testable here | Fake GitHub had a preconfigured account and token. No real forge account or browser sign-in was available for switching or token lifecycle. |
 | forge.tracker | not testable here | Fake GitHub preconnected its tracker. No separate issue-tracker account or browser sign-in was available for connecting and binding one. |
-| pr.list | partly | Browsed five PRs and saved and reloaded a named view. Typing a specific title left 5 of 5 rows visible, and sort changes still need proof. |
-| pr.detail | partly | Opened #1 and read description, base/head and author, reviewer, eight-commit summary, files and discussion. Expanded commit details and a populated stack still need proof. |
-| pr.checks | partly | Read running and passed states. b on the test check copied the correct fake run URL. Opening full logs or artifacts still needs proof. |
-| pr.create | partly | Opened Create pull request on a local branch with commits and selected T3-generated title/text. It failed at push against the read-only forge Git endpoint. Base, draft, editable content and successful creation still need proof. |
+| pr.list | works | On GitHub with #11 to #13: a word, a part of a word (`lim`), `is:draft`, oldest first and back. The fake host ignores words, which is why it left 5 of 5. Saved view as before. |
+| pr.detail | partly | On GitHub #1 to #13: description, base and head, checks, commits and the changes of one commit, discussion. A stack shows in tests only: the test repository has none that GitHub made, and #13 on top of #11 is no stack for it. |
+| pr.checks | partly | On GitHub #12: running, then failed, without a key. b copies the address of the check, and the whole log is there. Artifacts show in tests only: the installed server is too old for them. |
+| pr.create | partly | On GitHub: #1, #4, #6 and #11 with generated texts. #2 in own words: the address of the page was right, the last step was done with `gh` instead of its button. Title and text can be changed and it can become a draft afterwards. T3 takes no base and no draft when it creates one, so another base is chosen on the page of the forge. |
 | pr.metadata | works | Renamed #1, changed its description, added timer label and reviewer jo, marked draft then ready. Verified rendered changes and returned with Esc. |
 | pr.link | works | Work on it in a new thread opened a linked thread. Returning to #1 showed that thread. Copied the exact fake PR URL and unlinked with Ctrl+K. |
-| pr.watch | partly | On a linked #1, enabled and disabled watching with visible feedback. A check transition causing an actual thread continuation still needs proof. |
+| pr.watch | works | On GitHub #12, linked and watched: a check went from running to failed, and the thread went on by itself with “#12: checks failed”. |
 | pr.review-files | works | Ctrl+D on #1 opened 40 files. v marked files viewed, navigated back with p and used v to mark one unviewed. Esc returned to the PR. |
-| pr.review-guide | no | On #1, Actions search for review guide had no matches. Esc returned to the details. |
+| pr.review-guide | partly | On GitHub #11: written after the question, shown by guide and by file with the same viewed files, and after a push marked as older with the new file under “Not in the guide”. A stand-in wrote it. No real model has. |
 | pr.review-submit | works | i drafted an inline comment on src/module2.ts line 2. Submit review → Comment cleared the draft and the submitted comment appeared at that line in the PR discussion. Esc returned. |
-| pr.discuss | partly | Posted, edited and reacted to a top-level comment, then resolved an inline discussion. Replying to and reopening the inline discussion still need proof. |
-| pr.ask | partly | Ask an agent → existing thread opened its draft with the exact PR URL. Preserving an exact selected diff line in the prompt still needs proof. |
+| pr.discuss | works | On GitHub #1: comment, reply, edit, reaction and resolve. On #11: resolve, open again and ^Z. |
+| pr.ask | works | From a line of the changes: the message has the file, “removed line 2” and that line. A question of a review guide goes along word for word. |
 | pr.merge | works | Closed and reopened #1 on the fake forge. Merge named main and the selected squash method, then reported merged. Reopened details in the Merged view. |
 | issue.list | works | Issues → Open listed #12 and #19. Opened #12 and read its discussion. Changed to Closed view after closing it and saw it there. Esc returned. |
-| issue.manage | partly | Created a fixture issue with title and body, then assigned, relabeled, renamed, changed body and closed #12. Creating with a selected template still needs proof. |
-| issue.discuss | partly | Posted a comment on #12 and saw it in discussion. Thumbs up failed with “GitHub could not find the requested issue” against the fake host. |
+| issue.manage | works | As before, and on GitHub #10 out of a template with its title, text and label. |
+| issue.discuss | partly | On GitHub #5: a comment. A reaction on an issue still needs proof: the fake host does not know it, and on GitHub only one on a pull request was tried (#1). |
 | issue.thread | works | Linked #12 to a fixture thread and saw the thread line, started work from the project folder, and unlinked the created work thread. On #102, Ask an agent → triage opened a new “Look into issue” thread. |
-| issue.workflows | partly | Read a linked thread on #12, but the fixture supplied no associated workflow run to open. |
+| issue.workflows | works | On the fake host with a real run of a real server: the run about #12 and the one about pull request #1 stand on their pages with their question, and Enter opens them. |
 
 ## 5. Search
 

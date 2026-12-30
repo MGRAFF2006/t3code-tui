@@ -89,10 +89,10 @@
 
 These are in the client and work with made-up data. Nobody has seen them do the real thing yet:
 
-- **A review guide written by a real model.** Showing a stored guide, its excerpts and a failed attempt is proven against a
-  server; the test server has no signed-in agent that could write one.
-- **The workflow runs of an issue or a pull request, with runs in them.** The question is asked and answered by a server, so far
-  only with an empty list.
+- **A review guide written by a real model.** On GitHub a stand-in for Codex wrote one: asking for it, reading by it, its excerpts,
+  notes and questions, and a push after it all work. What a real model writes, and how long it takes, nobody has seen.
+- **A stack of pull requests, and artifacts.** The page lists the layers, and a merge names all that go with it. The test repository
+  has no stack that GitHub made. Artifacts need a newer server than the one that was tried.
 - **Signing in to an MCP server.** Adding, editing with a kept secret, turning off and removing one are proven, and so is a server
   that wants no sign-in. None that wants one was there to try.
 - **A secret out of 1Password.** Adding, changing and removing a source is proven, and that a wrong reference and a store nobody
@@ -109,16 +109,18 @@ These are in the client and work with made-up data. Nobody has seen them do the 
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.
 - **Pull requests, the part one account alone cannot show.** Creating, reading, commenting, conflicts and merging were tried
-  against the real GitHub on 2026-12-30. Open are checks with content, a review by a second person with approval or a request for
+  against the real GitHub on 2026-12-30. Open are the logs of a check of GitHub Actions, a review by a second person with approval or a request for
   changes, asking a reviewer, merging by itself once everything passed, and a pull request from a fork.
-- **Watching a pull request.** It can be switched on and off. That it wakes the agent was not seen: a comment by the own account did not
-  within 90 seconds, and no other account was there.
+- **Watching a pull request, when somebody says something.** A check that failed made the agent go on. A comment by the own account
+  did not within 90 seconds, and no other account was there.
 - **A pull request in one's own words, the last step.** The address with title and text is right, but nobody has pressed the button on
   GitHub's page behind it.
 
 ## Limits of pull requests
 
-- T3 has no way to create one as a draft. It can be made a draft right after.
+- T3 has no way to create one as a draft or into another base. It can be made a draft right after, and the page of the forge, which
+  opens for one in your own words, has both.
+- The order of the list, newest or oldest first, is of what is loaded. Forges only know the last change.
 - What others write or push shows on an open page after two minutes at most, because the server remembers the answers of the forge
   for up to a minute. `^R` asks at once.
 - After a merge or close the forge may keep the branch. When it is gone, a closed pull request cannot be opened again; GitHub gives no
