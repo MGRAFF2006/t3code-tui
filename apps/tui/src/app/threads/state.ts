@@ -69,8 +69,8 @@ export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   return row.hasDraft ? DRAFT : READ;
 }
 
-export const stateIcon = ({ symbol }: ThreadState): Span | null =>
-  symbol === null ? null : icon(symbol, { bold: true });
+export const stateIcon = ({ symbol, ink }: ThreadState): Span | null =>
+  symbol === null ? null : icon(symbol, { bold: true, ink });
 
 const NEEDS: ReadonlySet<ThreadRow["status"]> = new Set(["approval", "input", "action", "request"]);
 

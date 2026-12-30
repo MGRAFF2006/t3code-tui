@@ -78,6 +78,8 @@ it("marks a thread whose turn a restart ended until somebody writes there", asyn
   test.client.fake.cutOff(member().ref);
   await test.pass(0);
   expect(row()).toContain("◌");
+  const place = test.screen.find("◌")!;
+  expect(test.screen.cell(place.x, place.y).ink).toBe("woke");
   await test.play("<ctrl+k>member<enter>", "Go on<enter>");
   await test.pass(0);
   expect(row()).not.toContain("◌");
