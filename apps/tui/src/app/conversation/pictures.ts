@@ -8,6 +8,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Attachment, Failure, ThreadHandle } from "../../client/types.ts";
 import { imageCells } from "../../ui/image/images.ts";
 import { pngSize } from "../../ui/image/png.ts";
+import { saveFile, saveNew } from "../save-file.ts";
 import type { App } from "../types.ts";
 import { toolOf } from "./arrange.ts";
 import { browse, openHere } from "../browse.ts";
@@ -52,7 +53,7 @@ async function shelve(file: Attachment, bytes: Uint8Array): Promise<string> {
   const folder = NodePath.join(shelf, file.id.replace(/[^\w-]/gu, "_"));
   await NodeFSP.mkdir(folder, { recursive: true, mode: 0o700 });
   const path = NodePath.join(folder, safeName(file.name));
-  await NodeFSP.writeFile(path, bytes, { mode: 0o600 });
+  await saveFile(path, bytes, { replace: true });
   return path;
 }
 
@@ -60,18 +61,9 @@ const home = (path: string) =>
   NodePath.resolve(path.trim().replace(/^~(?=\/|$)/u, NodeOS.homedir()));
 
 /** Never over a file that is there: `foto.png` becomes `foto (2).png`. */
-async function writeNew(wanted: string, bytes: Uint8Array): Promise<string> {
-  const { dir, name, ext } = NodePath.parse(wanted);
-  await NodeFSP.mkdir(dir, { recursive: true });
-  for (let number = 1; ; number += 1) {
-    const path = number === 1 ? wanted : NodePath.join(dir, `${name} (${number})${ext}`);
-    try {
-      await NodeFSP.writeFile(path, bytes, { flag: "wx" });
-      return path;
-    } catch (error) {
-      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
-    }
-  }
+async function keep(wanted: string, bytes: Uint8Array): Promise<string> {
+  await NodeFSP.mkdir(NodePath.dirname(wanted), { recursive: true });
+  return saveNew(wanted, bytes);
 }
 
 export function createPictures(
@@ -159,7 +151,7 @@ export function createPictures(
             .busy(`Fetching ${file.name}`, fetchOf(file))
             .then(async (got) => {
               if (!got.ok) app.fail(got.message);
-              else app.say(`Saved as ${await writeNew(home(text), got.bytes)}.`);
+              else app.say(`Saved as ${await keep(home(text), got.bytes)}.`);
             })
             .catch(() => app.fail(`${text.trim()} could not be written.`));
           return null;

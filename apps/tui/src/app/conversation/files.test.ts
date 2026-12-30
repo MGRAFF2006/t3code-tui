@@ -175,6 +175,31 @@ it("sets up a worktree again after its script failed, and cancels one that runs"
   expect(runs.calls).toContain("cancel setup");
 });
 
+it("saves a file next to what has its name, and never through a link", async () => {
+  const folder = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "conversation-save-"));
+  const secret = NodePath.join(folder, "secret");
+  const wanted = NodePath.join(folder, "foto.png");
+  NodeFS.writeFileSync(secret, "mine");
+  NodeFS.symlinkSync(secret, wanted);
+  const scene = createScene([
+    entry("message", "20:50", { from: "you", text: "Look", attachments: [picture] }),
+  ]);
+  const client = {
+    ...scene.client,
+    attachmentBytes: async () => ({ ok: true as const, bytes: new Uint8Array([1, 2, 3]) }),
+  };
+  const test = createTestApp({ client });
+  await test.play(scene.keys, "<escape>", "<ctrl+k>save the file<enter>", "<ctrl+u>");
+  await test.send({ type: "paste", text: wanted });
+  await test.play("<enter>");
+  await vi.waitFor(async () => {
+    await test.pass(0);
+    expect(NodeFS.readdirSync(folder).toSorted()).toEqual(["foto (2).png", "foto.png", "secret"]);
+  });
+  expect(NodeFS.readFileSync(secret, "utf8")).toBe("mine");
+  NodeFS.rmSync(folder, { recursive: true });
+});
+
 it("puts threads, models and pull requests in as pieces, and opens a thread it names", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>member<enter>", "as in @golden");
