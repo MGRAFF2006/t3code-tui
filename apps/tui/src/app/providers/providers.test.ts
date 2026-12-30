@@ -28,6 +28,10 @@ it.each([
 it("Enter does what is due: updates, installs and turns on", async () => {
   const test = createTestApp({ size: [80, 24] });
   await test.play(OPEN, "j", "<enter>");
+  expect(test.screen.text()).toContain("Update Claude on homelab-dev?");
+  await test.play("n");
+  expect(test.screen.text()).not.toContain("up to date.");
+  await test.play("<enter>", "y");
   expect(test.screen.text()).toContain("Claude is up to date.");
   await test.play("jj", "<enter>");
   await test.pass(10);
