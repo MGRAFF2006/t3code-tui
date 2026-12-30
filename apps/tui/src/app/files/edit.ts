@@ -4,11 +4,11 @@ import type { ThreadRef } from "../../client/types.ts";
 import type { Line } from "../../ui/types.ts";
 import type { App } from "../types.ts";
 import { editorCommand, editText } from "./editor.ts";
-import { setUnsaved, unsavedOf } from "./known.ts";
 import { changed, merge } from "./merge.ts";
 import type { FilePage } from "./page.ts";
 import { splitLines } from "./text.ts";
 import { undoOn } from "./undo.ts";
+import { unsavedTexts } from "./unsaved.ts";
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
@@ -36,6 +36,7 @@ export function createEditing(
   done: (path: string) => void,
 ): Editing {
   const { client } = app;
+  const unsaved = unsavedTexts(app, ref);
 
   /** What the other side changed, in one piece. */
   const theirChange = (base: string, theirs: string): ReadonlyArray<Line> => {
@@ -54,13 +55,13 @@ export function createEditing(
 
   const save = async (path: string, base: string | null, text: string, over: string | null) => {
     const page = app.page();
-    setUnsaved(ref, path, { text, base: base ?? "" });
+    const say = unsaved.keep(path, text, base ?? "");
     const written = await app.busy(
       `Saving ${nameOf(path)}`,
       client.writeFile(ref, path, text, over),
     );
     if (written.ok) {
-      setUnsaved(ref, path, null);
+      unsaved.drop(path);
       if (base === null) app.say(`${nameOf(path)} is there now.`);
       // Whoever has left does not see what an undo would change on the disk.
       else if (app.page() !== page || !page.places().includes("file"))
@@ -80,17 +81,22 @@ export function createEditing(
       return;
     }
     if (!written.conflict) {
-      app.fail(`${written.message} Your text is kept.`, () => void save(path, base, text, over));
+      app.fail(`${written.message} ${say}`, () => void save(path, base, text, over));
       done(path);
       return;
     }
-    conflict(path, base ?? "", text, written.theirs);
+    conflict(path, base ?? "", text, written.theirs, say);
   };
 
-  const conflict = (path: string, base: string, mine: string, theirs: WorkspaceFile | null) => {
+  const conflict = (
+    path: string,
+    base: string,
+    mine: string,
+    theirs: WorkspaceFile | null,
+    say: string,
+  ) => {
     done(path);
     const name = nameOf(path);
-    const say = "Your text is kept. e goes on with it";
     if (theirs === null || theirs.text === null || theirs.revision === null) {
       app.open({
         kind: "choose",
@@ -105,13 +111,13 @@ export function createEditing(
           },
           { key: "2", label: "Leave it as it is and drop your text", run: () => discard(path) },
         ],
-        closed: () => unsavedOf(ref, path) && app.say(say),
+        closed: () => unsaved.has(path) && app.say(say),
       });
       return;
     }
     const { text: other, revision } = theirs;
     const both = merge(base, mine, other);
-    const again = () => conflict(path, base, mine, theirs);
+    const again = () => conflict(path, base, mine, theirs, say);
     app.open({
       kind: "choose",
       title: `${name} was changed while you edited it`,
@@ -167,21 +173,21 @@ export function createEditing(
       return;
     }
     if (next === base) {
-      setUnsaved(ref, file.path, null);
+      unsaved.drop(file.path);
       app.say("Nothing was changed.");
       done(file.path);
       return;
     }
     if (/^<<<<<<< yours$/mu.test(next)) {
-      setUnsaved(ref, file.path, { text: next, base });
-      app.fail("There are still marks in the text, so nothing was saved. e goes on with it.");
+      const say = unsaved.keep(file.path, next, base);
+      app.fail(`There are still marks in the text, so nothing was saved. ${say}.`);
       return;
     }
     await save(file.path, base, next, file.revision);
   };
 
   const discard = (path: string) => {
-    setUnsaved(ref, path, null);
+    unsaved.drop(path);
     app.say("Your text was dropped.");
     done(path);
   };
@@ -193,23 +199,41 @@ export function createEditing(
         app.fail(reason);
         return;
       }
-      const mine = unsavedOf(ref, file.path);
+      const mine = unsaved.look(file.path);
       // Over a text that has moved on since, saving would take the other change away without a word.
-      if (mine && mine.base !== file.text) conflict(file.path, mine.base, mine.text, file);
+      if (mine && mine.base !== file.text)
+        conflict(
+          file.path,
+          mine.base,
+          mine.text,
+          file,
+          unsaved.keep(file.path, mine.text, mine.base),
+        );
       else await edited(file, mine?.text ?? file.text!, line);
     },
     create: async (path) => {
-      const text = await editText(app, { name: path, text: "", line: 1 });
+      const text = await editText(app, {
+        name: path,
+        text: unsaved.look(path)?.text ?? "",
+        line: 1,
+      });
       if (text === null) app.fail(`${editorCommand()} did not end well. Nothing was saved.`);
       else if (text === "") app.say("Nothing was written, so there is no new file.");
       else await save(path, null, text, null);
     },
-    waiting: (path) => unsavedOf(ref, path) !== null,
+    waiting: unsaved.has,
     saveAgain: async (file) => {
-      const mine = unsavedOf(ref, file.path);
+      const mine = unsaved.look(file.path);
       if (mine === null) return;
       if (file.text === mine.base) await save(file.path, mine.base, mine.text, file.revision);
-      else conflict(file.path, mine.base, mine.text, file);
+      else
+        conflict(
+          file.path,
+          mine.base,
+          mine.text,
+          file,
+          unsaved.keep(file.path, mine.text, mine.base),
+        );
     },
     discard,
   };

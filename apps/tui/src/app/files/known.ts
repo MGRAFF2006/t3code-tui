@@ -1,4 +1,4 @@
-/** What this run remembers of the files of each thread: which ones were read, and edits that could not be saved. */
+/** What this run remembers of the files of each thread: which ones were read and closed. */
 import type { ThreadRef } from "../../client/types.ts";
 
 const MOST = 8;
@@ -26,18 +26,4 @@ export function takeClosed(): ClosedFile | null {
   const file = lastClosed();
   closed = closed.slice(1);
   return file;
-}
-
-/** Text from the editor that has not reached the file yet. */
-export interface Unsaved {
-  readonly text: string;
-  /** The file as it was when the editor opened. */
-  readonly base: string;
-}
-const unsaved = new Map<string, Unsaved>();
-export const unsavedOf = (ref: ThreadRef, path: string): Unsaved | null =>
-  unsaved.get(`${keyOf(ref)}:${path}`) ?? null;
-export function setUnsaved(ref: ThreadRef, path: string, next: Unsaved | null): void {
-  if (next === null) unsaved.delete(`${keyOf(ref)}:${path}`);
-  else unsaved.set(`${keyOf(ref)}:${path}`, next);
 }
