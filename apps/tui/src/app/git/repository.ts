@@ -47,6 +47,26 @@ function showOutput(app: App, title: string, output: string): void {
   });
 }
 
+/** T3 keeps Git's own words to itself, so the command is there to run where they are seen. */
+function offerShell(app: App, ref: ThreadRef, message: string, command: string): void {
+  app.open({
+    kind: "choose",
+    title: "It stopped here",
+    text: message,
+    answers: [
+      {
+        key: "s",
+        label: `Run “${command}” in a shell to see why`,
+        run: () =>
+          void import("../terminal/open.ts").then(({ runInTerminal }) =>
+            runInTerminal(app, ref, { id: "git", name: command, command }),
+          ),
+      },
+      { key: "n", label: "Leave it", run: () => {} },
+    ],
+  });
+}
+
 export function openRepository(app: App, ref: ThreadRef): Repository {
   const git = app.client.git(ref);
   let busy = false;
@@ -66,7 +86,8 @@ export function openRepository(app: App, ref: ThreadRef): Repository {
       if (done.ok) app.say(done.detail ? `${done.title}  ${done.detail}` : done.title);
       else if (done.output) {
         showOutput(app, done.message, done.output);
-      } else
+      } else if (done.shell) offerShell(app, ref, done.message, done.shell);
+      else
         app.fail(
           WRITING_FAILED.test(done.message)
             ? words.includes("pull request")

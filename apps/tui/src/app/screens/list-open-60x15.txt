@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
-   exec vitest run --reporter=dot src/input/keys.test.ts &&
-   git diff --stat
+▎  The keys are in place. I want to run the display tests
+▎  next.
 
  ! Pending Approval  Run this command? ─────────────────────
  $ pnpm --filter @scoreboard/display exec vitest run
@@ -12,15 +12,15 @@
    y  Allow once
    a  Allow for this session
    n  Decline
- Waiting for you, 11m ─────────────────────────── ↑ 9 lines
+ Waiting for you, 11m ─────────────────────────── ↑ 5 lines
  ❯ Tab to decline and say what to do instead
- ↑↓ move   c copy   s settle   Esc threads       ? all keys
+ Tab answer   ↑↓ move   c copy   Esc threads     ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
-   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ccccccccccccccc
+d
+d
 
- bbbbbbbbbbbbbbbbbb                    ddddddddddddddddddddd
+ bbbbbbbbbbbbbbbbbb                    eeeeeeeeeeeeeeeeeeeee
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    ccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -28,12 +28,13 @@
    ccccccccccccc
    ccccccccccccccccccccccccc
    cccccccccc
- eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddd ccccccccc
- d ccccccccccccccccccccccccccccccccccccccccc
- aaccccc   accccc   accccccc   aaacccccccc       accccccccc
+ ffffffffffffffffffff eeeeeeeeeeeeeeeeeeeeeeeeeee ccccccccc
+ e ccccccccccccccccccccccccccccccccccccccccc
+ aaaccccccc   aaccccc   accccc   aaacccccccc     accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold
 c  quiet
-d  rule
-e  needs
+d  accent
+e  rule
+f  needs

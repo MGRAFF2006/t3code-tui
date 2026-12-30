@@ -33,7 +33,9 @@ export interface FileView {
 const COMMENT_INDENT = 8;
 
 function heading({ file, open, out }: FileView, width: number): Line {
-  const line = fileLine({ ...file, open }, width);
+  // Two repositories can have a file of the same name.
+  const path = file.repository ? `${file.repository}/${file.path}` : file.path;
+  const line = fileLine({ ...file, path, open }, width);
   const tag =
     file.change === "added"
       ? "new  "

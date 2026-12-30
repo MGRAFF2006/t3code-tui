@@ -2,14 +2,14 @@
 --------------------------------------------------------------------------------
  Add keyboard control for penalties   scoreboard                 1 needs you ^G
 ────────────────────────────────────────────────────────────────────────────────
+
+
+
  ❯ Let the table official add shido with the keyboard.                    20:48
 
  ▸ Read 1 file and changed 1 file                                 20:48      3s
 
    The keys are in place. I want to run the display tests next.
-
-   Approval requested: pnpm --filter @scoreboard/display exec vitest run
-   --reporter=dot src/input/keys.test.ts && git diff --stat
 
  Threads and commands ──────────────────────────────────────────────────────────
 ▎  Settle thread   This thread waits for your approval. Answer it, then settle.
@@ -27,14 +27,14 @@
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbb                 cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+
+
+
  a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                    bbbbb
 
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                 bbbbbbbbbbbbb
 
 
-
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
  aaaaaaaaaaaaaaaaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 effgggggggggggggfffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf

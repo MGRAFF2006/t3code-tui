@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Add keyboard control for penalties          1 needs you ^G
-   exec vitest run --reporter=dot src/input/keys.test.ts &&
-   git diff --stat
+   The keys are in place. I want to run the display tests
+   next.
 
  ! Pending Approval  Run this command? ─────────────────────
  $ pnpm --filter @scoreboard/display exec vitest run
@@ -12,13 +12,13 @@
    y  Allow once
    a  Allow for this session
    n  Decline
- Waiting for you, 11m ─────────────────────────── ↑ 9 lines
+ Waiting for you, 11m ─────────────────────────── ↑ 5 lines
  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   Esc read     ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
-   cccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-   ccccccccccccccc
+
+
 
  bbbbbbbbbbbbbbbbbb                    ddddddddddddddddddddd
  c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

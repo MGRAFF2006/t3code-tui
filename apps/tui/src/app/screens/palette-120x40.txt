@@ -13,14 +13,14 @@
  ○ Refactor the alert rules            1d │
                                           │
  ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
                                           │ ❯ Let the table official add shido with the keyboard.                 20:48
                                           │
                                           │ ▸ Read 1 file and changed 1 file                              20:48      3s
                                           │
                                           │   The keys are in place. I want to run the display tests next.
-                                          │
-                                          │   Approval requested: pnpm --filter @scoreboard/display exec vitest run
-                                          │   --reporter=dot src/input/keys.test.ts && git diff --stat
                                           │
                                           │ Threads and commands ───────────────────────────────────────────────────────
                                           │▎  Settle thread  This thread waits for your approval. Answer it, then sett…
@@ -54,14 +54,14 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
  f dddddddddddddddddddddddd            dd c
                                           c
  ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
                                           c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
                                           c
                                           c d dddddddddddddddddddddddddddddd                              ddddddddddddd
                                           c
                                           c
-                                          c
-                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c
                                           c aaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           chiijjjjjjjjjjjjjiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji

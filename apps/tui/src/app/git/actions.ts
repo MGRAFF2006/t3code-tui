@@ -8,6 +8,7 @@ import type { Action, App, Possible } from "../types.ts";
 import { browse } from "../browse.ts";
 import { openSwitch } from "./branches.ts";
 import { type After, confirmed, openCommit } from "./commit.ts";
+import { openPullRequest } from "./pull-request.ts";
 import { type Repository, withRepository } from "./repository.ts";
 
 const diffOf = (app: App): DiffPage | null => {
@@ -108,26 +109,7 @@ const createPullRequest = withGit(
     state.pullRequest?.state === "open"
       ? `There is one already: #${state.pullRequest.number} ${state.pullRequest.title}`
       : unavailable("create_pr")(state),
-  (app, _ref, repository) =>
-    until((close) => {
-      let begun = false;
-      confirmed(
-        app,
-        repository.state(),
-        "create_pr",
-        (onNewBranch) => {
-          begun = true;
-          void repository
-            .run("Creating the pull request", (git) =>
-              git.run("create_pr", onNewBranch ? { onNewBranch } : {}),
-            )
-            .finally(close);
-        },
-        () => {
-          if (!begun) close();
-        },
-      );
-    }),
+  (app, ref, repository) => until((close) => openPullRequest(app, key(ref), repository, close)),
 );
 
 export const gitActions: ReadonlyArray<Action> = [
@@ -169,6 +151,28 @@ export const gitActions: ReadonlyArray<Action> = [
       (state) => (state.tracked ? null : "This branch is not on the remote yet."),
       (_app, _ref, repository) => repository.run("Pulling", (git) => git.pull()),
     ),
+  },
+  {
+    id: "git.askMerge",
+    name: "Let the agent bring both sides together",
+    terms: ["merge", "rebase", "conflict", "diverged", "pull", "git"],
+    on: "diff",
+    // T3 only pulls when nothing has to be merged.
+    when: (app) => {
+      const state = diffOf(app)?.repository.state();
+      return state !== undefined && state.ahead > 0 && state.behind > 0;
+    },
+    run: (app) => {
+      const page = diffOf(app);
+      const ref = refOf(app);
+      if (!page || !ref) return;
+      const { branch } = page.repository.state();
+      const text = `The branch ${branch ?? "here"} and its counterpart on the remote both have new commits. Merge the remote's commits into it, resolve the conflicts so that both sides keep what they meant, and run the tests.`;
+      const { draft } = page;
+      draft.set(draft.get().trim() === "" ? text : `${draft.get().trimEnd()}\n\n${text}`);
+      app.openThread(ref);
+      app.say("The message is in the box. Nothing is sent yet.");
+    },
   },
   {
     id: "git.switch",

@@ -2,7 +2,7 @@
 import type { Commit, DiffFile, DiffSource } from "../../client/areas/diffs/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { createLine } from "../../ui/blocks/line.ts";
-import { bold, inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span, Surface } from "../../ui/types.ts";
 import { count } from "../format.ts";
@@ -27,6 +27,7 @@ import {
 } from "./rows.ts";
 import { createSearch } from "./search.ts";
 import { sourceTitle, turnsOf } from "./sources.ts";
+import { titleEnd, wordsForNothing } from "./words.ts";
 import { createWriting, type Writing } from "./writing.ts";
 
 const WHEEL_ROWS = 3;
@@ -39,6 +40,7 @@ export interface DiffPage extends Page {
   readonly source: () => DiffSource;
   readonly show: (source: DiffSource) => void;
   readonly repository: Desk["repository"];
+  readonly draft: Desk["handle"]["draft"];
   /** What the bar stands at. */
   readonly file: () => DiffFile | null;
   readonly comment: () => Comment | null;
@@ -170,9 +172,13 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
   const decide = () => {
     const thread = handle.get();
     if (!undecided || (thread.loading && thread.entries.length === 0)) return;
-    undecided = false;
     const last = turnsOf(thread).at(-1);
+    const git = repository.state();
+    if (!last && git.loading) return;
+    undecided = false;
     if (last) desk.show({ kind: "turn", runId: last.runId });
+    // A folder with several repositories in it is none itself. Only its threads know what changed in them.
+    else if (!git.repository && thread.entries.length > 0) desk.show({ kind: "thread" });
   };
   let wasRunning = handle.get().running;
   const watchThread = () => {
@@ -195,6 +201,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
       loadCommits();
     }
     if (next !== "") known = next;
+    decide();
     app.redraw("data");
   };
   const phase = () =>
@@ -262,35 +269,11 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
 
   /** In place of the files when there are none. */
   const nothing = (): string | null => {
-    const { loading, problem, files: all } = files.state();
+    const { loading, files: all } = files.state();
     if (undecided || (all.length === 0 && (loading || phase() === "connecting")))
       return clock.now() - opened < LOADING_AFTER_MS ? "" : "Loading";
     if (all.length > 0) return null;
-    if (working() && !repository.state().loading && !repository.state().repository)
-      return "This folder has no Git repository. m has “Make it a repository”.";
-    if (problem !== null) return problem;
-    return working()
-      ? "Nothing is uncommitted. o shows other changes."
-      : "There are no changes here. o shows others.";
-  };
-
-  const where = (): ReadonlyArray<Span> => {
-    const list = files.list();
-    const { branch, ahead, behind } = repository.state();
-    const sum = (key: "additions" | "deletions") => list.reduce((all, file) => all + file[key], 0);
-    const steps = `${ahead > 0 ? ` ↑${ahead}` : ""}${behind > 0 ? ` ↓${behind}` : ""}`;
-    return [
-      ...(working() && branch !== null
-        ? [quiet(`${branch}${steps}${list.length > 0 ? "   " : ""}`)]
-        : []),
-      ...(list.length > 0
-        ? [
-            quiet(`${only ? `${only}, ` : ""}${count(list.length, "file")} `),
-            inked(`+${sum("additions")} `, "added"),
-            inked(`−${sum("deletions")}`, "removed"),
-          ]
-        : []),
-    ];
+    return wordsForNothing(desk);
   };
 
   const hints = (): ReadonlyArray<HintEntry> => {
@@ -381,7 +364,8 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     ({ width, height } = surface);
     const words = nothing();
     if (words !== null) {
-      surface.text(3, 1, words, QUIET, width - 4);
+      for (const [row, line] of paragraph(words, width, { style: QUIET }).entries())
+        surface.text(0, row + 1, line.spans, undefined, width);
       return { above: 0, below: 0 };
     }
     const query = search.look();
@@ -433,6 +417,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     source: () => source,
     show: desk.show,
     repository,
+    draft: handle.draft,
     file: () => fileAt(desk),
     comment: () => commentAt(desk),
     included,
@@ -448,7 +433,7 @@ export function createDiffPage(app: App, ref: ThreadRef, start: DiffSource | nul
     writing,
     act,
     again: desk.again,
-    title: () => ({ text: sourceTitle(source, files.state().base, commits), more: where() }),
+    title: () => ({ text: sourceTitle(source, files.state().base, commits), more: titleEnd(desk) }),
     places: () => (typing() ? ["diff:write", "diff", "write"] : ["diff:read", "diff"]),
     marked: () => {
       if (commentAt(desk)) return ["comment", "diff"];

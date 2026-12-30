@@ -19,14 +19,14 @@
                                           │
                                           │
                                           │
+                                          │
+                                          │
+                                          │
                                           │ ❯ Let the table official add shido with the keyboard.                 20:48
                                           │
                                           │ ▸ Read 1 file and changed 1 file                              20:48      3s
                                           │
                                           │▎  The keys are in place. I want to run the display tests next.
-                                          │
-                                          │   Approval requested: pnpm --filter @scoreboard/display exec vitest run
-                                          │   --reporter=dot src/input/keys.test.ts && git diff --stat
                                           │
                                           │ ! Pending Approval  Run this command? ──────────────────────────────────────
                                           │ $ pnpm --filter @scoreboard/display exec vitest run --reporter=dot
@@ -39,7 +39,7 @@
                                           │
 ──────────────────────────────────────────│ Waiting for you, 11m ─────────────────────────── Opus 5.5, High, Supervised
  scoreboard  Pending Approval  feat/pena… │ ❯ Tab to decline and say what to do instead
- ↑↓ move   c copy   s settle   Tab answer   Esc threads   a open all   n p your messages   ^C^C stop         ? all keys
+ Tab answer   ↑↓ move   c copy   s settle   Esc threads   a open all   n p your messages   ^C^C stop         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd              eeeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
@@ -60,14 +60,14 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
                                           c
                                           c
+                                          c
+                                          c
+                                          c
                                           c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ddddd
                                           c
                                           c d dddddddddddddddddddddddddddddd                              ddddddddddddd
                                           c
                                           ch
-                                          c
-                                          c   ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c
                                           c eeeeeeeeeeeeeeeeee                    cccccccccccccccccccccccccccccccccccccc
                                           c d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -80,7 +80,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c
 ccccccccccccccccccccccccccccccccccccccccccc iiiiiiiiiiiiiiiiiiii ccccccccccccccccccccccccccc dddddddddddddddddddddddddd
            iiiiiiiiiiiiiiiiiidddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
- aaddddd   addddd   addddddd   aaaddddddd   aaadddddddd   addddddddd   aaadddddddddddddd   aaaaddddd         addddddddd
+ aaaddddddd   aaddddd   addddd   addddddd   aaadddddddd   addddddddd   aaadddddddddddddd   aaaaddddd         addddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  woke
