@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# record [COMMIT]: films the program of a commit, HEAD if none is named, on the test box. The film and seven pictures come
+# to ~/.cache/tui-box/recording. SCRIPTS=here takes the scripts of this folder and not those of the commit.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); root=$(git -C "$here" rev-parse --show-toplevel)
+commit=$(git -C "$root" rev-parse --short=10 "${1:-HEAD}"); base=$(git -C "$root" merge-base "$commit" origin/main)
+out=~/.cache/tui-box/recording; cfg=~/.cache/tui-box/ssh_config
+box() { ssh -F $cfg tuibox "export PATH=\$HOME/.bun/bin:\$HOME/.local/share/vite-plus/bin:\$PATH; $1"; }
+box "cd ~/w/repo; [ -d ~/t/record ] || { git cat-file -e $base^{commit} 2>/dev/null || git fetch -q upstream main; git worktree add -q --detach ~/t/record $base; }; rm -rf ~/t/record/apps/tui/{src,scripts}"
+git -C "$root" archive "$commit" apps/tui pnpm-lock.yaml | box 'tar x -C ~/t/record'
+[ "${SCRIPTS:-}" != here ] || rsync -a --delete -e "ssh -F $cfg" "$here/" tuibox:t/record/apps/tui/scripts/record/
+box "cd ~/t/record; s=\$(cat apps/tui/package.json pnpm-lock.yaml | sha1sum); [ \"\$s\" = \"\$(cat .tui-stamp 2>/dev/null)\" ] || { vp i --no-frozen-lockfile 2>&1 | tail -1; cat apps/tui/package.json pnpm-lock.yaml | sha1sum > .tui-stamp; }
+version=\$(node -p 'require(\"./apps/tui/package.json\").version')+$commit; [ \"\$(dist-record/t3-tui --version 2>/dev/null)\" = \"\$version\" ] || TUI_VERSION=\$version bun apps/tui/scripts/build --out dist-record/t3-tui | tail -1
+apps/tui/scripts/record/on-box ~/t/record/dist-record/t3-tui ~/w/next/apps/server ~/t/record-out"
+# Only a whole film gets here. One that stopped at a scene leaves the last good one in place.
+mkdir -p $out; rsync -a --delete -e "ssh -F $cfg" tuibox:t/record-out/ $out/
+echo "$commit" >$out/commit; ls -la $out

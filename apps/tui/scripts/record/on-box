@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# on-box PROGRAM SERVER_FOLDER OUT: a server with a home of its own, its threads, the film, and everything gone again.
+set -euo pipefail
+program=$1; server=$2; out=$3; here=$(cd "$(dirname "$0")" && pwd)
+home=/tmp/demo; port=7675; pid=
+export HOME=$home T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=0 T3CODE_NO_BROWSER=1 T3CODE_ENVIRONMENT_LABEL=homelab SHELL=/bin/bash TZ=Europe/Berlin
+# Without systemd T3 leaves its agents alone. In groups they are the first that go when the box is short of memory.
+unset XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS
+unset T3CODE_HOME TMUX SSH_CONNECTION SSH_CLIENT SSH_TTY
+step() { node "$here/seed.ts" "$1" "$home" "$server"; }
+stop() { [ -z "$pid" ] || kill "$pid" 2>/dev/null || true; [ -z "$pid" ] || wait "$pid" 2>/dev/null || true; pid=; }
+begin() {
+  (cd "$server" && exec node src/bin.ts serve --port $port --host 127.0.0.1) >>"$home/server.log" 2>&1 & pid=$!
+  for _ in $(seq 120); do [ -s "$home/.t3/userdata/server-runtime.json" ] && curl -sfo /dev/null "http://127.0.0.1:$port/" && break; sleep .5; done; sleep 1
+}
+trap 'stop; [ -n "${KEEP:-}" ] || [ -z "$home" ] || rm -rf "$home"' EXIT HUP TERM
+if ss -Hltn "sport = :$port" | grep -q .; then echo "Port $port is taken. An earlier recording did not end." >&2; home=; exit 1; fi
+rm -rf "$home" "$out"; mkdir -p "$home/bin" "$home/.config/t3-tui" "$out"
+mkdir "$home/program"; cp "$program" "$home/program/t3-tui"
+# Everything it writes is also read by screen.ts.
+printf '#!/bin/sh\nexec script -qfec "$HOME/program/t3-tui" "$HOME/screen.log"\n' >"$home/bin/t3-tui"; chmod +x "$home/bin/t3-tui"
+echo '{"symbols":"nerd","updateCheck":false}' >"$home/.config/t3-tui/settings.json"
+printf 'PS1="\\[\\e[34m\\]\\w\\[\\e[0m\\] $ "\nunset PROMPT_COMMAND\n' >"$home/.bashrc"
+mkdir -p "$home/.local/share"; ln -s /home/user/.local/share/fonts "$home/.local/share/fonts"
+# The old threads take a minute, so they are used again for two hours while the story stays the same.
+known=$out-threads; story=$(cat "$here"/{story,seed,agent}.ts | sha1sum)
+if [ "$(cat "$known/story" 2>/dev/null)" = "$story" ] && [ -n "$(find "$known/story" -mmin -120)" ]; then
+  cp -a "$known/home/." "$home/"
+else
+  step files; begin; step old; stop; step age
+  rm -rf "$known"; mkdir "$known"; cp -a "$home" "$known/home"; rm -rf "$known"/home/{bin,program}; echo "$story" >"$known/story"
+fi
+begin; step live; sleep 4
+# Ahead of what else runs there. Otherwise the film shows how busy the box is.
+sudo -n renice -n -10 -p $$ $pid $(pgrep -P $pid) >/dev/null 2>&1 || true
+python3 "$here/film.py" "$home" "$program" "$out" "$server"
