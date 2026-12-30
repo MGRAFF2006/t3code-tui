@@ -8,7 +8,7 @@ import type { TerminalEvent } from "../../term/types.ts";
 import { bold, inked, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { measure } from "../../ui/text/cells.ts";
 import type { Surface } from "../../ui/types.ts";
-import { browse } from "../conversation/browse.ts";
+import { browse } from "../browse.ts";
 import { count } from "../format.ts";
 import { nameOf } from "../keys.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";

@@ -96,7 +96,7 @@ describe("terminal", () => {
 
   it("runs the commands of the project in a shell of their own", async () => {
     const test = await open();
-    await test.play("<ctrl+t><ctrl+k><escape><ctrl+k>run test<enter>");
+    await test.play("<ctrl+t><ctrl+k>run test<enter>");
     await shows(test, "48 passed");
     expect(test.app.client.terminals.get().terminals).toHaveLength(2);
   });

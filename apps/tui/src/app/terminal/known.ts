@@ -22,21 +22,30 @@ export const terminalsOf = (app: App, ref: ThreadRef): ReadonlyArray<TerminalRow
     .terminals.filter((row) => keyOf(row.ref) === keyOf(ref) && !row.ended)
     .toSorted((one, other) => byNumber.compare(one.id, other.id));
 
-export const newId = (app: App, ref: ThreadRef) =>
-  nextTerminalId(
-    app.client.terminals
-      .get()
-      .terminals.filter((row) => keyOf(row.ref) === keyOf(ref))
-      .map((row) => row.id),
-  );
+const idsOf = (app: App, ref: ThreadRef) =>
+  app.client.terminals
+    .get()
+    .terminals.filter((row) => keyOf(row.ref) === keyOf(ref))
+    .map((row) => row.id);
 
-/** Where somebody was last, else the one something happened in last, else a new one. */
+/**
+ * A name nobody had before. After a restart the server does not list the shells that ended with it but still knows their
+ * text, and a new shell of the same name would begin with that.
+ */
+export const newId = (app: App, ref: ThreadRef) =>
+  // oxlint-disable-next-line effecttsgo/crypto-random-uuid -- no Effect in this layer
+  nextTerminalId(idsOf(app, ref), crypto.randomUUID());
+
+/**
+ * Where somebody was last, else the one something happened in last. Without any it is the first one of the thread, with
+ * the text it had if the server knew it before.
+ */
 export function lastId(app: App, ref: ThreadRef): string {
   const all = terminalsOf(app, ref);
   const remembered = lastOf(app).get(keyOf(ref));
   if (all.some((row) => row.id === remembered)) return remembered!;
   const newest = all.toSorted((one, other) => other.updatedAt - one.updatedAt)[0];
-  return newest?.id ?? newId(app, ref);
+  return newest?.id ?? nextTerminalId([]);
 }
 
 export const remember = (app: App, ref: ThreadRef, id: string) =>

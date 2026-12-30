@@ -61,14 +61,24 @@ function recentThreads(app: App): ReadonlyArray<ThreadRow> {
 
 export function openPalette(app: App): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
-  const offered = [...app.table.more(), ...app.table.all];
-  const commands = offered.filter(
-    (action) => app.table.nameOf(action) !== "" && app.table.possible(action) !== false,
-  );
+  const usable = (action: Action) =>
+    app.table.nameOf(action) !== "" && app.table.possible(action) !== false;
+  const fixed = app.table.all.filter(usable);
+  let more = app.table.more().filter(usable);
+  let commands = [...more, ...fixed];
   let search: Search | null = null;
   let stop = () => {};
   let known: { query: string; hits: Search | null; rows: ReadonlyArray<PickRow> } | null = null;
   let lastHits: unknown = null;
+
+  /** The commands of the project come from its machine, so they can arrive while the sheet is open. */
+  const refresh = () => {
+    const now = app.table.more().filter(usable);
+    if (now.length === more.length && now.every(({ id }, index) => id === more[index]!.id)) return;
+    more = now;
+    commands = [...more, ...fixed];
+    known = null;
+  };
 
   const rank = (query: string): ReadonlyArray<Action> =>
     matching(commands, query, (action) => [app.table.nameOf(action), ...(action.terms ?? [])]);
@@ -107,15 +117,17 @@ export function openPalette(app: App): void {
     empty: "No thread and no command matches.",
     right: { keys: "", label: "the keys on the right are the short way" },
     total: () => app.overview().threads.length + commands.length,
-    rows: (query) =>
-      query.trim() === ""
+    rows: (query) => {
+      refresh();
+      return query.trim() === ""
         ? [
             ...recentThreads(app).map((row) =>
               threadRow(app, { row, snippet: null, messageId: null }, ""),
             ),
             ...commands.map((action) => commandRow(app, action)),
           ]
-        : find(query.trim()),
+        : find(query.trim());
+    },
     closed: () => {
       stop();
       search?.close();
