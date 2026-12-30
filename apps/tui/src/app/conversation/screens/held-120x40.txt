@@ -37,7 +37,7 @@
                                           │▎❯ Danach bitte die Shido-Anzeige prüfen.                             queued
                                           │ ❯ Then update the changelog.                                         queued
                                           │
-──────────────────────────────────────────│ Stopped. 2 queued messages wait ───────────────────── Opus 5.5, Full access
+──────────────────────────────────────────│ Paused. 2 queued messages wait ────────────────────── Opus 5.5, Full access
  scoreboard  fix/golden-score             │ ❯ A new message starts the queue again too
  ^R resume   Enter send now   e edit   x remove   c copy   Tab write   Esc threads   a open all              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ d                                     ddd c
                                           clmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmn
                                           c d dddddddddddddddddddddddddd                                         dddddd
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccccccccc ddddddddddddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccc ddddddddddddddddddddd
            dddddddddddddddddd             c c dddddddddddddddddddddddddddddddddddddddd
  aaddddddd   aaaaaddddddddd   addddd   addddddd   addddd   aaadddddd   aaadddddddd   addddddddd              addddddddd
 ------------------------------------------------------------------------------------------------------------------------

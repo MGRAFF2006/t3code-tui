@@ -300,6 +300,23 @@ describe("the queue", () => {
     }
   });
 
+  it("keeps a change of a queued message that Esc leaves, until ^Z takes it up again", async () => {
+    const test = createTestApp();
+    await test.play("<ctrl+k>golden<enter>", "Go on<enter>", "Later this<enter>");
+    await test.play("<up>", " and that", "<escape>");
+    expect(hints(test)).toContain("Your change was not saved. ^Z takes it up again.");
+    expect(test.screen.text()).toMatch(/Later this +queued/u);
+    await test.play("<ctrl+z>");
+    await test.pass(100);
+    expect(test.screen.text()).toContain("❯ Later this and that");
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(test.screen.text()).toMatch(/Later this and that +queued/u);
+    // Nothing was changed, so nothing has to be said.
+    await test.play("<up>", "<escape>");
+    expect(hints(test)).not.toContain("not saved");
+  });
+
   it("puts one message before another", async () => {
     const test = createTestApp();
     await test.play("<ctrl+k>member<enter>", "Start<enter>", "One<enter>", "Two<enter>");

@@ -121,6 +121,26 @@ export function withoutUpdates(label: string): string {
   return text === "" ? "Notes of T3" : text[0]!.toUpperCase() + text.slice(1);
 }
 
+/** T3 says of a stopped command that it ran. What was declined it only calls tried. */
+export function whatRan(label: string, stopped: number, declined: number): string {
+  const ran = label
+    .replace(/\bran (\d+) commands?/iu, (words, number: string) => {
+      const left = Number(number) - stopped;
+      if (stopped === 0 || left < 0) return words;
+      return left === 0 ? "" : words.replace(/\d+ commands?/u, count(left, "command"));
+    })
+    .replace(/^(?:, | and )|(?:, | and )$/gu, "")
+    .replace(/, (?:, |and )/u, ", ");
+  const text = [
+    ran,
+    stopped > 0 ? `${stopped} stopped` : "",
+    declined > 0 ? `${declined} declined` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return text.slice(0, 1).toUpperCase() + text.slice(1);
+}
+
 /** Text a program printed, as a terminal would have left it. */
 export function printed(text: string): string {
   return NodeUtil.stripVTControlCharacters(text)

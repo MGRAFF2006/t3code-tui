@@ -3,9 +3,11 @@ import type { PlanId } from "@t3tools/contracts/baseSchemas";
 import type { KeyEvent } from "../../term/types.ts";
 import type { Answer, Attachment, Request } from "../../client/types.ts";
 import type { FeedbackRequest, SecretRequest } from "../../client/areas/asks/types.ts";
+import type { GuestRequest } from "../../client/areas/guests/types.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import type { Block } from "../../ui/types.ts";
 import type { Dock, PageLine } from "../types.ts";
+import { guestChoices, isUnknown, UNKNOWN_CHOICES } from "./guest.ts";
 import { createSecretFields } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
@@ -29,7 +31,7 @@ export interface PlanReady {
   readonly planId: PlanId;
   readonly title: string;
 }
-export type Asked = Request | PlanReady;
+export type Asked = Request | PlanReady | GuestRequest;
 
 /** `y` once, `a` this session, `p` this project, `n` decline, whatever order the provider sends. */
 export function letterOf({ id, project }: Decision): string {
@@ -73,6 +75,12 @@ export interface RequestHost {
     request: FeedbackRequest,
     answer: "send" | "send with conversation" | "decline",
   ) => Promise<boolean>;
+  readonly guest: (request: GuestRequest, answer: "send" | "dismiss") => Promise<boolean>;
+  readonly lookAtFiles: (request: GuestRequest) => void;
+  /** What this thread may do without asking. */
+  readonly permissions: () => { readonly words: string; readonly asks: boolean };
+  /** For a request that only a newer program knows. */
+  readonly browse: () => void;
   /** Why nothing can be answered now, such as a machine that is away. */
   readonly closed: () => string | null;
   readonly fail: (reason: string) => void;
@@ -179,6 +187,8 @@ export function createRequests(host: RequestHost): Requests {
 
   const choices = (): ReadonlyArray<Choice> => {
     const request = current();
+    if (request !== null && isUnknown(request)) return UNKNOWN_CHOICES;
+    if (request?.kind === "guest") return guestChoices(request, host.permissions());
     if (request?.kind === "approval")
       return request.decisions.map((decision) => ({
         key: letterOf(decision),
@@ -284,7 +294,16 @@ export function createRequests(host: RequestHost): Requests {
 
   const choose = (index: number) => {
     const request = current();
+    if (request !== null && isUnknown(request)) return host.browse();
+    // Reading needs no connection to the agent.
+    if (request?.kind === "guest" && choices()[index]?.key === "o")
+      return host.lookAtFiles(request);
     if (request === null || !open()) return;
+    if (request.kind === "guest") {
+      const answer = choices()[index]?.key === "y" ? "send" : "dismiss";
+      void send(request.id, () => host.guest(request, answer));
+      return;
+    }
     if (request.kind === "approval") {
       const decision = request.decisions[index];
       if (decision) void send(request.id, () => host.decide(request, decision));
@@ -363,7 +382,9 @@ export function createRequests(host: RequestHost): Requests {
     update: (next) => {
       const before = current()?.id;
       // Another request must not take the place of the one somebody is answering.
-      const same = next.find(({ id }) => id === before);
+      const found = next.find(({ id }) => id === before);
+      // Only a guest gives way, because the agent cannot go on without its answer.
+      const same = found?.kind === "guest" && next[0]?.kind !== "guest" ? undefined : found;
       all = same ? [same, ...next.filter((each) => each !== same)] : next;
       const now = current();
       if (now?.id === before) return;

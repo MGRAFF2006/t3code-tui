@@ -133,7 +133,9 @@ it("counts only what ran", async () => {
     entry("message", "13:59", { from: "you", text: "Go" }),
     behind(
       entry("work", "14:00", {
-        label: "Ran 3 commands",
+        label: "Ran 2 commands",
+        stopped: 1,
+        declined: 1,
         open: true,
         startedAt: at("14:00"),
         endedAt: at("14:01"),

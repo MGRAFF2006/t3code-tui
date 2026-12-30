@@ -5,6 +5,7 @@ import { measure } from "../../ui/text/cells.ts";
 import { clean } from "../../ui/text/clean.ts";
 import type { Block, Line, Span, Style, Surface } from "../../ui/types.ts";
 import type { Dock } from "../types.ts";
+import { guestLines, isUnknown, unknownLines } from "./guest.ts";
 import type { Asked, Choice } from "./request.ts";
 
 /** How far the upper part is scrolled. Drawing says how far it can go. */
@@ -64,6 +65,8 @@ const changeLines = (change: RequestView["change"], width: number): ReadonlyArra
 
 function above(view: RequestView, width: number): ReadonlyArray<Line> {
   const { request, typed, change } = view;
+  if (isUnknown(request)) return unknownLines(request.kind, width);
+  if (request.kind === "guest") return guestLines(request, width);
   if (request.kind === "plan") return [];
   if (request.kind === "question") {
     const now = request.questions[view.step];
@@ -108,7 +111,8 @@ function warnings({ request, closed }: RequestView, width: number): ReadonlyArra
   const texts = [
     ...("blocked" in request && request.blocked ? [request.blocked] : []),
     ...(closed ? [closed] : []),
-    ...(request.kind === "approval" && request.detail && hides(request.detail)
+    ...((request.kind === "approval" && request.detail && hides(request.detail)) ||
+    (request.kind === "guest" && hides(request.text))
       ? ["It contains characters that cannot be seen. They are shown as · and �."]
       : []),
   ];
@@ -172,6 +176,9 @@ function titleOf({ request, step, others, from }: RequestView): ReadonlyArray<Sp
     ...(from === null ? [] : [{ text: `  ${from}`, style: { bold: true } }]),
   ];
   const more = others > 0 ? [quiet(`  ${others} more after this`)] : [];
+  if (isUnknown(request)) return [...name("input", "Request"), ...more];
+  if (request.kind === "guest")
+    return [...name("input", "Guest Request"), { text: `  ${request.name}` }, ...more];
   if (request.kind === "plan") return name("plan", "Plan Ready");
   if (request.kind === "approval")
     return [...name("approval", "Pending Approval"), { text: `  ${request.title}` }, ...more];

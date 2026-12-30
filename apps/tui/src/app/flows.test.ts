@@ -59,11 +59,11 @@ it("sends, queues while the agent works, and stops with two presses", async () =
   await test.play("<ctrl+c>");
   expect(hints(test)).toContain("Stop this turn? ^C again does it.");
   await test.play("<ctrl+c>");
-  expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
+  expect(test.screen.text()).toContain("Paused. 1 queued message waits");
   await test.play("<escape><escape>");
   expect(test.screen.text()).toContain("Paused, message queued");
   await test.play("<ctrl+k>member<enter><ctrl+r>");
-  expect(test.screen.text()).not.toContain("Stopped. 1 queued");
+  expect(test.screen.text()).not.toContain("Paused. 1 queued");
 });
 
 it("the second Ctrl+C does nothing when the turn ended before it", async () => {

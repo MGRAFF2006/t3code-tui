@@ -23,7 +23,7 @@ import {
   timed,
   verbColumn,
 } from "./rows.ts";
-import { answersIn, callOf, groupWords, withoutUpdates } from "./words.ts";
+import { answersIn, callOf, groupWords, whatRan, withoutUpdates } from "./words.ts";
 
 export const AGENT_SYMBOL: Readonly<Record<WorkState | "waiting", SymbolName>> = {
   running: "working",
@@ -309,21 +309,15 @@ export const makeBlock = (
       // A group stays the current one after its last call, and then its time stands still.
       const until = endedAt ?? last ?? (last === undefined && context.waiting ? undefined : null);
       const { refused } = context;
-      const group = `${entry.runId}:${startedAt}`;
       const isDeclined = (call: Tool) =>
         call.state === "declined" ||
         (call.state === "failed" && refused.wordsFor(call.runId, call.label) !== null);
-      const notRun = calls.some(
-        (call) => call.kind === "tool" && (call.state === "stopped" || isDeclined(call)),
-      );
-      if (notRun) refused.learn(group, groupWords(calls, isDeclined));
-      const known = refused.summary(group);
-      const declined = known === undefined ? refused.count(entry.runId, startedAt, endedAt) : 0;
+      // T3 counts once the work is over. Until then this page only knows what was declined from here.
+      const declined = live ? refused.count(entry.runId, startedAt, endedAt) : entry.declined;
       const words =
         live && open && calls.length > 0
           ? groupWords(calls, isDeclined)
-          : (known ??
-            `${withoutUpdates(entry.label)}${declined > 0 ? `, ${declined} declined` : ""}`);
+          : whatRan(withoutUpdates(entry.label), entry.stopped, declined);
       return block(key, (width) => [
         header(
           folded(open),

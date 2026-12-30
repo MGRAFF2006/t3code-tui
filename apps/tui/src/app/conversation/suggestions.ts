@@ -38,6 +38,14 @@ const OTHERS: ReadonlySet<Suggestion["kind"]> = new Set(["thread", "project", "m
 type Sign = keyof typeof TITLES;
 const STARTS = /(?:^|\s)[@$/#]/u;
 
+/** `@` means a file first of all, if one is called like that. Those that only match somehow come last. */
+function filesFirst(items: ReadonlyArray<Suggestion>, query: string): ReadonlyArray<Suggestion> {
+  const wanted = query.toLowerCase();
+  const rank = ({ kind, label }: Suggestion) =>
+    kind !== "file" && kind !== "folder" ? 1 : label.toLowerCase().includes(wanted) ? 0 : 2;
+  return items.toSorted((one, other) => rank(one) - rank(other));
+}
+
 export interface Suggesting {
   /** After every change of the text or the cursor. */
   readonly follow: () => void;
@@ -80,6 +88,8 @@ export function createSuggesting(host: {
       state.at !== null &&
       state.text[state.at.start] === "/" &&
       state.text.slice(0, state.at.start).trim() === "";
+    if (state.at !== null && state.text[state.at.start] === "@")
+      return { ...state, items: filesFirst(state.items, state.at.query) };
     if (!isStart || state.at === null) return state;
     const own = ownCommands(state.at.query);
     const others = state.items.filter(({ label }) => !own.some((each) => each.label === label));

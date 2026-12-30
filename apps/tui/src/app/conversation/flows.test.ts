@@ -411,7 +411,7 @@ describe("the box", () => {
     expect(test.screen.text()).not.toMatch(/First +queued/u);
     expect(test.screen.text()).toMatch(/▎❯ Second! +queued/u);
     await test.play("<ctrl+c><ctrl+c>");
-    expect(test.screen.text()).toContain("Stopped. 1 queued message waits");
+    expect(test.screen.text()).toContain("Paused. 1 queued message waits");
     await test.play("<ctrl+r>");
     expect(test.screen.text()).not.toMatch(/Second! +queued/u);
   });

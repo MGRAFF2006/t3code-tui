@@ -93,7 +93,7 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     if (thread.queuePaused && queued > 0 && !thread.running)
       return [
         inked(
-          `Stopped. ${count(queued, "queued message")} ${queued === 1 ? "waits" : "wait"}`,
+          `Paused. ${count(queued, "queued message")} ${queued === 1 ? "waits" : "wait"}`,
           "woke",
         ),
       ];
@@ -140,6 +140,10 @@ export function placeholderOf(desk: Desk): string {
     return desk.where() === "write"
       ? `Write to this thread. Tab answers ${child.label}`
       : "Tab to write to this thread";
+  if (request?.kind === "guest")
+    return desk.where() === "write"
+      ? `Write to the agent. Tab answers ${request.name}`
+      : "Tab to write to the agent";
   if (request?.kind === "approval")
     return desk.where() === "write"
       ? "Say what to do instead. Enter declines and sends it"
@@ -162,6 +166,16 @@ export const suggested = ({ handle, box, requests }: Desk): string | null =>
   box.mode() === null && box.isEmpty() && requests.current() === null && !handle.get().running
     ? handle.get().suggestedPrompt
     : null;
+
+/** What Enter needs in an empty box: a letter answers an approval from here too, without the way over Tab. */
+function answersFor({ box, requests }: Desk): ReadonlyArray<HintEntry> {
+  if (requests.current()?.kind !== "approval" || !box.isEmpty()) return ["box.send"];
+  const letters = (["y", "n"] as const).filter((letter) => requests.decisionFor(letter) !== null);
+  return letters.map((letter) => ({
+    keys: `${letter} Enter`,
+    label: letter === "y" ? "allow" : "decline",
+  }));
+}
 
 /** `^R` has something to do here. */
 function goesOn({ handle, away }: Desk): boolean {
@@ -248,7 +262,7 @@ export function hintsOf(
     !desk.app.capabilities().fullKeyboard && !box.isEmpty() && !box.text().includes("\n");
   return [
     ...(suggested(desk) === null
-      ? ["box.send"]
+      ? answersFor(desk)
       : [
           { keys: "→", label: "take it" },
           { keys: "⌫", label: "drop it" },

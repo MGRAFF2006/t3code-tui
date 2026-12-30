@@ -111,7 +111,8 @@ it("counts a refusal only in the group it belongs to", async () => {
   const later = test.app.clock.now();
   scene.change({ requests: [] }, [
     you,
-    group(now, later, "Tried to run 1 command"),
+    // While it works only this page knows it. Afterwards T3 counts by itself.
+    { ...group(now, later, "Tried to run 1 command"), state: "running" } as typeof you,
     group(later, later, "Used 1 tool"),
   ]);
   await test.pass(100);
@@ -188,4 +189,65 @@ it("reads an agent that takes no messages, and stops it there", async () => {
   await test.play("<ctrl+c><ctrl+c>");
   await test.pass(100);
   expect(stopped).toEqual(["self"]);
+});
+
+it("says of a command that was stopped that it did not run", async () => {
+  const scene = createScene([
+    you,
+    entry("work", "20:51", {
+      label: "Read 1 file and ran 1 command",
+      stopped: 1,
+      startedAt: at("20:51"),
+      endedAt: at("20:52"),
+    }),
+  ]);
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  expect(test.screen.text()).toContain("Read 1 file, 1 stopped");
+});
+
+it("answers an approval from the empty box, and says how", async () => {
+  const scene = createScene([you], { thread: { running: true } });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  scene.change({ requests: [scenes.approvalRequest()] });
+  await test.pass(1_100);
+  expect(test.screen.row(23)).toContain("y Enter allow   n Enter decline");
+  await test.play("y<enter>");
+  await test.pass(100);
+  expect(scene.calls).toContain("decide accept");
+});
+
+it("puts a file before a thread when it is called like that", async () => {
+  const scene = createScene([you]);
+  const items = [
+    { id: "thread:1", kind: "thread" as const, label: "Read the log", description: "", insert: "" },
+    { id: "file:x.ts", kind: "file" as const, label: "x.ts", description: "", insert: "" },
+    {
+      id: "file:README.md",
+      kind: "file" as const,
+      label: "README.md",
+      description: "",
+      insert: "",
+    },
+  ];
+  const suggester = {
+    get: () => ({
+      text: "@READ",
+      cursor: 5,
+      at: { start: 0, end: 5, query: "READ" },
+      items,
+      pending: false,
+      problem: null,
+    }),
+    subscribe: () => () => {},
+    update: () => {},
+    close: () => {},
+  };
+  const test = createTestApp({ client: { ...scene.client, suggest: () => suggester } });
+  await test.play(scene.keys, "@READ");
+  const row = (label: string) => test.screen.find(label)!.y;
+  expect(row("README.md")).toBeLessThan(row("Read the log"));
+  expect(row("Read the log")).toBeLessThan(row("x.ts"));
 });

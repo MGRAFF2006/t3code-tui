@@ -7,6 +7,7 @@ import { removeQueued } from "./marked.ts";
 import type { Desk } from "./types.ts";
 
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
+const QUEUED_AFTER_MS = 400;
 const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
 export interface Sending {
@@ -71,6 +72,17 @@ export function createSending(desk: Desk, commands: Commands): Sending {
             if (!again.ok) app.fail(again.message);
           })),
     );
+  };
+  /** T3 says that it took the words, not that they only wait. That shows a moment later. */
+  const sayIfQueued = (before: string, text: string) => {
+    const waiting = () =>
+      handle.get().entries.flatMap((entry) => (entry.kind === "queued" ? [entry] : []));
+    const known = new Set(waiting().map(({ key }) => key));
+    return () =>
+      app.clock.later(QUEUED_AFTER_MS, () => {
+        if (waiting().some((entry) => !known.has(entry.key) && entry.text.trim() === text))
+          app.say(`${before} Your words wait in line until the agent is done.`);
+      });
   };
   const go = (work: (text: string) => Promise<SendResult>) => {
     const sent = box.take();
@@ -159,6 +171,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
             ? "The answer to it leaves the thread."
             : `The answer to it and ${count(later, "later message")} of yours leave the thread.`,
         answers: [
+          { key: "n", label: "Do not send it", run: () => {} },
           {
             key: "1",
             label: "Keep the files as they are",
@@ -194,6 +207,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           if (text === "" && files.length === 0) return;
           box.leave("keep");
           box.clear();
+          if (text !== "") sayIfQueued("Answered.", text)();
           requests.answerInWords(text, files);
           if (requests.current() !== null) desk.go("request");
         } else if (mode.kind === "queued") saveQueued(mode.key);
@@ -233,6 +247,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (how === "enter" && answers()) {
         const text = box.text().trim();
         box.clear();
+        sayIfQueued("Answered.", text)();
         requests.answerInWords(text);
         if (requests.current() !== null) desk.go("request");
         return;
@@ -260,10 +275,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         for (const request of approvals())
           if (request.kind === "approval")
             desk.refused.add(request, words, desk.appearedAt(request.id));
+        const tell = sayIfQueued("Declined.", words);
         go(async (text) => {
           const sent = await handle.redirect(text, shown);
-          if (sent.ok && sent.delivery === "queue")
-            app.say("Declined. Your message waits in line.");
+          if (sent.ok) tell();
           return sent;
         });
         return;

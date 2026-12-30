@@ -19,6 +19,8 @@ import { createFacts, threadOptions } from "./facts.ts";
 import { openHit } from "./hit.ts";
 import { createFind } from "./find.ts";
 import { actsOf, editQueued } from "./marked.ts";
+import { isUnknown, lookAtFiles } from "./guest.ts";
+import { PERMISSIONS } from "../options/groups.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
@@ -155,7 +157,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   ): ReturnType<typeof handle.decide> => {
     const from = handleOf(request);
     const result = await work();
-    const isGone = !from.get().requests.some(({ id }) => id === request.id);
+    const { requests: open, guests = [] } = from.get();
+    const isGone = ![...open, ...guests].some(({ id }) => id === request.id);
     return !result.ok &&
       (isGone || result.message.includes(request.id) || /already answered/iu.test(result.message))
       ? { ok: false, message: "Already answered in another window." }
@@ -207,6 +210,23 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         say: "Answered.",
         busy: ANSWERING,
       }),
+    guest: (request, answer) =>
+      app.act(
+        () =>
+          unlessAnswered(request, () =>
+            answer === "send" ? handle.sendGuest(request.id) : handle.dismissGuest(request.id),
+          ),
+        {
+          say: answer === "send" ? `Sent with ${request.name}'s name.` : "Dismissed.",
+          busy: ANSWERING,
+        },
+      ),
+    lookAtFiles: ({ attachments }) => lookAtFiles(app, attachments, pictures.view),
+    permissions: () => {
+      const { runtimeMode } = handle.get().settings;
+      return { words: PERMISSIONS[runtimeMode], asks: runtimeMode === "approval-required" };
+    },
+    browse: () => browse(app, handle.get().webUrl),
     secret: (request, values) =>
       app.act(
         () =>
@@ -317,15 +337,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
 
   const asked = (): ReadonlyArray<Asked> => {
     const thread = handle.get();
+    const guests = thread.guests ?? [];
     // A secret comes first: whoever sees the word starts to type.
     const all = [...thread.requests, ...children.requests()].toSorted(
       (one, other) => Number(other.kind === "secret") - Number(one.kind === "secret"),
     );
-    if (all.length > 0 || thread.running || row()?.planReady !== true) return all;
+    if (all.length > 0 || thread.running || row()?.planReady !== true) return [...all, ...guests];
     const plan = thread.entries.findLast((entry) => entry.kind === "plan");
     return plan?.kind === "plan"
-      ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }]
-      : [];
+      ? [{ kind: "plan", id: plan.key, planId: plan.planId, title: plan.title }, ...guests]
+      : guests;
   };
 
   /** In the list or another thread. A diff, a terminal or an agent of this one is only a look aside. */
@@ -419,7 +440,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
           ? request.questions.map(({ text }) => text)
           : request.kind === "approval"
             ? [request.detail ?? "", request.title, request.reason ?? ""].filter(Boolean)
-            : [request.kind === "secret" ? request.label : request.title],
+            : isUnknown(request)
+              ? []
+              : [request.kind === "secret" ? request.label : request.title],
       );
 
   const shown = () => ({
@@ -449,8 +472,29 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   };
   const leaveMode = (to: Where) => {
     find.stop();
+    const mode = box.mode();
+    const isEdit = mode?.kind === "queued" || mode?.kind === "from";
+    const text = box.text();
+    const isLost = isEdit && !box.isUnchanged() && text !== mode.text;
     box.leave();
     go(to);
+    if (!isLost) return;
+    app.undo.push(async () => {
+      if (box.mode() !== null) return { ok: false, message: "Finish what is in the box first." };
+      if (mode.kind === "queued") {
+        const entry = handle.get().entries.find(({ key }) => key === mode.key);
+        if (entry?.kind !== "queued")
+          return { ok: false, message: "This message is on its way already." };
+        editQueued(desk, { ...entry, text }, mode.back ?? "read");
+      } else {
+        box.enter({ ...mode, text });
+        go("write");
+      }
+      // After the general words for an undo.
+      clock.later(0, () => app.say("Here is your change again. It is not saved yet."));
+      return { ok: true };
+    });
+    app.say("Your change was not saved. ^Z takes it up again.");
   };
   const stopHit = options.find
     ? openHit(handle, options.find, {

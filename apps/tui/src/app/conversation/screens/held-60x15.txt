@@ -12,7 +12,7 @@
 
 ▎❯ Danach bitte die Shido-Anzeige prüfen.            queued
  ❯ Then update the changelog.                        queued
- Stopped. 2 queued messages wait ─────────────── ↑ 30 lines
+ Paused. 2 queued messages wait ──────────────── ↑ 30 lines
  ❯ A new message starts the queue again too
  ^R resume   Enter send now   Esc threads        ? all keys
 ------------------------------------------------------------
@@ -28,7 +28,7 @@
 
 efgffffffffffffffffffffffffffffffffffffffggggggggggggffffffg
  c cccccccccccccccccccccccccc                        cccccc
- ddddddddddddddddddddddddddddddd hhhhhhhhhhhhhhh cccccccccc
+ dddddddddddddddddddddddddddddd hhhhhhhhhhhhhhhh cccccccccc
  h cccccccccccccccccccccccccccccccccccccccc
  aaccccccc   aaaaaccccccccc   aaacccccccc        accccccccc
 ------------------------------------------------------------

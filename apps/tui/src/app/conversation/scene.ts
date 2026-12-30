@@ -22,7 +22,7 @@ type Defaults = { [K in Entry["kind"]]: Partial<Own<K>> };
 const DEFAULTS: Defaults = {
   message: { from: "agent", streaming: false, steered: false, attachments: [], thread: null },
   fold: { open: false, agents: null },
-  work: { open: false, state: "done", thought: null },
+  work: { open: false, state: "done", thought: null, declined: 0, stopped: 0 },
   tool: { action: "command", state: "done", grouped: false, more: true },
   thought: { live: false, grouped: false, more: true },
   busy: {},
@@ -168,6 +168,8 @@ export function createScene(
       return { ok: true, id: "sent", state: "delivered", delivery: "steer" };
     },
     resume: () => done("resume"),
+    sendGuest: () => done("send guest"),
+    dismissGuest: () => done("dismiss guest"),
     setInteractionMode: (mode) => done(`mode ${mode}`),
     answerSecret: (_id, values) => done(`secret for ${Object.keys(values).join(",")}`),
     declineSecret: () => done("decline secret"),
