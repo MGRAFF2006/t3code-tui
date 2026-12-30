@@ -13,7 +13,7 @@ import {
   reconcile,
   scroll,
 } from "../../ui/blocks/list.ts";
-import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
 import type { App, HintEntry, Page } from "../types.ts";
@@ -64,14 +64,23 @@ export function createSettingsPage(
     app.redraw();
   };
   const query = () => (filter ? lineText(filter).trim().toLowerCase() : "");
-  const shown = () => {
+  const found = (where: Scope) => {
     const words = query().split(/\s+/u).filter(Boolean);
-    return scope()
-      .settings()
-      .filter(({ name, group, terms, value }) => {
-        const text = [name, group, value, ...(terms ?? [])].join(" ").toLowerCase();
-        return words.every((word) => text.includes(word));
-      });
+    return where.settings().filter(({ name, group, terms, value }) => {
+      const text = [name, group, value, ...(terms ?? [])].join(" ").toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+  };
+  const shown = () => found(scope());
+  /** Where else what is looked for can be set, when it is not here. */
+  const elsewhere = () => {
+    if (query() === "" || shown().length > 0) return null;
+    for (const where of scopesOf(app)) {
+      if (where.named === false || where.key === scope().key) continue;
+      const settings = found(where);
+      if (settings[0]) return { where, first: settings[0], settings };
+    }
+    return null;
   };
   const setting = () => shown().find(({ id }) => id === state.mark) ?? null;
   const set = (next: ListState) => {
@@ -114,7 +123,7 @@ export function createSettingsPage(
   const hints = (): ReadonlyArray<HintEntry> => {
     if (typing)
       return [
-        { id: "page.enter", label: "to the rows" },
+        { id: "page.enter", label: elsewhere() ? "go there" : "to the rows" },
         { keys: "↑↓", label: "move" },
         { id: "page.back", label: "all" },
       ];
@@ -186,7 +195,16 @@ export function createSettingsPage(
         if (state.mark === wanted) wanted = null;
       }
       if (list.body.length === 0) {
-        surface.text(3, 1, problem ?? "No setting is called that.", QUIET, surface.width - 4);
+        const other = elsewhere();
+        const words = other
+          ? `This is a setting of ${other.where.name}: ${other.settings
+              .slice(0, 3)
+              .map(({ name }) => name)
+              .join(", ")}. Enter goes there.`
+          : (problem ?? "No setting is called that.");
+        paragraph(words, surface.width, { style: QUIET }).forEach((line, y) =>
+          surface.line(y + 1, line),
+        );
         return { above: 0, below: 0 };
       }
       const { above } = drawList(surface, {
@@ -238,7 +256,11 @@ export function createSettingsPage(
       turn: (by) => set(turnList(state, list, height, by)),
       edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
       enter: () => {
-        if (typing) typing = false;
+        const other = elsewhere();
+        if (other) {
+          show(other.where.key);
+          wanted = other.first.id;
+        } else if (typing) typing = false;
         else change();
         app.redraw();
       },

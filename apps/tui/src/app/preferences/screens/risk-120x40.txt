@@ -9,12 +9,12 @@
  ○ Nightly backup check fails on pr…  43m │   Storage
  ✓ Golden score timer drifts after…   30m │   Delete worktrees with deleted threads                                 off
  ○ Plan the switch to ZFS mirrors      2d │   Delete merged worktrees                                               off
-   Move member list to server rende…   2h │   Delete inactive worktrees                                             Off
- ○ Refactor the alert rules            1d │   Delete settled worktrees                                              Off
+   Move member list to server rende…   2h │   Delete inactive worktrees                                             off
+ ○ Refactor the alert rules            1d │   Delete settled worktrees                                              off
                                           │   Delete unchanged worktrees                                            off
  ▸ 1 snoozed   ▸ 61 settled               │   Keep worktrees with local changes                     Uncommitted changes
-                                          │   Delete old browser artifacts                                          Off
-                                          │   Delete old rotated logs                                               Off
+                                          │   Delete old browser artifacts                                          off
+                                          │   Delete old rotated logs                                               off
                                           │
                                           │   Privacy & telemetry
                                           │   Telemetry                                                         Minimal

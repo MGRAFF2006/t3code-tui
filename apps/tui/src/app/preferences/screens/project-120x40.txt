@@ -3,7 +3,7 @@
  Threads                   laptop offline │ Settings   scoreboard                                         2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   New threads
- ! Add keyboard control for penalti…  11m │▎  Default model                                                   Automatic
+ ! Add keyboard control for penalti…  11m │▎  Default model                                                   automatic
  ? Which date format for the traini…  19m │   Permissions                                                   Full access
  ○ Watch the restore run               5m │   Workspace                                             As the project says
  ○ Nightly backup check fails on pr…  43m │

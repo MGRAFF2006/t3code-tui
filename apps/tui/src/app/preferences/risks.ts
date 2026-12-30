@@ -21,6 +21,36 @@ const turning =
       ? { text: text(place), yes: to ? "Switch it on" : "Switch it off", ...(back && { back }) }
       : null;
 
+const RULE_BACK = "^Z takes the rule back, not what it deleted";
+const GONE = "What is deleted cannot be brought back.";
+/** A number of days: null keeps everything, fewer days delete more. */
+const deleting =
+  (what: (place: string) => string): Judge =>
+  (place, next, now) => {
+    const isMore = typeof next === "number" && (typeof now !== "number" || next < now);
+    return isMore
+      ? {
+          text: `${what(place)} ${next === 0 ? "at the next cleanup" : `after ${next === 1 ? "a day" : `${next} days`}`}. ${GONE}`,
+          yes: "Delete them then",
+          back: RULE_BACK,
+        }
+      : null;
+  };
+const BRANCHES = "Branches and threads stay.";
+const deletesWorktrees = (when: string) =>
+  turning(
+    true,
+    (place) => `T3 Code then deletes worktrees of ${place} ${when}. ${BRANCHES} ${GONE}`,
+    RULE_BACK,
+  );
+/** From careful to free, for choices. */
+const loosening =
+  (order: ReadonlyArray<string>, text: (place: string) => string, back?: string): Judge =>
+  (place, next, now) =>
+    order.indexOf(String(next)) > order.indexOf(String(now))
+      ? { text: text(place), yes: "Change it", ...(back && { back }) }
+      : null;
+
 /** From careful to free. */
 const MODES: ReadonlyArray<RuntimeMode> = [
   "approval-required",
@@ -57,6 +87,39 @@ const RISKS: Readonly<Record<string, Judge>> = {
     true,
     (place) =>
       `Threads of ${place} can then be opened by whoever has a guest link. Links made earlier work again.`,
+  ),
+  "storageCleanup.worktreeOnDelete": deletesWorktrees("together with their threads"),
+  "storageCleanup.worktreeOnMerge": deletesWorktrees("once their pull request is merged"),
+  "storageCleanup.worktreeUnchanged": deletesWorktrees("that have no commits of their own"),
+  "storageCleanup.worktreeAfterDays": deleting(
+    (place) => `T3 Code then deletes worktrees of ${place} whose threads rest. ${BRANCHES} They go`,
+  ),
+  "storageCleanup.worktreeSettledAfterDays": deleting(
+    (place) =>
+      `T3 Code then deletes worktrees of ${place} whose threads are settled. ${BRANCHES} They go`,
+  ),
+  "storageCleanup.browserArtifactsAfterDays": deleting(
+    (place) =>
+      `T3 Code then deletes what was captured in the browser on ${place}. Links to it stop working. It goes`,
+  ),
+  "storageCleanup.logsAfterDays": deleting(
+    (place) => `T3 Code then deletes old log files on ${place}. They go`,
+  ),
+  "storageCleanup.worktreeKeepWhen": loosening(
+    ["any-local-files", "uncommitted-changes", "tracked-changes"],
+    (place) =>
+      `The rules for worktrees of ${place} then keep less: files that Git ignores, such as .env, are deleted with a worktree, and with “Edited tracked files” new files too. ${GONE}`,
+    RULE_BACK,
+  ),
+  telemetryTier: loosening(
+    ["off", "minimal", "full"],
+    (place) =>
+      `${place} then sends more to the makers of T3 Code. Minimal: which providers and models are used. Full: also errors, how fast things are and names of own models.`,
+  ),
+  enablePreviewTunnel: turning(
+    true,
+    (place) =>
+      `Whoever may use ${place} can then open the servers that run on it, such as dev servers, from other devices.`,
   ),
   workflowsEnabled: turning(
     true,

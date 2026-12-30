@@ -4,8 +4,8 @@
  */
 import type { App } from "../types.ts";
 
-/** What is kept elsewhere takes a moment: true once it is there. Failures were said by then. */
-export type Done = void | Promise<boolean>;
+/** What is kept elsewhere takes a moment: true once it is there, or what Ctrl+Z does then. Failures were said by then. */
+export type Done = void | Promise<boolean | string>;
 
 export interface Choice {
   readonly label: string;
@@ -26,7 +26,7 @@ export type Change =
       /** Prose over several lines. */
       readonly lines?: boolean;
       /** Returns a sentence when the text cannot be used. */
-      readonly set: (text: string) => string | null | Promise<boolean>;
+      readonly set: (text: string) => string | null | Promise<boolean | string>;
     }
   /** A list of its own, one Enter deeper. */
   | { readonly kind: "open"; readonly run: () => void };

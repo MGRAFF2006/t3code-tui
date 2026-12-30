@@ -34,7 +34,7 @@ function words(kind: SettingKind, value: SettingValue): string {
   if (kind.type === "switch") return value === true ? "on" : "off";
   if (kind.type === "choice")
     return kind.choices.find((choice) => choice.value === value)?.label ?? "not set";
-  if (value === null || value === "") return ("off" in kind && kind.off) || "empty";
+  if (value === null || value === "") return ("off" in kind && kind.off?.toLowerCase()) || "empty";
   if (isModel(value)) return value.model;
   return kind.type === "number" ? `${value} ${kind.unit}` : String(value);
 }
@@ -85,7 +85,7 @@ function changeOf(
   setting: Kept,
   environmentId: EnvironmentId,
   project: Project | null,
-  set: (value: SettingValue) => Promise<boolean>,
+  set: (value: SettingValue) => Promise<string | false>,
 ): Change {
   const { kind, value } = setting;
   switch (kind.type) {
@@ -110,8 +110,8 @@ function changeOf(
           if (!some) app.fail("This machine has no project yet, and models are asked for one.");
           else
             pickModel(app, setting, environmentId, some, (next) => {
-              void set(next).then((ok) => {
-                if (ok) app.say(`${setting.label}: ${words(kind, next)}. ^Z undoes`);
+              void set(next).then((back) => {
+                if (back !== false) app.say(`${setting.label}: ${words(kind, next)}. ${back}`);
               });
             });
         },
@@ -145,7 +145,7 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
   const settings = () => settingsOf(app, environmentId, project);
   const place = project ? `${project.title} on ${host.label}` : host.label;
   /** Asks first where something is lost or allowed. `next` undefined: back to what it usually is. */
-  const put = async (kept: Kept, next: SettingValue | undefined): Promise<boolean> => {
+  const put = async (kept: Kept, next: SettingValue | undefined): Promise<string | false> => {
     const { id, value, from } = kept;
     const inMachine = settingsOf(app, environmentId, null)
       .get()
@@ -154,9 +154,13 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
     const risk = riskOf(kept, place, next === undefined ? usual : next);
     if (risk && !(await confirmed(app, kept, place, risk))) return false;
     const isOwn = from === (project ? "project" : "machine");
-    return app.act(() => (next === undefined ? settings().reset(id) : settings().set(id, next)), {
-      undo: () => (isOwn ? settings().set(id, value) : settings().reset(id)),
-    });
+    const done = await app.act(
+      () => (next === undefined ? settings().reset(id) : settings().set(id, next)),
+      {
+        undo: () => (isOwn ? settings().set(id, value) : settings().reset(id)),
+      },
+    );
+    return done && (risk?.back ?? "^Z undoes");
   };
   const listed = (kept: Kept): Setting => {
     const { id, label, group, kind, value, shown, from, explanation, locked } = kept;
@@ -171,12 +175,14 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
       id,
       group,
       name: label,
-      value: kind.type === "switch" ? words(kind, value) : (shown.split("\n")[0] ?? "") || "empty",
+      value:
+        kind.type === "switch" || value === null || value === ""
+          ? words(kind, value)
+          : (shown.split("\n")[0] ?? ""),
       about: [explanation, origin].filter(Boolean).join(" "),
       changed,
       usual: project ? `as ${host.label} has it` : words(kind, kept.default),
       locked,
-      back: (value !== true && riskOf(kept, place, true)?.back) || "^Z undoes",
       change: changeOf(app, kept, environmentId, project, (next) => put(kept, next)),
       reset: () => put(kept, undefined),
     };

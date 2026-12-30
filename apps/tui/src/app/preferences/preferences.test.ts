@@ -1,7 +1,9 @@
 /** The settings page and each setting from Ctrl+K. */
 import { expect, it } from "vite-plus/test";
+import type { Setting, SettingValue } from "../../client/areas/settings/types.ts";
 import { createFakeClient } from "../../client/fake.ts";
 import { createTestApp } from "../testing.ts";
+import { riskOf } from "./risks.ts";
 
 const OPEN = "<ctrl+k>settings<enter>";
 
@@ -49,6 +51,8 @@ it("changes what a machine keeps, and what a project of it uses instead", async 
   const test = createTestApp({ size: [120, 40] });
   await test.play(OPEN, "o", "homelab-dev", "<enter>");
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/machine-120x40.txt");
+  // Enter rests for a moment when other rows came under the bar.
+  await test.pass(500);
   await test.play("f", "permissions", "<enter><enter>", "1");
   expect(test.screen.text()).toContain("Permissions: Supervised");
   await test.play("x");
@@ -76,7 +80,7 @@ it("says what is lost before something is deleted for a whole machine, and Ctrl+
     };
   };
   const test = createTestApp({ size: [120, 40], client });
-  await test.play("<ctrl+k>", "guest links<enter>");
+  await test.play("<ctrl+k>", "guest links: off<enter>");
   expect(test.screen.text()).toMatch(/Guest links +off/u);
   await test.play("<enter>");
   expect(test.screen.text()).toContain("“Guest links” for homelab-dev?");
@@ -90,4 +94,41 @@ it("says what is lost before something is deleted for a whole machine, and Ctrl+
   await expect(test.screen.snapshot()).toMatchFileSnapshot("screens/risk-120x40.txt");
   await test.play("<escape>");
   expect(test.screen.text()).toMatch(/Delete old tool calls +off/u);
+});
+
+it("leads to the machine when only that has the setting somebody looks for", async () => {
+  const test = createTestApp({ size: [120, 40] });
+  await test.play(OPEN, "f", "workflows");
+  expect(test.screen.text()).toContain("This is a setting of homelab-dev: Workflows.");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("Settings   homelab-dev");
+  expect(test.screen.text()).toMatch(/▎ +Workflows +off/u);
+});
+
+it("asks before every setting that deletes something or lets more happen, and never on the way back", () => {
+  const asks = (id: string, now: SettingValue, next: SettingValue) =>
+    riskOf({ id, value: now } as Setting, "homelab", next) !== null;
+  for (const [id, careful, free] of [
+    ["storageCleanup.worktreeOnDelete", false, true],
+    ["storageCleanup.worktreeOnMerge", false, true],
+    ["storageCleanup.worktreeUnchanged", false, true],
+    ["storageCleanup.worktreeAfterDays", null, 30],
+    ["storageCleanup.worktreeAfterDays", 30, 3],
+    ["storageCleanup.worktreeSettledAfterDays", 1, 0],
+    ["storageCleanup.browserArtifactsAfterDays", null, 30],
+    ["storageCleanup.logsAfterDays", 14, 7],
+    ["storageCleanup.worktreeKeepWhen", "any-local-files", "uncommitted-changes"],
+    ["deleteOldToolCalls", false, true],
+    ["defaultRuntimeMode", "approval-required", "auto"],
+    ["enableAgentBrowserAccess", false, true],
+    ["enableAgentDeviceAccess", false, true],
+    ["enablePreviewTunnel", false, true],
+    ["guestSharingEnabled", false, true],
+    ["workflowsEnabled", false, true],
+    ["requireConnectDeviceApproval", true, false],
+    ["telemetryTier", "minimal", "full"],
+  ] as const) {
+    expect(asks(id, careful, free), id).toBe(true);
+    expect(asks(id, free, careful), id).toBe(false);
+  }
 });

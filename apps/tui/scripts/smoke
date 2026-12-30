@@ -202,6 +202,8 @@ try {
   }
   run("node", [serverFile, "project", "add", project], { cwd: project });
 
+  // tmux ends with its last session, and one that is just ending takes no new one.
+  run("tmux", ["-L", socket, "new-session", "-d", "-s", "stays", "exec sleep 3600"]);
   start();
   times.push(`${String(Math.round(await see("signed in by itself, without a thread yet", "No threads yet", 30_000))).padStart(6)} ms  first start, signs in`);
   press("C-n");

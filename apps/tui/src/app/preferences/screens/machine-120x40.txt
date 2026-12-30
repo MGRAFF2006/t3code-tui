@@ -3,8 +3,8 @@
  Threads                   laptop offline │ Settings   homelab-dev                                        2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
    Größere Anzeige für 日本語 names…   1h │   New threads
- ! Add keyboard control for penalti…  11m │▎  Default model                                                   Automatic
- ? Which date format for the traini…  19m │   Fallback model                                                        Off
+ ! Add keyboard control for penalti…  11m │▎  Default model                                                   automatic
+ ? Which date format for the traini…  19m │   Fallback model                                                        off
  ○ Watch the restore run               5m │   Permissions                                                   Full access
  ○ Nightly backup check fails on pr…  43m │   Workspace                                             As the project says
  ✓ Golden score timer drifts after…   30m │   Start from remote                                                      on
@@ -26,7 +26,7 @@
                                           │   Thread title instructions                                           empty
                                           │
                                           │   Commits & pull requests
-                                          │   Source control writer model                         Text generation model
+                                          │   Source control writer model                         text generation model
                                           │   Commit and pull request writing                    Repository conventions
                                           │   Writing instructions                                                empty
                                           │   Follow pull request templates                                          on
