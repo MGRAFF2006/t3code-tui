@@ -1,4 +1,5 @@
 /** What the agent waits for: an approval, questions, a secret, a report or a finished plan. State and keys; `request-sheet.ts` draws it. */
+import { wrongChoice } from "../../client/areas/asks/choice.ts";
 import type { KeyEvent } from "../../term/types.ts";
 import type { Answer } from "../../client/types.ts";
 import type { SecretRequest } from "../../client/areas/asks/types.ts";
@@ -120,7 +121,12 @@ export function createRequests(host: RequestHost): Requests {
     const request = current();
     const now = asked();
     if (request?.kind !== "question" || !now) return;
-    if (now.required && !answered(now)) {
+    const problem = wrongChoice([now], answers);
+    if (problem !== null) {
+      host.fail(problem);
+      return;
+    }
+    if (now.required && !now.mayBeNone && !answered(now)) {
       host.fail(now.options.length > 0 ? "Choose an answer first." : "Type an answer first.");
       return;
     }
@@ -128,13 +134,22 @@ export function createRequests(host: RequestHost): Requests {
       goTo(step + 1);
       return;
     }
-    const open = request.questions.findIndex((each) => each.required && !answered(each));
+    const open = request.questions.findIndex(
+      (each) => each.required && !each.mayBeNone && !answered(each),
+    );
     if (open >= 0) {
       goTo(open);
       return;
     }
     const given = Object.fromEntries(
-      request.questions.filter(answered).map(({ id }) => [id, answers[id]!]),
+      request.questions.flatMap((each) =>
+        answered(each)
+          ? [[each.id, answers[each.id]!]]
+          : // Nothing chosen says "none of these", and T3 has to hear it.
+            each.mayBeNone
+            ? [[each.id, { selected: [], text: "" }]]
+            : [],
+      ),
     );
     void send(request.id, () => host.answer(request, given));
   };
@@ -220,7 +235,8 @@ export function createRequests(host: RequestHost): Requests {
       host.fromSource.ask(request);
       return true;
     }
-    if (event.key === "up" || event.key === "down")
+    if (event.key === "y" && event.ctrl) fields.reveal();
+    else if (event.key === "up" || event.key === "down")
       fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
     else if (event.key === "x" && event.ctrl) {
       if (open()) void send(request.id, () => host.secret(request, null));
@@ -250,7 +266,7 @@ export function createRequests(host: RequestHost): Requests {
     )
       choose(mark);
     else if (now.multiple && mark !== null && !answered(now)) choose(mark);
-    else if (answered(now) || !now.required) advance();
+    else if (answered(now) || !now.required || now.mayBeNone) advance();
   };
 
   return {
@@ -300,6 +316,7 @@ export function createRequests(host: RequestHost): Requests {
       const now = asked();
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
+      if (!answered(now) && now.mayBeNone) return mark === null ? "none of these" : "choose";
       if (!answered(now) && now.required) return mark === null ? null : "choose";
       return step + 1 < request.questions.length ? (answered(now) ? "next" : "skip") : "send";
     },
@@ -340,6 +357,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       return request?.kind === "secret" && host.fromSource.possible(request);
     },
+    revealed: () => fields.revealed(),
     canDismiss: () => {
       const request = current();
       return request?.kind === "question" && request.dismissible;

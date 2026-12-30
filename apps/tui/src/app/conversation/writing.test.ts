@@ -174,3 +174,40 @@ describe("/clear", () => {
     expect(test.screen.text()).not.toContain("❯ /clear");
   });
 });
+
+it("keeps a changed message that started meanwhile", async () => {
+  const you = entry("message", "20:50", { from: "you", text: "Go", run: "1" });
+  const waits = entry("queued", "20:51", { text: "Then this", run: "2" });
+  for (const words of [" and that", ""]) {
+    const scene = createScene([you, waits], { thread: { running: true } });
+    const test = createTestApp({ client: scene.client });
+    await test.play(scene.keys, "<up>");
+    if (words !== "") await test.play(words);
+    expect(test.screen.text()).toContain("Edit the queued message");
+    const started = entry("message", "20:52", { from: "you", text: "Then this", run: waits.key });
+    scene.change({}, [you, started]);
+    await test.pass(100);
+    expect(test.screen.text()).toContain("That message already started.");
+    expect(test.screen.text()).toContain(words === "" ? "❯ Ask anything" : "❯ Then this and that");
+  }
+});
+
+it("begins a message with a template that the agent saved, behind what stands there", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>golden<enter>");
+  const ref = test.app.page().thread!()!;
+  test.client.fake.saveTemplate(ref);
+  await test.play("For the club.<escape><end>");
+  // T3's rules for what Codex writes come with the first such message.
+  await vi.waitFor(async () => {
+    await test.pass(100);
+    expect(test.screen.text()).toContain("Document template");
+  });
+  await test.play("<ctrl+k>use template<enter>");
+  await test.pass(100);
+  const text = test.client.open(ref).draft.get();
+  expect(text).toMatch(/^For the club\.\n\n.+/u);
+  // A second time changes nothing.
+  await test.play("<escape><end><ctrl+k>use template<enter>");
+  expect(test.client.open(ref).draft.get()).toBe(text);
+});

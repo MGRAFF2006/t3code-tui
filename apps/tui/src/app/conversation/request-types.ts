@@ -111,6 +111,8 @@ export interface Requests {
   readonly canDismiss: () => boolean;
   /** `^O` takes the secret from a source of the machine. */
   readonly canComeFromSource: () => boolean;
+  /** Whether the letters of the secret in the field can be read. null when it is none. */
+  readonly revealed: () => boolean | null;
   /** Closes the question on the screen without an answer, or says why that is not possible. */
   readonly dismiss: () => void;
   /** Why the question on the screen cannot be closed. null when it can, or when there is none. */

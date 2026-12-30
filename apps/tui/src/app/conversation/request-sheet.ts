@@ -1,4 +1,5 @@
 /** Draws what the agent waits for above the box. What would run can always be read in full: it scrolls. */
+import { choiceRule } from "../../client/areas/asks/choice.ts";
 import { INDENT, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import { measure } from "../../ui/text/cells.ts";
@@ -74,8 +75,12 @@ function above(view: RequestView, width: number): ReadonlyArray<Line> {
   if (request.kind === "question") {
     const now = request.questions[view.step];
     if (!now) return [];
+    const rule = [choiceRule(now), now.mayBeNone ? "Enter alone means none of these" : null]
+      .filter(Boolean)
+      .join(". ");
     return [
       ...paragraph(now.text, width, { style: { bold: true } }),
+      ...(rule === "" ? [] : paragraph(rule, width, { style: QUIET })),
       ...(typed === "" ? [] : paragraph(typed, width, { symbol: icon("done") })),
     ];
   }

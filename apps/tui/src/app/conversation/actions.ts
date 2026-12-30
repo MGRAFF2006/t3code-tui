@@ -7,6 +7,7 @@ import { giveSecretActions } from "./give-secret.ts";
 import { moreActions } from "./more.ts";
 import { shareActions } from "./share.ts";
 import { stashActions } from "./stash.ts";
+import { templateActions } from "./templates.ts";
 import type { Conversation } from "./types.ts";
 
 const conversation = (app: App) => {
@@ -114,6 +115,7 @@ export const conversationActions: ReadonlyArray<Action> = [
   },
   ...stashActions,
   ...freshActions,
+  ...templateActions,
   ...promptLinkActions,
   ...shareActions,
   ...boxActions,

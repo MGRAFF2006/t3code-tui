@@ -267,6 +267,9 @@ function allHints(desk: Desk, acts: MarkedActs, suggests: string | null): Readon
         { keys: "Enter", label: enter ?? "send" },
         ...(of > 1 ? [{ keys: "↑↓", label: "fields" }] : []),
         ...(requests.canComeFromSource() ? [{ keys: "^O", label: "from 1Password" }] : []),
+        ...(requests.revealed() === null
+          ? []
+          : [{ keys: "^Y", label: requests.revealed() ? "hide" : "show" }]),
         { keys: "^X", label: "decline" },
         { id: "page.other", label: "write instead" },
         { id: "page.back", label: "read" },

@@ -100,7 +100,11 @@ function agentRow(entry: Subagent, names: number, { now, agentOf }: BlockContext
   );
   const agent = agentOf(entry);
   const asks = agent?.state === "waiting";
-  const said = [agent?.model, asks ? "needs an answer" : words].filter(Boolean).join("  ");
+  // T3 tells the agent that started it, so nobody has to answer here.
+  const left = agent?.leftQuestion === true ? "left a question open" : null;
+  const said = [agent?.model, asks ? "needs an answer" : (left ?? words)]
+    .filter(Boolean)
+    .join("  ");
   return block(entry.key, (width) => {
     const duration = [quiet(running(startedAt, endedAt ?? now))];
     const most = Math.max(12, Math.min(names, width - 20));
@@ -220,7 +224,7 @@ const upper = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
 const agentWords = (entry: Subagent, { agentOf }: BlockContext) => {
   const agent = agentOf(entry);
-  return agent ? `${agent.model}:${agent.state}` : "";
+  return agent ? `${agent.model}:${agent.state}:${agent.leftQuestion === true}` : "";
 };
 
 /** What a block of this item depends on besides its entry. The same words, the same block. */

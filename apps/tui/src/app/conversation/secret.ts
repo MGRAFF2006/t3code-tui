@@ -38,6 +38,10 @@ export interface SecretFields {
   readonly line: () => Pick<PageLine, "state" | "placeholder" | "change"> | null;
   /** Letters, cursor and paste. False for what is no text. */
   readonly type: (event: TerminalEvent) => boolean;
+  /** Shows the letters of the secret in this field, or hides them again. */
+  readonly reveal: () => void;
+  /** null when what is typed here is no secret. */
+  readonly revealed: () => boolean | null;
   /** The first field that still needs something, or -1. */
   readonly missing: () => number;
   readonly isLast: () => boolean;
@@ -48,6 +52,7 @@ export function createSecretFields(): SecretFields {
   let request: SecretRequest | null = null;
   let lines: Array<LineState> = [];
   let at = 0;
+  let isShown = false;
 
   const field = () => request?.fields[at];
   return {
@@ -55,9 +60,11 @@ export function createSecretFields(): SecretFields {
       request = next;
       lines = next?.fields.map(() => createLine()) ?? [];
       at = 0;
+      isShown = false;
     },
     at: () => at,
     goTo: (index) => {
+      isShown = false;
       at = Math.max(0, Math.min(lines.length - 1, index));
     },
     shown: (index) => {
@@ -72,7 +79,7 @@ export function createSecretFields(): SecretFields {
       const own = field();
       if (!line || !own) return null;
       return {
-        state: own.secret ? masked(line) : line,
+        state: own.secret && !isShown ? masked(line) : line,
         placeholder: own.placeholder ?? (own.secret ? "Type or paste it here" : own.label),
         // Only the size of the line comes from outside. Letters go through `type`, which knows the real text.
         change: ({ width, maxRows, top }) => {
@@ -87,6 +94,10 @@ export function createSecretFields(): SecretFields {
       if (step.handled) lines[at] = step.state;
       return step.handled;
     },
+    reveal: () => {
+      isShown = !isShown;
+    },
+    revealed: () => (field()?.secret ? isShown : null),
     missing: () =>
       request?.fields.findIndex(
         ({ optional }, index) => !optional && lineText(lines[index]!).trim() === "",

@@ -253,3 +253,33 @@ it("names a secret for the agent, in the box and in the message, and never where
   await settled(test);
   expect(scene.calls).toContain(`send ${text} send`);
 });
+
+it("asks for as many answers as the question takes, and takes none where that is one", async () => {
+  const { test, ref } = await golden();
+  test.client.fake.ask(ref, "two or three");
+  await settled(test);
+  expect(test.screen.text()).toContain("Choose 2 or 3");
+  await test.play("<tab>1<enter>");
+  await settled(test);
+  // It says so before anything goes out.
+  expect(test.screen.row(23)).toContain("Choose 2 or 3.");
+  expect(test.client.open(ref).get().requests).toHaveLength(1);
+  await test.play("2<enter>");
+  await settled(test);
+  if (/Enter alone means none/u.test(test.screen.text())) await test.play("<enter>");
+  await settled(test);
+  expect(test.client.open(ref).get().requests).toHaveLength(0);
+});
+
+it("shows the letters of a secret while somebody wants to see them, and hides them in the next field", async () => {
+  const { test, ref } = await golden();
+  test.client.fake.ask(ref, "secret");
+  await settled(test);
+  await test.play("hunter");
+  expect(test.screen.row(23)).toContain("^Y show");
+  await test.play("<ctrl+y>");
+  expect(test.screen.text()).toContain("❯ hunter");
+  await test.play("2<ctrl+y>");
+  expect(test.screen.text()).toContain("❯ •••••••");
+  expect(test.screen.text()).not.toContain("hunter");
+});

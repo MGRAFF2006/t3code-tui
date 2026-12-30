@@ -35,6 +35,7 @@ import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { readsOnly } from "./moved.ts";
 import { toDraft, withSpoken } from "../voice/spoken.ts";
+import { followEdit } from "./started-edit.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createVisits } from "./visits.ts";
@@ -288,6 +289,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (where === "request" && (now === null || wasSecret)) where = "write";
     toSecret();
     machine.look();
+    followEdit(desk);
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     dataCame();
