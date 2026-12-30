@@ -11,7 +11,7 @@ const shown = NodeFS.readdirSync(import.meta.dirname, { recursive: true, encodin
   .filter((file) => /\.(?:ts|txt)$/u.test(file) && !/\.test\.ts$|^name\.ts$/u.test(file))
   .map((file) => `src/${file}`);
 /** Every line that somebody could see, without the comments of the code. */
-const lines = [...shown, "README.md", "scripts/install.sh"].flatMap((file) =>
+const lines = [...shown, "README.md", "scripts/installer.sh"].flatMap((file) =>
   read(file)
     .replaceAll(/^\s*(?:\/\*\*?[\s\S]*?\*\/|\/\/.*)$/gmu, "")
     .split("\n")
@@ -41,10 +41,11 @@ it("never takes the name of T3 Code for itself", () => {
 });
 
 it("says everywhere what it is called and that it is unofficial", () => {
-  const installer = read("scripts/install.sh");
+  const installer = read("scripts/installer.sh");
   expect(installer).toContain(`\nname=${COMMAND}\n`);
   expect(installer).toContain(`\nrepository=${REPOSITORY_NUMBER}\n`);
   expect(installer).toContain(`{${COMMAND.toUpperCase()}_BIN:-`);
   expect(read("README.md")).toMatch(new RegExp(`^# ${NAME}\n`, "u"));
-  for (const text of [installer, read("README.md"), helpText()]) expect(text).toContain(UNOFFICIAL);
+  for (const text of [installer, read("scripts/install.sh"), read("README.md"), helpText()])
+    expect(text).toContain(UNOFFICIAL);
 });

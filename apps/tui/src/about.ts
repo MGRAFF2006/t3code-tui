@@ -5,7 +5,7 @@ declare const TUI_INSTALLER: string | undefined;
 
 export const version = typeof TUI_VERSION === "undefined" ? "from source" : TUI_VERSION;
 
-/** `scripts/install.sh`, which also does the updates. null when running from source. */
+/** `scripts/installer.sh`, which also does the updates. null when running from source. */
 export const installer = typeof TUI_INSTALLER === "undefined" ? null : TUI_INSTALLER;
 
 /** The licences of T3 Code and of everything built into the program. */

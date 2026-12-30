@@ -49,7 +49,7 @@ const defines = (licenses) => ({
   "process.env.NODE_ENV": '"production"',
   TUI_VERSION: JSON.stringify(version),
   TUI_LICENSES: JSON.stringify(licenses),
-  TUI_INSTALLER: JSON.stringify(fs.readFileSync(inApp("scripts/install.sh"), "utf8")),
+  TUI_INSTALLER: JSON.stringify(fs.readFileSync(inApp("scripts/installer.sh"), "utf8")),
   TUI_WORKER: JSON.stringify("./client/worker/worker.js"),
 });
 

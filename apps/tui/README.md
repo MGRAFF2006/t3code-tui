@@ -9,7 +9,7 @@ on another one. It is a personal fork of T3 Code.
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/tui/next/apps/tui/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/MGRAFF2006/t3code-tui/release/apps/tui/scripts/install.sh | sh
 ```
 
 For Linux with glibc, on x64 or arm64. There is no version for macOS or Windows yet. It goes to `~/.local/bin/zwirn` and a

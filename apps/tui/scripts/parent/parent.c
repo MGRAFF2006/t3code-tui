@@ -262,7 +262,8 @@ __attribute__((noreturn, used)) void begin(word *stack) {
   if (code) write_all(2, hidden.text, hidden.size);
   if (number) {
     write_all(2, seen.text, seen.size);
-    say(number == KILL ? NAME " was killed. What you typed is kept.\n" : NAME " crashed. What you typed is kept.\n");
+    /* ^C ends an update or a list like any other program. */
+    if (number != INT && number != TERM && number != HUP) say(number == KILL ? NAME " was killed. What you typed is kept.\n" : NAME " crashed. What you typed is kept.\n");
   }
   leave(code);
 }

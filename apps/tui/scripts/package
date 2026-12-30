@@ -47,7 +47,7 @@ for (const name of ["x64", "arm64"]) {
 }
 // What 0.2 looks for when it updates itself. See old-name.sh.
 const script = (name) => fs.readFileSync(path.join(import.meta.dirname, name), "utf8");
-const names = { OLD: OLD_COMMAND, NEW: COMMAND, VARIABLES: COMMAND.toUpperCase(), INSTALLER: script("install.sh").trimEnd() };
+const names = { OLD: OLD_COMMAND, NEW: COMMAND, VARIABLES: COMMAND.toUpperCase(), INSTALLER: script("installer.sh").trimEnd() };
 const leading = script("old-name.sh").replaceAll(/@([A-Z]+)@/gu, (_, name) => names[name]);
 for (const name of [...Object.keys(TARGETS), "parent-linux-x64", "parent-linux-arm64"]) {
   const file = `${OLD_COMMAND}-${name}`;

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# public-line: does what people copy still install what is published? Run it before every push of tui/next, and after a release.
+# It installs into empty folders that go away again, once with the line in README.md as GitHub serves it now, and once with
+# the scripts/install.sh of this commit, which is what the line with tui/next gets after a push. About 90 MB each.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(git -C "$here" rev-parse --show-toplevel)
+number=$(sed -n 's/^export const REPOSITORY_NUMBER = \([0-9]*\);$/\1/p' "$here/../src/name.ts")
+newest=$(curl -fsSL "https://api.github.com/repositories/$number/releases?per_page=30" | grep -o '"tag_name": *"tui-v[^"]*"' | head -n 1 | sed 's/.*tui-v//; s/"//')
+[ -n "$newest" ] || { echo "GitHub did not say which release is the newest." >&2; exit 1; }
+line=$(git -C "$root" show HEAD:apps/tui/README.md | grep -m 1 '^curl .*| sh$')
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+git -C "$root" show HEAD:apps/tui/scripts/install.sh >"$work/install.sh"
+
+failed=0
+try() { # try WHAT COMMAND
+  local home=$work/home said
+  mkdir "$home"
+  if ! env -i HOME="$home" PATH=/usr/bin:/bin SHELL=/bin/sh sh -c "$2" >"$work/said" 2>&1; then
+    echo "FAILS  $1"; sed 's/^/       /' "$work/said"; failed=1
+  else
+    said=$(find "$home/.local/bin" -maxdepth 1 -type f -exec env -i HOME="$home" PATH=/usr/bin:/bin {} --version \; | sort -u)
+    if [ "${said%%+*}" = "$newest" ]; then echo "works  $1: $newest"; else echo "FAILS  $1: '$said' and not $newest"; failed=1; fi
+  fi
+  rm -rf "$home"
+}
+try "the line in README.md, now" "$line"
+try "the line with tui/next, after a push of $(git -C "$root" rev-parse --short HEAD)" "sh '$work/install.sh'"
+exit $failed

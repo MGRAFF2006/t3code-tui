@@ -1,6 +1,6 @@
 /**
  * Keeping the installed program current, and taking it away again. Loaded before anything else, so it only knows files.
- * The work is done by `scripts/install.sh`, which the build puts into the program.
+ * The work is done by `scripts/installer.sh`, which the build puts into the program.
  */
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-fetch, effecttsgo/global-date, effecttsgo/global-timers -- runs before the Effect runtime exists
 import * as NodeFS from "node:fs";

@@ -3,7 +3,7 @@
 # This leads from the old name to the new one. A release has it in place of the files that @OLD@ 0.2 looks for: that program
 # updates itself with the installer it brought along, which knows only the old names, tries what it got with `--version` and
 # puts it at the old place. So the new program has to be there once that try went well. `scripts/package` fills in the names
-# and scripts/install.sh of the same release.
+# and scripts/installer.sh of the same release.
 set -eu
 
 self=$(readlink -f "$0")
@@ -29,7 +29,10 @@ if [ -n "$comes" ]; then
   # The old installer throws the usual output away. When this fails, it changes nothing.
   {
     printf '%s\n' "@OLD@ is called @NEW@ now."
-    installer | env "@VARIABLES@_BIN=$bin" @VARIABLES@_UPDATE=1 /bin/sh -s
+    installer | env "@VARIABLES@_BIN=$bin" @VARIABLES@_UPDATE=1 /bin/sh -s || {
+      printf '%s\n' "So @OLD@ stays as it was."
+      exit 1
+    }
     printf '%s\n' "Both names start it: @NEW@ and @OLD@."
   } >&2
 fi

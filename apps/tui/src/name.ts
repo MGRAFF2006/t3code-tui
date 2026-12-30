@@ -1,6 +1,6 @@
 /**
  * What this program is called. Everything that shows the name takes it from here, also the build, the release and the small
- * program in front. Only scripts/install.sh and README.md have it written out, because people get them as they are:
+ * program in front. Only scripts/installer.sh and README.md have it written out, because people get them as they are:
  * `scripts/rename NEW` changes it there too, and name.test.ts finds what was forgotten.
  *
  * "T3 Code" stands only for T3's own server and apps. Its TRADEMARK.md asks for a name of our own and for the sentence below.
