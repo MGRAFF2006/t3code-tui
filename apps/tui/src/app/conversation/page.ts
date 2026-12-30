@@ -89,7 +89,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   });
   const visits = createVisits({ client, ref, now: clock.now, reader });
   const opens = createOpens(handle, dataCame);
-  const agents = createAgents(client, ref, () => look());
+  const children = createChildren(client, () => look());
+  const agents = createAgents(client, ref, children, () => look());
   const pictures = createPictures(app, ref.environmentId, {
     webUrl: () => handle.get().webUrl,
     images: handle.images,
@@ -131,7 +132,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (text === "") begunBefore = false;
     },
   });
-  const children = createChildren(client, () => look());
   const handleOf = (request: { readonly id: string }) => children.of(request.id)?.handle ?? handle;
   const requests = createRequests({
     from: ({ id }) => children.of(id)?.label ?? null,
@@ -289,7 +289,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       )
     )
       agents.want();
-    children.follow(agents.all());
+    const status = row()?.status;
+    children.follow(
+      agents.all(),
+      thread.requests.length === 0 && (status === "approval" || status === "input"),
+    );
     requests.update(asked());
     const now = requests.current();
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();

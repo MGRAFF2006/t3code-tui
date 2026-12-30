@@ -2,17 +2,22 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { AgentRow } from "../../client/areas/agents/types.ts";
 import { createSignal } from "../../client/signal.ts";
-import type { FakeClient } from "../../client/fake.ts";
+import { createFakeClient, type FakeClient } from "../../client/fake.ts";
+import type { ThreadRef } from "../../client/types.ts";
 import { createTestApp } from "../testing.ts";
 import { at, behind, createScene, entry } from "./scene.ts";
 import * as scenes from "./scenes.ts";
 
 describe("a subagent that asks", () => {
-  const setup = () => {
-    const agent = (label: string) =>
+  const setup = (state: AgentRow["state"]) => {
+    const conversation = createFakeClient()
+      .overview.get()
+      .threads.find(({ title }) => title.startsWith("Add keyboard"))!.ref;
+    const agent = (label: string, thread: ThreadRef | null = null) =>
       entry("subagent", "14:01", {
         label,
         state: "running",
+        thread,
         startedAt: at("14:01"),
         endedAt: null,
       });
@@ -21,17 +26,19 @@ describe("a subagent that asks", () => {
         entry("message", "14:00", { from: "you", text: "Split this" }),
         agent("Watch the restore"),
         entry("message", "14:01", { text: "The second one now." }),
-        agent("Check the display"),
+        agent("Check the display", conversation),
       ],
-      { thread: { running: true } },
+      { thread: { running: true }, row: { status: "approval" } },
     );
-    const child = scene.client.overview.get().threads.find(({ status }) => status === "approval")!;
+    const child = scene.client.overview
+      .get()
+      .threads.find(({ title }) => title.startsWith("Add keyboard"))!;
     const row: AgentRow = {
       key: "child",
       depth: 0,
       label: "Check the display",
       model: "Haiku 5.5",
-      state: "waiting",
+      state,
       progress: null,
       thread: child.ref,
       elsewhere: null,
@@ -47,13 +54,15 @@ describe("a subagent that asks", () => {
     return { scene, client, child, agents };
   };
 
-  it("is answered in the thread that started it, and never by words for that thread", async () => {
-    const { scene, client, child } = setup();
+  // T3 only says of its own agents that they work.
+  it.each(["waiting", "running"] as const)("is answered in its thread while %s", async (state) => {
+    const { scene, client, child } = setup(state);
     const test = createTestApp({ client });
     await test.play(scene.keys);
     await test.pass(400);
     expect(test.screen.text()).toContain("! Pending Approval  Check the display");
     expect(test.screen.text().match(/2 subagents/gu)).toHaveLength(1);
+    expect(test.screen.text()).toMatch(/\? Check the display/u);
     await test.play("<tab>", "Also look at the log", "<enter>");
     expect(scene.calls.some((call) => call.startsWith("send Also look at the log"))).toBe(true);
     expect(client.open(child.ref).get().requests).toHaveLength(1);

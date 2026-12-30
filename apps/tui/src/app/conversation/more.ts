@@ -98,7 +98,7 @@ function openAgents(app: App, desk: Desk) {
         .agents.filter(({ label, model }) =>
           `${label} ${model}`.toLowerCase().includes(query.trim().toLowerCase()),
         )
-        .map((agent) => agentRow(app, agent)),
+        .map((agent) => agentRow(app, desk.agents.asking(agent))),
     closed: () => {
       stop();
       agents.close();
