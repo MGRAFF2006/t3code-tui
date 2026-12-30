@@ -4,10 +4,12 @@
 set -euo pipefail
 name=$1; shift
 [ $# -gt 0 ] || { echo "box-fmt NAME FILE..." >&2; exit 2; }
-root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); cd "$root"
+root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+given=(); for file in "$@"; do given+=("$(realpath -e "$file")"); done
+cd "$root"
 cfg=~/.cache/tui-box/ssh_config; work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 files=()
-for file in "$@"; do
+for file in "${given[@]}"; do
   file=$(realpath --relative-to="$root" "$file")
   [[ $file == apps/tui/* && -f $file ]] || { echo "not a file of apps/tui: $file" >&2; exit 2; }
   mkdir -p "$work/before/$(dirname "$file")"; cp "$file" "$work/before/$file"; files+=("$file")
