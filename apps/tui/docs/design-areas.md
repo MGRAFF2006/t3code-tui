@@ -1091,3 +1091,210 @@ the state go, the parts stay.
 | Something else answers there | `At ADDRESS is judo-pi, not homelab-dev.` | a link |
 | Versions do not fit | which side is older, and how to update it | none, only `Esc` |
 | SSH fails | the last line that `ssh` wrote | try again |
+
+## Accounts for code and issues
+
+One page for each machine, `^K` "Code and issues", also found as GitHub, GitLab, Bitbucket, Linear, Jira, account,
+token and source control. `o` changes the machine. It answers one question first: as whom does something go out for
+this repository.
+
+```text
+ Code and issues   homelab-dev                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   For someone/lab-protocols
+▎  Comments, reviews and merges                                         someone
+   Pushes                                       with Git's own access, over SSH
+
+   Accounts
+ ✓ GitHub                                                               someone
+
+ ▸ Connect GitLab, Bitbucket, Linear, Jira or 6 others
+
+
+
+
+
+
+
+
+
+
+
+───────────────────────────────────────────────────────────────────── 1 account
+ It is the account of github.com.
+ ↑↓ move   Enter change   o project, machine   Esc back              ? all keys
+```
+
+This is what most people see: one account, no exception. Nothing about exceptions, tokens or other forges stands
+there.
+
+```text
+ Code and issues   homelab-dev                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   For judo-club/scoreboard
+▎  Comments, reviews and merges                                       judo-club
+   Pushes                                       with Git's own access, over SSH
+   Issues from                                            Linear judo-club: SCO
+
+   Accounts
+ ✓ GitHub                               2 accounts, 1 exception         someone
+ ? GitLab                                          git.club.lan   token refused
+
+   Issue trackers
+ ✓ Linear judo-club                                   1 project         Someone
+ ✓ Linear second-club                            no project yet    Someone else
+
+ ▸ Connect Bitbucket, Jira or 6 others
+
+
+
+
+
+ 1 to look at ────────────────────────────────────────────────────── 4 accounts
+ The exception for judo-club says so.
+ ↑↓ move   Enter go to it   o project, machine   Esc back            ? all keys
+```
+
+- **`For OWNER/NAME`** is about the project you came from: the open thread, the marked one, or a pull request. `o` has
+  the other projects too. From nowhere in particular this part is missing. Its rows are the answer, not the settings:
+  `Comments, reviews and merges` with the account that will really be used, `Pushes`, and `Issues from` only when a
+  tracker is read.
+- The foot says why it is this one: `The exception for judo-club says so.`, `It is the account of github.com.`, `A
+  saved token counts before every account.` Enter goes to exactly the row that decided it, so that it can be changed
+  there.
+- **Pushes are a row of their own, because T3 does not decide them.** Clone, fetch and push use Git's own access on
+  that machine, an SSH key or what Git has saved, whatever account is chosen here. The row says which way, `over SSH`
+  or `over HTTPS`, never a name, because nobody can know it before.
+- **`Accounts` and `Issue trackers`** have a row for everything in use or broken: `✓`, `?` signed out or refused,
+  name, how many accounts and exceptions if there is more than one, the account at the edge. A tracker has one row for
+  each account. A forge that is turned off keeps a dim row. What was never set up is one fold at the end that names
+  what is in it.
+- **Where you act it stands again.** The question before a merge always says it: `It goes out as judo-club.` A review
+  and a comment say `as judo-club` in the rule above the line, but only when that machine has more than one account
+  for the forge. A thread's agent uses the same account; a changed one counts from its next turn with Claude and after
+  a new start with the others, and the foot of the row says so after a change.
+
+### A forge
+
+```text
+ GitHub   homelab-dev                                             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   github.com
+   Account                                                someone, as gh has it
+   Used by T3                                                               yes
+
+   Exceptions
+▎  judo-club, all of it                                               judo-club
+   Add exception
+
+   What counts first
+   Token                                                                   none
+   T3's app                                                       not signed in
+ ✓ gh                                                        someone, judo-club
+   old-account                                     refused, sign in again there
+   Token for another address
+
+
+
+
+
+─────────────────────────────────────────────────────────────────── 1 exception
+ For every repository of judo-club, unless one has its own.
+ ↑↓ move   Enter change   x take away   o other   Esc back           ? all keys
+```
+
+- The settings page with the forge as its owner, `o` for another one. With several hosts each has its own heading;
+  `Used by T3` turns one off. `Exceptions` is only there where the forge knows them and there are two accounts, or one
+  is saved.
+- **`Account`** is a pick: `as gh has it` first, then every account that is signed in, a refused one dim with the
+  reason. The value names both, `someone, as gh has it`, so a change with `gh auth switch` is no surprise.
+- **An exception** is one row, `judo-club, all of it` or `judo-club/scoreboard`, with its account. Enter picks the
+  account, `x` takes the exception away, `^Z` brings it back. `Add exception` is one pick of the owners and
+  repositories of your projects, a typed `owner` or `owner/name` counts too, then the pick of the account. The
+  narrower one wins: repository, owner, host.
+- **`What counts first`** is the order in which T3 looks, and a `✓` marks what it uses for this host. When a token or
+  the app stands above it, `Account` and the exceptions are dim, and the foot says `The token below counts before
+  this.` They can still be changed. `GH_TOKEN` on the machine has a row only when it is set, and says that it can only
+  be taken away there.
+- **A token** is typed into the hidden field, with the pick "Where does the token come from?" as for every secret.
+  `Type it` says beside it what the token must be allowed, and the last row, `Make one`, opens the page for it in the
+  browser. The row then says `kept`, or the source; it is never shown again, not even its end. `x` asks: `Without it
+  T3 uses someone from gh.` A token for another address is the row `Token for another address`, with the address
+  first.
+- **T3's app** opens the page Providers has for a sign-in, with link and code. Afterwards the row says as whom, and
+  its form has `Let it into an organization` and `Take it back`, both in the browser, and `Sign out`. Where the app is
+  not let in T3 uses the account above, so `For OWNER/NAME` names that one, and the foot says `T3's app is not let
+  into judo-club.`
+- A forge without a program of its own, such as Bitbucket, has its fields instead: `Email`, `API token`. Not
+  installed, the only row is `gh is not on homelab-dev`, and a token if it takes one.
+
+```text
+ GitHub   homelab-dev                                             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   github.com
+   Account                                                someone, as gh has it
+   Used by T3                                                               yes
+
+   Exceptions
+   judo-club, all of it                                               judo-club
+   Add exception
+
+
+
+
+
+
+ What is the exception for? ────────────────────────────────────────────────────
+▎  someone                                                            all of it
+   someone/lab-protocols                                         now as someone
+   judo-club/scoreboard                                        now as judo-club
+   judo-club/website                                           now as judo-club
+
+──────────────────────────────────────────────────────────────────────── 4 of 4
+ ❯ An owner, or owner/name
+ Enter next   ↑↓ move   Esc back                                ^K all commands
+```
+
+### A tracker
+
+```text
+ Linear judo-club   homelab-dev                                   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Account
+   Signed in as                                              Someone, judo-club
+   Another account
+
+   What each project reads
+▎  scoreboard                                                          SCO, WEB
+   judo-club-site                                        from second-club: SITE
+   lab-protocols                                                        nothing
+
+   Disconnect judo-club
+
+
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────── 1 of 3 projects
+ Issues of agents go to SCO, Scoreboard.
+ ↑↓ move   Enter choose teams   x disconnect   Esc back              ? all keys
+```
+
+- Two parts: the account, and what each project reads. A project that reads from another account of the same tracker
+  says so, `from second-club: WEB`, dim.
+- **Enter on a project** is a pick with ticks of the teams, in Jira of the projects there. The first one ticked gets
+  the issues that agents write, and says so at its right. To make another one the first, take the ticks off and begin
+  with it. A project reads from one account at a time: the sheet says `It stops reading from second-club` before
+  Enter. No tick ends it.
+- **Connecting** is Enter on a tracker in the fold, or `Another account`. A form: what the tracker needs, for Jira
+  site and email, then the key in the hidden field, and a row `Make one` that opens its page in the browser. It is
+  tried at once. A wrong one keeps the form open with the tracker's own words, everything but the key still there.
+- A key that no longer works makes the row `?`, `key refused`, and Enter asks for a new one. The projects keep what
+  they read.
+- `x` disconnects and asks: `scoreboard reads no issues from Linear any more. Nothing is deleted there.`
+- With access that may only read, or when T3 says that nothing can be changed here, the page says it once under its
+  title, and the rows are dim but readable.
