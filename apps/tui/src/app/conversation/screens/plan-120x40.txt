@@ -37,7 +37,7 @@
                                           │   1  Implement
                                           │   2  Implement in a new thread
                                           │
-──────────────────────────────────────────│ Waiting for you ─────────────────────────────── Opus 5.5, High, Full access
+──────────────────────────────────────────│ Waiting for you ───────────────────────────────────── Opus 5.5, Full access
  scoreboard  Plan Ready  fix/golden-score │ ❯ Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                                                              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
                                           c   aaa
                                           c   aaa
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc ggggggggggggggg ccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccc ggggggggggggggg ccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd
            ggggggggggggdddddddddddddddddd c c ddddddddddddddddddddddddd
  aaaddddddd   aaaddddddddddddddddddd   aaaddddd                                                              addddddddd
 ------------------------------------------------------------------------------------------------------------------------

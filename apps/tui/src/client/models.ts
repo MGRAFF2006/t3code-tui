@@ -114,6 +114,12 @@ export function modelChoices(input: {
       .map((model): ModelChoice => {
         const own = isCurrent(model) ? current : null;
         const selection = own ?? { instanceId: provider.instanceId, model: model.slug };
+        const usual = new Map(
+          (model.capabilities
+            ? getProviderOptionDescriptors({ caps: model.capabilities })
+            : []
+          ).map((descriptor) => [descriptor.id, getProviderOptionCurrentValue(descriptor) ?? null]),
+        );
         const backend = provider.subProviders?.find((entry) => entry.name === model.subProvider);
         return {
           selection,
@@ -131,6 +137,7 @@ export function modelChoices(input: {
                 id: descriptor.id,
                 label: descriptor.label,
                 value: getProviderOptionCurrentValue(descriptor, selection) ?? null,
+                usual: usual.get(descriptor.id) ?? null,
                 choices:
                   descriptor.type === "boolean"
                     ? [

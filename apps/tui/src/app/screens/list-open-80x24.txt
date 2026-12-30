@@ -21,7 +21,7 @@
    a  Allow for this session
    n  Decline
 
- Waiting for you, 11m ────────────────────────────── Opus 5.5, High, Supervised
+ Waiting for you, 11m ──────────────────────────────────── Opus 5.5, Supervised
  ❯ Tab to decline and say what to do instead
  Tab answer   ↑↓ move   c copy   s settle   Esc threads              ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ e
    bbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbb
 
- ffffffffffffffffffff dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
+ ffffffffffffffffffff dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbbbb   aabbbbb   abbbbb   abbbbbbb   aaabbbbbbbb              abbbbbbbbb
 --------------------------------------------------------------------------------

@@ -21,7 +21,7 @@
 ▎        at clock.ts:9:7
 ▎        at clock.ts:10:7
 
- ↓ 37 more, End for latest ──────────────────────── Opus 5.5, High, Full access
+ ↓ 37 more, End for latest ────────────────────────────── Opus 5.5, Full access
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Esc threads             ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ e    bbbbbbbbbbbbbbbbbbb
 e    bbbbbbbbbbbbbbbbbbb
 e    bbbbbbbbbbbbbbbbbbbb
 
- bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaaaabbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb             abbbbbbbbb
 --------------------------------------------------------------------------------

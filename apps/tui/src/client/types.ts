@@ -335,6 +335,8 @@ export interface ModelChoice {
     readonly id: string;
     readonly label: string;
     readonly value: string | boolean | null;
+    /** What it is when nobody chose. */
+    readonly usual?: string | boolean | null;
     readonly choices: ReadonlyArray<{ readonly value: string | boolean; readonly label: string }>;
   }>;
 }

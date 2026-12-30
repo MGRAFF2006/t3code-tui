@@ -1,5 +1,6 @@
 /** Which project a new thread belongs to when nobody said so. */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { Workspace } from "../../client/areas/projects/types.ts";
 import type { Project, ThreadRow } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
@@ -18,7 +19,12 @@ export function startingProject(
   folder: string | null,
   /** Where something is written and not sent yet. */
   begun: Project | null,
-): { readonly project: Project; readonly why: string } | null {
+): {
+  readonly project: Project;
+  readonly why: string;
+  /** Set when somebody stands in a worktree. */
+  readonly workspace?: Workspace | null;
+} | null {
   const { projects, threads } = app.overview();
   const own = projects.filter((project) => !project.scratch && !project.archived);
   const ofThread = (row = app.target()) => projectOf(app, row);
@@ -32,6 +38,17 @@ export function startingProject(
           .filter((project) => inside(folder, project.path))
           .toSorted((a, b) => b.path.length - a.path.length)[0];
   if (here) return { project: here, why: "the folder you started in" };
+  const standsIn =
+    folder === null
+      ? undefined
+      : threads.find(({ worktree }) => worktree !== null && inside(folder, worktree));
+  const ofWorktree = standsIn && projectOf(app, standsIn);
+  if (standsIn?.worktree && ofWorktree)
+    return {
+      project: ofWorktree,
+      why: "the worktree you started in",
+      workspace: { kind: "existing", path: standsIn.worktree, branch: standsIn.branch },
+    };
   const marked = ofThread();
   if (marked) return { project: marked, why: "from the marked thread" };
   const last = threads[0] && ofThread(threads[0]);

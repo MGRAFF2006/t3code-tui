@@ -21,7 +21,7 @@
    1  Implement
    2  Implement in a new thread
 
- Waiting for you ────────────────────────────────── Opus 5.5, High, Full access
+ Waiting for you ──────────────────────────────────────── Opus 5.5, Full access
  ❯ Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                      ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa
    aaa
 
- eeeeeeeeeeeeeee dddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ eeeeeeeeeeeeeee dddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbb
  aaabbbbbbb   aaabbbbbbbbbbbbbbbbbbb   aaabbbbb                      abbbbbbbbb
 --------------------------------------------------------------------------------

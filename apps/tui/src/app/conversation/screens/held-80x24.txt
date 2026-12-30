@@ -21,7 +21,7 @@
 ▎❯ Danach bitte die Shido-Anzeige prüfen.                                queued
  ❯ Then update the changelog.                                            queued
 
- Stopped. 2 queued messages wait ────────────────── Opus 5.5, High, Full access
+ Stopped. 2 queued messages wait ──────────────────────── Opus 5.5, Full access
  ❯ A new message starts the queue again too
  ^R resume   Enter send now   e edit   x remove   Esc threads        ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 hijiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiij
  b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
 
- ggggggggggggggggggggggggggggggg dddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ ggggggggggggggggggggggggggggggg dddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
 --------------------------------------------------------------------------------

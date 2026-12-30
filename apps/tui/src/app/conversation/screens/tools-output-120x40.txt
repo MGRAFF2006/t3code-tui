@@ -37,7 +37,7 @@
                                           │▎        at clock.ts:21:7
                                           │▎        at clock.ts:22:7
                                           │
-──────────────────────────────────────────│ ↓ 26 more, End for latest ───────────────────── Opus 5.5, High, Full access
+──────────────────────────────────────────│ ↓ 26 more, End for latest ─────────────────────────── Opus 5.5, Full access
  scoreboard  fix/golden-score             │ ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter close   c copy   s settle   Tab write   Esc threads   a open all   n p your messages        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ d                                     ddd c a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                                           cg    dddddddddddddddddddd
                                           cg    dddddddddddddddddddd
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd ccccccccccccccccccccc ddddddddddddddddddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd ccccccccccccccccccccccccccc ddddddddddddddddddddd
            dddddddddddddddddd             c c ddddddddddddddddddddddddddddddddddddddddddd
  aaddddd   aaaaadddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd        addddddddd
 ------------------------------------------------------------------------------------------------------------------------

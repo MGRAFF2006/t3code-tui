@@ -63,8 +63,9 @@ const model = (instanceId: ProviderInstanceId, slug: string): ModelSelection => 
 });
 const EFFORT = {
   id: "effort",
-  label: "Effort",
+  label: "Reasoning",
   value: "high",
+  usual: "high",
   choices: [
     { value: "low", label: "Low" },
     { value: "medium", label: "Medium" },
@@ -76,6 +77,7 @@ const FAST = {
   id: "fastMode",
   label: "Fast mode",
   value: false,
+  usual: false,
   choices: [
     { value: true, label: "On" },
     { value: false, label: "Off" },

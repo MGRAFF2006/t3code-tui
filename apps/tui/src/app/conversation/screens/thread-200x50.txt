@@ -47,7 +47,7 @@
                                                         │
                                                         │                  ❯ Danach bitte auch prüfen, ob die Shido-Anzeige nach dem Seitenwechsel stimmt.                     queued
                                                         │
-────────────────────────────────────────────────────────│───────────────── ● Working 2m 19s ───────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+────────────────────────────────────────────────────────│───────────────── ● Working 2m 19s ─────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  fix/golden-score                           │                  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                                                                                                     ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ d                                   dddddddddd      ddd c
                                                         c
                                                         c                  d ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd                     dddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc mmmmmmmmmmmmmmmm ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc mmmmmmmmmmmmmmmm ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
            dddddddddddddddddd                           c                  n
  aaaaadddddd   aadddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd                                                                                                     aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -21,7 +21,7 @@
    2  2026-01-12         sorts well, unusual for parents
    3  Montag, 12. Januar friendly, but long on phones
 
- Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
+ Waiting for you, 4m ──────────────────────────────────── Opus 5.5, Full access
  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   Esc read            ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa                   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    aaa                   bbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
- fffffffffffffffffff dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ fffffffffffffffffff dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------

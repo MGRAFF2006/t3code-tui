@@ -47,7 +47,7 @@
                                                         │                    1  Implement
                                                         │                    2  Implement in a new thread
                                                         │
-────────────────────────────────────────────────────────│───────────────── Waiting for you ────────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+────────────────────────────────────────────────────────│───────────────── Waiting for you ──────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  Plan Ready  fix/golden-score               │                  ❯ Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                                                                                                                                              ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c                    aaa
                                                         c                    aaa
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ggggggggggggggg cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ggggggggggggggg cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
            ggggggggggggdddddddddddddddddd               c                  c ddddddddddddddddddddddddd
  aaaddddddd   aaaddddddddddddddddddd   aaaddddd                                                                                                                                              addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

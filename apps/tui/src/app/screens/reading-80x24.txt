@@ -21,7 +21,7 @@
 ▎  ──────────────────────────
 ▎  1 pause      0.9 s    0 ms
 
- ↓ 5 more, End for latest ────────────────────────── Opus 5.5, High, Supervised
+ ↓ 5 more, End for latest ──────────────────────────────── Opus 5.5, Supervised
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   c copy   s settle   Tab write   Esc threads               ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ e  aaaa        aaaaaa   aaaaa
 e  dddddddddddddddddddddddddd
 e
 
- bbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   abbbbb   abbbbbbb   aaabbbbbb   aaabbbbbbbb               abbbbbbbbb
 --------------------------------------------------------------------------------

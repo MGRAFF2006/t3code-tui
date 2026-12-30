@@ -60,7 +60,7 @@ export function createNewThread(
   recoverFlight(app);
   const carried = app.page().carries?.() ?? null;
   const from = options.project
-    ? { project: options.project, why: options.project.path }
+    ? { project: options.project, why: options.project.path, workspace: null }
     : startingProject(app, options.folder, lastBegun(app));
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
@@ -163,12 +163,14 @@ export function createNewThread(
     });
     app.redraw();
   };
+  let begunHereBefore = false;
   if (project) {
     const first = project;
+    begunHereBefore = begunFor(app, first) !== null;
     project = null;
     useProject(first, why);
   }
-  chosen = options.workspace ?? chosen;
+  chosen = options.workspace ?? (begunHereBefore ? chosen : (from?.workspace ?? chosen));
 
   const choices = () => models?.get() ?? [];
   const choice = () => choiceFor(choices(), model) ?? choiceFor(choices(), null);
@@ -546,7 +548,7 @@ export function createNewThread(
               lost() !== null
                 ? "is not there any more, ^O chooses another"
                 : picked
-                  ? optionWords(picked, model)
+                  ? optionWords(picked, model, true)
                   : unknown()[1],
             ],
         ["Permissions", ...permissionWords(picked)],

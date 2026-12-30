@@ -47,7 +47,7 @@
                                                         │                        Packages: +412
                                                         │                    · Start the agent
                                                         │
-────────────────────────────────────────────────────────│───────────────── ● Setting up 25s ───────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+────────────────────────────────────────────────────────│───────────────── ● Setting up 25s ─────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  fix/golden-score                           │                  ❯ Ask anything. @ files, $ skills, / commands
  Enter send   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line   ^N new thread                                                                                                 ^K all commands
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ d                                   dddddddddd      ddd c
                                                         c                        dddddddddddddd
                                                         c                    d ddddddddddddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhh ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhh ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
            dddddddddddddddddd                           c                  i ddddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddd   aaaaddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd   aaddddddddddd                                                                                                 aaddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

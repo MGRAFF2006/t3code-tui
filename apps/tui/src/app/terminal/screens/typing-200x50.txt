@@ -47,7 +47,7 @@
                                       │                                                                          │
                                       │ ± 1 file changed during this turn  +1 −1                         ^D diff │
                                       │                                                                          │
-──────────────────────────────────────│────────────────────────────────────────────── Opus 5.5, High, Supervised │
+──────────────────────────────────────│──────────────────────────────────────────────────── Opus 5.5, Supervised │
  scoreboard  fix/golden-score         │ ❯ Ask anything. @ files, $ skills, / commands                            │
  ^T leave the shell                                                                                                                                                      all other keys go to the shell
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ d                                 ddd c                                         
                                       c                                                                          c
                                       c d                                  jjjkk                         ddddddd c
                                       c                                                                          c
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd c
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd c
            dddddddddddddddddd         c c ddddddddddddddddddddddddddddddddddddddddddd                            c
  aadddddddddddddddd                                                                                                                                                     ddddddddddddddddddddddddddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

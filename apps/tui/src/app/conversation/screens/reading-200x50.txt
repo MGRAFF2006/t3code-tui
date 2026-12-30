@@ -47,7 +47,7 @@
                                                         │
                                                         │                  ± 2 files changed during this turn  +42 −11                                                        ^D diff
                                                         │
-────────────────────────────────────────────────────────│──────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+────────────────────────────────────────────────────────│────────────────────────────────────────────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  Done  fix/golden-score                     │                  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   c copy   s settle   Tab write   Esc threads   a open all   n p your messages                                                                                                      ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ df aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c
                                                         c                  d                                   iiiijjj                                                        ddddddd
                                                         c
-ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
            nnnnnndddddddddddddddddd                     c                  c ddddddddddddddddddddddddddddddddddddddddddd
  aaddddd   addddd   addddddd   aaadddddd   aaadddddddd   addddddddd   aaadddddddddddddd                                                                                                      addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

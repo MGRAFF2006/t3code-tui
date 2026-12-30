@@ -1,6 +1,7 @@
 import * as NodeOS from "node:os";
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
+import { createSignal } from "../../client/signal.ts";
 import { firstThread } from "../connect/start.ts";
 import { createTestApp } from "../testing.ts";
 import { keepBegun } from "./kept.ts";
@@ -91,4 +92,36 @@ it("offers no whole home folder as a project", async () => {
   await test.play("<ctrl+n>");
   expect(test.screen.text()).toContain("Add another one");
   expect(test.screen.text()).not.toContain("the folder you started in");
+});
+
+it.each([
+  {
+    where: "the folder of a project",
+    folder: "/home/mathis/Projects/judo-club-site",
+    row: /Project +judo-club-site/u,
+  },
+  {
+    where: "a folder below it",
+    folder: "/home/mathis/Projects/judo-club-site/src/pages",
+    row: /Project +judo-club-site/u,
+  },
+  {
+    where: "a worktree of a thread",
+    folder: "/home/mathis/.t3/worktrees/scoreboard/penalty-keys/src",
+    row: /Project +scoreboard +the worktree you started in/u,
+  },
+])("begins with the project of $where", async ({ folder, row }) => {
+  const client = createFakeClient();
+  const worktree = "/home/mathis/.t3/worktrees/scoreboard/penalty-keys";
+  const overview = createSignal({
+    ...client.overview.get(),
+    threads: client.overview
+      .get()
+      .threads.map((each) =>
+        each.title.startsWith("Add keyboard") ? { ...each, worktree } : each,
+      ),
+  });
+  const test = createTestApp({ client: { ...client, overview }, folder });
+  await test.play("<end><ctrl+n>");
+  expect(test.screen.text()).toMatch(row);
 });

@@ -47,7 +47,7 @@
                                                         │                    2  2026-01-12         sorts well, unusual for parents
                                                         │                    3  Montag, 12. Januar friendly, but long on phones
                                                         │
-────────────────────────────────────────────────────────│───────────────── Waiting for you, 4m ────────────────────────────────────────────────────────── Opus 5.5, High, Full access ──────────────────
+────────────────────────────────────────────────────────│───────────────── Waiting for you, 4m ──────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  Awaiting Input  fix/golden-score           │                  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   x dismiss   Esc read                                                                                                         ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd       dd c
                                                         c                    aaa                   ddddddddddddddddddddddddddddddd
                                                         c                    aaa                   dddddddddddddddddddddddddddd
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhh cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhh cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccccccccccc
            hhhhhhhhhhhhhhhhdddddddddddddddddd           c                  c ddddddddddddddddddddddd
  aaaaaddddddd   aaaddddddddddddddd   aaaaddddd   aadddddddddd   adddddddd   aaaddddd                                                                                                         addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -37,7 +37,7 @@
                                           │   a  Allow for this session
                                           │   n  Decline
                                           │
-──────────────────────────────────────────│ Waiting for you, 11m ─────────────────────────── Opus 5.5, High, Supervised
+──────────────────────────────────────────│ Waiting for you, 11m ───────────────────────────────── Opus 5.5, Supervised
  scoreboard  Pending Approval  feat/pena… │ ❯ Tab to decline and say what to do instead
  Tab answer   ↑↓ move   c copy   s settle   Esc threads   a open all   n p your messages   ^C^C stop         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
                                           c   ddddddddddddddddddddddddd
                                           c   dddddddddd
                                           c
-ccccccccccccccccccccccccccccccccccccccccccc iiiiiiiiiiiiiiiiiiii ccccccccccccccccccccccccccc dddddddddddddddddddddddddd
+ccccccccccccccccccccccccccccccccccccccccccc iiiiiiiiiiiiiiiiiiii ccccccccccccccccccccccccccccccccc dddddddddddddddddddd
            iiiiiiiiiiiiiiiiiidddddddddddd c c ddddddddddddddddddddddddddddddddddddddddd
  aaaddddddd   aaddddd   addddd   addddddd   aaadddddddd   addddddddd   aaadddddddddddddd   aaaaddddd         addddddddd
 ------------------------------------------------------------------------------------------------------------------------

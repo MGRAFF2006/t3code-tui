@@ -1,6 +1,7 @@
 /** What a person does in a row, from the keys to what stands on the screen. */
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { createFakeClient } from "../client/fake.ts";
+import { createSignal } from "../client/signal.ts";
 import { withoutNumbers } from "../client/sentence.ts";
 import { pressAnswer } from "../ui/blocks/answers.ts";
 import { mouse } from "../ui/testing.ts";
@@ -286,7 +287,7 @@ it("the words at the edges can be clicked", async () => {
   expect(test.screen.row(0)).toContain("Add keyboard control");
   await click("Waiting for you");
   expect(test.screen.cursor).not.toBeNull();
-  await click("Opus 5.5, High");
+  await click("Opus 5.5, Supervised");
   expect(test.screen.text()).toContain("Options for this thread");
   await test.play("<escape><escape><escape>", "<ctrl+k>golden<enter><escape>g");
   await click("End for latest");
@@ -558,4 +559,34 @@ it("^K never begins with something that cannot be done now", async () => {
     .find((row) => row.startsWith("▎"));
   expect(first).toMatch(/^▎ +\S/u);
   expect(first).not.toContain("Open a thread first");
+});
+
+it("finds the effort of a model by any of its names, and says only what is not as usual", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>");
+  expect(test.screen.text()).toContain("─ Opus 5.5, Supervised");
+  await test.play("<ctrl+o>effort");
+  expect(test.screen.text()).toMatch(/▎ +Reasoning +✓? *Low/u);
+  await test.play("<ctrl+u>effort low<enter>");
+  await test.pass(0);
+  expect(test.screen.text()).toContain("─ Opus 5.5, Low, Supervised");
+});
+
+it("says that settled threads are on their way, and does not close them again meanwhile", async () => {
+  const client = createFakeClient();
+  const overview = createSignal({
+    ...client.overview.get(),
+    threads: client.overview.get().threads.filter(({ shelf }) => shelf !== "settled"),
+  });
+  const slow = Promise.withResolvers<{ ok: true }>();
+  const loadOlder = vi.fn(() => slow.promise);
+  const test = createTestApp({ client: { ...client, overview, loadOlder } });
+  await test.play("<end><down><down><enter>");
+  expect(test.screen.text()).toMatch(/▾ \d+ settled, loading/u);
+  await test.play("<enter>");
+  expect(test.screen.text()).toMatch(/▾ \d+ settled, loading/u);
+  expect(loadOlder).toHaveBeenCalledTimes(1);
+  slow.resolve({ ok: true });
+  await test.pass(0);
+  expect(test.screen.text()).not.toContain("loading");
 });

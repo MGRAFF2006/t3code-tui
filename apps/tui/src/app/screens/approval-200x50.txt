@@ -47,7 +47,7 @@
                                                         │                    a  Allow for this session
                                                         │                    n  Decline
                                                         │
-────────────────────────────────────────────────────────│───────────────── Waiting for you, 11m ────────────────────────────────────────────────────────── Opus 5.5, High, Supervised ──────────────────
+────────────────────────────────────────────────────────│───────────────── Waiting for you, 11m ──────────────────────────────────────────────────────────────── Opus 5.5, Supervised ──────────────────
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
                                                         c                    aaa
                                                         c                    aaa
                                                         c
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddddddddd cccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc hhhhhhhhhhhhhhhhhhhh cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddddddddddd cccccccccccccccccc
            hhhhhhhhhhhhhhhhhhddddddddddddddddddd        c                  c ddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddddd   aaadddddddddddddd   aaaaddddd   aaaddddd                                                                                                                                     addddddddd
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

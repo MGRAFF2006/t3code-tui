@@ -22,7 +22,15 @@ import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { waiting } from "./state.ts";
 import { isAway } from "./steady.ts";
-import { aboutThread, groupKey, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
+import {
+  aboutThread,
+  groupKey,
+  matches,
+  OLDER,
+  SETTLED,
+  threadColumns,
+  threadItems,
+} from "./rows.ts";
 
 /** So many rows of an opened part come into sight with it. */
 const OPENED_ROWS = 5;
@@ -85,11 +93,35 @@ export function createThreadList(app: App): ThreadList {
     app.redraw();
   };
 
+  /** The machine is asked for settled threads. It says so itself only a moment later. */
+  let asking = false;
+  const loadOlder = () => {
+    if (asking || app.client.older.get().loading) return;
+    asking = true;
+    app.redraw();
+    void app
+      .act(() => app.client.loadOlder())
+      .finally(() => {
+        asking = false;
+        app.redraw("data");
+      });
+  };
+  const olderNow = () => {
+    const older = app.client.older.get();
+    return asking ? { ...older, loading: true } : older;
+  };
+
   const toggle = (key: string) => {
     followed = app.openKey();
     if (key === OLDER) {
-      void app.act(() => app.client.loadOlder());
+      loadOlder();
       return;
+    }
+    if (key === SETTLED) {
+      const isEmpty = !app.overview().threads.some(({ shelf }) => shelf === "settled");
+      // Another Enter is meant for the list that has not come yet, not for closing it.
+      if (isEmpty && open.has(key) && olderNow().loading) return;
+      if (isEmpty && !open.has(key) && olderNow().count > 0) loadOlder();
     }
     if (key.startsWith("group:")) {
       const groups = new Set(closed);
@@ -230,7 +262,7 @@ export function createThreadList(app: App): ThreadList {
         threadItems(overview, {
           query: query(),
           open,
-          older: app.client.older.get(),
+          older: olderNow(),
           ticked: ticks,
           closed,
           width,

@@ -148,13 +148,21 @@ export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Ite
   };
   add(SNOOZED, (number) => `${number} snoozed`, shelf("snoozed"));
   const more = filtered ? 0 : older.count;
-  add(SETTLED, (number) => `${number} settled`, shelf("settled"), more);
+  const hasSettled = shelf("settled").length > 0;
+  // Those that are still on the machine take a moment, and the line that was pressed is where somebody looks.
+  const isWaiting = older.loading && open.has(SETTLED) && !hasSettled;
+  add(
+    SETTLED,
+    (number) => `${number} settled${isWaiting ? ", loading" : ""}`,
+    shelf("settled"),
+    more,
+  );
   if (filtered && older.count > 0)
     items.push({
       kind: "heading",
       text: `^K finds ${count(older.count, "older settled thread")} too`,
     });
-  if (more > 0 && open.has(SETTLED))
+  if (more > 0 && open.has(SETTLED) && !(older.loading && !hasSettled))
     items.push({
       kind: "fold",
       key: OLDER,

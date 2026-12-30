@@ -23,7 +23,7 @@ function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
   const found = source.groups().flatMap((group) =>
     group.values
       .filter(({ label, terms }) => {
-        const text = `${group.name} ${label} ${terms ?? ""}`.toLowerCase();
+        const text = `${group.name} ${group.terms ?? ""} ${label} ${terms ?? ""}`.toLowerCase();
         return words.every((word) => text.includes(word));
       })
       .map((value) => ({

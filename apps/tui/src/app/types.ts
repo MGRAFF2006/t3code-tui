@@ -195,6 +195,8 @@ export interface Page {
 
 export interface OptionGroup {
   readonly name: string;
+  /** More words for all of its choices. */
+  readonly terms?: string;
   readonly values: ReadonlyArray<{
     readonly key: string;
     readonly label: string;

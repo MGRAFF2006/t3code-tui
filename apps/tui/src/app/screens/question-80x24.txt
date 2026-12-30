@@ -21,7 +21,7 @@
    2  2027-01-14           ISO, sorts well
    3  Dienstag, 14. Januar Long, best on phones
 
- Waiting for you, 19m ─────────────────────────────── GPT-5.4, High, Supervised
+ Waiting for you, 19m ───────────────────────────────────── GPT-5.4, Supervised
  ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   Esc read            ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa                     bbbbbbbbbbbbbbb
    aaa                     bbbbbbbbbbbbbbbbbbbb
 
- eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbb
+ eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaabbbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------

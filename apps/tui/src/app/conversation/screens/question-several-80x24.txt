@@ -21,7 +21,7 @@
    2    Jugend
 ▎  3  ✓ Erwachsene
 
- Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
+ Waiting for you, 4m ──────────────────────────────────── Opus 5.5, Full access
  ❯ Tab to write to the agent instead
  1 2 3 choose   Enter next   Tab write instead   Esc read            ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    aaa
 ghhiiijhiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 
- kkkkkkkkkkkkkkkkkkk dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ kkkkkkkkkkkkkkkkkkk dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaaaabbbbb   aaabbbbbbbbbbbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------

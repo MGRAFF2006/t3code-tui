@@ -21,7 +21,7 @@
 ▎  2  Send with the conversation shows it first
    n  Do not send
 
- Waiting for you, 4m ────────────────────────────── Opus 5.5, High, Full access
+ Waiting for you, 4m ──────────────────────────────────── Opus 5.5, Full access
  ❯ Tab to write to the agent instead
  1 2 n answer   Enter choose   Tab write instead   Esc read          ? all keys
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 effgggggggggggggggggggggggggggggfhhhhhhhhhhhhhhfffffffffffffffffffffffffffffffff
    aaa
 
- iiiiiiiiiiiiiiiiiii dddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ iiiiiiiiiiiiiiiiiii dddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
  d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aaaaabbbbbbb   aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaabbbbb          abbbbbbbbb
 --------------------------------------------------------------------------------

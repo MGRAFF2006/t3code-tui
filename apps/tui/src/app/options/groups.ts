@@ -41,13 +41,31 @@ type Values = ModelChoice["options"][number];
 export const optionValue = (selection: ModelSelection | null, option: Values) =>
   selection?.options?.find(({ id }) => id === option.id)?.value ?? option.value;
 
-/** The chosen values in words: `High`. Switches only when they are on. */
-export function optionWords(choice: ModelChoice, selection: ModelSelection | null): string {
+const isEffort = ({ id }: Values) => /effort|reasoning|thinking/iu.test(id);
+/** The agents have names of their own for it, and people look for any of them. */
+const EFFORT_WORDS = "effort reasoning thinking";
+const nameOf = ({ id, label }: Values) =>
+  label.trim() ||
+  id.replace(/([a-z])([A-Z])/gu, "$1 $2").replace(/^./u, (first) => first.toUpperCase());
+
+/**
+ * What was chosen, in words: `Low`, `Fast mode`, `Speed: Flex`. What is as usual says nothing, except the effort where
+ * `always` asks for it.
+ */
+export function optionWords(
+  choice: ModelChoice,
+  selection: ModelSelection | null,
+  always = false,
+): string {
   return choice.options
     .flatMap((option) => {
       const value = optionValue(selection, option);
-      if (typeof value === "boolean") return value ? [option.label] : [];
-      return option.choices.find((each) => each.value === value)?.label ?? [];
+      const isUsual = option.usual !== undefined && value === option.usual;
+      if (isUsual && !(always && isEffort(option))) return [];
+      if (typeof value === "boolean") return value ? [nameOf(option)] : [`${nameOf(option)}: Off`];
+      const label = option.choices.find((each) => each.value === value)?.label;
+      if (label === undefined) return [];
+      return isEffort(option) ? [label] : [`${nameOf(option)}: ${label}`];
     })
     .join(", ");
 }
@@ -74,7 +92,8 @@ export function modelGroups(input: {
     ...(current?.options ?? []).map((option) => {
       const value = optionValue(selection, option);
       return {
-        name: option.label,
+        name: nameOf(option),
+        ...(isEffort(option) && { terms: EFFORT_WORDS }),
         values: option.choices.map((each) => ({
           key: `${option.id}:${each.value}`,
           label: each.label,
