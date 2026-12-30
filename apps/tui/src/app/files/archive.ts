@@ -167,14 +167,19 @@ async function createArchivePage(
   };
 }
 
+const LEFT = "You went on before the archive was read, so it was not opened.";
 export async function openArchive(app: App, ref: ThreadRef, path: string): Promise<void> {
+  const isHere = app.here();
   const loaded = await app.busy("Opening the archive", loadBytes(app, ref, path, LARGEST));
   if (!loaded.ok) {
     app.fail(`${loaded.message} m has “Save a copy”.`);
     return;
   }
+  if (!isHere(LEFT)) return;
   const tryOpen = async (password?: string): Promise<void> => {
+    const stays = app.here();
     const opened = await app.busy("Opening the archive", unzip(loaded.bytes, password));
+    if (!stays(LEFT)) return;
     if (opened.ok) app.push(await createArchivePage(app, ref, path, opened.entries));
     else if (opened.password === null) app.fail(opened.message);
     else {

@@ -16,7 +16,7 @@ import type { PullAbout } from "./pull-parts.ts";
 import { isPullPage, type PullPage } from "./pull-page.ts";
 import { isReview, openReview, type ReviewPage } from "./review.ts";
 import { reviewDrafts } from "./review-drafts.ts";
-import { begin, intoBox, loaded, pickThread, withThread } from "./start.ts";
+import { type Begin, begin, intoBox, loaded, pickThread, withThread } from "./start.ts";
 import { openSubmit } from "./submit.ts";
 
 const READ = ["pull:read", "review:read", "pulls:list"];
@@ -108,9 +108,10 @@ const act = (
   },
   run: (app) => {
     giveBack(app);
+    const isHere = app.here();
     void withPull(app, (pull) => {
-      const { details } = pull.get();
-      if (!details) return;
+      const { details, ref } = pull.get();
+      if (!details || !isHere(`You went on, so nothing was done with #${ref.number}.`)) return;
       const can = options.can(details);
       if (can === true) options.run(app, pull);
       else app.fail(can === false ? "That is not possible here now." : can);
@@ -152,12 +153,11 @@ function context(app: App): string {
   return "";
 }
 
-function work(app: App, text: string): void {
+function work(app: App, known: Known, text: string): void {
+  const isHere = app.here();
   void withPull(app, (pull) => {
-    const known = knownOf(app);
-    if (!known) return;
     const { environmentId, projectId } = known.ref;
-    void begin(app, {
+    const wanted: Begin = {
       project: { environmentId, projectId },
       text,
       workspace: async () => {
@@ -178,7 +178,8 @@ function work(app: App, text: string): void {
         };
       },
       link: (handle) => handle.linkPullRequest(known.url),
-    });
+    };
+    void begin(app, wanted, isHere);
   });
 }
 function askAgent(app: App): void {
@@ -201,7 +202,7 @@ function askAgent(app: App): void {
             enter: "start",
             run: (question) => {
               if (question.trim() === "") return "Write the question first.";
-              work(app, `${text}${question.trim()}`);
+              work(app, known, `${text}${question.trim()}`);
               return null;
             },
           }),
@@ -290,6 +291,7 @@ export const pullActions: ReadonlyArray<Action> = [
       if (known)
         work(
           app,
+          known,
           `Work on ${reference(known)}. Read its description, its checks and its open discussions first.`,
         );
     },

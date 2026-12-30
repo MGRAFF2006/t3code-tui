@@ -25,11 +25,13 @@ export interface ChoiceOptions {
 }
 
 export async function pickChoices(app: App, options: ChoiceOptions): Promise<void> {
+  const isHere = app.here();
   const first = await app.busy("Reading the choices", options.load());
   if (!first.ok) {
     app.fail(first.message, () => void pickChoices(app, options));
     return;
   }
+  if (!isHere("You went on before the choices came, so nothing was changed.")) return;
   let choices = first.choices;
   let asked = "";
   let later: (() => void) | null = null;

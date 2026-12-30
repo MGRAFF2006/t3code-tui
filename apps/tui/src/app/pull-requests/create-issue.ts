@@ -28,11 +28,13 @@ const placeKey = ({ environmentId, projectId, tracker, scope }: IssuePlace) =>
   `${environmentId}:${projectId}:${tracker}:${scope}`;
 
 export async function openCreateIssue(app: App): Promise<void> {
+  const isHere = app.here();
   const found = await app.busy("Looking where issues can go", app.client.issuePlaces());
   if (!found.ok) {
     app.fail(found.message, () => void openCreateIssue(app));
     return;
   }
+  if (!isHere("You went on before it was known where issues can go.")) return;
   const { places } = found;
   if (places.length === 0) {
     app.fail("No project here has a place for issues. A repository on GitHub or GitLab has one.");
@@ -132,6 +134,7 @@ export async function openCreateIssue(app: App): Promise<void> {
       return;
     }
     app.closeSheets();
+    const stays = app.here();
     const made = await app.busy(
       "Creating the issue",
       app.client.createIssue(place, { title: title.trim(), text, labels }),
@@ -142,6 +145,7 @@ export async function openCreateIssue(app: App): Promise<void> {
     }
     Object.assign(written, EMPTY);
     app.kept.write(KEPT, null);
+    if (!stays(`${title.trim()} is created.`)) return;
     openIssue(app, made.ref);
     app.say("Created.");
   };

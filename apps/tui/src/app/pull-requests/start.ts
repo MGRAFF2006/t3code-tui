@@ -50,7 +50,13 @@ export interface Begin {
   readonly link: (handle: ThreadHandle) => Promise<Result>;
 }
 
-export async function begin(app: App, { project, text, workspace, link }: Begin): Promise<void> {
+export async function begin(
+  app: App,
+  { project, text, workspace, link }: Begin,
+  /** Where something had to be read first, as it was before that. */
+  isHere = app.here(),
+): Promise<void> {
+  const model = modelOf(app);
   const again = () => void begin(app, { project, text, workspace, link });
   const place = await app.busy("Getting the branch ready", workspace());
   if (!place.ok) {
@@ -62,7 +68,7 @@ export async function begin(app: App, { project, text, workspace, link }: Begin)
     app.client.startThread({
       ...project,
       text,
-      model: modelOf(app),
+      model,
       workspace: place.workspace,
     }),
   );
@@ -70,17 +76,19 @@ export async function begin(app: App, { project, text, workspace, link }: Begin)
     app.fail(started.message, again);
     return;
   }
-  app.openThread(started.ref);
+  if (isHere("The new thread is started.")) app.openThread(started.ref);
   await app.act(() => withThread(app, started.ref, link));
 }
 
 /** Puts text at the end of what somebody writes in a thread, and goes there. */
 export async function intoBox(app: App, ref: ThreadRef, text: string): Promise<void> {
+  const isHere = app.here();
   await withThread(app, ref, async ({ draft }) => {
     const before = draft.get().trimEnd();
     draft.set(before === "" ? `${text} ` : `${before}\n\n${text} `);
   });
-  app.openThread(ref);
+  if (isHere(`It is in the box of “${app.rowOf(ref)?.title ?? "that thread"}”.`))
+    app.openThread(ref);
 }
 
 /** Threads of one machine, the open one first. */

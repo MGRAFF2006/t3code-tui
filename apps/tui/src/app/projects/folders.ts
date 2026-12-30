@@ -40,17 +40,14 @@ export function openFolders(app: App, project: Project): void {
       ],
     });
   const add = () =>
-    pickFolder(
-      app,
-      environmentId,
-      `Add a folder to ${title}`,
-      (path) =>
-        void app
-          .act(() => client.addRepository(environmentId, id, path), {
-            say: `${title} works in it from the next thread on.`,
-          })
-          .then((done) => done && openFolders(app, project)),
-    );
+    pickFolder(app, environmentId, `Add a folder to ${title}`, (path) => {
+      const isHere = app.here();
+      void app
+        .act(() => client.addRepository(environmentId, id, path), {
+          say: `${title} works in it from the next thread on.`,
+        })
+        .then((done) => done && isHere() && openFolders(app, project));
+    });
   app.open({
     kind: "pick",
     title: `Repositories of ${title}`,

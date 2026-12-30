@@ -30,8 +30,10 @@ export function createHere(at: {
           .sheets()
           .slice(-1)
           .every((sheet) => sheets.includes(sheet)) &&
-        // The bar can move by itself when a row leaves. After a key it is somebody's own.
-        (at.uses() === uses || (now.thread === was.thread && now.text === was.text));
+        // The bar can move by itself when a row leaves. After a key it is somebody's own. Where the marked thing is no
+        // thread, nobody here knows what it is, so every key counts.
+        (at.uses() === uses ||
+          (was.thread !== null && now.thread === was.thread && now.text === was.text));
       if (!isHere && missed !== undefined) at.quietly(missed);
       return isHere;
     };

@@ -41,8 +41,10 @@ export function withMachine(app: App, title: string, use: (host: Host) => void):
     });
 }
 
+/** It can arrive long after it was asked for. `isHere`: the person is still where they asked. */
+type Made = (project: Project, isHere: () => boolean) => void;
 type Goal =
-  | { readonly kind: "project"; readonly made: (project: Project) => void }
+  | { readonly kind: "project"; readonly made: Made }
   /** Only a folder that is there. */
   | { readonly kind: "folder"; readonly title: string; readonly use: (path: string) => void };
 
@@ -110,23 +112,29 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
     return { state: "asked" };
   };
 
-  const use = (id: Project["id"]) => whenListed(app, environmentId, id, made);
-  const make = (words: string, work: Promise<ProjectMade>) =>
+  const use = (id: Project["id"], isHere: () => boolean) =>
+    whenListed(app, environmentId, id, (project) => made(project, isHere));
+  const make = (words: string, work: Promise<ProjectMade>) => {
+    const isHere = app.here();
     void app.busy(words, work).then((done) => {
-      if (done.ok) use(done.projectId);
+      if (done.ok) use(done.projectId, isHere);
       else {
         // What was typed is there again, to be put right.
-        if (app.isFree()) show(typedLast);
+        if (isHere() && app.isFree()) show(typedLast);
         app.fail(done.message);
       }
     });
+  };
   const add = (path: string) =>
     goal.kind === "folder"
       ? goal.use(path)
       : make("Adding the project", client.addProject(environmentId, path));
   const create = (parent: string | null, name: string) =>
     make(`Creating ${name}`, client.createProject(environmentId, { parent, name }));
-  const clone = (url: string) => startClone(app, environmentId, url, use);
+  const clone = (url: string) => {
+    const isHere = app.here();
+    startClone(app, environmentId, url, (id) => use(id, isHere));
+  };
 
   const known = (path: string) => own().find((project) => project.path === path);
   const folderRow = (folder: FolderChoice, inside: string): PickRow => {
@@ -144,12 +152,13 @@ function openOn(app: App, environmentId: EnvironmentId, goal: Goal): void {
           ? "repository"
           : "folder",
       run: () => {
+        const isHere = app.here();
         if (goesIn) show(`${inside}${folder.name}/`);
         else if (project?.archived)
           void app
             .act(() => client.updateProject(environmentId, project.id, { archived: false }))
-            .then((done) => done && made(project));
-        else if (project) made(project);
+            .then((done) => done && made(project, isHere));
+        else if (project) made(project, isHere);
         else add(folder.path);
       },
     };
@@ -292,7 +301,7 @@ export function addFolder(
   });
 }
 
-export const openAdd = (app: App, made: (project: Project) => void): void =>
+export const openAdd = (app: App, made: Made): void =>
   withMachine(app, "Add a project on which machine?", (host) =>
     openOn(app, host.environmentId, { kind: "project", made }),
   );
