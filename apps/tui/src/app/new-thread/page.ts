@@ -706,13 +706,20 @@ export function createNewThread(
       const picked = choice();
       const [place, note] = workspaceWords(ownWorktrees() ?? workspace(), branches);
       const none = noProject(app);
+      const here = hosts.find((host) => host.environmentId === project?.environmentId);
+      const isPlaced = hosts.length > 1 && project !== null && movesOn(project, workspace());
       const rows: ReadonlyArray<readonly [string, string, string]> = [
         [
           "Project",
           project?.title ?? none[0],
           project === null
             ? none[1]
-            : [project && why !== project.path ? folderHint(app, project) : null, why]
+            : [
+                // The same project can be on several machines.
+                here && !isPlaced ? `on ${here.label}` : null,
+                why !== project.path ? folderHint(app, project) : null,
+                why,
+              ]
                 .filter(Boolean)
                 .join(", "),
         ],
@@ -738,16 +745,13 @@ export function createNewThread(
       ];
       const y = Math.max(0, Math.floor((height - rows.length - 5) / 2));
       surface.text(3, y, [bold("What should the agent do?")]);
-      const here = hosts.find((host) => host.environmentId === project?.environmentId);
       const said =
         here && here.phase !== "connected"
           ? (here.problem ?? `Connecting to ${here.label}`)
           : threads.length === 0 && here
             ? `Connected to ${here.label}. There are no threads yet.`
-            : hosts.length > 1 && here
-              ? project && movesOn(project, workspace())
-                ? "On the machine with the most free room."
-                : `On ${here.label}.`
+            : isPlaced
+              ? "On the machine with the most free room."
               : "";
       if (refused === null) surface.text(3, y + 1, said, QUIET, width - 4);
       else surface.text(3, y + 1, `It did not start. ${refused}`, { ink: "failed" }, width - 4);

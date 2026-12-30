@@ -8,9 +8,9 @@
 
 
    What should the agent do?
-   On homelab-dev.
 
-   Project       scoreboard          from the marked thread
+
+   Project       scoreboard          on homelab-dev, from the marked thread
    Workspace     Current checkout    main
    Model         Claude Opus 5.5     High
    Permissions   Full access         from the project
@@ -33,9 +33,9 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
 
    aaaaaaaaaaaaaaaaaaaaaaaaa
-   ccccccccccccccc
 
-   cccccccccccccc                    cccccccccccccccccccccc
+
+   cccccccccccccc                    cccccccccccccccccccccccccccccccccccccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccc
    cccccccccccccc                    cccccccccccccccc
