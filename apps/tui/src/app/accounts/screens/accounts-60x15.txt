@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Code and issues                              2 need you ^G
+ Code and issues   homelab-dev                2 need you ^G
    For judo-club/scoreboard
 ▎  Comments and merges                            judo-club
    Pushes                   with Git's own access, over SSH
@@ -16,25 +16,25 @@
  The exception for judo-club says so.
  ↑↓ move   Enter go to it   Esc back             ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
-   cccccccccccccccccccccccc
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffe
 
 
 
-   cccccccc
- g       cccccccccccccccc
- h       cccccccccccccc                             iiiiiii
+   bbbbbbbb
+ g       bbbbbbbbbbbbbbbb
+ h       bbbbbbbbbbbbbb                             iiiiiii
 
-   cccccccc
- ccccccccccccccccccccccccccc
- cccccccccccc jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj cccccccccc
+   bbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbbbb jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbbbb
 
- aaccccc   aaaaaccccccccc   aaaccccc             accccccccc
+ aabbbbb   aaaaabbbbbbbbb   aaabbbbb             abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  text bold on marked

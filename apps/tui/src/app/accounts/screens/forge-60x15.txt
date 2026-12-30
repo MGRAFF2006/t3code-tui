@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- GitHub                                       2 need you ^G
+ GitHub   homelab-dev                         2 need you ^G
    github.com
    Account                            someone, as gh has it
    Used by T3                                           yes
@@ -16,25 +16,25 @@
  For every repository of judo-club, unless one has its own.
  ↑↓ move   Enter change   Esc back               ? all keys
 ------------------------------------------------------------
- aaaaaa                                       bbbbbbbbbbccc
-   cccccccccc
+ aaaaaa   bbbbbbbbbbb                         ccccccccccbbb
+   bbbbbbbbbb
 
 
 
-   cccccccccc
+   bbbbbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
-   ccccccccccccccccc
+   bbbbbbbbbbbbbbbbb
 
-   cccccccc
-fffffffffffffffffffffffffffffffffffffffffffffff ccccccccccc
+   bbbbbbbb
+fffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbbbbb
 
- aaccccc   aaaaaccccccc   aaaccccc               accccccccc
+ aabbbbb   aaaaabbbbbbb   aaabbbbb               abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  rule

@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Linear judo-club                             2 need you ^G
+ Linear judo-club   homelab-dev               2 need you ^G
    Account
    Signed in as                          Someone, judo-club
    Another account
@@ -16,25 +16,25 @@
  Issues of agents go to SCO, Scoreboard.
  ↑↓ move   Enter choose teams   Esc back         ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
-   ccccccc
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb               ccccccccccbbb
+   bbbbbbb
 
 
 
-   ccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-   cccccccccccccc                                   ccccccc
+   bbbbbbbbbbbbbb                                   bbbbbbb
 
 
 
 
-fffffffffffffffffffffffffffffffffffffffffff ccccccccccccccc
+fffffffffffffffffffffffffffffffffffffffffff bbbbbbbbbbbbbbb
 
- aaccccc   aaaaaccccccccccccc   aaaccccc         accccccccc
+ aabbbbb   aaaaabbbbbbbbbbbbb   aaabbbbb         abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  rule

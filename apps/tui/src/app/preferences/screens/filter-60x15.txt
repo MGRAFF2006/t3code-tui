@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Settings                                     2 need you ^G
+ Settings   This terminal                     2 need you ^G
    Alerts while the terminal is not in front
 ▎  Bell                                                  on
    Notifications                                        off
@@ -16,8 +16,8 @@
  Usually off.  A sound or a mark at the tab, as your termi…
  ↑↓ move   Enter change   x default   Esc back   ? all keys
 ------------------------------------------------------------
- aaaaaaaa                                     bbbbbbbbbbccc
-   ccccccccccccccccccccccccccccccccccccccccc
+ aaaaaaaa   bbbbbbbbbbbbb                     ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
@@ -28,13 +28,13 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
 
- ccccccccc gggggggggggggggggggggggggggggggggggggggg ccccccc
- cccccccccccccc
- aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
+ bbbbbbbbb gggggggggggggggggggggggggggggggggggggggg bbbbbbb
+ bbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  text bold on marked

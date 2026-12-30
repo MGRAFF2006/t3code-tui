@@ -11,7 +11,7 @@
  ○ Watch the restore run               5m │   Create T3 threads                                 scoreboard        Codex
  ○ Nightly backup check fails on pr…  43m │   Open a page in the preview browser                scoreboard        Codex
  ✓ Golden score timer drifts after…   30m │
- ○ Plan the switch to ZFS mirrors      2d │   What an agent allows in its own settings is not known here.
+ ○ Plan the switch to ZFS mirrors      2d │   What agents allow by themselves is not known here.
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
                                           │
@@ -52,7 +52,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  i bbbbbbbbbbbbbbbbbbbbb               bb d                                                     bbbbbbbbbb        bbbbb
  i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbb d                                                     bbbbbbbbbb        bbbbb
  j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
- i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ i bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  i bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d

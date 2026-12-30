@@ -88,6 +88,7 @@ export function createEnvironments(app: App): EnvironmentPage {
     hints: () => [
       "page.step",
       { id: "page.enter", label: marked() ? "open" : "add one" },
+      ...(marked()?.phase === "reconnecting" || marked()?.phase === "offline" ? ["app.goOn"] : []),
       ...(marked() ? ["environment.forget", "app.menu"] : []),
       "page.back",
     ],

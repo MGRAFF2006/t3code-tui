@@ -11,7 +11,7 @@
    Create T3 threads                                    scoreboard        Codex
    Open a page in the preview browser                   scoreboard        Codex
 
-   What an agent allows in its own settings is not known here.
+   What agents allow by themselves is not known here.
 
 
 
@@ -36,7 +36,7 @@ efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
                                                         bbbbbbbbbb        bbbbb
                                                         bbbbbbbbbb        bbbbb
 
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 

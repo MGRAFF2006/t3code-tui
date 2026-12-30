@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Models of Codex                              2 need you ^G
+ Models of Codex   homelab-dev                2 need you ^G
    Favourites
 ▎  Codex Large
 
@@ -16,25 +16,25 @@
  large
  ↑↓ move   Enter no favourite   Esc back         ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
-   cccccccccc
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                ccccccccccbbb
+   bbbbbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
-   ccccccc
+   bbbbbbb
 
-                                               cccccccccccc
+                                               bbbbbbbbbbbb
 
- cccccccccc
-   ccccccccc
+ bbbbbbbbbb
+   bbbbbbbbb
 
 
-ffffffffffffffffffffffffffffffffffffffffffffffffff cccccccc
- ccccc
- aaccccc   aaaaaccccccccccccc   aaaccccc         accccccccc
+ffffffffffffffffffffffffffffffffffffffffffffffffff bbbbbbbb
+ bbbbb
+ aabbbbb   aaaaabbbbbbbbbbbbb   aaabbbbb         abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  rule

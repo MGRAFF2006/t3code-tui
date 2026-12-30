@@ -45,7 +45,7 @@ export function createSimulation(hostLabel: (environmentId: EnvironmentId) => st
     act: async (action, on, work) => {
       if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
       if (on !== null && lost.has(on))
-        return fail(`${hostLabel(on)} is not connected. Wait for it or press retry.`);
+        return fail(`${hostLabel(on)} is not connected. Wait for it, or try with Ctrl+R.`);
       const problem = failures.get(action)?.shift();
       return problem === undefined ? work() : fail(problem);
     },

@@ -31,6 +31,16 @@ export function openConnect(app: App): void {
       );
       const isNew =
         typed !== "" && !/\s|:\/\//u.test(typed) && !machines.some(({ name }) => name === typed);
+      // Its words are no name of a machine, although each could be one.
+      const isLink = /^(?:(?:by )?a )?link$|^(?:t3 )?pair$/u.test(typed.toLowerCase());
+      const link = [
+        {
+          key: "link",
+          title: "By a link",
+          note: "`t3 pair` prints it there",
+          run: () => askForLink(app, () => noteWork(app)),
+        },
+      ];
       return [
         ...found.map((machine) => ({
           key: machine.id,
@@ -48,19 +58,11 @@ export function openConnect(app: App): void {
               },
             ]
           : []),
+        ...(isLink ? link : []),
         ...(isNew && (found.length === 0 || typed.includes("@"))
           ? [{ key: "typed", title: typed, right: "over SSH", run: () => connectHost(app, typed) }]
           : []),
-        ...(fits("by a link t3 pair")
-          ? [
-              {
-                key: "link",
-                title: "By a link",
-                note: "`t3 pair` prints it there",
-                run: () => askForLink(app, () => noteWork(app)),
-              },
-            ]
-          : []),
+        ...(!isLink && fits("by a link t3 pair") ? link : []),
       ];
     },
     closed: stop,

@@ -276,7 +276,7 @@ function scopeOf(app: App, at: Host, one: TrackerAccount): Scope {
     key: `${at.environmentId}:${one.id}`,
     name: several ? `${trackerName(one)}, ${at.label}` : trackerName(one),
     named: false,
-    title: () => ({ text: trackerName(now()), where: at.label }),
+    title: () => ({ text: trackerName(now()), where: at.label, always: true }),
     settings: () => settingsOfTracker(app, at, now()),
     counted: () => {
       const all = projectsOn(app, at);

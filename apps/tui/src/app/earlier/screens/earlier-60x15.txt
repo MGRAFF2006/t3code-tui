@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Earlier sessions                             2 need you ^G
+ Earlier sessions   homelab-dev               2 need you ^G
 ▎  lab-protocols                       3 conversations   2d
 
  ▾ 2 folders with a project in T3 already
@@ -16,25 +16,25 @@
  ~/Projects/lab-protocols   A project is made for them.
  ↑↓ move   Enter take over   v tick   Esc back   ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb               ccccccccccbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
- cccccccccccccccccccccccccccccccccccccccc
-                                                         cc
-                                                        ccc
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                         bb
+                                                        bbb
 
 
 
 
 
 
-ggggggggggggggggggggggggggggggggggggggggggggggggg ccccccccc
-                         cccccccccccccccccccccccccccccc
- aaccccc   aaaaacccccccccc   accccc   aaaccccc   accccccccc
+ggggggggggggggggggggggggggggggggggggggggggggggggg bbbbbbbbb
+                         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbb   abbbbb   aaabbbbb   abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  quiet on marked

@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Sign in to Cursor                            2 need you ^G
+ Sign in to Cursor   homelab-dev              2 need you ^G
 ────────────────────────────────────────────────────────────
    Open this page, on any device:
    https://example.com/device
@@ -16,24 +16,24 @@
 
  b browser   c copy   Esc cancel                 ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaa                            bbbbbbbbbbccc
+ aaaaaaaaaaaaaaaaa   bbbbbbbbbbb              ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 
    eeeeeeeeeeeeeeeeeeeeeeeeee
 
                                aaaaaaaaa
 
-   ccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 
 
 
 
- acccccccc   accccc   aaaccccccc                 accccccccc
+ abbbbbbbb   abbbbb   aaabbbbbbb                 abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  rule
 e  text underline -> https://example.com/device

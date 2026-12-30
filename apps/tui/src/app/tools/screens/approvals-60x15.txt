@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Without asking                               2 need you ^G
+ Without asking   homelab-dev                 2 need you ^G
    Permissions of new threads
    homelab-dev                                  Full access
 
@@ -10,31 +10,31 @@
    Create T3 threads                scoreboard        Codex
    Open a page in the preview bro…  scoreboard        Codex
 
-   What an agent allows in its own settings is not known he…
+   What agents allow by themselves is not known here.
 
 ────────────────────────────────────────── 2 always allowed
  Enter opens or closes this part
  ↑↓ move   Enter open   Esc back                 ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaa                               bbbbbbbbbbccc
-   cccccccccccccccccccccccccc
+ aaaaaaaaaaaaaa   bbbbbbbbbbb                 ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbb
 
 
 deffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
-   cccccccccccccccccccccccccccccccc
-                                    cccccccccc        ccccc
-                                    cccccccccc        ccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                    bbbbbbbbbb        bbbbb
+                                    bbbbbbbbbb        bbbbb
 
-   ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-gggggggggggggggggggggggggggggggggggggggggg cccccccccccccccc
- ccccccccccccccccccccccccccccccc
- aaccccc   aaaaaccccc   aaaccccc                 accccccccc
+gggggggggggggggggggggggggggggggggggggggggg bbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   aaabbbbb                 abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  quiet on marked
 f  text on marked

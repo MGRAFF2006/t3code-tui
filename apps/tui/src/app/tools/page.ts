@@ -193,6 +193,7 @@ export function createToolsPage(app: App, start: Place, first: string | null = n
   };
   const go = (next: Place) => {
     place = next;
+    list.anew();
     app.redraw();
   };
 
@@ -265,6 +266,7 @@ export function createToolsPage(app: App, start: Place, first: string | null = n
     title: () => ({
       text: "Tools",
       where: place.project ? `${place.project.title} on ${hostName()}` : hostName(),
+      always: true,
     }),
     places: () => ["tools", "read"],
     marked: () => [

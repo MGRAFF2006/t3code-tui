@@ -387,13 +387,17 @@ function scopeOf(app: App, agent: Agent): Scope {
   return {
     key: agentKey(agent),
     name: several ? `${info.name}, ${host.label}` : info.name,
-    note: info.name === info.program ? host.label : `${info.program}, ${host.label}`,
+    note: [
+      ...(info.name === info.program ? [] : [info.program]),
+      ...(several ? [] : [host.label]),
+    ].join(", "),
     named: false,
     title: () => {
       const { name, program } = now().info;
       return {
         text: name,
         where: name === program ? host.label : `${program}, ${host.label}`,
+        always: true,
       };
     },
     settings: () => settingsOfAgent(app, now()),

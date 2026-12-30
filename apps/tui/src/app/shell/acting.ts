@@ -6,6 +6,8 @@ import type { Feedback } from "./feedback.ts";
 import { pageOf, type Undo, undoneWords, withoutOffer } from "./undo.ts";
 
 const SLOW_MS = 300;
+/** So long a machine is waited for that somebody tries again. */
+const REACH_MS = 5_000;
 const MISTAKE =
   "This did not work because of a mistake in this client. Check whether it went through.";
 
@@ -28,6 +30,34 @@ export function createActing(host: {
   const { app, undo, feedback, visitNow, mark } = host;
   const threadOf = (key: string | undefined) =>
     key === undefined ? undefined : app.overview().threads.find((row) => row.key === key);
+
+  /** Whoever tries again because a machine was away wants it tried now, not when its next turn comes. */
+  const reached = (why: string): Promise<void> => {
+    const phaseOf = (id: string) =>
+      app.overview().hosts.find(({ environmentId }) => environmentId === id)?.phase;
+    const lost = app
+      .overview()
+      .hosts.find(
+        ({ label, phase }) =>
+          (phase === "reconnecting" || phase === "offline") &&
+          why.startsWith(`${label} is not connected`),
+      );
+    if (lost === undefined) return Promise.resolve();
+    const { environmentId, label } = lost;
+    const back = new Promise<void>((resolve) => {
+      const end = () => {
+        stop();
+        cancel();
+        resolve();
+      };
+      const stop = app.client.overview.subscribe(
+        () => phaseOf(environmentId) === "connected" && end(),
+      );
+      const cancel = app.clock.later(REACH_MS, end);
+    });
+    app.client.retry(environmentId);
+    return app.busy(`Trying ${label}`, back);
+  };
 
   const act = async (
     work: Parameters<App["act"]>[0],
@@ -63,7 +93,9 @@ export function createActing(host: {
       const name = thread ? `${named(thread.title)}: ` : "";
       app.fail(
         `${name}${result.message}`,
-        done.inForm === true ? undefined : () => void act(work, done, takesBack),
+        done.inForm === true
+          ? undefined
+          : () => void reached(result.message).then(() => act(work, done, takesBack)),
       );
       return false;
     }

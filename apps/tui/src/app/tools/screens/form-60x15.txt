@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Tools                                        2 need you ^G
+ Tools   homelab-dev                          2 need you ^G
  ? linear                                     Not signed in
  ✗ sqlite                                            Failed
    ↓ 4 more
@@ -16,25 +16,25 @@
  uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex…
  Enter change   ↑↓ move   Esc back               ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
  d aaaaaa
  e aaaaaa
-   cccccccc
- ccccccccccccccccc
+   bbbbbbbb
+ bbbbbbbbbbbbbbbbb
  aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffff
 ghhiiiiiiiiiiiiiiiijjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-   cccccccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc
-   cccccccccccccccc
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
    aaaa
- ccccccccccccccccccccccccc ffffffffffffffffffffff ccccccccc
- ccccccccccccccccccccccccccccccccccccccccccccccccccckkkkkk
- aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+ bbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffff bbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkk
+ aaaaabbbbbbb   aabbbbb   aaabbbbb               abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  needs
 e  failed
 f  rule

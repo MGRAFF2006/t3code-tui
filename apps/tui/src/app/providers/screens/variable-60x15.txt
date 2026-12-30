@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Codex                                        2 need you ^G
+ Codex   homelab-dev                          2 need you ^G
    Program, folders and variables
    HTTPS_PROXY                        http://proxy.lan:3128
 
@@ -16,8 +16,8 @@
  Usually not there.  A variable for this agent alone.
  Enter change   ↑↓ move   Esc back               ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
-   cccccccccccccccccccccccccccccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                       aaaaaaaaaaaaaaaaaaaaa
 
 
@@ -25,16 +25,16 @@
 
  aaaaaaaaaaa ddddddddddddddddddddddddddddddddddddddddddddddd
 effgggggggggggggggghhhhhhhhhhhffffffffffffffffffffffffffffff
-   cccccccccccccccc  cccccccccccccccccccccccccccc
-   cccccccccccccccc
+   bbbbbbbbbbbbbbbb  bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
    aaaa
- ccccccccc dddddddddddddddddddddddddddddddddddddddd ccccccc
- cccccccccccccccccccc
- aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+ bbbbbbbbb dddddddddddddddddddddddddddddddddddddddd bbbbbbb
+ bbbbbbbbbbbbbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb               abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  rule
 e  accent on marked
 f  text on marked

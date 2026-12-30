@@ -90,7 +90,11 @@ function createSessionsPage(app: App, agent: Agent, start: Project): SessionsPag
               run: () => go(each),
             })),
       }),
-    title: () => ({ text: `Sessions of ${info.name}`, where: `${project.title} on ${host.label}` }),
+    title: () => ({
+      text: `Sessions of ${info.name}`,
+      where: `${project.title} on ${host.label}`,
+      always: true,
+    }),
     places: () => ["agent-sessions", "read"],
     marked: () => (session() ? ["agent-session"] : []),
     hints: (): ReadonlyArray<HintEntry> => {

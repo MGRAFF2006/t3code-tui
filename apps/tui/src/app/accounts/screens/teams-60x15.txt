@@ -1,6 +1,6 @@
 60x15, cursor 3,13
 ------------------------------------------------------------
- Linear judo-club                             2 need you ^G
+ Linear judo-club   homelab-dev               2 need you ^G
    Account
    Signed in as                          Someone, judo-club
    Another account
@@ -16,25 +16,25 @@
  ❯ A team
  Enter tick   ↑↓ move   Esc back
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
-   ccccccc
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb               ccccccccccbbb
+   bbbbbbb
 
 
 
-   ccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbb
 
-   cccccccc
+   bbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddd
 effffggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffffffff
 
      aaaaaaaa
-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii cccccc
- i cccccc
- aaaaaccccc   aaccccc   aaaccccc
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbb
+ i bbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  rule
 e  accent on marked
 f  text on marked

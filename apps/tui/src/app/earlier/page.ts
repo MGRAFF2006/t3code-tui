@@ -173,13 +173,14 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
                 host = each;
                 folders = [];
                 ticked.clear();
+                list.anew();
                 stop();
                 stop = whenBack(app, each.environmentId, read);
                 read();
               },
             })),
       }),
-    title: () => ({ text: "Earlier sessions", where: host.label }),
+    title: () => ({ text: "Earlier sessions", where: host.label, always: true }),
     places: () => ["earlier", "read"],
     marked: () => (folder() ? ["earlier"] : []),
     hints: (): ReadonlyArray<HintEntry> => {

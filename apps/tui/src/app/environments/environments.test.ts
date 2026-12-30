@@ -143,3 +143,38 @@ it("keeps the old address of a machine when nothing answers at the new one, unti
   await test.play("<enter>");
   expect(test.screen.text()).toMatch(/Ways to it .*http:\/\/off\.invalid:12/u);
 });
+
+it("keeps what is typed for a machine that is away while Ctrl+R tries it again", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>environments<enter><enter>", "<end><home><down><down><down><enter>");
+  expect(test.screen.text()).toContain("Name of the machine");
+  const { environmentId } = test.client.overview.get().hosts[0]!;
+  test.client.fake.disconnect(environmentId);
+  await test.play("two<enter>");
+  expect(test.screen.text()).toContain("try with Ctrl+R");
+  await test.play("<ctrl+r>");
+  expect(test.screen.text()).toContain("homelab-devtwo");
+});
+
+it("tries the machine first when something is tried again that failed because it was away", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<ctrl+k>golden<enter><escape>");
+  const { environmentId } = test.app.target()!.ref;
+  test.client.fake.disconnect(environmentId);
+  const done = test.app.act(
+    async () => {
+      const host = test.client.overview
+        .get()
+        .hosts.find((one) => one.environmentId === environmentId)!;
+      return host.phase === "connected"
+        ? { ok: true }
+        : { ok: false, message: `${host.label} is not connected. Wait for it.` };
+    },
+    { say: "It went through." },
+  );
+  expect(await done).toBe(false);
+  await test.play("<ctrl+r>");
+  test.client.fake.reconnect(environmentId);
+  await test.pass(100);
+  expect(test.screen.text()).toContain("It went through.");
+});

@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Tools                                        2 need you ^G
+ Tools   homelab-dev                          2 need you ^G
    Every agent here gets
  ✓ docs                                               Ready
 ▎? linear                                     Not signed in
@@ -16,25 +16,25 @@
  https://mcp.linear.example/mcp   It wants a sign-in befor…
  ↑↓ move   Enter sign in   v off   Esc back      ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
-   ccccccccccccccccccccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbb
  d
 efghhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggg
  i aaaaaa
-   cccccccccc
+   bbbbbbbbbb
 
-   ccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbb
  d
  d
 
- ccccccccccccccccc
- ccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjjjj ccccccccc
- ccccccccccccccccccccccccccccccccc
- aaccccc   aaaaacccccccc   acccc   aaaccccc      accccccccc
+ bbbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbb jjjjjjjjjjjjjjjjjjjjjj bbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbb   abbbb   aaabbbbb      abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  done
 e  accent on marked
 f  needs on marked

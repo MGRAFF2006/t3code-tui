@@ -34,7 +34,7 @@ const asSentence = (message: string) => {
 };
 
 export const notConnected = (host: string) =>
-  `${host} is not connected. Wait for it or press retry.`;
+  `${host} is not connected. Wait for it, or try with Ctrl+R.`;
 
 /** One sentence wherever something is only shown because the access here is narrow. */
 export const onlyRead = (host: string) => `You may only read on ${host}. Pair again for more.`;
@@ -154,7 +154,7 @@ export function hostProblem(
     case "available":
       return null;
     case "offline":
-      return `${label} is offline. Check the network, then press retry.`;
+      return `${label} is offline. Check the network, then press Ctrl+R.`;
     case "reconnecting": {
       const reason = connectionErrorText(connection);
       return reason === null

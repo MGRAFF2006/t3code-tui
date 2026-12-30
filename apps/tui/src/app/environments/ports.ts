@@ -48,8 +48,7 @@ export function openPorts(
     enter: "open",
     get empty() {
       return (
-        ports.get().unavailable ??
-        "T3 there has started nothing that listens. Write the port of another program to open it."
+        ports.get().unavailable ?? "T3 there has started nothing that listens. Write its port."
       );
     },
     rows: (query): ReadonlyArray<PickRow> => {

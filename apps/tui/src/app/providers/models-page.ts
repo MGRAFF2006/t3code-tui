@@ -39,7 +39,10 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
     icon: null,
     title: each.name,
     tone: each.hidden ? "quiet" : "normal",
-    columns: [quiet(""), quiet(each.own ? "added by you" : "")],
+    columns: [
+      quiet(each.favorite && each.hidden ? "hidden" : ""),
+      quiet(each.own ? "added by you" : ""),
+    ],
   });
   const items = (): ReadonlyArray<Item> => {
     const all = found();
@@ -186,7 +189,7 @@ export function createModelsPage(app: App, agent: Agent): ModelsPage {
           return null;
         },
       }),
-    title: () => ({ text: `Models of ${live.get().name}`, where: agent.host.label }),
+    title: () => ({ text: `Models of ${live.get().name}`, where: agent.host.label, always: true }),
     places: () => (filter.typing() ? ["models:write", "models", "write"] : ["models", "read"]),
     marked: () => (model() ? ["model"] : []),
     hints: (): ReadonlyArray<HintEntry> => {

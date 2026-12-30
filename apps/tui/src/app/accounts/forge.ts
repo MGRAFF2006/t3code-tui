@@ -336,7 +336,7 @@ function scopeOf(app: App, at: Host, { kind, name }: Forge): Scope {
     key: `${at.environmentId}:${kind}`,
     name: several ? `${name}, ${at.label}` : name,
     named: false,
-    title: () => ({ text: name, where: at.label }),
+    title: () => ({ text: name, where: at.label, always: true }),
     settings: () => {
       const forge = now();
       return forge

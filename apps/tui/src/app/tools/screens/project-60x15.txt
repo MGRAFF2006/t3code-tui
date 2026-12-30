@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Tools                                        2 need you ^G
+ Tools   scoreboard on homelab-dev            2 need you ^G
    Only agents in scoreboard get
    bouts                                                 On
    Add server
@@ -16,25 +16,25 @@
  https://mcp.linear.example/mcp   homelab-dev has it on.
  linear is off in scoreboard.                    ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
-   ccccccccccccccccccccccccccccc
+ aaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb            ccccccccccbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-   cccccccccc
+   bbbbbbbbbb
 
-   ccccccccccccccccccccccccccccccc
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  d
 effffffffffffffffffffffffffffffffffffffffffffggggggggggggggf
  h aaaaaa
 
- cccccccccccccccccccccccccccccccccccccc
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
- cccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccccc
- ccccccccccccccccccccccccccccccccc
-                                                 accccccccc
+ bbbbbbbb iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                 abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  done
 e  accent on marked
 f  text on marked

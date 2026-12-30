@@ -1,6 +1,6 @@
 60x15, no cursor
 ------------------------------------------------------------
- Codex                                        2 need you ^G
+ Codex   homelab-dev                          2 need you ^G
    Account
 ▎  Signed in as            someone@example.com, ChatGPT Pro
    API key                                             none
@@ -16,8 +16,8 @@
 
  ↑↓ move   Enter sign out   Esc back             ? all keys
 ------------------------------------------------------------
- aaaaa                                        bbbbbbbbbbccc
-   ccccccc
+ aaaaa   bbbbbbbbbbb                          ccccccccccbbb
+   bbbbbbb
 deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
@@ -25,16 +25,16 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 
 
 
-   cccccc
+   bbbbbb
 
-   cccccccc
- ccccccccc ffffffffffffffffffffffffffffffffffff ccccccccccc
+   bbbbbbbb
+ bbbbbbbbb ffffffffffffffffffffffffffffffffffff bbbbbbbbbbb
 
- aaccccc   aaaaaccccccccc   aaaccccc             accccccccc
+ aabbbbb   aaaaabbbbbbbbb   aaabbbbb             abbbbbbbbb
 ------------------------------------------------------------
 a  text bold
-b  needs bold
-c  quiet
+b  quiet
+c  needs bold
 d  accent on marked
 e  text on marked
 f  rule

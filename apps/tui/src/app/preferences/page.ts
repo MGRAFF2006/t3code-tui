@@ -227,7 +227,7 @@ export function createSettingsPage(
 
   return {
     key: about.key,
-    title: () => scope().title?.() ?? { text: "Settings", where: scope().name },
+    title: () => scope().title?.() ?? { text: "Settings", where: scope().name, always: true },
     places: () => (typing ? ["settings:write", "settings", "write"] : ["settings", "read"]),
     setting,
     change,

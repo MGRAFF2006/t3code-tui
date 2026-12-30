@@ -81,7 +81,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
         kind: "heading",
         text:
           approvals.length === 0
-            ? "Nothing is always allowed. p on a request of Codex for a tool of T3 does."
+            ? "Nothing is always allowed. p on a request of Codex does it."
             : "Always allowed, until taken back",
       },
       ...approvals.map(({ id, title, projectTitle, agent }): Item => ({
@@ -92,7 +92,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
         tone: "normal",
         columns: [quiet(projectTitle), quiet(agent)],
       })),
-      { kind: "heading", text: "What an agent allows in its own settings is not known here." },
+      { kind: "heading", text: "What agents allow by themselves is not known here." },
     ];
   };
 
@@ -132,7 +132,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
               },
             })),
       }),
-    title: () => ({ text: "Without asking", where: host.label }),
+    title: () => ({ text: "Without asking", where: host.label, always: true }),
     places: () => ["approvals", "read"],
     marked: () => [...(approval() ? ["approval"] : []), "approvals"],
     hints: (): ReadonlyArray<HintEntry> => [

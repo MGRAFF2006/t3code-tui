@@ -29,7 +29,8 @@ function runKey(host: RouteHost, name: string, global: boolean): boolean {
     page.line?.()?.focused === true,
   );
   if (!found) return false;
-  if (global) app.closeSheets();
+  // Trying a machine again is no other place, and what is typed for it has to stay.
+  if (global && found.action.id !== "app.goOn") app.closeSheets();
   if (found.possible === true) found.action.run(app, name);
   else app.fail(found.possible);
   return true;

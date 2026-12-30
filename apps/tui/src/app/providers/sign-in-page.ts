@@ -239,6 +239,7 @@ export function createSignInPage(
     title: () => ({
       text: what === "install" ? `Install ${info.program}` : `Sign in to ${info.name}`,
       where: host.label,
+      always: true,
     }),
     places: () => (shell.isTyping() ? ["sign-in:write", "sign-in"] : ["sign-in", "read"]),
     marked: () => ["sign-in"],

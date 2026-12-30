@@ -206,6 +206,8 @@ export function enterIfDue(open: OpenSheet, host: SheetHost): void {
 }
 
 const MOVES: Readonly<Record<string, number>> = { up: -1, down: 1, pageup: -PAGE, pagedown: PAGE };
+/** More rows than any form has. Elsewhere these keys belong to the text, or there are few rows. */
+const EDGES: Readonly<Record<string, number>> = { home: -1_000, end: 1_000 };
 
 /** Returns false for what the sheet has no use for. */
 export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
@@ -215,7 +217,7 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
   if (event.type === "key") {
     open.problem = null;
     if (open.waits && event.key !== "escape") return true;
-    const move = MOVES[event.key];
+    const move = MOVES[event.key] ?? (sheet.kind === "form" ? EDGES[event.key] : undefined);
     const plain = !event.ctrl && !event.alt;
     if (event.key === "escape") {
       if (sheet.kind === "ask" && line) sheet.left?.(lineText(line));

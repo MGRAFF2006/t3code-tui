@@ -19,6 +19,8 @@ export interface RowList {
   readonly mark: () => string | null;
   /** Marks a row as soon as it is there. */
   readonly show: (key: string) => void;
+  /** Something else is listed from now on, so the bar begins at the first row again. */
+  readonly anew: () => void;
   readonly body: Page["body"];
   readonly moves: Moves;
 }
@@ -63,6 +65,11 @@ export function createList(
     show: (key) => {
       wanted = key;
       app.redraw();
+    },
+    anew: () => {
+      state = LIST_START;
+      touched = false;
+      wanted = null;
     },
     body: (surface, view) => {
       height = surface.height;

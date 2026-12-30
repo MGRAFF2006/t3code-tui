@@ -182,7 +182,7 @@ function openThisComputer(app: App): void {
       return [{ ...formRow("t3", "Command t3", "Looking"), run: () => {} }];
     if (command === null)
       return [
-        copyRow("t3", "Command t3", "not on the PATH", INSTALL, "Enter copies what installs it"),
+        copyRow("t3", "Command t3", "not on the PATH", INSTALL, "Enter copies its installer"),
       ];
     if (command.version === null)
       return [
@@ -191,7 +191,7 @@ function openThisComputer(app: App): void {
           "Command t3",
           "does not start",
           INSTALL,
-          `${short(command.path)}  Enter copies what repairs it`,
+          `${short(command.path)}  Enter copies its installer`,
         ),
       ];
     return [
