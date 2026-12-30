@@ -7,6 +7,7 @@ import { backgroundUpdates, enterInBox, formulas, openAt, toolCalls } from "./ch
 import { DECIDED } from "./decided.ts";
 import { listSettings } from "./list.ts";
 import { BACK, one, put } from "./own.ts";
+import { paletteSetting } from "./palette.ts";
 import type { Setting, Source } from "./types.ts";
 
 const ON_OFF = [
@@ -153,10 +154,11 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       {
         group: "Look",
         name: "Light or dark",
-        terms: ["theme", "colors", "appearance"],
-        about: "The colours themselves come from your terminal.",
+        terms: ["appearance"],
+        about: "Against the background of your terminal one is painted.",
       },
     ),
+    paletteSetting(app),
     one(
       app,
       "textWidth",

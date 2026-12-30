@@ -2,6 +2,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- read before anything heavy loads
 import * as NodePath from "node:path";
 import { clientFolders, readText, writeText } from "../client/files.ts";
+import { isPalette } from "./colours.ts";
 import { type Kept, keptFiles, keptInMemory } from "./kept.ts";
 
 /** What a row of the thread list says behind its title, in this order. */
@@ -22,6 +23,8 @@ export interface Settings {
   readonly quits: "once" | "twice";
   /** Reading stops at a width that is good to read, or takes all there is. */
   readonly textWidth: "good" | "all";
+  /** Where the accent and the state colours come from, see colours.ts. */
+  readonly palette: string;
   /** What stands back: times, projects, hints. */
   readonly quietText: "normal" | "stronger";
   readonly clock: "24" | "12";
@@ -93,6 +96,7 @@ export const DEFAULTS: Settings = {
   askBefore: ["delete", "closeTerminal"],
   quits: "once",
   textWidth: "good",
+  palette: "terminal",
   quietText: "normal",
   clock: "24",
   limits: "used",
@@ -161,6 +165,7 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
       : DEFAULTS.askBefore,
     quits: oneOf(raw.quits, ["once", "twice"], "once"),
     textWidth: oneOf(raw.textWidth, ["good", "all"], "good"),
+    palette: isPalette(raw.palette) ? raw.palette : DEFAULTS.palette,
     quietText: oneOf(raw.quietText, ["normal", "stronger"], "normal"),
     clock: oneOf(raw.clock, ["24", "12"], "24"),
     limits: oneOf(raw.limits, ["used", "left"], "used"),

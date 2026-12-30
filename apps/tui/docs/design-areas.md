@@ -249,7 +249,10 @@ the dictionary are settings. Nothing is sent to a new place without asking once.
 
 **Themes.** The terminal keeps its own colours. The setting "Colours" is a pick: from the terminal, ours, or a T3
 theme, tried on while you move and put back by `Esc`. A theme gives only the accent and the state colours, each kept
-readable and clear in meaning, never a background, font or CSS. Making, editing and sharing themes is for the web app,
+readable and clear in meaning, never a background, font or CSS. T3's themes name an accent, an error and a warning; what
+needs you, is done or works stays ours. The states always differ from each other, also in 256 colours. The accent of a
+theme is often the green or purple of one, so it gets paler until it is not, or stays ours (`mixedTheme` in
+`src/ui/theme.ts`). With 16 colours or none nothing changes. Making, editing and sharing themes is for the web app,
 `b`.
 
 **Notifications.** Off the page: the terminal title always counts who needs you. A bell and a system notification (OSC 9)

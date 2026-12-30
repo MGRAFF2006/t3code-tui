@@ -29,6 +29,14 @@ export type Paper = "marked" | "selected" | "added" | "removed";
 
 /** Colours for added and removed. The names and shades are those of the desktop app's setting `diffColorScheme`. */
 export type ChangeColors = "red-green" | "blue-orange";
+/** What a theme of T3 has for us. The first of several that is readable and still means the same is taken. */
+export interface ThemeColors {
+  readonly accent: Rgb;
+  readonly failed: ReadonlyArray<Rgb>;
+  readonly woke: ReadonlyArray<Rgb>;
+}
+/** Where the accent and the colours of the states come from. What a theme does not have is ours. */
+export type ColorSource = "terminal" | "ours" | Readonly<Record<"dark" | "light", ThemeColors>>;
 /** How far secondary text stands back from the rest. */
 export type QuietText = "normal" | "stronger";
 

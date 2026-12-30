@@ -293,6 +293,8 @@ export interface PickSheet extends SheetBase {
   readonly long?: boolean;
   /** The best row comes first, maybe a moment later than the others. The mark stays on the first one until it is moved. */
   readonly best?: boolean;
+  /** Another row was marked. */
+  readonly marked?: (key: string) => void;
   /** The rows for this text are still on their way, so Enter waits for them. */
   readonly waits?: (query: string) => boolean;
   /** Such as why nothing matches. */
@@ -363,6 +365,8 @@ export interface App {
   readonly clock: Clock;
   readonly settings: () => Settings;
   readonly change: (settings: Partial<Settings>) => void;
+  /** Shows how the program looks with these, and keeps nothing. null: as the settings say again. */
+  readonly tryOn: (look: Partial<Settings> | null) => void;
   /** Texts that outlive the program: what was written and not sent, saved views. */
   readonly kept: Kept;
   readonly overview: () => Overview;

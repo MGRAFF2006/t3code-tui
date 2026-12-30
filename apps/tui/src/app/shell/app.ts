@@ -15,6 +15,7 @@ import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import { setClock } from "../format.ts";
+import { sourceOf } from "../colours.ts";
 import { hiddenIn, hide } from "../hiding.ts";
 import { createPlain, PLAIN_ROOM, PLAIN_WIDEST, type PlainParts } from "../plain.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
@@ -151,7 +152,9 @@ export function createApp(options: AppOptions): RunningApp {
   /** Plain mode has one column, and words need more room than the symbols they stand for. */
   const columns = (whole = terminal.columns) =>
     settings.plain ? Math.min(whole - PLAIN_ROOM, PLAIN_WIDEST) : whole;
+  let tried: Partial<Settings> | null = null;
   const configure = () => {
+    const look = { ...settings, ...tried };
     setClock(settings.clock);
     renderer.configure({
       nerdFont: settings.symbols === "nerd",
@@ -159,7 +162,8 @@ export function createApp(options: AppOptions): RunningApp {
       plain: settings.plain ? plain : null,
       theme: {
         changes: settings.diffColours,
-        quiet: settings.quietText,
+        quiet: look.quietText,
+        source: sourceOf(look.palette),
         ...(settings.colours !== "terminal" && { assume: settings.colours }),
       },
     });
@@ -185,6 +189,7 @@ export function createApp(options: AppOptions): RunningApp {
       const looks =
         next.symbols !== settings.symbols ||
         next.clock !== settings.clock ||
+        next.palette !== settings.palette ||
         next.quietText !== settings.quietText ||
         next.broadcast !== settings.broadcast ||
         next.plain !== settings.plain ||
@@ -194,6 +199,11 @@ export function createApp(options: AppOptions): RunningApp {
       if (looks) configure();
       const problem = options.settings.write(settings);
       if (problem !== null) app.fail(problem);
+      redraw();
+    },
+    tryOn: (look) => {
+      tried = look;
+      configure();
       redraw();
     },
     kept: options.settings.kept,
@@ -617,6 +627,19 @@ export function createApp(options: AppOptions): RunningApp {
     if ((active() !== page || isEnter) && notice?.kind === "said" && feedback.notice() === notice)
       feedback.clear();
   }
+  /** Tells a sheet when another of its rows is marked, once for each. */
+  let lastMarked: string | null = null;
+  const noteMarked = () => {
+    const open = sheets.at(-1);
+    if (open?.sheet.kind !== "pick" || !open.sheet.marked) {
+      lastMarked = null;
+      return;
+    }
+    const key = rowsOf(open)[open.pick.mark ?? 0]?.key;
+    if (key === undefined || key === lastMarked) return;
+    lastMarked = key;
+    open.sheet.marked(key);
+  };
   const onEvent = (event: TerminalEvent) => {
     if (event.type === "key" || event.type === "mouse" || event.type === "paste") alerts.used();
     if (
@@ -645,6 +668,7 @@ export function createApp(options: AppOptions): RunningApp {
     ) {
       // The row under the bar went away a moment ago, and this key was meant for it.
     } else if (event.type !== "mouse") take(event);
+    noteMarked();
     redraw();
   };
   const offEvents = terminal.onEvent((event) => guard.run(() => onEvent(event)));

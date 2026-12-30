@@ -3,8 +3,10 @@
  * terminal's palette if it still means the same there and is as easy to see, otherwise it is ours.
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
+import { paletteColor, to256 } from "../term/color.ts";
+import { difference } from "./oklab.ts";
 import { exactOf, meaningOf, type Meaning, styleNumber } from "./screen/style.ts";
-import type { ChangeColors, Ink, Paper, QuietText } from "./types.ts";
+import type { ChangeColors, ColorSource, Ink, Paper, QuietText } from "./types.ts";
 
 /** What a style becomes for the terminal at hand. */
 export type Theme = (style: number) => CellStyle;
@@ -61,6 +63,9 @@ function hueOf([red, green, blue]: Rgb): number | null {
   return (sixth * 60 + 360) % 360;
 }
 
+/** Two states closer than this could be taken for one another. */
+const APART = 0.09;
+
 type Hue = "accent" | "working" | "done" | "needs" | "woke" | "failed" | "blue" | "orange";
 
 /** The range in which people still call a colour by its name, and T3's own shade of it. */
@@ -75,6 +80,8 @@ const HUES: Record<Hue, { slot: number; from: number; to: number; onDark: Rgb; o
   blue: { slot: 4, from: 0, to: -1, onDark: [81, 162, 255], onLight: [21, 93, 252] },
   orange: { slot: 3, from: 0, to: -1, onDark: [255, 137, 4], onLight: [245, 73, 0] },
 };
+/** What tells how a thread stands. These have to differ from each other whatever colours they come from. */
+const STATES: ReadonlyArray<Hue> = ["needs", "failed", "woke", "done", "working"];
 const CHANGES = {
   "red-green": { added: "done", removed: "failed" },
   "blue-orange": { added: "blue", removed: "orange" },
@@ -113,6 +120,7 @@ function mixedTheme(
   capabilities: Capabilities,
   changes: ChangeColors,
   quietness: QuietText,
+  source: ColorSource,
 ): Theme {
   const readable = (from: Rgb): Rgb => {
     let color = from;
@@ -121,22 +129,46 @@ function mixedTheme(
     return color;
   };
   const light = luminance(ground) > 0.4;
-  const hue = (name: Hue): Rgb => {
-    const { slot, from, to, onDark, onLight } = HUES[name];
-    const theirs = capabilities.palette?.[slot];
-    const angle = theirs ? hueOf(theirs) : null;
-    const same =
-      angle !== null &&
-      ((angle >= from && angle <= to) || (angle + 360 >= from && angle + 360 <= to));
-    return same &&
-      contrast(theirs!, ground) >= THEIRS_READABLE &&
-      saturation(theirs!) >= THEIRS_VIVID
-      ? theirs!
-      : readable(light ? onLight : onDark);
+  const theme = typeof source === "string" ? null : source[light ? "light" : "dark"];
+  const means = (color: Rgb, { from, to }: (typeof HUES)[Hue]) => {
+    const angle = hueOf(color);
+    const inside = (at: number) => at >= from && at <= to;
+    return angle !== null && (inside(angle) || inside(angle + 360));
   };
-  const colors = Object.fromEntries(
-    (Object.keys(HUES) as Array<Hue>).map((name) => [name, hue(name)]),
-  ) as Record<Hue, Rgb>;
+  /** Those that somebody else chose, the best one first. */
+  const offered = (name: Hue): ReadonlyArray<Rgb> => {
+    if (theme) return name === "failed" || name === "woke" ? theme[name].map(readable) : [];
+    const own = source === "terminal" ? capabilities.palette?.[HUES[name].slot] : undefined;
+    return own && contrast(own, ground) >= THEIRS_READABLE ? [own] : [];
+  };
+  const ours = (name: Hue) => readable(light ? HUES[name].onLight : HUES[name].onDark);
+  /** In 256 colours two shades can become the same one, so what counts is what the terminal shows. */
+  const seen = (color: Rgb) =>
+    capabilities.colors === "256" ? paletteColor(to256(color), null) : color;
+  const isApart = (color: Rgb, others: ReadonlyArray<Rgb>) =>
+    others.every((other) => difference(seen(color), seen(other)) >= APART);
+  const colors = {} as Record<Hue, Rgb>;
+  for (const name of Object.keys(HUES) as ReadonlyArray<Hue>) {
+    const others = STATES.includes(name)
+      ? STATES.filter((state) => state !== name).map((state) => colors[state] ?? ours(state))
+      : [];
+    colors[name] =
+      offered(name).find(
+        (color) =>
+          means(color, HUES[name]) && saturation(color) >= THEIRS_VIVID && isApart(color, others),
+      ) ?? ours(name);
+  }
+  if (theme) {
+    // An accent is often the green or purple of a state here. It gets paler until nobody takes it for one. Grey would be none, so then it is ours.
+    const accent = readable(theme.accent);
+    const states = STATES.map((state) => colors[state]);
+    for (let share = 0; share < 0.5; share += 0.05) {
+      const paler = mix(accent, text, share);
+      if (!isApart(paler, states)) continue;
+      colors.accent = paler;
+      break;
+    }
+  }
   const wanted = QUIETNESS[quietness];
   let { share }: { share: number } = wanted;
   while (share < wanted.most && contrast(mix(ground, text, share), ground) < wanted.readable)
@@ -188,12 +220,13 @@ export function createTheme(
   painted = false,
   changes: ChangeColors = "red-green",
   quietness: QuietText = "normal",
+  source: ColorSource = "terminal",
 ): Theme {
   const { background, colors, dark, foreground } = capabilities;
   const mixed =
     (colors === "true" || colors === "256") && foreground !== null && background !== null;
   const byMeaning = mixed
-    ? mixedTheme(foreground, background, capabilities, changes, quietness)
+    ? mixedTheme(foreground, background, capabilities, changes, quietness, source)
     : plainTheme(colors !== "none", changes, quietness);
   const theme: Theme = (style) => {
     const own = exactOf(style);
