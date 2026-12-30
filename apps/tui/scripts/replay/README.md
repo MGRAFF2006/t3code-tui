@@ -1,8 +1,8 @@
 # An agent for test servers
 
 It costs nothing and shows on a real T3 server what the dev replay agent of `apps/server` cannot: a finished plan, several
-approvals at once, agents that can be stopped, commands after `/`, requests for a secret, a turn that fails, suggested
-prompts. Each model of the provider "Replay for the terminal" is one scenario from [scenarios.ts](scenarios.ts); a new
+approvals at once, agents that can be stopped, commands after `/`, requests for a secret, a form of questions, a turn that
+fails, suggested prompts. Each model of the provider "Replay for the terminal" is one scenario from [scenarios.ts](scenarios.ts); a new
 one is a list of steps there. `/compact` works in all of them.
 
     scripts/replay/add ~/srv/NAME                                  # before the server starts, or restart it afterwards

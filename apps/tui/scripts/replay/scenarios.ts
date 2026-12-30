@@ -18,6 +18,12 @@ export type Step =
         readonly [text: string, status: "pending" | "in_progress" | "completed"]
       >;
     }
+  /** Questions as a JSON schema, one for each property. */
+  | {
+      readonly title: string;
+      readonly form: Readonly<Record<string, object>>;
+      readonly required: ReadonlyArray<string>;
+    }
   /** A tool of T3 itself, as a real agent would call it. */
   | { readonly tool: string; readonly input: Readonly<Record<string, unknown>> }
   | { readonly suggest: ReadonlyArray<string> }
@@ -183,6 +189,35 @@ export const SCENARIOS: ReadonlyArray<Scenario> = [
           },
         },
         { say: "The image is pushed." },
+      ],
+    ],
+  },
+  {
+    id: "form",
+    name: "Asks three things",
+    turns: [
+      [
+        { say: "Before I begin, three questions." },
+        {
+          title: "How should the scoreboard look?",
+          form: {
+            name: { type: "string", title: "Name", description: "What should it be called?" },
+            parts: {
+              type: "array",
+              title: "Parts",
+              description: "Which parts should it show?",
+              items: { type: "string", enum: ["Clock", "Penalties", "Next fight"] },
+            },
+            color: {
+              type: "string",
+              title: "Colour",
+              description: "Which colour, if it matters?",
+              enum: ["Blue", "White"],
+            },
+          },
+          required: ["name", "parts"],
+        },
+        { say: "Then I begin with that." },
       ],
     ],
   },

@@ -121,30 +121,28 @@ function player(sessionId: string, session: Session, signal: AbortSignal) {
       }),
     });
 
-  const allows = async (toolCallId: string, title: string, rawInput: object): Promise<boolean> => {
+  /** What T3 answers once the person did. null when the turn was stopped. */
+  const ask = async (method: string, params: object): Promise<unknown> => {
     asked += 1;
     const id = `ask-${asked}`;
     const answer = new Promise<unknown>((resolve) => waiting.set(id, resolve));
-    send({
-      id,
-      method: "session/request_permission",
-      params: {
-        sessionId,
-        toolCall: { toolCallId, kind: "execute", title, rawInput },
-        options: [
-          { optionId: "once", name: "Yes", kind: "allow_once" },
-          { optionId: "always", name: "Yes, for this session", kind: "allow_always" },
-          { optionId: "no", name: "No", kind: "reject_once" },
-        ],
-      },
-    });
+    send({ id, method, params: { sessionId, ...params } });
     const stopped = new Promise<null>((resolve) =>
       signal.addEventListener("abort", () => resolve(null)),
     );
-    const given = (await Promise.race([answer, stopped])) as {
-      readonly outcome?: { readonly optionId?: string };
-    } | null;
+    const given = await Promise.race([answer, stopped]);
     waiting.delete(id);
+    return given;
+  };
+  const allows = async (toolCallId: string, title: string, rawInput: object): Promise<boolean> => {
+    const given = (await ask("session/request_permission", {
+      toolCall: { toolCallId, kind: "execute", title, rawInput },
+      options: [
+        { optionId: "once", name: "Yes", kind: "allow_once" },
+        { optionId: "always", name: "Yes, for this session", kind: "allow_always" },
+        { optionId: "no", name: "No", kind: "reject_once" },
+      ],
+    })) as { readonly outcome?: { readonly optionId?: string } } | null;
     return given?.outcome?.optionId === "once" || given?.outcome?.optionId === "always";
   };
 
@@ -215,7 +213,16 @@ function player(sessionId: string, session: Session, signal: AbortSignal) {
           sessionUpdate: "plan",
           entries: step.tasks.map(([content, status]) => ({ content, status, priority: "medium" })),
         });
-      else if ("tool" in step) await tool(step.tool, step.input);
+      else if ("form" in step) {
+        const { form: properties, required, title } = step;
+        const given = await ask("session/elicitation", {
+          mode: "form",
+          message: title,
+          requestedSchema: { type: "object", properties, required },
+        });
+        // Said again, so that everybody can see what arrived here.
+        if (given !== null) await stream("agent_message_chunk", `I got ${JSON.stringify(given)}. `);
+      } else if ("tool" in step) await tool(step.tool, step.input);
       else if ("suggest" in step)
         update({
           sessionUpdate: "prompt_suggestions_update",
