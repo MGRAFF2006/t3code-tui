@@ -292,6 +292,21 @@ function answer(method: string, params: Fields): object {
       return { cleared };
     }
     case "skills/list":
+      return {
+        data: (params.cwds as ReadonlyArray<string>).map((cwd) => ({
+          cwd,
+          errors: [],
+          skills: [
+            {
+              name: "backup-check",
+              description: "Compares the snapshots here with those of the backup",
+              path: `${cwd}/.codex/skills/backup-check/SKILL.md`,
+              scope: "repo",
+              enabled: true,
+            },
+          ],
+        })),
+      };
     case "thread/list":
     case "mcpServerStatus/list":
     case "thread/backgroundTerminals/list":
