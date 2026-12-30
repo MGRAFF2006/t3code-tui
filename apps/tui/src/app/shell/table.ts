@@ -68,7 +68,7 @@ export function createTable(app: () => App, areas: ReadonlyArray<Area>): ActionT
       if (!action) return;
       const now = possible(app(), action);
       if (now === true) action.run(app());
-      else if (now !== false) app().fail(now);
+      else if (now !== false) app().refuse(action, now);
     },
   };
 }

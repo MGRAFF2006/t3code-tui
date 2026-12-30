@@ -106,7 +106,8 @@ const act = (
     const isHere = app.here();
     void withPull(app, (pull) => {
       const { details, ref } = pull.get();
-      if (!details || !isHere(`You went on, so nothing was done with #${ref.number}.`)) return;
+      if (!details || !isHere(`Nothing done with #${ref.number}, you had gone on. m has it again.`))
+        return;
       const can = options.can(details);
       if (can === true) options.run(app, pull);
       else app.fail(can === false ? "That is not possible here now." : can);

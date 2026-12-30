@@ -44,7 +44,7 @@ function rewind(app: App, desk: Desk, message: Message): void {
       app.fail("The thread cannot go back to this message.");
       return;
     }
-    if (!isHere("You went on, so the thread did not go back.")) return;
+    if (!isHere("Not rewound, you had gone on. ^K “Rewind” asks again.")) return;
     const { entries } = handle.get();
     const after = entries.slice(entries.findIndex(({ key }) => key === message.key) + 1);
     const yours = after.filter((entry) => entry.kind === "message" && isYours(entry)).length;

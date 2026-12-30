@@ -77,7 +77,7 @@ export async function begin(
     app.fail(started.message, again);
     return;
   }
-  if (isHere("The new thread is started.")) app.openThread(started.ref);
+  if (isHere("Started. The new thread is in the list.")) app.openThread(started.ref);
   await app.act(() => withThread(app, started.ref, link));
 }
 

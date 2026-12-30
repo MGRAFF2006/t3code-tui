@@ -60,7 +60,7 @@ it("asks nothing about going back once another thread is open, or something is w
   await test.play(GOLDEN);
   await test.answer();
   expect(test.app.isFree()).toBe(true);
-  expect(test.screen.text()).toContain("so the thread did not go back");
+  expect(test.screen.text()).toContain("Not rewound, you had gone on. ^K “Rewind” asks again.");
   await test.play(MEMBER, ...REWIND, "1 more thing");
   await test.answer();
   expect(test.app.isFree()).toBe(true);

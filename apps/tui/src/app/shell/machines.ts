@@ -6,7 +6,8 @@ export function followMachines(host: {
   readonly client: Pick<T3Client, "overview">;
   readonly pages: () => ReadonlyArray<Page>;
   readonly leave: (page: Page) => void;
-  readonly say: (text: string) => void;
+  /** A machine that was away is there again. */
+  readonly back: (label: string) => void;
   /** Said once nothing else stands there. */
   readonly whenQuiet: (text: string) => void;
   /** After each change of anything. */
@@ -35,7 +36,7 @@ export function followMachines(host: {
     leaveGone();
     for (const { environmentId, label, phase, notice } of overview.get().hosts) {
       if (phase === "reconnecting") lost.add(environmentId);
-      else if (phase === "connected" && lost.delete(environmentId)) host.say(`${label} is back.`);
+      else if (phase === "connected" && lost.delete(environmentId)) host.back(label);
       if (notice !== null && told.get(environmentId) !== notice) {
         told.set(environmentId, notice);
         host.whenQuiet(notice);

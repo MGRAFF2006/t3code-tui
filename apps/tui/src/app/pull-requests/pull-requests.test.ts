@@ -336,7 +336,7 @@ describe("an answer that comes late", () => {
     await test.play(PULLS, "<down>", "mmerge<enter>", "<up>");
     await test.letGo();
     expect(test.app.isFree()).toBe(true);
-    expect(test.screen.text()).toContain("so nothing was done with #");
+    expect(test.screen.text()).toContain("you had gone on. m has it again.");
   });
 
   it("starts work on the one that was marked then, and opens no thread over another place", async () => {

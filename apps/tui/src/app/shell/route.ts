@@ -32,7 +32,7 @@ function runKey(host: RouteHost, name: string, global: boolean): boolean {
   // Trying a machine again is no other place, and what is typed for it has to stay.
   if (global && found.action.id !== "app.goOn") app.closeSheets();
   if (found.possible === true) found.action.run(app, name);
-  else app.fail(found.possible);
+  else app.refuse(found.action, found.possible);
   return true;
 }
 

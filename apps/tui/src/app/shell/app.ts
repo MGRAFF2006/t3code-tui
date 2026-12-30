@@ -14,7 +14,7 @@ import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
 import { hide } from "../hiding.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
-import type { App, Clock, Page } from "../types.ts";
+import type { Action, App, Clock, Page } from "../types.ts";
 import { createActing } from "./acting.ts";
 import { createAfterFrame } from "./after-frame.ts";
 import { drawBottom, noticeRows } from "./bottom.ts";
@@ -92,6 +92,8 @@ export function createApp(options: AppOptions): RunningApp {
     }
     guard.run(() => works.begin(work));
   });
+  /** Why the last action could not run, while that stands there. */
+  let refusal: { readonly action: Action; readonly why: string } | null = null;
   /** What is on its way, the newest last. Its words stand there until it is done. */
   let running: ReadonlyArray<{ readonly words: string | (() => string) }> = [];
   let usedAt = clock.now();
@@ -213,6 +215,10 @@ export function createApp(options: AppOptions): RunningApp {
       if (!feedback.says(text)) return;
       feedback.clear();
       redraw();
+    },
+    refuse: (action, why) => {
+      app.fail(why);
+      refusal = { action, why };
     },
     fail: (text, retry, does = "tries again") =>
       feedback.show({ text, kind: "failed", run: retry ?? null, does }),
@@ -399,6 +405,11 @@ export function createApp(options: AppOptions): RunningApp {
     const full = top?.place === "full" && !inList;
     const before = top === stack.top() ? stack.before() : null;
     been.at(front);
+    if (refusal !== null) {
+      const isShown = feedback.says(refusal.why);
+      if (isShown && app.table.possible(refusal.action) !== refusal.why) feedback.clear();
+      if (feedback.notice() === null || !isShown) refusal = null;
+    }
     const bottom = noticeRows(feedback.notice(), width);
     const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
@@ -494,8 +505,13 @@ export function createApp(options: AppOptions): RunningApp {
     client,
     pages: stack.pages,
     leave: stack.leave,
-    say: (text) => {
-      if (!feedback.notice()) app.say(text);
+    back: (label) => {
+      const now = feedback.notice();
+      const text = `${label} is back.`;
+      if (!now) app.say(text);
+      // What failed only because it was away can be tried again now.
+      else if (now.kind === "failed" && now.text.includes(`${label} is not connected`))
+        feedback.show({ text, kind: "said", run: now.run, does: now.does });
     },
     whenQuiet: (text) => frames.whenQuiet(text),
     changed: () => {

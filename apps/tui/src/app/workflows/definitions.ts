@@ -288,7 +288,7 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
   const edit = async (name: string) => {
     const isHere = app.here();
     const found = await read(name);
-    if (!found.ok || !isHere(`You went on, so ${name} was not opened.`)) return;
+    if (!found.ok || !isHere(`${name} is not open, you had gone on. Enter opens it.`)) return;
     const mine = unsaved.look(name);
     const source = found.file?.source ?? null;
     const locked = cannotSave(app, host);
@@ -339,7 +339,8 @@ export function editDefinitions(app: App, host: Host, done: () => void): Definit
             return "Letters, digits, dashes, underscores and dots, such as release.ts.";
           const isHere = app.here();
           void read(name).then((found) => {
-            if (!found.ok || !isHere(`You went on, so ${name} was not opened.`)) return;
+            if (!found.ok || !isHere(`${name} is not begun, you had gone on. ^K “New workflow”.`))
+              return;
             if (found.file) void edit(name);
             else
               void write(
