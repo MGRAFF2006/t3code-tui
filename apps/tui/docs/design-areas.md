@@ -258,8 +258,8 @@ All of these belong to this terminal. The first value is the usual one.
 | **Pages:** Links to pull requests | here, in the browser | Links to files always open here; `b` and `m` lead elsewhere. |
 | Subagents and side chats | in place, beside | Beside from 160 columns only. |
 | Changes after a turn | stay closed, open beside | From 160 columns only, never while you write or read further up, and never with the keys. |
-| **Asking:** Ask before | ticks: deleting a thread, closing a terminal; archiving, unpinning | One row, the first two are ticked. Deleting several at once always asks. So does everything that is not in this list. |
-| `^Q` quits | at once, when pressed twice | Nothing is lost by quitting. `^C` always needs two. |
+| **Asking:** Ask before | ticks: deleting a thread, closing a terminal; archiving, unpinning | One row, the first two are ticked. Deleting several at once always asks. So does everything that is not in this list. A terminal asks whether something runs in it or not, because T3 can learn of it a minute late. |
+| `^Q` quits | at once, when pressed twice | Nothing is lost by quitting. `^C` always needs two. Chosen by its name in `^K` it never asks. |
 | **More:** Keys | a page of its own | See below. |
 | Broadcast mode | off, on | See below. |
 | Plain mode | off, on | See below. |
@@ -270,8 +270,12 @@ same place has it, a sheet names them: `n` leave it, `1` swap. Never changed: `E
 `^K`, `?`, and the answers to requests, so there is always a way back. Letters are only for actions without a cursor,
 the others need Ctrl or an F-key. Refused with the reason: Cmd, Alt, and Ctrl keys that arrive as another key (`^I`
 `^M` `^J` `^H`). What the shell is left with has to be a Ctrl key, and its hint line names the new one. Where an
-action works is fixed. The desktop's keys are not taken over, because half of them never reach a terminal. A broken
-file means the usual keys and one sentence.
+action works is fixed. The desktop's keys are not taken over, because half of them never reach a terminal. `f` finds an
+action by its name or its key. A swap is only offered where both can still be reached with what they get, and `x` also
+gives back the key of whoever had taken it. The rules hold for a file written by hand too: what breaks one is ignored
+and its row says `not usable`. A file that cannot be read means the usual settings and one sentence, and the first
+change keeps it as `settings.broken.json`. `t3-tui --usual-keys` starts without your keys and shows them on this page,
+until you change one there.
 
 **Broadcast mode.** Mail addresses, network addresses, keys and tokens show as `••••`, also in the shell, in titles
 and in the title of the terminal. The title line says `hidden` as long as it is on. It knows patterns, not every
@@ -289,8 +293,8 @@ Orca, not before.
 does not, each with one sentence, so that a search for it finds an answer: font and size (your terminal), language
 (not yet), rows closer or wider (a row is one line), effort as bars (words), wrapping code (always, nothing scrolls
 sideways), animations (none), HTML in answers (always the browser), what the thread details show (everything), what
-stands first in `^K` (what you used last), skills under `/` (always, and under `$`), merge method per repository (the
-last one is remembered), usage data (this program sends none).
+stands first in `^K` (what you used last), skills under `/` (always, and under `$`), merge method per repository (it
+asks each time), usage data (this program sends none).
 
 ## Agents, tools, secrets and what came before
 
