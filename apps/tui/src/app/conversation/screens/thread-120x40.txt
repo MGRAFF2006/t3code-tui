@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff   ^O options   ^J new line                     ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
 d                                     ddd c
    ddddddddddddddddddddddddddddddddd   dd c d ddddddddddddddddd                                                   ddddd

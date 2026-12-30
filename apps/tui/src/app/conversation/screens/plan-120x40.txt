@@ -41,7 +41,7 @@
  scoreboard  Plan Ready  fix/golden-score │ ❯ Tab to say what to change
  1 2 answer   Tab say what to change   Esc read                                                              ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
    ddddddddddddddddddddddddddddddddd   dd c

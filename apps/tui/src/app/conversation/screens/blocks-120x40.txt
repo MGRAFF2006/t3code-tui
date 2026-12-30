@@ -41,7 +41,7 @@
  scoreboard  fix/golden-score             │ ❯ member
  Enter older   ↑↓ older, newer   Tab read here   Esc back                                               ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 d                                     ddd c
    ddddddddddddddddddddddddddddddddd   dd c

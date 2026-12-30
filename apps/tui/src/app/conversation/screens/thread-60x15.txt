@@ -16,7 +16,7 @@
  ❯ Zeig die Restzeit auch auf dem großen Display
  Enter queue   ^S steer   ^C^C stop   Esc read   ^D diff
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
 
 
 

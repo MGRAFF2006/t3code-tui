@@ -41,7 +41,7 @@
  scoreboard  Pending Approval  fix/golde… │ ❯ Tab to decline and say what to do instead
  y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
    ddddddddddddddddddddddddddddddddd   dd c

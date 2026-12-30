@@ -41,7 +41,7 @@
  scoreboard  Awaiting Input  fix/golden-… │ ❯ Tab to type your answer
  1 2 3 answer   Tab type an answer   ^C^C stop   ←→ questions   x dismiss   Esc read                         ? all keys
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa    dd c
    ddddddddddddddddddddddddddddddddd   dd c

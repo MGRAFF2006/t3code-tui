@@ -41,7 +41,7 @@
  scoreboard  Pending Approval  fix/golde… │ ❯ Not on the backup host. Test it with the copy in ~/homelab/test first.
  Enter decline and send   ^S queue   Tab back to the request   ^C^C stop   ^D diff   ^O options         ^K all commands
 ------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeedd
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd          eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 de aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
    ddddddddddddddddddddddddddddddddd   dd c

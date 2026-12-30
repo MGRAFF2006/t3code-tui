@@ -51,7 +51,7 @@
  scoreboard  fix/golden-score                           │                  ❯ A new message starts the queue again too
  ^R resume   Enter send now   e edit   x remove   c copy   Tab write   Esc threads   a open all   n p your messages                                                                          ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeedd
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   dddddddddd                                         eeeeeeeeeeddd
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 d                                   dddddddddd      ddd c
    ddddddddddddddddddddddddddddddd  dddddddddd       dd c

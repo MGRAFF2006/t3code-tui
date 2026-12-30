@@ -16,7 +16,7 @@
  ❯ A new message starts the queue again too
  ^R resume   Enter send now   Esc threads        ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
 
 
 

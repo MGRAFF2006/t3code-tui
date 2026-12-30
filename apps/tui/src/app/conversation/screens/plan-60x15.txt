@@ -16,7 +16,7 @@
  ❯ Tab to say what to change
  1 2 answer   Esc read                           ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
 
  d aaaaaaaaaaaaaaa                                    ccccc
 

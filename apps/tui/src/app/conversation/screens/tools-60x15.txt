@@ -16,7 +16,7 @@
  ❯ Ask anything. @ files, $ skills, / commands
  ↑↓ move   Enter open   c copy   Esc threads     ? all keys
 ------------------------------------------------------------
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbbcc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa      bbbbbbbbbbccc
 d    cccccccc                                          cccc
      cccccccc                                          cccc
      cccccccc                                          cccc
