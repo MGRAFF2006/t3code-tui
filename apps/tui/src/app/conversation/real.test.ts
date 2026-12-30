@@ -391,8 +391,10 @@ it("says where a thread went, opens it there and sends nothing here", async () =
   await test.play("go on", "<enter>");
   await test.pass(100);
   expect(test.screen.text()).toContain("Nothing was sent, because this thread is on nas now.");
+  expect(test.screen.text()).toContain("^R opens it there.");
+  expect(test.screen.text()).not.toContain("tries again");
   expect(test.screen.text()).toContain("❯ go on");
-  await test.play("<ctrl+s>", "<ctrl+u>", "<enter>");
+  await test.play("<ctrl+s>", "<ctrl+r>");
   await test.pass(100);
   expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
   expect(test.app.page().thread!()).toEqual(there);
