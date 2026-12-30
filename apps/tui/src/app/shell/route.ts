@@ -95,7 +95,15 @@ function asEnter(host: RouteHost, event: KeyEvent): KeyEvent {
 export function route(host: RouteHost, event: TerminalEvent): void {
   const { shell } = host.app.page();
   if (shell?.typing() === true && host.sheet() === null) {
-    if (event.type === "key" && host.feedback.notice()?.kind !== "said") host.feedback.clear();
+    if (event.type === "key") {
+      if (host.feedback.notice()?.kind !== "said") host.feedback.clear();
+      // Marked text is copied as everywhere. The next key takes the mark away, so that Ctrl+C is the shell's again.
+      const text = host.takeSelection();
+      if (text !== null && nameOf(event) === "ctrl+c") {
+        host.copy(text);
+        return;
+      }
+    }
     if (shell.send(event)) return;
   }
   if (event.type === "key") {

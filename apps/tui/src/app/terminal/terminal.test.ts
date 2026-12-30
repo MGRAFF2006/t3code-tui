@@ -117,6 +117,31 @@ describe("terminal", () => {
     expect(hints(test)).toContain("b open link");
   });
 
+  it("copies text marked with the mouse, and then Ctrl+C is the shell's again", async () => {
+    const test = await open();
+    await test.send(mouse("press", 0, 3));
+    await test.send(mouse("drag", 5, 3));
+    await test.send(mouse("release", 5, 3));
+    await test.play("<ctrl+c>");
+    expect(test.screen.copied.at(-1)).toBe("Local:");
+    await test.play("<ctrl+c>");
+    await shows(test, "^C");
+    expect(test.screen.copied).toHaveLength(1);
+  });
+
+  it("says that nothing reaches the shell while the machine is away", async () => {
+    const test = await open();
+    const { ref } = test.app.overview().threads.find((row) => row.title.startsWith("Golden"))!;
+    test.client.fake.disconnect(ref.environmentId);
+    await test.pass(0);
+    expect(test.screen.row(0)).toMatch(/connecting|not connected/u);
+    await test.play("x");
+    expect(test.screen.text()).toContain("nothing reaches the shell");
+    test.client.fake.reconnect(ref.environmentId);
+    await test.play("back");
+    await shows(test, "back");
+  });
+
   it("scrolls back with the wheel and comes back when somebody types", async () => {
     const test = await open();
     for (let i = 0; i < 20; i++) await test.play("ls<enter>");

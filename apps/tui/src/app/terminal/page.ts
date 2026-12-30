@@ -122,9 +122,13 @@ export function createTerminalPage(
       { ...(action && { action }), onEnd: () => goOn(`${label()} ended.`) },
     );
 
-  const away = () => {
+  /** Why nothing gets through to the machine, or null when it does. */
+  const away = (): string | null => {
     const host = app.overview().hosts.find((each) => each.environmentId === ref.environmentId);
-    return host !== undefined && host.phase !== "connected";
+    if (host === undefined || host.phase === "connected") return null;
+    return host.phase === "connecting" || host.phase === "reconnecting"
+      ? "connecting"
+      : "not connected";
   };
 
   const send = (event: TerminalEvent): boolean => {
@@ -138,9 +142,15 @@ export function createTerminalPage(
           : event.type === "paste"
             ? screen.paste(event.text)
             : "";
-    if (data === "" || shell === null) return event.type === "key" || event.type === "paste";
-    if (away()) {
-      app.fail("The machine is not connected. The shell goes on, but nothing reaches it now.");
+    if ((data === "" && away() === null) || shell === null)
+      return event.type === "key" || event.type === "paste";
+    if (away() !== null) {
+      // Nothing else can be reached now, so this key is ours for the moment.
+      if (event.type === "key" && nameOf(event) === "ctrl+r") return false;
+      app.fail(
+        "The machine is not connected, so nothing reaches the shell. It goes on there.",
+        () => app.client.retry(ref.environmentId),
+      );
       return true;
     }
     screen?.scrollToEnd();
@@ -179,7 +189,9 @@ export function createTerminalPage(
     const problem = shell.problem();
     if (screen === null) {
       const slow = app.clock.now() - asked >= LOADING_AFTER_MS;
-      const words = problem ?? (away() ? "The machine is not connected." : slow ? "Loading" : "");
+      const words =
+        problem ??
+        (away() === "not connected" ? "The machine is not connected." : slow ? "Loading" : "");
       surface.text(3, 1, words, problem === null ? QUIET : { ink: "failed" }, surface.width - 4);
       if (!slow) app.clock.later(LOADING_AFTER_MS, () => app.redraw("data"));
       return { above: 0, below: 0 };
@@ -242,8 +254,8 @@ export function createTerminalPage(
       text: plain && of !== "" ? `Terminal ${of}` : name,
       more: [
         quiet([plain ? "" : of, thread?.projectTitle, thread?.branch].filter(Boolean).join(", ")),
-        ...(away() ? [inked("   not connected", "woke")] : []),
-        ...(isShared && !away()
+        ...(away() ? [inked(`   ${away()}`, "woke")] : []),
+        ...(isShared && away() === null
           ? [quiet(`   ${size.columns}x${size.rows}, as small as the smallest viewer`)]
           : []),
       ],
@@ -261,6 +273,7 @@ export function createTerminalPage(
       ];
     return [
       "page.back",
+      ...(away() === null ? [] : ["app.goOn"]),
       { id: "page.enter", label: "type in it" },
       { keys: "PgUp", label: "scroll" },
       "page.copy",
@@ -296,7 +309,10 @@ export function createTerminalPage(
           ? ["terminal:find", "terminal"]
           : ["terminal:read", "terminal", "read"],
     marked: () => ["terminal"],
-    status: () => ({ left: [bold("Find"), quiet(`  ${find.words()}`)], right: [] }),
+    status: () => ({
+      left: find.line() ? [bold("Find"), quiet(`  ${find.words()}`)] : [],
+      right: [],
+    }),
     line: () => {
       const state = find.line();
       return state === null
@@ -407,7 +423,7 @@ export function createTerminalPage(
   /** Programs that want to know whether somebody looks. */
   const report = (focused: boolean) => {
     const data = emulator()?.focus(focused) ?? "";
-    if (data !== "" && !away()) shell?.terminal.write(data);
+    if (data !== "" && away() === null) shell?.terminal.write(data);
   };
   remember(app, ref, id);
   return page;
