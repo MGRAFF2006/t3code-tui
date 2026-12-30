@@ -2,7 +2,7 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { VoicePlace } from "../../client/areas/voice/types.ts";
 import type { App } from "../types.ts";
-import { choices, choose, goesTo, goesUp, voiceOf } from "./kept.ts";
+import { CHANGED_LATER, choices, choose, forWhich, goesUp, voiceOf } from "./kept.ts";
 import { whenKnown } from "./known.ts";
 import { pickModel } from "./models.ts";
 import { play, type Playing } from "./player.ts";
@@ -23,8 +23,8 @@ export function pickReader(app: App, environmentId: EnvironmentId, then: () => v
   };
   app.open({
     kind: "pick",
-    title: "Where are answers turned into speech?",
-    placeholder: "The text of the answer goes there, and nowhere else",
+    title: `Where do answers${forWhich(app, environmentId)} go to be read?`,
+    placeholder: CHANGED_LATER,
     enter: "take it",
     rows: (query) =>
       voice
@@ -66,23 +66,23 @@ export function readAloud(app: App, environmentId: EnvironmentId, markdown: stri
       pickReader(app, environmentId, () => readAloud(app, environmentId, markdown));
       return;
     }
-    const now = play(
-      app.client.speak(environmentId, {
-        markdown,
-        place: place.id,
-        model: chosen.model,
-        voice: chosen.voice,
-        speed,
-        language,
-        skipCode,
-      }),
-    );
+    const speaking = app.client.speak(environmentId, {
+      markdown,
+      place: place.id,
+      model: chosen.model,
+      voice: chosen.voice,
+      speed,
+      language,
+      skipCode,
+    });
+    const now = play(speaking);
+    const who = place.goes.provider ?? place.goes.host;
+    const words = () =>
+      `${speaking.get().state === "preparing" ? `${who} turns it into speech` : "Reading aloud"}   ^C stops`;
     playing.set(app, now);
-    void app
-      .busy(`Reading aloud, ${goesTo(place, "to sound")}   ^C stops`, now.over)
-      .then((problem) => {
-        if (playing.get(app) === now) playing.delete(app);
-        if (problem !== null) app.fail(problem);
-      });
+    void app.busy(words, now.over).then((problem) => {
+      if (playing.get(app) === now) playing.delete(app);
+      if (problem !== null) app.fail(problem);
+    });
   });
 }

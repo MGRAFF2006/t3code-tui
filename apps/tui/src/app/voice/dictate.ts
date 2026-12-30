@@ -6,14 +6,25 @@ import type { Transcription, VoicePlace } from "../../client/areas/voice/types.t
 import { removeFile } from "../../client/files.ts";
 import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
-import type { App, Dictation } from "../types.ts";
-import { choices, choose, chosenPlace, goesTo, goesUp, voiceOf } from "./kept.ts";
+import type { App, Dictation, Sheet } from "../types.ts";
+import {
+  CHANGED_LATER,
+  choices,
+  choose,
+  chosenPlace,
+  goesTo,
+  forWhich,
+  goesUp,
+  voiceOf,
+} from "./kept.ts";
 import { whenKnown } from "./known.ts";
 import { pickModel } from "./models.ts";
 import { LONGEST_MS, RECORD_PROGRAMS, type Recording, startRecording } from "./recorder.ts";
 
 const TICK_MS = 200;
 const SILENT_MS = 3_000;
+/** So long nobody saw the line: a window too small, another question above it, a page that could not be drawn. */
+const UNSEEN_MS = 1_500;
 const BARS = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
 
 interface Taken {
@@ -53,8 +64,8 @@ export function pickPlace(
   const now = choices(app).dictate[target.environmentId];
   app.open({
     kind: "pick",
-    title: "Where is what you say turned into text?",
-    placeholder: "Your voice goes there, and nowhere else",
+    title: `Where does what you say${forWhich(app, target.environmentId)} go?`,
+    placeholder: CHANGED_LATER,
     enter: "take it",
     rows: (query) =>
       voice
@@ -167,13 +178,32 @@ async function record(app: App, target: Dictation, place: VoicePlace): Promise<v
   const write = () => over(() => writeDown(app, taken));
   // After five minutes, or when the microphone was unplugged. What was said is not lost.
   finish = () => {
-    app.closeSheets();
     write();
+    app.closeSheet(sheet);
   };
   let stopTick = () => {};
+  /** Nothing is recorded that nobody can see. What was said until then waits, and is not sent by itself. */
+  const breakOff = (why: string) =>
+    over(() => {
+      state.left = taken;
+      // A question that came above it stays.
+      app.closeSheet(sheet);
+      app.whenQuiet(`The recording ended because ${why}. “Dictate” goes on with it.`);
+    });
+  let seenAt = app.clock.now();
+  const isThere = () =>
+    app
+      .overview()
+      .hosts.some(
+        ({ environmentId, phase }) =>
+          environmentId === target.environmentId && phase === "connected",
+      );
   const tick = () => {
-    app.redraw("data");
+    // First of all, so that nothing below can end the watching.
     stopTick = app.clock.later(TICK_MS, tick);
+    if (app.clock.now() - seenAt > UNSEEN_MS) breakOff("it was out of sight");
+    else if (!isThere()) breakOff(`${place.goes.host} is not connected`);
+    else app.redraw("data");
   };
   tick();
   app.mark("● Recording");
@@ -182,9 +212,10 @@ async function record(app: App, target: Dictation, place: VoicePlace): Promise<v
     quiet("  "),
     inked(barOf(recording.level()), "failed"),
   ];
-  app.open({
+  const sheet: Sheet = {
     kind: "choose",
     get title() {
+      seenAt = app.clock.now();
       return title();
     },
     text: () => {
@@ -211,7 +242,8 @@ async function record(app: App, target: Dictation, place: VoicePlace): Promise<v
     ],
     // Esc goes back and throws nothing away.
     closed: () => queueMicrotask(write),
-  });
+  };
+  app.open(sheet);
 }
 
 function writeDown(app: App, taken: Taken): void {

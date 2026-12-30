@@ -55,8 +55,13 @@ const text = (test: TestApp) => () => {
 it("asks where the voice goes first, shows that it records, and writes what was said without sending it", async () => {
   microphone(SOUND);
   const { test, transcribe, files } = open();
+  const [, laptop] = test.app.overview().hosts;
+  test.client.fake.reconnect(laptop!.environmentId);
+  await test.pass(100);
   await begin(test);
   expect(test.screen.text()).toContain("To homelab-dev, turned into text there");
+  expect(test.screen.text()).toContain("Where does what you say on homelab-dev go?");
+  expect(test.screen.text()).toContain("“Speech settings” in ^K changes it");
   expect(test.screen.text()).toMatch(/To OpenAI in the cloud +on the account of your key/u);
   expect(files()).toEqual([]);
   await test.play("<enter>");
@@ -124,7 +129,7 @@ it("reads an answer aloud after the question where it goes, and ^C stops that be
 
   speaker("cat > /dev/null; sleep 60");
   await test.play("<ctrl+k>read aloud<enter>");
-  await expect.poll(text(test)).toContain("Reading aloud, to ElevenLabs in the cloud   ^C stops");
+  await expect.poll(text(test)).toContain("Reading aloud   ^C stops");
   await test.play("<ctrl+c>");
   await expect.poll(text(test)).not.toContain("Reading aloud");
   expect(test.screen.text()).not.toContain("^C again");
@@ -144,4 +149,47 @@ it("says in the settings what it said before the first time, and keeps one's own
     { term: "Ippon", aliases: [] },
     { term: "JCH", aliases: ["J C H"] },
   ]);
+});
+
+it.each([
+  [
+    "the window gets too small",
+    (test: TestApp) => test.screen.resize(20, 5),
+    "it was out of sight",
+  ],
+  [
+    "another question stands above it",
+    (test: TestApp) =>
+      test.app.open({
+        kind: "choose",
+        title: "Another",
+        answers: [{ key: "n", label: "No", run: () => {} }],
+      }),
+    "it was out of sight",
+  ],
+  [
+    "the machine goes away",
+    (test: TestApp) => test.client.fake.disconnect(test.app.overview().hosts[0]!.environmentId),
+    "is not connected",
+  ],
+])("ends the recording when %s, and sends nothing by itself", async (what, happens, why) => {
+  microphone(SOUND);
+  const { test, transcribe, files } = open();
+  await begin(test);
+  await test.play("<enter>");
+  await expect.poll(text(test)).toContain("● Recording");
+  happens(test);
+  for (let step = 0; step < 12; step += 1) await test.pass(200);
+  const [file] = files();
+  const { size } = NodeFS.statSync(file!);
+  test.screen.resize(120, 40);
+  await test.pass(100);
+  expect(test.screen.text()).not.toContain("● Recording");
+  // It is still there to be answered.
+  if (test.screen.text().includes("Another")) await test.play("n");
+  else expect(what).not.toContain("question");
+  await test.pass(100);
+  expect(test.screen.text()).toContain(why);
+  expect(transcribe).not.toHaveBeenCalled();
+  expect(NodeFS.statSync(file!).size).toBe(size);
 });

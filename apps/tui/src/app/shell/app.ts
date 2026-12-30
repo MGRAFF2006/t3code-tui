@@ -227,6 +227,15 @@ export function createApp(options: AppOptions): RunningApp {
       sheets = [...sheets.slice(0, 1), openSheet(sheet)];
       redraw();
     },
+    closeSheet: (sheet: Sheet) => {
+      // A question with answers is opened as an heir of the one that was given.
+      const isIt = ({ sheet: open }: OpenSheet) =>
+        open === sheet || Object.getPrototypeOf(open) === sheet;
+      if (!sheets.some(isIt)) return;
+      sheets = sheets.filter((each) => !isIt(each));
+      sheet.closed?.();
+      redraw();
+    },
     closeSheets: () => {
       const closed = sheets;
       sheets = [];

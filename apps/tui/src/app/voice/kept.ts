@@ -7,6 +7,7 @@ import type {
   VoiceWord,
 } from "../../client/areas/voice/types.ts";
 import { keptOpen } from "../kept-open.ts";
+import { connectedHosts } from "../machine-list.ts";
 import type { App } from "../types.ts";
 
 export const voiceOf = keptOpen((app, environmentId) => app.client.voice(environmentId));
@@ -71,3 +72,11 @@ export const goesTo = ({ goes }: Pick<VoicePlace, "goes">, direction: VoiceDirec
     : `to ${goes.provider} in the cloud`;
 /** `To homelab-dev, turned into text there`, as a row. */
 export const goesUp = (...of: Parameters<typeof goesTo>): string => `T${goesTo(...of).slice(1)}`;
+
+/** With several machines a question says for which one the answer holds. */
+export const forWhich = (app: App, id: EnvironmentId): string => {
+  const hosts = connectedHosts(app);
+  const host = hosts.find(({ environmentId }) => environmentId === id);
+  return hosts.length > 1 && host ? ` on ${host.label}` : "";
+};
+export const CHANGED_LATER = "Nowhere else. “Speech settings” in ^K changes it";

@@ -371,6 +371,8 @@ export interface App {
   readonly leave: (page: Page) => void;
 
   readonly open: (sheet: Sheet) => void;
+  /** Only this one, wherever it stands by then. */
+  readonly closeSheet: (sheet: Sheet) => void;
   readonly closeSheets: () => void;
   /** No sheet is open. */
   readonly isFree: () => boolean;
