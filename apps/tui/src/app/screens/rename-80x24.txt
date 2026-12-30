@@ -12,7 +12,7 @@
    Move member list to server rendering                     judo-club-site   2h
  ○ Refactor the alert rules               Offline           homelab          1d
 
-   Working 0
+   Working, nothing known of laptop
 
  ▸ Snoozed 1   ▸ Settled 61
 
@@ -37,7 +37,7 @@ eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbbbbbbbbbb   bb
  g bbbbbbbbbbbbbbbbbbbbbbbb               bbbbbbb           bbbbbbb          bb
 
-   bbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
  bbbbbbbbbbb   bbbbbbbbbbbb
 

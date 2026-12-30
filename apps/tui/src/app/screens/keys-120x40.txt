@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │   Case        Before   After
                                           │   ──────────────────────────
-   Working 0                              │   1 pause      0.9 s    0 ms
+   Working, nothing known of laptop       │   1 pause      0.9 s    0 ms
                                           │   12 pauses   10.7 s    0 ms
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │   All 48 tests pass.
@@ -53,7 +53,7 @@ b                                     bbb d   bb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  g bbbbbbbbbbbbbbbbbbbbbbbb            bb d   aaaa        aaaaaa   aaaaa
                                           d   dddddddddddddddddddddddddd
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d

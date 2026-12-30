@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   real run against the backup host.
  ○ Refactor the alert rules            1d │
                                           │ ! Pending Approval  Run this command? ────────────────────────── ↑ 20 above
-   Working 0                              │   step 21 --quiet && \
+   Working, nothing known of laptop       │   step 21 --quiet && \
                                           │   step 22 --quiet && \
  ▸ Snoozed 1   ▸ Settled 61               │   step 23 --quiet && \
                                           │   step 24 --quiet && \
@@ -53,7 +53,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d eeeeeeeeeeeeeeeeee                    dddddddddddddddddddddddddd bbbbbbbbbb
-   bbbbbbbbb                              d   aaaaaaaaaaaaaaaaaaaa
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa
  bbbbbbbbbbb   bbbbbbbbbbbb               d   aaaaaaaaaaaaaaaaaaaa
                                           d   aaaaaaaaaaaaaaaaaaaa

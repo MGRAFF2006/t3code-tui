@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │                    The drift came from restarting the interval on every resume. Each restart dropped the part of a second
                                                         │                    that had already passed.
-   Working 0                                            │
+   Working, nothing known of laptop                     │
                                                         │                    - `Timer` now stores the deadline and derives the rest from it.
  ▸ Snoozed 1   ▸ Settled 61                             │                    - Pausing keeps the exact remainder in milliseconds.
                                                         │
@@ -63,7 +63,7 @@ b                                   bbbbbbbbbb      bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
-   bbbbbbbbb                                            d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
                                                         d                    bbggggggg                aaaaaaaa
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bb
                                                         d

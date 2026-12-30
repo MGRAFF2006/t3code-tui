@@ -12,7 +12,7 @@
    Move member list to server r…   2h │                                                                          │   16
  ○ Refactor the alert rules        1d │                                                                          │   17   export function remaining(timer: Timer, now: number) {
                                       │                                                                          │   17 -   return timer.left;
-   Working 0                          │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
+   Working, nothing known of laptop   │                                                                          │   18 +   return timer.pausedAt === null ? timer.deadline - now : timer.deadline -
                                       │                                                                          │      ↪ timer.pausedAt;
  ▸ Snoozed 1   ▸ Settled 61           │                                                                          │   19   }
                                       │                                                                          │   20
@@ -63,7 +63,7 @@ b                                 bbb d                                         
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          dbbbbbbbb
  i bbbbbbbbbbbbbbbbbbbbbbbb        bb d                                                                          dbbbbbbbb
                                       d                                                                          dbbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-   bbbbbbbbb                          d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   d                                                                          dbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
                                       d                                                                          dbbbbbboonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
  bbbbbbbbbbb   bbbbbbbbbbbb           d                                                                          dbbbbbbbb
                                       d                                                                          dbbbbbbbb

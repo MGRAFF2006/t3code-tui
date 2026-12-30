@@ -12,7 +12,7 @@
    Move member list to server r…   2h │                                                                          │   14 +   schedule(timer.deadline);
  ○ Refactor the alert rules        1d │   Closes #12.                                                            │      │ kanako                                                                     3h
                                       │                                                                          │      │ Please say in the name that this is a point in time.
-   Working 0                          │   💙 1                                                                   │   15   }
+   Working, nothing known of laptop   │   💙 1                                                                   │   15   }
                                       │                                                                          │   16
  ▸ Snoozed 1   ▸ Settled 61           │ ▾ 2 checks, 1 running                                                    │   17   export function remaining(timer: Timer, now: number) {
                                       │   ● test   48 tests, required                                            │   17 -   return timer.left;
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d                                                                          dbbbbbbooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
  j bbbbbbbbbbbbbbbbbbbbbbbb        bb d                                                                          d      b aaaaaa                                                                     bb
                                       d                                                                          d      b
-   bbbbbbbbb                          d   bbbb                                                                   dbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   d   bbbb                                                                   dbbbbbbbb
                                       d                                                                          dbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb           d b bbbbbbbbbbqqqqqqqqq                                                    dbbbbbbbb
                                       d   q     bbbbbbbbbbbbbbbbbbbbb                                            dbbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm

@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Worktree location                                                   empty
  ○ Refactor the alert rules            1d │
                                           │   Threads
-   Working 0                              │   Auto-settle merged threads                                             on
+   Working, nothing known of laptop       │   Auto-settle merged threads                                             on
                                           │   Auto-settle inactive threads                                       7 days
  ▸ Snoozed 1   ▸ Settled 61               │   Keep threads with a PR                                                off
                                           │   Snooze times                         [object Object],[object Object],[ob…
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  h bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d   bbbbbbb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d

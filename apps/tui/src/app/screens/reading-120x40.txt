@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │ ❯ The golden score timer loses about a second every time the referee  20:29
                                           │   pauses. Find out why and fix it.
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │   New since you left, 30m ago ─────────────────────────────────────────────
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │ ▸ Worked for 16s                                                      20:29
@@ -53,7 +53,7 @@ b                                     bbb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbb
                                           d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d   aaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d b bbbbbbbbbbbbbb                                                      bbbbb

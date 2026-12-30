@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │
  ○ Refactor the alert rules         homelab          1d │                    Enter opens the marked thread
                                                         │                    ^N    starts a new one
-   Working 0                                            │                    ^K    finds threads and commands
+   Working, nothing known of laptop                     │                    ^K    finds threads and commands
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                    aaaaabbbbbbbbbbbbbbbbbbbbbbbb
                                                         d                    aabbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                                            d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d

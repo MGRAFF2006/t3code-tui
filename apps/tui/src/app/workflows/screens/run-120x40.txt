@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Steps
  ○ Refactor the alert rules            1d │ ✓ Read the issue                                                     3m 00s
                                           │   The timer starts again on every resume.
-   Working 0                              │ ✓ Plan                                                               3m 00s
+   Working, nothing known of laptop       │ ✓ Plan                                                               3m 00s
                                           │ ✓ Write the change                                           thread  3m 00s
  ▸ Snoozed 1   ▸ Settled 61               │ ● Test                                                              11m 00s
                                           │
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   aaaaa
  h bbbbbbbbbbbbbbbbbbbbbbbb            bb d k                                                                    bbbbbb
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                              d k                                                                    bbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d k                                                                    bbbbbb
                                           d k                                                            bbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d l                                                                   bbbbbbb
                                           d
