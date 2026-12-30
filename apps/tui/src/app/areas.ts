@@ -1,6 +1,7 @@
 /** Every area of the program, one line each. The order is that of Ctrl+K. */
 import type { Area } from "./types.ts";
 import { aboutActions } from "./about/actions.ts";
+import { accountActions } from "./accounts/actions.ts";
 import { browserActions } from "./browser/actions.ts";
 import { checkpointActions } from "./checkpoints/actions.ts";
 import { connectActions } from "./connect/actions.ts";
@@ -73,6 +74,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: workflowActions },
   { actions: providerActions },
   { actions: toolActions },
+  { actions: accountActions },
   { actions: earlierActions },
   { actions: usageActions },
   { actions: yearActions },

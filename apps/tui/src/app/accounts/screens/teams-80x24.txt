@@ -1,0 +1,61 @@
+80x24, cursor 3,22
+--------------------------------------------------------------------------------
+ Linear judo-club   homelab-dev                                   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Account
+   Signed in as                                              Someone, judo-club
+   Another account
+
+   What each project reads
+   scoreboard                                                               SCO
+   judo-club-site                                                       nothing
+
+   Disconnect judo-club
+
+
+
+
+
+ What scoreboard reads from Linear judo-club ───────────────────────────────────
+▎  ✓ SCO  Scoreboard  gets the issues of agents
+     WEB  Website
+     Read SCO
+
+──────────────────────────────────────────────────────────────────────── 3 of 3
+ ❯ A team
+ Enter tick   ↑↓ move   Esc back                                ^K all commands
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                   ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbb
+
+
+
+   bbbbbbbbbbbbbbbbbbbbbbb
+
+   bbbbbbbbbbbbbb                                                       bbbbbbb
+
+
+
+
+
+
+
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddddddddddddddddddddddd
+effffggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffffffffffffffffffffffffffff
+
+     aaaaaaaa
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbb
+ i bbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbb                                aabbbbbbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  quiet on marked
+i  accent bold

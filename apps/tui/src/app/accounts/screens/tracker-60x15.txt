@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ Linear judo-club                             2 need you ^G
+   Account
+   Signed in as                          Someone, judo-club
+   Another account
+
+   What each project reads
+▎  scoreboard                                           SCO
+   judo-club-site                                   nothing
+
+   Disconnect judo-club
+
+
+─────────────────────────────────────────── 1 of 2 projects
+ Issues of agents go to SCO, Scoreboard.
+ ↑↓ move   Enter choose teams   Esc back         ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
+   ccccccc
+
+
+
+   ccccccccccccccccccccccc
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+   cccccccccccccc                                   ccccccc
+
+
+
+
+fffffffffffffffffffffffffffffffffffffffffff ccccccccccccccc
+
+ aaccccc   aaaaaccccccccccccc   aaaccccc         accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  text on marked
+f  rule

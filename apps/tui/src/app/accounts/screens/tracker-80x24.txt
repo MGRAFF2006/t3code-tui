@@ -1,0 +1,58 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Linear judo-club   homelab-dev                                   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Account
+   Signed in as                                              Someone, judo-club
+   Another account
+
+   What each project reads
+▎  scoreboard                                                               SCO
+   judo-club-site                                                       nothing
+
+   Disconnect judo-club
+
+
+
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────── 1 of 2 projects
+ Issues of agents go to SCO, Scoreboard.
+ ↑↓ move   Enter choose teams   x disconnect   f filter   Esc back   ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                   ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbb
+
+
+
+   bbbbbbbbbbbbbbbbbbbbbbb
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+   bbbbbbbbbbbbbb                                                       bbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbb
+
+ aabbbbb   aaaaabbbbbbbbbbbbb   abbbbbbbbbbb   abbbbbbb   aaabbbbb   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked

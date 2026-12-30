@@ -1,0 +1,40 @@
+60x15, no cursor
+------------------------------------------------------------
+ GitHub                                       2 need you ^G
+   github.com
+   Account                            someone, as gh has it
+   Used by T3                                           yes
+
+   Exceptions
+▎  judo-club, all of it                           judo-club
+   Add exception
+
+   What counts first
+   Token                                               none
+   ↓ 4 more
+─────────────────────────────────────────────── 1 exception
+ For every repository of judo-club, unless one has its own.
+ ↑↓ move   Enter change   Esc back               ? all keys
+------------------------------------------------------------
+ aaaaaa                                       bbbbbbbbbbccc
+   cccccccccc
+
+
+
+   cccccccccc
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+
+   ccccccccccccccccc
+
+   cccccccc
+fffffffffffffffffffffffffffffffffffffffffffffff ccccccccccc
+
+ aaccccc   aaaaaccccccc   aaaccccc               accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  text on marked
+f  rule

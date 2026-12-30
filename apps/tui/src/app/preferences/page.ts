@@ -14,6 +14,7 @@ import {
   scroll,
 } from "../../ui/blocks/list.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { icon } from "../../ui/icons.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
@@ -31,6 +32,7 @@ const GENERAL: Omit<Owner, "scopes" | "gone"> = {
 };
 /** The column is as wide as its longest value, and the names need their room. All of it stands in the line of Enter. */
 const VALUE = 36;
+const isChanged = ({ changed, away }: Setting) => changed && away === undefined;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface SettingsPage extends Page {
@@ -127,7 +129,7 @@ export function createSettingsPage(
       if (each.acts === true) return [];
       // While somebody looks for one, its part is only a heading: Enter should mean what was found.
       if (each.folded !== true || query() !== "") return [{ kind: "heading", text: each.group }];
-      const changed = all.filter((one) => one.group === each.group && one.changed).length;
+      const changed = all.filter((one) => one.group === each.group && isChanged(one)).length;
       const label = `${each.group}${changed === 0 ? "" : `, ${changed} changed`}`;
       return [{ kind: "fold", key: `${FOLD}${each.group}`, label, open: isOpen(each) }];
     };
@@ -135,9 +137,9 @@ export function createSettingsPage(
       const heading = headingOf(each);
       group = each.group;
       if (each.folded === true && !isOpen(each)) return heading;
-      const isOff = each.idle != null || each.locked != null;
+      const isOff = each.idle != null || each.locked != null || each.dim === true;
       const words = shorten(each.value, VALUE);
-      const value: Span = each.changed
+      const value: Span = isChanged(each)
         ? { text: words, style: { bold: true } }
         : isOff
           ? quiet(words)
@@ -147,7 +149,7 @@ export function createSettingsPage(
         {
           kind: "row",
           key: each.id,
-          icon: null,
+          icon: each.used === true ? icon("done") : null,
           title: each.name,
           tone: isOff ? "quiet" : "normal",
           ...(each.acts === true && { apart: true }),
@@ -176,7 +178,9 @@ export function createSettingsPage(
         id: "page.enter",
         label: now ? (now.enter ?? (now.acts === true ? "do it" : "change")) : "open or close",
       },
-      ...(now?.changed ? ["settings.reset"] : []),
+      ...(now?.changed
+        ? [now.away === undefined ? "settings.reset" : { id: "settings.reset", label: now.away }]
+        : []),
       { id: "settings.scope", label: about.other },
       "page.filter",
       "page.back",
@@ -251,12 +255,14 @@ export function createSettingsPage(
     hints,
     status: () => {
       const all = scope().settings();
-      const changed = all.filter((each) => each.changed).length;
+      const changed = all.filter(isChanged).length;
       return {
         left: changed > 0 ? [quiet(`${changed} changed`)] : [],
         right: [
           quiet(
-            query() === "" ? count(all.length, "setting") : `${shown().length} of ${all.length}`,
+            query() === ""
+              ? (scope().counted?.() ?? count(all.length, "setting"))
+              : `${shown().length} of ${all.length}`,
           ),
         ],
       };
@@ -314,7 +320,7 @@ export function createSettingsPage(
       const why = now.locked ?? now.idle;
       return [
         ...(why == null ? [] : [inked(`${why}  `, "woke")]),
-        ...(now.changed ? [quiet(`Usually ${now.usual}.  `)] : []),
+        ...(isChanged(now) ? [quiet(`Usually ${now.usual}.  `)] : []),
         ...(now.locked == null ? [{ text: now.about }] : []),
       ];
     },

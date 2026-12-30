@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ GitHub   homelab-dev                                             2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   github.com
+   Account                                                someone, as gh has it
+   Used by T3                                                               yes
+
+   Exceptions
+▎  judo-club, all of it                                               judo-club
+   Add exception
+
+   What counts first
+   Token                                                                   none
+   T3's app                                                       not signed in
+ ✓ gh                                                        someone, judo-club
+   old-account                                     refused, sign in again there
+   Token for another address
+
+
+
+
+
+─────────────────────────────────────────────────────────────────── 1 exception
+ For every repository of judo-club, unless one has its own.
+ ↑↓ move   Enter change   x take away   o other   Esc back           ? all keys
+--------------------------------------------------------------------------------
+ aaaaaa   bbbbbbbbbbb                                             ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbb
+
+
+
+   bbbbbbbbbb
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+
+   bbbbbbbbbbbbbbbbb
+
+
+ g
+
+
+
+
+
+
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
+
+ aabbbbb   aaaaabbbbbbb   abbbbbbbbbb   abbbbbb   aaabbbbb           abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  done

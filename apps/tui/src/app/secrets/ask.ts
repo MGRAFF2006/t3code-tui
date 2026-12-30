@@ -30,11 +30,11 @@ export function secretWords(app: App, environmentId: EnvironmentId, now: KeptSec
   return `from ${sources.find(({ id }) => id === now.source)?.label ?? now.source}`;
 }
 
-/** Which secret of a source is meant. `take` returns false when it did not work, and the text is back in the line then. */
 /** `GITHUB_TOKEN` is a name, `API key` is what it is. */
 const whereFrom = (name: string) =>
   `Where does ${/^(?:[A-Z][A-Z0-9_]*|It)$/u.test(name) ? name.replace(/^It$/u, "it") : `the ${name}`} come from?`;
 
+/** Which secret of a source is meant. `take` returns false when it did not work, and the text is back in the line then. */
 export function askReference(
   app: App,
   environmentId: EnvironmentId,
@@ -90,6 +90,10 @@ export interface SecretQuestion {
   readonly about?: string;
   /** Only some may name a secret of a source. */
   readonly takesReference: boolean;
+  /** Stands beside `Type it`, such as what a token must be allowed. */
+  readonly typed?: string | undefined;
+  /** Other ways to one, below. */
+  readonly more?: ReadonlyArray<PickRow>;
   /** False: it did not work, and what failed was said. */
   readonly take: (secret: NewSecret) => void | Promise<unknown>;
 }
@@ -101,7 +105,7 @@ export function askSecret(app: App, question: SecretQuestion): void {
   const type = () =>
     app.open({
       kind: "ask",
-      title: name,
+      title: name === "token" ? "Token" : name,
       about: question.about ?? `It is kept on ${host} and never shown again.`,
       placeholder: "Type or paste it",
       secret: true,
@@ -148,7 +152,7 @@ export function askSecret(app: App, question: SecretQuestion): void {
         {
           key: "type",
           title: "Type it",
-          note: `kept on ${host}, never shown again`,
+          note: question.typed ?? `kept on ${host}, never shown again`,
           run: type,
         },
         ...(none === null
@@ -162,6 +166,7 @@ export function askSecret(app: App, question: SecretQuestion): void {
                 run: () => refer(id, label, example),
               }))
           : [{ key: "none", title: "From 1Password", disabled: none, run: () => {} }]),
+        ...(question.more ?? []),
       ];
       const typed = query.trim().toLowerCase();
       return rows.filter(({ title }) => title.toLowerCase().includes(typed));

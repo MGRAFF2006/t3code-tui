@@ -1,0 +1,44 @@
+60x15, no cursor
+------------------------------------------------------------
+ Code and issues                              2 need you ^G
+   For judo-club/scoreboard
+▎  Comments, reviews and…                         judo-club
+   Pushes                   with Git's own access, over SSH
+   Issues from                        Linear judo-club: SCO
+
+   Accounts
+ ✓ GitHub  2 accounts, 1…                           someone
+ ? GitLab  git.club.lan                             refused
+
+   ↓ 2 more
+ ▸ Connect Jira or Bitbucket
+ 1 to look at ────────────────────────────────── 3 accounts
+ The exception for judo-club says so.
+ ↑↓ move   Enter go to it   Esc back             ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+   cccccccccccccccccccccccc
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffe
+
+
+
+   cccccccc
+ g       cccccccccccccccc
+ h       cccccccccccccc                             iiiiiii
+
+   cccccccc
+ ccccccccccccccccccccccccccc
+ cccccccccccc jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj cccccccccc
+
+ aaccccc   aaaaaccccccccc   aaaccccc             accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  text on marked
+f  text bold on marked
+g  done
+h  needs
+i  woke
+j  rule

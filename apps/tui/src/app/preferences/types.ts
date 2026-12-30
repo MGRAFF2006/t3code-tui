@@ -62,6 +62,12 @@ export interface Setting {
   readonly acts?: boolean;
   /** What Enter does, where that is not "change". */
   readonly enter?: string;
+  /** What `x` does where nothing usual is behind it, such as `take away`. It is no change then, and not counted as one. */
+  readonly away?: string;
+  /** Of several that could count, this one does. */
+  readonly used?: boolean;
+  /** Nothing is set here. */
+  readonly dim?: boolean;
   /** Why it cannot be changed. */
   readonly locked?: string | null;
 }
@@ -76,6 +82,8 @@ export interface Scope {
   /** False: Ctrl+K does not list each of its settings. */
   readonly named?: boolean;
   readonly settings: () => ReadonlyArray<Setting>;
+  /** In place of how many settings there are. */
+  readonly counted?: () => string;
   /** In place of the rows while they are not there. */
   readonly problem?: () => string | null;
   /** Tells when a value changed somewhere else. */

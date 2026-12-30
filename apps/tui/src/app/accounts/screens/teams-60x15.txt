@@ -1,0 +1,43 @@
+60x15, cursor 3,13
+------------------------------------------------------------
+ Linear judo-club                             2 need you ^G
+   Account
+   Signed in as                          Someone, judo-club
+   Another account
+
+   What each project reads
+   scoreboard                                           SCO
+   ↓ 2 more
+ What scoreboard reads from Linear judo-club ───────────────
+▎  ✓ SCO  Scoreboard  gets the issues of agents
+     WEB  Website
+     Read SCO
+──────────────────────────────────────────────────── 3 of 3
+ ❯ A team
+ Enter tick   ↑↓ move   Esc back
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
+   ccccccc
+
+
+
+   ccccccccccccccccccccccc
+
+   cccccccc
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ddddddddddddddd
+effffggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffffffff
+
+     aaaaaaaa
+dddddddddddddddddddddddddddddddddddddddddddddddddddd cccccc
+ i cccccc
+ aaaaaccccc   aaccccc   aaaccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  quiet on marked
+i  accent bold

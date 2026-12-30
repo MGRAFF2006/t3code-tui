@@ -1,0 +1,62 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Code and issues   homelab-dev                                    2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   For judo-club/scoreboard
+▎  Comments, reviews and merges                                       judo-club
+   Pushes                                       with Git's own access, over SSH
+   Issues from                                            Linear judo-club: SCO
+
+   Accounts
+ ✓ GitHub  2 accounts, 1 exception                                      someone
+ ? GitLab  git.club.lan                                                 refused
+
+   Issue trackers
+ ✓ Linear judo-club  1 project                                          Someone
+
+ ▸ Connect Jira or Bitbucket
+
+
+
+
+
+
+ 1 to look at ────────────────────────────────────────────────────── 3 accounts
+ The exception for judo-club says so.
+ ↑↓ move   Enter go to it   o project, machine   Esc back            ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaa   bbbbbbbbbbb                                    ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbb
+efffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggggggf
+
+
+
+   bbbbbbbb
+ h       bbbbbbbbbbbbbbbbbbbbbbbbb
+ i       bbbbbbbbbbbbbb                                                 jjjjjjj
+
+   bbbbbbbbbbbbbb
+ h                 bbbbbbbbbbb
+
+ bbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+ bbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
+
+ aabbbbb   aaaaabbbbbbbbb   abbbbbbbbbbbbbbbbb   aaabbbbb            abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  done
+i  needs
+j  woke
