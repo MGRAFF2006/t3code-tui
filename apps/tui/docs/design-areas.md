@@ -1165,8 +1165,7 @@ there.
   the other projects too. From nowhere in particular this part is missing. Its rows are the answer, not the settings:
   `Comments, reviews and merges` with the account that will really be used, `Pushes`, and `Issues from` only when a
   tracker is read.
-- The foot says why it is this one: `The exception for judo-club says so.`, `It is the account of github.com.`, `A
-  saved token counts before every account.` Enter goes to exactly the row that decided it, so that it can be changed
+- The foot says why it is this one: `The exception for judo-club says so.`, `It is the account of github.com.`, `A saved token counts before every account.` It says nothing about why when the reason does not fit to what T3 answered. Enter goes to exactly the row that decided it, so that it can be changed
   there.
 - **Pushes are a row of their own, because T3 does not decide them.** Clone, fetch and push use Git's own access on
   that machine, an SSH key or what Git has saved, whatever account is chosen here. The row says which way, `over SSH`
@@ -1176,8 +1175,8 @@ there.
   each account. A forge that is turned off keeps a dim row. What was never set up is one fold at the end that names
   what is in it.
 - **Where you act it stands again.** The question before a merge always says it: `It goes out as judo-club.`
-  T3 does not know whose a saved token or the sign-in of its app is. Then it is `with the saved token` or `with T3's
-  app`, here and in every other place that would name the account. A review
+  T3 asks GitHub for the name, also for a saved token and for its app. Where the answer is missing, as with GitLab and
+  the others, it is `with the saved token` or `with T3's app`, here and in every other place that would name the account. A review
   and a comment say `as judo-club` in the rule above the line, but only when that machine has more than one account
   for the forge. A thread's agent uses the same account; a changed one counts from its next turn with Claude and after
   a new start with the others, and the foot of the row says so after a change.
@@ -1220,9 +1219,11 @@ there.
   account, `x` takes the exception away, `^Z` brings it back. `Add exception` is one pick of the owners and
   repositories of your projects, a typed `owner` or `owner/name` counts too, then the pick of the account. The
   narrower one wins: repository, owner, host.
-- **`What counts first`** is the order in which T3 looks, and a `✓` marks what it uses for this host. When a token or
-  the app stands above it, `Account` and the exceptions are dim, and the foot says `The token below counts before
-  this.` They can still be changed. `GH_TOKEN` on the machine has a row only when it is set, and says that it can only
+- **`What counts first`** has a `✓` at what T3 uses for this host. The whole order: a saved token, an
+  exception, T3's app where it reaches the repository, a variable such as `GH_TOKEN`, the account chosen for the host,
+  the active one of `gh`. A variable also puts the exceptions out of use. What does not count is dim: `Account` and the
+  exceptions with a token or a variable, only `Account` with the app. Its foot says what counts before it, `The token
+  below counts before this.`, and the foot of the app says that exceptions come before it. All of it can still be changed. `GH_TOKEN` on the machine has a row only when it is set, and says that it can only
   be taken away there.
 - **A token** is typed into the hidden field, with the pick "Where does the token come from?" as for every secret.
   `Type it` says beside it what the token must be allowed, and the last row, `Make one`, opens the page for it in the
