@@ -13,7 +13,7 @@ Core layout samples used 120x40 and an 80x24 run with `T3_TUI_ASCII=1` and `T3_T
 | core.offline | works | Stopped the owned host with Nightly backup open. Existing answer and draft remained readable and the box accepted new text. Reconnected and left with Esc. |
 | core.scan | works | Read mixed-project flat rows with age and states. Enter and Esc returned to the list. Checked 120x40 and ASCII fallback. |
 | core.switch | works | Opened a thread from the list, opened another via Ctrl+K, and used Ctrl+K Enter to return. Esc got back to the list. |
-| core.navigate | no | After visiting threads, Ctrl+K searches for Go back, Go forward and Previous view had zero matches. Number search returned conversation text, with no numbered thread jump. Esc returned to the list. |
+| core.navigate | works | f85a063c4c3: “Go back” and “Go forward” in Ctrl+K lead through the visited threads and pages on a test server. There is no jump by number: `^K` and a few letters are that. |
 | core.attention | works | Ctrl+G opened a waiting request from the list and the attention count decreased on opening it. Esc twice went back. |
 | core.read | works | Nightly backup showed New since you left on return after offline delivery. On a streaming thread, g held the visible prompt while the hidden-line count grew, and G returned to the live end. |
 | core.history | partly | PgUp, n/p and g/G reached older and latest prompts. No proof of pulling in an older server page of turns. Esc returned to the list. |
@@ -112,7 +112,7 @@ Sampled search at 120x40 with ASCII/no-colour.
 | search.threads | partly | Found a title and opened a reply match from a different thread with conversation find prefilled. The result order against desktop still needs proof. |
 | search.recent | works | Opened Recent searches, replayed “open fixture”, then selected Clear recent searches and saw Cleared. Esc returned to the conversation. |
 | search.thread | works | Ctrl+F found two conversation matches. Enter and Up moved between them, Tab read the match and Esc returned to threads. |
-| search.filter | partly | f narrowed the flat list to two scoreboard threads, then to one Awaiting Input thread. Esc cleared the filter. Host and tag filters still need proof. |
+| search.filter | works | e98620726fb: `f` narrowed the list by project, state, machine and `#tag`. A new `/` or `f` marks the old word, so typing replaces it. Enter opens the first thread that is found. Esc clears. |
 | search.files | works | Ctrl+P found m2.ts by name. Tab searched “return a” across five files. Enter marked m2.ts line 2. Esc left find and the reader. |
 | search.settings | works | Palette searches opened Colours of changes in This terminal and Source control writer model in the host scope, with the exact settings marked. Esc returned. |
 | search.models | partly | Ctrl+O “Replay” returned models across both Replay providers. Numeric jumps or a provider jump still need proof. |
@@ -218,7 +218,7 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | thread.rename | partly | r renamed a fixture. Regenerate title reached Codex and reported Not logged in. Successful generated renaming needs an authenticated text generator. |
 | thread.pin | works | Pinned two threads, Shift+Down moved the first under the second, and Unpin confirmed the selected one was no longer pinned. Esc returned to the list. |
 | thread.group | works | Enabled Thread groups on the fixture host, grouped two selected threads, then ungrouped them. Added and removed a tag via Tags. Esc returned. |
-| thread.group-edit | partly | Collapsed, expanded, renamed and disbanded a group. Its Actions menu offered no colour or group ordering controls. |
+| thread.group-edit | works | 517dee33032: on a test server a group was made, closed, renamed, given the colour teal, which T3 stored, and taken apart. `Shift+↑↓` on its heading moves it among the groups; with two groups that was seen with made-up data only. |
 | thread.unread | works | u removed the Done indicator from an unread fixture. A second u restored it. Opened and returned with Esc. |
 | thread.auto-settle | works | Never settle by itself showed the new per-thread rule and the inverse action to restore normal rules. The inverse action restored the host rule. |
 | thread.archive | works | Archived two selected threads, brought one back from Archived threads, then on a separate pair archived and restored both with Ctrl+Z. |
@@ -229,18 +229,18 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | thread.details | partly | Opened details and inspected branch, model, workspace, link, ID and linked rows. Controls for selecting which details appear, including context and usage, still need proof. |
 | thread.popout | works | Copied the launch command and opened the exact thread from its ID in a separate terminal session. Its conversation was immediately available. |
 | settings.scope | works | Settings → o → terminal-action project. Changed inherited Start from remote and x restored host inheritance. Esc returned from the scoped page. |
-| settings.keys | no | Ctrl+K Keybindings and Edit keybindings had zero matches. The ? help sheet provides existing bindings. No change or reset interface found. |
-| settings.layout | partly | + and - changed the list width and w hid it. Verified settings reflected the changes and reset them. Thread-row metadata selection still needs proof. |
-| settings.order | partly | Reordered project and thread rows and enabled groups. No controls found for hidden tags or the Working section. |
+| settings.keys | works | cf8d5d9a882: the page “Keys” changed a key, said who had it, swapped two and gave the usual ones back, also at 60x15. `--usual-keys` starts without them. |
+| settings.layout | works | e98620726fb: width with + and -, w hides the list. The columns are ticked in one sheet: the model was added and stood in every row, also after a restart. |
+| settings.order | works | e98620726fb: order by age, and `Shift+↓` then named the setting. Parts by project gave each project its heading. A tag was put on and hidden: its threads went into the fold “Hidden by tags 2”. |
 | settings.theme | partly | Light or dark offered follow terminal, dark and light. Selected dark and reset. Switched Nerd Font/plain symbols and checked ASCII/no-colour. Palette and contrast settings still need proof. |
 | settings.theme-share | no | Palette Theme only led to Light or dark and Edit theme had zero matches. No import, publication or theme-editor handoff found. |
-| settings.broadcast | no | Ctrl+K Broadcast mode had zero matches. Esc returned to the list. |
-| settings.text | no | Language, Wrap and Density yielded no client preference. No TUI control found for style, width, time format or motion in Settings. |
+| settings.broadcast | works | e98620726fb: mail, addresses, keys and tokens became dots in a conversation, its title and a shell, with “hidden” in the title line, and came back when it was switched off. A request with hidden parts was seen in tests only. |
+| settings.text | partly | e98620726fb: width of the text, and the clock with 24 or 12 hours, which acts at once. Font and size belong to the terminal, rows are never wrapped or closer, and nothing moves. The language of the client is missing. |
 | settings.reader | partly | Toggled Progress in the tab and read its terminal-title explanation. Screen-reader announcement controls still need proof. |
-| settings.chat | partly | Changed Enter from queues to steers and undid it, and opened host response streaming choices. Draft formatting, initial reading position and fold preferences still need proof. |
+| settings.chat | partly | e98620726fb: a thread opens at its end or at the last message of the person. Enter queues or steers. Which tool calls and background updates show is a setting too. Drafts have no formatting setting. |
 | settings.render | no | Chat rendering had no match and Math found conversation text only. No math or rich reply preference found. |
 | settings.panels | no | View behavior and Side chat opens had no matches. No panel destination or auto-opening preference found. |
-| settings.confirm | no | Confirmations had no matches. Existing confirmations appeared on tested actions, but no configurable preference was present. |
+| settings.confirm | works | e98620726fb: “Ask before” ticks deleting, closing a terminal, archiving and unpinning. With archiving ticked it asked. `^Q` was set to two presses: the first said “^Q again quits”, another key took it back. |
 | settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
 | settings.rate-limit | works | Independently toggled Snooze until limits reset and Resume after usage limits, observed both values change and reset them. Esc returned. |
 | settings.worktree | works | Changed location, tracked checkout source, recursive submodules, semantic branch naming and local-change retention. Reset them. Declined the separate destructive cleanup change after its confirmation. |
