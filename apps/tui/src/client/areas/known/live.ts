@@ -41,6 +41,12 @@ import {
 /** A failure can hold what was typed or a one-time code. */
 const QUIET = { reportFailure: false, reportDefect: false } as const;
 const PROBE_MS = 3_000;
+/** Whether others in the network could read along: 0 or 1, to sort by. */
+const inClear = (address: string) =>
+  Number(
+    address.startsWith("http:") &&
+      !/^(?:127\.|localhost$|\[::1\]$)/u.test(new URL(address).hostname),
+  );
 const BY_LINK = "`t3 pair` there prints a link that works.";
 
 export function createKnown(
@@ -201,7 +207,7 @@ export function createKnown(
     let refused: { readonly kind: SetupFailureKind; readonly text: string } | null = null;
     let pairing: PeerLinkClientPairingResult | null = null;
     let notPaired: string | null = null;
-    // T3's own order: the addresses are asked together, and the first that is this machine gets the code.
+    // T3's own order, but encrypted before plain: they are asked together, and the first that is this machine gets the code.
     const outcome = await connectLinkedEnvironment({
       label: name,
       requestPairing: async () => {
@@ -217,7 +223,8 @@ export function createKnown(
         }
         const entry = registry.get(atoms.catalog.catalogValueAtom).entries.get(environmentId);
         const own = entry ? addressesOf(entry) : [];
-        pairing = { ...result.value, urls: [...new Set([...result.value.urls, ...own])] };
+        const urls = [...new Set([...result.value.urls, ...own])];
+        pairing = { ...result.value, urls: urls.toSorted((a, b) => inClear(a) - inClear(b)) };
         if (pairing.type === "credential") setup.step("link", `Trying ${name}`);
         return pairing;
       },
@@ -385,7 +392,11 @@ export function createKnown(
     }
   }
 
-  /** The first address in the order of the list that is this machine. They are asked together. */
+  /**
+   * An address that needs no tunnel. Whoever chose SSH counts on nobody reading along, and what answers in plain http only has
+   * to name an ID that is no secret. Where T3 Code listens in plain as well, a client can move there by itself later, so
+   * such a machine keeps the tunnel too.
+   */
   async function firstReached(
     setup: SetupRun,
     name: string,
@@ -393,7 +404,9 @@ export function createKnown(
     remote: Remote | null,
   ): Promise<string | null> {
     const addresses = remote?.addresses ?? [];
-    if (addresses.length === 0 || !setup.step("ssh", `Trying ${name} without SSH`)) return null;
+    if (addresses.length === 0 || addresses.some((address) => !address.startsWith("https:")))
+      return null;
+    if (!setup.step("ssh", `Trying ${name} without SSH`)) return null;
     const answers = addresses.map((address) => whoIs(address));
     for (const [index, answer] of answers.entries())
       if ((await answer)?.environmentId === environmentId) return addresses[index]!;
