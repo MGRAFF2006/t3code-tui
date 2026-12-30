@@ -19,3 +19,5 @@ host name `tuibox`.
   formatted files back) and `vp test run apps/tui/src/...`.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.
+- Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
+  scratch folders of every session on this machine; one agent ran another session's script that way.
