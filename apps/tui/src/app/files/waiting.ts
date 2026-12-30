@@ -19,6 +19,7 @@ function goTo(app: App, file: UnsavedFile): void {
     if (last) app.copy(last.text, `Your text for ${file.path}`);
     return;
   }
+  if (file.isMessage) return app.openThread(row.ref);
   const open = (path: string) => void openFile(app, row.ref, { path, line: null });
   if (file.isNew) void createEditing(app, row.ref, open).create(file.path);
   else open(file.path);
@@ -36,8 +37,8 @@ export function openUnsaved(app: App): void {
         .filter(({ path }) => path.toLowerCase().includes(query.trim().toLowerCase()))
         .map((file): PickRow => ({
           key: file.name,
-          title: file.path,
-          path: true,
+          title: file.isMessage ? `Message in “${file.path}”` : file.path,
+          path: !file.isMessage,
           note: threadFor(app, file)?.projectTitle ?? "its thread is gone, Enter copies the text",
           right: age(file.at, app.clock.now()),
           run: () => goTo(app, file),
@@ -48,7 +49,11 @@ export function openUnsaved(app: App): void {
 /** At the start: takes over what a killed client left in an editor, and says that something waits. */
 export function noteUnsaved(app: App): void {
   rescueTexts(app);
-  const { length } = unsavedFiles(app);
+  const all = unsavedFiles(app);
+  const [message] = all.filter(({ isMessage }) => isMessage);
+  const { length } = all.filter(({ isMessage }) => !isMessage);
+  if (message)
+    app.whenQuiet(`What you wrote in your editor waits in “${message.path}”. Open it there.`);
   if (length > 0)
     app.whenQuiet(
       `${count(length, "edit of a file is", "edits of files are")} not saved. ^K “Unsaved edits” has ${length === 1 ? "it" : "them"}.`,

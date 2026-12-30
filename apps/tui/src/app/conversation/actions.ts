@@ -67,8 +67,8 @@ export const conversationActions: ReadonlyArray<Action> = [
     name: "Write in your editor",
     terms: ["$EDITOR", "vim", "nano", "helix"],
     where: ["conversation"],
-    when: (app) => conversation(app)?.editOutside != null,
-    run: (app) => conversation(app)?.editOutside?.(),
+    when: (app) => conversation(app) !== null,
+    run: (app) => conversation(app)?.editOutside(),
   },
   {
     id: "message.edit",

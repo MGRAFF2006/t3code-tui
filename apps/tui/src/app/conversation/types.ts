@@ -67,8 +67,8 @@ export interface Conversation extends Page {
   readonly openAll: { readonly isOpen: () => boolean; readonly run: () => void };
   readonly openInBrowser: () => void;
   readonly pasteImage: () => void;
-  /** Hands the text of the box to `$EDITOR`. null while nothing can give the screen away. */
-  readonly editOutside: (() => void) | null;
+  /** Hands the text of the box to `$EDITOR`. */
+  readonly editOutside: () => void;
 }
 
 export type CreateConversation = (

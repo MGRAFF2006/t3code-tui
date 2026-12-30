@@ -15,7 +15,7 @@ import { createFacts, threadOptions } from "./facts.ts";
 import { createFind } from "./find.ts";
 import { actsOf, removeQueued } from "./marked.ts";
 import { createOpens } from "./opens.ts";
-import { editOutside } from "./outside.ts";
+import { editOutside, takeBack } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
 import { createRefused } from "./refused.ts";
 import { createHistory } from "./history.ts";
@@ -254,6 +254,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     );
     answering.take(place.known);
     const now = requests.current();
+    const isFirst = !place.known && !thread.loading && thread.entries.length > 0;
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
       if (!place.known) {
@@ -292,6 +293,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (place.where === "request" && (now === null || wasSecret)) place.where = "write";
     // What was typed belongs to no request that waits now.
     if (edit.follow()) place.begunBefore = true;
+    if (isFirst)
+      void takeBack(desk).then((isBack) => {
+        if (isBack) place.begunBefore = true;
+      });
     toSecret();
     machine.look();
     const marked = place.where === "read" ? reader.marked() : null;
@@ -372,7 +377,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     desk,
     openInBrowser,
     pasteImage: () => pasteImage(desk),
-    editOutside: editOutside(app, box),
+    editOutside: () => editOutside(desk),
     dictation: () => ({
       environmentId: ref.environmentId,
       projectId: app.rowOf(ref)?.projectId ?? null,

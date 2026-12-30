@@ -114,7 +114,11 @@ async function start({
     import("./app/preferences/symbols.ts"),
     import("./app/environments/ssh.ts"),
   ]);
-  if (thread !== null) (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
+  if (thread !== null) {
+    // What an editor had of its message has to be there before it opens.
+    (await import("./app/files/rescue.ts")).rescueTexts(app);
+    (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
+  }
   // Saved machines connect right away, and SSH may ask for a password then.
   answerSshQuestions(app);
   await connectAtStart(app, pair);

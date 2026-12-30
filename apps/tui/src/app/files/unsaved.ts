@@ -25,6 +25,8 @@ export interface UnsavedFile {
   readonly at: number;
   /** There is no such file yet. */
   readonly isNew: boolean;
+  /** It is no file but a message, and `path` is the title of its thread. */
+  readonly isMessage?: boolean;
 }
 
 /** A text on its way through the editor. With this it can be found when the client did not live to see its end. */
@@ -98,6 +100,13 @@ export function putUnsaved(kept: Kept, { name, id, base, file }: Opened, text: s
       JSON.stringify([...unsavedFiles({ kept }).filter((each) => each.name !== name), file]),
     );
   return problem;
+}
+
+/** Takes all texts of a name off the disk, the oldest first. */
+export function takeTexts(kept: Kept, name: string): ReadonlyArray<Unsaved> {
+  const all = textsIn(kept, name);
+  kept.write(name, null);
+  return all;
 }
 
 /** Threads that work in the same folder have the same files. */
