@@ -1,16 +1,15 @@
 /** Phones and tablets, real or simulated, that agents on the machines can use. */
 import type { Device } from "../../client/areas/devices/types.ts";
 import type { Host, ThreadRef, ThreadRow } from "../../client/types.ts";
-import { inked, paragraph, quiet } from "../../ui/blocks/text.ts";
+import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { Item } from "../../ui/blocks/list.ts";
 import { icon } from "../../ui/icons.ts";
-import { row } from "../conversation/rows.ts";
 import { openView } from "../browser/view.ts";
 import { count } from "../format.ts";
-import { keptOpen } from "../kept-open.ts";
 import { createMachineList } from "../machine-list.ts";
 import { refused } from "../rights.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import { devicesOf } from "./known.ts";
 
 export interface OnMachine {
   readonly host: Host;
@@ -20,8 +19,6 @@ export interface DevicesPage extends Page {
   readonly device: () => OnMachine | null;
   readonly hosts: () => ReadonlyArray<Host>;
 }
-
-export const devicesOf = keptOpen((app, environmentId) => app.client.devices(environmentId));
 
 /** Gives it to the thread, which starts it, and shows that thread where one can see the screen. */
 async function show(app: App, { host, device }: OnMachine, ref: ThreadRef): Promise<void> {
@@ -62,26 +59,6 @@ export function chooseThread(app: App, about: OnMachine): void {
   });
 }
 
-export function openSources(app: App, hosts: ReadonlyArray<Host>): void {
-  app.open({
-    kind: "text",
-    title: "Where devices come from",
-    status: "",
-    foot: () => "New ones are added in T3 Code in the browser, under Settings, Devices.",
-    lines: (width) =>
-      hosts.flatMap((host) => {
-        const { sources, unavailable } = devicesOf(app, host.environmentId).get();
-        if (unavailable !== null) return paragraph(unavailable, width);
-        return sources.flatMap(({ name, problem }) => [
-          row(problem === null ? icon("done") : icon("limited"), [
-            { text: hosts.length > 1 ? `${host.label}, ${name}` : name },
-          ]),
-          ...(problem === null ? [] : paragraph([quiet(problem)], width)),
-        ]);
-      }),
-  });
-}
-
 export function createDevicesPage(app: App): DevicesPage {
   const keyOf = ({ host, device }: OnMachine) =>
     `${host.environmentId}:${device.hostId}:${device.id}`;
@@ -104,17 +81,23 @@ export function createDevicesPage(app: App): DevicesPage {
       ],
     };
   };
+  const looked = new Set<Host["environmentId"]>();
   const list = createMachineList(app, {
     id: "devices",
     entries: (host) => {
-      const { loading, unavailable, devices } = devicesOf(app, host.environmentId).get();
+      const { loading, unavailable, devices, setUp } = devicesOf(app, host.environmentId).get();
+      if (setUp?.on === true && !looked.has(host.environmentId)) {
+        looked.add(host.environmentId);
+        // Until somebody looks, T3 only knows its own computer.
+        queueMicrotask(() => void devicesOf(app, host.environmentId).refresh());
+      }
       return {
         words:
           unavailable ??
           (loading
             ? "asking"
             : devices.length === 0
-              ? "no devices. m says where they come from"
+              ? "no devices. m has “Where devices come from”"
               : null),
         items: devices.map((device) => rowOf({ host, device })),
       };
@@ -150,6 +133,8 @@ export function createDevicesPage(app: App): DevicesPage {
           ? [{ id: "page.enter", label: now.device.openIn ? "see it" : "give it a thread" }]
           : []),
         "app.menu",
+        "device.set",
+        "device.picture",
         "page.back",
       ];
     },

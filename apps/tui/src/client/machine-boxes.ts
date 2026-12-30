@@ -207,10 +207,23 @@ export const machineBoxes = (
         bridge.watch<"devices", DevicesState>("devices", [environmentId], {
           loading: true,
           unavailable: null,
+          setUp: null,
           devices: [],
           sources: [],
         }),
-        ["open", "release", "powerOff", "refresh"],
+        [
+          "open",
+          "release",
+          "powerOff",
+          "refresh",
+          "setUp",
+          "settings",
+          "change",
+          "picture",
+          "testSource",
+          "saveSource",
+          "removeSource",
+        ],
       ),
     scheduledTasks: (environmentId) =>
       forward<ScheduledTasksState, ScheduledTasks>(

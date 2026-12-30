@@ -1,14 +1,11 @@
 import { OPEN_ALREADY } from "../open-already.ts";
-import { needing } from "../rights.ts";
+import { mayNowhere, needing } from "../rights.ts";
 import type { Action, App } from "../types.ts";
-import {
-  chooseThread,
-  createDevicesPage,
-  devicesOf,
-  type DevicesPage,
-  type OnMachine,
-  openSources,
-} from "./page.ts";
+import { chooseThread, createDevicesPage, type DevicesPage, type OnMachine } from "./page.ts";
+import { openControl, pictureOfDevice } from "./control.ts";
+import { devicesOf } from "./known.ts";
+import { openSources, turnDevices } from "./sources.ts";
+import { withMachine } from "../projects/add.ts";
 
 const pageOf = (app: App): DevicesPage | null => {
   const page = app.page();
@@ -39,7 +36,12 @@ const forDevice = (
 const OPERATE = "orchestration:operate";
 
 export const deviceActions: ReadonlyArray<Action> = needing(
-  { "device.give": OPERATE, "device.release": OPERATE, "device.off": OPERATE },
+  {
+    "device.give": OPERATE,
+    "device.release": OPERATE,
+    "device.off": OPERATE,
+    "device.set": OPERATE,
+  },
   [
     {
       id: "devices.open",
@@ -92,6 +94,56 @@ export const deviceActions: ReadonlyArray<Action> = needing(
       },
       { keys: ["x"], hint: "power off", help: "power off the device", terms: ["shutdown", "stop"] },
     ),
+    forDevice(
+      "set",
+      "Change what is set on it",
+      ({ device }) => device.state === "on",
+      (app, about) => void openControl(app, about),
+      {
+        keys: ["e"],
+        hint: "set",
+        help: "light or dark, size of text, place, apps",
+        terms: [
+          "dark mode",
+          "location",
+          "rotate",
+          "network",
+          "launch app",
+          "open url",
+          "accessibility",
+        ],
+      },
+    ),
+    forDevice(
+      "picture",
+      "Picture of its screen into the message",
+      ({ device }) => device.state === "on" && device.openIn !== null,
+      (app, about) => {
+        const ref = about.device.openIn;
+        if (ref) void pictureOfDevice(app, about, ref);
+      },
+      {
+        keys: ["i"],
+        hint: "picture",
+        help: "a picture of its screen into the message",
+        terms: ["screenshot", "capture", "image", "attach"],
+      },
+    ),
+    {
+      id: "devices.turn",
+      name: (app) => {
+        const [host, ...others] = pageOf(app)?.hosts() ?? [];
+        const isOn =
+          host && others.length === 0 && devicesOf(app, host.environmentId).get().setUp?.on;
+        return others.length > 0 ? "Turn devices on or off" : `Turn devices ${isOn ? "off" : "on"}`;
+      },
+      terms: ["set up", "enable", "disable", "simulator"],
+      on: "devices",
+      where: ["devices"],
+      when: (app) => pageOf(app) !== null && (mayNowhere(app, "settings:write") ?? true),
+      run: (app) =>
+        withMachine(app, "The devices of which machine?", (host) => turnDevices(app, host)),
+    },
     {
       id: "devices.sources",
       name: "Where devices come from",
@@ -99,7 +151,7 @@ export const deviceActions: ReadonlyArray<Action> = needing(
       on: "devices",
       where: ["devices"],
       when: (app) => pageOf(app) !== null,
-      run: (app) => openSources(app, pageOf(app)?.hosts() ?? []),
+      run: (app) => openSources(app, pageOf(app)?.device()?.host ?? null),
     },
     {
       id: "devices.refresh",

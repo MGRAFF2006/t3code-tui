@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 devices ──────────────────
  scoreboard  Pinned                                     │                  Open in Größere Anzeige für 日本語 names 🥋   This machine
- ↑↓ move   Enter see it   m actions   Esc back                                                                                                                                               ? all keys
+ ↑↓ move   Enter see it   m actions   e set   i picture   Esc back                                                                                                                           ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaa   bbbbbbbbbbb                                                                        eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd
            bbbbbbbb                                     d                                                             bbbbbbbbbbbbbbb
- aabbbbb   aaaaabbbbbbb   abbbbbbbb   aaabbbbb                                                                                                                                               abbbbbbbbb
+ aabbbbb   aaaaabbbbbbb   abbbbbbbb   abbbb   abbbbbbbb   aaabbbbb                                                                                                                           abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -1,14 +1,16 @@
 /** The devices of a machine, as T3's device panel lists them. */
 import { createDeviceEnvironmentAtoms, groupDevices } from "@t3tools/client-runtime/state/device";
-import type { DeviceServiceState } from "@t3tools/contracts/device";
+import type { DeviceServiceState, SshDeviceHostConfig } from "@t3tools/contracts/device";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
+// oxlint-disable effecttsgo/crypto-random-uuid -- outside of any Effect runtime
 import { act, type Asker } from "../../ask.ts";
 import { errorSentence, failure } from "../../errors.ts";
 import { createSignal, keep } from "../../signal.ts";
-import type { Device, DeviceArea, Devices, DevicesState } from "./types.ts";
+import { configOf, createControl } from "./control.ts";
+import type { Device, DeviceArea, Devices, DevicesState, SshSource } from "./types.ts";
 
 const PLATFORMS = { ios: "iOS", android: "Android" } as const;
 
@@ -46,12 +48,10 @@ function devicesOf(
   });
 }
 
-function sourcesOf({
-  hosts,
-  hostStatus,
-  hostStatusDetail,
-  hostStatuses,
-}: DeviceServiceState): DevicesState["sources"] {
+function sourcesOf(
+  { hosts, hostStatus, hostStatusDetail, hostStatuses }: DeviceServiceState,
+  computers: ReadonlyArray<SshDeviceHostConfig>,
+): DevicesState["sources"] {
   return hosts.map(({ id, label, kind, platforms }) => {
     const own = hostStatuses[id];
     const status = own?.status ?? (kind === "local" ? hostStatus : undefined);
@@ -60,6 +60,8 @@ function sourcesOf({
     return {
       id,
       name: label,
+      kind,
+      ssh: sshOf(computers.find((each) => kind === "ssh" && each.id === id)),
       problem:
         detail ??
         (status === "failed"
@@ -73,14 +75,26 @@ function sourcesOf({
   });
 }
 
+const sshOf = (config: SshDeviceHostConfig | undefined): SshSource | null =>
+  config
+    ? {
+        name: config.label,
+        target: config.target,
+        port: config.port ?? null,
+        identityFile: config.identityFile ?? null,
+      }
+    : null;
+
 export function createDevices(services: Asker): DeviceArea {
   const { atoms, registry, hostLabel } = services;
   const device = createDeviceEnvironmentAtoms(atoms.runtime);
   return {
     devices: (environmentId): Devices => {
+      const configAtom = atoms.server.configValueAtom(environmentId);
       const serviceAtom = device.state({ environmentId, input: {} });
       const stateAtom = Atom.make((get): DevicesState => {
-        const none = { loading: false, devices: [], sources: [] };
+        const none = { loading: false, setUp: null, devices: [], sources: [] };
+        const computers = get(configAtom)?.settings.deviceHosts ?? [];
         const host = hostLabel(environmentId);
         if (get(atoms.presentations.connectionPhaseAtom(environmentId)) !== "connected")
           return { ...none, unavailable: `${host} is not connected.` };
@@ -100,21 +114,35 @@ export function createDevices(services: Asker): DeviceArea {
         if (!service.onboardingCompleted || service.hostStatus === "disabled")
           return {
             ...none,
-            unavailable: `Devices are not set up on ${host}. Set them up in T3 in the browser, under Settings.`,
+            setUp: { on: false, agents: service.agentAccessEnabled },
+            unavailable: `Devices are off on ${host}. m has “Turn devices on”.`,
           };
         return {
           loading: false,
           unavailable: null,
+          setUp: { on: true, agents: service.agentAccessEnabled },
           devices: devicesOf(service, environmentId),
-          sources: sourcesOf(service),
+          sources: sourcesOf(service, computers),
         };
       });
       const state = createSignal<DevicesState>(registry.get(stateAtom));
       const stop = registry.subscribe(stateAtom, (next) => state.set(keep(state.get(), next)), {
         immediate: true,
       });
-      const platformOf = (id: string, hostId: string) =>
-        state.get().devices.find((one) => one.id === id && one.hostId === hostId)?.platform;
+      const find = (id: string, hostId: string) =>
+        state.get().devices.find((one) => one.id === id && one.hostId === hostId);
+      const platformOf = (id: string, hostId: string) => find(id, hostId)?.platform;
+      /** The whole list is stored, so it is taken as it is at that moment. */
+      const store = (
+        change: (now: ReadonlyArray<SshDeviceHostConfig>) => ReadonlyArray<SshDeviceHostConfig>,
+      ) =>
+        act(
+          services,
+          atoms.server.updateSettings,
+          environmentId,
+          { patch: { deviceHosts: change(registry.get(configAtom)?.settings.deviceHosts ?? []) } },
+          "The list of computers could not be saved.",
+        );
       const gone = failure("This device is not here any more.");
       return {
         get: state.get,
@@ -154,6 +182,27 @@ export function createDevices(services: Asker): DeviceArea {
         },
         refresh: () =>
           act(services, device.list, environmentId, {}, "The devices could not be looked for."),
+        setUp: ({ on, agents }) =>
+          act(
+            services,
+            device.configure,
+            environmentId,
+            {
+              ...(on !== undefined && { enabled: on }),
+              ...(on === true && { onboardingCompleted: true }),
+              ...(agents !== undefined && { agentAccessEnabled: agents }),
+            },
+            "Devices could not be set up.",
+          ),
+        ...createControl(services, device, environmentId, find),
+        saveSource: (source, id) =>
+          store((now) => {
+            const config = configOf(source, id ?? crypto.randomUUID());
+            return now.some((each) => each.id === id)
+              ? now.map((each) => (each.id === id ? config : each))
+              : [...now, config];
+          }),
+        removeSource: (id) => store((now) => now.filter((each) => each.id !== id)),
         close: stop,
       };
     },
