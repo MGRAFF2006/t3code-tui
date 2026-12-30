@@ -183,10 +183,22 @@ __attribute__((noreturn, used)) void begin(word *stack) {
   const char *rest = ".t3-tui/t3-tui";
   for (int i = 0; i <= length(rest); i++) program[slash + i] = rest[i];
 
-  while (environment[variables]) variables++;
-  char *with[variables + 2];
+  /*
+   * Bun wakes up to 57 times a second only to look whether there is something to clean up. Twice a minute is enough and costs
+   * about 40 MB. The program takes away again what is named in T3_TUI_SET, so that nothing it starts gets it.
+   */
+  static char timer[] = "BUN_GC_TIMER_INTERVAL=30000", set[] = "T3_TUI_SET=BUN_GC_TIMER_INTERVAL";
+  int own_timer = 0;
+  for (; environment[variables]; variables++) {
+    int i = 0;
+    while (timer[i] != '=' && environment[variables][i] == timer[i]) i++;
+    if (timer[i] == '=' && environment[variables][i] == '=') own_timer = 1;
+  }
+  char *with[variables + 4];
   for (int i = 0; i < variables; i++) with[i] = environment[i];
-  with[variables] = self, with[variables + 1] = 0;
+  with[variables++] = self;
+  if (!own_timer) with[variables++] = timer, with[variables++] = set;
+  with[variables] = 0;
 
   Keyboard before, now;
   int channel[2] = { -1, -1 };

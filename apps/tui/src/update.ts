@@ -10,10 +10,13 @@ import { clientFolders, readText, removeFile, writeText } from "./client/files.t
 
 /**
  * What was started: usually the small parent that puts the terminal back after a crash (scripts/parent), with this program in
- * the folder .t3-tui beside it. Nothing that is started from here should take itself for that program.
+ * the folder .t3-tui beside it. Nothing that is started from here should take itself for that program, or get what the parent
+ * only set for this one.
  */
 const parent = process.env.T3_TUI_PARENT;
 delete process.env.T3_TUI_PARENT;
+for (const name of (process.env.T3_TUI_SET ?? "").split(",")) if (name !== "") delete process.env[name];
+delete process.env.T3_TUI_SET;
 const installed = () => {
   const own = NodeFS.realpathSync(process.execPath);
   const isInside = parent !== undefined && NodePath.dirname(own) === folderOf(parent);
