@@ -1,6 +1,7 @@
 /** What the terminal can do, after the person's wishes: another ground, fewer colours, plain characters. */
 import { isDark } from "../term/capabilities.ts";
-import type { Capabilities, Rgb } from "../term/types.ts";
+import type { Capabilities } from "../term/types.ts";
+import { GROUNDS } from "./theme.ts";
 import type { ChangeColors, ColorSource, QuietText } from "./types.ts";
 
 export interface ThemeOptions {
@@ -25,11 +26,6 @@ export interface Adapted {
   /** Every cell gets the background of `capabilities`. */
   readonly painted: boolean;
 }
-
-const GROUNDS = {
-  dark: { foreground: [228, 230, 235], background: [16, 17, 20] },
-  light: { foreground: [32, 33, 39], background: [252, 252, 253] },
-} as const satisfies Record<string, { foreground: Rgb; background: Rgb }>;
 
 const DEPTHS = ["true", "256", "16", "none"] as const;
 

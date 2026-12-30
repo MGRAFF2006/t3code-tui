@@ -211,6 +211,28 @@ function plainTheme(colored: boolean, changes: ChangeColors, quietness: QuietTex
   };
 }
 
+/** What is assumed of a terminal that does not say, and painted where the person wants the other one. */
+export const GROUNDS = {
+  dark: { foreground: [228, 230, 235], background: [16, 17, 20] },
+  light: { foreground: [32, 33, 39], background: [252, 252, 253] },
+} as const satisfies Record<string, { foreground: Rgb; background: Rgb }>;
+
+/** The colours somebody chose, in a terminal that does not tell its background: only the inks, all else is its palette. */
+function guessedTheme(
+  plain: Theme,
+  capabilities: Capabilities,
+  changes: ChangeColors,
+  source: ColorSource,
+): Theme {
+  const { foreground, background } = GROUNDS[capabilities.dark ? "dark" : "light"];
+  const mixed = mixedTheme(foreground, background, capabilities, changes, "normal", source);
+  return (style) => {
+    const found = plain(style);
+    const isInk = typeof found.fg === "number" && meaningOf(style).paper === null;
+    return isInk ? { ...found, fg: mixed(style).fg } : found;
+  };
+}
+
 /** Black and white of the palette, for a ground we paint ourselves. */
 const PLAIN_GROUND = { dark: { fg: 15, bg: 0 }, light: { fg: 0, bg: 15 } } as const;
 
@@ -223,11 +245,14 @@ export function createTheme(
   source: ColorSource = "terminal",
 ): Theme {
   const { background, colors, dark, foreground } = capabilities;
-  const mixed =
-    (colors === "true" || colors === "256") && foreground !== null && background !== null;
+  const isRich = colors === "true" || colors === "256";
+  const mixed = isRich && foreground !== null && background !== null;
+  const plain = plainTheme(colors !== "none", changes, quietness);
   const byMeaning = mixed
     ? mixedTheme(foreground, background, capabilities, changes, quietness, source)
-    : plainTheme(colors !== "none", changes, quietness);
+    : isRich && source !== "terminal"
+      ? guessedTheme(plain, capabilities, changes, source)
+      : plain;
   const theme: Theme = (style) => {
     const own = exactOf(style);
     if (own === undefined) return byMeaning(style);

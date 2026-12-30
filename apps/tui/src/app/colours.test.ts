@@ -79,6 +79,16 @@ it("takes the colours of a theme where it has them, and never its background", (
   expect(theme(styleNumber({ ink: "text" }))).toMatchObject({ fg: null, bg: null });
 });
 
+it("works where the terminal does not tell its background, and leaves its palette alone until chosen", () => {
+  const silent = { ...on("dark"), background: null, foreground: null };
+  const of = (palette: string, style: Parameters<typeof styleNumber>[0]) =>
+    createTheme(silent, false, "red-green", "normal", sourceOf(palette))(styleNumber(style));
+  expect(of("terminal", { ink: "done" }).fg).toBe(2);
+  expect(of("ember", { ink: "accent" }).fg).toEqual(colours("dark", "ember")("accent"));
+  expect(of("ember", { ink: "quiet" })).toMatchObject({ fg: null, dim: true });
+  expect(of("ember", { ink: "done", paper: "marked" })).toMatchObject({ fg: null, reverse: true });
+});
+
 it("is tried on while one moves, put back by Esc and kept by Enter", async () => {
   const test = createTestApp({ size: [100, 30] });
   /** The bar at the marked row, as the terminal is told. */
