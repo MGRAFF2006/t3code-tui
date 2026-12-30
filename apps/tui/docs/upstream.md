@@ -36,6 +36,12 @@ it out where it is missing. The release is the one Mathis runs: `upstream-prove 
 probed there, because it needs the command line of the source. What a pull request, an issue or a real agent does is not
 part of it either.
 
+**When `ssh-spawn.test.ts` fails:** upstream changed how it talks to other machines over SSH. `client/areas/machines/ssh-spawn.ts`
+lets through only the commands it knows, so that nothing is installed, started or stopped there without a yes. A form it does not
+know does not run at all: SSH stops working, and nothing happens on the other machine. Read what the new command does in
+`packages/ssh/src/{tunnel,command}.ts` before `taskOf` learns it. Do the same when the news name a change of `REMOTE_LAUNCH_SCRIPT`,
+because ours, in `client/areas/known/remote.ts`, only look and ask in its place.
+
 ## Files of upstream this fork changes
 
 | File | Why |
