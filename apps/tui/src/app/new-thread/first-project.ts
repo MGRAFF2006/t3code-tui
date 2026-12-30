@@ -85,7 +85,7 @@ export function createFirstProject(app: App, folder: string | null): Page {
     const project = app.overview().projects.find(({ scratch, archived }) => !scratch && !archived);
     // Whoever connected another machine from here has their work in the list.
     if (project && !before.has(project.environmentId)) app.leave(page);
-    else if (project && app.isFree()) goOn(project);
+    else if (project && app.isFree()) app.anyway(() => goOn(project));
     else app.redraw("data");
   });
   return page;

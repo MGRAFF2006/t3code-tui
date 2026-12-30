@@ -1,3 +1,4 @@
+import { calledBack } from "../origin.ts";
 import type { Signal } from "./types.ts";
 
 export interface Source<A> extends Signal<A> {
@@ -15,7 +16,9 @@ export function createSignal<A>(initial: A): Source<A> {
       value = next;
       // A listener that leaves and joins again while it is told would otherwise be told again, for ever.
       const present = [...listeners];
-      for (const listener of present) if (listeners.has(listener)) listener();
+      calledBack(() => {
+        for (const listener of present) if (listeners.has(listener)) listener();
+      });
     },
     subscribe: (listener) => {
       // A wrapper of its own, so one function can subscribe twice and leave once.

@@ -2,6 +2,7 @@
 import type { PullRequestReviewVerdict } from "@t3tools/contracts/pullRequest";
 import type { PullRequest } from "../../client/areas/pulls/types.ts";
 import { count } from "../format.ts";
+import { onceFree } from "../once-free.ts";
 import type { App } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
 import type { ReviewDrafts } from "./review-drafts.ts";
@@ -61,7 +62,7 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
       run: (text) => {
         drafts.set({ summary: text.trim() });
         // The sheet closes first.
-        app.clock.later(0, again);
+        onceFree(app, again);
         return null;
       },
     });

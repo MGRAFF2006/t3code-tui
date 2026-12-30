@@ -6,6 +6,7 @@ import { addFolder } from "./projects/add.ts";
 import { isPromptLink, openPromptLink } from "./prompt-links/open.ts";
 import { shortFolder } from "./terminal/list.ts";
 import type { App } from "./types.ts";
+import { asAnswer } from "../origin.ts";
 
 /** The row whose ID this is, or whose ID the link ends with. */
 export function findThread({ threads }: Overview, wanted: string) {
@@ -46,7 +47,7 @@ export function openWhenKnown(app: App, wanted: string): void {
       if (isHere(`“${row.title}” is here by now. ^K opens it.`)) app.openThread(row.ref);
     } else app.fail("No connected machine has this thread. ^K finds the others.");
   };
-  stop = app.client.overview.subscribe(look);
+  stop = app.client.overview.subscribe(asAnswer(look));
   look();
 }
 
@@ -105,7 +106,7 @@ export function openFolder(app: App, folder: string): void {
       ],
     });
   };
-  stop = app.client.overview.subscribe(look);
+  stop = app.client.overview.subscribe(asAnswer(look));
   look();
 }
 
@@ -118,6 +119,6 @@ function openLinkWhenConnected(app: App, link: string): void {
     stop();
     if (isHere("The link can be opened by now. Paste it into ^K.")) void openPromptLink(app, link);
   };
-  stop = app.client.overview.subscribe(look);
+  stop = app.client.overview.subscribe(asAnswer(look));
   look();
 }

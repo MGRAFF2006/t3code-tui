@@ -234,8 +234,23 @@ try {
   fs.writeFileSync(path.join(project, "README.md"), "# Scoreboard\n\nChanged by the smoke test.\n");
   press("C-d");
   await see("the changes", "Changed by the smoke test");
+  // What a key asked for opens nothing in front of somebody who went on meanwhile. For that the built program has to
+  // know after every wait which key it was. Where it does not, last-crash.txt says so.
+  press("C-k");
+  await see("the palette", "Threads and commands");
+  type("publish repository");
+  await pause(300);
+  process.kill(server.pid, "SIGSTOP");
+  press("Enter");
+  await see("that the server is asked", "Looking for your accounts", 5_000);
   press("Escape");
   await see("the thread again", "All three are through");
+  process.kill(server.pid, "SIGCONT");
+  await see("that the answer came late", (shown) => shown.includes("came late") && !shown.includes("Who sees it"));
+  press("C-r");
+  await see("what came late", "Who sees it");
+  press("Escape");
+  await see("the thread again", (shown) => shown.includes("All three are through") && !shown.includes("Who sees it"));
   press("C-p");
   await see("the files", "Name, folder/");
   press("Escape");

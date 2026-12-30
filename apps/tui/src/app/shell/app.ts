@@ -5,6 +5,7 @@ import { inked, quiet } from "../../ui/blocks/text.ts";
 import type { OwnRenderer } from "../../ui/renderer.ts";
 import type { Rect, Span, Surface } from "../../ui/types.ts";
 import type { T3Client } from "../../client/types.ts";
+import { calledBack } from "../../origin.ts";
 import { createAlerts } from "../alerts/alerts.ts";
 import { areas } from "../areas.ts";
 import { createNothing } from "../threads/nothing.ts";
@@ -47,6 +48,8 @@ export interface AppOptions {
   readonly quit: () => void;
   /** Writes down a mistake of this client that did not end the program, and says where. */
   readonly note?: Note;
+  /** Something opens and nobody said whether it may (works.ts). */
+  readonly unsaid?: (how: "called back" | "lost") => void;
 }
 
 export interface RunningApp extends App {
@@ -57,12 +60,10 @@ export interface RunningApp extends App {
 
 export function createApp(options: AppOptions): RunningApp {
   const { terminal, renderer, client } = options;
-  const clock = guardedClock(options.clock, (run) => {
-    const kept = works.keep(run);
-    return () => guard.run(kept);
-  });
+  const clock = guardedClock(options.clock, (run) => () => calledBack(() => guard.run(run)));
   let settings = options.settings.read();
   const undo = createUndo();
+  let isUnsaid = false;
   const moving = createMoving({
     client,
     app: () => app,
@@ -71,6 +72,14 @@ export function createApp(options: AppOptions): RunningApp {
     columns: () => look.columns(),
     redraw: (reason) => redraw(reason),
     whenQuiet: (text, offer) => frames.whenQuiet(text, offer),
+    // It opens all the same, and the file for mistakes says where, once.
+    unsaid:
+      options.unsaid ??
+      ((how) => {
+        if (isUnsaid) return;
+        isUnsaid = true;
+        options.note?.(new Error(`Something opens that was ${how} (src/origin.ts).`));
+      }),
     hush: () => {
       if (feedback.notice()?.kind === "said") feedback.clear();
     },
@@ -296,7 +305,8 @@ export function createApp(options: AppOptions): RunningApp {
     run: (event) => {
       const page = active();
       const notice = feedback.notice();
-      route(host, event);
+      // It can have waited for a frame.
+      works.begin(() => route(host, event));
       const isDone = event.type === "key" && event.key === "enter";
       // A result belongs to the place it was said in, and goes with the next thing that is done.
       if ((active() !== page || isDone) && notice?.kind === "said" && feedback.notice() === notice)
@@ -567,7 +577,8 @@ export function createApp(options: AppOptions): RunningApp {
   };
   const offEvents = terminal.onEvent((event) => guard.run(() => works.begin(() => onEvent(event))));
   look.configure();
-  renderer.setView(draw);
+  // A timer or news can have asked for the frame.
+  renderer.setView((surface) => calledBack(() => draw(surface)));
 
   return {
     ...app,

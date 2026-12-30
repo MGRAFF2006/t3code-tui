@@ -8,6 +8,7 @@ import { licenses, version } from "./about.ts";
 import { type Command, helpText, readArguments } from "./app/arguments.ts";
 import { installedCommand, ownCommand, watchForUpdate } from "./update.ts";
 import { COMMAND, NAME } from "./name.ts";
+import { runAs } from "./origin.ts";
 
 const code = await ownCommand(process.argv.slice(2));
 if (code !== null) process.exit(code);
@@ -132,44 +133,47 @@ async function start({
     },
   });
   (await import("./term/lifecycle.ts")).outliveRejections(app.broke);
-  const [
-    { connectAtStart, firstThread },
-    { loadMatching },
-    { askWhenListed },
-    { answerSshQuestions },
-  ] = await Promise.all([
-    import("./app/connect/start.ts"),
-    import("./app/matching.ts"),
-    import("./app/preferences/symbols.ts"),
-    import("./app/environments/ssh.ts"),
-  ]);
-  if (thread !== null) {
-    // What an editor had of its message has to be there before it opens.
-    (await import("./app/files/rescue.ts")).rescueTexts(app);
-    (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
-  }
-  // Saved machines connect right away, and SSH may ask for a password then.
-  answerSshQuestions(app);
-  await connectAtStart(app, pair);
-  if (folder !== null)
-    (await import("./app/open-thread.ts")).openFolder(app, NodePath.resolve(folder));
-  else if (thread === null) firstThread(app);
-  if (file.problem !== null) app.whenQuiet(file.problem);
-  if (plain) app.change({ plain: true });
-  if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");
-  (await import("./app/files/waiting.ts")).noteUnsaved(app);
-  if (demo === null) (await import("./app/voice/recorder.ts")).clearRecordings(app.kept);
-  askWhenListed(app);
-  (await import("./app/connect/in-clear.ts")).askAboutClear(app);
-  await loadMatching();
-  const program = demo === null ? installedCommand() : null;
-  if (program !== null)
-    void import("./app/desktop/entry.ts")
-      .then(({ renewEntry }) => renewEntry(program))
-      .catch(() => {});
-  watchForUpdate({
-    enabled: demo === null && app.settings().updateCheck,
-    onNewer: (newest) =>
-      app.whenQuiet(`Version ${newest} is there. \`${COMMAND} update\` brings it.`),
+  // What the start opens nobody has pressed a key for.
+  await runAs("anyway", async () => {
+    const [
+      { connectAtStart, firstThread },
+      { loadMatching },
+      { askWhenListed },
+      { answerSshQuestions },
+    ] = await Promise.all([
+      import("./app/connect/start.ts"),
+      import("./app/matching.ts"),
+      import("./app/preferences/symbols.ts"),
+      import("./app/environments/ssh.ts"),
+    ]);
+    if (thread !== null) {
+      // What an editor had of its message has to be there before it opens.
+      (await import("./app/files/rescue.ts")).rescueTexts(app);
+      (await import("./app/open-thread.ts")).openWhenKnown(app, thread);
+    }
+    // Saved machines connect right away, and SSH may ask for a password then.
+    answerSshQuestions(app);
+    await connectAtStart(app, pair);
+    if (folder !== null)
+      (await import("./app/open-thread.ts")).openFolder(app, NodePath.resolve(folder));
+    else if (thread === null) firstThread(app);
+    if (file.problem !== null) app.whenQuiet(file.problem);
+    if (plain) app.change({ plain: true });
+    if (usualKeys) app.whenQuiet("The usual keys hold this time. “Change keys” in ^K shows yours.");
+    (await import("./app/files/waiting.ts")).noteUnsaved(app);
+    if (demo === null) (await import("./app/voice/recorder.ts")).clearRecordings(app.kept);
+    askWhenListed(app);
+    (await import("./app/connect/in-clear.ts")).askAboutClear(app);
+    await loadMatching();
+    const program = demo === null ? installedCommand() : null;
+    if (program !== null)
+      void import("./app/desktop/entry.ts")
+        .then(({ renewEntry }) => renewEntry(program))
+        .catch(() => {});
+    watchForUpdate({
+      enabled: demo === null && app.settings().updateCheck,
+      onNewer: (newest) =>
+        app.whenQuiet(`Version ${newest} is there. \`${COMMAND} update\` brings it.`),
+    });
   });
 }

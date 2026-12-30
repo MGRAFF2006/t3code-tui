@@ -31,7 +31,7 @@ export function firstThread(app: App): void {
     if (hosts.length === 0 || freshness !== "live") return;
     stop();
     if (threads.length + app.client.older.get().count === 0 && app.page().key === "threads")
-      app.table.run("app.new");
+      app.anyway(() => app.table.run("app.new"));
   };
   stop = app.client.overview.subscribe(look);
   look();

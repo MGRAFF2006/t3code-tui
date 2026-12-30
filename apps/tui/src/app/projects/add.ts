@@ -7,6 +7,7 @@ import { bold, quiet } from "../../ui/blocks/text.ts";
 import type { App, PickRow } from "../types.ts";
 import { shortFolder } from "../terminal/list.ts";
 import { startClone } from "./clones.ts";
+import { asAnswer } from "../../origin.ts";
 
 const LOOK_AFTER_MS = 250;
 type Asked<A> = { readonly state: "asked" } | { readonly state: "there"; readonly found: A };
@@ -64,7 +65,7 @@ export function whenListed(
     stop();
     made(project);
   };
-  stop = app.client.overview.subscribe(look);
+  stop = app.client.overview.subscribe(asAnswer(look));
   look();
 }
 

@@ -112,7 +112,7 @@ function start(app: App, goal: Goal): void {
         asked = true;
         missed = !isHere();
         if (missed) setup.answer(false);
-        else ask(app, setup, question);
+        else app.anyway(() => ask(app, setup, question));
       }
       if (state === "done" || state === "failed" || state === "cancelled") resolve();
       app.redraw("data");

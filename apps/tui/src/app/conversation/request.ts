@@ -65,7 +65,8 @@ export function createRequests(host: RequestHost): Requests {
     const mine = { key, index, run };
     pending = mine;
     if (index !== null) mark = index;
-    host.later(HOLD_MS, () => {
+    // Awaited, because what happens then is still what this key began.
+    void new Promise<void>((resolve) => host.later(HOLD_MS, resolve)).then(() => {
       if (pending === mine) flush();
     });
     host.redraw();

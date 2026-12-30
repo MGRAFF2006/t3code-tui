@@ -7,6 +7,7 @@ import { settingsInMemory } from "./settings.ts";
 import { lateOnesOpened } from "./open-late.ts";
 import { STEADY_MS } from "./threads/steady.ts";
 import { WAIT_MS } from "./shell/words.ts";
+import { origin } from "../origin.ts";
 import { createApp, type RunningApp } from "./shell/app.ts";
 
 // The stored screens show local times.
@@ -58,6 +59,13 @@ export function createTestApp(
   // The first seconds are over: machines that are away show it.
   let now = FAKE_NOW - STEADY_MS;
   let quit = false;
+  /** Every way into the program says whose it is, and what is called back says that it may come anyway. */
+  let unsaid: Error | null = null;
+  const said = () => {
+    const mistake = unsaid;
+    unsaid = null;
+    if (mistake !== null) throw mistake;
+  };
   const app = createApp({
     terminal: screen.terminal,
     renderer: screen.renderer,
@@ -69,6 +77,11 @@ export function createTestApp(
       ((cause) => {
         throw cause;
       }),
+    unsaid: (how) => {
+      unsaid ??= new Error(
+        `Something opens that was ${how}. Await it, or say app.anyway (src/origin.ts).`,
+      );
+    },
     quit: () => {
       quit = true;
     },
@@ -93,6 +106,7 @@ export function createTestApp(
   const drawn = async () => {
     await answered();
     screen.advance(100);
+    said();
   };
   const pass = async (milliseconds: number) => {
     const end = now + milliseconds;
@@ -107,8 +121,23 @@ export function createTestApp(
     now = end;
     await drawn();
   };
+  /** A test that opens something itself is no key. */
+  const bySelf =
+    <Given extends ReadonlyArray<unknown>>(run: (...given: Given) => void) =>
+    (...given: Given): void => {
+      if (origin() === undefined) app.anyway(() => run(...given));
+      else run(...given);
+    };
+  const own: RunningApp = {
+    ...app,
+    open: bySelf(app.open),
+    push: bySelf(app.push),
+    openThread: bySelf(app.openThread),
+    toList: bySelf(app.toList),
+    closeSheets: bySelf(app.closeSheets),
+  };
   return {
-    app,
+    app: own,
     client,
     screen,
     settings: settings.read,
