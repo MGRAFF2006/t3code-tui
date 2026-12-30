@@ -94,6 +94,8 @@ export interface LiveClient extends Omit<
 export interface Watched {
   readonly overview: readonly [];
   readonly older: readonly [];
+  readonly placement: readonly [];
+  readonly linkedThread: Parameters<T3Client["openLinked"]>;
   readonly settings: Parameters<T3Client["settings"]>;
   readonly machines: readonly [];
   readonly archivedThreads: readonly [];

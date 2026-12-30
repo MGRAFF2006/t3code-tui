@@ -24,6 +24,8 @@ import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
 import { fakeDevices } from "./areas/devices/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
+import { fakeLinked } from "./areas/linked/fake.ts";
+import { fakePlacement } from "./areas/placement/fake.ts";
 import { fakePreviews } from "./areas/previews/fake.ts";
 import { fakeStorage } from "./areas/storage/fake.ts";
 import { fakeForwards } from "./areas/forwards/fake.ts";
@@ -551,6 +553,15 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeDiagnostics(simulation, FAKE_NOW),
     ...fakeStorage(simulation, FAKE_NOW, () => overview.get().hosts),
     ...fakePreviews(simulation),
+    ...fakeLinked((through) => {
+      const some = on(through)[0];
+      return some ? openFake(world, some) : null;
+    }),
+    ...fakePlacement(
+      simulation,
+      () => overview.get().hosts,
+      () => overview.get().projects,
+    ),
     ...fakeDevices(
       simulation,
       () => overview.get().hosts,

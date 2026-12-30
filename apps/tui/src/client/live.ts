@@ -19,6 +19,8 @@ import { createManage } from "./areas/manage/live.ts";
 import { createAccess } from "./areas/access/live.ts";
 import { createDevices } from "./areas/devices/live.ts";
 import { createDiagnostics } from "./areas/diagnostics/live.ts";
+import { createLinked } from "./areas/linked/live.ts";
+import { createPlacement } from "./areas/placement/live.ts";
 import { createPreviews } from "./areas/previews/live.ts";
 import { createStorage } from "./areas/storage/live.ts";
 import { createForwards } from "./areas/forwards/live.ts";
@@ -197,6 +199,7 @@ export function startLive(
   );
 
   const { undoStep, ...triage } = createTriage(services);
+  const { closePlacement, ...placement } = createPlacement(services, folders.config);
   const forwards = createForwards(
     services,
     (environmentId) =>
@@ -225,6 +228,8 @@ export function startLive(
     ...createDiagnostics(services),
     ...createStorage(services),
     ...createPreviews(services),
+    ...placement,
+    ...createLinked(services),
     ...createDevices(services),
     ...createWorkflows(services),
     ...createLinks(services),
@@ -294,6 +299,7 @@ export function startLive(
       for (const handle of opened) handle.close();
       machines.close();
       forwards.closeForwards();
+      closePlacement();
       settled.close();
       terminals.closeList();
       if (wake !== null) clearTimeout(wake.timer);

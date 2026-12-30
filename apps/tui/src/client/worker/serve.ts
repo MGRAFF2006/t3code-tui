@@ -27,6 +27,8 @@ const OPEN: {
 } = {
   overview: (client) => client.overview,
   older: (client) => client.older,
+  placement: (client) => client.placement,
+  linkedThread: (client, through, target) => client.openLinked(through, target),
   settings: (client, environmentId, projectId) => client.settings(environmentId, projectId),
   machines: (client) => client.machines(),
   archivedThreads: (client) => client.archivedThreads(),

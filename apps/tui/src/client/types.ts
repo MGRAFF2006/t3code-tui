@@ -31,6 +31,8 @@ import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
 import type { AccessArea } from "./areas/access/types.ts";
 import type { DeviceArea } from "./areas/devices/types.ts";
 import type { DiagnosticsArea } from "./areas/diagnostics/types.ts";
+import type { LinkedArea } from "./areas/linked/types.ts";
+import type { PlacementArea } from "./areas/placement/types.ts";
 import type { PreviewArea } from "./areas/previews/types.ts";
 import type { StorageArea } from "./areas/storage/types.ts";
 import type { ForwardArea } from "./areas/forwards/types.ts";
@@ -484,6 +486,8 @@ export interface T3Client
     DiagnosticsArea,
     StorageArea,
     PreviewArea,
+    PlacementArea,
+    LinkedArea,
     DeviceArea,
     WorkflowArea,
     ProvidersArea,

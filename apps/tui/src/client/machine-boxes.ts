@@ -4,6 +4,8 @@ import type { Access, AccessState } from "./areas/access/types.ts";
 import type { Forwards, ForwardsState } from "./areas/forwards/types.ts";
 import type { Devices, DevicesState } from "./areas/devices/types.ts";
 import type { Diagnostics, DiagnosticsState } from "./areas/diagnostics/types.ts";
+import type { LinkedThread } from "./areas/linked/types.ts";
+import type { Placement, PlacementArea } from "./areas/placement/types.ts";
 import type { Previews, PreviewsState } from "./areas/previews/types.ts";
 import type { Storage, StorageState } from "./areas/storage/types.ts";
 import type { ScheduledTasks, ScheduledTasksState } from "./areas/schedule/types.ts";
@@ -20,8 +22,9 @@ import type {
 import type { Providers, ProvidersState, SignIn, SignInState } from "./areas/providers/types.ts";
 import type { Settings, SettingsState } from "./areas/settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
-import type { Signal, T3Client } from "./types.ts";
+import type { OpenThread, Signal, T3Client } from "./types.ts";
 import type { Bridge } from "./worker/bridge.ts";
+import { emptyThread } from "./empty-thread.ts";
 import { forward } from "./worker/forward.ts";
 
 const NOTHING_COUNTED: Omit<UsageState, "days"> = {
@@ -68,7 +71,13 @@ export const machineBoxes = (
   | "archivedThreads"
   | "tagFilter"
   | keyof MachinesArea
+  | keyof PlacementArea
+  | "openLinked"
 > => {
+  const placement = bridge.watch<"placement", Placement>("placement", [], {
+    on: false,
+    machines: [],
+  });
   const filters = new Map<string, Signal<TagFilter>>();
   return {
     archivedThreads: () =>
@@ -215,6 +224,24 @@ export const machineBoxes = (
           "update",
         ],
       ),
+    setPullRequestSharing: (environmentId, allowed) =>
+      bridge.call("setPullRequestSharing", [environmentId, allowed]),
+    openLinked: (through, target) =>
+      forward<OpenThread, LinkedThread>(
+        bridge.watch<"linkedThread", OpenThread>(
+          "linkedThread",
+          [through, target],
+          emptyThread(target, undefined),
+        ),
+        ["loadEarlier", "detail"],
+        ["toggle"],
+      ),
+    placement: {
+      get: placement.get,
+      subscribe: placement.subscribe,
+    },
+    setPlacement: (change) => bridge.call("setPlacement", [change]),
+    placeThread: (from, model) => bridge.call("placeThread", [from, model]),
     sshHosts: () => bridge.call("sshHosts", []),
     addSsh: (host) =>
       forward<SshSetupState, SshSetup>(

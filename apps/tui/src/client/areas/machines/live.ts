@@ -1,6 +1,7 @@
 /** Every saved machine, with the ways to reach it and the T3 Code that runs there. */
 import {
   canEditRouteAddress,
+  type ConnectionCatalogEntry,
   connectionDiagnosisText,
   connectionErrorText,
   ConnectionOnboarding,
@@ -12,6 +13,8 @@ import {
   type EnvironmentPresentation,
   isLearned,
   presentConnectionDiagnosis,
+  pullRequestRoutingConnectionKey,
+  pullRequestRoutingPermissionFor,
 } from "@t3tools/client-runtime/connection";
 import { createCloudLinkStateAtom } from "@t3tools/client-runtime/cloud-link";
 import {
@@ -152,6 +155,25 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         };
   };
 
+  const sharingOf = (
+    get: { <A>(atom: Atom.Atom<A>): A },
+    entry: ConnectionCatalogEntry,
+  ): Machine["pullRequests"] => {
+    if (get(atoms.catalog.catalogValueAtom).entries.size < 2) return null;
+    const allowed = pullRequestRoutingPermissionFor(
+      entry,
+      get(atoms.catalog.pullRequestRoutingPermissionsValueAtom),
+    );
+    return {
+      allowed: allowed === "read-write" ? "act" : allowed,
+      // The trust belongs to an address, so that nobody can take the machine's place.
+      why:
+        pullRequestRoutingConnectionKey(entry) === null
+          ? "This machine has no saved address to trust."
+          : null,
+    };
+  };
+
   const machineAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get): Machine | null => {
       get(lookedAt);
@@ -184,6 +206,7 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
           entry,
           connectedTarget: active !== null && active._tag === "Some" ? active.value.target : null,
         }),
+        pullRequests: sharingOf(get, entry),
         system: serverConfig === null ? null : systemOf(serverConfig.environment.platform),
         version,
         routes: connectionRoutes(entry).map((route) => {
@@ -372,6 +395,17 @@ export function createMachineList(services: Asker, questions: SshQuestions): Mac
         close: stop,
       };
     },
+    setPullRequestSharing: async (environmentId, allowed) =>
+      commandResult(
+        await runAtomCommand(
+          registry,
+          atoms.catalog.setPullRequestRoutingPermission,
+          { environmentId, permission: allowed === "act" ? "read-write" : allowed },
+          QUIET,
+        ),
+        hostLabel(environmentId),
+        "This could not be saved.",
+      ),
     sshHosts: async () => {
       const hosts = await (await import("./ssh-hosts.ts")).knownHosts();
       return hosts === null

@@ -7,6 +7,7 @@ import type { Diff, DiffState } from "./areas/diffs/types.ts";
 import type { Git, GitState } from "./areas/git/types.ts";
 import type { StartedFromPlan } from "./areas/rewind/types.ts";
 import type { Clone, CloneState } from "./areas/clone/types.ts";
+import { emptyThread } from "./empty-thread.ts";
 import { forward } from "./worker/forward.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
@@ -16,7 +17,6 @@ import type {
   NewThreadDefaults,
   Delivery,
   Draft,
-  OpenThread,
   Result,
   SendResult,
   T3Client,
@@ -47,46 +47,6 @@ const NO_REPOSITORY_YET: GitState = {
   running: null,
 };
 const NOT_EMPTY = "Send or clear what you typed first.";
-
-const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => ({
-  ref,
-  title: row?.title ?? "",
-  freshness: "cached",
-  loading: true,
-  problem: null,
-  entries: [],
-  hasEarlier: false,
-  loadingEarlier: false,
-  upTo: 0,
-  seenAt: null,
-  runningSince: row?.runningSince ?? null,
-  running: row?.status === "working",
-  requests: [],
-  childRequests: [],
-  queuePaused: false,
-  resumable: null,
-  background: [],
-  pullRequests: [],
-  issues: [],
-  parent: null,
-  setup: null,
-  canRetryTurn: false,
-  suggestedPrompt: null,
-  goal: null,
-  offers: [],
-  handOff: null,
-  mergeTarget: null,
-  mergeWaiting: false,
-  deliveries: ["send"],
-  settings: {
-    model: { instanceId: "", model: "" } as unknown as OpenThread["settings"]["model"],
-    modelLabel: "",
-    runtimeMode: "full-access",
-    interactionMode: "default",
-  },
-  contextUsedPercent: null,
-  webUrl: null,
-});
 
 /** What the worker needs to send the text of a box: its files, and an id that outlives the worker. */
 export function messageFrom(draft: Draft, text: string): MessageInput {

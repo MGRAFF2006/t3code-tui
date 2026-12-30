@@ -43,6 +43,7 @@ export function fakeMachines(
               report: `T3 Code connection to ${label}: ${label} does not answer`,
             },
       mcpUrl: index === 0 ? "http://127.0.0.1:3773/mcp" : null,
+      pullRequests: hosts().length < 2 ? null : { allowed: "off", why: null },
       system: index === 0 ? "Linux x64" : "macOS arm64",
       version: index === 0 ? "0.1.17" : "0.1.18",
       routes: [
@@ -109,6 +110,10 @@ export function fakeMachines(
   return {
     controls: { sshAsks: () => void (asks = true) },
     area: {
+      setPullRequestSharing: (id, allowed) =>
+        simulation.act("setPullRequestSharing", null, () =>
+          change(id, () => ({ pullRequests: { allowed, why: null } })),
+        ),
       machines: () => ({
         get: () => list().get(),
         subscribe: (listener) => list().subscribe(listener),

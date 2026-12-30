@@ -27,6 +27,9 @@ export interface MachineUpdate {
   readonly problem: string | null;
 }
 
+/** `act` may do more than the machine a pull request belongs to could do itself. */
+export type PullRequestSharing = "off" | "read" | "act";
+
 export interface Machine {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -51,6 +54,15 @@ export interface Machine {
   readonly update: MachineUpdate;
   /** Where other agents can work with this machine's T3. They sign in there. null when no address is known. */
   readonly mcpUrl: string | null;
+  /**
+   * What the machines may do for each other with pull requests, through each one's own sign-in at GitHub or GitLab. It
+   * works between machines that both allow it, and only from this client. null while there is only one machine.
+   */
+  readonly pullRequests: {
+    readonly allowed: PullRequestSharing;
+    /** Why it cannot be changed. */
+    readonly why: string | null;
+  } | null;
   /**
    * T3 Connect on that machine, so that the apps reach it from everywhere. This client cannot use it itself: T3's relay
    * only takes the sign-in of its apps. null when the machine does not say.
@@ -120,6 +132,10 @@ export interface SshQuestion {
 
 export interface MachinesArea {
   readonly machines: () => MachineList;
+  readonly setPullRequestSharing: (
+    environmentId: EnvironmentId,
+    allowed: PullRequestSharing,
+  ) => Promise<Result>;
   readonly sshHosts: () => Promise<
     { readonly ok: true; readonly hosts: ReadonlyArray<SshHost> } | Failure
   >;
