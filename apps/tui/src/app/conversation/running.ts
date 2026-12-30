@@ -1,10 +1,9 @@
 /** What ^C ^C stops and ^R goes on with. */
 import type { Agents } from "../../client/areas/agents/types.ts";
 import { count } from "../format.ts";
-import { mayNot } from "../rights.ts";
 import type { Page } from "../types.ts";
 import { type ArrangeOptions, isRestart, waits } from "./arrange.ts";
-import { goneFrom } from "./moved.ts";
+import { goneFrom, readsOnly } from "./moved.ts";
 import type { Desk } from "./types.ts";
 
 export interface Running {
@@ -43,7 +42,7 @@ export function createRunning(desk: Desk): Running {
   return {
     stop: () => {
       const { running, runningSince, background, setup } = handle.get();
-      const blocked = mayNot(app, ref.environmentId, "orchestration:operate");
+      const blocked = readsOnly(desk);
       if (blocked !== null)
         return running || background.length > 0 || setup?.canCancel === true
           ? { name: "Stop", blocked, still: () => false, run: () => app.fail(blocked) }

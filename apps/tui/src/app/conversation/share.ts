@@ -7,12 +7,8 @@ import { copyKey, createPeek } from "../masked.ts";
 import { openSetting } from "../preferences/actions.ts";
 import { needing } from "../rights.ts";
 import type { App } from "../types.ts";
-import type { Conversation, Desk } from "./types.ts";
+import { deskOf } from "./types.ts";
 
-const deskOf = (app: App): Desk | null => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation).desk : null;
-};
 const isSame = (one: ThreadRef, other: ThreadRef) =>
   one.environmentId === other.environmentId && one.threadId === other.threadId;
 

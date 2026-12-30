@@ -3,14 +3,10 @@ import type { Action, App } from "../types.ts";
 import type { SavedTemplate } from "../../client/entry-types.ts";
 import { fromText } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import type { Conversation } from "./types.ts";
+import { conversationOf } from "./types.ts";
 
-const conversation = (app: App) => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation) : null;
-};
 function templatesHere(app: App): ReadonlyArray<SavedTemplate> {
-  const page = conversation(app);
+  const page = conversationOf(app);
   const item = page?.desk.where() === "read" ? page.markedItem() : null;
   return item?.kind === "entry" && item.entry.kind === "message"
     ? (item.entry.templates ?? [])
@@ -18,7 +14,7 @@ function templatesHere(app: App): ReadonlyArray<SavedTemplate> {
 }
 
 function use(app: App, { prompt }: SavedTemplate): void {
-  const desk = conversation(app)?.desk;
+  const desk = conversationOf(app)?.desk;
   if (!desk) return;
   const { box } = desk;
   const before = box.text().trimEnd();

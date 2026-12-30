@@ -1,12 +1,10 @@
 /** What the agent waits for: an approval, questions, a secret, a report or a finished plan. State and keys; `request-sheet.ts` draws it. */
 import { wrongChoice } from "../../client/areas/asks/choice.ts";
-import type { KeyEvent } from "../../term/types.ts";
 import type { Answer } from "../../client/types.ts";
-import type { SecretRequest } from "../../client/areas/asks/types.ts";
 import { isUnknown } from "./guest.ts";
-import { choicesOf, letterOf } from "./request-choices.ts";
-import type { Asked, Choice, Question, RequestHost, Requests } from "./request-types.ts";
-import { createSecretFields } from "./secret.ts";
+import { aboutTo, choicesOf, letterOf } from "./request-choices.ts";
+import type { Asked, Question, RequestHost, Requests } from "./request-types.ts";
+import { createSecretFields, secretKey } from "./secret.ts";
 import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Nobody has read it this soon, so keys do nothing yet. */
@@ -21,24 +19,6 @@ const FRESH_MS = 1_000;
 export const NOT_YET = "That cannot be answered yet. What it wants to do has not arrived.";
 /** T3's own rule for agents that stand still until they have it. */
 const NEEDS_ANSWER = "This question needs an answer. Answer it or stop the turn.";
-
-/** What a key that waits is about to do. */
-const ABOUT_TO: Readonly<Record<string, string>> = {
-  "approval:y": "Allows it once",
-  "approval:n": "Declines it",
-  "guest:y": "Sends it",
-  "guest:n": "Dismisses it",
-  "offer:n": "Declines it",
-  "guest:o": "Shows the files",
-  "plan:1": "Implements it",
-  "plan:2": "Implements it in a new thread",
-};
-const aboutTo = (request: Asked, step: number, { key, label }: Choice) => {
-  if (request.kind !== "question") return ABOUT_TO[`${request.kind}:${key}`] ?? `Now: ${label}`;
-  // The last of several still waits for Enter, so that all answers can be looked over.
-  const isLast = request.questions.length > 1 && step + 1 === request.questions.length;
-  return `${isLast ? "Chooses" : "Answers"}: ${label}`;
-};
 
 const typedAs = (answer: Answer | undefined) =>
   [answer?.text, ...(answer?.attachments ?? []).map(({ name }) => `[${name}]`)]
@@ -249,30 +229,6 @@ export function createRequests(host: RequestHost): Requests {
     else if (open()) void send(request.id, () => host.dismiss(request));
   };
 
-  /** Everything that is text belongs to the field. Up, down and Enter go through the fields. */
-  const secretKey = (request: SecretRequest, event: KeyEvent): boolean => {
-    // What is typed while the field appears is meant for it. Only what sends or declines waits a moment.
-    if (host.now() < readyAt && (event.key === "enter" || event.ctrl)) return true;
-    if (event.key === "o" && event.ctrl && host.fromSource.possible(request)) {
-      host.fromSource.ask(request);
-      return true;
-    }
-    if (event.key === "y" && event.ctrl) fields.reveal();
-    else if (event.key === "up" || event.key === "down")
-      fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
-    else if (event.key === "x" && event.ctrl) {
-      if (open()) void send(request.id, () => host.secret(request, null));
-    } else if (event.key === "enter") {
-      if (!fields.isLast()) fields.goTo(fields.at() + 1);
-      else if (fields.missing() >= 0) {
-        fields.goTo(fields.missing());
-        host.fail(`${request.fields[fields.at()]!.label} is still empty.`);
-      } else if (open()) void send(request.id, () => host.secret(request, fields.values()));
-    } else if (!fields.type(event)) return false;
-    host.redraw();
-    return true;
-  };
-
   const enter = () => {
     const request = current();
     const now = asked();
@@ -379,7 +335,7 @@ export function createRequests(host: RequestHost): Requests {
       return { at: step, of: request?.kind === "question" ? request.questions.length : 1 };
     },
     isMultiple: () => asked()?.multiple === true,
-    isFresh: () => current() !== null && host.now() - appearedAt < FRESH_MS,
+    justAsked: () => current() !== null && host.now() - appearedAt < FRESH_MS,
     noticed: () => {
       appearedAt = -Infinity;
       pending = null;
@@ -404,7 +360,7 @@ export function createRequests(host: RequestHost): Requests {
     key: (event) => {
       const asks = current();
       if (asks?.kind === "secret" && event.key !== "escape" && event.key !== "tab")
-        return secretKey(asks, event);
+        return secretKey(fields, asks, event, { host, isRead: host.now() >= readyAt, open, send });
       if (event.ctrl || event.alt || event.key === "escape" || event.key === "tab") {
         if (pending === null) return false;
         // Whoever turns away takes it back. No word goes on with the other keys, so the letter was an answer.

@@ -1,21 +1,16 @@
 /** "Copy prompt link" and "Open a prompt link". */
 import type { PromptArea } from "../../client/areas/prompts/types.ts";
 import { lineText } from "../../ui/blocks/line.ts";
-import type { Conversation } from "../conversation/types.ts";
+import { conversationOf } from "../conversation/types.ts";
 import { readBegun } from "../new-thread/kept.ts";
 import type { Action, App } from "../types.ts";
 import { isPromptLink, openPromptLink } from "./open.ts";
 
 type About = Parameters<PromptArea["promptLink"]>[1];
 
-const conversation = (app: App) => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation) : null;
-};
-
 /** The marked message, or else what stands in the box. */
 function textHere(app: App): string {
-  const page = conversation(app);
+  const page = conversationOf(app);
   if (page?.desk.where() === "read") {
     const item = page.markedItem();
     const entry = item?.kind === "entry" ? item.entry : null;
@@ -27,7 +22,7 @@ function textHere(app: App): string {
 }
 
 function aboutHere(app: App): About {
-  const page = conversation(app);
+  const page = conversationOf(app);
   if (page) {
     const row = page.desk.row();
     const { model } = page.desk.handle.get().settings;

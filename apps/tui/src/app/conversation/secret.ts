@@ -3,7 +3,7 @@
  * draft, no undo of the box, no message. Everything that is drawn gets dots instead.
  */
 import type { SecretRequest } from "../../client/areas/asks/types.ts";
-import type { TerminalEvent } from "../../term/types.ts";
+import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
 import {
   createLine,
   lineIsEmpty,
@@ -12,6 +12,7 @@ import {
   updateLine,
 } from "../../ui/blocks/line.ts";
 import type { PageLine } from "../types.ts";
+import type { RequestHost } from "./request-types.ts";
 
 const DOT = "•";
 /** The list of fields says that something is there, not how long it is. */
@@ -111,4 +112,45 @@ export function createSecretFields(): SecretFields {
         }),
       ),
   };
+}
+
+/** Everything that is text belongs to the field. Up, down and Enter go through the fields. */
+export function secretKey(
+  fields: SecretFields,
+  request: SecretRequest,
+  event: KeyEvent,
+  {
+    host,
+    isRead,
+    open,
+    send,
+  }: {
+    readonly host: RequestHost;
+    /** It has been on the screen long enough. */
+    readonly isRead: boolean;
+    /** Says why it cannot be answered, and whether it can. */
+    readonly open: () => boolean;
+    readonly send: (id: string, work: () => Promise<boolean>) => Promise<void>;
+  },
+): boolean {
+  // What is typed while the field appears is meant for it. Only what sends or declines waits a moment.
+  if (!isRead && (event.key === "enter" || event.ctrl)) return true;
+  if (event.key === "o" && event.ctrl && host.fromSource.possible(request)) {
+    host.fromSource.ask(request);
+    return true;
+  }
+  if (event.key === "y" && event.ctrl) fields.reveal();
+  else if (event.key === "up" || event.key === "down")
+    fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
+  else if (event.key === "x" && event.ctrl) {
+    if (open()) void send(request.id, () => host.secret(request, null));
+  } else if (event.key === "enter") {
+    if (!fields.isLast()) fields.goTo(fields.at() + 1);
+    else if (fields.missing() >= 0) {
+      fields.goTo(fields.missing());
+      host.fail(`${request.fields[fields.at()]!.label} is still empty.`);
+    } else if (open()) void send(request.id, () => host.secret(request, fields.values()));
+  } else if (!fields.type(event)) return false;
+  host.redraw();
+  return true;
 }

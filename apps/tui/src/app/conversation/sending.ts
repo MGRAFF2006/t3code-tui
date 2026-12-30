@@ -3,9 +3,9 @@ import type { Delivery, Result, SendResult } from "../../client/types.ts";
 import { clockTime, count } from "../format.ts";
 import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
-import { isFresh, setFresh } from "./fresh.ts";
+import { beginsAnew, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
-import { NEXT_IN_LINE, takesNothing } from "./marked.ts";
+import { NEXT_IN_LINE, takesNothing, takesNow } from "./marked.ts";
 import { NOT_YET } from "./request.ts";
 import type { Letter, Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
@@ -99,7 +99,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
 
   const deliver = (how: "enter" | "other"): Delivery =>
     // T3 never puts such a message into a turn that runs.
-    handle.get().running && (declines() > 0 || isFresh(desk)) ? "queue" : deliveryOf(desk, how);
+    handle.get().running && (declines() > 0 || beginsAnew(desk)) ? "queue" : deliveryOf(desk, how);
 
   const failed: Sending["failed"] = (sent, message) => {
     // A refused message stands in the conversation with its reason. Everything else goes back into the box.
@@ -219,7 +219,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         !answers() &&
         (declines() > 0 ||
           deliver("other") !== deliver("enter") ||
-          (!box.isEmpty() && takesNothing(desk, "") !== null))
+          (!box.isEmpty() && !takesNow(desk)))
       );
     },
     submit: (how) => {
@@ -248,15 +248,15 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       const refusal = how === "other" ? notNow() : null;
       if (refusal !== null) return app.fail(refusal);
-      if (desk.edit.isFresh() && !box.isEmpty()) {
+      if (desk.edit.justEnded() && !box.isEmpty()) {
         app.say("Not sent. This is a new message now, Enter again sends it.");
         return;
       }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
-        if (how === "enter" && answers() && !requests.isFresh()) requests.skip()?.();
+        if (how === "enter" && answers() && !requests.justAsked()) requests.skip()?.();
         return;
       }
-      if (how === "enter" && requests.isFresh() && desk.where() === "write") {
+      if (how === "enter" && requests.justAsked() && desk.where() === "write") {
         app.say("Nothing was sent, because a request just came. Enter again does it.");
         return;
       }
@@ -331,7 +331,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       const delivery = deliver(how);
-      const fresh = isFresh(desk);
+      const fresh = beginsAnew(desk);
       setFresh(desk, false);
       go(async (text) => {
         const sent = await handle.send(text, delivery, { fresh });
@@ -406,7 +406,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           : "Enter declines this and sends your message";
       }
       if (answers()) return "Enter answers with these words";
-      if (isFresh(desk))
+      if (beginsAnew(desk))
         return width < 70
           ? "The agent begins anew"
           : "The agent begins anew and sees nothing from before";

@@ -127,7 +127,7 @@ export interface Requests {
   /** Why the question on the screen cannot be closed. null when it can, or when there is none. */
   readonly keepsOpen: () => string | null;
   /** It came just now, so Enter in the box cannot have been meant for it. */
-  readonly isFresh: () => boolean;
+  readonly justAsked: () => boolean;
   /** Tab was pressed: whoever goes to or from a request has seen it. */
   readonly noticed: () => void;
   /** Numbers switch answers on and off. */

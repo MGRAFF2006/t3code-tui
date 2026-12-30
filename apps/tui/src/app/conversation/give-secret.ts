@@ -6,16 +6,12 @@ import { type Document, fromText, join, ofPiece } from "../../ui/editor/document
 import { edit } from "../../ui/editor/state.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { askSecret, secretsOf } from "../secrets/ask.ts";
-import type { Action, App } from "../types.ts";
+import type { Action } from "../types.ts";
 import type { PastedKey } from "./pasted-key.ts";
-import type { Conversation, Desk } from "./types.ts";
+import { deskOf, type Desk } from "./types.ts";
 
 const PIECES = new RegExp(PIECE, "gu");
 const KEPT = "The agent can read it for a day, in a private file.";
-const deskOf = (app: App): Desk | null => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation).desk : null;
-};
 const canStore = (desk: Desk) => {
   const { storesTyped, storesReferences } = secretsOf(desk.app, desk.ref.environmentId).get();
   return { storesTyped, storesReferences };

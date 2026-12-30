@@ -67,3 +67,21 @@ export function choicesOf(
     ...(now.multiple && { chosen: chosen.includes(value) }),
   }));
 }
+
+/** What a key that waits is about to do. */
+const ABOUT_TO: Readonly<Record<string, string>> = {
+  "approval:y": "Allows it once",
+  "approval:n": "Declines it",
+  "guest:y": "Sends it",
+  "guest:n": "Dismisses it",
+  "offer:n": "Declines it",
+  "guest:o": "Shows the files",
+  "plan:1": "Implements it",
+  "plan:2": "Implements it in a new thread",
+};
+export const aboutTo = (request: Asked, step: number, { key, label }: Choice) => {
+  if (request.kind !== "question") return ABOUT_TO[`${request.kind}:${key}`] ?? `Now: ${label}`;
+  // The last of several still waits for Enter, so that all answers can be looked over.
+  const isLast = request.questions.length > 1 && step + 1 === request.questions.length;
+  return `${isLast ? "Chooses" : "Answers"}: ${label}`;
+};

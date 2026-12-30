@@ -253,13 +253,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       agents.all(),
       thread.requests.length === 0 && (status === "approval" || status === "input"),
     );
-    answering.take(place.known);
+    answering.take(place.hasEntries);
     const now = requests.current();
-    const isFirst = !place.known && !thread.loading && thread.entries.length > 0;
+    const isFirst = !place.hasEntries && !thread.loading && thread.entries.length > 0;
     if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
     if (!thread.loading && thread.entries.length > 0) {
-      if (!place.known) {
-        place.known = true;
+      if (!place.hasEntries) {
+        place.hasEntries = true;
         if (thread.parent?.readOnly) {
           running.belongsTo(client.agents(thread.parent.ref));
           // It takes no messages, so there is nothing to write here.
@@ -288,7 +288,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       place.begunBefore = !box.isEmpty() && box.mode() === null;
     if (now?.id !== before?.id) place.leftSecret = false;
     if ((now === null) !== (before === null))
-      place.changed = { to: now === null ? "free" : "asked", at: clock.now() };
+      place.requestTurned = { to: now === null ? "free" : "asked", at: clock.now() };
     // The secret had taken the cursor by itself, so what follows it does not get it.
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (place.where === "request" && (now === null || wasSecret)) place.where = "write";
@@ -302,7 +302,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     machine.look();
     const marked = place.where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
-    if (place.known) lookAtChanges();
+    if (place.hasEntries) lookAtChanges();
     dataCame();
   };
   function lookOnly(): void {
@@ -423,7 +423,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     drawn: () => {
       history.drawn();
       const { upTo, loading } = handle.get();
-      if (!place.known || loading || upTo === 0 || !view.endWasDrawn()) return;
+      if (!place.hasEntries || loading || upTo === 0 || !view.endWasDrawn()) return;
       visits.drawn(handle.get());
       handle.seen(upTo);
     },

@@ -9,12 +9,8 @@ import { fullName, sameModel } from "../options/groups.ts";
 import { needing } from "../rights.ts";
 import type { App } from "../types.ts";
 import { chooseFormat } from "./format-text.ts";
-import type { Conversation, Desk } from "./types.ts";
+import { deskOf, type Desk } from "./types.ts";
 
-const deskOf = (app: App): Desk | null => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation).desk : null;
-};
 const isWriting = (app: App) => {
   const mode = deskOf(app)?.box.mode();
   return mode === null || (mode !== undefined && mode.kind !== "find");

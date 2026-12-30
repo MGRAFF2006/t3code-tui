@@ -4,8 +4,8 @@ import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
 import { clockTime, count } from "../format.ts";
 import type { App } from "../types.ts";
-import { mayNot } from "../rights.ts";
 import type { EntryOf, Item } from "./arrange.ts";
+import { readsOnly } from "./moved.ts";
 import { chooseNamed, namedFiles, namedThings } from "./named-things.ts";
 import { openableOf } from "./opens.ts";
 import type { Desk, MarkedActs } from "./types.ts";
@@ -87,13 +87,14 @@ const copied = (app: App, text: string, what: string) => {
   app.copy(text, what, lines > 1 ? count(lines, "line") : undefined);
 };
 
-/** Why nothing gets to the agent before it is done, or null. The end is what the person can do about it. */
-export function takesNothing({ handle }: Pick<Desk, "handle">, instead: string): string | null {
+/** Whether a message can get to the agent now: nothing runs, or T3 can steer it. */
+export const takesNow = ({ handle }: Pick<Desk, "handle">): boolean => {
   const { running, deliveries } = handle.get();
-  return running && !deliveries.includes("steer")
-    ? `The agent takes nothing while it works. ${instead}`
-    : null;
-}
+  return !running || deliveries.includes("steer");
+};
+/** Why nothing gets to the agent before it is done, or null. The end is what the person can do about it. */
+export const takesNothing = (desk: Pick<Desk, "handle">, instead: string): string | null =>
+  takesNow(desk) ? null : `The agent takes nothing while it works. ${instead}`;
 export const NEXT_IN_LINE = "Your message goes next.";
 
 export function actsOf(
@@ -106,8 +107,8 @@ export function actsOf(
 ): MarkedActs {
   if (item === null) return NOTHING;
   const { app, handle, box, opens } = desk;
-  const readsOnly = mayNot(app, desk.ref.environmentId, "orchestration:operate");
-  const refuse = () => app.fail(readsOnly ?? "");
+  const whyNot = readsOnly(desk);
+  const refuse = () => app.fail(whyNot ?? "");
 
   const enter = (): MarkedActs["enter"] => {
     if (item.kind === "changes")
@@ -121,9 +122,9 @@ export function actsOf(
     }
     if (item.kind === "entry") {
       const { entry } = item;
-      if (readsOnly !== null && (entry.kind === "queued" || entry.kind === "unconfirmed"))
+      if (whyNot !== null && (entry.kind === "queued" || entry.kind === "unconfirmed"))
         return { words: "sends nothing", run: refuse, sends: true };
-      if (entry.kind === "queued" && takesNothing(desk, "") !== null)
+      if (entry.kind === "queued" && !takesNow(desk))
         return {
           words: "waits for the agent",
           run: () => app.fail(takesNothing(desk, NEXT_IN_LINE) ?? ""),
@@ -175,7 +176,7 @@ export function actsOf(
       return {
         words: "edit",
         name: "Edit the queued message",
-        blocked: readsOnly,
+        blocked: whyNot,
         run: () => {
           desk.edit.start(entry, "read");
         },
@@ -185,7 +186,7 @@ export function actsOf(
       words: "edit from here",
       name: "Edit from here",
       blocked:
-        readsOnly ??
+        whyNot ??
         (handle.get().running
           ? "The agent is working. Stop it first with ^C ^C."
           : desk.away()
@@ -213,7 +214,7 @@ export function actsOf(
       return {
         words: "remove",
         name: "Remove the queued message",
-        blocked: readsOnly,
+        blocked: whyNot,
         run: () => removeQueued(desk, entry),
       };
     if (entry.kind === "subagent") {
@@ -222,7 +223,7 @@ export function actsOf(
       return {
         words: "stop",
         name: "Stop this agent",
-        blocked: readsOnly,
+        blocked: whyNot,
         run: () =>
           app.open({
             kind: "choose",
@@ -244,7 +245,7 @@ export function actsOf(
         ? {
             words: "cancel",
             name: "Cancel the setup",
-            blocked: readsOnly,
+            blocked: whyNot,
             run: () => void app.act(handle.cancelSetup, { say: "Cancelled." }),
           }
         : null;

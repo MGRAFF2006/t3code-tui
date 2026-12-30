@@ -3,7 +3,7 @@ import type { KeyEvent } from "../../term/types.ts";
 import { fromText } from "../../ui/editor/document.ts";
 import type { LineState } from "../../ui/blocks/line.ts";
 import type { Mode } from "./box.ts";
-import { isFresh, toggleFresh } from "./fresh.ts";
+import { beginsAnew, toggleFresh } from "./fresh.ts";
 import { suggested } from "./status.ts";
 import type { Conversation, Desk } from "./types.ts";
 
@@ -14,7 +14,7 @@ export function boxKey(desk: Desk, event: KeyEvent): boolean {
     find.go(event.key === "up" ? "older" : "newer");
     return true;
   }
-  if (event.key === "backspace" && box.mode() === null && box.isEmpty() && isFresh(desk)) {
+  if (event.key === "backspace" && box.mode() === null && box.isEmpty() && beginsAnew(desk)) {
     toggleFresh(desk);
     return true;
   }

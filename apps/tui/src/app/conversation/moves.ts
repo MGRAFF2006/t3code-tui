@@ -38,7 +38,7 @@ export function createMoves(
       history.stay();
       place.touched = true;
       if (event.type === "paste" || (event.type === "key" && event.key !== "tab"))
-        place.changed = null;
+        place.requestTurned = null;
       if (place.where === "request")
         return event.type === "key" ? requests.key(event) : requests.paste(event);
       if (place.where !== "write") return false;
@@ -97,8 +97,8 @@ export function createMoves(
           return;
         }
         const waiting = requests.current() !== null && readsOnly(desk) === null;
-        const since = place.changed;
-        place.changed = null;
+        const since = place.requestTurned;
+        place.requestTurned = null;
         // "Tab write instead" was meant for the box, and the cursor is there by now. Out of it letters would be commands.
         if (place.where === "write" && since?.to === "free") return;
         if (

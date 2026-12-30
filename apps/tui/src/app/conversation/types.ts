@@ -119,3 +119,10 @@ export interface Desk {
   readonly askedAt: () => number;
   readonly canGoBack: (entry: { readonly key: string; readonly id: MessageId }) => boolean;
 }
+
+/** The thread in front, also while its box has the cursor. null on every other page. */
+export const conversationOf = (app: App): Conversation | null => {
+  const page = app.page();
+  return page.places().includes("conversation") ? (page as Conversation) : null;
+};
+export const deskOf = (app: App): Desk | null => conversationOf(app)?.desk ?? null;

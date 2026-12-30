@@ -26,7 +26,7 @@ export interface QueuedEdit {
   readonly follow: () => boolean;
   readonly save: (key: string) => void;
   /** The box has just become something else, so Enter would do what nobody meant. */
-  readonly isFresh: () => boolean;
+  readonly justEnded: () => boolean;
   /** Says what happened while another page was in front. */
   readonly tell: () => void;
 }
@@ -210,7 +210,7 @@ export function createQueuedEdit(
           );
       });
     },
-    isFresh: () => box.mode() === null && app.clock.now() - endedAt < FRESH_MS,
+    justEnded: () => box.mode() === null && app.clock.now() - endedAt < FRESH_MS,
     tell: () => {
       if (untold === null) return;
       untold();

@@ -4,12 +4,7 @@ import { age, count } from "../format.ts";
 import { matching } from "../matching.ts";
 import type { Action, App } from "../types.ts";
 import { readable } from "./contexts.ts";
-import type { Conversation, Desk } from "./types.ts";
-
-const deskOf = (app: App): Desk | null => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation).desk : null;
-};
+import { deskOf, type Desk } from "./types.ts";
 
 const firstLine = ({ text, attachments }: Stashed) =>
   readable(text).trim().split("\n")[0] || attachments.map(({ name }) => name).join(", ");

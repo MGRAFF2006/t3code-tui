@@ -5,16 +5,12 @@ import { needing } from "../rights.ts";
 import type { AgentRow } from "../../client/areas/agents/types.ts";
 import type { App, PickRow } from "../types.ts";
 import { pickFile } from "./attach-file.ts";
-import type { Conversation, Desk } from "./types.ts";
+import { deskOf, type Conversation, type Desk } from "./types.ts";
 import { openGoal } from "./goal.ts";
 import { attachOutput, hasTerminals } from "./terminal-output.ts";
 import { AGENT_SYMBOL } from "./blocks.ts";
 import { count, running } from "../format.ts";
 
-const deskOf = (app: App): Desk | null => {
-  const page = app.page();
-  return page.places().includes("conversation") ? (page as Conversation).desk : null;
-};
 const itemOf = (app: App) =>
   deskOf(app)?.where() === "read" ? (app.page() as Conversation).markedItem() : null;
 const READ = ["conversation:read"];
