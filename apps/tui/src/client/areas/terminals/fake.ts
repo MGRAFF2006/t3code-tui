@@ -109,6 +109,12 @@ export function fakeTerminals(
           { id: "dev", name: "Dev server", command: "pnpm dev" },
         ],
       })),
+    endTerminal: (ref, id) =>
+      simulation.act("terminals.end", ref.environmentId, () => {
+        const shell = shells.get(keyOf(ref, id));
+        if (shell) end(ref, id, shell);
+        return { ok: true };
+      }),
     terminal: (asked, wanted, size, action): Terminal => {
       const ref =
         list

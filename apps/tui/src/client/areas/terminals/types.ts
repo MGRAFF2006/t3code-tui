@@ -82,6 +82,8 @@ export interface TerminalArea {
    * a project's action in it.
    */
   terminal(ref: ThreadRef, id: string | null, size: TerminalSize, action?: ProjectAction): Terminal;
+  /** Ends one that is not open here, with everything in it. */
+  endTerminal(ref: ThreadRef, id: string): Promise<Result>;
   projectActions(
     place: Place,
   ): Promise<{ readonly ok: true; readonly actions: ReadonlyArray<ProjectAction> } | Failure>;

@@ -17,6 +17,7 @@ import type { TerminalRow } from "../../client/areas/terminals/types.ts";
 import { age, count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { openTerminal } from "./open.ts";
+import { askToEnd } from "./end.ts";
 
 const EMPTY: Arranged = { body: [], pinned: [] };
 const keyOf = ({ ref, id }: TerminalRow) => `${ref.environmentId}:${ref.threadId}:${id}`;
@@ -27,7 +28,12 @@ export const shortFolder = (folder: string) => {
   return parts.length > 3 ? `…/${parts.slice(-2).join("/")}` : parts.join("/");
 };
 
-export function createTerminalList(app: App): Page {
+export interface TerminalListPage extends Page {
+  readonly row: () => TerminalRow | null;
+  readonly end: () => void;
+}
+
+export function createTerminalList(app: App): TerminalListPage {
   let state: ListState = LIST_START;
   let list: Arranged = EMPTY;
   let height = 10;
@@ -47,9 +53,28 @@ export function createTerminalList(app: App): Page {
 
   return {
     key: "terminals",
+    row: marked,
+    end: () => {
+      const row = marked();
+      if (!row) return;
+      askToEnd(
+        app,
+        row.label,
+        row.running,
+        () =>
+          void app.act(() => app.client.endTerminal(row.ref, row.id), {
+            busy: `Closing ${row.label}`,
+            say: `${row.label} is closed.`,
+          }),
+      );
+    },
+    marked: () => (marked() ? ["terminals"] : []),
     title: () => ({ text: "Terminals" }),
     places: () => ["terminals", "read"],
-    hints: () => (rows().length === 0 ? ["page.back"] : ["page.step", "page.enter", "page.back"]),
+    hints: () =>
+      rows().length === 0
+        ? ["page.back"]
+        : ["page.step", "page.enter", "terminals.end", "terminals.copy", "app.menu", "page.back"],
     status: () => {
       const all = rows();
       const busy = all.filter((row) => row.running).length;

@@ -21,7 +21,7 @@ import { type Asker, ask } from "../../ask.ts";
 import { done, errorSentence, failure } from "../../errors.ts";
 import { folderOf, NO_FOLDER } from "../../place.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
-import type { Signal } from "../../types.ts";
+import type { Signal, ThreadRef } from "../../types.ts";
 import type {
   OutputChunk,
   Terminal,
@@ -87,9 +87,21 @@ export function createTerminals(services: Asker): LiveTerminals {
   );
   const terminals: Signal<TerminalList> = { get: list.get, subscribe: list.subscribe };
 
+  const endOf = async ({ environmentId, threadId }: ThreadRef, terminalId: string) => {
+    const result = await ask(
+      services,
+      atoms.terminals.close,
+      environmentId,
+      { threadId, terminalId, deleteHistory: true },
+      "This terminal could not be ended.",
+    );
+    return result.ok ? done : result;
+  };
+
   return {
     terminals,
     closeList,
+    endTerminal: endOf,
     projectActions: async (place) => {
       const folder = folderOf(services, place);
       if (folder === null) return failure(NO_FOLDER);
@@ -256,13 +268,7 @@ export function createTerminals(services: Asker): LiveTerminals {
           return result.ok ? done : result;
         },
         end: async () => {
-          const result = await ask(
-            services,
-            atoms.terminals.close,
-            environmentId,
-            { ...target, deleteHistory: true },
-            "This terminal could not be ended.",
-          );
+          const result = await endOf(ref, terminalId);
           if (!result.ok) return result;
           ended = true;
           show();

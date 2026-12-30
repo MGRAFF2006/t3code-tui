@@ -3,7 +3,7 @@ import type { ProjectAction } from "../../client/areas/terminals/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import type { Action, App } from "../types.ts";
 import { newId } from "./known.ts";
-import { createTerminalList } from "./list.ts";
+import { createTerminalList, type TerminalListPage } from "./list.ts";
 import { openTerminal, runInTerminal } from "./open.ts";
 import type { TerminalPage } from "./page.ts";
 
@@ -13,6 +13,11 @@ const terminalOf = (app: App): TerminalPage | null => {
   const page = app.page();
   return page.places().includes("terminal") ? (page as TerminalPage) : null;
 };
+const listOf = (app: App): TerminalListPage | null => {
+  const page = app.page();
+  return page.places().includes("terminals") ? (page as TerminalListPage) : null;
+};
+const hasRow = (app: App) => listOf(app)?.row() != null;
 const threadOf = (app: App): ThreadRef | null => app.page().thread?.() ?? null;
 const inTerminal = (app: App) => terminalOf(app) !== null;
 const withTerminal = (run: (page: TerminalPage) => void) => (app: App) => {
@@ -24,7 +29,7 @@ const NO_THREAD = "Open a thread first. A terminal belongs to one.";
 export const terminalActions: ReadonlyArray<Action> = [
   {
     id: "terminal.toggle",
-    name: (app) => (inTerminal(app) ? "Hide Terminal" : "Terminal"),
+    name: (app) => (inTerminal(app) ? "Hide terminal" : "Terminal"),
     terms: ["shell", "console", "command line", "bash"],
     keys: ["ctrl+t"],
     hint: (app) => (terminalOf(app)?.isTyping() ? "leave the shell" : "terminal"),
@@ -41,7 +46,7 @@ export const terminalActions: ReadonlyArray<Action> = [
   },
   {
     id: "terminal.new",
-    name: "New Terminal",
+    name: "New terminal",
     terms: ["shell"],
     on: "terminal",
     when: (app) => threadOf(app) !== null || NO_THREAD,
@@ -59,7 +64,7 @@ export const terminalActions: ReadonlyArray<Action> = [
   },
   {
     id: "terminal.end",
-    name: "Close Terminal",
+    name: "Close terminal",
     keys: ["x"],
     where: READ,
     on: "terminal",
@@ -118,7 +123,7 @@ export const terminalActions: ReadonlyArray<Action> = [
   },
   {
     id: "terminal.clear",
-    name: "Clear Terminal",
+    name: "Clear terminal",
     on: "terminal",
     when: inTerminal,
     run: withTerminal((page) => page.clear()),
@@ -128,6 +133,38 @@ export const terminalActions: ReadonlyArray<Action> = [
     name: "Terminals",
     terms: ["running commands", "shells"],
     run: (app) => app.push(createTerminalList(app)),
+  },
+  {
+    id: "terminals.end",
+    name: "Close terminal",
+    keys: ["x"],
+    where: ["terminals"],
+    on: "terminals",
+    hint: "close",
+    help: "close the marked terminal",
+    when: hasRow,
+    run: (app) => listOf(app)?.end(),
+  },
+  {
+    id: "terminals.copy",
+    name: "Copy its command",
+    keys: ["c"],
+    where: ["terminals"],
+    on: "terminals",
+    hint: "copy",
+    help: "copy the command",
+    when: hasRow,
+    run: (app) => app.copy(listOf(app)?.row()?.label ?? "", "Command"),
+  },
+  {
+    id: "terminals.thread",
+    name: "Open its thread",
+    on: "terminals",
+    when: hasRow,
+    run: (app) => {
+      const row = listOf(app)?.row();
+      if (row) app.openThread(row.ref);
+    },
   },
 ];
 

@@ -216,6 +216,7 @@ const PASSED_ON = [
   "editors",
   "openInEditor",
   "projectActions",
+  "endTerminal",
   "sideChat",
   "issuePlaces",
   "issueTemplates",

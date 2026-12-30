@@ -254,6 +254,7 @@ export function startLive(
     projectActions: terminals.projectActions,
     older: settled.older,
     loadOlder: settled.loadOlder,
+    endTerminal: terminals.endTerminal,
     open: (ref) => {
       const handle = openThread(services, ref);
       opened.add(handle);

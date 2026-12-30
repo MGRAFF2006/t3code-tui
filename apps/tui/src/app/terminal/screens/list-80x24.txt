@@ -23,7 +23,7 @@
 
  1 command running ───────────────────────────────────────────────── 1 terminal
  Running   Golden score timer drifts after a pause   /home/mathis/Projects/sco…
- ↑↓ move   Enter open   Esc back                                     ? all keys
+ ↑↓ move   Enter open   x close   c copy   m actions   Esc back      ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaa                                                        bbbbbbbbbbccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ efgggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhggggghhhg
 
  ccccccccccccccccc ddddddddddddddddddddddddddddddddddddddddddddddddd cccccccccc
  iiiiiii                                          ccccccccccccccccccccccccccccc
- aaccccc   aaaaaccccc   aaaccccc                                     accccccccc
+ aaccccc   aaaaaccccc   acccccc   accccc   acccccccc   aaaccccc      accccccccc
 --------------------------------------------------------------------------------
 a  text bold
 b  needs bold

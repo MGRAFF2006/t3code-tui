@@ -182,6 +182,20 @@ describe("terminal", () => {
     await shows(test, "localhost:5173");
   });
 
+  it("closes a terminal from the list, after a question while something runs", async () => {
+    const test = await open();
+    const left = () => test.client.terminals.get().terminals.filter((row) => !row.ended).length;
+    const before = left();
+    await test.play("<ctrl+t><ctrl+k>terminals<enter>");
+    await test.pass(500);
+    await test.play("m");
+    expect(test.screen.text()).toContain("Close terminal");
+    await test.play("<escape>", "x", "n");
+    expect(left()).toBe(before);
+    await test.play("x", "y");
+    expect(left()).toBe(before - 1);
+  });
+
   it("asks soon again for the commands of a project whose machine was still loading", async () => {
     const test = createTestApp({ size: [80, 24] });
     test.client.fake.failNext("terminals.actions", "devbox is still loading.");
