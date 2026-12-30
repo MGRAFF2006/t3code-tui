@@ -1,22 +1,20 @@
 200x50, no cursor
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Threads   homelab-dev, laptop           laptop offline │                  Settings   This terminal                                                                     2 need you ^G
-────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 15 lines ──────────────────
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Light or dark                                                                          like the terminal
- ! Add keyboard control for penal…  scoreboard      11m │                    Width of the text                                                                            108 columns
- ? Which date format for the trai…  judo-club-site  19m │                    Clock                                                                                           24 hours
- ○ Watch the restore run            homelab          5m │                    Usage limits show                                                                           what is used
- ○ Nightly backup check fails on…   homelab         43m │                    Width of the thread list                                                                   by the window
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Thread list beside a page                                                                          shown
- ○ Plan the switch to ZFS mirrors   homelab          2d │
-   Move member list to server ren…  judo-club-site   2h │                    Changes
- ○ Refactor the alert rules         homelab          1d │                    Old and new side by side                                                              when there is room
-                                                        │                    Files open at the start                                                                   the first ones
-   Working, nothing known of laptop                     │                    Changes of blanks only                                                                             shown
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────── ↑ 17 lines ──────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                    Clock                                                                                           24 hours
+ ! Add keyboard control for penal…  scoreboard      11m │                    Usage limits show                                                                           what is used
+ ? Which date format for the trai…  judo-club-site  19m │                    Width of the thread list                                                                   by the window
+ ○ Watch the restore run            homelab          5m │                    Thread list beside a page                                                                          shown
+ ○ Nightly backup check fails on…   homelab         43m │
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    Changes
+ ○ Plan the switch to ZFS mirrors   homelab          2d │                    Old and new side by side                                                              when there is room
+   Move member list to server ren…  judo-club-site   2h │                    Files open at the start                                                                   the first ones
+ ○ Refactor the alert rules         homelab          1d │                    Changes of blanks only                                                                             shown
                                                         │                    Colours of changes                                                                         red and green
- ▸ Snoozed 1   ▸ Settled 61                             │
+   Working, nothing known of laptop                     │
                                                         │                    Alerts while the terminal is not in front
-                                                        │                 ▎  Bell                                                                                                  on
+ ▸ Snoozed 1   ▸ Settled 61                             │                 ▎  Bell                                                                                                  on
                                                         │                    Notifications                                                                                        off
                                                         │                    When a thread needs you                                                                               on
                                                         │                    When a thread fails                                                                                   on
@@ -25,6 +23,8 @@
                                                         │
                                                         │                    Pages
                                                         │                    Links to pull requests open                                                                         here
+                                                        │                    Subagents and side chats open                                                               in its place
+                                                        │                    Changes after a turn                                                                         stay closed
                                                         │
                                                         │                    Asking
                                                         │                    Ask before                                                                                        2 of 4
@@ -47,7 +47,7 @@
                                                         │                    Broadcast mode                                                                                       off
                                                         │
                                                         │                  ▸ Decided elsewhere
-───────────────────────────────────────────── 9 threads │───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 49 settings ──────────────────
+───────────────────────────────────────────── 9 threads │───────────────── 1 changed ──────────────────────────────────────────────────────────────────────────────────── 51 settings ──────────────────
  scoreboard  Pinned                                     │                  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   f filter   Esc back                                                                                                                       ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -58,16 +58,14 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    bbbbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    bbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d
-                                                        d
- bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                                        d                 hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
+ bbbbbbbbbbb   bbbbbbbbbbbb                             d                 hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji
                                                         d
                                                         d
                                                         d
@@ -75,6 +73,8 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
                                                         d
                                                         d                    bbbbb
+                                                        d
+                                                        d
                                                         d
                                                         d
                                                         d                    bbbbbb

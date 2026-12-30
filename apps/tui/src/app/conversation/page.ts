@@ -38,6 +38,7 @@ import { toDraft, withSpoken } from "../voice/spoken.ts";
 import { followEdit } from "./started-edit.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
+import { createTurnChanges } from "./turn-changes.ts";
 import { createVisits } from "./visits.ts";
 
 /** As in T3's other clients, so that every agent takes it. */
@@ -193,6 +194,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     }),
   };
   const running = createRunning(desk);
+  const lookAtChanges = createTurnChanges(
+    desk,
+    () => app.page() === page && requests.current() === null && view.endWasDrawn(),
+  );
   const commands = createCommands({
     app,
     desk: () => desk,
@@ -292,6 +297,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     followEdit(desk);
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
+    if (known) lookAtChanges();
     dataCame();
   };
   function lookOnly(): void {
@@ -337,6 +343,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const page: Conversation = {
     key: `thread:${ref.environmentId}:${ref.threadId}`,
     stays: true,
+    ...(options.place && { place: options.place }),
     thread: () => ref,
     away,
     submit: (how) => {

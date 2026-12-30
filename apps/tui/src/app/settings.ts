@@ -54,6 +54,9 @@ export interface Settings {
   readonly symbols: "plain" | "nerd" | null;
   readonly colours: "terminal" | "dark" | "light";
   /** Both only ring while the terminal is not in front. */
+  /** Subagents and side chats, and what a turn changed: beside the conversation where there is room. */
+  readonly children: "place" | "beside";
+  readonly turnChanges: "closed" | "beside";
   /** Mail addresses, keys and the like stand as dots on the screen. */
   readonly broadcast: boolean;
   readonly bell: boolean;
@@ -104,6 +107,8 @@ export const DEFAULTS: Settings = {
   shrinkImages: true,
   symbols: null,
   colours: "terminal",
+  children: "place",
+  turnChanges: "closed",
   broadcast: false,
   bell: false,
   notifications: false,
@@ -175,6 +180,8 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
     shrinkImages: raw.shrinkImages !== false,
     symbols: oneOf(raw.symbols, ["plain", "nerd"], null),
     colours: oneOf(raw.colours, ["terminal", "dark", "light"], "terminal"),
+    children: oneOf(raw.children, ["place", "beside"], "place"),
+    turnChanges: oneOf(raw.turnChanges, ["closed", "beside"], "closed"),
     broadcast: raw.broadcast === true,
     bell: raw.bell === true,
     notifications: raw.notifications === true,

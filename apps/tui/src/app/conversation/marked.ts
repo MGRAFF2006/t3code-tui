@@ -156,7 +156,7 @@ export function actsOf(
       if (entry.kind === "elsewhere") return { words: "open in the browser", run: host.browse };
       if ("thread" in entry && entry.thread !== null) {
         const { thread } = entry;
-        return { words: "open", run: () => app.openThread(thread, { over: true }) };
+        return { words: "open", run: () => app.openThread(thread, { aside: true }) };
       }
     }
     const text = item.kind === "entry" && item.entry.kind === "message" ? item.entry.text : "";

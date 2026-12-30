@@ -17,6 +17,7 @@ import type { Requests } from "./request-types.ts";
 export interface ConversationOptions {
   /** Opened from a search: show this message, with find already filled in. */
   readonly find?: { readonly text: string; readonly messageId: MessageId | null };
+  readonly place?: "beside";
 }
 
 /** What can be done with the marked thing. Each is null when it has no such action. */

@@ -12,16 +12,16 @@
 
    Pages
    Links to pull requests open                                             here
+   Subagents and side chats open                                   in its place
+   Changes after a turn                                             stay closed
 
    Asking
    Ask before                                                            2 of 4
    ^Q quits                                                             at once
 
-   Speech
-   Dictating and reading aloud
-   ↓ 9 more
+   ↓ 11 more
  ▸ Decided elsewhere
- 1 changed ──────────────────────────────────────────────────────── 49 settings
+ 1 changed ──────────────────────────────────────────────────────── 51 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
@@ -38,13 +38,13 @@ effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
    bbbbb
 
 
+
+
    bbbbbb
 
 
 
-   bbbbbb
-
-   bbbbbbbb
+   bbbbbbbbb
  bbbbbbbbbbbbbbbbbbb
  bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbb
  bbbbbbbbbbbbbb

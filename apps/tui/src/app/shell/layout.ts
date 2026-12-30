@@ -29,6 +29,7 @@ export const tooSmall = (columns: number, rows: number) =>
 /** Below this many rows the title has no rule under it and sheets have no empty row. */
 export const isSmall = (rows: number) => rows < 20;
 
+export const besideFits = (columns: number) => columns >= WIDE_FROM;
 export const listFits = (columns: number) => columns >= SIDE_FROM;
 
 export function listWidth(columns: number, wanted: number | null): number {

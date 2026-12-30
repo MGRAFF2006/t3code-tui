@@ -68,6 +68,8 @@ export interface DiffPage extends Page {
 const repositoryOf = (source: DiffSource) =>
   "repository" in source ? source.repository : undefined;
 
+export const diffKey = (ref: ThreadRef) => `diff:${ref.environmentId}:${ref.threadId}`;
+
 export function createDiffPage(
   app: App,
   ref: ThreadRef,
@@ -474,7 +476,7 @@ export function createDiffPage(
   };
 
   return {
-    key: `diff:${ref.environmentId}:${ref.threadId}`,
+    key: diffKey(ref),
     get place() {
       return app.settings().diffLayout === "split" ? ("full" as const) : ("wide" as const);
     },

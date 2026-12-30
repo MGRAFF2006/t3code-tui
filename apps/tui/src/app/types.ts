@@ -146,7 +146,7 @@ export interface Page {
   readonly foot?: (width: number) => ReadonlyArray<Span>;
   readonly dock?: () => Dock | null;
   /** `full` pages always have the whole screen. `wide` pages cover the thread list below 160 columns and stand beside the page before them above that. */
-  readonly place?: "main" | "wide" | "full";
+  readonly place?: "main" | "wide" | "full" | "beside";
   /** The kinds of the marked thing, for `m`: `thread`, `message`. */
   readonly marked?: () => ReadonlyArray<string>;
   /** The thread the page belongs to. */
@@ -338,6 +338,8 @@ export type Sheet = ChooseSheet | PickSheet | AskSheet | FormSheet | TextSheet;
 export interface OpenOptions {
   /** On top of the page that is open, as for a subagent. `Esc` returns to it. */
   readonly over?: boolean;
+  /** Belongs to the thread that is open, such as a subagent: over it, or beside it where the person wants that. */
+  readonly aside?: boolean;
   /** Something to look for there, from a search. */
   readonly find?: { readonly text: string; readonly messageId: MessageId | null };
 }
@@ -363,6 +365,13 @@ export interface App {
 
   readonly openThread: (ref: ThreadRef, options?: OpenOptions) => void;
   readonly push: (page: Page) => void;
+  /**
+   * Shows a page beside the one that is open and leaves the keys there. Nothing happens without room for both, or when
+   * something else stands there already.
+   */
+  readonly pushBeside: (key: string, make: () => Page) => void;
+  /** Gives the keys to the page of this key if it stands beside. */
+  readonly toBeside: (key: string) => boolean;
   /** One place back: out of the page, or to the list. */
   readonly back: () => void;
   readonly toList: () => void;

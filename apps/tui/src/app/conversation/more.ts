@@ -111,7 +111,7 @@ const agentRow = (app: App, agent: AgentRow): PickRow => {
     ...(startedAt !== null && { right: running(startedAt, endedAt ?? app.clock.now()) }),
     disabled: thread === null ? "has no conversation" : null,
     run: () => {
-      if (thread) app.openThread(thread, { over: true });
+      if (thread) app.openThread(thread, { aside: true });
     },
   };
 };
@@ -141,7 +141,7 @@ function openAgents(app: App, desk: Desk) {
 
 async function sideChat(app: App, desk: Desk) {
   const made = await app.busy("Opening a side chat", app.client.sideChat(desk.ref));
-  if (made.ok) app.openThread(made.ref, { over: true });
+  if (made.ok) app.openThread(made.ref, { aside: true });
   else app.fail(made.message);
 }
 

@@ -24,7 +24,7 @@ import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
 import { noteWork } from "../connect/known.ts";
-import { isSmall, layoutOf, tooSmall } from "./layout.ts";
+import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
 import { route, type RouteHost } from "./route.ts";
 import { enterIfDue, openSheet, type OpenSheet, rowsOf } from "./sheets.ts";
@@ -116,7 +116,7 @@ export function createApp(options: AppOptions): RunningApp {
     event.type === "key" &&
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.action.on !== undefined;
   const been = createBeen(client);
-  const active = (): Page => (stack.focus() === "page" ? stack.top()! : list);
+  const active = (): Page => (stack.focus() === "list" ? list : stack.front()!);
   const isIdle = (event: TerminalEvent) =>
     sheets.length === 0 &&
     event.type === "key" &&
@@ -180,7 +180,7 @@ export function createApp(options: AppOptions): RunningApp {
       const ref = stack.top()?.thread?.();
       return ref ? keyOf(ref) : null;
     },
-    openThread: (ref, { over = false, find } = {}) => {
+    openThread: (ref, { over = false, aside = false, find } = {}) => {
       app.closeSheets();
       noteWork(app, true);
       const { hosts } = app.overview();
@@ -192,14 +192,17 @@ export function createApp(options: AppOptions): RunningApp {
       }
       const key = keyOf(ref);
       const known = stack.find(`thread:${key}`);
-      if (known && known === stack.top() && find === undefined) {
+      if (known && known === stack.front() && find === undefined) {
         const fromList = stack.focus() === "list";
         stack.toPage();
         // Whoever opens a thread wants to write or to answer, also where they were reading before.
         if (fromList && known.places().includes("read")) known.moves?.other?.();
       } else {
-        const page = createConversation(app, ref, find ? { find } : {});
-        if (over) stack.push(page);
+        const page = createConversation(app, ref, {
+          ...(find && { find }),
+          ...(aside && settings.children === "beside" && { place: "beside" as const }),
+        });
+        if (over || aside) stack.push(page);
         else stack.replace(page);
       }
       visited = [key, ...visited.filter((each) => each !== key)].slice(0, 50);
@@ -210,6 +213,20 @@ export function createApp(options: AppOptions): RunningApp {
       been.opened(page);
       stack.push(page);
       redraw();
+    },
+    pushBeside: (key, make) => {
+      const top = stack.top();
+      const isFree = top === stack.front() || top?.key === key;
+      if (top === null || !isFree || !besideFits(terminal.columns)) return;
+      if (top.key !== key && top.place !== undefined && top.place !== "main") return;
+      stack.pushBeside(make());
+      redraw();
+    },
+    toBeside: (key) => {
+      if (stack.top()?.key !== key || stack.front() === stack.top()) return false;
+      stack.toSide("page");
+      redraw();
+      return true;
     },
     back: () => {
       if (!active().back?.()) stack.back();
@@ -419,11 +436,13 @@ export function createApp(options: AppOptions): RunningApp {
     if (form?.sheet.kind === "form" && rowsOf(form).length === 0) host.cancel(form);
     else if (form) enterIfDue(form, host);
     const inList = stack.focus() === "list";
-    const top = stack.top();
-    const wide = top?.place === "wide";
+    const front = stack.front();
+    // What came by itself hides again where there is no room for both.
+    const top = besideFits(width) ? stack.top() : front;
+    const wide = top?.place === "wide" || (top?.place === "beside" && besideFits(width));
     const full = top?.place === "full" && !inList;
-    const before = stack.before();
-    been.at(top);
+    const before = top === stack.top() ? stack.before() : null;
+    been.at(front);
     const bottom = noticeRows(feedback.notice(), width);
     const layout = layoutOf(width, height + 1 - bottom.length, settings, {
       inList,
@@ -473,11 +492,23 @@ export function createApp(options: AppOptions): RunningApp {
     const drawn = [
       guarded(layout.list, list, { active: inList && sheet === null, sheet: layout.main === null }),
       guarded(layout.main, main, {
-        active: !inList && layout.beside === null,
-        sheet: layout.beside === null,
+        active: !inList && main === front,
+        sheet: layout.beside === null || main === front,
       }),
-      layout.beside && top ? guarded(layout.beside, top, { active: !inList, sheet: true }) : null,
+      layout.beside && top
+        ? guarded(layout.beside, top, { active: !inList && top === front, sheet: top === front })
+        : null,
     ].filter((page) => page !== null);
+    if (layout.main && layout.beside)
+      for (const [rect, side] of [
+        [layout.main, "before"],
+        [layout.beside, "page"],
+      ] as const)
+        surface.hit(rect, (event) => {
+          // A click gives the keys to the side it is in, and then does there what it does.
+          if (event.action === "press" && sheets.length === 0) stack.toSide(side);
+          return false;
+        });
     for (const x of layout.dividers)
       for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
     drawBottom(surface, {

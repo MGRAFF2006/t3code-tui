@@ -239,7 +239,7 @@ Used live disposable threads and the private host settings. Sampled Settings, sc
 | settings.reader | partly | Toggled Progress in the tab and read its terminal-title explanation. Screen-reader announcement controls still need proof. |
 | settings.chat | partly | e98620726fb: a thread opens at its end or at the last message of the person. Enter queues or steers. Which tool calls and background updates show is a setting too. Drafts have no formatting setting. |
 | settings.render | no | Chat rendering had no match and Math found conversation text only. No math or rich reply preference found. |
-| settings.panels | no | View behavior and Side chat opens had no matches. No panel destination or auto-opening preference found. |
+| settings.panels | works | Two settings, seen at 200x34 on a test server: a side chat opened beside its thread, and the changes of a turn opened beside the conversation when it ended. The box kept the keys, `^D` went to the changes, Esc closed them. Below 160 columns both stay as before. |
 | settings.confirm | works | e98620726fb: “Ask before” ticks deleting, closing a terminal, archiving and unpinning. With archiving ticked it asked. `^Q` was set to two presses: the first said “^Q again quits”, another key took it back. |
 | settings.settle | partly | Changed auto-settle inactivity to nine days and reset it. Toggled the PR exception and undid it. Custom snooze-preset settings still need proof. |
 | settings.rate-limit | works | Independently toggled Snooze until limits reset and Resume after usage limits, observed both values change and reset them. Esc returned. |

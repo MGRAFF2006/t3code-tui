@@ -13,7 +13,8 @@ from that entry.
 
 **A page** (`Page`) is an object that is asked again for every frame. `app.push(page)` opens it on top, `Esc` closes it and
 returns to the same row and scroll. Lists use `ui/blocks/list.ts`, text uses `ui/blocks/reading.ts`; both keep their
-state as plain data in the page. `place: "wide"` is for diff, file and terminal.
+state as plain data in the page. `place: "wide"` is for diff, file and terminal. `place: "beside"` stands beside where there is room
+and is an ordinary page elsewhere. `app.pushBeside` shows a page there and leaves the keys where they are.
 
 **A program inside a page** (`shell`, see `terminal/`) has everything between title and hints. While somebody types in it
 every event goes to it first, and only what it hands back reaches the action table.

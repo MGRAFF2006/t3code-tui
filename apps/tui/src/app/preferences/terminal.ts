@@ -332,6 +332,34 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "The lists of pull requests, and links to files, always open them here.",
       },
     ),
+    one(
+      app,
+      "children",
+      [
+        ["place", "in its place"],
+        ["beside", "beside it"],
+      ],
+      {
+        group: "Pages",
+        name: "Subagents and side chats open",
+        terms: ["agent", "aside", "panel", "split"],
+        about: "In place of the conversation or beside it. Beside needs 160 columns.",
+      },
+    ),
+    one(
+      app,
+      "turnChanges",
+      [
+        ["closed", "stay closed"],
+        ["beside", "open beside"],
+      ],
+      {
+        group: "Pages",
+        name: "Changes after a turn",
+        terms: ["diff", "panel", "automatic", "split"],
+        about: "From 160 columns, never while you write or read further up. ^D goes there.",
+      },
+    ),
     ...askingSettings(app),
     {
       id: "voice",
