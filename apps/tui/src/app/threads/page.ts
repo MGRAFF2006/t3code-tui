@@ -15,7 +15,7 @@ import {
   showFrom,
   visibleRows,
 } from "../../ui/blocks/list.ts";
-import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { createLine, lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
@@ -593,14 +593,17 @@ export function createThreadList(app: App): ThreadList {
         : null,
     foot: (width) => {
       const beside = app.openKey();
-      const isBehind = beside !== null && beside !== followed && beside !== state.mark;
-      // As long as the bar is still at the row before, the line is about the thread on the screen.
-      const row = isBehind
-        ? (app.overview().threads.find(({ key }) => key === beside) ?? null)
-        : marked();
+      const { threads } = app.overview();
+      // A thread that was just started and has no row yet: the bar is still at the one before.
+      if (
+        beside !== null &&
+        beside !== followed &&
+        beside !== state.mark &&
+        !threads.some(({ key }) => key === beside)
+      )
+        return [];
+      const row = marked();
       if (row) return aboutThread(row, app.overview(), app.clock.now(), width);
-      if (isBehind) return [];
-
       if (isFirstRow(state.mark)) return [quiet(aboutFirst(state.mark!).foot)];
       return state.mark === null ? [] : [quiet("Enter opens or closes this part of the list")];
     },
@@ -629,7 +632,7 @@ export function createThreadList(app: App): ThreadList {
         app.redraw();
       },
       filter: () => {
-        filter ??= createLine();
+        filter = lineAgain(filter);
         typing = true;
         app.redraw();
       },

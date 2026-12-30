@@ -201,3 +201,15 @@ it("asks also when only this program knows yet that somebody typed into a termin
   await test.play("<ctrl+t><escape>", "<ctrl+k>archive thread<enter>");
   expect(test.screen.text()).toContain("was used just now");
 });
+
+it("begins a new filter in place of the one that stayed on, and names the row under the bar", async () => {
+  const test = createTestApp({ size: [160, 40] });
+  await test.play("/", "penalt", "<tab>", "/", "golden");
+  expect(test.screen.text()).toContain("❯ golden");
+  expect(test.screen.text()).not.toContain("penaltgolden");
+  await test.play("<tab>", "<ctrl+n>", "Look around<enter>");
+  await test.pass(0);
+  expect(row(test, "Look around")).toBeDefined();
+  // The new thread is on the screen, and the filter hides its row.
+  expect(test.screen.text().split("\n").at(-2)).toMatch(/fix\/golden-score/u);
+});

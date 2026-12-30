@@ -1,6 +1,6 @@
 /** The projects of all machines, in the order people gave them. */
 import type { Project } from "../../client/types.ts";
-import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
@@ -223,7 +223,7 @@ export function createProjects(app: App, start: Project | null): ProjectPage {
         app.redraw();
       },
       filter: () => {
-        filter ??= createLine();
+        filter = lineAgain(filter);
         typing = true;
         app.redraw();
       },

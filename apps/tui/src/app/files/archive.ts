@@ -1,7 +1,7 @@
 /** What is in a ZIP, as a list of folders and files. Enter opens a file of it to read. */
 import type { ZipEntry, ZipTreeRow } from "@t3tools/client-runtime/zip/tree";
 import type { ThreadRef } from "../../client/types.ts";
-import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
@@ -63,7 +63,7 @@ async function createArchivePage(
     app.redraw();
   };
   const beginFilter = () => {
-    filter ??= createLine();
+    filter = lineAgain(filter);
     typing = true;
     app.redraw();
   };

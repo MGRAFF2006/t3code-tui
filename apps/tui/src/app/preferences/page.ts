@@ -1,5 +1,5 @@
 /** The settings as a list: name and value, with one sentence about the marked one in the foot. */
-import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { drawList } from "../../ui/blocks/list-draw.ts";
 import {
   type Arranged,
@@ -210,12 +210,12 @@ export function createSettingsPage(
       if (now) app.copy(`${now.name}: ${now.value}`, "Setting");
     },
     filter: () => {
-      filter ??= createLine();
+      filter = lineAgain(filter);
       typing = true;
       app.redraw();
     },
     find: () => {
-      filter ??= createLine();
+      filter = lineAgain(filter);
       typing = true;
       app.redraw();
     },
