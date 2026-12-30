@@ -58,7 +58,7 @@ import { startThread } from "./start.ts";
 import { openThread, type ThreadServices } from "./thread.ts";
 import { createTriage } from "./triage.ts";
 import { createUploads } from "./uploads.ts";
-import { eventually, openStore, WORKER_PATIENCE_MS } from "./store.ts";
+import { eventually, openStore, PATIENCE_MS } from "./store.ts";
 import type { ModelChoice } from "./types.ts";
 import type { FromWorker, LiveClient, LiveThread, WorkerInput } from "./worker/protocol.ts";
 
@@ -66,7 +66,7 @@ export function startLive(
   { folders, t3Home: home, overview: shown }: WorkerInput,
   post: (message: FromWorker) => void,
 ): LiveClient {
-  const store = openStore(folders.state, thisClient, WORKER_PATIENCE_MS);
+  const store = openStore(folders.state, thisClient, PATIENCE_MS);
   const drafts = storedDrafts(store);
   const outbox = createOutbox(store);
   const files = createAttachmentFiles(folders.state);

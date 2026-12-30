@@ -150,14 +150,36 @@ export function createMachines(input: {
       if (readRunningServer(home)?.startedAt === local.startedAt) return;
       const server = await findLocalServer(home);
       if ("ok" in server || server.environmentId !== local.environmentId) return;
-      local = server;
+      setLocal(server);
       await follow(server);
     } finally {
       checking = false;
     }
   };
-  const localTimer = setInterval(() => void checkLocal(), LOCAL_CHECK_MS);
-  localTimer.unref?.();
+  // Only while it is away. A timer that runs all day costs a laptop its sleep.
+  let localTimer: ReturnType<typeof setInterval> | null = null;
+  let stopWatching = () => {};
+  const setLocal = (server: LocalServer | null) => {
+    local = server;
+    stopWatching();
+    if (localTimer !== null) clearInterval(localTimer);
+    localTimer = null;
+    if (server === null) return;
+    const phaseAtom = atoms.presentations.connectionPhaseAtom(
+      EnvironmentId.make(server.environmentId),
+    );
+    stopWatching = registry.subscribe(
+      phaseAtom,
+      (phase) => {
+        if ((phase === "connected") === (localTimer === null)) return;
+        if (localTimer !== null) clearInterval(localTimer);
+        localTimer =
+          phase === "connected" ? null : setInterval(() => void checkLocal(), LOCAL_CHECK_MS);
+        localTimer?.unref?.();
+      },
+      { immediate: true },
+    );
+  };
 
   const removedHere = (environmentId: EnvironmentId) =>
     atoms
@@ -183,10 +205,10 @@ export function createMachines(input: {
         return failure("You removed this machine here. Sign in to use it again.");
       const paired = await pairLocal(server);
       if (!paired.ok) return paired;
-      local = server;
+      setLocal(server);
       return settled(environmentId);
     }
-    local = server;
+    setLocal(server);
     const result = await settled(environmentId);
     if (result.ok || phaseOf(environmentId) !== "error" || !(asked || ranOut(environmentId)))
       return result;
@@ -238,12 +260,12 @@ export function createMachines(input: {
       const removed = await runAtomCommand(registry, atoms.catalog.remove, environmentId, QUIET);
       const result = commandResult(removed, label, `${label} could not be removed.`);
       if (!result.ok) return result;
-      if (local?.environmentId === environmentId) local = null;
+      if (local?.environmentId === environmentId) setLocal(null);
       return {
         ok: true,
         note: ended ? null : `${label} was not reached. Remove this client there too.`,
       };
     },
-    close: () => clearInterval(localTimer),
+    close: () => setLocal(null),
   };
 }

@@ -14,7 +14,8 @@ import { createProjectOrder } from "./project-order.ts";
 import { draftUploads } from "./draft-uploads.ts";
 import { clientFolders, dropFiles, readText, thisClient, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
-import { KEYBOARD_PATIENCE_MS, openStore } from "./store.ts";
+import { plainly, withoutSecrets } from "./secrets.ts";
+import { openStore, PATIENCE_MS } from "./store.ts";
 import type { Overview, T3Client, ThreadRow } from "./types.ts";
 import { createBridge, type StartWorker } from "./worker/bridge.ts";
 
@@ -79,15 +80,19 @@ function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
 /** Only what the program was doing, no message: that could hold an address with a token. */
 const crashText = (cause: unknown) =>
   cause instanceof Error
-    ? `${new Date().toISOString()} ${cause.name}\n${(cause.stack ?? "")
-        .split("\n")
-        .filter((line) => line.trimStart().startsWith("at "))
-        .join("\n")}\n`
+    ? `${new Date().toISOString()} ${plainly(withoutSecrets(cause.name)).replaceAll("\n", " ")}\n${plainly(
+        withoutSecrets(
+          (cause.stack ?? "")
+            .split("\n")
+            .filter((line) => line.trimStart().startsWith("at "))
+            .join("\n"),
+        ),
+      )}\n`
     : `${new Date().toISOString()} no reason given\n`;
 
 export function createClient(options: ClientOptions = {}): T3Client {
   const folders = clientFolders(options.folder);
-  const store = openStore(folders.state, thisClient, KEYBOARD_PATIENCE_MS);
+  const store = openStore(folders.state, thisClient, PATIENCE_MS);
   const drafts = createDrafts(store, {
     add: (source) => bridge.call("attach", [source]),
     drop: dropFiles(folders.state),
@@ -248,10 +253,12 @@ export function createClient(options: ClientOptions = {}): T3Client {
       closed = true;
       for (const stop of stops) stop();
       if (forgetting !== null) clearTimeout(forgetting);
+      drafts.flush();
+      save();
+      // The worker may still store a message, whose draft then must not be kept as well.
+      await bridge.close();
       drafts.leave();
       process.off("exit", drafts.leave);
-      save();
-      await bridge.close();
       store.close();
     },
   };

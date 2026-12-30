@@ -29,6 +29,7 @@ import type { Atoms } from "./atoms.ts";
 import type { StoredDrafts } from "./drafts.ts";
 import { errorSentence, failure } from "./errors.ts";
 import type { Outbox, OutboxEntry, OutboxMessage } from "./outbox.ts";
+import { soon } from "./store.ts";
 import type { Delivery, Failure, Result, SendResult, ThreadRef } from "./types.ts";
 
 export interface NewMessage {
@@ -73,6 +74,8 @@ type Refused = { readonly refused: string };
 type Outcome = "delivered" | "later" | "gone" | Refused;
 
 const BUSY_RETRY_MS = 3_000;
+/** How long a message waits for another window to let go of the file before its person is told. */
+const SAVING_MS = 30_000;
 
 export function createSender(input: {
   readonly atoms: Atoms;
@@ -90,6 +93,7 @@ export function createSender(input: {
   const { atoms, registry, outbox, drafts, attachments } = input;
   /** Threads whose messages go out now. */
   const working = new Set<string>();
+  let adding: Promise<unknown> = Promise.resolve();
   const attempts = new Map<string, number>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Who waits for the outcome of a message, by message id. */
@@ -328,13 +332,24 @@ export function createSender(input: {
         threadId: ref.threadId,
         createdAt: new Date().toISOString(),
       };
+      const commandId = crypto.randomUUID();
+      // One after the other, so that messages keep their order when each has to wait for the disk.
+      const added = adding.then(() =>
+        soon(
+          () =>
+            outbox.add(entry, commandId, () => {
+              if (draftKey !== null) drafts.consume(draftKey, message.text);
+            }),
+          SAVING_MS,
+          () => closed,
+        ),
+      );
+      adding = added.catch(() => {});
       try {
-        outbox.add(entry, crypto.randomUUID(), () => {
-          if (draftKey !== null) drafts.consume(draftKey, message.text);
-        });
+        await added;
       } catch {
         return failure(
-          "The message could not be saved on this machine. Check the free disk space.",
+          "The message could not be saved on this machine. Try again, and check the free disk space if that does not help.",
         );
       }
       input.onStored(entry.id, draftKey === null ? null : { key: draftKey, text: message.text });
@@ -342,13 +357,23 @@ export function createSender(input: {
     },
     retry: async (id) => {
       const entry = outbox.get().find((item) => item.id === id);
-      if (!entry || !outbox.retry(id)) return failure("This message is already sent.");
+      const cleared = await soon(
+        () => outbox.retry(id),
+        SAVING_MS,
+        () => closed,
+      ).catch(() => false);
+      if (!entry || !cleared) return failure("This message is already sent.");
       hurry(keyOf(entry));
       return attempt(entry);
     },
     discard: (id) => {
       const entry = outbox.get().find((item) => item.id === id);
-      const outcome = outbox.discard(id);
+      let outcome: ReturnType<typeof outbox.discard>;
+      try {
+        outcome = outbox.discard(id);
+      } catch {
+        return failure("Another window is saving right now. Try again.");
+      }
       if (outcome === "gone" || !entry) return failure("This message is already sent.");
       if (outcome === "maybe sent")
         return failure(

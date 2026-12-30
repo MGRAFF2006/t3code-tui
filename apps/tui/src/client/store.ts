@@ -10,14 +10,17 @@ import { clientIsRunning, privateFolder, thisClient } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import type { Signal } from "./types.ts";
 
-/** What other clients change is noticed this often. */
-const WATCH_MS = 1_000;
+/** Other clients are noticed by the file they write. This is only for folders that tell nobody, such as shared ones. */
+const WATCH_MS = 30_000;
+const NOTICED_MS = 50;
 const BUSY_MS = 2_000;
 const SCHEMA_VERSION = 1;
-/** How long the worker waits for another client. Nobody notices it there. */
-export const WORKER_PATIENCE_MS = 10_000;
-/** The interface waits this long and no longer, because the keyboard waits with it. */
-export const KEYBOARD_PATIENCE_MS = 100;
+/**
+ * How long a client stands still for a lock of another one. The keyboard waits with the interface, and everything that
+ * T3 sends waits with the worker, so both would rather try again.
+ */
+export const PATIENCE_MS = 100;
+const AGAIN_MS = 200;
 
 /** Node 22 prints a warning for its built-in SQLite, which would land on the screen. */
 function sqlite(): typeof NodeSqlite {
@@ -68,12 +71,25 @@ export function patiently<A>({ database, patience }: Store, ms: number, work: ()
   }
 }
 
+/** Runs `work` again until the disk takes it, but no longer than `ms` or until `given up`. Throws what it said last. */
+export async function soon<A>(work: () => A, ms: number, givenUp: () => boolean): Promise<A> {
+  const begun = performance.now();
+  for (;;)
+    try {
+      return work();
+    } catch (error) {
+      if (performance.now() - begun < ms && !givenUp())
+        await new Promise((resolve) => setTimeout(resolve, AGAIN_MS));
+      if (performance.now() - begun >= ms || givenUp()) throw error;
+    }
+}
+
 /** Runs `work` until the disk takes it. For what nobody waits for and must happen all the same. */
 export function eventually(work: () => void): void {
   try {
     work();
   } catch {
-    setTimeout(() => eventually(work), WATCH_MS);
+    setTimeout(() => eventually(work), AGAIN_MS);
   }
 }
 
@@ -151,7 +167,7 @@ export function openStore(stateFolder: string, client = thisClient, patience = B
       seen = undefined;
     }
   };
-  const timer = setInterval(() => {
+  const look = () => {
     try {
       const now = version();
       if (now === seen) return;
@@ -160,8 +176,23 @@ export function openStore(stateFolder: string, client = thisClient, patience = B
       return;
     }
     changed();
-  }, WATCH_MS);
+  };
+  const timer = setInterval(look, WATCH_MS);
   timer.unref?.();
+  let noticed: ReturnType<typeof setTimeout> | null = null;
+  let watcher: NodeFS.FSWatcher | null = null;
+  try {
+    watcher = NodeFS.watch(stateFolder, { persistent: false }, (_event, name) => {
+      if (name !== null && !name.startsWith("client.sqlite")) return;
+      noticed ??= setTimeout(() => {
+        noticed = null;
+        look();
+      }, NOTICED_MS);
+    });
+    watcher.on("error", () => watcher?.close());
+  } catch {
+    // The system has no watch left to give.
+  }
   return {
     database,
     client,
@@ -171,6 +202,8 @@ export function openStore(stateFolder: string, client = thisClient, patience = B
     changed,
     close: () => {
       clearInterval(timer);
+      if (noticed !== null) clearTimeout(noticed);
+      watcher?.close();
       database.close();
     },
   };
