@@ -880,7 +880,10 @@ list is the usual form.
 - **A row changes its place at two moments only:** when its agent begins, and when it stops or asks. The mark stays on
   its thread and goes along, so a key always meets the thread you see marked. While you move or type a filter the list
   keeps its order; it catches up one second after the last key.
-- `n` `p` go to the next and previous part. "Parts" in the settings has `working apart` first. Whoever chose another
+- **`n` leads to it with one key,** and `p` back: they go to the next and previous part and mark its first thread. While
+  the part is out of sight the rule names the key beside the count, as the title does with `^G`: `3 working n`, or `p`
+  when it lies above. So with 30 open threads it is there to be seen, and one key away. A click on the count does the same.
+- "Parts" in the settings has `working apart` first. Whoever chose another
   value keeps it. Pinned threads stay on top while they work, and a project's part keeps its working threads.
 
 At 60x15 the empty rows go, and the line about the other machine stays. At 120x40 the list is 42 wide; the words for
