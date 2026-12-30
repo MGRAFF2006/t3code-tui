@@ -10,7 +10,7 @@ beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 | Who needs me? | `3 need you ^G` is always at the top right, also in the list. The terminal title says `(3) T3 Code`. | 0 |
 | Go there | `^G` opens the next thread waiting for you, then those with news (failed, done, woke). | 1 |
 | What happened? | The thread opens at "New since you left", with the answer in full and the work behind it folded. | 0 to 2 |
-| Answer | `y` `a` `n` for an approval, `1` to `9` for a question. | 1 |
+| Answer | `y` `n` for an approval (`a` and Enter: this session), `1` to `9` for a question. | 1, session 2 |
 | Answer in words | `Tab`, text, Enter. In an approval this declines and sends. | 2 + text |
 | Say the next thing | The box is ready when a thread opens. | text + 1 |
 | Steer, or queue | Enter does your default (queue), `^S` does the other one. | text + 1 |
@@ -31,15 +31,19 @@ describes the row. fzf: one matching box for everything, in a line that never mo
 > **If you see the cursor, letters are text. If you don't, letters are commands.**
 
 - A thread is three places in a row: **list, conversation, box**. `Esc` goes one place back, `Enter` goes in, `Tab` switches
-  between conversation and box. This holds at every size. In the list, `Esc` only clears a filter.
+  between conversation and box. This holds at every size. In the list, `Esc` only clears a filter. Opening a thread always puts
+  the keys into its box, or its request, also when it was open before.
 - `Esc` never stops, sends, answers or discards anything. A draft stays in its box.
-- The cursor is only ever in the line above the hints. Filter, find, menus and custom answers all use that line. The draft steps
-  aside and comes back.
+- The cursor is only ever in the line above the hints. It is a steady bar, so it does not cover the first letter, and the
+  terminal gets its own shape back on leaving. Filter, find, menus and custom answers all use that line. The draft steps aside
+  and comes back.
 - Everything that asks you for something (approval, question, menu, keys, `@` `$` `/` suggestions) opens as a **sheet** directly
   above that line. A sheet keeps its height while you type.
 - The accent colour marks where the keys go, and nothing else: the `❯` of the box, or the bar at the left of a row.
 - A request **never takes the focus while you are in the box**. It appears above, and `Tab` goes to it. It has the focus only
-  when you open a thread that already waits. For 0.3 s after it appears or gets the focus it ignores keys.
+  when you open a thread that already waits. For 0.3 s after it appears or gets the focus it ignores keys. Somebody may type a
+  sentence there by mistake: a letter that is no answer locks the answers until one second passes without a key, and the hint
+  line says `Tab writes`.
 
 ## Layout: title, conversation, status rule, box, hints
 
@@ -85,10 +89,11 @@ Tested on 2026-12-29 in Alacritty with Mathis's own config, plain Alacritty, xte
 - **Esc over SSH:** no Alt+letter is ever used. `Esc` followed quickly by a letter arrives as Alt+letter and is read as `Esc`,
   then the letter.
 - `^C` `^C`: the second press only does what the first one announced. If the turn ended meanwhile, it does nothing.
-- An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve once, `a` this session, `p`
-  this project, `n` decline, whatever order and wording the provider sends. Other choices have no letter and are reached with
-  `↓` and Enter. A number answers a single question at once; with several it moves on and Enter sends at the end. Where more
-  than one choice is allowed, numbers switch them on and off.
+- An approval starts with no choice marked, so a stray Enter approves nothing. `y` is always approve once and `n` decline; both
+  act immediately. `a` this session and `p` this project last longer, so they only mark their row and Enter confirms. This holds
+  whatever order and wording the provider sends. Other choices have no letter and are reached with `↓` and Enter. A number
+  answers a single question at once; with several it moves on and Enter sends at the end. Where more than one choice is allowed,
+  numbers switch them on and off.
 
 ## The look
 
@@ -122,12 +127,15 @@ it never asks again. Without UTF-8 everything falls back to ASCII.
 - **A finished turn** is your message, `▸ Worked for 2m 31s   14:05` and the last answer in full. Everything in between is in
   the fold. This is T3's own fold with T3's words ("You stopped after 16s"), and it is what you see on return: what you asked,
   what came out, what changed. Enter opens it in place, `a` opens it with all its tool calls. "New since you left" stands above
-  the first visible line that is newer than your last visit, never inside a fold. A stopped turn is open.
+  the first visible line that is newer than your last visit, never inside a fold, and never while you are watching. Every return
+  to a thread with news goes there, whether it was still open, came from the cache or was opened with `^K`. A stopped turn is
+  open and ends in `You stopped after 16s`.
 - **While it works** there is no fold. Each group of tool calls, thinking included, is one line with time and duration, and only
   the running one is open. When the turn ends it folds, unless you are reading in it.
 - **Turn end:** `± Changed 2 files +42 −11`. Enter opens that turn's diff. Checkpoints have no row; `e` uses them.
 - **Tasks** and **subagents** are one line that opens. **A finished plan** opens a sheet: `1` implement, `2` implement in a new
-  thread, or `Tab` and say what to change. **Errors** say what happened and what to do next.
+  thread, or `Tab` and say what to change. **Errors** say what happened and what to do next. An answered question is one line,
+  the question and your answer. While a request is open, its own row is not shown a second time in the conversation.
 - **Tables** have no outer lines. A table that is too wide becomes one small list per row. Code wraps, marked `↪`.
 - **Copying:** `c` copies the source text of the block. Mouse selection copies text without bar, symbol or time and joins
   wrapped lines. A click never leaves anything marked. Everything also reaches the clipboard over SSH (OSC 52).
@@ -164,8 +172,8 @@ it never asks again. Without UTF-8 everything falls back to ASCII.
 
 - A hint says what the key does right now and agrees with the status rule: `Enter decline and send`, not `Enter queue`.
 - The last line shows up to seven keys for the place you are in, the most useful first. The way out is always there. `?` opens
-  the keys sheet. It lists every key of the place, also one that cannot work on this row. In the box `?` is text, so `^K` stands
-  there instead.
+  the keys sheet. It lists every key of the place, those of the page before the general ones. One that cannot work now is dim,
+  without the reason. In the box `?` is text, so `^K` stands there instead.
 - `^K` lists every command with its key at the right. After you run one that has a key, the hint line shows it once.
 
 ## Rejected

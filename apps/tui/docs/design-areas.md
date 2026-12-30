@@ -133,7 +133,10 @@ when used up. Below it a table by project, model or day. `o` picks the period. A
 
 **Several environments.** One list of threads for all of them. The project column adds the machine, `scoreboard @laptop`, only
 when more than one is connected. An unreachable one keeps its rows, all dim with `○` and "Offline", because
-their last state may no longer be true. `^K` "Environments" is a list: symbol, name,
+their last state may no longer be true. A short break is
+not offline: for the first 5 seconds the rows stay as they are. With one connected machine its name is not shown at all; it
+appears when there are several or when something is wrong, cut to 20 characters.
+`^K` "Environments" is a list: symbol, name,
 threads, version, state. Enter opens a form (address, routes, access); connect and update are in `m`. New threads choose
 the machine with `^O`. `m` on a thread has "Continue on another environment", which leaves a line with a link on both sides.
 
