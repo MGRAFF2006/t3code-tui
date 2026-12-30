@@ -37,6 +37,8 @@ type Reached = NonNullable<ReturnType<typeof reached>>;
 interface Session {
   model: string;
   turn: number;
+  /** T3 had it before this process began. */
+  readonly isOld: boolean;
   readonly servers: ReadonlyArray<McpServer>;
   stop: AbortController | null;
 }
@@ -253,6 +255,7 @@ async function answer(method: string, params: Readonly<Record<string, unknown>>)
       sessions.set(sessionId, {
         model,
         turn: 0,
+        isOld: !isNew,
         servers: (params.mcpServers as ReadonlyArray<McpServer> | undefined) ?? [],
         stop: null,
       });
@@ -282,12 +285,15 @@ async function answer(method: string, params: Readonly<Record<string, unknown>>)
     case "session/prompt": {
       if (!session) throw new Error("This session is not known.");
       const { turns, once } = SCENARIOS.find(({ id }) => id === session.model)!;
-      const isOver = once === true && session.turn >= turns.length;
+      const text = JSON.stringify(params.prompt);
+      // A process that was killed forgets its turns, but T3 only loads a session that has had one.
+      const isOver =
+        /Delegated tasks? finished/u.test(text) ||
+        (once === true && (session.isOld || session.turn >= turns.length));
       const steps = isOver ? [{ say: "Noted." }] : turns[session.turn % turns.length]!;
       session.turn += 1;
       const stop = new AbortController();
       session.stop = stop;
-      const text = JSON.stringify(params.prompt);
       const play = player(String(params.sessionId), session, stop.signal);
       const command = /"text":"\/(\w+)/u.exec(text)?.[1];
       if (command === "compact")

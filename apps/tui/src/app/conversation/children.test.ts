@@ -146,3 +146,29 @@ it("counts only what ran", async () => {
   await test.play("<escape>g<down><enter>");
   expect(test.screen.text()).toMatch(/▸ Ran 1 command, 1 stopped, 1 declined/u);
 });
+
+it("says why a delegate failed, not what it was called with", async () => {
+  const scene = createScene(
+    [
+      entry("message", "13:59", { from: "you", text: "Go" }),
+      entry("tool", "14:00", {
+        label: "Delegate a task",
+        action: "other",
+        state: "failed",
+        startedAt: at("14:00"),
+        endedAt: at("14:01"),
+      }),
+    ],
+    {
+      details: {
+        "Delegate a task":
+          "title: Watch the restore\ntask: Watch it\n\nThis agent is not signed in.",
+      },
+    },
+  );
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(100);
+  expect(test.screen.text()).toContain("This agent is not signed in.");
+  expect(test.screen.text()).not.toContain("title:");
+});

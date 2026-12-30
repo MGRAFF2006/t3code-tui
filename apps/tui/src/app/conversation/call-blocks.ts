@@ -9,7 +9,7 @@ import type { EntryOf, Tool } from "./arrange.ts";
 import type { BlockContext } from "./block-context.ts";
 import { FEW } from "./opens.ts";
 import { block, callRow, diffStyle, folded, header, lasted, timed, underCall } from "./rows.ts";
-import { callOf, took, troubleIn } from "./words.ts";
+import { callOf, cameBack, took, troubleIn } from "./words.ts";
 
 const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
   running: "running",
@@ -28,7 +28,7 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
   if (detail === null) return level === 1 ? [] : said("T3 has kept no more about this.");
   const { output: lines } = detail;
   if (entry.state === "failed" && level === 1) {
-    const { lines: trouble, others } = troubleIn(lines);
+    const { lines: trouble, others } = troubleIn(cameBack(entry, lines));
     return [
       ...trouble.flatMap((line, index) =>
         underCall([line], width, {
