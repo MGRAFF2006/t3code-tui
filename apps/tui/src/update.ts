@@ -15,7 +15,8 @@ import { clientFolders, readText, removeFile, writeText } from "./client/files.t
  */
 const parent = process.env.T3_TUI_PARENT;
 delete process.env.T3_TUI_PARENT;
-for (const name of (process.env.T3_TUI_SET ?? "").split(",")) if (name !== "") delete process.env[name];
+for (const name of (process.env.T3_TUI_SET ?? "").split(","))
+  if (name !== "") delete process.env[name];
 delete process.env.T3_TUI_SET;
 const installed = () => {
   const own = NodeFS.realpathSync(process.execPath);
