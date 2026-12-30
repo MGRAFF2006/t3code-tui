@@ -7,6 +7,8 @@ import type { Refused } from "./refused.ts";
 
 export interface BlockContext {
   readonly now: number;
+  /** The clock times are written on, 24 or 12 hours: a kept block shows the old one. */
+  readonly clock: string;
   readonly opens: Opens;
   /** The folder of the project, which paths leave out. */
   readonly folder: string | null;

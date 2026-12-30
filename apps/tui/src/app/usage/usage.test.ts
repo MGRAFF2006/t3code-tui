@@ -26,6 +26,13 @@ it("asks before a saved reset is used, and shows the cleared limits", async () =
   expect(test.screen.text()).not.toContain("used up");
 });
 
+it("says what is left of a limit when the person wants that, and when it resets on their clock", async () => {
+  const test = createTestApp({ size: [120, 40], settings: { limits: "left", clock: "12" } });
+  await test.play(OPEN);
+  expect(test.screen.text()).toMatch(/Claude, weekly +19 % left   resets Friday 9:00 PM/u);
+  expect(test.screen.text()).toContain("used up");
+});
+
 it("counts another period, and an agent only after a yes", async () => {
   const test = createTestApp({ size: [120, 60] });
   await test.play(OPEN, "o1");

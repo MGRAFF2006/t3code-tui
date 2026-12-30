@@ -16,7 +16,7 @@ import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import { block, row } from "../conversation/rows.ts";
 import type { Piece as ReaderPiece } from "../reader.ts";
-import { age, clockTime, count, moment } from "../format.ts";
+import { age, clockTime, clockWidth, count, moment } from "../format.ts";
 import { type Fetched, priceWords } from "./prices.ts";
 
 export const PERIODS: Readonly<Record<UsagePeriod, string>> = {
@@ -48,6 +48,7 @@ export interface Costs {
   readonly fetched: Fetched | null;
 }
 export interface Beside extends Costs {
+  readonly limits: "used" | "left";
   readonly sources: ReadonlyArray<BrokenSource>;
 }
 
@@ -63,20 +64,29 @@ const percent = (share: number) => {
   return value === 0 && share > 0 ? "<1 %" : `${value} %`;
 };
 
-function limitLine(name: string, limit: LimitWindow, width: number, now: number): Line {
+function limitLine(
+  name: string,
+  limit: LimitWindow,
+  width: number,
+  now: number,
+  shows: "used" | "left",
+): Line {
   const { used, resetsAt, pace } = limit;
   const isUp = used >= 100;
-  const amount = isUp ? "used up" : `${Math.floor(used)} %`;
+  const share = Math.floor(used);
+  const amount = isUp ? "used up" : shows === "used" ? `${share} %` : `${100 - share} % left`;
   const ink = isUp ? "failed" : used >= NEARLY ? "woke" : null;
   const resets = resetsAt === null ? "" : `resets ${moment(Date.parse(resetsAt), now)}`;
   // A clock needs less room than a day, and the percentages should still stand under each other.
-  const column = width >= WIDE ? "resets Wednesday 09:00".length : "resets 2027-01-14 09:00".length;
-  const room = width - 6 - 10 - column;
+  const day = width >= WIDE ? "resets Wednesday " : "resets 2027-01-14 ";
+  const column = day.length + clockWidth();
+  const amounts = shows === "used" ? 7 : 9;
+  const room = width - 6 - 3 - amounts - column;
   const early = "faster than the time   ";
   const hasRoom = measure(name) + measure(early) + 2 <= room;
   const right: ReadonlyArray<Span> = [
     quiet(pace === "ahead" && !isUp && hasRoom ? early : ""),
-    ink === null ? { text: amount.padStart(7) } : inked(amount.padStart(7), ink),
+    ink === null ? { text: amount.padStart(amounts) } : inked(amount.padStart(amounts), ink),
     quiet(`   ${padded(resets, column)}`),
   ];
   return row(isUp ? icon("limited") : null, [{ text: shorten(name, Math.max(8, room)) }], right);
@@ -141,6 +151,7 @@ function limits(
   state: UsageState,
   now: number,
   sources: ReadonlyArray<BrokenSource>,
+  shows: Beside["limits"],
 ): ReadonlyArray<Piece> {
   const { limits: known, questions } = state;
   // T3 has a note for those too, as `quota.lan: …`. Ours leads there.
@@ -162,7 +173,7 @@ function limits(
             ...(account.windows.length === 0
               ? [row(null, [{ text: name }], [quiet("no limits known")])]
               : account.windows.map((limit) =>
-                  limitLine(`${name}, ${limit.label.toLowerCase()}`, limit, width, now),
+                  limitLine(`${name}, ${limit.label.toLowerCase()}`, limit, width, now, shows),
                 )),
             ...account.resets.flatMap(({ summary }) => paragraph(summary, width, { style: QUIET })),
           ];
@@ -333,4 +344,7 @@ export const usagePieces = (
   state: UsageState,
   now: number,
   beside: Beside,
-): ReadonlyArray<Piece> => [...limits(state, now, beside.sources), ...counted(state, beside, now)];
+): ReadonlyArray<Piece> => [
+  ...limits(state, now, beside.sources, beside.limits),
+  ...counted(state, beside, now),
+];

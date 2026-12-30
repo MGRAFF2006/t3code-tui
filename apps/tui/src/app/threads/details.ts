@@ -3,7 +3,7 @@ import type { OpenThread, ThreadRow } from "../../client/types.ts";
 import { padded, QUIET } from "../../ui/blocks/text.ts";
 import { projectOf } from "../new-thread/project.ts";
 import { openIssue } from "../pull-requests/issue-page.ts";
-import { openPull } from "../pull-requests/pull-page.ts";
+import { followPull } from "../pull-requests/pull-page.ts";
 import { shortFolder } from "../terminal/list.ts";
 import { openTerminal } from "../terminal/open.ts";
 import type { Action, App, PickRow } from "../types.ts";
@@ -61,7 +61,7 @@ function detailsOf(app: App, row: ThreadRow, thread: OpenThread): ReadonlyArray<
       title: pull.title,
       right: pull.draft ? "draft" : pull.state,
       enter: "open",
-      run: () => void openPull(app, pull.ref),
+      run: () => followPull(app, pull.ref, pull.url),
     })),
     ...thread.issues.map((issue) => ({
       group: "Issues",

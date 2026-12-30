@@ -22,6 +22,11 @@ export interface Settings {
   readonly quits: "once" | "twice";
   /** Reading stops at a width that is good to read, or takes all there is. */
   readonly textWidth: "good" | "all";
+  readonly clock: "24" | "12";
+  /** Whether a usage limit says what is used of it or what is left. */
+  readonly limits: "used" | "left";
+  /** Where a link to a pull request leads. */
+  readonly pullLinks: "here" | "browser";
   readonly listColumns: ReadonlyArray<ListColumn>;
   /** Pinned ones keep their own order. `created`: the newest first. */
   readonly listOrder: "changed" | "created";
@@ -79,6 +84,9 @@ export const DEFAULTS: Settings = {
   askBefore: ["delete", "closeTerminal"],
   quits: "once",
   textWidth: "good",
+  clock: "24",
+  limits: "used",
+  pullLinks: "here",
   listColumns: ["state", "project", "machine", "age"],
   listOrder: "changed",
   listParts: "working",
@@ -139,6 +147,9 @@ function decode(raw: Readonly<Record<string, unknown>>): Settings {
       : DEFAULTS.askBefore,
     quits: oneOf(raw.quits, ["once", "twice"], "once"),
     textWidth: oneOf(raw.textWidth, ["good", "all"], "good"),
+    clock: oneOf(raw.clock, ["24", "12"], "24"),
+    limits: oneOf(raw.limits, ["used", "left"], "used"),
+    pullLinks: oneOf(raw.pullLinks, ["here", "browser"], "here"),
     listColumns: Array.isArray(raw.listColumns)
       ? COLUMNS.filter((column) => (raw.listColumns as ReadonlyArray<unknown>).includes(column))
       : DEFAULTS.listColumns,

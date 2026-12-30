@@ -169,6 +169,34 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
         about: "Diffs and shells always take all of it.",
       },
     ),
+    one(
+      app,
+      "clock",
+      [
+        ["24", "24 hours"],
+        ["12", "12 hours"],
+      ],
+      {
+        group: "Look",
+        name: "Clock",
+        terms: ["time", "am", "pm", "hours"],
+        about: "For every time on every page. Dates stay as they are.",
+      },
+    ),
+    one(
+      app,
+      "limits",
+      [
+        ["used", "what is used"],
+        ["left", "what is left"],
+      ],
+      {
+        group: "Look",
+        name: "Usage limits show",
+        terms: ["usage", "percent", "remaining", "quota"],
+        about: "In Usage.",
+      },
+    ),
     listWidth(app),
     one(
       app,
@@ -288,6 +316,20 @@ function settingsOf(app: App): ReadonlyArray<Setting> {
       about: "While the open thread works. The title counts who needs you in any case.",
       idle: screen.progress ? null : "This terminal does not show progress.",
     }),
+    one(
+      app,
+      "pullLinks",
+      [
+        ["here", "here"],
+        ["browser", "in the browser"],
+      ],
+      {
+        group: "Pages",
+        name: "Links to pull requests open",
+        terms: ["pr", "github", "link", "browser"],
+        about: "The lists of pull requests, and links to files, always open them here.",
+      },
+    ),
     ...askingSettings(app),
     {
       id: "voice",

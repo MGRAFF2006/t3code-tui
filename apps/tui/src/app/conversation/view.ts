@@ -120,8 +120,8 @@ export function createView(input: {
     const now = awaySince ?? app.clock.now();
     const shown = items(shownNow);
     const moves = handle.get().running || handle.get().entries.some(isRunning);
-    const { formulas } = app.settings();
-    const by = `${formulas}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
+    const { formulas, clock } = app.settings();
+    const by = `${formulas}:${clock}:${opens.changes()}:${agents.version()}:${pictures.version()}:${refused.version()}:${room}:${awaySince}:${handle.get().requests.length}:${moves ? Math.floor(now / 1_000) : ""}:${news === null ? "" : Math.floor(now / 60_000)}`;
     if (kept?.items !== shown || kept.by !== by) {
       for (const item of shown) {
         if (item.kind === "agents") agents.want();
@@ -138,6 +138,7 @@ export function createView(input: {
       const diffPage = app.table.find("page.diff");
       context = {
         now,
+        clock,
         opens,
         machine: app.rowOf(ref)?.hostLabel ?? "The machine",
         waiting: handle.get().requests.length > 0,

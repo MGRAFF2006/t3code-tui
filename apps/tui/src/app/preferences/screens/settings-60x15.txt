@@ -9,10 +9,10 @@
    When a turn is done                                   on
    Progress in the tab                                   on
 
-   Asking
-   ↓ 11 more
+   Pages
+   ↓ 13 more
  ▸ Decided elsewhere
- 1 changed ───────────────────────────────────── ↑ 24 lines
+ 1 changed ───────────────────────────────────── ↑ 26 lines
  Usually off.  A sound or a mark at the tab, as your termi…
  ↑↓ move   Enter change   x default   Esc back   ? all keys
 ------------------------------------------------------------
@@ -25,7 +25,7 @@ deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
 
 
 
-   cccccc
+   ccccc
    ccccccccc
  ccccccccccccccccccc
  ccccccccc ggggggggggggggggggggggggggggggggggggg cccccccccc

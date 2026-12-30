@@ -276,6 +276,12 @@ export function openPull(app: App, ref: PullRequestRef): PullPage {
   return page;
 }
 
+/** By a link, which a setting can send to the browser. The lists of pull requests always open them here. */
+export function followPull(app: App, ref: PullRequestRef, url: string): void {
+  if (app.settings().pullLinks === "browser") browse(app, url);
+  else openPull(app, ref);
+}
+
 /** From an address found on another page of the same machine. */
 export function openPullAt(
   app: App,
@@ -287,5 +293,5 @@ export function openPullAt(
   }: Pick<PullRequestRef, "repository" | "number"> & { readonly url: string },
 ): void {
   const { environmentId, projectId } = from;
-  openPull(app, { environmentId, projectId, host: new URL(url).host, repository, number });
+  followPull(app, { environmentId, projectId, host: new URL(url).host, repository, number }, url);
 }

@@ -12,7 +12,7 @@
 
 
 
- 1 changed ──────────────────────────────────────── 6 of 45
+ 1 changed ──────────────────────────────────────── 6 of 48
  Usually off.  A sound or a mark at the tab, as your termi…
  ↑↓ move   Enter change   x default   Esc back   ? all keys
 ------------------------------------------------------------

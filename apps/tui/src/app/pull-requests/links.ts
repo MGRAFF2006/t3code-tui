@@ -6,7 +6,7 @@ import type { Conversation } from "../conversation/types.ts";
 import type { DiffPage } from "../diff/page.ts";
 import type { Action, App } from "../types.ts";
 import { openIssue } from "./issue-page.ts";
-import { openPull, openPullAt } from "./pull-page.ts";
+import { followPull, openPullAt } from "./pull-page.ts";
 
 const threadOf = (app: App): ThreadHandle | null => {
   const page = app.page();
@@ -123,9 +123,16 @@ export const linkActions: ReadonlyArray<Action> = [
     terms: ["pr", "review", "merge"],
     when: (app) => pullsOf(app).length > 0,
     run: (app) =>
-      choose(app, "Pull requests of this thread", "open", pullsOf(app), pullNumber, ({ ref }) => {
-        openPull(app, ref);
-      }),
+      choose(
+        app,
+        "Pull requests of this thread",
+        "open",
+        pullsOf(app),
+        pullNumber,
+        ({ ref, url }) => {
+          followPull(app, ref, url);
+        },
+      ),
   },
   {
     id: "thread.watchPull",

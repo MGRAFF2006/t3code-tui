@@ -48,9 +48,15 @@ export function createUsagePage(app: App, start?: string): UsagePage {
     const minute = Math.floor(now / MINUTE);
     const own = ownPrices(app);
     const sources = brokenSources(app);
-    const costs = JSON.stringify([[...own.values()], fetched, sources]);
+    const { limits } = app.settings();
+    const costs = JSON.stringify([[...own.values()], fetched, sources, limits]);
     if (drawn?.of !== of || drawn.minute !== minute || drawn.costs !== costs)
-      drawn = { of, minute, costs, pieces: usagePieces(of, now, { own, fetched, sources }) };
+      drawn = {
+        of,
+        minute,
+        costs,
+        pieces: usagePieces(of, now, { own, fetched, sources, limits }),
+      };
     return drawn.pieces;
   };
   const enterWords = (now: About | null) => {

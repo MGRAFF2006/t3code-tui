@@ -40,7 +40,7 @@ export function createParts(): (
         head = { key: item.key, columns: columnsOf(item, context.folder) };
       const columns: Neighbours =
         head !== null && item.parent === head.key ? head.columns : { column: 8, names: 0 };
-      const variant = `${variantOf(item, context)}:${columns.column}:${columns.names}:${item.tight === true}`;
+      const variant = `${variantOf(item, context)}:${columns.column}:${columns.names}:${item.tight === true}:${context.clock}`;
       if (before && before.entry === entry && before.variant === variant) {
         const kept =
           before.part.item === item ? before : { ...before, part: { ...before.part, item } };

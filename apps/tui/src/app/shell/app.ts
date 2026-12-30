@@ -14,6 +14,7 @@ import { createThreadList } from "../threads/page.ts";
 import { waiting } from "../threads/state.ts";
 import { createSteady } from "../threads/steady.ts";
 import { nameOf } from "../keys.ts";
+import { setClock } from "../format.ts";
 import type { Settings, SettingsFile } from "../settings.ts";
 import type { App, Clock, Page, Sheet } from "../types.ts";
 import { createActing } from "./acting.ts";
@@ -121,7 +122,8 @@ export function createApp(options: AppOptions): RunningApp {
     actionFor(app, app.table.all, nameOf(event), active().places(), false)?.possible !== true &&
     active().event === undefined;
 
-  const configure = () =>
+  const configure = () => {
+    setClock(settings.clock);
     renderer.configure({
       nerdFont: settings.symbols === "nerd",
       theme: {
@@ -129,6 +131,7 @@ export function createApp(options: AppOptions): RunningApp {
         ...(settings.colours !== "terminal" && { assume: settings.colours }),
       },
     });
+  };
 
   /** News that can wait until the hint line is free. */
   const quiets: Array<string> = [];
@@ -149,6 +152,7 @@ export function createApp(options: AppOptions): RunningApp {
       const next: Settings = { ...settings, ...patch };
       const looks =
         next.symbols !== settings.symbols ||
+        next.clock !== settings.clock ||
         next.colours !== settings.colours ||
         next.diffColours !== settings.diffColours;
       settings = next;

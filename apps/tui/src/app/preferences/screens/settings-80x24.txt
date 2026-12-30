@@ -1,7 +1,7 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Settings   This terminal                                         2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 24 lines
+──────────────────────────────────────────────────────────────────── ↑ 26 lines
    Alerts while the terminal is not in front
 ▎  Bell                                                                      on
    Notifications                                                            off
@@ -10,18 +10,18 @@
    When a turn is done                                                       on
    Progress in the tab                                                       on
 
+   Pages
+   Links to pull requests open                                             here
+
    Asking
    Ask before                                                            2 of 4
    ^Q quits                                                             at once
 
    Speech
    Dictating and reading aloud
-
-   Terminals
-   Shell                                                    that of the machine
-   ↓ 5 more
+   ↓ 7 more
  ▸ Decided elsewhere
- 1 changed ──────────────────────────────────────────────────────── 45 settings
+ 1 changed ──────────────────────────────────────────────────────── 48 settings
  Usually off.  A sound or a mark at the tab, as your terminal does it.
  ↑↓ move   Enter change   x default   o for what   Esc back          ? all keys
 --------------------------------------------------------------------------------
@@ -35,14 +35,14 @@ effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggf
 
 
 
+   bbbbb
+
+
    bbbbbb
 
 
 
    bbbbbb
-
-
-   bbbbbbbbb
 
    bbbbbbbb
  bbbbbbbbbbbbbbbbbbb

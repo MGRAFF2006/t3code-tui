@@ -166,3 +166,14 @@ it("says why something of the desktop app is not a setting here, and lets the te
   await test.play("<escape>", "fwidth of the text<enter>");
   expect(test.settings().textWidth).toBe("all");
 });
+
+it("shows every time on the clock of the person, also in what is on the screen already", async () => {
+  const test = createTestApp({ size: [200, 40] });
+  await test.play("<ctrl+k>member<enter>");
+  expect(test.screen.text()).toMatch(/\b18:00\b/u);
+  test.app.change({ clock: "12" });
+  await test.pass(0);
+  expect(test.screen.text()).toMatch(/\b6:00 PM\b/u);
+  expect(test.screen.text()).not.toMatch(/\b18:00\b/u);
+  test.app.change({ clock: "24" });
+});

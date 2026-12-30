@@ -27,10 +27,21 @@ export function running(from: number, now: number): string {
 }
 
 const two = (value: number) => String(value).padStart(2, "0");
+let hours: "24" | "12" = "24";
+/** The clock of the person, for every time on every page. */
+export const setClock = (next: "24" | "12"): void => {
+  hours = next;
+};
+const onClock = (hour: number, minute: number) =>
+  hours === "24"
+    ? `${two(hour)}:${two(minute)}`
+    : `${hour % 12 === 0 ? 12 : hour % 12}:${two(minute)} ${hour < 12 ? "AM" : "PM"}`;
+/** The most cells a time takes, for columns of them. */
+export const clockWidth = () => (hours === "24" ? 5 : 8);
 // oxlint-disable effecttsgo/global-date -- local clock time for the person, no Effect in this layer
 export function clockTime(at: number): string {
   const date = new Date(at);
-  return `${two(date.getHours())}:${two(date.getMinutes())}`;
+  return onClock(date.getHours(), date.getMinutes());
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -39,7 +50,7 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 export function moment(at: number, now: number, zone: Zone = HERE): string {
   const wall = zone.wall(at);
   const date = new Date(wall);
-  const time = `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}`;
+  const time = onClock(date.getUTCHours(), date.getUTCMinutes());
   const days = Math.floor(wall / DAY) - Math.floor(zone.wall(now) / DAY);
   if (days === 0) return time;
   if (days === 1) return `Tomorrow ${time}`;
