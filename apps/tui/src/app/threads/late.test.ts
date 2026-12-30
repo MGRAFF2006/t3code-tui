@@ -80,3 +80,47 @@ it("a refusal that comes late names its thread and leaves the bar where it was p
   expect(test.at()).toBe(there);
 });
 
+it("two tags put on quickly are both there, whatever comes first", async () => {
+  const test = held("setTags");
+  await test.play(MEMBER, "<ctrl+k>tags<enter>", "urgent<enter>", "<ctrl+u>later<enter>");
+  const tags = () => test.app.rowOf(test.app.page().thread!()!)!.tags;
+  // Both are ticked while the machine has not said anything.
+  await test.play("<ctrl+u>");
+  expect(test.screen.text()).toMatch(/✓ urgent/u);
+  expect(test.screen.text()).toMatch(/✓ later/u);
+  // The second waits for the first.
+  expect(test.asked()).toBe(1);
+  await test.answer();
+  await test.answer();
+  expect(tags()).toEqual(expect.arrayContaining(["urgent", "later"]));
+  // Off and on again at once ends on.
+  await test.play("later<enter><enter>");
+  await test.answer();
+  await test.answer();
+  expect(tags()).toContain("urgent");
+  expect(tags()).toContain("later");
+});
+
+it("a tag that the machine refuses is not ticked any more", async () => {
+  const test = held("setTags");
+  test.client.fake.failNext("setTags", "It is full.");
+  await test.play(MEMBER, "<ctrl+k>tags<enter>", "urgent<enter>");
+  await test.answer();
+  expect(test.screen.text()).toContain("It is full.");
+  await test.play("<ctrl+u>");
+  expect(test.screen.text()).not.toMatch(/✓ urgent/u);
+});
+
+it("tags hidden quickly are all hidden", async () => {
+  const test = held("setTagFilter");
+  await test.play("<ctrl+k>hide threads by tag<enter>");
+  const { environmentId } = test.app.overview().hosts.find(({ phase }) => phase === "connected")!;
+  const filter = test.client.tagFilter(environmentId);
+  expect(filter.get().hidden).toEqual([]);
+  const [first, second] = filter.get().known;
+  await test.play("<down><enter>", "<down><enter>");
+  expect(test.asked()).toBe(1);
+  await test.answer();
+  await test.answer();
+  expect(filter.get()).toMatchObject({ on: true, hidden: [first, second] });
+});
