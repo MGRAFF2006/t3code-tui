@@ -28,6 +28,8 @@ const shared = {
   target: "bun",
   format: "esm",
   minify: true,
+  // In one piece the start would read everything, 10 ms more until the first paint.
+  splitting: true,
   plugins: [wasmUrls],
 };
 const defines = (licenses) => ({
