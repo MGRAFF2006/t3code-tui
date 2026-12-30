@@ -31,6 +31,7 @@ import {
 import { createView } from "./view.ts";
 import { createFinding } from "./finding.ts";
 import { boxKey } from "./box-keys.ts";
+import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
@@ -149,7 +150,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (requests.current()?.kind !== "secret" || leftSecret) return;
     if (where === "write" && box.mode() === null && box.isEmpty()) go("request");
   };
+  const pastedKey = createKeyWatch(box, dataCame);
   const desk: Desk = {
+    pastedKey,
     app,
     ref,
     handle,
@@ -451,6 +454,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (where === "request" && requests.paste(event)) return true;
       go("write");
       box.paste(event.text);
+      pastedKey.look(event.text);
       return true;
     },
     back: () => {
@@ -527,6 +531,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     if (event.type === "paste") {
       if (box.mode()?.kind === "find") return false;
       box.paste(event.text);
+      pastedKey.look(event.text);
       suggesting.follow();
       return true;
     }

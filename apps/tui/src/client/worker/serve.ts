@@ -46,6 +46,7 @@ const OPEN: {
   scripts: (client, environmentId, projectId) => client.scripts(environmentId, projectId),
   tools: (client, environmentId, projectId) => client.tools(environmentId, projectId),
   secrets: (client, environmentId) => client.secrets(environmentId),
+  prices: (client, environmentId) => client.prices(environmentId),
   generators: (client, environmentId) => client.generators(environmentId),
   limitSources: (client, environmentId) => client.limitSources(environmentId),
   agentSettings: (client, environmentId, id) => client.agentSettings(environmentId, id),

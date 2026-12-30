@@ -211,10 +211,11 @@ export function openPalette(app: App, text = ""): void {
       const rows =
         query.trim() === ""
           ? [
+              ...commands.filter(({ first }) => first).map((action) => commandRow(app, action)),
               ...recentThreads(app).map((row) =>
                 threadRow(app, { row, snippet: null, messageId: null }, "", () => {}),
               ),
-              ...commands.map((action) => commandRow(app, action)),
+              ...commands.filter(({ first }) => !first).map((action) => commandRow(app, action)),
             ]
           : find(query.trim());
       // The first rows are those in sight.

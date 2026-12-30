@@ -34,3 +34,23 @@ it("counts another period, and an agent only after a yes", async () => {
   expect(test.screen.text()).toContain("OpenCode is counted.");
   expect(test.screen.text()).not.toContain("May T3 Code read");
 });
+
+it("takes a price for a model T3 knows none for, and gives it back", async () => {
+  const test = createTestApp({ size: [120, 60] });
+  await test.play(OPEN, "G");
+  for (let row = 0; row < 40 && !test.screen.text().includes("sets what it costs"); row += 1)
+    await test.play("k");
+  await test.play("<enter>");
+  expect(test.screen.text()).toContain("cost?");
+  await test.play("<down><down><down><down><down><enter>");
+  expect(test.screen.text()).toContain("It needs a price for input");
+  await test.play("<up><up><up><up><up><enter>", "a lot<enter>");
+  expect(test.screen.text()).toContain("Write a number like 0.30.");
+  await test.play("<ctrl+u>0,3<enter>", "<down><enter>", "2<enter>");
+  await test.play("<down><down><down><down><enter>");
+  expect(test.screen.text()).toContain("$0.30 in, $2.00 out");
+  await test.play("x");
+  expect(test.screen.text()).not.toContain("$0.30 in");
+  await test.play("<ctrl+z>");
+  expect(test.screen.text()).toContain("$0.30 in");
+});

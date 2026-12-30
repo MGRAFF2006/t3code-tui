@@ -55,6 +55,11 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
     return [quiet(words.filter(Boolean).join(", "))];
   };
 
+  if (desk.where() === "write" && box.mode() === null && desk.pastedKey.found() !== null)
+    return {
+      left: [inked("This looks like a key. ^K keeps it as a secret", "woke")],
+      right: [],
+    };
   const meaning = desk.where() === "write" ? sending.meaning(width) : null;
   if (meaning !== null)
     return {
@@ -232,6 +237,7 @@ export function hintsOf(
       return [
         { keys: "Enter", label: enter ?? "send" },
         ...(of > 1 ? [{ keys: "↑↓", label: "fields" }] : []),
+        ...(requests.canComeFromSource() ? [{ keys: "^O", label: "from 1Password" }] : []),
         { keys: "^X", label: "decline" },
         { id: "page.other", label: "write instead" },
         { id: "page.back", label: "read" },

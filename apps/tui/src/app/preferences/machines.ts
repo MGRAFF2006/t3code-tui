@@ -8,6 +8,7 @@ import type {
   SettingValue,
 } from "../../client/areas/settings/types.ts";
 import type { Host, Project } from "../../client/types.ts";
+import { secretSettings } from "../secrets/settings.ts";
 import type { App } from "../types.ts";
 import { confirmed, riskOf } from "./risks.ts";
 import type { Change, Scope, Setting, Source } from "./types.ts";
@@ -195,11 +196,13 @@ function scopeOf(app: App, host: Host, project: Project | null): Scope {
     name: project ? project.title : host.label,
     note: project ? `project on ${host.label}` : "machine, for all who use it",
     named: project === null,
-    settings: () =>
-      settings()
-        .get()
-        .settings.filter(({ scope }) => project === null || scope === "project")
-        .map(listed),
+    settings: () => {
+      const { loading, settings: all } = settings().get();
+      return [
+        ...all.filter(({ scope }) => project === null || scope === "project").map(listed),
+        ...(project === null && !loading ? secretSettings(app, host) : []),
+      ];
+    },
     problem: () => {
       const { loading, problem } = settings().get();
       return problem ?? (loading ? `Asking ${host.label}.` : null);

@@ -1,4 +1,5 @@
 /** The requests of a thread and of its subagents, and what an answer to each of them does. */
+import { askReference, secretsOf, whyNoSource } from "../secrets/ask.ts";
 import type { ThreadHandle } from "../../client/types.ts";
 import { createDiff } from "../../ui/text/diff.ts";
 import type { Block } from "../../ui/types.ts";
@@ -21,8 +22,10 @@ const SAID: Partial<Record<Decision["id"], string>> = {
   acceptForSession: "Allowed for this session.",
   decline: "Declined.",
 };
-const saidAs = ({ id, label, project }: Decision) =>
-  project ? "Always allowed in this project." : (SAID[id] ?? `${label}.`);
+const saidAs = ({ id, label, project }: Decision, title: string) =>
+  project
+    ? `Allowed in ${title} from now on. ^K “Without asking” takes it back.`
+    : (SAID[id] ?? `${label}.`);
 
 export interface Answering {
   readonly requests: Requests;
@@ -100,7 +103,7 @@ export function createAnswering(input: {
       const done = await app.act(
         () => unlessAnswered(request, () => handleOf(request).decide(request.id, decision.id)),
         {
-          say: saidAs(decision),
+          say: saidAs(decision, input.desk().row()?.projectTitle ?? "this project"),
           busy: ANSWERING,
         },
       );
@@ -146,6 +149,22 @@ export function createAnswering(input: {
           busy: ANSWERING,
         },
       ),
+    fromSource: {
+      possible: ({ fields }) =>
+        fields.length === 1 &&
+        secretsOf(app, input.desk().ref.environmentId).get().answersRequests &&
+        whyNoSource(app, input.desk().ref.environmentId) === null,
+      ask: (request) =>
+        askReference(app, input.desk().ref.environmentId, request.label, (source, reference) =>
+          app.act(
+            () =>
+              unlessAnswered(request, () =>
+                handleOf(request).answerSecretFrom(request.id, source, reference),
+              ),
+            { say: "Sent. The agent has it now.", busy: ANSWERING },
+          ),
+        ),
+    },
     report: (request, answer) =>
       app.act(() => handleOf(request).answerFeedback(request.id, answer), {
         say: answer === "decline" ? "Nothing was sent." : "Sent to the T3 team.",

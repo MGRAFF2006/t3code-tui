@@ -1,5 +1,6 @@
 /** What stands on the usage page: limits first, then what was counted. */
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
+import type { OwnPrice } from "../../client/areas/prices/types.ts";
 import type {
   AccountLimits,
   LimitWindow,
@@ -15,7 +16,8 @@ import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import { block, row } from "../conversation/rows.ts";
 import type { Piece as ReaderPiece } from "../reader.ts";
-import { clockTime, count, moment } from "../format.ts";
+import { age, clockTime, count, moment } from "../format.ts";
+import { type Fetched, priceWords } from "./prices.ts";
 
 export const PERIODS: Readonly<Record<UsagePeriod, string>> = {
   1: "Last 24 hours",
@@ -27,8 +29,16 @@ export const PERIODS: Readonly<Record<UsagePeriod, string>> = {
 export type About =
   | { readonly kind: "account"; readonly account: AccountLimits }
   | { readonly kind: "question"; readonly question: UsageQuestion }
+  | { readonly kind: "model"; readonly model: string }
+  | { readonly kind: "prices" }
   | { readonly kind: "text" };
 export type Piece = ReaderPiece<About>;
+
+/** What is known of the prices, beside what was counted. */
+export interface Costs {
+  readonly own: ReadonlyMap<string, OwnPrice>;
+  readonly fetched: Fetched | null;
+}
 
 const TEXT: About = { kind: "text" };
 const NEARLY = 80;
@@ -74,12 +84,19 @@ const amountsRow = (
   share: number | null,
   amount: UsageAmount,
   width: number,
+  /** Somebody set this price. */
+  isOwn = false,
 ): Line => {
   const room = nameWidth(width);
   const short = shorten(name, room);
   const hasNote = note !== "" && measure(short) + measure(note) + 2 <= room;
-  const right = `${(share === null ? "" : percent(share)).padStart(7)}${tokens(amount.tokens).padStart(10)}${cost(amount.cost).padStart(12)}`;
-  return row(null, [{ text: short }, ...(hasNote ? [quiet(`  ${note}`)] : [])], [{ text: right }]);
+  const right = `${(share === null ? "" : percent(share)).padStart(7)}${tokens(amount.tokens).padStart(10)}`;
+  const price = cost(amount.cost).padStart(12);
+  return row(
+    null,
+    [{ text: short }, ...(hasNote ? [quiet(`  ${note}`)] : [])],
+    [{ text: right }, isOwn ? bold(price) : { text: price }],
+  );
 };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -156,7 +173,36 @@ function limits(state: UsageState, now: number): ReadonlyArray<Piece> {
   ];
 }
 
-function counted(state: UsageState): ReadonlyArray<Piece> {
+function priceParts({ own, fetched }: Costs, now: number): ReadonlyArray<Piece> {
+  const words =
+    fetched === null
+      ? "Enter gets the newest"
+      : `${count(fetched.models, "model")}${fetched.at === null ? "" : `, fetched ${fetched.at > now - 60_000 ? "just now" : `${age(fetched.at, now)} ago`}`}`;
+  return [
+    heading("prices", "Prices"),
+    {
+      about: { kind: "prices" },
+      part: {
+        tight: true,
+        stop: true,
+        block: block("prices:known", () => [
+          row(null, [{ text: "What T3 knows" }], [quiet(words)]),
+        ]),
+      },
+    },
+    ...[...own.values()].map((one): Piece => ({
+      about: { kind: "model", model: one.model },
+      part: {
+        tight: true,
+        block: block(`price:${one.model}`, (width) => [
+          row(null, [{ text: shorten(one.model, width - 34) }], [bold(priceWords(one))]),
+        ]),
+      },
+    })),
+  ];
+}
+
+function counted(state: UsageState, costs: Costs, now: number): ReadonlyArray<Piece> {
   const { total, days } = state;
   const period = heading("period", PERIODS[days]);
   const problems = state.problems.map(({ machine, message }) =>
@@ -234,18 +280,23 @@ function counted(state: UsageState): ReadonlyArray<Piece> {
       { tight: true, stop: true },
     ),
     heading("models", "By model"),
-    text(
-      "models:rows",
-      (width) =>
-        state.models.map((model) => amountsRow(model.name, model.agent, model.share, model, width)),
-      { tight: true, stop: true },
-    ),
+    ...state.models.map((model, index): Piece => ({
+      about: { kind: "model", model: model.name },
+      part: {
+        tight: true,
+        stop: index === 0,
+        block: block(`model:${model.id}`, (width) => [
+          amountsRow(model.name, model.agent, model.share, model, width, costs.own.has(model.name)),
+        ]),
+      },
+    })),
+    ...priceParts(costs, now),
     heading("days", days === 1 ? "By hour" : "By day"),
     text("days:rows", (width) => dayRows(state, width), { tight: true, stop: true }),
   ];
 }
 
-export const usagePieces = (state: UsageState, now: number): ReadonlyArray<Piece> => [
+export const usagePieces = (state: UsageState, now: number, costs: Costs): ReadonlyArray<Piece> => [
   ...limits(state, now),
-  ...counted(state),
+  ...counted(state, costs, now),
 ];

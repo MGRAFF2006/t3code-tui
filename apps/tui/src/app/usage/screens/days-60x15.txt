@@ -1,8 +1,8 @@
 60x15, no cursor
 ------------------------------------------------------------
  Usage                                        2 need you ^G
-   claude-haiku-5-5  Claude      20 %     37.2M      $24.80
-   local  Pi                      2 %     3.72M    no price
+   Prices
+   What T3 knows                      Enter gets the newest
 
    By day
 ▎  Tue 2026-12-29  ────────────────         66M      $44.00
@@ -12,13 +12,13 @@
 ▎  Fri 2026-12-25  ───────                  30M      $20.00
 ▎  Thu 2026-12-24  ─────────────            54M      $36.00
 ▎  Wed 2026-12-23  ───                      12M       $8.00
-──────────────────────────────────────────────── ↑ 31 lines
+──────────────────────────────────────────────── ↑ 34 lines
 
  ↑↓ move   o period   Esc back                   ? all keys
 ------------------------------------------------------------
  aaaaa                                        bbbbbbbbbbccc
-                   cccccccc
-        cccc
+   aaaaaa
+                                      ccccccccccccccccccccc
 
    aaaaaa
 d                  dddddddddddddddd

@@ -2,6 +2,7 @@
 import type { Action, App } from "../types.ts";
 import { boxActions } from "./box-more.ts";
 import { freshActions } from "./fresh.ts";
+import { giveSecretActions } from "./give-secret.ts";
 import { moreActions } from "./more.ts";
 import { shareActions } from "./share.ts";
 import { stashActions } from "./stash.ts";
@@ -114,5 +115,6 @@ export const conversationActions: ReadonlyArray<Action> = [
   ...freshActions,
   ...shareActions,
   ...boxActions,
+  ...giveSecretActions,
   ...moreActions,
 ];

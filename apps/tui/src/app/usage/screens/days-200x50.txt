@@ -33,6 +33,9 @@
                                                         │                    claude-haiku-5-5  Claude                                                      20 %     37.2M      $24.80
                                                         │                    local  Pi                                                                      2 %     3.72M    no price
                                                         │
+                                                        │                    Prices
+                                                        │                    What T3 knows                                                                      Enter gets the newest
+                                                        │
                                                         │                    By day
                                                         │                 ▎  Tue 2026-12-29  ────────────────────────────────────────                                 66M      $44.00
                                                         │                 ▎  Mon 2026-12-28  ───────────────                                                          24M      $16.00
@@ -41,9 +44,6 @@
                                                         │                 ▎  Fri 2026-12-25  ──────────────────                                                       30M      $20.00
                                                         │                 ▎  Thu 2026-12-24  ─────────────────────────────────                                        54M      $36.00
                                                         │                 ▎  Wed 2026-12-23  ───────                                                                  12M       $8.00
-                                                        │
-                                                        │
-                                                        │
                                                         │
                                                         │
                                                         │
@@ -85,6 +85,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                         dddd
                                                         c
                                                         c                    aaaaaa
+                                                        c                                                                                                       ddddddddddddddddddddd
+                                                        c
+                                                        c                    aaaaaa
                                                         c                 j                  jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
                                                         c                 j                  jjjjjjjjjjjjjjj
                                                         c                 j  dddddddddddddd
@@ -92,9 +95,6 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                                         c                 j                  jjjjjjjjjjjjjjjjjj
                                                         c                 j                  jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
                                                         c                 j                  jjjjjjj
-                                                        c
-                                                        c
-                                                        c
                                                         c
                                                         c
                                                         c

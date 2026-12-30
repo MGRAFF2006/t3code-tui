@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Earlier sessions                             2 need you ^G
+▎  scoreboard                         14 conversations   5h
+   lab-protocols                       3 conversations   2d
+
+ ▸ 1 folder is in T3 already
+
+
+
+
+
+
+
+───────────────────────────────────────────────── 3 folders
+ ~/Projects/scoreboard   They go into the project you have.
+ ↑↓ move   Enter take over   v tick   Esc back   ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaa                             bbbbbbbbbbccc
+deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffe
+                                                         cc
+
+ ccccccccccccccccccccccccccc
+
+
+
+
+
+
+
+ggggggggggggggggggggggggggggggggggggggggggggggggg ccccccccc
+                      ccccccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaacccccccccc   accccc   aaaccccc   accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  text on marked
+f  quiet on marked
+g  rule

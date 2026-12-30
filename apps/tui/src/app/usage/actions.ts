@@ -49,6 +49,39 @@ export const usageActions: ReadonlyArray<Action> = [
     run: (app) => usageOf(app)?.open(),
   },
   {
+    id: "usage.price",
+    name: "Set what it costs",
+    terms: ["price", "cost", "alias"],
+    on: "usage-model",
+    where: ["usage"],
+    when: (app) => usageOf(app)?.about()?.kind === "model",
+    run: (app) => usageOf(app)?.open(),
+  },
+  {
+    id: "usage.price.clear",
+    name: "Back to the usual price",
+    keys: ["x"],
+    on: "usage-model",
+    where: ["usage"],
+    hint: "usual price",
+    help: "back to the usual price",
+    when: (app) => {
+      const page = usageOf(app);
+      if (page?.about()?.kind !== "model") return false;
+      return page.hasOwnPrice() || "It has the usual price.";
+    },
+    run: (app) => usageOf(app)?.clearPrice(),
+  },
+  {
+    id: "usage.prices",
+    name: "Fetch newer prices",
+    terms: ["price list", "costs", "models"],
+    on: "usage",
+    where: ["usage"],
+    when: (app) => usageOf(app) !== null,
+    run: (app) => usageOf(app)?.fetchPrices(),
+  },
+  {
     id: "usage.refresh",
     name: "Count and read the limits again",
     terms: ["refresh", "reload"],

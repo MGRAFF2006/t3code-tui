@@ -1,21 +1,18 @@
 120x40, no cursor
 ------------------------------------------------------------------------------------------------------------------------
  Threads                   laptop offline │ Usage   Last 7 days                                           2 need you ^G
-──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 6 lines
-   Größere Anzeige für 日本語 names…   1h │   Codex, weekly     faster than the time      55 %   resets Saturday 21:00
- ! Add keyboard control for penalti…  11m │   1 reset credit banked · next expires in 12d 0h
- ? Which date format for the traini…  19m │
- ○ Watch the restore run               5m │   Cursor: Could not read limits.
+──────────────────────────────────────────│────────────────────────────────────────────────────────────────── ↑ 9 lines
+   Größere Anzeige für 日本語 names…   1h │   Cursor: Could not read limits.
+ ! Add keyboard control for penalti…  11m │
+ ? Which date format for the traini…  19m │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
+ ○ Watch the restore run               5m │   history, and uses its Go key to check limits.
  ○ Nightly backup check fails on pr…  43m │
- ✓ Golden score timer drifts after…   30m │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
- ○ Plan the switch to ZFS mirrors      2d │   history, and uses its Go key to check limits.
-   Move member list to server rende…   2h │
- ○ Refactor the alert rules            1d │   Last 7 days
-                                          │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
- ▸ 1 snoozed   ▸ 61 settled               │   subscriptions cost
-                                          │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
+ ✓ Golden score timer drifts after…   30m │   Last 7 days
+ ○ Plan the switch to ZFS mirrors      2d │   186M tokens, 63 sessions, at least $124.00 at API prices, not what your
+   Move member list to server rende…   2h │   subscriptions cost
+ ○ Refactor the alert rules            1d │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
                                           │   1.86M of that thinking
-                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │
                                           │ ○ Without laptop. This environment is not connected.
                                           │
                                           │   By agent
@@ -28,6 +25,9 @@
                                           │   gpt-6  Codex                                   28 %     52.1M      $34.72
                                           │   claude-haiku-5-5  Claude                       20 %     37.2M      $24.80
                                           │   local  Pi                                       2 %     3.72M    no price
+                                          │
+                                          │   Prices
+                                          │   What T3 knows                                       Enter gets the newest
                                           │
                                           │   By day
                                           │▎  Tue 2026-12-29  ─────────────────────────────────         66M      $44.00
@@ -43,20 +43,17 @@
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c                     ddddddddddddddddddddddd       ddddddddddddddddddddddddd
- e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   dddddddddddddddddddddddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c   dddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c
- f ddddddddddddddddddddd               dd c   dddddddddddddddddddddddddddddd
- f ddddddddddddddddddddddddddddddddd  ddd c
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddd
- f dddddddddddddddddddddddddddddd      dd c   ddddddddddddddddddddddddddddddddddddddddddddd
-   ddddddddddddddddddddddddddddddddd   dd c
- f dddddddddddddddddddddddd            dd c   aaaaaaaaaaa
-                                          c   aaaaaaaaaaa                               ddddddddddddddddddddddddddddd
- ddddddddddd   dddddddddddd               c   dddddddddddddddddd
-                                          c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddd
+ g ddddddddddddddddddddd               dd c   ddddddddddddddddddddddddddddddddddddddddddddd
+ g ddddddddddddddddddddddddddddddddd  ddd c
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c   aaaaaaaaaaa
+ g dddddddddddddddddddddddddddddd      dd c   aaaaaaaaaaa                               ddddddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c   dddddddddddddddddd
+ g dddddddddddddddddddddddd            dd c   dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           c   dddddddddddddddddddddd
-                                          c
+ ddddddddddd   dddddddddddd               c
                                           c d
                                           c
                                           c   aaaaaaaa
@@ -69,6 +66,9 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c        ddddddd
                                           c                   dddddddd
                                           c        dddd
+                                          c
+                                          c   aaaaaa
+                                          c                                                       ddddddddddddddddddddd
                                           c
                                           c   aaaaaa
                                           ci                  iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
@@ -87,7 +87,7 @@ b  woke
 c  rule
 d  quiet
 e  needs bold
-f  quiet bold
-g  done bold
-h  needs
+f  needs
+g  quiet bold
+h  done bold
 i  accent

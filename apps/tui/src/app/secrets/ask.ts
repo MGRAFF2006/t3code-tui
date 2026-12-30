@@ -30,10 +30,60 @@ export function secretWords(app: App, environmentId: EnvironmentId, now: KeptSec
   return `from ${sources.find(({ id }) => id === now.source)?.label ?? now.source}`;
 }
 
+/** Which secret of a source is meant. `take` returns false when it did not work, and the text is back in the line then. */
+export function askReference(
+  app: App,
+  environmentId: EnvironmentId,
+  name: string,
+  take: (source: string, reference: string) => Promise<boolean>,
+): void {
+  const sources = secretsOf(app, environmentId)
+    .get()
+    .sources.filter(({ account }) => account !== null);
+  const refer = ({ id, label, example }: (typeof sources)[number], text = "") =>
+    app.open({
+      kind: "ask",
+      title: `${name} from ${label}`,
+      about: `${hostName(app, environmentId)} reads it there. This program never sees it.`,
+      placeholder: example,
+      text,
+      enter: "send",
+      run: (typed) => {
+        const reference = typed.trim();
+        if (reference === "") return `Write where it is, like ${example}.`;
+        void take(id, reference).then((ok) => {
+          if (!ok && app.isFree())
+            refer({ id, label, example } as (typeof sources)[number], reference);
+        });
+        return null;
+      },
+    });
+  const [only, ...others] = sources;
+  if (!only) return;
+  if (others.length === 0) refer(only);
+  else
+    app.open({
+      kind: "pick",
+      title: `Where does ${name} come from?`,
+      placeholder: "Type to filter",
+      rows: (query) =>
+        sources
+          .filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()))
+          .map((source) => ({
+            key: source.id,
+            title: `From ${source.label}`,
+            note: source.kind,
+            run: () => refer(source),
+          })),
+    });
+}
+
 export interface SecretQuestion {
   readonly environmentId: EnvironmentId;
   /** `API key`, or the name of a variable. */
   readonly name: string;
+  /** What becomes of it, where it is not simply kept. */
+  readonly about?: string;
   /** Only some may name a secret of a source. */
   readonly takesReference: boolean;
   /** False: it did not work, and what failed was said. */
@@ -48,7 +98,7 @@ export function askSecret(app: App, question: SecretQuestion): void {
     app.open({
       kind: "ask",
       title: name,
-      about: `It is kept on ${host} and never shown again.`,
+      about: question.about ?? `It is kept on ${host} and never shown again.`,
       placeholder: "Type or paste it",
       secret: true,
       enter: "keep",

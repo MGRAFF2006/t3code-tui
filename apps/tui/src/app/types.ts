@@ -52,6 +52,8 @@ export interface Action {
   readonly on?: string;
   /** It can be done with several ticked rows at once. */
   readonly many?: boolean;
+  /** What Ctrl+K is most likely opened for while it is possible. It stands above everything then. */
+  readonly first?: boolean;
   /** It takes something away for good. In `m` it stands last, apart from the others. */
   readonly danger?: boolean;
 }

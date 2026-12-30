@@ -1,10 +1,7 @@
 80x24, no cursor
 --------------------------------------------------------------------------------
  Usage   Last 7 days                                              2 need you ^G
-──────────────────────────────────────────────────────────────────── ↑ 22 lines
-   By agent
-   Claude                                            70 %      130M      $86.80
-   Codex                                             28 %     52.1M      $34.72
+──────────────────────────────────────────────────────────────────── ↑ 25 lines
    Pi                                                 2 %     3.72M    no price
 
    By model
@@ -12,6 +9,9 @@
    gpt-6  Codex                                      28 %     52.1M      $34.72
    claude-haiku-5-5  Claude                          20 %     37.2M      $24.80
    local  Pi                                          2 %     3.72M    no price
+
+   Prices
+   What T3 knows                                          Enter gets the newest
 
    By day
 ▎  Tue 2026-12-29  ────────────────────────────────────         66M      $44.00
@@ -27,9 +27,6 @@
 --------------------------------------------------------------------------------
  aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
-   aaaaaaaa
-
-
 
 
    aaaaaaaa
@@ -37,6 +34,9 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
         bbbbbbb
                    bbbbbbbb
         bbbb
+
+   aaaaaa
+                                                          bbbbbbbbbbbbbbbbbbbbb
 
    aaaaaa
 e                  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee

@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Earlier sessions   homelab-dev                                   2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎  scoreboard                              Claude, Codex  14 conversations   5h
+   lab-protocols                                  Claude   3 conversations   2d
+
+ ▸ 1 folder is in T3 already
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+───────────────────────────────────────────────────────────────────── 3 folders
+ ~/Projects/scoreboard   They go into the project you have.
+ ↑↓ move   Enter take over   v tick   Esc back                       ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaa   bbbbbbbbbbb                                   ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+effffffffffffffffffffffffffffffffffffffffffgggggggggggggfffffffffffffffffffffggf
+                                                  bbbbbb                     bb
+
+ bbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+                      bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbbbb   abbbbb   aaabbbbb                       abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  text on marked
+g  quiet on marked

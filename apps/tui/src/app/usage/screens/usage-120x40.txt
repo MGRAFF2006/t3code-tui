@@ -35,9 +35,9 @@
                                           │   claude-haiku-5-5  Claude                       20 %     37.2M      $24.80
                                           │   local  Pi                                       2 %     3.72M    no price
                                           │
-                                          │   By day
-                                          │   Tue 2026-12-29  ─────────────────────────────────         66M      $44.00
-──────────────────────────────────────────│ ↓ 6 more ───────────────────────────────────────────────────────────────────
+                                          │   Prices
+                                          │   What T3 knows                                       Enter gets the newest
+──────────────────────────────────────────│ ↓ 9 more ───────────────────────────────────────────────────────────────────
  scoreboard  Pinned                       │ Max 20x, on homelab-dev, read 1m ago
  ↑↓ move   o period   n p next, previous   Esc back                                                          ? all keys
 ------------------------------------------------------------------------------------------------------------------------
@@ -77,7 +77,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c        dddd
                                           c
                                           c   aaaaaa
-                                          c                   fffffffffffffffffffffffffffffffff
+                                          c                                                       ddddddddddddddddddddd
 ccccccccccccccccccccccccccccccccccccccccccc dddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
            dddddddd                       c dddddddddddddddddddddddddddddddddddd
  aaddddd   addddddd   aaaddddddddddddddd   aaaddddd                                                          addddddddd

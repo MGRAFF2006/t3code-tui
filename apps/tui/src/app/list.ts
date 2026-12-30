@@ -34,6 +34,8 @@ export function createList(
     /** When there is nothing at all. */
     readonly empty: () => string;
     readonly enter: () => void;
+    /** How many a row has at its right. */
+    readonly columns?: number;
   },
 ): RowList {
   const marks = left.get(app) ?? new Map<string, string>();
@@ -81,7 +83,7 @@ export function createList(
       const { above } = drawList(surface, {
         list,
         state,
-        columns: [{}, {}],
+        columns: Array.from({ length: options.columns ?? 2 }, () => ({})),
         focused: view.active,
         callingWords: () => "",
         onClick: (clicked) => {

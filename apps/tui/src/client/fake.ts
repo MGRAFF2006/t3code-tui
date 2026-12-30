@@ -28,6 +28,7 @@ import { fakeScripts } from "./areas/scripts/fake.ts";
 import { fakeTools } from "./areas/tools/fake.ts";
 import { fakeSecrets } from "./areas/secrets/fake.ts";
 import { fakeAgentSettings } from "./areas/agent-settings/fake.ts";
+import { fakePrices } from "./areas/prices/fake.ts";
 import { fakeServices } from "./areas/services/fake.ts";
 import { fakeEarlier } from "./areas/earlier/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
@@ -592,6 +593,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeSecrets(simulation),
     ...fakeAgentSettings(simulation, providers.roster),
     ...fakeServices(simulation),
+    ...fakePrices(simulation),
     ...fakeEarlier(simulation, FAKE_NOW),
     ...fakeGuides(simulation, FAKE_NOW),
     ...providers.area,

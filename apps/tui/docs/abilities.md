@@ -104,6 +104,7 @@ These are in the client and work with made-up data. Nobody has seen them do the 
   that page, sees such clients and takes their access away.
 - **Text generators and sources of usage limits.** Adding, testing, keys, switching and removing run against a stand-in on a
   test server. Nobody has tried them with a real key of OpenAI, OpenRouter or Anthropic, or with a real CLIProxyAPI hub.
+- **The usual price of a model beside one's own.** T3 does not say what it would count with, so the page only offers the way back.
 - **Tools that never ask again.** The list and taking one back are built; nobody has answered "always" on a test server yet.
 - **Own words that dismiss a question which takes only its own answers.** Covered by tests only: in T3 only the Antigravity
   adapter asks questions that refuse own words. With Claude and Codex own words become the answer, which is proven.

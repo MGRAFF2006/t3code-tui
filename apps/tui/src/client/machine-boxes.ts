@@ -30,6 +30,7 @@ import type {
   LimitSources,
   LimitSourcesState,
 } from "./areas/services/types.ts";
+import type { Prices, PricesState } from "./areas/prices/types.ts";
 import type { AgentSettings, AgentSettingsState } from "./areas/agent-settings/types.ts";
 import type { Usage, UsageState } from "./areas/usage/types.ts";
 import type { OpenThread, Signal, T3Client } from "./types.ts";
@@ -72,6 +73,7 @@ export const machineBoxes = (
   | "secrets"
   | "agentSettings"
   | "generators"
+  | "prices"
   | "limitSources"
   | "providers"
   | "signInAgent"
@@ -333,6 +335,16 @@ export const machineBoxes = (
           storesReferences: false,
         }),
         ["save", "remove", "check"],
+      ),
+    prices: (environmentId) =>
+      forward<PricesState, Prices>(
+        bridge.watch<"prices", PricesState>("prices", [environmentId], {
+          loading: true,
+          locked: null,
+          own: [],
+          canCountAs: false,
+        }),
+        ["set", "countAs", "clear"],
       ),
     generators: (environmentId) =>
       forward<GeneratorsState, Generators>(

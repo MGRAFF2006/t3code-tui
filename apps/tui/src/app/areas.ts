@@ -7,6 +7,7 @@ import { connectActions } from "./connect/actions.ts";
 import { conversationActions } from "./conversation/actions.ts";
 import { deviceActions } from "./devices/actions.ts";
 import { diffActions } from "./diff/actions.ts";
+import { earlierActions } from "./earlier/actions.ts";
 import { environmentActions } from "./environments/actions.ts";
 import { sshCommands } from "./environments/ssh.ts";
 import { fileActions } from "./files/actions.ts";
@@ -71,6 +72,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: workflowActions },
   { actions: providerActions },
   { actions: toolActions },
+  { actions: earlierActions },
   { actions: usageActions },
   { actions: browserActions },
   { actions: deviceActions },

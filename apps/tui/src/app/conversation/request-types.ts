@@ -55,6 +55,11 @@ export interface RequestHost {
     request: SecretRequest,
     values: Readonly<Record<string, string>> | null,
   ) => Promise<boolean>;
+  /** One value can come from where the machine reads secrets. */
+  readonly fromSource: {
+    readonly possible: (request: SecretRequest) => boolean;
+    readonly ask: (request: SecretRequest) => void;
+  };
   readonly report: (
     request: FeedbackRequest,
     answer: "send" | "send with conversation" | "decline",
@@ -104,6 +109,8 @@ export interface Requests {
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
+  /** `^O` takes the secret from a source of the machine. */
+  readonly canComeFromSource: () => boolean;
   /** Closes the question on the screen without an answer, or says why that is not possible. */
   readonly dismiss: () => void;
   /** Why the question on the screen cannot be closed. null when it can, or when there is none. */

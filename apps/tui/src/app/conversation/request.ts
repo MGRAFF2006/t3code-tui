@@ -216,6 +216,10 @@ export function createRequests(host: RequestHost): Requests {
   const secretKey = (request: SecretRequest, event: KeyEvent): boolean => {
     // What is typed while the field appears is meant for it. Only what sends or declines waits a moment.
     if (host.now() < readyAt && (event.key === "enter" || event.ctrl)) return true;
+    if (event.key === "o" && event.ctrl && host.fromSource.possible(request)) {
+      host.fromSource.ask(request);
+      return true;
+    }
     if (event.key === "up" || event.key === "down")
       fields.goTo(fields.at() + (event.key === "up" ? -1 : 1));
     else if (event.key === "x" && event.ctrl) {
@@ -332,6 +336,10 @@ export function createRequests(host: RequestHost): Requests {
     isLocked: () => host.now() < lockedUntil,
     dismiss,
     keepsOpen,
+    canComeFromSource: () => {
+      const request = current();
+      return request?.kind === "secret" && host.fromSource.possible(request);
+    },
     canDismiss: () => {
       const request = current();
       return request?.kind === "question" && request.dismissible;

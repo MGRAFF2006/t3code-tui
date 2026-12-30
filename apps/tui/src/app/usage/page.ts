@@ -4,6 +4,14 @@ import { quiet } from "../../ui/blocks/text.ts";
 import { age } from "../format.ts";
 import { createReader } from "../reader.ts";
 import type { App, HintEntry, Page } from "../types.ts";
+import {
+  clearPrice,
+  type Fetched,
+  fetchPrices,
+  openPrice,
+  ownPrices,
+  priceWords,
+} from "./prices.ts";
 import { type About, PERIODS, type Piece, usagePieces } from "./parts.ts";
 
 /** The day changes and limits run out while nothing else happens. */
@@ -14,13 +22,20 @@ export interface UsagePage extends Page {
   readonly pickPeriod: () => void;
   readonly refresh: () => void;
   readonly open: () => void;
+  /** The marked model has a price somebody set. */
+  readonly hasOwnPrice: () => boolean;
+  readonly clearPrice: () => void;
+  readonly fetchPrices: () => void;
 }
 
 export function createUsagePage(app: App): UsagePage {
   const usage = app.client.usage(7);
+  let fetched: Fetched | null = null;
   let drawn: {
     readonly of: UsageState;
     readonly minute: number;
+    /** What was set and fetched, as one word. */
+    readonly costs: string;
     readonly pieces: ReadonlyArray<Piece>;
   } | null = null;
   const stop = usage.subscribe(() => app.redraw("data"));
@@ -29,18 +44,33 @@ export function createUsagePage(app: App): UsagePage {
     const of = usage.get();
     const now = app.clock.now();
     const minute = Math.floor(now / MINUTE);
-    if (drawn?.of !== of || drawn.minute !== minute)
-      drawn = { of, minute, pieces: usagePieces(of, now) };
+    const own = ownPrices(app);
+    const costs = JSON.stringify([[...own.values()], fetched]);
+    if (drawn?.of !== of || drawn.minute !== minute || drawn.costs !== costs)
+      drawn = { of, minute, costs, pieces: usagePieces(of, now, { own, fetched }) };
     return drawn.pieces;
   };
   const enterWords = (now: About | null) => {
     if (now?.kind === "question") return "answer";
+    if (now?.kind === "model") return "price";
+    if (now?.kind === "prices") return "fetch prices";
     return now?.kind === "account" && now.account.resets.length > 0 ? "use a reset" : null;
   };
+  /** The costs are counted again with the new prices. */
+  const recount = () => void usage.refresh();
+  const newest = () =>
+    void fetchPrices(app).then((next) => {
+      if (next === null) return;
+      fetched = next;
+      recount();
+    });
   const no = { key: "n", label: "Not now", run: () => {} };
 
   const open = () => {
     const now = about();
+    if (now?.kind === "model")
+      openPrice(app, now.model, () => usage.get().models.map(({ name }) => name), recount);
+    if (now?.kind === "prices") newest();
     if (now?.kind === "question") {
       const { id, name, machine, explanation } = now.question;
       const answer = (allow: boolean) =>
@@ -98,10 +128,19 @@ export function createUsagePage(app: App): UsagePage {
     copied: "Usage",
   });
 
-  return {
+  const page: UsagePage = {
     key: "usage",
     about,
     open,
+    hasOwnPrice: () => {
+      const now = about();
+      return now?.kind === "model" && ownPrices(app).has(now.model);
+    },
+    clearPrice: () => {
+      const now = about();
+      if (now?.kind === "model") clearPrice(app, now.model, recount);
+    },
+    fetchPrices: newest,
     title: () => ({ text: "Usage", where: PERIODS[usage.get().days] }),
     places: () => ["usage", "read"],
     marked: () => {
@@ -128,6 +167,7 @@ export function createUsagePage(app: App): UsagePage {
       return [
         "page.step",
         ...(words === null ? [] : [{ id: "page.enter", label: words }]),
+        ...(page.hasOwnPrice() ? ["usage.price.clear"] : []),
         "usage.period",
         "page.jump",
         "page.back",
@@ -144,6 +184,20 @@ export function createUsagePage(app: App): UsagePage {
     moves,
     foot: () => {
       const now = about();
+      if (now?.kind === "prices")
+        return [quiet("Enter gets the newest. They change what is shown, never what is paid.")];
+      if (now?.kind === "model") {
+        const own = ownPrices(app).get(now.model);
+        const counted = usage.get().models.find(({ name }) => name === now.model);
+        if (own)
+          return [
+            { text: `Yours: ${priceWords(own)}. It holds in every app.` },
+            quiet("  x: as usual"),
+          ];
+        return [
+          quiet(counted?.cost === null ? "Enter sets what it costs." : "Enter sets another price."),
+        ];
+      }
       if (now?.kind !== "account") return [];
       const { plan, machines, source, checkedAt } = now.account;
       const read = age(Date.parse(checkedAt), app.clock.now());
@@ -163,4 +217,5 @@ export function createUsagePage(app: App): UsagePage {
       usage.close();
     },
   };
+  return page;
 }
