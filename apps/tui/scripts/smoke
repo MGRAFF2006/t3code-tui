@@ -216,7 +216,7 @@ try {
   await see("the answer of the agent", "I need three things");
   // The page takes no answer in the first moment, so that nobody allows something by a key meant for their message.
   const asks = (left) => (shown) => {
-    const count = /Run this command\?(?:\s+(\d) more)?/u.exec(shown);
+    const count = /Run this command\?(?:[\s─━]+(\d) more)?/u.exec(shown);
     return count !== null && Number(count[1] ?? 0) === left;
   };
   for (const left of [2, 1, 0]) {
