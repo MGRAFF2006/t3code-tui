@@ -72,16 +72,22 @@ function tasks(entry: EntryOf<"tasks">, { opens }: BlockContext): Block {
   ]);
 }
 
+const BY_RESTART = "Stopped by a restart of T3 Code";
+
 function fold(
   { key, agents, label, open }: EntryOf<"fold">,
   endedAt: number,
   declined: number,
+  byRestart: boolean,
 ): Block {
   const working =
     agents !== null && agents.active > 0
       ? `, ${agents.active} of ${count(agents.total, "subagent")} still working`
       : "";
-  const words = `${label}${working}${declined > 0 ? `, ${declined} declined` : ""}`;
+  // T3 says "You stopped" about every turn that did not come to its end.
+  const lasted = /^(?:You stopped|Worked) (?:after|for) (.+)$/u.exec(label)?.[1];
+  const what = byRestart ? `${BY_RESTART}${lasted ? ` after ${lasted}` : ""}` : label;
+  const words = `${what}${working}${declined > 0 ? `, ${declined} declined` : ""}`;
   return block(key, (width) => [header(folded(open), words, [quiet(clockTime(endedAt))], width)]);
 }
 
@@ -231,7 +237,7 @@ function ownVariant(item: Item, context: BlockContext): string {
     return `${state}:${picture === null ? "" : context.room}`;
   }
   const { entry } = item;
-  if (entry.kind === "fold") return `${item.endedAt}`;
+  if (entry.kind === "fold") return `${item.endedAt}:${item.byRestart === true}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
   return `${opens.version(entry.key)}:${runs ? second : ""}::${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
 }
@@ -284,7 +290,7 @@ export const makeBlock = (
     }
     case "stopped": {
       const { from, to } = item;
-      const words = `You stopped${from === null ? "" : ` after ${running(from, to)}`}`;
+      const words = `${item.byRestart ? BY_RESTART : "You stopped"}${from === null ? "" : ` after ${running(from, to)}`}`;
       return block(item.key, () => [row(icon("waiting"), [quiet(words)], [quiet(clockTime(to))])]);
     }
     case "failed":
@@ -333,6 +339,7 @@ export const makeBlock = (
           item.entry,
           item.endedAt ?? item.entry.at,
           context.refused.count(item.entry.runId),
+          item.byRestart === true,
         );
       return entryBlock(item.entry, context, column, names, before, item.refused === true);
   }
