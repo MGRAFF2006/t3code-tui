@@ -6,6 +6,7 @@ import {
   workEntryRowLabel,
 } from "@t3tools/client-runtime/work-log/thread-feed";
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { ThreadHistoryRow } from "@t3tools/client-runtime/state/thread-history-merge";
 import { keep } from "./signal.ts";
 import type { Attachment, Entry, Task, ThreadRef, WorkState } from "./types.ts";
@@ -36,6 +37,7 @@ export interface EntrySource {
   readonly queued: ReadonlyArray<{
     readonly id: RunId;
     readonly text: string;
+    readonly attachments: ReadonlyArray<Attachment>;
     readonly at: number;
   }>;
   readonly unconfirmed: ReadonlyArray<{
@@ -97,8 +99,8 @@ const state = (activity: ThreadFeedActivity): WorkState => {
   }
 };
 
-const attachmentsOf = (
-  attachments: Extract<ThreadFeedEntry, { type: "message" }>["message"]["attachments"],
+export const attachmentsOf = (
+  attachments: ReadonlyArray<ChatAttachment>,
 ): ReadonlyArray<Attachment> =>
   attachments.map(({ id, type, name, mimeType, sizeBytes }) => ({
     id,
@@ -409,8 +411,8 @@ export function createEntries(environmentId: EnvironmentId, firstRevision: numbe
         ends.delete(runId);
       });
       for (const bodies of ends.values()) for (const body of bodies) add(body);
-      for (const { id, text, at } of source.queued)
-        add({ kind: "queued", key: id, at, runId: id, text });
+      for (const { id, text, attachments, at } of source.queued)
+        add({ kind: "queued", key: id, at, runId: id, text, attachments });
       for (const { id, text, attachments, problem, createdAt } of source.unconfirmed)
         if (!next.has(id))
           add({

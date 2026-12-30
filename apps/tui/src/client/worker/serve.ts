@@ -1,7 +1,18 @@
 /** The worker's side: opens what the interface asks for, and sends what changed. */
+// oxlint-disable effecttsgo/global-timers -- plain messages between two threads
+import type { LiveTerminal } from "../areas/terminals/live.ts";
 import type { Signal } from "../types.ts";
 import { createSending } from "./changes.ts";
 import type { FromWorker, LiveClient, ToWorker, Watched, WatchedName } from "./protocol.ts";
+
+/** Echo of a key should not wait, a flood should not come in thousands of pieces. */
+const OUTPUT_MS = 4;
+
+interface Pump {
+  readonly listen: () => void;
+  readonly drained: () => void;
+  readonly stop: () => void;
+}
 
 type Closable = Signal<object> & { readonly close?: () => void };
 
@@ -22,10 +33,50 @@ const OPEN: {
   suggest: (client, target) => client.suggest(target),
   diff: (client, ref, source, options) => client.diff(ref, source, options),
   git: (client, place) => client.git(place),
+  agents: (client, ref) => client.agents(ref),
+  terminals: (client) => client.terminals,
+  terminal: (client, ref, id, size, action) => client.terminal(ref, id, size, action),
 };
 
 export function serve(client: LiveClient, post: (message: FromWorker) => void) {
-  const open = new Map<number, { readonly target: Closable; readonly stop: () => void }>();
+  const open = new Map<
+    number,
+    { readonly target: Closable; readonly output: Pump | null; readonly stop: () => void }
+  >();
+
+  /** Hands on one piece of output at a time, so a flood waits here and not in front of the keyboard. */
+  const pump = (watched: number, pull: LiveTerminal["pull"]): Pump => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let busy = false;
+    let listening = false;
+    const send = () => {
+      timer = null;
+      if (busy || !listening) return;
+      const chunk = pull.next();
+      if (chunk === null) return;
+      busy = true;
+      post({ type: "output", watch: watched, chunk });
+    };
+    const soon = () => {
+      if (!busy && listening) timer ??= setTimeout(send, OUTPUT_MS);
+    };
+    const stop = pull.subscribe(soon);
+    return {
+      listen: () => {
+        listening = true;
+        busy = false;
+        pull.restart();
+      },
+      drained: () => {
+        busy = false;
+        soon();
+      },
+      stop: () => {
+        stop();
+        if (timer !== null) clearTimeout(timer);
+      },
+    };
+  };
 
   const watch = (id: number, name: WatchedName, args: ReadonlyArray<unknown>) => {
     const start = OPEN[name] as (client: LiveClient, ...args: ReadonlyArray<unknown>) => Closable;
@@ -40,8 +91,11 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
       stops.push(models.subscribe(sendModels));
       sendModels();
     }
+    const output = "pull" in target ? pump(id, (target as unknown as LiveTerminal).pull) : null;
+    if (output) stops.push(output.stop);
     open.set(id, {
       target,
+      output,
       stop: () => {
         for (const stop of stops) stop();
         target.close?.();
@@ -53,6 +107,10 @@ export function serve(client: LiveClient, post: (message: FromWorker) => void) {
     switch (message.type) {
       case "watch":
         return watch(message.watch, message.name, message.args);
+      case "listen":
+        return open.get(message.watch)?.output?.listen();
+      case "drained":
+        return open.get(message.watch)?.output?.drained();
       case "unwatch":
         open.get(message.watch)?.stop();
         return void open.delete(message.watch);

@@ -7,6 +7,8 @@ import type {
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
 import type { StartedFromPlan } from "../areas/rewind/types.ts";
+import type { LiveTerminals } from "../areas/terminals/live.ts";
+import type { OutputChunk } from "../areas/terminals/types.ts";
 import type { ClientFolders } from "../files.ts";
 import type {
   Attachment,
@@ -43,7 +45,7 @@ export type Rewound =
 /** A thread as the worker knows it: without the box, which stays with the keyboard. */
 export type LiveThread = Omit<
   ThreadHandle,
-  "draft" | "send" | "redirect" | "rewind" | "implementPlan"
+  "draft" | "queuedBox" | "send" | "redirect" | "rewind" | "implementPlan"
 > & {
   send(input: MessageInput & { readonly delivery: Delivery }): Promise<SendResult>;
   redirect(
@@ -59,11 +61,12 @@ export type LiveThread = Omit<
 
 export interface LiveClient extends Omit<
   T3Client,
-  "overview" | "newDraft" | "open" | "startThread"
+  "overview" | "newDraft" | "open" | "startThread" | "terminal"
 > {
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): LiveThread;
   startThread(input: StartInput): ReturnType<T3Client["startThread"]>;
+  terminal: LiveTerminals["terminal"];
   /** Copies a file for a draft. */
   attach(source: AttachmentSource): Promise<Attachment | Failure>;
 }
@@ -78,6 +81,9 @@ export interface Watched {
   readonly suggest: Parameters<T3Client["suggest"]>;
   readonly diff: Parameters<T3Client["diff"]>;
   readonly git: Parameters<T3Client["git"]>;
+  readonly agents: Parameters<T3Client["agents"]>;
+  readonly terminals: readonly [];
+  readonly terminal: Parameters<T3Client["terminal"]>;
 }
 export type WatchedName = keyof Watched;
 
@@ -96,6 +102,10 @@ export type ToWorker =
       readonly args: ReadonlyArray<unknown>;
     }
   | { readonly type: "unwatch"; readonly watch: number }
+  /** Someone wants the output of a terminal, from the start. */
+  | { readonly type: "listen"; readonly watch: number }
+  /** The last piece of output is drawn. */
+  | { readonly type: "drained"; readonly watch: number }
   /** `watch` is null for the client itself. */
   | {
       readonly type: "call";
@@ -108,6 +118,7 @@ export type ToWorker =
 export type FromWorker =
   | { readonly type: "state"; readonly watch: number; readonly change: Change }
   | { readonly type: "models"; readonly watch: number; readonly models: ReadonlyArray<ModelChoice> }
+  | { readonly type: "output"; readonly watch: number; readonly chunk: OutputChunk }
   | { readonly type: "answer"; readonly call: number; readonly value: unknown }
   /** The action broke. That is a mistake in this client; the worker goes on. */
   | { readonly type: "failed"; readonly call: number }

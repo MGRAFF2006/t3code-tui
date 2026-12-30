@@ -224,6 +224,34 @@ async function worktrees(client: T3Client) {
     client.overview.get().threads.find((entry) => entry.ref.threadId === ref.threadId);
   report("new thread in a worktree from a chosen branch", running, row()?.branch ?? "no branch");
   const known = await client.branches(project.environmentId, project.id, row()?.branch ?? "");
+  const there = known.ok ? known.branches.find((entry) => entry.worktree !== null) : undefined;
+  if (there?.worktree) {
+    const beside = await client.startThread({
+      environmentId: project.environmentId,
+      projectId: project.id,
+      text: "Work beside it.",
+      model: replay("multi-turn"),
+      workspace: { kind: "existing", path: there.worktree, branch: there.name },
+      runtimeMode: "approval-required",
+      interactionMode: "plan",
+    });
+    if (!beside.ok) report("start in a worktree that is there", false, beside.message);
+    else {
+      const second = client.open(beside.ref);
+      await until(second, (value) => !value.loading && value.settings.modelLabel !== "");
+      const found = client.overview
+        .get()
+        .threads.find((entry) => entry.ref.threadId === beside.ref.threadId);
+      report("start in a worktree that is there", found?.branch === there.name, found?.branch);
+      const { runtimeMode, interactionMode } = second.get().settings;
+      report(
+        "with chosen permissions and mode",
+        runtimeMode === "approval-required" && interactionMode === "plan",
+        { runtimeMode, interactionMode },
+      );
+      second.close();
+    }
+  }
   const folder = known.ok
     ? known.branches.find((branch) => branch.name === row()?.branch)?.worktree
     : null;

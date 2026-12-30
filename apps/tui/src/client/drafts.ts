@@ -10,6 +10,8 @@ import type { Attachment, AttachmentSource, Draft, Failure, Signal } from "./typ
 const WRITE_EVERY_MS = 200;
 export const threadDraft = (environmentId: string, threadId: string) =>
   `${environmentId}:${threadId}`;
+export const queuedDraft = (environmentId: string, runId: string) =>
+  `queued:${environmentId}:${runId}`;
 export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 const NONE: ReadonlyArray<Attachment> = [];
@@ -27,6 +29,8 @@ export interface Drafts {
   readonly keys: Signal<ReadonlySet<string>>;
   /** The worker stored `text` as a message and removed the draft from the disk. What was typed since then stays. */
   readonly sent: (key: string, text: string) => void;
+  /** Empties a box whose text and files went elsewhere. */
+  readonly end: (key: string) => void;
   readonly forget: (environmentId: string) => void;
   readonly flush: () => void;
 }
@@ -177,9 +181,20 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       draft.attachments.set(NONE);
       publishKeys();
     },
+    end: (key) => {
+      const draft = open.get(key);
+      if (draft === undefined) return;
+      draft.text.set("");
+      draft.attachments.set(NONE);
+      unsaved.add(key);
+      flush();
+      publishKeys();
+    },
     forget: (environmentId) => {
       const belongs = (key: string) =>
-        key.startsWith(`${environmentId}:`) || key.startsWith(`new:${environmentId}:`);
+        key.startsWith(`${environmentId}:`) ||
+        key.startsWith(`new:${environmentId}:`) ||
+        key.startsWith(`queued:${environmentId}:`);
       transaction(database, () => {
         for (const row of all.all()) {
           if (!belongs(String(row.key))) continue;

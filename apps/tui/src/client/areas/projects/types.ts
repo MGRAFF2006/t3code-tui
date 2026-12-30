@@ -23,7 +23,9 @@ export type Workspace =
       readonly kind: "worktree";
       readonly base: string | null;
       readonly fromOrigin: boolean | null;
-    };
+    }
+  /** In a worktree that is there already: a `Branch` with its `worktree`. */
+  | { readonly kind: "existing"; readonly path: string; readonly branch: string | null };
 
 export interface ProjectArea {
   /** Branches of a project, the best matches first. A project without Git answers with none. */

@@ -7,6 +7,7 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { fakeAgents } from "./areas/agents/fake.ts";
 import { fakeDiffs } from "./areas/diffs/fake.ts";
 import { type FakeFiles, fakeFiles } from "./areas/files/fake.ts";
 import { fakeGit } from "./areas/git/fake.ts";
@@ -14,6 +15,7 @@ import { fakeProjectArea } from "./areas/projects/fake.ts";
 import { fakeSearch } from "./areas/search/fake.ts";
 import { fakeSettled } from "./areas/settled/fake.ts";
 import { fakeSuggest } from "./areas/suggest/fake.ts";
+import { type FakeTerminals, fakeTerminals } from "./areas/terminals/fake.ts";
 import {
   type FakeEntry,
   FAKE_NOW,
@@ -22,6 +24,7 @@ import {
   fakeModels,
   fakeOlderEntries,
   fakeProjects,
+  labelOf,
 } from "./fake-data.ts";
 import {
   createFakeDraft,
@@ -45,6 +48,7 @@ export interface FakeControls extends SimulationControls {
   readonly step: () => void;
   /** Someone else writes a file while it is open here, or removes it with null. */
   readonly changeFileBehind: FakeFiles["changeBehind"];
+  readonly printInTerminal: FakeTerminals["print"];
   /** Steps on a timer until the returned function is called. */
   readonly play: (everyMs: number) => () => void;
   readonly disconnect: (environmentId: EnvironmentId) => void;
@@ -122,6 +126,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
           : entry.row.status === "failed"
             ? "failed"
             : "ready",
+      model: entry.thread.projection.thread.modelSelection,
+      modelLabel: labelOf(entry.thread.projection.thread.modelSelection),
       runningSince: running ? (entry.row.runningSince ?? entry.thread.now) : null,
       hasDraft: entry.draft.get() !== "" || entry.draft.attachments.get().length > 0,
       ...patch,
@@ -172,7 +178,13 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
   const reconnect = (environmentId: EnvironmentId) => {
     if (hosts.find((host) => host.environmentId === environmentId)?.signIn) return;
     simulation.lost.delete(environmentId);
-    setHost(environmentId, { phase: "connected", problem: null, signIn: false });
+    setHost(environmentId, {
+      phase: "connected",
+      problem: null,
+      signIn: false,
+      retryAt: null,
+      lastContact: null,
+    });
     for (const entry of on(environmentId))
       for (const message of entry.pending)
         if (message.problem === null) void sendFake(world, entry, message);
@@ -197,6 +209,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     text,
     model,
     workspace,
+    runtimeMode,
+    interactionMode,
   }) => {
     const project = overview
       .get()
@@ -213,13 +227,19 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     const title = text.trim().split("\n")[0]!.slice(0, 60);
     const ref = { environmentId, threadId };
     const entry = adopt({
-      thread: new FakeThread(threadId, projectId, title, selection, FAKE_NOW),
+      thread: new FakeThread(threadId, projectId, title, selection, FAKE_NOW).configure({
+        ...(runtimeMode ? { runtimeMode } : {}),
+        ...(interactionMode ? { interactionMode } : {}),
+      }),
       earlier: 0,
       row: {
         ref,
         key: `${environmentId}:${threadId}`,
         title,
+        projectId,
         projectTitle: project.title,
+        model: selection,
+        modelLabel: labelOf(selection),
         hostLabel: hosts.find((host) => host.environmentId === environmentId)?.label ?? "",
         status: "working",
         planReady: false,
@@ -230,7 +250,12 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         snoozedUntil: null,
         terminalRunning: false,
         hasDraft: false,
-        branch: workspace.kind === "worktree" ? "t3/new-work" : null,
+        branch:
+          workspace.kind === "worktree"
+            ? "t3/new-work"
+            : workspace.kind === "existing"
+              ? workspace.branch
+              : null,
         updatedAt: FAKE_NOW,
         runningSince: FAKE_NOW,
       },
@@ -248,6 +273,11 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     return sent.ok ? { ...sent, ref } : sent;
   };
   const held = fakeOlderEntries();
+  const { print: printInTerminal, ...terminalArea } = fakeTerminals(
+    simulation,
+    [...entries.values()].find((entry) => entry.row.title.startsWith("Golden score"))!.row.ref,
+    FAKE_NOW,
+  );
   const { changeBehind, ...fileArea } = fakeFiles(simulation);
 
   return {
@@ -259,6 +289,36 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeSuggest(simulation),
     ...fileArea,
     ...fakeGit(simulation),
+    ...terminalArea,
+    ...fakeAgents(
+      simulation,
+      [...entries.values()].find((entry) => entry.row.status === "working")!.row.ref,
+      FAKE_NOW,
+      [...entries.values()].slice(-4).map((entry) => entry.row.ref),
+      (ref) => {
+        const source = entries.get(`${ref.environmentId}:${ref.threadId}`);
+        if (!source) return null;
+        const { projectId, modelSelection } = source.thread.projection.thread;
+        const threadId = ThreadId.make(world.nextId().replace("message", "side-chat"));
+        const side = { environmentId: ref.environmentId, threadId };
+        adopt({
+          thread: new FakeThread(threadId, projectId, "Side chat", modelSelection, FAKE_NOW),
+          earlier: 0,
+          row: {
+            ...source.row,
+            ref: side,
+            key: `${side.environmentId}:${threadId}`,
+            title: "Side chat",
+            status: "ready",
+            unread: false,
+            pinned: false,
+            hasDraft: false,
+            runningSince: null,
+          },
+        }).parent = { ref, title: source.row.title, kind: "side chat", readOnly: false };
+        return side;
+      },
+    ),
     ...fakeDiffs(simulation, (ref) => entries.get(`${ref.environmentId}:${ref.threadId}`)),
     ...fakeProjectArea(
       simulation,
@@ -283,6 +343,13 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         shelf: time === null ? "active" : "snoozed",
         snoozedUntil: time,
       }),
+    snoozeChoices: async () => [
+      { label: "In 1 hour", when: "22:00", until: FAKE_NOW + 3_600_000 },
+      { label: "In 3 hours", when: "00:00", until: FAKE_NOW + 3 * 3_600_000 },
+      { label: "Tomorrow", when: "09:00", until: FAKE_NOW + 12 * 3_600_000 },
+      { label: "Indefinitely", when: "", until: Date.parse("9999-12-31T23:59:59.000Z") },
+    ],
+    markRead: (ref) => organize("markRead", ref, { unread: false, woke: false }),
     markUnread: (ref) => organize("markUnread", ref, { unread: true }),
     rename: (ref, title) => organize("rename", ref, { title }),
     modelsFor: () => createSignal(fakeModels),
@@ -323,6 +390,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     fake: {
       ...simulation.controls,
       changeFileBehind: changeBehind,
+      printInTerminal,
       step: () => {
         for (const entry of entries.values()) stepFake(world, entry);
       },
@@ -336,6 +404,8 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
         simulation.lost.add(environmentId);
         setHost(environmentId, {
           phase: "reconnecting",
+          retryAt: FAKE_NOW + 5_000,
+          lastContact: FAKE_NOW,
           problem: "The connection dropped. T3 is trying again.",
         });
       },

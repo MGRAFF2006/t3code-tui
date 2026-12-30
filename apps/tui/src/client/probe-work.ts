@@ -2,6 +2,7 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- a plain script
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
+import type { Terminal } from "./areas/terminals/types.ts";
 import { pause, report, start, until } from "./probe-tools.ts";
 import type { T3Client } from "./types.ts";
 
@@ -240,4 +241,223 @@ async function git(client: T3Client) {
   thread.close();
 }
 
-export const work = { files, git };
+async function terminals(client: T3Client) {
+  const thread = await start(client, "multi-turn", "Work in a shell.");
+  await until(thread, (value) => !value.loading && !value.running && value.entries.length > 1);
+  const { ref } = thread.get();
+  const mine = () =>
+    client.terminals.get().terminals.filter((row) => row.ref.threadId === ref.threadId);
+  const reader = (terminal: Terminal) => {
+    const seen = { text: "", resets: 0, pieces: 0 };
+    const stop = terminal.output((chunk) => {
+      seen.pieces += 1;
+      if (chunk.reset) {
+        seen.resets += 1;
+        seen.text = "";
+      }
+      seen.text += chunk.data;
+    });
+    const shows = async (text: string, ms = 8_000) => {
+      const end = performance.now() + ms;
+      while (!seen.text.includes(text) && performance.now() < end) await pause(20);
+      return seen.text.includes(text);
+    };
+    return { seen, stop, shows };
+  };
+  const shell = client.terminal(ref, null, { columns: 90, rows: 25 });
+  const read = reader(shell);
+  report(
+    "a new shell starts",
+    await until(shell, (value) => value.status === "running"),
+    shell.get(),
+  );
+  shell.write("echo ei''ns $COLUMNS\r");
+  report("what is typed runs, in its size", await read.shows("eins 90"));
+  const typed = performance.now();
+  shell.write("#");
+  await read.shows("#", 2_000);
+  report("echo of a key", true, `${Math.round(performance.now() - typed)} ms`);
+  shell.write("\x03");
+  shell.resize({ columns: 71, rows: 20 });
+  report(
+    "a new size arrives",
+    await until(shell, (value) => value.size?.columns === 71, 5_000),
+    shell.get().size,
+  );
+  shell.write("echo ß''日本 $(tput cols)\r");
+  report("umlauts and the new size", await read.shows("ß日本 71"));
+  const long = "x".repeat(200_000);
+  shell.write(
+    `cat > /dev/null << 'E'\r${`${long.slice(0, 1_000)}\r`.repeat(150)}E\recho after''wards\r`,
+  );
+  report("a long paste arrives whole and in order", await read.shows("afterwards", 20_000));
+  read.seen.pieces = 0;
+  shell.write("seq 1 200000; echo do''ne\r");
+  report("a flood ends", await read.shows("done", 30_000), {
+    pieces: read.seen.pieces,
+    resets: read.seen.resets,
+    kept: read.seen.text.length,
+  });
+  shell.write("sleep 30\r");
+  report(
+    "the list says that something runs",
+    await until(client.terminals, () => mine().some((row) => row.running), 10_000),
+    mine(),
+  );
+  report(
+    "and so does the thread's row",
+    await until(
+      client.overview,
+      (value) =>
+        value.threads.find((row) => row.ref.threadId === ref.threadId)?.terminalRunning === true,
+      5_000,
+    ),
+  );
+  read.stop();
+  shell.close();
+
+  const again = client.terminal(ref, shell.get().id, { columns: 71, rows: 20 });
+  const second = reader(again);
+  report(
+    "looking away keeps the shell and its scrollback",
+    await second.shows("done"),
+    second.seen.resets,
+  );
+  again.write("\x03");
+  again.write("echo still''here\r");
+  report("Ctrl+C reaches it", await second.shows("stillhere"));
+  await again.clear();
+  await pause(500);
+  report("clear", second.seen.text.endsWith("\x1b[H\x1b[2J\x1b[3J"), {
+    resets: second.seen.resets,
+    end: second.seen.text.slice(-300),
+  });
+  const other = client.terminal(
+    ref,
+    null,
+    { columns: 80, rows: 24 },
+    { id: "x", name: "Test", command: "echo act''ion" },
+  );
+  const third = reader(other);
+  report(
+    "a second one runs a project's action",
+    other.get().id !== again.get().id && (await third.shows("action")),
+    other.get(),
+  );
+  other.write("exit\r");
+  report(
+    "exit ends it",
+    await until(other, (value) => value.status === "ended"),
+    other.get().status,
+  );
+  other.close();
+  report(
+    "end the first",
+    (await again.end()).ok && (await until(client.terminals, () => mine().length === 0, 5_000)),
+    mine(),
+  );
+  again.close();
+  const actions = await client.projectActions(ref);
+  report("project actions", actions.ok, actions);
+  thread.close();
+}
+
+async function agents(client: T3Client) {
+  const thread = await start(client, "multi-turn", "Something to talk about.");
+  await until(thread, (value) => !value.loading && !value.running && value.entries.length > 1);
+  const { ref } = thread.get();
+  const list = client.agents(ref);
+  report(
+    "a thread without agents says so",
+    await until(list, (value) => !value.loading),
+    list.get(),
+  );
+  list.close();
+  const side = await client.sideChat(ref);
+  if (!side.ok) return report("side chat", false, side.message);
+  const chat = client.open(side.ref);
+  await until(chat, (value) => !value.loading && value.settings.modelLabel !== "");
+  report(
+    "a side chat knows its parent",
+    chat.get().parent?.ref.threadId === ref.threadId,
+    chat.get().parent,
+  );
+  const asked = await chat.send("Only between us.", "send");
+  report(
+    "it answers",
+    asked.ok &&
+      (await until(
+        chat,
+        (value) =>
+          value.entries.some(
+            (entry) => entry.kind === "message" && entry.text === "Only between us.",
+          ) && !value.running,
+      )),
+    said(asked),
+  );
+  report(
+    "the original does not hear it",
+    !thread
+      .get()
+      .entries.some((entry) => entry.kind === "message" && entry.text === "Only between us."),
+  );
+  chat.close();
+
+  await thread.setModel({ instanceId: "devReplay", model: "bench-stream" } as never);
+  await thread.send("Go on.", "send");
+  await until(thread, (value) => value.running);
+  await thread.send("Later.", "queue");
+  const queued = () => thread.get().entries.find((entry) => entry.kind === "queued");
+  await until(thread, () => queued() !== undefined);
+  const id = queued()!.key;
+  thread.draft.set("my own thought");
+  const box = thread.queuedBox(id);
+  await box.attach({ name: "note.txt", bytes: new TextEncoder().encode("Notiz") });
+  const edited = await thread.editQueued(id, "Later, with a file.", box.attachments.get());
+  report(
+    "a queued message takes a file",
+    edited.ok &&
+      (await until(thread, () => {
+        const entry = queued();
+        return (
+          entry?.kind === "queued" &&
+          entry.text === "Later, with a file." &&
+          entry.attachments.length === 1
+        );
+      })),
+    said(edited),
+  );
+  report(
+    "its box is empty and the draft untouched",
+    box.attachments.get().length === 0 && thread.draft.get() === "my own thought",
+  );
+  const kept = queued();
+  const again = await thread.editQueued(id, "Later, without.", []);
+  report(
+    "and gives it back",
+    kept?.kind === "queued" &&
+      again.ok &&
+      (await until(thread, () => {
+        const entry = queued();
+        return entry?.kind === "queued" && entry.attachments.length === 0;
+      })),
+    said(again),
+  );
+  await thread.interrupt();
+  report(
+    "after a stop it says what could go on",
+    await until(thread, (value) => value.resumable !== null),
+    thread.get().resumable,
+  );
+  const resumed = await thread.resume();
+  report(
+    "and goes on",
+    resumed.ok && (await until(thread, (value) => value.running)),
+    said(resumed),
+  );
+  thread.draft.set("");
+  await thread.interrupt();
+  thread.close();
+}
+
+export const work = { files, git, terminals, agents };

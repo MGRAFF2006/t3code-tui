@@ -19,6 +19,9 @@ export const fakeHosts: ReadonlyArray<Host> = [
     phase: "connected",
     signIn: false,
     problem: null,
+    notice: null,
+    retryAt: null,
+    lastContact: null,
   },
   {
     environmentId: LAPTOP,
@@ -26,6 +29,9 @@ export const fakeHosts: ReadonlyArray<Host> = [
     phase: "offline",
     signIn: false,
     problem: "laptop does not answer. Check that it is awake and T3 Code is running there.",
+    notice: null,
+    retryAt: FAKE_NOW + 12_000,
+    lastContact: FAKE_NOW - 2 * 60 * MINUTE,
   },
 ];
 
@@ -98,6 +104,9 @@ export const fakeModels: ReadonlyArray<ModelChoice> = [
   }),
 ];
 
+export const labelOf = (selection: ModelSelection) =>
+  fakeModels.find((choice) => choice.selection.model === selection.model)?.label ?? selection.model;
+
 export interface FakeEntry {
   readonly thread: FakeThread;
   row: ThreadRow;
@@ -134,6 +143,7 @@ function entry(
       ref,
       key: `${ref.environmentId}:${id}`,
       title,
+      projectId: home.id,
       projectTitle: home.title,
       hostLabel: fakeHosts.find((host) => host.environmentId === home.environmentId)!.label,
       status: "ready",
@@ -146,6 +156,8 @@ function entry(
       terminalRunning: false,
       hasDraft: false,
       branch: null,
+      model: selection,
+      modelLabel: labelOf(selection),
       updatedAt: thread.now,
       runningSince: null,
       ...row,

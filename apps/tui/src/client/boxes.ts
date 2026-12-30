@@ -1,12 +1,15 @@
 /** Threads and areas as the interface uses them: the worker's state, and the box that stays with the keyboard. */
 // oxlint-disable effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { getTerminalLabel, nextTerminalId } from "@t3tools/shared/terminalLabels";
+import type { Agents, AgentState } from "./areas/agents/types.ts";
 import type { Diff, DiffState } from "./areas/diffs/types.ts";
 import type { Git, GitState } from "./areas/git/types.ts";
 import type { StartedFromPlan } from "./areas/rewind/types.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
-import { type Drafts, threadDraft } from "./drafts.ts";
+import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
+import { type Drafts, queuedDraft, threadDraft } from "./drafts.ts";
 import type {
   Delivery,
   Draft,
@@ -57,6 +60,9 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   running: row?.status === "working",
   requests: [],
   queuePaused: false,
+  resumable: null,
+  background: [],
+  parent: null,
   deliveries: ["send"],
   settings: {
     model: { instanceId: "", model: "" } as unknown as OpenThread["settings"]["model"],
@@ -122,11 +128,18 @@ export function openThread(
     decide: (id, decision) => act("decide", id, decision),
     answer: (id, answers) => act("answer", id, answers),
     dismiss: (id) => act("dismiss", id),
-    editQueued: (id, text) => act("editQueued", id, text),
+    editQueued: async (id, text, attachments) => {
+      const edited = await act("editQueued", id, text, attachments);
+      // The worker has the files now, and the message has the text.
+      if (edited.ok) drafts.end(queuedDraft(ref.environmentId, id));
+      return edited;
+    },
+    queuedBox: (id) => drafts.open(queuedDraft(ref.environmentId, id)),
     cancelQueued: (id) => act("cancelQueued", id),
     sendQueuedNow: (id) => act("sendQueuedNow", id),
     moveQueued: (id, before) => act("moveQueued", id, before),
     resumeQueue: () => act("resumeQueue"),
+    resume: () => act("resume"),
     setModel: (selection) => act("setModel", selection),
     setRuntimeMode: (mode) => act("setRuntimeMode", mode),
     setInteractionMode: (mode) => act("setInteractionMode", mode),
@@ -172,6 +185,8 @@ const PASSED_ON = [
   "settle",
   "snooze",
   "markUnread",
+  "markRead",
+  "snoozeChoices",
   "rename",
   "connectLocal",
   "signInLocal",
@@ -184,6 +199,8 @@ const PASSED_ON = [
   "writeFile",
   "editors",
   "openInEditor",
+  "projectActions",
+  "sideChat",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 
 export const passedOn = (bridge: Bridge) =>
@@ -196,8 +213,20 @@ export const passedOn = (bridge: Bridge) =>
 
 export const watchedAreas = (
   bridge: Bridge,
-): Pick<T3Client, "older" | "search" | "suggest" | "diff" | "git" | "modelsFor"> => {
+): Pick<
+  T3Client,
+  | "older"
+  | "search"
+  | "suggest"
+  | "diff"
+  | "git"
+  | "terminals"
+  | "terminal"
+  | "agents"
+  | "modelsFor"
+> => {
   const older = bridge.watch("older", [], { count: 0, loading: false, problem: null });
+  const terminals = bridge.watch<"terminals", TerminalList>("terminals", [], { terminals: [] });
   const models = new Map<string, ReturnType<T3Client["modelsFor"]>>();
   return {
     older: { get: older.get, subscribe: older.subscribe },
@@ -246,6 +275,50 @@ export const watchedAreas = (
         ...watch,
         patch: (fileId) => watch.call("patch", [fileId]),
         refresh: () => void watch.call("refresh", []),
+      };
+    },
+    agents: (ref): Agents => {
+      const watch = bridge.watch<"agents", AgentState>("agents", [ref], {
+        loading: true,
+        agents: [],
+        working: 0,
+      });
+      return { ...watch, stop: (key) => watch.call("stop", [key]) };
+    },
+    terminals: { get: terminals.get, subscribe: terminals.subscribe },
+    terminal: (ref, wanted, size, action): Terminal => {
+      const id =
+        wanted ??
+        nextTerminalId(
+          terminals
+            .get()
+            .terminals.filter(
+              (row) =>
+                row.ref.threadId === ref.threadId && row.ref.environmentId === ref.environmentId,
+            )
+            .map((row) => row.id),
+        );
+      const watch = bridge.watch<"terminal", TerminalState>(
+        "terminal",
+        [ref, id, size, action],
+        {
+          id,
+          label: getTerminalLabel(id),
+          folder: null,
+          status: "connecting",
+          problem: null,
+          size: null,
+        },
+        [ref, id, size],
+      );
+      return {
+        ...watch,
+        output: watch.listen,
+        write: (data) => void watch.call("write", [data]),
+        reply: (data) => void watch.call("reply", [data]),
+        resize: (next) => void watch.call("resize", [next]),
+        clear: () => watch.call("clear", []),
+        end: () => watch.call("end", []),
       };
     },
     git: (place): Git => {

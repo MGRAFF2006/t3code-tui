@@ -1,4 +1,6 @@
 /** The overview from client-runtime's shells, with T3's own order and status rules. */
+import { compareSemverVersions } from "@t3tools/shared/semver";
+import t3Package from "../../../../packages/contracts/package.json" with { type: "json" };
 import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
 import {
   type EnvironmentThreadShell,
@@ -30,6 +32,7 @@ import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { ListedAtom } from "./areas/settled/live.ts";
+import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
 import { errorSentence, hostProblem } from "./errors.ts";
 import { keep, keepRows } from "./signal.ts";
@@ -104,6 +107,24 @@ export function createOverviewAtom(input: {
     return runningTerminals;
   });
 
+  /** T3 does not keep when a machine was last there, so this client notes when a connection ends. */
+  const contact = new Map(
+    input.initial.hosts.map(({ environmentId, lastContact }) => [
+      environmentId as string,
+      { connected: false, last: lastContact },
+    ]),
+  );
+  const lastContactOf = (environmentId: string, phase: Host["phase"]): number | null => {
+    const known = contact.get(environmentId) ?? { connected: false, last: null };
+    const connected = phase === "connected";
+    if (known.connected !== connected)
+      contact.set(environmentId, {
+        connected,
+        // oxlint-disable-next-line effecttsgo/global-date -- atoms run outside an Effect runtime
+        last: connected ? null : Date.now(),
+      });
+    return contact.get(environmentId)?.last ?? null;
+  };
   const sortSections = createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
   const sortSettled = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
   let shown = input.initial;
@@ -138,11 +159,13 @@ export function createOverviewAtom(input: {
         view?.serverConfig?.environment.label ??
         catalog.entries.get(environmentId)?.target.label ??
         environmentId;
+      const version = view?.serverConfig?.environment.serverVersion;
       const phase = PHASES[view?.connection.phase ?? "connecting"];
-      const failure = AsyncResult.getOrElse(
+      const connection = AsyncResult.getOrElse(
         get(atoms.catalog.stateAtom(environmentId)),
         () => null,
-      )?.lastFailure;
+      );
+      const failure = connection?.lastFailure;
       return {
         environmentId,
         label,
@@ -151,6 +174,12 @@ export function createOverviewAtom(input: {
           phase === "blocked" &&
           (failure?.reason === "authentication" || failure?.reason === "permission"),
         problem: view === null ? null : hostProblem(label, view.connection, failure?.failureCause),
+        retryAt: connection?.retryAt ?? null,
+        lastContact: lastContactOf(environmentId, phase),
+        notice:
+          version !== undefined && compareSemverVersions(version, t3Package.version) > 0
+            ? `T3 on ${label} is newer than this client. Some entries may be missing.`
+            : null,
       };
     });
     const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));
@@ -188,6 +217,7 @@ export function createOverviewAtom(input: {
         ref: { environmentId: thread.environmentId, threadId: thread.id },
         key,
         title: thread.title,
+        projectId: thread.projectId,
         projectTitle: projectTitles.get(`${thread.environmentId}:${thread.projectId}`) ?? "",
         hostLabel: labels.get(thread.environmentId) ?? "",
         status,
@@ -207,6 +237,11 @@ export function createOverviewAtom(input: {
         // The interface knows its boxes and fills this in.
         hasDraft: false,
         branch: thread.branch,
+        model: thread.modelSelection,
+        modelLabel: modelLabel(
+          get(atoms.server.providersValueAtom(thread.environmentId)) ?? [],
+          thread.modelSelection,
+        ),
         updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
         runningSince:
           status === "working" || status === "preparing"

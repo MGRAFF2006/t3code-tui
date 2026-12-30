@@ -25,7 +25,7 @@ export interface ClientOptions {
 const SAVE_OVERVIEW_MS = 2_000;
 /** How long the sentence about a restarted worker stays after everything is back. */
 const RESTARTED_MS = 5_000;
-const OVERVIEW_VERSION = 1;
+const OVERVIEW_VERSION = 2;
 const EMPTY: Overview = {
   problem: null,
   freshness: "cached",
@@ -36,15 +36,27 @@ const EMPTY: Overview = {
 
 function savedOverview(path: string, drafts: ReadonlySet<string>): Overview {
   try {
-    const { version, overview } = JSON.parse(readText(path) ?? "{}") as {
+    const {
+      version,
+      savedAt = null,
+      overview,
+    } = JSON.parse(readText(path) ?? "{}") as {
       version?: number;
+      savedAt?: number;
       overview?: Overview;
     };
     if (version !== OVERVIEW_VERSION || overview === undefined) return EMPTY;
     return {
       problem: null,
       freshness: "cached",
-      hosts: overview.hosts.map((host) => ({ ...host, phase: "connecting", problem: null })),
+      hosts: overview.hosts.map((host) => ({
+        ...host,
+        phase: "connecting",
+        problem: null,
+        notice: null,
+        retryAt: null,
+        lastContact: host.phase === "connected" ? savedAt : host.lastContact,
+      })),
       projects: overview.projects,
       threads: overview.threads.map((row) => ({
         ...row,
@@ -132,7 +144,11 @@ export function createClient(options: ClientOptions = {}): T3Client {
     try {
       writeText(
         overviewFile,
-        JSON.stringify({ version: OVERVIEW_VERSION, overview: overview.get() }),
+        JSON.stringify({
+          version: OVERVIEW_VERSION,
+          savedAt: Date.now(),
+          overview: overview.get(),
+        }),
       );
     } catch {
       // Only the next start is slower without it.

@@ -26,8 +26,10 @@ import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
+import { backgroundOf, parentOf } from "./relatives.ts";
 import { wokeAt } from "./rows.ts";
 import type { Sender } from "./send.ts";
+import type { Uploads } from "./uploads.ts";
 import { createSignal, keep } from "./signal.ts";
 import type { ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
 import { threadControls } from "./view.ts";
@@ -47,6 +49,7 @@ export interface ThreadServices {
   readonly discardDraft: (key: string, text: string) => void;
   readonly outbox: Outbox;
   readonly sender: Sender;
+  readonly uploads: Uploads;
   readonly hostLabel: (environmentId: EnvironmentId) => string;
   readonly models: (
     ref: ThreadRef,
@@ -141,6 +144,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     const live = state.status === "live" && connected();
     const {
       interruptibleRunId: _run,
+      resumableRunId: _resumable,
       tasks,
       changes,
       queued,
@@ -149,6 +153,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       ? threadControls(data, canSaveRules())
       : {
           interruptibleRunId: null,
+          resumableRunId: null,
+          resumable: null,
           running: false,
           runningSince: null,
           tasks: null,
@@ -202,6 +208,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
         interactionMode: source?.interactionMode ?? "default",
       },
       webUrl: webUrl(services, ref),
+      background: backgroundOf(data, shell, environmentId),
+      parent: parentOf(services, ref, data?.thread ?? shell?.source ?? null),
     };
     if (previous === undefined) return next;
     // Entries keep their own identity; comparing them again would only cost time.

@@ -13,7 +13,18 @@ const TITLE_LENGTH = 80;
 
 export async function startThread(
   services: ThreadServices,
-  { id, threadId, environmentId, projectId, text, attachments, model, workspace }: StartInput,
+  {
+    id,
+    threadId,
+    environmentId,
+    projectId,
+    text,
+    attachments,
+    model,
+    workspace,
+    runtimeMode,
+    interactionMode,
+  }: StartInput,
 ): ReturnType<T3Client["startThread"]> {
   const { atoms, registry, sender, hostLabel } = services;
   if (text.trim() === "" && attachments.length === 0) return failure("Write a message first.");
@@ -53,8 +64,8 @@ export async function startThread(
     text,
     delivery: "send",
     modelSelection: selection,
-    runtimeMode: settings.defaultRuntimeMode,
-    interactionMode: "default",
+    runtimeMode: runtimeMode ?? settings.defaultRuntimeMode,
+    interactionMode: interactionMode ?? "default",
     attachments,
     draftKey: newThreadDraft(environmentId, projectId),
     sourcePlan: null,
@@ -72,6 +83,9 @@ export async function startThread(
               fromOrigin: workspace.fromOrigin ?? settings.newWorktreesStartFromOrigin,
             }
           : null,
+      ...(workspace.kind === "existing" && workspace.path !== project.workspaceRoot
+        ? { folder: { branch: workspace.branch, worktreePath: workspace.path } }
+        : {}),
     },
   });
   return sent.ok ? { ...sent, ref } : sent;

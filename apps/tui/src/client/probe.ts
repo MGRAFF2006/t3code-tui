@@ -290,6 +290,19 @@ async function organizing(client: T3Client) {
   thread.hidden();
   await client.markUnread(ref);
   await becomes("mark unread", () => row()?.unread === true);
+  await client.markRead(ref);
+  await becomes("mark read without opening", () => row()?.unread === false);
+  const choices = await client.snoozeChoices(ref.environmentId);
+  report(
+    "snooze choices from T3's settings",
+    choices.length > 2,
+    choices.map(({ label, when }) => `${label} ${when}`),
+  );
+  report(
+    "a row knows its project and model",
+    row()?.projectId !== undefined && row()?.modelLabel !== "",
+    row()?.modelLabel,
+  );
   await client.settle(ref, true);
   await becomes("settle", () => row()?.shelf === "settled");
   await client.settle(ref, false);
@@ -358,6 +371,11 @@ async function restarts(client: T3Client) {
   if (!restart) return;
   const thread = client.open(client.overview.get().threads[0]!.ref);
   await until(thread, (value) => value.freshness === "live");
+  const during: Array<Overview["hosts"][number]> = [];
+  const stop = client.overview.subscribe(() => {
+    const [host] = client.overview.get().hosts;
+    if (host && host.phase !== "connected") during.push(host);
+  });
   NodeChildProcess.execSync(restart, { stdio: "ignore" });
   await until(client.overview, (value) => value.hosts[0]?.phase !== "connected");
   report("restart is noticed", true, client.overview.get().hosts[0]);
@@ -366,6 +384,12 @@ async function restarts(client: T3Client) {
     client.overview,
     (value) => value.hosts[0]?.phase === "connected",
     60_000,
+  );
+  stop();
+  report(
+    "retry and last contact are known",
+    during.some((host) => host.retryAt !== null) && during.at(-1)?.lastContact != null,
+    during.at(-1),
   );
   report("reconnects after a server restart", back, client.overview.get().hosts[0]);
   report("thread is live again", await until(thread, (value) => value.freshness === "live"));

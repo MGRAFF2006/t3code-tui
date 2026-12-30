@@ -5,12 +5,14 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { createAgents } from "./areas/agents/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
 import { createGit } from "./areas/git/live.ts";
 import { createProjects } from "./areas/projects/live.ts";
 import { createSearch } from "./areas/search/live.ts";
 import { createSettled } from "./areas/settled/live.ts";
+import { createTerminals } from "./areas/terminals/live.ts";
 import { createSuggest } from "./areas/suggest/live.ts";
 import { createAtoms } from "./atoms.ts";
 import { cacheOf } from "./cache.ts";
@@ -73,13 +75,14 @@ export function startLive(
   const hostLabel = (environmentId: EnvironmentId) =>
     overview.get().hosts.find((host) => host.environmentId === environmentId)?.label ??
     "This machine";
+  const uploads = createUploads(atoms, registry, files);
   const sender = createSender({
     atoms,
     registry,
     outbox,
     drafts,
     onStored: (id, draft) => post({ type: "stored", id, draft }),
-    attachments: createUploads(atoms, registry, files),
+    attachments: uploads,
     hostLabel,
   });
 
@@ -124,6 +127,7 @@ export function startLive(
     registry,
     outbox,
     sender,
+    uploads,
     discardDraft: (key, text) => {
       drafts.consume(key, text);
       post({ type: "stored", id: "", draft: { key, text } });
@@ -135,6 +139,7 @@ export function startLive(
   const newThreadModels = new Map<string, ReturnType<typeof watchModels>>();
 
   const search = createSearch({ atoms, registry, overview, searchable });
+  const terminals = createTerminals(services);
   const machines = createMachines({ atoms, registry, home: t3Home(home), overview, hostLabel });
 
   // A crash between copying a file and saving its draft leaves the copy behind.
@@ -157,6 +162,10 @@ export function startLive(
     ...createProjects(services),
     ...createFiles(services),
     ...createGit(services),
+    ...createAgents(services),
+    terminals: terminals.terminals,
+    terminal: terminals.terminal,
+    projectActions: terminals.projectActions,
     older: settled.older,
     loadOlder: settled.loadOlder,
     open: (ref) => {
@@ -201,6 +210,7 @@ export function startLive(
       for (const handle of opened) handle.close();
       machines.close();
       settled.close();
+      terminals.closeList();
       if (wake !== null) clearTimeout(wake.timer);
       sender.close();
       for (const models of newThreadModels.values()) models.close();

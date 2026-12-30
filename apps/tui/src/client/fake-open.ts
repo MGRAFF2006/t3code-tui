@@ -15,6 +15,7 @@ import type {
   Draft,
   Freshness,
   OpenThread,
+  ParentThread,
   Result,
   SendResult,
   ThreadHandle,
@@ -35,6 +36,8 @@ export interface FakeDraft extends Draft {
 }
 
 export interface Entry extends FakeEntry {
+  /** Set for a side chat. */
+  parent?: ParentThread;
   readonly changed: Set<() => void>;
   readonly draft: FakeDraft;
   pending: ReadonlyArray<Pending>;
@@ -186,6 +189,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const { environmentId } = entry.row.ref;
   const feed = createFeed();
   const entries = createEntries(environmentId, 0);
+  const boxes = new Map<string, FakeDraft>();
   let earlier = entry.earlier;
   let loadingEarlier = false;
   const requests = () =>
@@ -204,6 +208,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const read = (): OpenThread => {
     const {
       interruptibleRunId: _run,
+      resumableRunId: _resumable,
       queued,
       tasks: _tasks,
       changes: _changes,
@@ -249,6 +254,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         interactionMode: thread.projection.thread.interactionMode,
       },
       contextUsedPercent: Math.min(94, 8 + visibleTurnItems.length),
+      background: [],
+      parent: entry.parent ?? null,
       webUrl: `http://127.0.0.1:3773/${environmentId}/${entry.row.ref.threadId}`,
     };
   };
@@ -360,6 +367,11 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         respond(id, `Thanks. I use ${given.join(" and ")}.`);
       }),
     dismiss: (id) => act("dismiss", () => respond(id, "I decide that myself then.")),
+    queuedBox: (id) => {
+      const box = boxes.get(id) ?? createFakeDraft(() => {}, simulation);
+      boxes.set(id, box);
+      return box;
+    },
     editQueued: (id, text) =>
       act("editQueued", () => {
         const run = thread.projection.runs.find((item) => item.id === id);
@@ -391,6 +403,12 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
           return index < 0 ? [...rest, ...moved] : rest.toSpliced(index, 0, ...moved);
         }),
       ),
+    resume: () =>
+      act("resume", () => {
+        if (!state.get().resumable) return fail("There is nothing to go on with.");
+        thread.startNext();
+        thread.say("", { streaming: true });
+      }),
     resumeQueue: () =>
       act("resumeQueue", () => {
         thread.startNext();

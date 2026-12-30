@@ -5,6 +5,7 @@
 // oxlint-disable effecttsgo/global-timers -- runs before the Effect runtime exists
 import * as NodeWorkerThreads from "node:worker_threads";
 import { createSignal, type Source } from "../signal.ts";
+import type { OutputChunk } from "../areas/terminals/types.ts";
 import type { Failure, ModelChoice, Signal } from "../types.ts";
 import { applyChange } from "./changes.ts";
 import type { FromWorker, ToWorker, Watched, WatchedName, WorkerInput } from "./protocol.ts";
@@ -32,6 +33,8 @@ const UNKNOWN: Failure = {
 export interface Watch<S> extends Signal<S> {
   readonly models: Signal<ReadonlyArray<ModelChoice>>;
   call<A>(method: string, args: ReadonlyArray<unknown>, lost?: Lost<A>): Promise<A>;
+  /** The output of a terminal. A new listener takes the place of the last one. */
+  listen(listener: (chunk: OutputChunk) => void): () => void;
   close(): void;
 }
 
@@ -47,6 +50,8 @@ export interface Bridge {
     name: Name,
     args: Watched[Name],
     initial: S,
+    /** What to ask of a new worker, when that differs because the first one did something once. */
+    again?: Watched[Name],
   ) => Watch<S>;
   readonly call: <A>(method: string, args: ReadonlyArray<unknown>, lost?: Lost<A>) => Promise<A>;
   /** One sentence while the worker is gone or was just started again. */
@@ -59,6 +64,7 @@ interface OpenWatch {
   readonly args: ReadonlyArray<unknown>;
   readonly state: Source<object>;
   readonly models: Source<ReadonlyArray<ModelChoice>>;
+  listener: ((chunk: OutputChunk) => void) | null;
 }
 interface Pending {
   readonly resolve: (value: unknown) => void;
@@ -121,6 +127,10 @@ export function createBridge(options: {
         watch?.state.set(applyChange(watch.state.get(), message.change));
         return;
       }
+      case "output": {
+        watches.get(message.watch)?.listener?.(message.chunk);
+        return port?.post({ type: "drained", watch: message.watch });
+      }
       case "models":
         return watches.get(message.watch)?.models.set(message.models);
       case "stored": {
@@ -156,7 +166,10 @@ export function createBridge(options: {
         gone();
       },
     );
-    for (const [watch, { name, args }] of watches) port.post({ type: "watch", watch, name, args });
+    for (const [watch, { name, args, listener }] of watches) {
+      port.post({ type: "watch", watch, name, args });
+      if (listener !== null) port.post({ type: "listen", watch });
+    }
   };
 
   const gone = () => {
@@ -199,18 +212,34 @@ export function createBridge(options: {
       name: Name,
       args: Watched[Name],
       initial: S,
+      again: Watched[Name] = args,
     ): Watch<S> => {
       next += 1;
       const watch = next;
       const state = createSignal(initial);
       const models = createSignal<ReadonlyArray<ModelChoice>>([]);
-      watches.set(watch, { name, args, state: state as unknown as Source<object>, models });
+      watches.set(watch, {
+        name,
+        args: again,
+        state: state as unknown as Source<object>,
+        models,
+        listener: null,
+      });
       port?.post({ type: "watch", watch, name, args });
       return {
         get: state.get,
         subscribe: state.subscribe,
         models,
         call: (method, input, lost) => call(watch, method, input, lost),
+        listen: (listener) => {
+          const open = watches.get(watch);
+          if (open === undefined) return () => {};
+          open.listener = listener;
+          port?.post({ type: "listen", watch });
+          return () => {
+            if (open.listener === listener) open.listener = null;
+          };
+        },
         close: () => {
           if (watches.delete(watch)) port?.post({ type: "unwatch", watch });
         },

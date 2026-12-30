@@ -7,6 +7,8 @@ import {
 } from "@t3tools/client-runtime/state/context-window";
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import {
+  canResumeThread,
+  deriveResumableRunId,
   deriveThreadActivityRun,
   deriveThreadRuntime,
   threadRuntimeHasInterruptibleRun,
@@ -30,7 +32,7 @@ import type {
   ProviderApprovalDecision,
   ProviderRequestKind,
 } from "@t3tools/contracts/providerPolicy";
-import type { EntrySource, TaskList, TurnChanges } from "./entries.ts";
+import { attachmentsOf, type EntrySource, type TaskList, type TurnChanges } from "./entries.ts";
 import type { Delivery, Request } from "./types.ts";
 
 const GONE =
@@ -114,10 +116,12 @@ export interface ThreadControls {
   readonly runningSince: number | null;
   readonly tasks: TaskList | null;
   readonly changes: ReadonlyArray<TurnChanges>;
+  readonly resumableRunId: OrchestrationV2ThreadProjection["runs"][number]["id"] | null;
   readonly interruptibleRunId: OrchestrationV2ThreadProjection["runs"][number]["id"] | null;
   readonly requests: ReadonlyArray<Request>;
   readonly queued: EntrySource["queued"];
   readonly queuePaused: boolean;
+  readonly resumable: "turn" | "queue" | null;
   readonly deliveries: ReadonlyArray<Delivery>;
   readonly contextUsedPercent: number | null;
 }
@@ -188,6 +192,7 @@ export function threadControls(
   const running = threadRuntimeIsActive(runtime);
   const activeRunId = running ? (runtime?.activeRunId ?? null) : null;
   const workflow = deriveThreadQueueWorkflowState(projection);
+  const resumableRunId = deriveResumableRunId(projection, runtime);
   const canSteer = workflow.canPromoteToSteer && !runStopRequested(projection, activeRunId);
   const since = Date.parse(
     resolveThreadWorkingStartedAt({ latestRun: deriveThreadActivityRun(projection), runtime }) ??
@@ -223,12 +228,20 @@ export function threadControls(
       ),
       ...pending.userInputs.map(question),
     ],
-    queued: workflow.queuedRuns.map(({ run, text }) => ({
+    queued: workflow.queuedRuns.map(({ run, text, attachments }) => ({
       id: run.id,
       text,
+      attachments: attachmentsOf(attachments),
       at: run.requestedAt.epochMilliseconds,
     })),
     queuePaused: workflow.isHeld,
+    resumable:
+      !running && canResumeThread(projection, resumableRunId, workflow.isHeld)
+        ? resumableRunId === null
+          ? "queue"
+          : "turn"
+        : null,
+    resumableRunId,
     deliveries: running
       ? canSteer
         ? ["send", "steer", "queue", "restart"]

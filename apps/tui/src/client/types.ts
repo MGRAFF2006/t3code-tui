@@ -18,7 +18,9 @@ import type {
   ProviderInteractionMode,
   RuntimeMode,
 } from "@t3tools/contracts/providerPolicy";
+import type { TerminalArea } from "./areas/terminals/types.ts";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import type { AgentArea } from "./areas/agents/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
 import type { FileArea } from "./areas/files/types.ts";
 import type { GitArea } from "./areas/git/types.ts";
@@ -49,6 +51,12 @@ export interface Host {
   readonly signIn: boolean;
   /** One plain sentence for the person when something is wrong, with what they can do. */
   readonly problem: string | null;
+  /** When the next try to connect starts. null while none is planned. */
+  readonly retryAt: number | null;
+  /** When the connection was last seen working. null while it is, and when it never was. */
+  readonly lastContact: number | null;
+  /** Worth saying once per run of the client, but nothing is wrong: this machine's T3 is newer than this client. */
+  readonly notice: string | null;
 }
 
 export interface Project {
@@ -65,6 +73,7 @@ export interface ThreadRow {
   readonly ref: ThreadRef;
   readonly key: string;
   readonly title: string;
+  readonly projectId: ProjectId;
   readonly projectTitle: string;
   readonly hostLabel: string;
   readonly status: ThreadListStatus;
@@ -81,6 +90,9 @@ export interface ThreadRow {
   readonly terminalRunning: boolean;
   readonly hasDraft: boolean;
   readonly branch: string | null;
+  /** What its next turn runs with. */
+  readonly model: ModelSelection;
+  readonly modelLabel: string;
   /** T3's activity time: the last message or run. A rename does not move it. */
   readonly updatedAt: number;
   /** Set while working: when the current run started. */
@@ -293,7 +305,11 @@ export type Entry = EntryBase &
         readonly more: boolean;
       }
     /** Waits for the running turn to end. `key` is what the queue actions take. */
-    | { readonly kind: "queued"; readonly text: string }
+    | {
+        readonly kind: "queued";
+        readonly text: string;
+        readonly attachments: ReadonlyArray<Attachment>;
+      }
     /** Sent from here and not confirmed yet. `key` is what `retryUnconfirmed` and `discardUnconfirmed` take. */
     | {
         readonly kind: "unconfirmed";
@@ -327,12 +343,34 @@ export interface OpenThread {
   readonly requests: ReadonlyArray<Request>;
   /** After Stop the queue waits until the person resumes it. */
   readonly queuePaused: boolean;
+  /** Set after a stop or a usage limit: what `resume` goes on with, the interrupted turn or only the queue. */
+  readonly resumable: "turn" | "queue" | null;
+  /** What goes on in the background after the turn ended, such as a dev server. `interrupt` stops it. */
+  readonly background: ReadonlyArray<BackgroundWork>;
+  /** The thread this one belongs to. null for one of its own. */
+  readonly parent: ParentThread | null;
   /** What `send` accepts right now. Idle threads only take `send`. */
   readonly deliveries: ReadonlyArray<Delivery>;
   readonly settings: ThreadSettings;
   readonly contextUsedPercent: number | null;
   /** This thread in the web app its machine serves. null while the machine's address is unknown. */
   readonly webUrl: string | null;
+}
+
+export interface BackgroundWork {
+  readonly id: string;
+  readonly label: string;
+  /** Only the person can finish it, for example by signing in somewhere. */
+  readonly needsYou: boolean;
+  readonly thread: ThreadRef | null;
+}
+
+export interface ParentThread {
+  readonly ref: ThreadRef;
+  readonly title: string;
+  readonly kind: "side chat" | "subagent";
+  /** The provider's own subagent: it can be read and stopped, but takes no messages. */
+  readonly readOnly: boolean;
 }
 
 export interface ThreadSettings {
@@ -423,13 +461,22 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
     answers: Readonly<Record<string, Answer>>,
   ): Promise<Result>;
   dismiss(id: RuntimeRequestId): Promise<Result>;
-  editQueued(id: string, text: string): Promise<Result>;
+  /**
+   * `attachments` is what the message has afterwards: some of the entry's own and new ones, see `queuedBox`. Left out,
+   * they stay as they are.
+   */
+  editQueued(id: string, text: string, attachments?: ReadonlyArray<Attachment>): Promise<Result>;
+  /** A box of its own for editing a queued message, so that the draft of the thread is left alone. It starts empty. */
+  queuedBox(id: string): Draft;
   cancelQueued(id: string): Promise<Result>;
   /** Steers the running turn with it, or starts it when nothing runs. */
   sendQueuedNow(id: string): Promise<Result>;
   /** Puts it before another queued message, or last. */
   moveQueued(id: string, before: string | null): Promise<Result>;
+  /** Starts the waiting queue and leaves the interrupted turn as it is. */
   resumeQueue(): Promise<Result>;
+  /** Goes on with what `resumable` names; the queue follows. */
+  resume(): Promise<Result>;
   readonly models: Signal<ReadonlyArray<ModelChoice>>;
   setModel(selection: ModelSelection): Promise<Result>;
   setRuntimeMode(mode: RuntimeMode): Promise<Result>;
@@ -438,9 +485,26 @@ export interface ThreadHandle extends Signal<OpenThread>, HistoryActions {
   close(): void;
 }
 
+export interface SnoozeChoice {
+  /** "In 1 hour", "This evening", "Next week". */
+  readonly label: string;
+  /** The clock time, with the day when the label does not say it. Empty for "Indefinitely". */
+  readonly when: string;
+  readonly until: number;
+}
+
 /** Each area has its own folder under `areas` with its types, its live part and its part of the fake. */
 export interface T3Client
-  extends SettledArea, SearchArea, SuggestArea, DiffArea, ProjectArea, FileArea, GitArea {
+  extends
+    SettledArea,
+    SearchArea,
+    SuggestArea,
+    DiffArea,
+    ProjectArea,
+    FileArea,
+    GitArea,
+    TerminalArea,
+    AgentArea {
   /** Available at once from the cache on disk, before any connection. */
   readonly overview: Signal<Overview>;
   open(ref: ThreadRef): ThreadHandle;
@@ -450,11 +514,19 @@ export interface T3Client
     readonly text: string;
     readonly model: ModelSelection | null;
     readonly workspace: Workspace;
+    /** Left out: the project's setting. */
+    readonly runtimeMode?: RuntimeMode;
+    /** Left out: `default`. */
+    readonly interactionMode?: ProviderInteractionMode;
   }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
   settle(ref: ThreadRef, settled: boolean): Promise<Result>;
   /** Until a time in milliseconds, or null to wake it now. */
   snooze(ref: ThreadRef, until: number | null): Promise<Result>;
+  /** The times set in T3's settings on this machine, soonest first, then "Indefinitely". */
+  snoozeChoices(environmentId: EnvironmentId): Promise<ReadonlyArray<SnoozeChoice>>;
   markUnread(ref: ThreadRef): Promise<Result>;
+  /** Clears "unread", "failed" and "woke" without opening the thread. */
+  markRead(ref: ThreadRef): Promise<Result>;
   rename(ref: ThreadRef, title: string): Promise<Result>;
   modelsFor(environmentId: EnvironmentId, projectId: ProjectId): Signal<ReadonlyArray<ModelChoice>>;
   /** The box for a new thread in this project. `startThread` takes its attachments when the text is the draft's. */

@@ -1,5 +1,5 @@
 /** What a person can do in an open thread. Each action ends in a result, never in an exception. */
-// oxlint-disable effecttsgo/global-timers -- the edge between atoms and the interface
+// oxlint-disable effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
 import { type AtomCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { buildPendingUserInputAnswers } from "@t3tools/client-runtime/state/pending-user-input";
 import {
@@ -8,8 +8,14 @@ import {
   derivePendingThreadRequests,
   sendApprovalFeedback,
 } from "@t3tools/client-runtime/state/thread-requests";
+import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/thread-workflows";
-import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  type EnvironmentId,
+  MessageId,
+  type RunId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type * as Atom from "effect/reactivity/Atom";
@@ -173,9 +179,10 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
     interrupt: async () => {
       const data = projection();
       const controls = data && threadControls(data);
-      if (!controls?.running) return failure("Nothing is running in this thread.");
+      if (!controls?.running && state.get().background.length === 0)
+        return failure("Nothing is running in this thread.");
       // A run that is only starting has no id to stop yet; without one the server stops the thread.
-      const runId = controls.interruptibleRunId;
+      const runId = controls?.interruptibleRunId ?? null;
       return run(
         atoms.commands.interruptTurn,
         runId === null ? {} : { runId },
@@ -218,14 +225,39 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
     },
     dismiss: (requestId) =>
       run(atoms.commands.dismissUserInput, { requestId }, "The question could not be closed."),
-    editQueued: (id, text) =>
-      text.trim() === ""
-        ? Promise.resolve(failure("A queued message cannot be empty. Remove it instead."))
-        : run(
-            atoms.commands.editQueuedRun,
-            { runId: id as RunId, text },
-            "It may have started already.",
-          ),
+    editQueued: async (id, text, attachments) => {
+      const queued = workflow()?.queuedRuns.find(({ run: { id: runId } }) => runId === id);
+      if (!queued) return failure("It has started already.");
+      if (text.trim() === "" && (attachments ?? queued.attachments).length === 0)
+        return failure("A queued message cannot be empty. Remove it instead.");
+      const own = new Map(queued.attachments.map((file) => [file.id as string, file]));
+      const added = attachments?.filter((file) => !own.has(file.id)) ?? [];
+      const uploaded = await services.uploads.upload(environmentId, added);
+      if (uploaded === "later") return failure(notConnected(host()));
+      if ("refused" in uploaded) return failure(uploaded.refused);
+      const edited = await run(
+        atoms.commands.editQueuedRun,
+        {
+          runId: queued.run.id,
+          text,
+          ...(attachments
+            ? {
+                edit: {
+                  messageId: queued.messageId,
+                  attachments: [
+                    ...attachments.flatMap(({ id: fileId }) => own.get(fileId) ?? []),
+                    ...uploaded,
+                  ],
+                  ...(queued.context ? { context: queued.context } : {}),
+                },
+              }
+            : {}),
+        },
+        "It may have started already.",
+      );
+      if (edited.ok) services.uploads.drop(added);
+      return edited;
+    },
     cancelQueued: (id) =>
       run(atoms.commands.cancelQueuedRun, { runId: id as RunId }, "It may have started already."),
     moveQueued: (id, before) =>
@@ -251,6 +283,40 @@ export function threadActions(services: ThreadServices, core: ThreadCore): Actio
       return failure("This agent cannot take a message while it works. Stop it first.");
     },
     resumeQueue: () => run(atoms.commands.resumeThreadQueue, {}, "The queue could not be resumed."),
+    resume: async () => {
+      const data = projection();
+      const controls = data && threadControls(data);
+      if (!data || !controls?.resumable) return failure("There is nothing to go on with.");
+      const { runtimeMode, interactionMode } = data.thread;
+      const send =
+        <Input, A, E>(
+          command: AtomCommand<
+            { readonly environmentId: EnvironmentId; readonly input: Input },
+            A,
+            E
+          >,
+        ) =>
+        (request: { readonly environmentId: EnvironmentId; readonly input: Input }) =>
+          runAtomCommand(registry, command, request, QUIET);
+      const { commands } = atoms;
+      const model = core.pickedModel();
+      const result = await resumeThread<unknown>({
+        thread: { environmentId, id: threadId, runtimeMode, interactionMode },
+        resumableRunId: controls.resumableRunId,
+        queueHeld: controls.queuePaused,
+        runtimeMode,
+        interactionMode,
+        modelSelection: model,
+        messageId: MessageId.make(crypto.randomUUID()),
+        createdAt: new Date().toISOString(),
+        setRuntimeMode: send(commands.setRuntimeMode),
+        setInteractionMode: send(commands.setInteractionMode),
+        startTurn: send(commands.startTurn),
+        resumeQueue: send(commands.resumeThreadQueue),
+      });
+      if (result._tag === "Success" && core.pickedModel() === model) core.pickModel(null);
+      return commandResult(result, host(), "The agent could not go on.");
+    },
     setModel: async (selection) => {
       const current = projection()?.thread.modelSelection;
       const elsewhere = current !== undefined && current.instanceId !== selection.instanceId;
