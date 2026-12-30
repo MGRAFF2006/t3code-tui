@@ -17,11 +17,7 @@ import {
   saveMcpServerPatch,
 } from "@t3tools/client-runtime/tools-settings";
 import { suggestMcpServerName } from "@t3tools/contracts/agentTools";
-import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
-  sessionGrantsScope,
-} from "@t3tools/contracts/auth";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   codexMcpToolApprovalKey,
@@ -33,6 +29,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, ask, type Asker } from "../../ask.ts";
 import { commandResult, errorSentence, failure, onlyRead } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
 import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
@@ -54,7 +51,6 @@ export function createTools(services: Asker): ToolArea {
   return {
     tools: (environmentId, projectId): Tools => {
       const configAtom = server.configValueAtom(environmentId);
-      const sessionAtom = atoms.session.sessionStateAtom(environmentId);
       const machineAtom = server.mcpGatewayServers({ environmentId, input: {} });
       const projectAtom = projectId
         ? server.mcpGatewayServers({ environmentId, input: { projectId } })
@@ -65,19 +61,10 @@ export function createTools(services: Asker): ToolArea {
         input: projectId ? { projectId } : {},
       });
 
-      const rightsOf = (get: { <A>(atom: Atom.Atom<A>): A }) => {
-        const session = AsyncResult.getOrElse(get(sessionAtom), () => null);
-        const may = (scope: Parameters<typeof sessionGrantsScope>[1]) =>
-          session !== null && sessionGrantsScope(session, scope);
-        return {
-          known: !AsyncResult.isInitial(get(sessionAtom)),
-          canManage: may(AuthProvidersManageScope),
-          canWrite: may(AuthSettingsWriteScope),
-        };
-      };
       const stateAtom = Atom.make((get): ToolsState => {
         const config = get(configAtom);
-        const { known, canManage, canWrite } = rightsOf(get);
+        const { known, may } = grantedOn(atoms, get, environmentId);
+        const [canManage, canWrite] = [may(AuthProvidersManageScope), may(AuthSettingsWriteScope)];
         if (config === null || !known)
           return {
             loading: true,
@@ -154,15 +141,8 @@ export function createTools(services: Asker): ToolArea {
       /** One at a time, each from the settings that the one before left: T3 takes what a project set as a whole. */
       const changed = (
         blocked: () => string | null,
-        change: (now: ServerSettings) => {
-          readonly patch: ServerSettingsPatch;
-          readonly isThere: (settings: ServerSettings) => boolean;
-        },
-      ) =>
-        inOrder(blocked, ({ settings: now }) => {
-          const next = change(now);
-          return write(next.patch, (config) => next.isThere(config.settings));
-        });
+        change: (now: ServerSettings) => ServerSettingsPatch,
+      ) => inOrder(blocked, (config) => write(change(config.settings)));
       const settings = (): ServerSettings | null => registry.get(configAtom)?.settings ?? null;
       const patch = (change: ServerSettingsPatch, fallback = NOT_SAVED): Promise<Result> =>
         act(services, server.updateSettings, environmentId, { patch: change }, fallback);
@@ -257,45 +237,37 @@ export function createTools(services: Asker): ToolArea {
                         { ...config, enabled: on },
                         from === "project" ? projectId : undefined,
                       ),
-                      () => find(id)?.config?.enabled === on,
                     )
                   : failure(GONE);
               },
             );
           return changed(
             () => null,
-            (now) => ({
-              patch: inProject(now, projectId, {
+            (now) =>
+              inProject(now, projectId, {
                 mcpServers: {
                   ...now.projectSettingsOverrides[projectId]?.mcpServers,
                   [name]: { enabled: on },
                 },
               }),
-              isThere: ({ projectSettingsOverrides }) =>
-                projectSettingsOverrides[projectId]?.mcpServers?.[name]?.enabled === on,
-            }),
           );
         },
         turnSkill: (name, on) => {
-          const isIt = (skill: string) => skill.toLowerCase() === name.toLowerCase();
           const locked = () => state.get().locked;
           if (projectId)
-            return changed(locked, (now) => ({
-              patch: inProject(now, projectId, {
+            return changed(locked, (now) =>
+              inProject(now, projectId, {
                 disabledSkills: {
                   ...now.projectSettingsOverrides[projectId]?.disabledSkills,
                   [name]: !on,
                 },
               }),
-              isThere: ({ projectSettingsOverrides }) =>
-                projectSettingsOverrides[projectId]?.disabledSkills?.[name] === !on,
-            }));
+            );
           return changed(locked, (now) => {
-            const others = now.disabledSkills.filter((skill) => !isIt(skill));
-            return {
-              patch: { disabledSkills: on ? others : [...others, name] },
-              isThere: ({ disabledSkills }) => disabledSkills.some(isIt) === !on,
-            };
+            const others = now.disabledSkills.filter(
+              (skill) => skill.toLowerCase() !== name.toLowerCase(),
+            );
+            return { disabledSkills: on ? others : [...others, name] };
           });
         },
         followMachine: async (what, name) => {
@@ -311,23 +283,19 @@ export function createTools(services: Asker): ToolArea {
               },
               (now) => {
                 const { [name]: _gone, ...mcpServers } = own(now).mcpServers ?? {};
-                return {
-                  patch: inProject(now, projectId, { mcpServers }),
-                  isThere: (next) => own(next).mcpServers?.[name] === undefined,
-                };
+                return inProject(now, projectId, { mcpServers });
               },
             );
-          const isIt = (skill: string) => skill.toLowerCase() === name.toLowerCase();
           return changed(
             () => null,
-            (now) => ({
-              patch: inProject(now, projectId, {
+            (now) =>
+              inProject(now, projectId, {
                 disabledSkills: Object.fromEntries(
-                  Object.entries(own(now).disabledSkills ?? {}).filter(([skill]) => !isIt(skill)),
+                  Object.entries(own(now).disabledSkills ?? {}).filter(
+                    ([skill]) => skill.toLowerCase() !== name.toLowerCase(),
+                  ),
                 ),
               }),
-              isThere: (next) => !Object.keys(own(next).disabledSkills ?? {}).some(isIt),
-            }),
           );
         },
         form: async (id) => {

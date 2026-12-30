@@ -10,20 +10,16 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
-  sessionGrantsScope,
-} from "@t3tools/contracts/auth";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { SecretProviderId } from "@t3tools/contracts/secretReference";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import { type SecretProviderConfig, SecretProviderKind } from "@t3tools/contracts/settings";
 import * as Schema from "effect/Schema";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { act, ask, type Asker } from "../../ask.ts";
 import { done, failure, notConnected } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
 import { createSignal, keep } from "../../signal.ts";
 import type { ThreadRef } from "../../types.ts";
 import type { SecretActions, SecretArea, SecretsState } from "./types.ts";
@@ -71,11 +67,10 @@ export function createSecrets(services: Asker): SecretArea {
   return {
     secrets: (environmentId) => {
       const configAtom = atoms.server.configValueAtom(environmentId);
-      const sessionAtom = atoms.session.sessionStateAtom(environmentId);
       const stateAtom = Atom.make((get): SecretsState => {
         const config = get(configAtom);
-        const session = get(sessionAtom);
-        if (config === null || AsyncResult.isInitial(session))
+        const { known, may } = grantedOn(atoms, get, environmentId);
+        if (config === null || !known)
           return {
             loading: true,
             unavailable: null,
@@ -85,9 +80,6 @@ export function createSecrets(services: Asker): SecretArea {
             storesTyped: false,
             storesReferences: false,
           };
-        const known = AsyncResult.getOrElse(session, () => null);
-        const may = (scope: Parameters<typeof sessionGrantsScope>[1]) =>
-          known !== null && sessionGrantsScope(known, scope);
         const manages = may(AuthProvidersManageScope);
         const on = isOn(config);
         const { settings } = config;

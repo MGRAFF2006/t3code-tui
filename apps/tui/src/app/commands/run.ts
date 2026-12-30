@@ -83,8 +83,15 @@ async function connect(around: Surroundings): Promise<void> {
     refuse(problem ?? hosts[0]?.problem ?? "No machine answers.");
 }
 
-function list({ client, print }: Surroundings, json: boolean): void {
+function list({ client, print, tell }: Surroundings, json: boolean): void {
   const overview = client.overview.get();
+  const away = new Set<string>(
+    overview.hosts.filter(({ phase }) => phase !== "connected").map((host) => host.environmentId),
+  );
+  // An old state must not look like the present one.
+  for (const { environmentId, label } of overview.hosts)
+    if (away.has(environmentId))
+      tell(`${clean(label)} does not answer. Its threads are as last known.`);
   const needs = new Set(waiting(overview));
   const rows = overview.threads.filter(({ shelf }) => shelf === "active");
   if (json)
@@ -95,6 +102,7 @@ function list({ client, print }: Surroundings, json: boolean): void {
           title: row.title,
           project: row.projectTitle,
           machine: row.hostLabel,
+          connected: !away.has(row.ref.environmentId),
           state: stateOf(row, overview).words,
           needsYou: needs.has(row),
           branch: row.branch,
@@ -160,6 +168,14 @@ async function start(around: Surroundings, wanted: string | null, text: string):
     refuse("The settings of the machine did not arrive. Nothing was started.");
   const ownWorktree =
     defaults.get()?.workspace === "worktree" && project.repository !== false && !project.scratch;
+  if (ownWorktree) {
+    const layout = await client.layoutCommands(environmentId, projectId);
+    if (!layout.ok) return refuse(layout.message);
+    if (layout.commands.some(({ approved }) => !approved))
+      refuse(
+        `${clean(project.title)} wants to run commands for its worktrees, which nobody has read yet. Start one thread there in t3-tui to approve them.`,
+      );
+  }
   const started = await client.startThread({
     environmentId,
     projectId,
@@ -206,11 +222,15 @@ async function runTask(around: Surroundings, wanted: string): Promise<void> {
   const lists = client.overview
     .get()
     .hosts.filter(({ phase }) => phase === "connected")
-    .map(({ environmentId }) => client.scheduledTasks(environmentId));
+    .map(({ environmentId, label }) => ({ label, tasks: client.scheduledTasks(environmentId) }));
   try {
-    await Promise.all(lists.map((tasks) => until(around, tasks, ({ loading }) => !loading)));
+    const arrived = await Promise.all(
+      lists.map(({ tasks }) => until(around, tasks, ({ loading }) => !loading)),
+    );
+    const late = lists.filter((_, index) => !arrived[index]).map(({ label }) => clean(label));
+    if (late.length > 0) tell(`The tasks of ${late.join(" and ")} did not arrive in time.`);
     const task = one(
-      lists.flatMap((tasks) => tasks.get().tasks.map((each) => ({ ...each, from: tasks }))),
+      lists.flatMap(({ tasks }) => tasks.get().tasks.map((each) => ({ ...each, from: tasks }))),
       wanted,
       ({ id, title }) => [id, title],
       "scheduled task",
@@ -219,7 +239,7 @@ async function runTask(around: Surroundings, wanted: string): Promise<void> {
     if (!ran.ok) return refuse(ran.message);
     tell(`${clean(task.title)} runs in ${clean(task.projectTitle)}.`);
   } finally {
-    for (const tasks of lists) tasks.close();
+    for (const { tasks } of lists) tasks.close();
   }
 }
 

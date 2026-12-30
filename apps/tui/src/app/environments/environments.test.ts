@@ -50,9 +50,12 @@ it("does not ask to update T3 Code in front of somebody who went on", async () =
   await test.play("<enter>", "<escape><escape>");
   await soon(async () => {
     await test.pass(0);
-    expect(test.screen.text()).toContain("T3 Code 0.1.18 is there for homelab-dev.");
+    expect(test.screen.text()).toContain("came late.");
   });
-  expect(test.screen.text()).not.toContain("Update T3 Code on");
+  // Its yes would restart T3 Code there.
+  expect(test.app.isFree()).toBe(true);
+  await test.play("<ctrl+r>");
+  expect(test.screen.text()).toContain("From 0.1.17 to 0.1.18.");
 });
 
 it("links a machine with the access that was chosen, and moves a thread to a linked one", async () => {

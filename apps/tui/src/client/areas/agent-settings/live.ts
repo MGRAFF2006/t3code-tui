@@ -1,5 +1,5 @@
 /** Reads and changes one agent of a machine with the rules of T3's own page for it. */
-// oxlint-disable effecttsgo/global-timers, effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
+// oxlint-disable effecttsgo/crypto-random-uuid -- the edge between atoms and the interface
 import { newArgumentRow } from "@t3tools/client-runtime/argument-rows";
 import {
   customModelDraft,
@@ -57,11 +57,7 @@ import {
 import { nextProviderConfigWithFieldValue } from "@t3tools/client-runtime/provider-settings-form";
 import { configuredSecretSources } from "@t3tools/client-runtime/secret-request";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
-  sessionGrantsScope,
-} from "@t3tools/contracts/auth";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   type ProviderInstanceConfig,
@@ -76,6 +72,8 @@ import * as Atom from "effect/reactivity/Atom";
 import { mSource } from "gt-i18n";
 import { act, type Asker } from "../../ask.ts";
 import { commandResult, done, failure, notConnected, onlyRead } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
+import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import type { AgentKind, AgentSettings, AgentSettingsArea, AgentSettingsState } from "./types.ts";
@@ -85,18 +83,14 @@ const GONE = "This agent is not on that machine any more.";
 const NOT_SAVED = "The agent's settings could not be saved.";
 const NO_FIELD = "This setting is not there any more.";
 const CHATGPT = "chatgpt";
-const CATCH_UP_MS = 3_000;
 const QUIET = { reportFailure: false } as const;
 
 export function createAgentSettings(services: Asker): AgentSettingsArea {
   const { atoms, registry, hostLabel } = services;
   const rights = (environmentId: EnvironmentId, get: <A>(atom: Atom.Atom<A>) => A) => {
-    const answer = get(atoms.session.sessionStateAtom(environmentId));
-    const session = AsyncResult.getOrElse(answer, () => null);
-    const may = (scope: Parameters<typeof sessionGrantsScope>[1]) =>
-      session !== null && sessionGrantsScope(session, scope);
+    const { known, may } = grantedOn(atoms, get, environmentId);
     return {
-      known: !AsyncResult.isInitial(answer),
+      known,
       manages: may(AuthProvidersManageScope),
       writes: may(AuthSettingsWriteScope),
     };
@@ -256,43 +250,21 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
         }),
       );
 
-      /** The settings T3 sends to everybody come after its answer. */
-      const until = (check: (config: ServerConfig) => boolean) =>
-        new Promise<void>((resolve) => {
-          const isThere = () => {
-            const config = registry.get(configAtom);
-            return config !== null && check(config);
-          };
-          const finish = () => {
-            clearTimeout(limit);
-            stopWaiting();
-            resolve();
-          };
-          const limit = setTimeout(finish, CATCH_UP_MS);
-          const stopWaiting = registry.subscribe(configAtom, () => {
-            if (isThere()) queueMicrotask(finish);
-          });
-          if (isThere()) finish();
-        });
-      const caughtUp = (wanted: ProviderInstanceConfig | undefined) =>
-        until(({ settings }) => Equal.equals(settings.providerInstances[instanceId], wanted));
-      let last: Promise<unknown> = Promise.resolve();
+      const writes = createWrites(services, environmentId, NOT_SAVED);
       const inOrder = (
         work: (config: ServerConfig, is: ProviderInstanceDescription) => Promise<Result>,
-      ) => {
-        const next = last.then(async (): Promise<Result> => {
-          const { locked, loading } = registry.get(stateAtom);
-          const config = registry.get(configAtom);
-          const description = config && describe(config);
-          if (loading) return failure(`${hostLabel(environmentId)} is still loading.`);
-          if (!config || !description) return failure(GONE);
-          if (locked !== null) return failure(locked);
-          if (!isConnected(environmentId)) return failure(notConnected(hostLabel(environmentId)));
-          return work(config, description);
-        });
-        last = next.catch(() => {});
-        return next;
-      };
+      ) =>
+        writes.inOrder(
+          (config) => {
+            const { locked, loading } = registry.get(stateAtom);
+            if (loading) return `${hostLabel(environmentId)} is still loading.`;
+            if (!describe(config)) return GONE;
+            return (
+              locked ?? (isConnected(environmentId) ? null : notConnected(hostLabel(environmentId)))
+            );
+          },
+          (config) => work(config, describe(config)!),
+        );
       /** A save replaces everything of the agent, so each begins with what the one before left. */
       const change = (
         make: (
@@ -317,7 +289,9 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
             return commandResult(result, hostLabel(environmentId), NOT_SAVED);
           const saved = settleProviderInstanceSave(result, providerInstanceMutation);
           if (!saved.saved) return failure(saved.error ?? NOT_SAVED);
-          await caughtUp(saved.instance);
+          await writes.caughtUp(({ settings }) =>
+            Equal.equals(settings.providerInstances[instanceId], saved.instance),
+          );
           return done;
         });
       const setting = (
@@ -329,9 +303,7 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
         inOrder(async (config, is) => {
           const patch = make(config, is);
           if (typeof patch === "string") return failure(patch);
-          return patch === null
-            ? done
-            : act(services, atoms.server.updateSettings, environmentId, { patch }, NOT_SAVED);
+          return patch === null ? done : writes.write(patch);
         });
       const sources = (config: ServerConfig) =>
         configuredSecretSources(config.settings.secretProviders);
@@ -561,7 +533,7 @@ export function createAgentSettings(services: Asker): AgentSettingsArea {
             );
             // The entry of a project is stored whole, so the next change has to begin with this one.
             if (saved.ok)
-              await until(
+              await writes.caughtUp(
                 (config) =>
                   config.settings.projectSettingsOverrides[projectId]?.providerInstances?.[
                     instanceId

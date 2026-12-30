@@ -82,7 +82,7 @@ export function fakeStorage(
                 more: 0,
               },
             });
-            return { ok: true as const };
+            return { ok: true as const, removed: 1, freed: 310 * MB };
           }),
         reclaim: () =>
           simulation.act("storage.reclaim", environmentId, () => {

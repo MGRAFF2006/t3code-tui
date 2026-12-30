@@ -1,5 +1,4 @@
 /** Text generators and sources of usage limits: two lists in a machine's settings with one key per address. */
-// oxlint-disable effecttsgo/global-timers -- the edge between atoms and the interface
 import type { ProvidersEnvironment } from "@t3tools/client-runtime/providers-matrix";
 import {
   secretForUrl,
@@ -24,11 +23,7 @@ import {
   usageSourceUrlTaken,
   usageSourceWithUrl,
 } from "@t3tools/client-runtime/usage-sources";
-import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
-  sessionGrantsScope,
-} from "@t3tools/contracts/auth";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import {
@@ -40,19 +35,19 @@ import type { SettingsSecretValue } from "@t3tools/contracts/settingsSecretValue
 import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Equal from "effect/Equal";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 import { mSource } from "gt-i18n";
-import { act, ask, type Asker } from "../../ask.ts";
+import { ask, type Asker } from "../../ask.ts";
 import { failure, onlyRead } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
+import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Failure, Result } from "../../types.ts";
 import { draftOf, keptOf } from "../agent-settings/view.ts";
 import type { NewSecret } from "../agent-settings/types.ts";
 import type { NewService, Service, ServiceArea, ServicesState } from "./types.ts";
 
-const CATCH_UP_MS = 3_000;
 const NOT_SAVED = "This could not be saved.";
 const isGenerator = Schema.is(TextGeneratorConfig);
 const own = <A>(entries: Readonly<Record<string, A>>, id: string): A | undefined =>
@@ -118,20 +113,15 @@ function watchServices<Kind extends string, Config>(
 ) {
   const { atoms, registry, hostLabel } = services;
   const configAtom = atoms.server.configValueAtom(environmentId);
-  const sessionAtom = atoms.session.sessionStateAtom(environmentId);
   const stateAtom = Atom.make((get): ServicesState<Kind> => {
     const config = get(configAtom);
-    const session = get(sessionAtom);
-    if (config === null || AsyncResult.isInitial(session))
-      return { loading: true, locked: null, items: [] };
-    const known = AsyncResult.getOrElse(session, () => null);
-    const may =
-      known !== null &&
-      sessionGrantsScope(known, AuthProvidersManageScope) &&
-      sessionGrantsScope(known, AuthSettingsWriteScope);
+    const { known, may } = grantedOn(atoms, get, environmentId);
+    if (config === null || !known) return { loading: true, locked: null, items: [] };
     return {
       loading: false,
-      locked: may ? list.lock(pageOf(environmentId, config)) : onlyRead(hostLabel(environmentId)),
+      locked: may(AuthProvidersManageScope, AuthSettingsWriteScope)
+        ? list.lock(pageOf(environmentId, config))
+        : onlyRead(hostLabel(environmentId)),
       items: Object.entries(list.read(config)).map(([id, entry]) => list.show(config, id, entry)),
     };
   });
@@ -142,53 +132,22 @@ function watchServices<Kind extends string, Config>(
       state.set(keep(before, { ...next, items: keepRows(before.items, next.items, (i) => i.id) }));
     }),
   );
-  /** The settings T3 sends to everybody come after its answer. A key is not in them, so only the rest is compared. */
-  const caughtUp = (id: string, wanted: Config | null) =>
-    new Promise<void>((resolve) => {
-      const isThere = () => {
-        const config = registry.get(configAtom);
-        if (config === null) return false;
-        const entry = own(list.read(config), id);
-        if (entry === undefined || wanted === null) return entry === undefined && wanted === null;
-        const shown = (one: Config) => ({ ...list.show(config, id, one), problem: null });
-        return Equal.equals(shown(entry), shown(wanted));
-      };
-      const finish = () => {
-        clearTimeout(limit);
-        stopWaiting();
-        resolve();
-      };
-      const limit = setTimeout(finish, CATCH_UP_MS);
-      const stopWaiting = registry.subscribe(configAtom, () => {
-        if (isThere()) queueMicrotask(finish);
-      });
-      if (isThere()) finish();
-    });
-  let last: Promise<unknown> = Promise.resolve();
-  const inOrder = (id: string | null, work: (config: ServerConfig) => Promise<Result>) => {
-    const next = last.then(async (): Promise<Result> => {
-      const config = registry.get(configAtom);
+  const writes = createWrites(services, environmentId, NOT_SAVED);
+  const inOrder = (id: string | null, work: (config: ServerConfig) => Promise<Result>) =>
+    writes.inOrder((config) => {
       const { loading, locked } = registry.get(stateAtom);
-      if (config === null || loading)
-        return failure(`${hostLabel(environmentId)} is still loading.`);
-      const lock = locked ?? list.lock(pageOf(environmentId, config), id ?? undefined);
-      return lock === null ? work(config) : failure(lock);
+      return loading
+        ? `${hostLabel(environmentId)} is still loading.`
+        : (locked ?? list.lock(pageOf(environmentId, config), id ?? undefined));
+    }, work);
+  /** A key is not in the settings, so only the rest is compared. */
+  const write = (config: ServerConfig, id: string, wanted: Config | null, isNew = false) =>
+    writes.write(list.patch(config, id, wanted, isNew), (now) => {
+      const entry = own(list.read(now), id);
+      if (entry === undefined || wanted === null) return entry === undefined && wanted === null;
+      const shown = (one: Config) => ({ ...list.show(now, id, one), problem: null });
+      return Equal.equals(shown(entry), shown(wanted));
     });
-    last = next.catch(() => {});
-    return next;
-  };
-  const write = async (
-    config: ServerConfig,
-    id: string,
-    entry: Config | null,
-    isNew = false,
-  ): Promise<Result> => {
-    const patch = list.patch(config, id, entry, isNew);
-    const { updateSettings } = atoms.server;
-    const result = await act(services, updateSettings, environmentId, { patch }, NOT_SAVED);
-    if (result.ok) await caughtUp(id, entry);
-    return result;
-  };
   return {
     get: state.get,
     subscribe: state.subscribe,

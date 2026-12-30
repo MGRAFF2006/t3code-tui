@@ -65,6 +65,30 @@ export function writeText(path: string, contents: string): void {
 
 export const removeFile = (path: string) => NodeFS.rmSync(path, { force: true, recursive: true });
 
+/** Texts by their names in one small file. What cannot be read counts as nothing, and writing it can throw. */
+export function textRecord(path: string) {
+  const all = (): Readonly<Record<string, string>> => {
+    try {
+      const saved: unknown = JSON.parse(readText(path) ?? "{}");
+      return Object.fromEntries(
+        Object.entries(typeof saved === "object" && saved !== null ? saved : {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+    } catch {
+      return {};
+    }
+  };
+  return {
+    all,
+    /** null takes it out. */
+    set: (name: string, text: string | null): void => {
+      const { [name]: _before, ...others } = all();
+      writeText(path, JSON.stringify(text === null ? others : { ...others, [name]: text }));
+    },
+  };
+}
+
 /** Removes copies of attached files. */
 export const dropFiles =
   (stateFolder: string) =>

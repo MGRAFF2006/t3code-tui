@@ -40,6 +40,19 @@ Terminal=false
 Categories=Development;
 ${links === null ? "" : `MimeType=${LINKS};\nX-T3-Links-Before=${links.before ?? ""}\n`}`;
 
+/** Other programs see the old or the new content, never a part. A file that is there keeps its rights. */
+function replaceText(path: string, text: string): void {
+  const fresh = `${path}.${process.pid}`;
+  const mode = NodeFS.statSync(path, { throwIfNoEntry: false })?.mode ?? 0o644;
+  try {
+    NodeFS.writeFileSync(fresh, text, { mode });
+    NodeFS.renameSync(fresh, path);
+  } catch (error) {
+    NodeFS.rmSync(fresh, { force: true });
+    throw error;
+  }
+}
+
 const refresh = () => run("update-desktop-database", [applications()]);
 
 export interface Entry {
@@ -56,9 +69,7 @@ export function readEntry(): Entry | null {
 
 export async function writeEntry(program: string, links: Entry["links"]): Promise<void> {
   NodeFS.mkdirSync(applications(), { recursive: true });
-  const fresh = `${entryPath()}.${process.pid}`;
-  NodeFS.writeFileSync(fresh, entryText(program, links));
-  NodeFS.renameSync(fresh, entryPath());
+  replaceText(entryPath(), entryText(program, links));
   // Without it the desktop is only slower to notice.
   await refresh();
 }
@@ -76,7 +87,7 @@ function forgetChoice(): void {
         return others.length === 0 ? "" : `${name}${others.join(";")}\n`;
       },
     );
-    if (next !== undefined && next !== text) NodeFS.writeFileSync(path, next);
+    if (next !== undefined && next !== text) replaceText(NodeFS.realpathSync(path), next);
   }
 }
 

@@ -155,15 +155,11 @@ export function cleanUp(app: App, page: StoragePage): void {
         key: "y",
         label: "Clean up",
         run: () =>
-          void app
-            .act(() => page.live().cleanUp(), { busy: `Cleaning up ${name}` })
-            .then((ok) => {
-              const last = page.live().get().lastCleanup;
-              if (ok && last)
-                app.say(
-                  `${count(last.removed, "thing")} removed, ${sizeOf(last.freed)} came free.`,
-                );
-            }),
+          void app.busy(`Cleaning up ${name}`, page.live().cleanUp()).then((done) => {
+            if (done.ok)
+              app.say(`${count(done.removed, "thing")} removed, ${sizeOf(done.freed)} came free.`);
+            else app.fail(done.message);
+          }),
       },
       { key: "n", label: "Not now", run: () => {} },
     ],

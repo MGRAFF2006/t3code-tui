@@ -36,13 +36,15 @@ export function openWhenKnown(app: App, wanted: string): void {
   if (pairing !== null) return askToPair(app, pairing);
   if (isPromptLink(wanted)) return openLinkWhenConnected(app, wanted);
   let stop = () => {};
+  const isHere = app.here();
   const look = () => {
     const row = findThread(app.overview(), wanted);
     if (!row && app.overview().freshness !== "live") return;
     // Opening it changes the overview, which would call this again without end.
     stop();
-    if (row) app.openThread(row.ref);
-    else app.fail("No connected machine has this thread. ^K finds the others.");
+    if (row) {
+      if (isHere(`“${row.title}” is here by now. ^K opens it.`)) app.openThread(row.ref);
+    } else app.fail("No connected machine has this thread. ^K finds the others.");
   };
   stop = app.client.overview.subscribe(look);
   look();
@@ -70,6 +72,7 @@ const askToPair = (app: App, address: string) =>
 /** A new thread in the project of a folder of this computer. */
 export function openFolder(app: App, folder: string): void {
   let stop = () => {};
+  const isHere = app.here();
   const look = () => {
     const { freshness, hosts, projects, threads } = app.overview();
     const local = hosts.find((host) => host.local);
@@ -83,6 +86,7 @@ export function openFolder(app: App, folder: string): void {
       },
       folder,
     );
+    if (!isHere(`^N begins a thread in ${shortFolder(folder)}.`)) return;
     if (found) return app.push(createNewThread(app, { folder, ...found }));
     app.open({
       kind: "choose",
@@ -108,10 +112,11 @@ export function openFolder(app: App, folder: string): void {
 /** The projects have to be there first, or none would have the repository. */
 function openLinkWhenConnected(app: App, link: string): void {
   let stop = () => {};
+  const isHere = app.here();
   const look = () => {
     if (app.overview().freshness !== "live") return;
     stop();
-    void openPromptLink(app, link);
+    if (isHere("The link can be opened by now. Paste it into ^K.")) void openPromptLink(app, link);
   };
   stop = app.client.overview.subscribe(look);
   look();

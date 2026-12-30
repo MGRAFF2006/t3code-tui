@@ -1,6 +1,6 @@
 /** What T3 keeps on a machine's disks, and what it cleans up. How long things are kept are settings, in "Storage". */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { Result, Signal } from "../../types.ts";
+import type { Failure, Result, Signal } from "../../types.ts";
 
 export interface StorageState {
   readonly loading: boolean;
@@ -43,8 +43,10 @@ export interface StorageState {
 }
 
 export interface Storage extends Signal<StorageState> {
-  /** Deletes what the rules in the settings allow, now. Comes back when it is done; the report is in `lastCleanup`. */
-  readonly cleanUp: () => Promise<Result>;
+  /** Deletes what the rules in the settings allow, now. Comes back when it is done, before `lastCleanup` says it too. */
+  readonly cleanUp: () => Promise<
+    { readonly ok: true; readonly removed: number; readonly freed: number } | Failure
+  >;
   /** Comes back when T3 begins with it. The machine is gone for `minutes` then. */
   readonly reclaim: () => Promise<Result>;
   readonly close: () => void;

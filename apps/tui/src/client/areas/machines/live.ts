@@ -36,6 +36,7 @@ import { commandResult, done, failure, hostProblem } from "../../errors.ts";
 import { PHASES } from "../../rows.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
+import { createWhoIs } from "../../who.ts";
 import { newestRelease } from "./releases.ts";
 import type { SshQuestions } from "./ssh.ts";
 import { createTracks, trackOf } from "./track.ts";
@@ -55,21 +56,6 @@ const systemOf = ({ os, arch }: ExecutionEnvironmentPlatform) => {
   return name === null ? null : arch === "other" ? name : `${name} ${arch}`;
 };
 
-const TRY_MS = 8_000;
-/** The machine whose T3 Code answers at an address. null when nobody does. */
-async function whoAnswers(address: string): Promise<string | null> {
-  try {
-    // oxlint-disable-next-line effecttsgo/global-fetch -- one question outside of any connection
-    const answer = await fetch(new URL("/.well-known/t3/environment", address), {
-      signal: AbortSignal.timeout(TRY_MS),
-    });
-    const said = (await answer.json()) as { readonly environmentId?: unknown };
-    return typeof said.environmentId === "string" ? said.environmentId : null;
-  } catch {
-    return null;
-  }
-}
-
 export function createMachineList(
   services: Asker,
   questions: SshQuestions,
@@ -87,6 +73,7 @@ export function createMachineList(
     execute: (input: ConnectionOnboarding.BearerConnectionUpdateInput) =>
       onboarding.pipe(Effect.flatMap((service) => service.updateBearer(input))),
   });
+  const whoIs = createWhoIs(services);
   const describeOutdated = createOutdatedServerDescriptionCommand(atoms.runtime);
   const updateOutdated = createOutdatedServerUpdateCommand(atoms.runtime);
   const cloudLink = createCloudLinkStateAtom(atoms.runtime);
@@ -392,7 +379,7 @@ export function createMachineList(
           );
         },
         changeAddress: async (environmentId, httpBaseUrl, untried = false) => {
-          const who = untried ? environmentId : await whoAnswers(httpBaseUrl);
+          const who = untried ? environmentId : ((await whoIs(httpBaseUrl))?.environmentId ?? null);
           if (who === null) return failure(`Nothing answers at ${httpBaseUrl}.`);
           if (who !== environmentId)
             return failure(`Another T3 Code answers at ${httpBaseUrl}. Add it as a machine.`);

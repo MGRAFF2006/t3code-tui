@@ -10,7 +10,7 @@ import {
 } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { act, type Asker } from "../../ask.ts";
+import { act, ask, type Asker } from "../../ask.ts";
 import { errorSentence } from "../../errors.ts";
 import * as Cause from "effect/Cause";
 import { createSignal, keep } from "../../signal.ts";
@@ -165,7 +165,7 @@ export function createStorage(services: Asker): StorageArea {
         cleanUp: async () => {
           const { cannotCleanUp } = state.get();
           if (cannotCleanUp !== null) return { ok: false, message: cannotCleanUp };
-          const cleaned = await act(
+          const cleaned = await ask(
             services,
             server.runStorageCleanup,
             environmentId,
@@ -173,7 +173,9 @@ export function createStorage(services: Asker): StorageArea {
             "T3 could not clean up.",
           );
           registry.refresh(resourcesAtom);
-          return cleaned;
+          if (!cleaned.ok) return cleaned;
+          const { removed, freed } = cleanupOf(cleaned.value);
+          return { ok: true, removed, freed };
         },
         reclaim: () =>
           act(

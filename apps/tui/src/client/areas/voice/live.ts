@@ -34,7 +34,7 @@ import {
 import {
   AuthOrchestrationOperateScope,
   AuthSettingsWriteScope,
-  sessionGrantsScope,
+  type AuthEnvironmentScope,
 } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SpeechSynthesisProvider } from "@t3tools/contracts/readAloud";
@@ -55,9 +55,9 @@ import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { Asker } from "../../ask.ts";
 import { done, errorSentence, failure, notConnected, onlyRead } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
 import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Failure, Result } from "../../types.ts";
@@ -173,15 +173,13 @@ export function createVoice(services: Asker): VoiceArea {
       let problem: string | null = null;
       let closed = false;
       let timer: ReturnType<typeof setTimeout> | null = null;
-      const may = (scope: Parameters<typeof sessionGrantsScope>[1]) => {
-        const session = AsyncResult.getOrElse(registry.get(sessionAtom), () => null);
-        return session !== null && sessionGrantsScope(session, scope);
-      };
+      const granted = () => grantedOn(atoms, (atom) => registry.get(atom), environmentId);
+      const may = (scope: AuthEnvironmentScope) => granted().may(scope);
       const show = () => {
         if (closed) return;
         const config = registry.get(configAtom);
         const host = hostLabel(environmentId);
-        const knowsRights = !AsyncResult.isInitial(registry.get(sessionAtom));
+        const { known: knowsRights } = granted();
         const before = state.get();
         const places =
           config === null || loading
@@ -216,8 +214,10 @@ export function createVoice(services: Asker): VoiceArea {
           ...(asked.catalogs.local?.models.map(({ install }) => install?.state) ?? []),
         ].some((one) => one === "downloading" || one === "verifying");
 
+      let looks = 0;
       /** Only the machine itself is asked. */
       const load = async () => {
+        const mine = (looks += 1);
         const capabilities = registry.get(configAtom)?.environment.capabilities;
         const local = capabilities?.voiceTranscription === true;
         const cloud = capabilities?.cloudVoiceTranscription === true;
@@ -227,7 +227,8 @@ export function createVoice(services: Asker): VoiceArea {
           cloud ? ask(getCloudSpeechKeys) : null,
           local || cloud ? ask((prepared) => getSpeechSynthesisModels(prepared, "local")) : null,
         ]);
-        if (closed) return;
+        // A later one knows more, also when it was faster.
+        if (closed || mine !== looks) return;
         const { local: _old, ...others } = asked.catalogs;
         const catalog = valueOf(sound);
         asked = {

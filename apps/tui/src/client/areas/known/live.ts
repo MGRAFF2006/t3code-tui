@@ -1,6 +1,5 @@
 /** Machines that are known and not used here, and how one of them is connected without a link that somebody copies. */
 import { ConnectionOnboarding } from "@t3tools/client-runtime/connection";
-import { fetchRemoteEnvironmentDescriptor } from "@t3tools/client-runtime/environment";
 import { connectLinkedEnvironment } from "@t3tools/client-runtime/linked-thread";
 import { createPeerLinkEnvironmentAtoms } from "@t3tools/client-runtime/state/peerLinks";
 import { createRuntimeCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -8,12 +7,12 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
 import type { PeerLinkClientPairingResult } from "@t3tools/contracts/peerLink";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { askQuery, type Asker } from "../../ask.ts";
 import { commandResult, failure } from "../../errors.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
+import { type Answer, createWhoIs } from "../../who.ts";
 import { SshFinder } from "../machines/ssh.ts";
 import { parseSshTarget } from "../machines/target.ts";
 import type { SshHost } from "../machines/types.ts";
@@ -30,18 +29,10 @@ import type {
   SetupFailure,
   SetupFailureKind,
 } from "./types.ts";
-import {
-  type Answer,
-  addressesOf,
-  hostsOf,
-  versions,
-  whyNoPairing,
-  whyUnsupported,
-} from "./words.ts";
+import { addressesOf, hostsOf, versions, whyNoPairing, whyUnsupported } from "./words.ts";
 
 /** A failure can hold what was typed or a one-time code. */
 const QUIET = { reportFailure: false, reportDefect: false } as const;
-const PROBE_MS = 3_000;
 /** Whether others in the network could read along: 0 or 1, to sort by. */
 const inClear = (address: string) =>
   Number(
@@ -71,21 +62,7 @@ export function createKnown(
     execute: (input: ConnectionOnboarding.SshConnectionInput) =>
       onboarding.pipe(Effect.flatMap((service) => service.registerSsh(input))),
   });
-  /** Only a question that everybody may ask. Nothing secret goes to an address before it answered this. */
-  const ask = createRuntimeCommand(atoms.runtime, {
-    label: "tui:who-is-there",
-    execute: (httpBaseUrl: string) =>
-      fetchRemoteEnvironmentDescriptor({ httpBaseUrl }).pipe(
-        Effect.timeoutOption(PROBE_MS),
-        Effect.map(
-          Option.map(({ environmentId, label, orchestrationProtocolVersion }): Answer => ({
-            environmentId,
-            label,
-            protocol: orchestrationProtocolVersion ?? 1,
-          })),
-        ),
-      ),
-  });
+  const whoIs = createWhoIs(services);
   const look = createRuntimeCommand(atoms.runtime, {
     label: "tui:ssh-look",
     execute: Effect.fn("TuiKnown.look")(function* (typed: DesktopSshEnvironmentTarget) {
@@ -121,10 +98,6 @@ export function createKnown(
     }) => SshFinder.pipe(Effect.flatMap((finder) => finder.allowStart(target, version))),
   });
 
-  const whoIs = async (address: string): Promise<Answer | null> => {
-    const answer = await runAtomCommand(registry, ask, address, QUIET);
-    return answer._tag === "Success" ? Option.getOrNull(answer.value) : null;
-  };
   const savedAtom = Atom.make((get): ReadonlyArray<SavedMachine> => {
     const { entries } = get(atoms.catalog.catalogValueAtom);
     return [...entries].map(([environmentId, entry]) => ({

@@ -36,7 +36,7 @@ import * as Schema from "effect/Schema";
 import type * as Path from "effect/Path";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import serverPackage from "../../../../../server/package.json" with { type: "json" };
-import { readText, writeText } from "../../files.ts";
+import { readText, textRecord, writeText } from "../../files.ts";
 import { offerFor, readRemote, type Remote } from "../known/remote.ts";
 import { SshFinder, type SshQuestions } from "./ssh.ts";
 import { startProblem } from "./ssh-reason.ts";
@@ -65,29 +65,6 @@ const runner = Effect.map(Allowed, ({ start }): RemoteT3RunnerOptions => {
 
 const keyOf = ({ alias, hostname, username, port }: DesktopSshEnvironmentTarget) =>
   `${username ?? ""}@${alias || hostname}:${port ?? ""}`;
-
-/** Machines where a person said yes to starting T3 Code. It is started again when this client comes back later. */
-function createStarts(folder: string) {
-  const path = NodePath.join(folder, "ssh-starts.json");
-  const read = (): Readonly<Record<string, string>> => {
-    try {
-      const all: unknown = JSON.parse(readText(path) ?? "{}");
-      return typeof all === "object" && all !== null ? (all as Record<string, string>) : {};
-    } catch {
-      return {};
-    }
-  };
-  return {
-    of: (key: string): string | null => {
-      const version = Object.hasOwn(read(), key) ? read()[key] : undefined;
-      return typeof version === "string" ? version : null;
-    },
-    set: (key: string, version: string | null) => {
-      const { [key]: _before, ...others } = read();
-      writeText(path, JSON.stringify(version === null ? others : { ...others, [key]: version }));
-    },
-  };
-}
 
 const isRefusedPrompt = Schema.is(SshPasswordPromptError);
 const cannotPrepare = (cause: unknown) => {
@@ -123,7 +100,8 @@ const doesNotRun = (target: DesktopSshEnvironmentTarget) =>
   });
 
 const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
-  const starts = createStarts(folder);
+  /** Machines where a person said yes to starting this version of T3 Code. It is started again when this client comes back. */
+  const starts = textRecord(NodePath.join(folder, "ssh-starts.json"));
   const seen = new Map<string, Remote>();
   const manager = yield* SshEnvironmentManager;
   const context = yield* Effect.context<Needs>();
@@ -155,7 +133,7 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
     }
     const remote = seen.get(key);
     if (remote?.state !== "idle") return yield* cannotPrepare(looked.failure);
-    const version = starts.of(key);
+    const version = starts.all()[key] ?? null;
     if (version === null) return yield* doesNotRun(target);
     const offer = offerFor(remote, version);
     // The yes was for another one. This one would have to be downloaded, so it is asked again.
@@ -253,7 +231,7 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
       yield* manager.finishTunnelClaim(claim, false);
     }, Effect.provide(context)),
     allowStart: Effect.fn("TuiSsh.allowStart")(function* (target, version) {
-      const before = starts.of(keyOf(target));
+      const before = starts.all()[keyOf(target)] ?? null;
       yield* Effect.try({
         try: () => starts.set(keyOf(target), version),
         catch: () =>

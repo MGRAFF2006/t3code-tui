@@ -10,6 +10,7 @@ import type {
 import { PREVIEW_VIEWPORT_PRESETS, resolvePreviewViewport } from "@t3tools/shared/previewViewport";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, askQuery, type Asker } from "../../ask.ts";
+import type { Result } from "../../types.ts";
 import { done, failure, notConnected } from "../../errors.ts";
 import { createSignal, keep } from "../../signal.ts";
 import { type Driver, pictureOf, takeTab } from "./drive.ts";
@@ -100,6 +101,7 @@ export function createPreviews(services: Asker): PreviewArea {
       let closed = false;
 
       const held = new Map<string, Driver>();
+      const taking = new Map<string, Promise<Result>>();
       const adjust = (
         tabId: string,
         change: {
@@ -236,6 +238,7 @@ export function createPreviews(services: Asker): PreviewArea {
           ),
         picture: (tabId) => pictureOf(services, target(tabId)),
         hold: async (tabId, wanted) => {
+          if (!wanted) await taking.get(tabId);
           const mine = held.get(tabId);
           if (!wanted) {
             mine?.stop();
@@ -244,15 +247,21 @@ export function createPreviews(services: Asker): PreviewArea {
             return done;
           }
           if (mine) return done;
-          const taken = await takeTab(services, target(tabId), () => {
-            held.delete(tabId);
+          const take = async (): Promise<Result> => {
+            const taken = await takeTab(services, target(tabId), () => {
+              held.delete(tabId);
+              show();
+            });
+            if (!taken.ok) return taken;
+            if (closed) taken.driver.stop();
+            else held.set(tabId, taken.driver);
             show();
-          });
-          if (!taken.ok) return taken;
-          if (closed) taken.driver.stop();
-          else held.set(tabId, taken.driver);
-          show();
-          return done;
+            return done;
+          };
+          // A second press while it is on its way is the same wish.
+          const now = taking.get(tabId) ?? take().finally(() => taking.delete(tabId));
+          taking.set(tabId, now);
+          return now;
         },
         open: async (url, profileId) => {
           const wanted =

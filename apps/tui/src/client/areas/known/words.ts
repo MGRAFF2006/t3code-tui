@@ -12,14 +12,8 @@ import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
 import type { PeerLinkClientPairingResult } from "@t3tools/contracts/peerLink";
 import * as Option from "effect/Option";
 import { errorSentence } from "../../errors.ts";
+import type { Answer } from "../../who.ts";
 import type { SetupFailure, SetupFailureKind } from "./types.ts";
-
-/** Who answers at an address. */
-export interface Answer {
-  readonly environmentId: string;
-  readonly label: string;
-  readonly protocol: number;
-}
 
 export const versions = (
   name: string,

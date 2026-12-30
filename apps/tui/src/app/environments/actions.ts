@@ -5,7 +5,8 @@ import type { Action, App } from "../types.ts";
 import { handOffActions } from "./hand-off.ts";
 import { openAccess } from "./access.ts";
 import { openLinks } from "./links.ts";
-import { addRoute, forget, openDiagnosis, turn, update } from "./machine.ts";
+import { addRoute, forget, openDiagnosis, turn } from "./machine.ts";
+import { update } from "./update.ts";
 import { openAnyPorts, openPorts } from "./ports.ts";
 import { createEnvironments, type EnvironmentPage } from "./page.ts";
 

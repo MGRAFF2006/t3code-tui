@@ -3,8 +3,10 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
-import { act, type Asker } from "./ask.ts";
-import { failure } from "./errors.ts";
+import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
+import * as Equal from "effect/Equal";
+import { ask, type Asker } from "./ask.ts";
+import { done, failure } from "./errors.ts";
 import type { Result } from "./types.ts";
 
 const CATCH_UP_MS = 3_000;
@@ -32,6 +34,7 @@ export function createWrites(services: Asker, environmentId: EnvironmentId, fall
     });
   let last: Promise<unknown> = Promise.resolve();
   return {
+    caughtUp,
     inOrder: (
       /** Why it cannot be done now. */
       blocked: (config: ServerConfig) => string | null,
@@ -48,12 +51,19 @@ export function createWrites(services: Asker, environmentId: EnvironmentId, fall
     },
     write: async (
       patch: ServerSettingsPatch,
-      isThere: (config: ServerConfig) => boolean,
+      /** Whether it arrived. Left out: the settings are those of the answer, or the change would do nothing any more. */
+      isThere?: (config: ServerConfig) => boolean,
     ): Promise<Result> => {
       const { updateSettings } = atoms.server;
-      const result = await act(services, updateSettings, environmentId, { patch }, fallback);
-      if (result.ok) await caughtUp(isThere);
-      return result;
+      const result = await ask(services, updateSettings, environmentId, { patch }, fallback);
+      if (!result.ok) return result;
+      await caughtUp(
+        isThere ??
+          (({ settings }) =>
+            Equal.equals(settings, result.value) ||
+            Equal.equals(applyServerSettingsPatch(settings, patch), settings)),
+      );
+      return done;
     },
   };
 }

@@ -19,11 +19,7 @@ import {
   createEnvironmentRpcQueryAtomFamily,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
-  sessionGrantsScope,
-} from "@t3tools/contracts/auth";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
 import type { ServerConfig } from "@t3tools/contracts/server";
@@ -36,6 +32,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { ask, type Asker } from "../../ask.ts";
 import { done, errorSentence, failure, onlyRead } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
 import { createWrites } from "../../ordered-writes.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
@@ -113,8 +110,8 @@ export function createForges(services: Asker): ForgeArea {
     Atom.make((get): ForgesState => {
       const nothing = { loading: true, problem: null, locked: null, forges: [] };
       const config = get(atoms.server.configValueAtom(environmentId));
-      const session = get(atoms.session.sessionStateAtom(environmentId));
-      if (config === null || AsyncResult.isInitial(session)) return nothing;
+      const { known: isKnown, may } = grantedOn(atoms, get, environmentId);
+      if (config === null || !isKnown) return nothing;
       const answer = get(discoveryOf(environmentId));
       const found = AsyncResult.getOrElse(answer, () => null);
       if (found === null)
@@ -129,9 +126,6 @@ export function createForges(services: Asker): ForgeArea {
               ),
             }
           : nothing;
-      const known = AsyncResult.getOrElse(session, () => null);
-      const may = (scope: Parameters<typeof sessionGrantsScope>[1]) =>
-        known !== null && sessionGrantsScope(known, scope);
       return {
         loading: false,
         problem: null,

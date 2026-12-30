@@ -4,7 +4,7 @@ import { isStaleProcessSignalMessage } from "@t3tools/client-runtime/process-sig
 import {
   AuthDiagnosticsReadScope,
   AuthEnvironmentMaintainScope,
-  sessionGrantsScope,
+  type AuthEnvironmentScope,
 } from "@t3tools/contracts/auth";
 import type { HostResourcesSnapshot } from "@t3tools/contracts/resourceTelemetry";
 import type {
@@ -15,6 +15,7 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ask, askQuery, type Asker } from "../../ask.ts";
 import { done, failure } from "../../errors.ts";
+import { grantedOn } from "../../granted.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
 import { reportOf } from "./report.ts";
@@ -135,10 +136,8 @@ export function createDiagnostics(services: Asker): DiagnosticsArea {
           registry.get(atoms.session.sessionStateAtom(environmentId)),
           () => null,
         );
-      const may = (scope: Parameters<typeof sessionGrantsScope>[1]) => {
-        const known = session();
-        return known !== null && sessionGrantsScope(known, scope);
-      };
+      const may = (scope: AuthEnvironmentScope) =>
+        grantedOn(atoms, (atom) => registry.get(atom), environmentId).may(scope);
 
       const watch = async (): Promise<void> => {
         const [host, processes] = await Promise.all([
