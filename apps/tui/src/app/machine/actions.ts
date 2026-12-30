@@ -54,6 +54,7 @@ export const machineActions: ReadonlyArray<Action> = needing(
       id: "machine.switch",
       name: "The same of another machine",
       keys: ["o"],
+      asksAtOnce: true,
       where: ["machine"],
       on: "diagnostics",
       hint: "machine",

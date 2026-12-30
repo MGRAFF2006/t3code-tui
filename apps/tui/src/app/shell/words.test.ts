@@ -167,6 +167,28 @@ describe("a word", () => {
     expect(draft()).toBe("now it works");
   });
 
+  it.each([
+    ["now it works", 350],
+    ["kannst du das", 200],
+    ["kannst du das", 390],
+  ])("keeps all letters of %s at %s ms", async (sentence, pace) => {
+    const { test, draft } = await reading();
+    for (const letter of sentence) {
+      burst(test, letter);
+      await test.pass(pace);
+    }
+    await test.play("<tab>");
+    expect(draft()).toBe(sentence);
+  });
+
+  it("does nothing with Enter right behind m", async () => {
+    const { test } = await reading();
+    burst(test, "m<enter>");
+    await test.pass(WAIT_MS);
+    expect(test.app.isFree()).toBe(true);
+    expect(test.screen.text()).toContain(NOTHING);
+  });
+
   it("is dropped by any other key, and ^C only drops it", async () => {
     const { test, draft } = await reading();
     burst(test, "Scoreboard<ctrl+c>");

@@ -27,6 +27,7 @@ export const forgeActions: ReadonlyArray<Action> = [
   {
     id: "forge.views",
     keys: ["o"],
+    asksAtOnce: true,
     where: ["pulls:list", "issues:list"],
     hint: "other views",
     help: "open, yours, merged, saved views",

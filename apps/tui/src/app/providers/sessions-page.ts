@@ -199,6 +199,7 @@ export const sessionActions: ReadonlyArray<Action> = [
     id: "sessions.project",
     name: "Sessions for another project",
     keys: ["o"],
+    asksAtOnce: true,
     where: WHERE,
     on: "agent-session",
     hint: "project",

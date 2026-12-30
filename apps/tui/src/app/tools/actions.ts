@@ -82,6 +82,7 @@ export const toolActions: ReadonlyArray<Action> = [
     name: "Tools of something else",
     terms: ["project", "machine"],
     keys: ["o"],
+    asksAtOnce: true,
     where: WHERE,
     on: "tools",
     hint: "project",

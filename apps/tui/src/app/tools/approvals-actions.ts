@@ -39,6 +39,7 @@ export const approvalActions: ReadonlyArray<Action> = [
     id: "approvals.host",
     name: "Of another machine",
     keys: ["o"],
+    asksAtOnce: true,
     where: WHERE,
     on: "approvals",
     hint: "machine",

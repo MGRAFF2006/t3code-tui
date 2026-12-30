@@ -93,12 +93,15 @@ export function createWords(host: {
       },
     });
   };
-  const start = (text: string) => {
-    const now = clock.now();
-    const isOne = now - before.at < WAIT_MS;
-    const page = app.page();
-    words = { text: `${isOne ? before.text : ""}${text}`, at: now, page, isLate: false };
+  /** With the letters that came quickly before it and only moved: "k" of "kannst du". */
+  const withBefore = (event: KeyEvent): string => {
+    const isOne = clock.now() - before.at < WAIT_MS;
+    const text = `${isOne ? before.text : ""}${textOf(event)}`;
     before = { text: "", at: -Infinity };
+    return text;
+  };
+  const start = (text: string) => {
+    words = { text, at: clock.now(), page: app.page(), isLate: false };
     show();
   };
   const drop = () => {
@@ -192,7 +195,7 @@ export function createWords(host: {
         else held = null;
         redraw();
       });
-      held = { name: nameOf(event), text: textOf(event), page: app.page(), run, asks, stop };
+      held = { name: nameOf(event), text: withBefore(event), page: app.page(), run, asks, stop };
       redraw();
     },
     acted: (event) => {
@@ -200,7 +203,7 @@ export function createWords(host: {
       const isOne = types(event) && now - before.at < WAIT_MS;
       before = { text: `${isOne ? before.text : ""}${types(event) ? textOf(event) : ""}`, at: now };
     },
-    begin: (event) => start(textOf(event)),
+    begin: (event) => start(withBefore(event)),
     passed: (event, isCommand) => {
       last = { at: clock.now(), page: app.page(), isCommand: isCommand && types(event) };
     },

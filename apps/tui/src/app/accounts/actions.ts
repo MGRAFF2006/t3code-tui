@@ -36,6 +36,7 @@ export const accountActions: ReadonlyArray<Action> = [
     name: "Code and issues of something else",
     terms: ["project", "machine"],
     keys: ["o"],
+    asksAtOnce: true,
     where: WHERE,
     on: "accounts",
     hint: "project, machine",

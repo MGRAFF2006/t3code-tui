@@ -52,6 +52,7 @@ export const earlierActions: ReadonlyArray<Action> = [
     id: "earlier.host",
     name: "Earlier sessions of another machine",
     keys: ["o"],
+    asksAtOnce: true,
     where: WHERE,
     hint: "machine",
     help: "another machine",

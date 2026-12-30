@@ -158,6 +158,7 @@ export const diffActions: ReadonlyArray<Action> = [
     name: "Show other changes",
     terms: ["turn", "uncommitted", "branch", "commit", "compare", "repository"],
     keys: ["o"],
+    asksAtOnce: true,
     where: READ,
     on: "diff",
     hint: "other changes",

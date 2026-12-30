@@ -34,6 +34,7 @@ export const usageActions: ReadonlyArray<Action> = [
     name: "Usage of another period",
     terms: ["day", "week", "month"],
     keys: ["o"],
+    asksAtOnce: true,
     where: ["usage"],
     on: "usage",
     hint: "period",

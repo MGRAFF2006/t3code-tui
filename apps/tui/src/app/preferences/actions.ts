@@ -80,6 +80,7 @@ export const settingsActions: ReadonlyArray<Action> = [
     name: "Settings for something else",
     terms: ["machine", "project", "scope"],
     keys: ["o"],
+    asksAtOnce: true,
     where: SETTINGS,
     on: "setting",
     hint: "for what",
