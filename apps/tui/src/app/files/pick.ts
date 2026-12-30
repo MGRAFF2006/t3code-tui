@@ -193,6 +193,7 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
     return (inside.answer?.matches ?? []).map(({ path, line, text }, index) => ({
       key: `${path}:${line}:${index}`,
       title: text.trim().slice(0, 300) || " ",
+      note: folderOf(path).slice(0, -1),
       right: `${path.slice(folderOf(path).length)}:${line}`,
       run: () => void openFile(app, ref, { path, line, find: typed }),
     }));
