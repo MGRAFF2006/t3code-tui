@@ -55,6 +55,7 @@ import { createSimulation, fail, type SimulationControls } from "./fake-simulate
 import { FakeThread } from "./fake-thread.ts";
 import { createSignal } from "./signal.ts";
 import type {
+  ChildRequest,
   NewThreadDefaults,
   Host,
   Overview,
@@ -86,6 +87,8 @@ export interface FakeControls
   /** Ends the turn that runs, or a new one, with an error of the provider. */
   readonly failTurn: (ref: ThreadRef) => void;
   readonly suggestPrompt: (ref: ThreadRef, text: string | null) => void;
+  /** Its subagents wait for the person. A side chat of the fake that asks shows up by itself. */
+  readonly childrenAsk: (ref: ThreadRef, requests: ReadonlyArray<ChildRequest>) => void;
   readonly setGoal: (ref: ThreadRef, goal: Goal | null) => void;
   readonly printInTerminal: FakeTerminals["print"];
   /** Steps on a timer until the returned function is called. */
@@ -217,12 +220,35 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...patch,
     };
     for (const listener of entry.changed) listener();
+    if (entry.parent) {
+      const { environmentId, threadId } = entry.parent.ref;
+      for (const listener of entries.get(`${environmentId}:${threadId}`)?.changed ?? []) listener();
+    }
     publish();
   }
 
   let links: ReturnType<FakeWorld["links"]> = { linkPull: () => null, linkIssue: () => null };
   let setups: ReturnType<FakeWorld["setups"]> = "skip";
   const world: FakeWorld = {
+    childRequests: (entry) => [
+      ...[...entries.values()].flatMap((child): ReadonlyArray<ChildRequest> => {
+        if (child.parent?.ref.threadId !== entry.row.ref.threadId) return [];
+        const [request] = threadControls(child.thread.projection).requests;
+        return request
+          ? [
+              {
+                ref: child.row.ref,
+                name: child.row.title,
+                kind:
+                  request.kind === "approval" || request.kind === "question"
+                    ? request.kind
+                    : "secret",
+              },
+            ]
+          : [];
+      }),
+      ...(entry.childRequests ?? []),
+    ],
     setups: () => setups,
     links: () => links,
     simulation,
@@ -672,6 +698,10 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       suggestPrompt: (ref, text) =>
         during(ref, (entry) => {
           entry.suggestedPrompt = text;
+        }),
+      childrenAsk: (ref, requests) =>
+        during(ref, (entry) => {
+          entry.childRequests = requests;
         }),
       setGoal: (ref, goal) =>
         during(ref, (entry) => {

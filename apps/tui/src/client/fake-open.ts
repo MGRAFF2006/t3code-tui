@@ -17,6 +17,7 @@ import { attachmentsOf, createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
 import { createSignal, type Source } from "./signal.ts";
 import type {
+  ChildRequest,
   Attachment,
   AttachmentSource,
   Delivery,
@@ -55,6 +56,8 @@ export interface Entry extends FakeEntry {
   suggestedPrompt?: string | null;
   goal?: Goal | null;
   offers?: FakeOffers;
+  /** Asked by agents whose thread the fake does not have. */
+  childRequests?: ReadonlyArray<ChildRequest>;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -135,6 +138,7 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
 
 /** What threads of the fake share. */
 export interface FakeWorld {
+  readonly childRequests: (entry: Entry) => ReadonlyArray<ChildRequest>;
   readonly simulation: Simulation;
   readonly freshness: () => Freshness;
   readonly update: (entry: Entry, patch?: Partial<ThreadRow>) => void;
@@ -312,6 +316,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       seenAt: entry.seenAt,
       ...controls,
       requests: requests(),
+      childRequests: world.childRequests(entry),
       // The fake has no provider session, so T3's rules cannot tell what it could steer.
       deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
       settings: {

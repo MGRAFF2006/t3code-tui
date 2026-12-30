@@ -36,6 +36,7 @@ import { detailText } from "./detail.ts";
 import { commandResult, done, failure } from "./errors.ts";
 import { createEntries } from "./entries.ts";
 import { createFeed } from "./feed.ts";
+import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import { modelLabel } from "./models.ts";
 import type { Outbox } from "./outbox.ts";
 import { backgroundOf, mergeTargetOf, parentOf } from "./relatives.ts";
@@ -43,7 +44,7 @@ import { wokeAt } from "./rows.ts";
 import type { Sender } from "./send.ts";
 import type { Uploads } from "./uploads.ts";
 import { createSignal, keep } from "./signal.ts";
-import type { ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
+import type { ChildRequest, ModelChoice, OpenThread, Signal, ThreadRef } from "./types.ts";
 import { liveRunsOf, threadControls } from "./view.ts";
 import type { LiveThread } from "./worker/protocol.ts";
 
@@ -126,6 +127,40 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
   const shellAtom = atoms.threadShells.threadShellAtom(ref);
   const phaseAtom = atoms.presentations.connectionPhaseAtom(environmentId);
   const providersAtom = atoms.server.providersValueAtom(environmentId);
+  const childInputsAtom = atoms.threadShells.childThreadInputsAtom(ref);
+  const children = () =>
+    registry.get(childInputsAtom).map((child): ChildRequest => {
+      const childRef = { environmentId: child.environmentId, threadId: child.id };
+      // The shared list keeps an old shell while only the kind of its request changed.
+      const now = registry.get(atoms.threadShells.threadShellAtom(childRef)) ?? child;
+      return {
+        ref: childRef,
+        name: formatSubagentDisplayTitle(now.title),
+        kind: now.hasPendingApprovals
+          ? "approval"
+          : now.source.pendingRuntimeRequest?.userOnly === true
+            ? "secret"
+            : "question",
+      };
+    });
+  /** Keeps those children loaded while this thread is open. */
+  const warmed = new Map<string, () => void>();
+  const warm = () => {
+    const wanted = new Map(
+      registry
+        .get(childInputsAtom)
+        .map((child) => [
+          `${child.environmentId}:${child.id}`,
+          atoms.threads.stateAtom(child.environmentId, child.id),
+        ]),
+    );
+    for (const [key, stop] of warmed)
+      if (!wanted.has(key)) {
+        stop();
+        warmed.delete(key);
+      }
+    for (const [key, atom] of wanted) if (!warmed.has(key)) warmed.set(key, registry.mount(atom));
+  };
   let loadingEarlier = false;
   /** A model of another provider replaces the running session, so it waits for the next message. */
   let pickedModel: ModelSelection | null = null;
@@ -239,6 +274,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       upTo: live && data ? newestTime(data) : 0,
       seenAt,
       ...controls,
+      childRequests: children(),
       settings: {
         model: model ?? ({ instanceId: "", model: "" } as unknown as ModelSelection),
         modelLabel: model ? modelLabel(providers, model) : "",
@@ -320,6 +356,18 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     registry.subscribe(atoms.session.preparedConnectionValueAtom(environmentId), changed),
     registry.subscribe(shellAtom, changed),
     registry.subscribe(phaseAtom, changed),
+    registry.subscribe(
+      childInputsAtom,
+      () => {
+        queueMicrotask(warm);
+        changed();
+      },
+      { immediate: true },
+    ),
+    () => {
+      for (const stop of warmed.values()) stop();
+      warmed.clear();
+    },
     registry.subscribe(providersAtom, changed),
     outbox.subscribe(() => {
       attach();

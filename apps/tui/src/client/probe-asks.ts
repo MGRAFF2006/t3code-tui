@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { fakePicture } from "./areas/attachments/fake.ts";
 import { readReferences } from "./areas/suggest/references.ts";
-import { messages, ofKind, report, start, until } from "./probe-tools.ts";
+import { messages, ofKind, report, start, pause, until } from "./probe-tools.ts";
 import type { T3Client, ThreadHandle } from "./types.ts";
 
 const said = (value: object) => ("message" in value ? String(value.message) : "");
@@ -287,4 +287,99 @@ async function undo(client: T3Client) {
   opened.close();
 }
 
-export const asks = { undo, defaults, box, secrets, turns };
+/** A subagent that waits is known to its parent, and a plan carried out in the same thread ends Plan mode. */
+async function children(client: T3Client) {
+  const project = client.overview.get().projects.find(({ scratch }) => !scratch)!;
+  const begin = async (model: string, text: string) => {
+    const started = await client.startThread({
+      environmentId: project.environmentId,
+      projectId: project.id,
+      text,
+      model: { instanceId: ProviderInstanceId.make("tuiReplay"), model },
+      workspace: { kind: "project" },
+      runtimeMode: "approval-required",
+    });
+    if (!started.ok) throw new Error(started.message);
+    return client.open(started.ref);
+  };
+  const parent = await begin("agents", "Two of you, please.");
+  // Starting agents may need a yes of its own.
+  const yes = parent.subscribe(() => {
+    for (const request of parent.get().requests)
+      if (request.kind === "approval") void parent.decide(request.id, "accept");
+  });
+  report(
+    "the parent knows which child asks",
+    await until(parent, ({ childRequests }) => childRequests.length > 0, 60_000),
+    parent.get().childRequests,
+  );
+  yes();
+  const asks = parent.get().childRequests[0];
+  if (asks) {
+    const begun = performance.now();
+    const child = client.open(asks.ref);
+    const there = await until(child, ({ requests }) => requests.length > 0, 10_000);
+    report("its request is there at once", there && performance.now() - begun < 500, {
+      ms: Math.round(performance.now() - begun),
+      kind: child.get().requests[0]?.kind,
+      said: asks.kind,
+    });
+    while (child.get().requests[0]?.kind === "approval") {
+      const { id } = child.get().requests[0]!;
+      await child.decide(id, "accept");
+      await until(child, ({ requests }) => requests[0]?.id !== id);
+      await pause(800);
+    }
+    report(
+      "answered, the parent knows",
+      await until(
+        parent,
+        ({ childRequests }) => childRequests.every(({ kind }) => kind !== "approval"),
+        20_000,
+      ),
+      parent.get().childRequests,
+    );
+    child.close();
+  }
+  await parent.interrupt();
+  parent.close();
+
+  const planning = await begin("plan", "Make a plan.");
+  await until(
+    planning,
+    ({ running, entries }) => !running && entries.some(({ kind }) => kind === "plan"),
+    40_000,
+  );
+  const mode = await planning.setInteractionMode("plan");
+  report(
+    "in Plan mode",
+    mode.ok && (await until(planning, ({ settings }) => settings.interactionMode === "plan")),
+  );
+  const plan = planning.get().entries.find((entry) => entry.kind === "plan");
+  if (plan?.kind === "plan") {
+    const done = await planning.implementPlan(plan.planId, "here");
+    report("carried out in the same thread", done.ok, done);
+    report(
+      "which leaves Plan mode",
+      await until(planning, ({ settings }) => settings.interactionMode === "default"),
+    );
+    await until(planning, ({ running }) => !running, 40_000);
+    await pause(1_000);
+    report("and stays out of it", planning.get().settings.interactionMode === "default");
+  } else
+    report(
+      "a plan",
+      false,
+      planning.get().entries.map(({ kind }) => kind),
+    );
+  planning.close();
+}
+
+export const asks = {
+  children,
+  undo,
+  defaults,
+  box,
+  secrets,
+  turns,
+};

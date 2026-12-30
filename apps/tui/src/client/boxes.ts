@@ -62,6 +62,7 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   runningSince: row?.runningSince ?? null,
   running: row?.status === "working",
   requests: [],
+  childRequests: [],
   queuePaused: false,
   resumable: null,
   background: [],

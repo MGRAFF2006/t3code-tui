@@ -223,6 +223,13 @@ export interface Draft extends Signal<string> {
   detach(id: string): void;
 }
 
+export interface ChildRequest {
+  readonly ref: ThreadRef;
+  readonly name: string;
+  /** `secret` for what only the person may answer, such as a password or a link to another machine. */
+  readonly kind: "approval" | "question" | "secret";
+}
+
 export interface OpenThread {
   readonly ref: ThreadRef;
   readonly title: string;
@@ -241,6 +248,11 @@ export interface OpenThread {
   /** When the current work started. */
   readonly runningSince: number | null;
   readonly requests: ReadonlyArray<Request>;
+  /**
+   * Subagents and side chats of this thread, at any depth, that wait for the person. They are loaded ahead, so `open`
+   * of one shows its requests at once.
+   */
+  readonly childRequests: ReadonlyArray<ChildRequest>;
   /** After Stop the queue waits until the person resumes it. */
   readonly queuePaused: boolean;
   /** Set after a stop or a usage limit: what `resume` goes on with, the interrupted turn or only the queue. */
