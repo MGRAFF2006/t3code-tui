@@ -61,3 +61,24 @@ it("leaves a result unread that arrived after the last drawn state", () => {
   handle.seen(handle.get().upTo);
   expect(row()?.unread).toBe(false);
 });
+
+it("lets a guest's message through only when the person sends it, and ends the older link", async () => {
+  const client = createFakeClient();
+  const thread = open(client, "Add keyboard control");
+  const { ref } = thread.get();
+  const first = await client.shareThread(ref);
+  const second = await client.shareThread(ref);
+  expect(first.ok && second.ok && first.url !== second.url).toBe(true);
+  expect((await client.sharedThreads()).shares).toHaveLength(1);
+  client.fake.guestWrites(ref, "Ada", "What about penalties?");
+  expect(await client.canShare(ref)).toMatchObject({ missing: "waiting messages" });
+  const asked = thread.get().guests![0]!;
+  expect(asked).toMatchObject({ name: "Ada", text: "What about penalties?" });
+  const before = JSON.stringify(thread.get().entries);
+  expect(before).not.toContain("What about penalties?");
+  expect((await thread.sendGuest(asked.id)).ok).toBe(true);
+  expect(thread.get().guests).toEqual([]);
+  expect((await thread.dismissGuest(asked.id)).ok).toBe(false);
+  await client.stopSharing(ref, thread.get().share!.id);
+  expect(thread.get().share).toBeNull();
+});

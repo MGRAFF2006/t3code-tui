@@ -32,6 +32,8 @@ import type { Atoms } from "./atoms.ts";
 import { toolImages } from "./areas/attachments/live.ts";
 import { handOffOf, offersOf } from "./areas/links/view.ts";
 import { askActions } from "./areas/asks/live.ts";
+import { guestActions } from "./areas/guests/live.ts";
+import { shareOf, waitingGuests } from "./areas/guests/view.ts";
 import { failedMessage, watchNext } from "./areas/next/live.ts";
 import type { AttachmentFiles } from "./attachments.ts";
 import { watchSetup } from "./areas/setup/live.ts";
@@ -278,6 +280,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
       seenAt,
       ...controls,
       childRequests: children(),
+      guests: waitingGuests(data?.thread ?? null),
+      share: shareOf(data?.thread ?? null),
       settings: {
         model: model ?? ({ instanceId: "", model: "" } as unknown as ModelSelection),
         modelLabel: model ? modelLabel(providers, model) : "",
@@ -518,6 +522,7 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
     },
     ...setup.actions,
     ...askActions(services, ref, projection),
+    ...guestActions(services, ref, projection),
     dismissSuggestedPrompt: () => ahead.dismiss(projection()),
     ...threadActions(services, core),
     ...historyActions(services, core),

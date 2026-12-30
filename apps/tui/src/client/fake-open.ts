@@ -1,5 +1,7 @@
 /** One open thread of the fake. */
 import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
+import { answerFakeGuest } from "./areas/guests/fake.ts";
+import { shareOf, waitingGuests } from "./areas/guests/view.ts";
 import { fakeHistory } from "./areas/rewind/fake.ts";
 import { fakePicture, fakeUploads, keepFakeBytes } from "./areas/attachments/fake.ts";
 import { failedMessage } from "./areas/next/live.ts";
@@ -317,6 +319,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       ...controls,
       requests: requests(),
       childRequests: world.childRequests(entry),
+      guests: waitingGuests(thread.projection.thread),
+      share: shareOf(thread.projection.thread),
       // The fake has no provider session, so T3's rules cannot tell what it could steer.
       deliveries: controls.running ? ["send", "steer", "queue", "restart"] : ["send"],
       settings: {
@@ -574,6 +578,19 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         if (requests().find((request) => request.id === id)?.kind !== "feedback")
           return fail("This is already answered.");
         thread.endRequest(id, answer === "decline" ? "declined" : "sent");
+      }),
+    sendGuest: (id) =>
+      act("sendGuest", () => {
+        const message = answerFakeGuest(thread, id, "sent");
+        if (message === null) return fail("This message was answered already.");
+        const waits = thread.run !== undefined;
+        thread.ask(message.text, { queued: waits });
+        if (!waits) thread.say("", { streaming: true });
+      }),
+    dismissGuest: (id) =>
+      act("dismissGuest", () => {
+        if (answerFakeGuest(thread, id, "dismissed") === null)
+          return fail("This message was answered already.");
       }),
     retryTurn: async () => {
       const last = failedMessage(thread.projection);

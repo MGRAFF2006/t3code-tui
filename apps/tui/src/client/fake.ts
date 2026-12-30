@@ -24,6 +24,7 @@ import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
 import { fakeDevices } from "./areas/devices/fake.ts";
 import { fakeDiagnostics } from "./areas/diagnostics/fake.ts";
+import { fakeGuests, type GuestControls } from "./areas/guests/fake.ts";
 import { fakeLinked } from "./areas/linked/fake.ts";
 import { fakePlacement } from "./areas/placement/fake.ts";
 import { fakePreviews } from "./areas/previews/fake.ts";
@@ -80,7 +81,7 @@ import { threadControls } from "./view.ts";
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 
 export interface FakeControls
-  extends SimulationControls, ProviderControls, MachineControls, LinkControls {
+  extends SimulationControls, ProviderControls, MachineControls, LinkControls, GuestControls {
   /**
    * Every working thread gets one more word group. After the last one the turn ends, in plan mode with a plan. A message
    * that speaks of a "picture" lets the agent open one first.
@@ -148,6 +149,16 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       return entry.offers;
     },
   );
+  const guests = fakeGuests(simulation, {
+    now: FAKE_NOW,
+    hosts: () => overview.get().hosts,
+    threads: () =>
+      [...entries.values()].map(({ row, thread }) => ({ ref: row.ref, title: row.title, thread })),
+    changed: ({ environmentId, threadId }) => {
+      const entry = entries.get(`${environmentId}:${threadId}`);
+      if (entry) update(entry);
+    },
+  });
   const machines = fakeMachines(simulation, () => overview.get().hosts);
   const adopt = (entry: FakeEntry): Entry => {
     const adopted: Entry = Object.assign(entry, {
@@ -546,6 +557,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...providers.area,
     ...machines.area,
     ...between.area,
+    ...guests.area,
     ...fakeAccess(simulation, FAKE_NOW, (environmentId, label) => {
       if (label !== "") setHost(environmentId, { label });
     }),
@@ -727,6 +739,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...providers.controls,
       ...machines.controls,
       ...between.controls,
+      ...guests.controls,
       changeFileBehind: changeBehind,
       printInTerminal,
       ask: (ref, what) =>

@@ -50,6 +50,7 @@ import type { ProjectArea, Workspace } from "./areas/projects/types.ts";
 import type { HistoryActions } from "./areas/rewind/types.ts";
 import type { SearchArea } from "./areas/search/types.ts";
 import type { Setup, SetupActions } from "./areas/setup/types.ts";
+import type { GuestActions, GuestArea, GuestRequest, GuestShare } from "./areas/guests/types.ts";
 import type { AskActions, FeedbackRequest, SecretRequest } from "./areas/asks/types.ts";
 import type { Goal, NextActions } from "./areas/next/types.ts";
 import type { SettledArea } from "./areas/settled/types.ts";
@@ -266,6 +267,10 @@ export interface OpenThread {
   /** When the current work started. */
   readonly runningSince: number | null;
   readonly requests: ReadonlyArray<Request>;
+  /** Messages of a guest that wait for the person. They come after `requests`: the agent goes first. */
+  readonly guests?: ReadonlyArray<GuestRequest>;
+  /** A link for a guest, also one that has run out. */
+  readonly share?: GuestShare | null;
   /**
    * Subagents and side chats of this thread, at any depth, that wait for the person. They are loaded ahead, so `open`
    * of one shows its requests at once.
@@ -382,7 +387,14 @@ export type SendResult =
   | Failure;
 
 export interface ThreadHandle
-  extends Signal<OpenThread>, HistoryActions, LinkActions, SetupActions, AskActions, NextActions {
+  extends
+    Signal<OpenThread>,
+    HistoryActions,
+    LinkActions,
+    SetupActions,
+    AskActions,
+    GuestActions,
+    NextActions {
   /**
    * The person sees the thread and this much of it is drawn: pass the drawn state's `upTo`, after every draw. Results
    * up to there are no longer new. What arrived since then stays unread.
@@ -488,6 +500,7 @@ export interface T3Client
     PreviewArea,
     PlacementArea,
     LinkedArea,
+    GuestArea,
     DeviceArea,
     WorkflowArea,
     ProvidersArea,
