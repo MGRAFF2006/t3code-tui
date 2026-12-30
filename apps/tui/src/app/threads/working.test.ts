@@ -229,3 +229,20 @@ it("in plain mode a number that only changes is not spoken again, but who needs 
   expect(await spoken(2, "ready")).not.toMatch(/\d threads|\d working/u);
   expect(await spoken(0, "approval")).toContain("needs you");
 });
+
+it("n shows the part it goes to, not only its first row at the lower edge", async () => {
+  const { test, titles } = listOf(
+    [
+      ...Array.from({ length: 30 }, () => "ready" as const),
+      ...Array.from({ length: 13 }, () => "working" as const),
+    ],
+    [80, 24],
+  );
+  expect(titles()).not.toContain("Working 13");
+  await test.play("n");
+  const shown = titles();
+  expect(shown.slice(shown.indexOf("Working 13"))).toHaveLength(14);
+  // The same when it is opened at the lower edge.
+  await test.play("<up><enter>", "<enter>");
+  expect(titles().slice(titles().indexOf("Working 13"))).toHaveLength(14);
+});

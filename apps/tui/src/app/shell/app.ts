@@ -184,6 +184,10 @@ export function createApp(options: AppOptions): RunningApp {
     overview: steady.get,
     capabilities: () => renderer.capabilities,
     page: active,
+    beside: () => {
+      const front = stack.front();
+      return stack.focus() === "list" && front !== null && onScreen.includes(front) ? front : null;
+    },
     target: () => {
       const ref = active().thread?.();
       return ref ? app.rowOf(ref) : null;

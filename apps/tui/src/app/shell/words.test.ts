@@ -142,6 +142,32 @@ it("^N in the list takes the words to a new agent, behind what was begun there",
   expect(test.screen.text()).toContain("wrong time!");
 });
 
+it("offers the box in sight beside the list first, and Tab takes the words there", async () => {
+  const test = createTestApp({ size: [140, 40] });
+  await test.play("<ctrl+k>golden<enter>", "<escape>", "<escape>");
+  expect(test.app.page().places()).toContain("list");
+  const ref = test.app.beside()!.thread!()!;
+  burst(test, "Scoreboard shows the wrong time");
+  await test.pass(100);
+  expect(test.screen.text()).toContain(
+    "Tab writes “Scoreboard shows the wr…” there, ^N to a new agent",
+  );
+  await test.play("<tab>", "!");
+  expect(test.client.open(ref).draft.get()).toBe("Scoreboard shows the wrong time!");
+});
+
+it.each([
+  ["ja<enter>", false],
+  ["a<enter>", false],
+  ["a", true],
+])("%s in the list opens Connect: %s", async (keys, opens) => {
+  const { test } = list();
+  burst(test, keys);
+  await test.pass(WAIT_MS);
+  expect(test.app.isFree()).toBe(!opens);
+  expect(test.screen.text().includes(NOTHING)).toBe(!opens);
+});
+
 it("a Ctrl key that does nothing here says what it is for", async () => {
   const test = createTestApp({ size: [100, 30] });
   await test.play("<ctrl+k>projects<enter>", "<ctrl+s>");

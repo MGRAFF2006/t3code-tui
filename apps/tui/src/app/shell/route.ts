@@ -112,7 +112,7 @@ function key(host: RouteHost, event: KeyEvent): void {
   const isCommand = line?.focused !== true && page.wantsKey?.() !== true;
   const leads = isCommand && actionFor(app, app.table.all, name, page.places(), false);
   if (leads && waits(event, leads.action)) {
-    host.words.hold(event, () => void runKey(host, name, false));
+    host.words.hold(event, () => void runKey(host, name, false), leads.action.asksAtOnce);
     return;
   }
   const isDone = runKey(host, name, false) || page.event?.(event) === true;

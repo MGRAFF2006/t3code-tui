@@ -141,6 +141,7 @@ another letter, a sign or Space comes in that time neither of them does anything
   a line to type in (`f` `/` `i`), because what follows is text there. `m` waits, and `o` where it opens a menu,
   because Enter there does something: `merge` and Enter gave a thread a new name. The same letter can be of either
   kind: `a` opens all tool calls at once while reading, but in the list it connects a machine and waits.
+  Enter right after that one is part of a word, because it would take the first machine.
 - **No wait on purpose:** the same letter again, `j`, an arrow, Enter, `Esc` or a Ctrl key after such a letter means
   it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. What came
   before such a letter does not count: `j` `s` and `g` `j` `s` typed fast are three commands and no word. While it
@@ -156,7 +157,8 @@ another letter, a sign or Space comes in that time neither of them does anything
   holds after a waiting letter that led to another thread, as `s` does: what is typed on was meant for the one before,
   and never answers or sends there. Nothing is settled, sent, answered or opened.
 - **The words are not lost.** The last line says so and names the one key that uses them: `Tab` while reading, `^N` in
-  the list. They come into the box, the cursor behind them, and nothing is sent. Every other key drops them. `^C` only
+  the list. In a wide window with a thread open beside the list it names both, `Tab` for the box in sight first. They
+  come into the box, the cursor behind them, and nothing is sent. Every other key drops them. `^C` only
   drops them, so `^C` `^C` after a word does not quit or stop anything.
 
 ```text

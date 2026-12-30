@@ -30,14 +30,15 @@ const MOVES: ReadonlySet<string> = new Set(["j"]);
 const textOf = ({ key, text }: KeyEvent) => (key === "space" ? " " : (text ?? ""));
 export const isLetter = (event: KeyEvent) => types(event) && LETTER.test(textOf(event));
 /** Keys of one's own are as quick as the usual ones of their action. */
-export const waits = (event: KeyEvent, { keys = [] }: Action) =>
-  (isLetter(event) || /^[+-]$/u.test(event.key)) && !keys.some((key) => AT_ONCE.has(key));
+export const waits = (event: KeyEvent, { keys = [], asksAtOnce = false }: Action) =>
+  (isLetter(event) || /^[+-]$/u.test(event.key)) &&
+  (asksAtOnce || !keys.some((key) => AT_ONCE.has(key)));
 
 export interface Words {
   /** Before anything else sees a key without a cursor. True: it belongs to a word. */
   readonly take: (event: KeyEvent) => boolean;
-  /** The key of an action that changes something. It runs in a moment, or never. */
-  readonly hold: (event: KeyEvent, run: () => void) => void;
+  /** The key of an action that changes something. It runs in a moment, or never. `asks`: Enter would answer what it opens. */
+  readonly hold: (event: KeyEvent, run: () => void, asks?: boolean) => void;
   /** A key that did something at once. If a word follows, it was its beginning. */
   readonly acted: (event: KeyEvent) => void;
   /** A letter that means nothing here begins a word, however slowly it is typed. */
@@ -60,6 +61,7 @@ export function createWords(host: {
     readonly text: string;
     readonly page: Page;
     readonly run: () => void;
+    readonly asks: boolean;
     readonly stop: () => void;
   } | null = null;
   /** Letters that came quickly after each other and did something at once. */
@@ -118,9 +120,10 @@ export function createWords(host: {
       return true;
     }
     const to = target(page);
-    if (to !== null && name === to.key) {
+    const taker = [to, to?.also].find((each) => each?.key === name);
+    if (taker) {
       drop();
-      to.take(text.trimEnd());
+      taker.take(text.trimEnd());
       return true;
     }
     const isWord = types(event) || name === "enter" || name === "backspace";
@@ -141,11 +144,10 @@ export function createWords(host: {
       const name = nameOf(event);
       if (goesOn(event, name)) return true;
       if (held === null) return false;
-      const isMeant =
-        !types(event) ||
-        name === held.name ||
-        MOVES.has(name) ||
-        (held.name === "v" && name === "k");
+      const isMeant = types(event)
+        ? !held.asks &&
+          (name === held.name || MOVES.has(name) || (held.name === "v" && name === "k"))
+        : !(held.asks && name === "enter");
       if (isMeant) {
         settle();
         return false;
@@ -156,7 +158,7 @@ export function createWords(host: {
       start(`${text}${textOf(event)}`);
       return true;
     },
-    hold: (event, run) => {
+    hold: (event, run, asks = false) => {
       const isHere = app.here();
       const stop = clock.later(WAIT_MS, () => {
         if (held?.stop !== stop) return;
@@ -165,7 +167,7 @@ export function createWords(host: {
         else held = null;
         redraw();
       });
-      held = { name: nameOf(event), text: textOf(event), page: app.page(), run, stop };
+      held = { name: nameOf(event), text: textOf(event), page: app.page(), run, asks, stop };
       redraw();
     },
     acted: (event) => {

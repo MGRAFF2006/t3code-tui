@@ -8,6 +8,7 @@ export const connectActions: ReadonlyArray<Action> = [
     name: "Connect a machine",
     terms: ["add", "pair", "ssh", "environment", "remote", "server", "host", "link"],
     keys: ["a"],
+    asksAtOnce: true,
     where: ["list"],
     hint: "connect",
     help: "connect a machine",

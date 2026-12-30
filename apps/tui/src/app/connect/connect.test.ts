@@ -56,7 +56,7 @@ it("a machine that a connected one knows has a line above the rows, until it is 
 
 it("says what failed, and goes from T3 to SSH only when somebody wants that", async () => {
   const { test, text, settled } = away("silent");
-  await test.play("a<enter>");
+  await test.play("a", "<enter>");
   await settled();
   expect(text()).toContain("homelab-dev could not be connected");
   expect(text()).toContain("does not answer from");
@@ -68,13 +68,13 @@ it("says what failed, and goes from T3 to SSH only when somebody wants that", as
 
 it("starts or installs nothing on another machine without a yes", async () => {
   const { test, text, settled } = away("answers");
-  await test.play("ajudo<enter>");
+  await test.play("a", "judo<enter>");
   await settled();
   expect(text()).toContain("Start T3 on judo-pi?");
   await test.play("<escape>");
   await settled();
   expect(text()).toContain("Stopped connecting to judo-pi.");
-  await test.play("auser@new-pi<enter>");
+  await test.play("a", "user@new-pi<enter>");
   await settled();
   expect(text()).toContain("Install T3 on new-pi?");
   await test.play("y");
@@ -85,7 +85,7 @@ it("starts or installs nothing on another machine without a yes", async () => {
 it("asks whether T3 may start there only while somebody waits for it", async () => {
   const { test, client, text, settled } = away("answers");
   client.fake.latency(20);
-  await test.play("ajudo<enter>", "?<escape>");
+  await test.play("a", "judo<enter>", "?<escape>");
   await soon(async () => {
     await settled();
     expect(text()).toContain("T3 Code does not run on judo-pi. Connect it again to start it.");
@@ -101,7 +101,7 @@ it("Esc ends the search for a machine, and its failure takes no keys from somebo
   await test.play("<escape>");
   await test.pass(0);
   expect(text()).toContain("Stopped connecting to homelab-dev.");
-  await test.play("a<enter>");
+  await test.play("a", "<enter>");
   await test.pass(500);
   await test.play("<down>");
   await soon(async () => {

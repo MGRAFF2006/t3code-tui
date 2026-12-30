@@ -34,6 +34,8 @@ export interface Action {
   readonly name?: string | ((app: App) => string);
   /** More words that find it in Ctrl+K. */
   readonly terms?: ReadonlyArray<string>;
+  /** What it opens takes Enter at once, so its letter waits like one that changes something, and Enter is part of a word. */
+  readonly asksAtOnce?: boolean;
   /** `ctrl+k`, `s`, `shift+g`, `enter`, `?`. Letters only work while no cursor is on the screen. */
   readonly keys?: ReadonlyArray<string>;
   /** How the keys are written when `keys` is more than a person needs: `↑↓`. */
@@ -185,6 +187,8 @@ export interface Page {
     readonly key: string;
     readonly says: (quoted: string) => string;
     readonly take: (text: string) => void;
+    /** A second key that `says` names. */
+    readonly also?: { readonly key: string; readonly take: (text: string) => void };
   } | null;
   /** `^R`: what it goes on with here, or null. */
   readonly goOn?: () => { readonly words: string; readonly run: () => void } | null;
@@ -388,6 +392,8 @@ export interface App {
   readonly capabilities: () => Capabilities;
   /** The page the keys go to, sheets aside. */
   readonly page: () => Page;
+  /** The page in sight beside the list while the keys are in the list. */
+  readonly beside: () => Page | null;
   /** The thread that thread actions are about: marked in the list, or open. */
   readonly target: () => ThreadRow | null;
   readonly rowOf: (ref: ThreadRef) => ThreadRow | null;

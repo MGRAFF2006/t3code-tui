@@ -168,7 +168,8 @@ export function createThreadList(app: App): ThreadList {
     }
     if (isKeptOpen(key)) {
       const groups = new Set(closed);
-      if (!groups.delete(key)) groups.add(key);
+      if (groups.delete(key)) opened = key;
+      else groups.add(key);
       closed = groups;
       app.kept.write(CLOSED, JSON.stringify([...groups].slice(-MOST_CLOSED)));
       app.redraw();
@@ -321,6 +322,16 @@ export function createThreadList(app: App): ThreadList {
 
   /** The parts in the order of the list, without the closed ones in the last row. */
   const parts = () => list.body.filter((item) => item?.kind === "fold" && !item.inner);
+  /** Brings so many rows of a part into sight with its heading, not only the first one at the lower edge. */
+  const withPart = (from: ListState, key: string, most: number): ListState => {
+    const head = list.body.findIndex((item) => item?.kind === "fold" && item.key === key);
+    if (head < 0) return from;
+    const next = list.body.findIndex(
+      (item, index) => index > head && item?.kind === "fold" && !item.inner,
+    );
+    const rows = (next < 0 ? list.body.length : next) - head - 1;
+    return showFrom(from, list, height, head, Math.min(rows, most));
+  };
   /** The first thread of the next part, or of this one. A closed part is marked itself. */
   const toPart = (by: 1 | -1, only?: string) => {
     hold.begin();
@@ -348,7 +359,8 @@ export function createThreadList(app: App): ThreadList {
       : by > 0
         ? starts.find(({ key }) => order.indexOf(key) > at)
         : starts.findLast(({ key }) => order.indexOf(key) < at);
-    if (next) set(markKey(state, list, height, next.key));
+    if (!next) return;
+    set(withPart(markKey(state, list, height, next.key), next.part, Infinity));
   };
 
   const page: ThreadList = {
@@ -436,10 +448,24 @@ export function createThreadList(app: App): ThreadList {
     beside: machine,
     words: () => {
       const start = app.table.find("app.new");
-      if (!start || app.table.possible(start) !== true) return null;
+      const isOffered = start !== undefined && app.table.possible(start) === true;
+      // A sentence typed beside an open thread is most likely meant for its box.
+      const there = app.beside()?.words?.() ?? null;
+      const into = there && {
+        key: there.key,
+        take: (text: string) => {
+          app.focusPage();
+          there.take(text);
+        },
+      };
+      if (!isOffered) return into && { ...into, says: (quoted) => `Tab writes ${quoted} there` };
       return {
         key: "ctrl+n",
-        says: (quoted) => `^N writes ${quoted} to a new agent`,
+        says: (quoted) =>
+          into
+            ? `Tab writes ${quoted} there, ^N to a new agent`
+            : `^N writes ${quoted} to a new agent`,
+        ...(into && { also: into }),
         take: (text) => {
           app.table.run("app.new");
           const line = app.page().line?.();
@@ -481,9 +507,10 @@ export function createThreadList(app: App): ThreadList {
       shape = { width, small: view.small };
       fit();
       if (opened !== null) {
-        const at = list.body.findIndex((item) => item?.kind === "fold" && item.key === opened);
+        // A part of open threads shows as much as there is room for.
+        const isWhole = isKeptOpen(opened) && !opened.startsWith("group:");
+        state = withPart(state, opened, isWhole ? Infinity : OPENED_ROWS);
         opened = null;
-        if (at >= 0) state = showFrom(state, list, height, at, OPENED_ROWS);
       }
       state = arrival.place(state, {
         list,
