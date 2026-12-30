@@ -13,7 +13,7 @@ import {
   showFrom,
 } from "../../ui/blocks/list.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
-import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
@@ -215,7 +215,8 @@ export function createThreadList(app: App): ThreadList {
         if (beside !== null) state = markKey(state, list, height, beside);
       }
       if (list.body.length + list.pinned.length === 0) {
-        surface.text(3, 1, nothingHere(), QUIET, width - 4);
+        for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())
+          surface.text(0, row + 1, line.spans, undefined, width);
         return { above: 0, below: 0 };
       }
       const hidden = drawList(surface, {

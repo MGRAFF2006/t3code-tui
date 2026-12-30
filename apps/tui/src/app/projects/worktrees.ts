@@ -62,7 +62,13 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
   const remove = () => {
     const worktree = marked();
     if (!worktree) return;
-    const { branch, keptBecause, changed } = worktree;
+    const { branch, keptBecause, changed, threads } = worktree;
+    if (threads > 0) {
+      app.fail(
+        `${count(threads, "thread")} ${threads === 1 ? "works" : "work"} in it, and T3 keeps it for them. Enter shows ${threads === 1 ? "it" : "them"}.`,
+      );
+      return;
+    }
     if (keptBecause === null && changed === false) {
       take(worktree, false);
       return;
@@ -70,7 +76,11 @@ export function createWorktrees(app: App, project: Project): WorktreePage {
     app.open({
       kind: "choose",
       title: `Remove the worktree of ${branch}?`,
-      text: `${keptBecause ?? "Git could not tell whether everything in it is committed."} What is not committed is lost. The branch stays.`,
+      text: [
+        keptBecause ?? "Git could not tell whether everything in it is committed.",
+        ...(changed === false ? [] : ["What is not committed is lost."]),
+        "The branch stays.",
+      ].join(" "),
       answers: [
         { key: "y", label: "Remove it all the same", run: () => take(worktree, true) },
         { key: "n", label: "Keep it", run: () => {} },

@@ -1,6 +1,7 @@
 /** What can be done with a project, on its page and for the thread that is open. */
 import type { Project, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
+import { createSettingsPage } from "../preferences/page.ts";
 import { projectOf } from "../new-thread/project.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { openAdd } from "./add.ts";
@@ -213,6 +214,16 @@ export const projectActions: ReadonlyArray<Action> = [
     on: "project",
     when: reachable,
     run: withProject(archive),
+  },
+  {
+    id: "project.settings",
+    name: named("Project settings"),
+    terms: ["preferences", "defaults", "model", "permissions"],
+    on: "project",
+    when: reachable,
+    run: withProject((app, project) =>
+      app.push(createSettingsPage(app, `project:${keyOf(project)}`)),
+    ),
   },
   {
     id: "project.worktrees",
