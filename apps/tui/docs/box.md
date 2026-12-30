@@ -28,6 +28,8 @@ host name `tuibox`.
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
   scratch folders of every session on this machine; one agent ran another session's script that way.
+- **`tui-build` stops every evening at 22:15** and whenever nothing runs there; the lead starts it again for a film, a release or a
+  critic. Everything else runs on homelab-dev.
 - **Where things run (since 2026-12-30, 15:00).** Boat hours are scarce. `tui-critic` runs only while a critic works: nobody else
   uses it. Builds, tests and disposable servers run on `tui-build` or on homelab-dev, there every big job (whole test runs,
   builds, smoke) through `~/.local/bin/heavy COMMAND`, in a folder of your own that you remove afterwards. Mathis's running T3
