@@ -14,6 +14,7 @@ import { icon } from "../../ui/icons.ts";
 import { measure, shorten } from "../../ui/text/cells.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import { block, row } from "../conversation/rows.ts";
+import type { Piece as ReaderPiece } from "../reader.ts";
 import { clockTime, count, moment } from "../format.ts";
 
 export const PERIODS: Readonly<Record<UsagePeriod, string>> = {
@@ -27,10 +28,7 @@ export type About =
   | { readonly kind: "account"; readonly account: AccountLimits }
   | { readonly kind: "question"; readonly question: UsageQuestion }
   | { readonly kind: "text" };
-export interface Piece {
-  readonly part: Part;
-  readonly about: About;
-}
+export type Piece = ReaderPiece<About>;
 
 const TEXT: About = { kind: "text" };
 const NEARLY = 80;

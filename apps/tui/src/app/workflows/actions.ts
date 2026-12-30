@@ -1,0 +1,103 @@
+import { browse } from "../browse.ts";
+import type { Action, App } from "../types.ts";
+import { answer, cancel, resume, type Run } from "./acts.ts";
+import { createWorkflowsPage, type WorkflowsPage } from "./page.ts";
+import type { RunPage } from "./run-page.ts";
+
+const listOf = (app: App): WorkflowsPage | null => {
+  const page = app.page();
+  return page.places().includes("workflows") ? (page as WorkflowsPage) : null;
+};
+const openOf = (app: App): RunPage | null => {
+  const page = app.page();
+  return page.places().includes("run") ? (page as RunPage) : null;
+};
+const runOf = (app: App): Run | null => openOf(app)?.run() ?? listOf(app)?.run() ?? null;
+/** A question knows where it can be talked through. */
+const threadOf = (app: App) =>
+  openOf(app)?.thread() ?? runOf(app)?.run.questions.find(({ thread }) => thread)?.thread ?? null;
+const urlOf = (app: App) => openOf(app)?.url() ?? runOf(app)?.run.about?.url ?? null;
+
+const forRun = (
+  id: string,
+  name: string,
+  when: (run: Run) => boolean,
+  run: (app: App, run: Run) => void,
+  more: Partial<Action> = {},
+): Action => ({
+  id: `run.${id}`,
+  name,
+  on: "run",
+  where: ["workflows", "run"],
+  ...more,
+  when: (app) => {
+    const now = runOf(app);
+    return now !== null && when(now);
+  },
+  run: (app) => {
+    const now = runOf(app);
+    if (now) run(app, now);
+  },
+});
+
+export const workflowActions: ReadonlyArray<Action> = [
+  {
+    id: "workflows.open",
+    name: "Workflows",
+    terms: ["automation", "runs", "pipeline"],
+    when: (app) => listOf(app) === null,
+    run: (app) => app.push(createWorkflowsPage(app)),
+  },
+  forRun(
+    "answer",
+    "Answer it",
+    ({ run }) => run.questions.length > 0,
+    (app, now) => {
+      const [first, ...others] = now.run.questions;
+      if (!first) return;
+      if (others.length === 0) answer(app, now, first);
+      else
+        app.open({
+          kind: "choose",
+          title: "Which question?",
+          answers: now.run.questions.slice(0, 9).map((question, index) => ({
+            key: String(index + 1),
+            label: question.title,
+            run: () => answer(app, now, question),
+          })),
+        });
+    },
+    { keys: ["i"], hint: "answer", help: "answer its question" },
+  ),
+  forRun("resume", "Go on with it", ({ run }) => run.canResume, resume, {
+    terms: ["resume", "continue"],
+  }),
+  {
+    id: "run.thread",
+    name: "Open its thread",
+    on: "run",
+    where: ["workflows", "run"],
+    when: (app) => threadOf(app) !== null,
+    run: (app) => {
+      const ref = threadOf(app);
+      if (ref) app.openThread(ref, { over: true });
+    },
+  },
+  {
+    id: "run.browse",
+    name: "Open what it is about in the browser",
+    keys: ["b"],
+    hint: "browser",
+    help: "what it is about, in the browser",
+    on: "run",
+    where: ["workflows", "run"],
+    when: (app) => urlOf(app) !== null,
+    run: (app) => browse(app, urlOf(app)),
+  },
+  forRun("cancel", "Cancel it", ({ run }) => run.canCancel, cancel, {
+    terms: ["stop"],
+    keys: ["x"],
+    hint: "cancel",
+    help: "cancel it",
+  }),
+];

@@ -1,0 +1,116 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Timer drifts after a pause   issue-to-pr                                                     2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                 ▎? Waits for you: Which way?                                                                  since 20m 00s
+ ! Add keyboard control for penal…  scoreboard      11m │                 ▎  About Timer drifts after a pause
+ ? Which date format for the trai…  judo-club-site  19m │
+ ○ Watch the restore run            homelab          5m │                  ? Which way?                                                                                            4m
+ ○ Nightly backup check fails on…   homelab         43m │                    Both work. The first one touches one file, the second one all clocks.
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    The issue
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │                    Steps
+ ○ Refactor the alert rules         homelab          1d │                  ✓ Read the issue                                                                                    3m 00s
+                                                        │                    The timer starts again on every resume.
+ ▸ 1 snoozed   ▸ 61 settled                             │                  ✓ Plan                                                                                              3m 00s
+                                                        │                  ✓ Write the change                                                                          thread  3m 00s
+                                                        │                  ● Test                                                                                             11m 00s
+                                                        │
+                                                        │                    What it touched
+                                                        │                    Timer drifts after a pause                                                                          open
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────────────────────── 3 steps done ──────────────────
+ scoreboard  Pinned                                     │
+ ↑↓ move   Enter open   i answer   m actions   Esc back                                                                                                                                      ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaaaaaaaaaaaaa   ddddddddddd                                                     eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                 fg                                                                                            ddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                 f  dddddddddddddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c
+ h ddddddddddddddddddddd            ddddddd          dd c                  g aaaaaaaaaa                                                                                            dd
+ h dddddddddddddddddddddddddddddd   ddddddd         ddd c                                                     aaaaaaaa
+ i aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                    jjjjjjjjj
+ h dddddddddddddddddddddddddddddd   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c                    aaaaa
+ h dddddddddddddddddddddddd         ddddddd          dd c                  k                                                                                                   dddddd
+                                                        c                    ddddddddddddddddddddddddddddddddddddddd
+ ddddddddddd   dddddddddddd                             c                  k                                                                                                   dddddd
+                                                        c                  k                                                                                           dddddddddddddd
+                                                        c                  l                                                                                                  ddddddd
+                                                        c
+                                                        c                    aaaaaaaaaaaaaaa
+                                                        c                                                                                                                        dddd
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddddddd cccccccccccccccccc
+           dddddddd                                     c
+ aaddddd   aaaaaddddd   addddddd   adddddddd   aaaddddd                                                                                                                                      addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent
+g  needs
+h  quiet bold
+i  done bold
+j  text underline -> https://example.com/issues/12
+k  done
+l  working

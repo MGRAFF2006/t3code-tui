@@ -37,6 +37,25 @@ it("Enter does what is due: updates, installs and turns on", async () => {
   expect(test.screen.text()).toContain("OpenCode is on.");
 });
 
+it("goes on after the choice of a way was left", async () => {
+  const fake = createFakeClient();
+  const way = (id: string) => ({ id, name: id, explanation: null, email: null });
+  const client: typeof fake = {
+    ...fake,
+    signInAgent: (environmentId, id) => {
+      const all = fake.signInAgent(environmentId, id);
+      return { ...all, get: () => ({ ...all.get(), methods: [way("Account"), way("Key")] }) };
+    },
+  };
+  const test = createTestApp({ client });
+  await test.play(OPEN, "jj", "<enter>");
+  await test.pass(10);
+  await test.play("<escape>");
+  expect(test.screen.text()).toContain("Enter chooses how to sign in.");
+  await test.play("<enter>", "1");
+  expect(test.screen.text()).toContain("WDJB-MJHT");
+});
+
 it("never shows what is typed for a sign-in, and ends on the list", async () => {
   const client = createFakeClient();
   client.fake.signInAsks({

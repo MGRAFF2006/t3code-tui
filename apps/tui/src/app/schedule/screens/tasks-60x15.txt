@@ -1,0 +1,44 @@
+60x15, no cursor
+------------------------------------------------------------
+ Scheduled tasks                              2 need you ^G
+ ◷ Look at the backups                       Tomorrow 06:00
+▎✗ Update the dependencies                   Thursday 13:00
+ ◷ Backup alerts                                when called
+   Watch the tournament page                         paused
+   New task
+
+
+
+
+
+
+ 1 failed ───────────────────────────────────────── 4 tasks
+ Failed 1d ago. The worktree could not be created: the dis…
+ ↑↓ move   Enter change   R run now   Esc back   ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+ d
+efghhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggg
+ d
+   ccccccccccccccccccccccccc                         cccccc
+   cccccccc
+
+
+
+
+
+
+ cccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccc
+ jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+ aaccccc   aaaaaccccccc   acccccccc   aaaccccc   accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  woke
+e  accent on marked
+f  failed on marked
+g  text on marked
+h  text bold on marked
+i  rule
+j  failed

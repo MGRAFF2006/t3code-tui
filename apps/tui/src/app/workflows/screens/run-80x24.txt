@@ -1,0 +1,61 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Timer drifts after a pause   issue-to-pr                         2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+▎? Waits for you: Which way?                                      since 20m 00s
+▎  About Timer drifts after a pause
+
+ ? Which way?                                                                4m
+   Both work. The first one touches one file, the second one all clocks.
+   The issue
+
+   Steps
+ ✓ Read the issue                                                        3m 00s
+   The timer starts again on every resume.
+ ✓ Plan                                                                  3m 00s
+ ✓ Write the change                                              thread  3m 00s
+ ● Test                                                                 11m 00s
+
+   What it touched
+   Timer drifts after a pause                                              open
+
+
+
+────────────────────────────────────────────────────────────────── 3 steps done
+
+ ↑↓ move   Enter open   i answer   m actions   Esc back              ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbb                         ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ef                                                                bbbbbbbbbbbbb
+e  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+ f aaaaaaaaaa                                                                bb
+                                    aaaaaaaa
+   ggggggggg
+
+   aaaaa
+ h                                                                       bbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ h                                                                       bbbbbb
+ h                                                               bbbbbbbbbbbbbb
+ i                                                                      bbbbbbb
+
+   aaaaaaaaaaaaaaa
+                                                                           bbbb
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbb
+
+ aabbbbb   aaaaabbbbb   abbbbbbb   abbbbbbbb   aaabbbbb              abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent
+f  needs
+g  text underline -> https://example.com/issues/12
+h  done
+i  working

@@ -1,27 +1,11 @@
 /** Usage: how much of each subscription is left, and what the agents used on all machines. */
 import type { UsagePeriod, UsageState } from "../../client/areas/usage/types.ts";
-import {
-  AT_START,
-  drawReading,
-  jump,
-  markedIndex,
-  type Measured,
-  measureParts,
-  type ReadingState,
-  scrollBy,
-  scrollTo,
-  step,
-  toEnd,
-  topOf,
-  toStart,
-  turnPage,
-} from "../../ui/blocks/reading.ts";
 import { quiet } from "../../ui/blocks/text.ts";
 import { age } from "../format.ts";
+import { createReader } from "../reader.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { type About, PERIODS, type Piece, usagePieces } from "./parts.ts";
 
-const WIDTH = 80;
 /** The day changes and limits run out while nothing else happens. */
 const MINUTE = 60_000;
 
@@ -34,8 +18,6 @@ export interface UsagePage extends Page {
 
 export function createUsagePage(app: App): UsagePage {
   const usage = app.client.usage(7);
-  let state: ReadingState = AT_START;
-  let all: Measured = measureParts([], WIDTH, 1);
   let drawn: {
     readonly of: UsageState;
     readonly minute: number;
@@ -50,15 +32,6 @@ export function createUsagePage(app: App): UsagePage {
     if (drawn?.of !== of || drawn.minute !== minute)
       drawn = { of, minute, pieces: usagePieces(of, now) };
     return drawn.pieces;
-  };
-  const set = (next: ReadingState) => {
-    // The end is a place like any other: numbers that come in must not move what somebody reads.
-    state = next.follow ? { ...scrollTo(next, all, topOf(next, all)), follow: false } : next;
-    app.redraw();
-  };
-  const about = (): About | null => {
-    const key = state.mark ?? all.parts[markedIndex(state, all)]?.block.key;
-    return pieces().find(({ part }) => part.block.key === key)?.about ?? null;
   };
   const enterWords = (now: About | null) => {
     if (now?.kind === "question") return "answer";
@@ -119,6 +92,12 @@ export function createUsagePage(app: App): UsagePage {
     }
   };
 
+  const { about, body, moves } = createReader(app, {
+    pieces,
+    enter: () => open(),
+    copied: "Usage",
+  });
+
   return {
     key: "usage",
     about,
@@ -161,25 +140,8 @@ export function createUsagePage(app: App): UsagePage {
         right: loading || refreshing ? [quiet(loading ? "Counting" : "Counting again")] : [],
       };
     },
-    body: (surface, view) => {
-      const { width, height } = surface;
-      const parts = pieces().map(({ part }) => part);
-      all = measureParts(parts, width, height);
-      if (state.mark === null) state = { ...toStart(state, all), follow: false };
-      else if (!parts.some(({ block }) => block.key === state.mark))
-        state = { ...state, mark: all.parts[markedIndex(state, all)]?.block.key ?? null };
-      return drawReading(surface, state, all, {
-        focused: view.active,
-        align: "top",
-        onWheel: (rows) => set(scrollBy(state, all, rows)),
-        onMark: (key) => {
-          app.focusPage();
-          const isSame = state.mark === key;
-          set({ ...state, mark: key });
-          if (isSame) open();
-        },
-      });
-    },
+    body,
+    moves,
     foot: () => {
       const now = about();
       if (now?.kind !== "account") return [];
@@ -195,24 +157,6 @@ export function createUsagePage(app: App): UsagePage {
           ].join(", "),
         ),
       ];
-    },
-    moves: {
-      step: (by) => set(step(state, all, by)),
-      turn: (by) => set(turnPage(state, all, by)),
-      edge: (to) => set(to === "start" ? toStart(state, all) : toEnd(state, all)),
-      jump: (by) => set(jump(state, all, by)),
-      enter: open,
-      copy: () => {
-        const part = all.parts[markedIndex(state, all)];
-        if (!part) return;
-        const lines = part.block.lines(WIDTH).map(({ spans, right = [] }) =>
-          [...spans, ...right]
-            .map((span) => span.text)
-            .join("")
-            .trim(),
-        );
-        app.copy(lines.join("\n"), "Usage");
-      },
     },
     close: () => {
       stop();

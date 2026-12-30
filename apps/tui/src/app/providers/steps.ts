@@ -14,6 +14,7 @@ export type Step = "on" | "install" | "sign in" | "update";
 
 export function nextStep({
   enabled,
+  state,
   canInstall,
   account,
   update,
@@ -21,7 +22,8 @@ export function nextStep({
 }: ProviderInfo): Step | null {
   if (!enabled) return "on";
   if (canInstall) return "install";
-  if (!account.signedIn && account.canSignIn) return "sign in";
+  // Some work without an account.
+  if (state !== "ready" && !account.signedIn && account.canSignIn) return "sign in";
   return update?.action && updating === null ? "update" : null;
 }
 export const STEP_WORDS: Readonly<Record<Step, string>> = {

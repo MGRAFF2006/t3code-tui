@@ -1,0 +1,43 @@
+60x15, no cursor
+------------------------------------------------------------
+ Scheduled tasks                              2 need you ^G
+ ✗ Update the dependencies                   Thursday 13:00
+ Update the dependencies ───────────────────────────────────
+▎  Title           Update the dependencies
+   Prompt          Update what is safe to update and open…
+   When            Mon, Thu at 18:00
+   Project         scoreboard                         stays
+   Thread          a new one each time
+   Workspace       New worktree  from main
+   Model           Claude Opus 5.5
+   Permissions     Full access
+   Only if         always
+ 1 failed ───────────────────────────────────────── 4 tasks
+ Failed 1d ago. The worktree could not be created: the dis…
+ Enter change   ↑↓ move   Esc back               ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaa                              bbbbbbbbbbccc
+ d aaaaaaaaaaaaaaaaaaaaaaa
+ aaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fgghhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiigggggggggggggggggg
+   cccccccccccccccc
+   cccccccccccccccc
+   cccccccccccccccccccccccccc                         ccccc
+   cccccccccccccccc
+   cccccccccccccccc            ccccccccccc
+   cccccccccccccccc
+   cccccccccccccccc
+   cccccccccccccccc
+ cccccccc eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee ccccccc
+ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  failed
+e  rule
+f  accent on marked
+g  text on marked
+h  quiet on marked
+i  text bold on marked

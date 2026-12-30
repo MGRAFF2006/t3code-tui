@@ -1,0 +1,47 @@
+60x15, no cursor
+------------------------------------------------------------
+ Workflows                                    2 need you ^G
+▎? Timer drifts after a pause                            1m
+ ▲ Check of 2026-12-29                                   1m
+ ● Export the results as CSV                             1m
+ ✓ Check of 2026-12-28                                   1d
+
+   What starts them
+   issue-to-pr                               webhook issues
+   nightly-check                             daily at 03:00
+
+
+
+ 2 need you ──────────────────────────────────────── 4 runs
+ Waits for you: Which way?   3 steps done
+ ↑↓ move   Enter open   i answer   Esc back      ? all keys
+------------------------------------------------------------
+ aaaaaaaaa                                    bbbbbbbbbbccc
+defggggggggggggggggggggggggggffffffffffffffffffffffffffffhhf
+ i aaaaaaaaaaaaaaaaaaa                                   cc
+ j                                                       cc
+ k ccccccccccccccccccc                                   cc
+
+   cccccccccccccccc
+   ccccccccccc                               cccccccccccccc
+   ccccccccccccc                             cccccccccccccc
+
+
+
+ llllllllll mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm cccccc
+                          ccccccccccccccc
+ aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  needs on marked
+f  text on marked
+g  text bold on marked
+h  quiet on marked
+i  woke
+j  working
+k  done
+l  needs
+m  rule

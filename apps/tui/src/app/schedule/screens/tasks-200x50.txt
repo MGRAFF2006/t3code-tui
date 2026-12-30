@@ -1,0 +1,117 @@
+200x50, no cursor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Threads                                 laptop offline │                  Scheduled tasks   homelab-dev                                                                2 need you ^G
+────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 nam…  scoreboard       1h │                  ◷ Look at the backups                                                   Every day at 06:30  Tomorrow 06:00
+ ! Add keyboard control for penal…  scoreboard      11m │                 ▎✗ Update the dependencies                                                Mon, Thu at 18:00  Thursday 13:00
+ ? Which date format for the trai…  judo-club-site  19m │                  ◷ Backup alerts                                                                 On webhook     when called
+ ○ Watch the restore run            homelab          5m │                    Watch the tournament page                                               Every 30 minutes          paused
+ ○ Nightly backup check fails on…   homelab         43m │                    New task
+ ✓ Golden score timer drifts afte…  scoreboard      30m │
+ ○ Plan the switch to ZFS mirrors   homelab          2d │
+   Move member list to server ren…  judo-club-site   2h │
+ ○ Refactor the alert rules         homelab          1d │
+                                                        │
+ ▸ 1 snoozed   ▸ 61 settled                             │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+                                                        │
+────────────────────────────────────────────────────────│───────────────── 1 failed ───────────────────────────────────────────────────────────────────────────────────────── 4 tasks ──────────────────
+ scoreboard  Pinned                                     │                  Failed 1d ago. The worktree could not be created: the disk is full.   6 runs, scoreboard
+ ↑↓ move   Enter change   R run now   m actions   Esc back                                                                                                                                   ? all keys
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                                 bbbbbbbbbbbbbb c                  aaaaaaaaaaaaaaa   ddddddddddd                                                                eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddd  dddddddddd       dd c                  b                                                                       dddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c                 fghiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjjjjjjjjjjjhhhhhhhhhhhhhhhhh
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddddddd  ddd c                  b                                                                               dddddddddd
+ k ddddddddddddddddddddd            ddddddd          dd c                    ddddddddddddddddddddddddd                                               dddddddddddddddd          dddddd
+ k dddddddddddddddddddddddddddddd   ddddddd         ddd c                    dddddddd
+ l aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  dddddddddd      ddd c
+ k dddddddddddddddddddddddddddddd   ddddddd          dd c
+   ddddddddddddddddddddddddddddddd  dddddddddddddd   dd c
+ k dddddddddddddddddddddddd         ddddddd          dd c
+                                                        c
+ ddddddddddd   dddddddddddd                             c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+                                                        c
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dddddddd ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddd cccccccccccccccccc
+           dddddddd                                     c                  mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddd
+ aaddddd   aaaaaddddddd   adddddddd   adddddddd   aaaddddd                                                                                                                                   addddddddd
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  accent on marked
+g  failed on marked
+h  text on marked
+i  text bold on marked
+j  quiet on marked
+k  quiet bold
+l  done bold
+m  failed

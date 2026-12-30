@@ -1,22 +1,11 @@
 /** The agents of the connected machines: what state they are in, and the step that is due. */
 import type { ProviderInfo } from "../../client/areas/providers/types.ts";
-import { drawList } from "../../ui/blocks/list-draw.ts";
-import {
-  type Arranged,
-  arrange,
-  type Item,
-  LIST_START,
-  type ListState,
-  markKey,
-  move,
-  page as turnList,
-  reconcile,
-  scroll,
-} from "../../ui/blocks/list.ts";
-import { inked, quiet, QUIET } from "../../ui/blocks/text.ts";
+import type { Item } from "../../ui/blocks/list.ts";
+import { inked, quiet } from "../../ui/blocks/text.ts";
 import { icon } from "../../ui/icons.ts";
 import type { Span } from "../../ui/types.ts";
 import { count } from "../format.ts";
+import { createMachineList } from "../machine-list.ts";
 import type { App, HintEntry, Page } from "../types.ts";
 import { providersOf } from "./known.ts";
 import { type Agent, nextStep, STEP_WORDS, take } from "./steps.ts";
@@ -34,23 +23,14 @@ export interface ProvidersPage extends Page {
 }
 
 export function createProvidersPage(app: App): ProvidersPage {
-  let state: ListState = LIST_START;
-  let list: Arranged = { body: [], pinned: [] };
-  let height = 10;
-
-  const hosts = () => app.overview().hosts.filter(({ phase }) => phase === "connected");
   const agents = (): ReadonlyArray<Agent> =>
-    hosts().flatMap((host) =>
+    list.hosts().flatMap((host) =>
       providersOf(app, host.environmentId)
         .get()
         .providers.map((info) => ({ host, info })),
     );
   const keyOf = ({ host, info }: Agent) => `${host.environmentId}:${info.id}`;
-  const agent = () => agents().find((each) => keyOf(each) === state.mark) ?? null;
-  const set = (next: ListState) => {
-    state = next;
-    app.redraw();
-  };
+  const agent = () => agents().find((each) => keyOf(each) === list.mark()) ?? null;
   const enter = () => {
     const now = agent();
     if (now && !take(app, now)) app.table.run("app.menu");
@@ -70,32 +50,21 @@ export function createProvidersPage(app: App): ProvidersPage {
       ],
     };
   };
-  const items = (): ReadonlyArray<Item> => {
-    const several = hosts().length > 1;
-    return hosts().flatMap((host): ReadonlyArray<Item> => {
+  const list = createMachineList(app, {
+    entries: (host) => {
       const { providers, loading, problem } = providersOf(app, host.environmentId).get();
-      const words = problem ?? (loading ? "asking" : null);
-      return [
-        ...(several || words !== null
-          ? [
-              {
-                kind: "heading" as const,
-                text: words === null ? host.label : `${host.label}: ${words}`,
-              },
-            ]
-          : []),
-        ...providers.map((info) => rowOf({ host, info })),
-      ];
-    });
-  };
+      return {
+        words: problem ?? (loading ? "asking" : null),
+        items: providers.map((info) => rowOf({ host, info })),
+      };
+    },
+    enter: () => enter(),
+  });
 
   return {
     key: "providers",
     agent,
-    title: () => {
-      const [only, ...others] = hosts();
-      return { text: "Providers", ...(only && others.length === 0 && { where: only.label }) };
-    },
+    title: () => ({ text: "Providers", ...list.where() }),
     places: () => ["providers", "read"],
     marked: () => (agent() ? ["provider"] : []),
     hints: (): ReadonlyArray<HintEntry> => {
@@ -116,30 +85,7 @@ export function createProvidersPage(app: App): ProvidersPage {
         right: all.length > 0 ? [quiet(count(all.length, "provider"))] : [],
       };
     },
-    body: (surface, view) => {
-      height = surface.height;
-      list = arrange(items());
-      state = reconcile(state, list, height);
-      if (list.body.length === 0) {
-        surface.text(3, 1, "No machine is connected.", QUIET, surface.width - 4);
-        return { above: 0, below: 0 };
-      }
-      const { above } = drawList(surface, {
-        list,
-        state,
-        columns: [{}, {}],
-        focused: view.active,
-        callingWords: () => "",
-        onClick: (clicked) => {
-          app.focusPage();
-          const again = state.mark === clicked;
-          set(markKey(state, list, height, clicked));
-          if (again) enter();
-        },
-        onWheel: (by) => set(scroll(state, list, height, by)),
-      });
-      return { above, below: 0 };
-    },
+    body: list.body,
     foot: () => {
       const now = agent();
       if (!now) return [];
@@ -154,10 +100,7 @@ export function createProvidersPage(app: App): ProvidersPage {
       return [quiet([info.email, info.models.join(", ")].filter(Boolean).join("   "))];
     },
     moves: {
-      step: (by) => set(move(state, list, height, by)),
-      turn: (by) => set(turnList(state, list, height, by)),
-      edge: (to) => set(move(state, list, height, to === "start" ? -Infinity : Infinity)),
-      enter,
+      ...list.moves,
       copy: () => {
         const now = agent();
         if (now) app.copy(`${now.info.name} ${now.info.version ?? ""}`.trim(), "Name and version");

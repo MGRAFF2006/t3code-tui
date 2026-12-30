@@ -14,6 +14,7 @@ import { optionActions } from "./options/actions.ts";
 import { paletteActions } from "./palette/actions.ts";
 import { forgeActions } from "./pull-requests/actions.ts";
 import { providerActions } from "./providers/actions.ts";
+import { scheduleActions } from "./schedule/actions.ts";
 import { settingCommands, settingsActions } from "./preferences/actions.ts";
 import { projectActions } from "./projects/actions.ts";
 import { cloneCommands } from "./projects/clones.ts";
@@ -27,6 +28,7 @@ import { groupActions } from "./threads/groups.ts";
 import { copyActions, manageActions } from "./threads/manage.ts";
 import { tagActions } from "./threads/tags.ts";
 import { usageActions } from "./usage/actions.ts";
+import { workflowActions } from "./workflows/actions.ts";
 
 export interface Surroundings {
   readonly columns: () => number;
@@ -58,6 +60,8 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: connectActions },
   { actions: environmentActions, more: sshCommands },
   { actions: settingsActions, more: settingCommands },
+  { actions: scheduleActions },
+  { actions: workflowActions },
   { actions: providerActions },
   { actions: usageActions },
   { actions: keysActions },

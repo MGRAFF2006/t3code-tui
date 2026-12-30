@@ -82,6 +82,13 @@ export function createSignInPage(
     app.redraw("data");
   };
 
+  /** Nothing goes on, so Enter begins, or begins again. */
+  const isOver = () => {
+    const { loading, phase, install } = account.get();
+    if (what === "install") return install.phase === "failed";
+    return !loading && ["idle", "failed", "cancelled"].includes(phase);
+  };
+
   /** One field after the other. Nothing is sent before the last one. */
   const fill = (values: Readonly<Record<string, string>>) => {
     const { step } = account.get();
@@ -107,7 +114,7 @@ export function createSignInPage(
     });
   };
   const open = () => {
-    const { step, phase, install } = account.get();
+    const { step } = account.get();
     if (step?.kind === "terminal") shell.type();
     else if (step?.kind === "form") fill({});
     else if (step?.kind === "storage")
@@ -133,7 +140,7 @@ export function createSignInPage(
           return null;
         },
       });
-    else if (phase === "failed" || phase === "cancelled" || install.phase === "failed") start();
+    else if (isOver()) start();
     app.redraw();
   };
   const url = () => {
@@ -142,14 +149,13 @@ export function createSignInPage(
   };
   /** The words of Enter, where it does something. */
   const enterWords = (): string | null => {
-    const { step, phase, install } = account.get();
+    const { step, phase } = account.get();
     if (step?.kind === "terminal") return "type in it";
     if (step?.kind === "form") return "write";
     if (step?.kind === "storage") return "answer";
     if (step?.kind === "browser" && step.paste !== null) return `paste the ${step.paste}`;
-    return phase === "failed" || phase === "cancelled" || install.phase === "failed"
-      ? "try again"
-      : null;
+    if (!isOver()) return null;
+    return phase === "idle" && what === "sign in" ? "choose" : "try again";
   };
 
   const lines = (width: number): ReadonlyArray<Line> => {
@@ -168,6 +174,7 @@ export function createSignInPage(
     }
     if (phase === "failed")
       return paragraph([inked(message ?? "The sign-in did not work.", "failed")], width);
+    if (phase === "idle") return text("Enter chooses how to sign in.");
     if (step === null)
       return paragraph(message ?? (phase === "checking" ? "Checking" : "Starting"), width, {
         style: QUIET,

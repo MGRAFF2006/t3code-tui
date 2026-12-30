@@ -1,0 +1,42 @@
+60x15, no cursor
+------------------------------------------------------------
+ Timer drifts after a pause                   2 need you ^G
+▎? Waits for you: Which way?                  since 20m 00s
+▎  About Timer drifts after a pause
+
+ ? Which way?                                            4m
+   Both work. The first one touches one file, the second
+   one all clocks.
+   The issue
+
+   Steps
+ ✓ Read the issue                                    3m 00s
+   The timer starts again on every resume.
+ ↓ 6 more ──────────────────────────────────── 3 steps done
+
+ ↑↓ move   Enter open   i answer   Esc back      ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaaaaaaaaaaaaaa                   bbbbbbbbbbccc
+de                                            ccccccccccccc
+d  cccccccccccccccccccccccccccccccc
+
+ e aaaaaaaaaa                                            cc
+                                    aaaaaaaa
+
+   fffffffff
+
+   aaaaa
+ g                                                   cccccc
+   ccccccccccccccccccccccccccccccccccccccc
+ cccccccc hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh cccccccccccc
+
+ aaccccc   aaaaaccccc   accccccc   aaaccccc      accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent
+e  needs
+f  text underline -> https://example.com/issues/12
+g  done
+h  rule
