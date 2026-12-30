@@ -385,6 +385,33 @@ it("stops counting what ran when the machine went away", async () => {
   expect(test.screen.text()).toContain("Reconnecting to homelab-dev");
 });
 
+it("goes to the first message of all, however many pages that takes, until a key is pressed", async () => {
+  for (const stops of [false, true]) {
+    const said = (from: number) =>
+      Array.from({ length: 90 - from }, (_, at) =>
+        entry("message", "14:00", { from: "you", text: `Message ${from + at}.` }),
+      ).map((each, at) => ({ ...each, key: `message-${from + at}` }));
+    const scene = createScene(said(60), { thread: { hasEarlier: true } });
+    let from = 60;
+    const loadEarlier = async () => {
+      scene.change({ loadingEarlier: true });
+      await new Promise<void>((resolve) => void test.app.clock.later(100, resolve));
+      from -= 20;
+      scene.change({ loadingEarlier: false, hasEarlier: from > 0 }, said(from));
+      return { ok: true as const };
+    };
+    const test: TestApp = createTestApp({
+      client: { ...scene.client, open: (ref) => ({ ...scene.client.open(ref), loadEarlier }) },
+    });
+    await test.play(scene.keys, "<escape>", "g");
+    await test.pass(150);
+    if (stops) await test.play("j");
+    await test.pass(1_000);
+    expect(from > 0).toBe(stops);
+    expect(test.screen.text().includes("Message 0.")).toBe(!stops);
+  }
+});
+
 it("selects text without bar, symbols and wraps, and a click selects nothing", async () => {
   const test = await open(scenes.reading());
   const from = test.screen.find("Fixed. The drift")!;

@@ -18,6 +18,7 @@ import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
 import { createRefused } from "./refused.ts";
+import { createHistory } from "./history.ts";
 import { createQueuedEdit } from "./queued-edit.ts";
 import { createReader } from "./reader.ts";
 import { createSending } from "./sending.ts";
@@ -73,9 +74,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const machine = createMachine(app, ref, dataCame);
   const { host, away } = machine;
   const reader = createReader(() => {
-    loadEarlier();
+    history.load();
     redraw();
   });
+  const history = createHistory(app, handle, () => reader);
   const visits = createVisits({
     client,
     ref,
@@ -227,12 +229,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     submit: () => sending.submit("enter"),
     redraw,
   });
-
-  function loadEarlier() {
-    const { hasEarlier, loadingEarlier } = handle.get();
-    if (hasEarlier && !loadingEarlier && reader.nearStart())
-      void app.act(() => handle.loadEarlier());
-  }
 
   /** In the list or another thread. A diff, a terminal or an agent of this one is only a look aside. */
   const isElsewhere = () => {
@@ -419,6 +415,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       );
     },
     drawn: () => {
+      history.drawn();
       const { upTo, loading } = handle.get();
       if (!known || loading || upTo === 0 || !view.endWasDrawn()) return;
       visits.drawn(handle.get());
@@ -541,7 +538,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         else if (box.mode()?.kind === "find") find.go(by < 0 ? "older" : "newer");
       },
       turn: (by) => reader.turn(by),
-      edge: (to) => reader.edge(to),
+      edge: (to) => (to === "start" ? history.toStart() : reader.edge(to)),
       jump: (by) => reader.jump(by),
       enter: () => acts().enter?.run(),
       find: () => {
@@ -602,6 +599,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     arrive();
     // From now on somebody is here, and nothing moves under their hands.
     visits.isHere();
+    history.stay();
     touched = true;
     if (event.type === "paste" || (event.type === "key" && event.key !== "tab")) changed = null;
     if (where === "request")
