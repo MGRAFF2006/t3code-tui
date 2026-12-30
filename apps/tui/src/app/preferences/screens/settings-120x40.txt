@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Old and new side by side                               when there is room
  ○ Refactor the alert rules            1d │   Files open at the start                                    the first ones
                                           │   Changes of blanks only                                              shown
-   Working 0                              │   Colours of changes                                          red and green
+   Working, nothing known of laptop       │   Colours of changes                                          red and green
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │   Alerts while the terminal is not in front
                                           │▎  Bell                                                                   on
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           dhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijji

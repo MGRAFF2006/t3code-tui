@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │ ✓ GitHub                                       Claude, Codex          Ready
  ○ Refactor the alert rules            1d │ ✓ old-search                                          Claude          Ready
                                           │
-   Working 0                              │ ▸ 2 skills, 1 off
+   Working, nothing known of laptop       │ ▸ 2 skills, 1 off
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d f                                              bbbbbbbbbbbbb
  k bbbbbbbbbbbbbbbbbbbbbbbb            bb d f                                                     bbbbbb
                                           d
-   bbbbbbbbb                              d bbbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d bbbbbbbbbbbbbbbbb
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d

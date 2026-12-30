@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │                  ▸ 2 text generators
  ○ Refactor the alert rules         homelab          1d │
                                                         │                  ▾ Usage sources
-   Working 0                                            │                  ✓ Club hub                                                                                        Key kept
+   Working, nothing known of laptop                     │                  ✓ Club hub                                                                                        Key kept
                                                         │                  ✗ quota.lan                                                                              Could not be read
  ▸ Snoozed 1   ▸ Settled 61                             │                    Add usage source
                                                         │
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                  bbbbbbbbbbbbbbbbbbb
  l bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d
                                                         d                  bbbbbbbbbbbbbbb
-   bbbbbbbbb                                            d                  f
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                  f
                                                         d                  n                                                                                        nnnnnnnnnnnnnnnnn
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                    bbbbbbbbbbbbbbbb
                                                         d

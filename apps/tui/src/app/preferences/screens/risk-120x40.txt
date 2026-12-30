@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   Keep usage data                                                   92 days
  ○ Refactor the alert rules            1d │
                                           │   Privacy & telemetry
-   Working 0                              │   Telemetry                                                         Minimal
+   Working, nothing known of laptop       │   Telemetry                                                         Minimal
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │   OpenTelemetry export
                                           │   Traces endpoint                                                       off
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d   bbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d   bbbbbbbbbbbbbbbbbbbb
                                           d

@@ -12,7 +12,7 @@
    Move member list to server ren…  judo-club-site   2h │                    February   ───────────                                                                                31
  ○ Refactor the alert rules         homelab          1d │                    March      ─────────────────────                                                                      58
                                                         │                    April      ────────────────                                                                           44
-   Working 0                                            │                    May        ──────────────────────────                                                                 73
+   Working, nothing known of laptop                     │                    May        ──────────────────────────                                                                 73
                                                         │                    June       ────────────────────────────────                                                           90
  ▸ Snoozed 1   ▸ Settled 61                             │                    July       ──────────────────────                                                                     61
                                                         │                    August                                                                                        too little
@@ -63,7 +63,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                               fffffffffff
  g bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d                               fffffffffffffffffffff
                                                         d                               ffffffffffffffff
-   bbbbbbbbb                                            d                               ffffffffffffffffffffffffff
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     d                               ffffffffffffffffffffffffff
                                                         d                               ffffffffffffffffffffffffffffffff
  bbbbbbbbbbb   bbbbbbbbbbbb                             d                               ffffffffffffffffffffff
                                                         d                    bbbbbb                                                                                        bbbbbbbbbb

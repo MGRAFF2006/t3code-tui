@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   subscriptions cost
  ○ Refactor the alert rules            1d │   11.2M sent, 160M from the cache, 9.30M into the cache, 5.58M answered,
                                           │   1.86M of that thinking
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │ ○ Without laptop. This environment is not connected.
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │   By agent
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbb
  h bbbbbbbbbbbbbbbbbbbbbbbb            bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d   bbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d b
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d   aaaaaaaa

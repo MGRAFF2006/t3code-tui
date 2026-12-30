@@ -12,7 +12,7 @@
    Move member list to server rende…   2h │   1 reset credit banked · next expires in 12d 0h
  ○ Refactor the alert rules            1d │
                                           │   Cursor: Could not read limits.
-   Working 0                              │
+   Working, nothing known of laptop       │
                                           │ ✗ quota.lan could not be read. What it said last stays.
  ▸ Snoozed 1   ▸ Settled 61               │
                                           │ ? May T3 Code read what OpenCode wrote on homelab-dev? Counts its usage
@@ -53,7 +53,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  g bbbbbbbbbbbbbbbbbbbbbbbb            bb d
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   bbbbbbbbb                              d
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d i
  bbbbbbbbbbb   bbbbbbbbbbbb               d
                                           d j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb
