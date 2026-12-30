@@ -1,6 +1,7 @@
 /** What the page knows about its thread that T3 does not say directly, and what Ctrl+O can change in it. */
 import type { MessageId } from "@t3tools/contracts/baseSchemas";
-import type { ThreadHandle } from "../../client/types.ts";
+import { mayNot } from "../rights.ts";
+import type { ThreadHandle, ThreadRef } from "../../client/types.ts";
 import { choiceFor, modeGroup, modelGroups, permissionGroup } from "../options/groups.ts";
 import type { App, OptionSource } from "../types.ts";
 
@@ -47,7 +48,7 @@ export function createFacts(
   };
 }
 
-export function threadOptions(app: App, handle: ThreadHandle): OptionSource | null {
+export function threadOptions(app: App, handle: ThreadHandle, ref: ThreadRef): OptionSource | null {
   const { model, runtimeMode, interactionMode } = handle.get().settings;
   if (model.model === "") return null;
   return {
@@ -56,7 +57,8 @@ export function threadOptions(app: App, handle: ThreadHandle): OptionSource | nu
     groups: () => {
       const models = handle.models.get();
       const choice = choiceFor(models, model);
-      return [
+      const reason = mayNot(app, ref.environmentId, "orchestration:operate");
+      const groups = [
         ...modelGroups({
           models,
           selection: model,
@@ -73,6 +75,11 @@ export function threadOptions(app: App, handle: ThreadHandle): OptionSource | nu
           (mode) => void app.act(() => handle.setInteractionMode(mode)),
         ),
       ];
+      if (reason === null) return groups;
+      return groups.map((group) => ({
+        ...group,
+        values: group.values.map((value) => ({ ...value, disabled: reason })),
+      }));
     },
   };
 }

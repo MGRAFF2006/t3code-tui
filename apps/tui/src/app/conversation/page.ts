@@ -1,6 +1,7 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
 import type { TerminalEvent } from "../../term/types.ts";
 import { inked, QUIET } from "../../ui/blocks/text.ts";
+import { mayNot } from "../rights.ts";
 import { pasteImage } from "./attach.ts";
 import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
@@ -123,7 +124,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     closed: () =>
       away()
         ? `${host()?.label ?? "The machine"} is not connected. This can be answered when it is back.`
-        : null,
+        : mayNot(app, ref.environmentId, "orchestration:operate"),
     implemented: () => reader.toEnd(),
     planReady: () => row()?.planReady === true,
     desk: () => desk,
@@ -493,7 +494,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       const { model, runtimeMode } = handle.get().settings;
       return model.model === "" ? null : { model, runtimeMode };
     },
-    options: () => threadOptions(app, handle),
+    options: () => threadOptions(app, handle, ref),
     close: () => {
       visits.leave();
       for (const stop of stops) stop();

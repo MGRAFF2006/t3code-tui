@@ -4,6 +4,7 @@ import { filesIn } from "../files/named.ts";
 import { openNamed } from "../files/open.ts";
 import { clockTime, count } from "../format.ts";
 import type { App } from "../types.ts";
+import { mayNot } from "../rights.ts";
 import type { EntryOf, Item } from "./arrange.ts";
 import { chooseNamed, namedThings } from "./named-things.ts";
 import { openableOf } from "./opens.ts";
@@ -167,7 +168,7 @@ export function actsOf(
       return {
         words: "edit",
         name: "Edit the queued message",
-        blocked: null,
+        blocked: mayNot(app, desk.ref.environmentId, "orchestration:operate"),
         run: () => {
           editQueued(desk, entry, "read");
         },
@@ -176,13 +177,15 @@ export function actsOf(
     return {
       words: "edit from here",
       name: "Edit from here",
-      blocked: handle.get().running
-        ? "The agent is working. Stop it first with ^C ^C."
-        : desk.away()
-          ? "Going back needs the connection."
-          : desk.canGoBack(entry)
-            ? null
-            : `This thread cannot go back to ${clockTime(entry.at)}.`,
+      blocked:
+        mayNot(app, desk.ref.environmentId, "orchestration:operate") ??
+        (handle.get().running
+          ? "The agent is working. Stop it first with ^C ^C."
+          : desk.away()
+            ? "Going back needs the connection."
+            : desk.canGoBack(entry)
+              ? null
+              : `This thread cannot go back to ${clockTime(entry.at)}.`),
       run: () => {
         void handle.canRewind(entry.id).then((can) => {
           if (can === null) {

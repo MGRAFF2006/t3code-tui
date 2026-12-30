@@ -133,7 +133,7 @@ interface ChoiceRow {
 function choiceRows(view: RequestView, width: number): Array<ChoiceRow> {
   const { choices, mark } = view;
   // Dim keys do nothing yet.
-  const off = view.sending || !view.focused;
+  const off = view.sending || !view.focused || view.closed !== null;
   const labels = Math.max(0, ...choices.map(({ label }) => measure(label)));
   const switches = choices.some(({ chosen }) => chosen !== undefined);
   const before = INDENT + 3 + (switches ? 2 : 0);

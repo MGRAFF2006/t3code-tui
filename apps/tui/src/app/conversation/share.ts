@@ -5,7 +5,8 @@ import { paragraph } from "../../ui/blocks/text.ts";
 import { until } from "../format.ts";
 import { copyKey, createPeek } from "../masked.ts";
 import { openSetting } from "../preferences/actions.ts";
-import type { Action, App } from "../types.ts";
+import { needing } from "../rights.ts";
+import type { App } from "../types.ts";
 import type { Conversation, Desk } from "./types.ts";
 
 const deskOf = (app: App): Desk | null => {
@@ -162,35 +163,41 @@ function openShared(app: App): void {
   });
 }
 
-export const shareActions: ReadonlyArray<Action> = [
+export const shareActions = needing(
   {
-    id: "thread.share",
-    name: "Share with guest",
-    terms: ["link", "invite", "teammate", "watch"],
-    on: "thread",
-    when: (app) => app.target() !== null,
-    run: (app) => {
-      const row = app.target();
-      if (row) void share(app, row.ref);
+    "thread.share": ["access:write", "orchestration:read"],
+    "thread.stopSharing": "orchestration:operate",
+  },
+  [
+    {
+      id: "thread.share",
+      name: "Share with guest",
+      terms: ["link", "invite", "teammate", "watch"],
+      on: "thread",
+      when: (app) => app.target() !== null,
+      run: (app) => {
+        const row = app.target();
+        if (row) void share(app, row.ref);
+      },
     },
-  },
-  {
-    id: "thread.stopSharing",
-    name: "Stop sharing",
-    terms: ["guest", "link", "revoke", "end"],
-    on: "thread",
-    where: ["conversation"],
-    when: (app) => deskOf(app)?.handle.get().share != null,
-    run: (app) => {
-      const desk = deskOf(app);
-      const now = desk?.handle.get().share;
-      if (desk && now) void end(app, desk.ref, now.id);
+    {
+      id: "thread.stopSharing",
+      name: "Stop sharing",
+      terms: ["guest", "link", "revoke", "end"],
+      on: "thread",
+      where: ["conversation"],
+      when: (app) => deskOf(app)?.handle.get().share != null,
+      run: (app) => {
+        const desk = deskOf(app);
+        const now = desk?.handle.get().share;
+        if (desk && now) void end(app, desk.ref, now.id);
+      },
     },
-  },
-  {
-    id: "app.shared",
-    name: "Shared threads",
-    terms: ["guest", "links", "invite"],
-    run: openShared,
-  },
-];
+    {
+      id: "app.shared",
+      name: "Shared threads",
+      terms: ["guest", "links", "invite"],
+      run: openShared,
+    },
+  ],
+);

@@ -25,6 +25,8 @@ it("knows the command of Codex again without its shell and folder", async () => 
   await test.play(scene.keys);
   await test.pass(400);
   expect(test.screen.text().match(/package\.json/gu)).toHaveLength(1);
+  // What is asked for stands there in full.
+  expect(test.screen.text()).toContain("/usr/bin/zsh -lc \"sed -n '1,9p' a.js");
   await test.play("n");
   await test.pass(250);
   scene.change({ requests: [] }, [

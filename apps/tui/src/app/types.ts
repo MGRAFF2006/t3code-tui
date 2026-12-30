@@ -172,6 +172,8 @@ export interface Page {
   readonly stop?: () => {
     /** `Stop this turn`. The first press says it, Ctrl+K lists it. */
     readonly name: string;
+    /** Why this person cannot stop it. */
+    readonly blocked?: string;
     readonly run: () => void;
     readonly still: () => boolean;
   } | null;

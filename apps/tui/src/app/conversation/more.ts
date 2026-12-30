@@ -1,8 +1,9 @@
 /** Commands of the conversation without a key of their own, for `m` and Ctrl+K. */
 import { fromText, join, ofPiece } from "../../ui/editor/document.ts";
 import { icon } from "../../ui/icons.ts";
+import { needing } from "../rights.ts";
 import type { AgentRow } from "../../client/areas/agents/types.ts";
-import type { Action, App, PickRow } from "../types.ts";
+import type { App, PickRow } from "../types.ts";
 import { pickFile } from "./attach-file.ts";
 import type { Conversation, Desk } from "./types.ts";
 import { openGoal } from "./goal.ts";
@@ -144,158 +145,168 @@ async function sideChat(app: App, desk: Desk) {
   else app.fail(made.message);
 }
 
-export const moreActions: ReadonlyArray<Action> = [
+export const moreActions = needing(
   {
-    id: "box.attach",
-    name: "Attach file",
-    terms: ["upload", "image", "picture", "folder", "add"],
-    where: ["conversation"],
-    when: (app) => deskOf(app) !== null,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (!desk) return;
-      const { box } = desk;
-      pickFile(app, {
-        file: (path) => {
-          desk.go("write");
-          void box.attach({ path });
-        },
-        folder: (path) => {
-          desk.go("write");
-          box.put(fromText(`${path} `));
-        },
-      });
-    },
+    "box.attach": "orchestration:operate",
+    "box.terminal": "orchestration:operate",
+    "queue.up": "orchestration:operate",
+    "queue.down": "orchestration:operate",
+    "request.dismiss": "orchestration:operate",
+    "thread.sideChat": "orchestration:operate",
   },
-  {
-    id: "box.terminal",
-    name: "Attach terminal output",
-    terms: ["shell", "log", "context", "add"],
-    where: ["conversation"],
-    when: (app) => {
-      const desk = deskOf(app);
-      if (!desk || !hasTerminals(desk)) return false;
-      return desk.away() ? "The output is on the machine, which is not connected." : true;
+  [
+    {
+      id: "box.attach",
+      name: "Attach file",
+      terms: ["upload", "image", "picture", "folder", "add"],
+      where: ["conversation"],
+      when: (app) => deskOf(app) !== null,
+      run: (app) => {
+        const desk = deskOf(app);
+        if (!desk) return;
+        const { box } = desk;
+        pickFile(app, {
+          file: (path) => {
+            desk.go("write");
+            void box.attach({ path });
+          },
+          folder: (path) => {
+            desk.go("write");
+            box.put(fromText(`${path} `));
+          },
+        });
+      },
     },
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) attachOutput(desk);
+    {
+      id: "box.terminal",
+      name: "Attach terminal output",
+      terms: ["shell", "log", "context", "add"],
+      where: ["conversation"],
+      when: (app) => {
+        const desk = deskOf(app);
+        if (!desk || !hasTerminals(desk)) return false;
+        return desk.away() ? "The output is on the machine, which is not connected." : true;
+      },
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) attachOutput(desk);
+      },
     },
-  },
-  {
-    id: "message.quote",
-    name: "Quote in your message",
-    terms: ["reply", "cite"],
-    where: READ,
-    on: "message",
-    when: (app) => quotable(app) !== null || marksCall(app) !== null,
-    run: (app) => {
-      const text = quotable(app);
-      if (text !== null) quote(app, text);
-      else void quoteCall(app);
+    {
+      id: "message.quote",
+      name: "Quote in your message",
+      terms: ["reply", "cite"],
+      where: READ,
+      on: "message",
+      when: (app) => quotable(app) !== null || marksCall(app) !== null,
+      run: (app) => {
+        const text = quotable(app);
+        if (text !== null) quote(app, text);
+        else void quoteCall(app);
+      },
     },
-  },
-  {
-    id: "attachment.view",
-    name: "Open in the viewer",
-    terms: ["image", "file"],
-    where: READ,
-    on: "message",
-    when: (app) => itemOf(app)?.kind === "attachment",
-    run: (app) => {
-      const item = itemOf(app);
-      if (item?.kind === "attachment") deskOf(app)?.pictures.view(item.file);
+    {
+      id: "attachment.view",
+      name: "Open in the viewer",
+      terms: ["image", "file"],
+      where: READ,
+      on: "message",
+      when: (app) => itemOf(app)?.kind === "attachment",
+      run: (app) => {
+        const item = itemOf(app);
+        if (item?.kind === "attachment") deskOf(app)?.pictures.view(item.file);
+      },
     },
-  },
-  {
-    id: "attachment.save",
-    name: "Save the file",
-    terms: ["download", "attachment"],
-    where: READ,
-    on: "message",
-    when: (app) => itemOf(app)?.kind === "attachment",
-    run: (app) => {
-      const item = itemOf(app);
-      if (item?.kind === "attachment") deskOf(app)?.pictures.save(item.file);
+    {
+      id: "attachment.save",
+      name: "Save the file",
+      terms: ["download", "attachment"],
+      where: READ,
+      on: "message",
+      when: (app) => itemOf(app)?.kind === "attachment",
+      run: (app) => {
+        const item = itemOf(app);
+        if (item?.kind === "attachment") deskOf(app)?.pictures.save(item.file);
+      },
     },
-  },
-  {
-    id: "queue.up",
-    name: "Move up in the queue",
-    keys: ["shift+up"],
-    shown: "Shift+↑",
-    where: READ,
-    on: "message",
-    help: "move a queued message",
-    helpKeys: "Shift+↑↓",
-    when: (app) => (queued(app)?.at ?? 0) > 0,
-    run: (app) => move(app, -1),
-  },
-  {
-    id: "queue.down",
-    name: "Move down in the queue",
-    keys: ["shift+down"],
-    shown: "Shift+↓",
-    where: READ,
-    on: "message",
-    when: (app) => {
-      const found = queued(app);
-      return found !== null && found.at < found.all.length - 1;
+    {
+      id: "queue.up",
+      name: "Move up in the queue",
+      keys: ["shift+up"],
+      shown: "Shift+↑",
+      where: READ,
+      on: "message",
+      help: "move a queued message",
+      helpKeys: "Shift+↑↓",
+      when: (app) => (queued(app)?.at ?? 0) > 0,
+      run: (app) => move(app, -1),
     },
-    run: (app) => move(app, 1),
-  },
-  {
-    id: "thread.agents",
-    name: "Subagents",
-    terms: ["agents", "tasks", "children"],
-    where: ["conversation"],
-    when: (app) => deskOf(app) !== null,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) openAgents(app, desk);
+    {
+      id: "queue.down",
+      name: "Move down in the queue",
+      keys: ["shift+down"],
+      shown: "Shift+↓",
+      where: READ,
+      on: "message",
+      when: (app) => {
+        const found = queued(app);
+        return found !== null && found.at < found.all.length - 1;
+      },
+      run: (app) => move(app, 1),
     },
-  },
-  {
-    id: "request.dismiss",
-    name: "Dismiss the question",
-    terms: ["close", "skip", "ignore", "answer"],
-    where: ["conversation"],
-    on: "thread",
-    when: (app) => {
-      const requests = deskOf(app)?.requests;
-      return requests?.current()?.kind === "question" && (requests.keepsOpen() ?? true);
+    {
+      id: "thread.agents",
+      name: "Subagents",
+      terms: ["agents", "tasks", "children"],
+      where: ["conversation"],
+      when: (app) => deskOf(app) !== null,
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) openAgents(app, desk);
+      },
     },
-    run: (app) => deskOf(app)?.requests.dismiss(),
-  },
-  {
-    id: "thread.goal",
-    name: "Goal",
-    terms: ["objective", "target", "resume", "clear"],
-    where: ["conversation"],
-    when: (app) => deskOf(app)?.handle.get().goal != null,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) openGoal(desk);
+    {
+      id: "request.dismiss",
+      name: "Dismiss the question",
+      terms: ["close", "skip", "ignore", "answer"],
+      where: ["conversation"],
+      on: "thread",
+      when: (app) => {
+        const requests = deskOf(app)?.requests;
+        return requests?.current()?.kind === "question" && (requests.keepsOpen() ?? true);
+      },
+      run: (app) => deskOf(app)?.requests.dismiss(),
     },
-  },
-  {
-    id: "thread.sideChat",
-    name: "Side chat",
-    terms: ["question", "aside", "btw"],
-    where: ["conversation"],
-    when: (app) => {
-      const desk = deskOf(app);
-      if (!desk) return false;
-      if (desk.away()) return "A side chat needs the connection.";
-      return desk.handle
-        .get()
-        .entries.some((entry) => entry.kind === "message" && entry.from === "agent")
-        ? true
-        : "A side chat needs at least one answer of the agent.";
+    {
+      id: "thread.goal",
+      name: "Goal",
+      terms: ["objective", "target", "resume", "clear"],
+      where: ["conversation"],
+      when: (app) => deskOf(app)?.handle.get().goal != null,
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) openGoal(desk);
+      },
     },
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) void sideChat(app, desk);
+    {
+      id: "thread.sideChat",
+      name: "Side chat",
+      terms: ["question", "aside", "btw"],
+      where: ["conversation"],
+      when: (app) => {
+        const desk = deskOf(app);
+        if (!desk) return false;
+        if (desk.away()) return "A side chat needs the connection.";
+        return desk.handle
+          .get()
+          .entries.some((entry) => entry.kind === "message" && entry.from === "agent")
+          ? true
+          : "A side chat needs at least one answer of the agent.";
+      },
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) void sideChat(app, desk);
+      },
     },
-  },
-];
+  ],
+);

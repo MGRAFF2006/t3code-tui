@@ -1,5 +1,6 @@
-/** A thread that goes to another machine, or went there. The copy here can only be read. */
+/** A thread that can only be read here: it goes to another machine or went there, or the access allows no more. */
 import type { HandOff } from "../../client/areas/links/types.ts";
+import { mayNot } from "../rights.ts";
 import type { Desk } from "./types.ts";
 
 const isGone = (state: HandOff | null): state is HandOff =>
@@ -31,9 +32,22 @@ export interface Gone {
   readonly refuse: () => void;
 }
 
-export function goneFrom({ app, handle }: Pick<Desk, "app" | "handle">): Gone | null {
+export function goneFrom({
+  app,
+  handle,
+  ref: here,
+}: Pick<Desk, "app" | "handle" | "ref">): Gone | null {
   const now = handle.get().handOff;
-  if (!isGone(now)) return null;
+  if (!isGone(now)) {
+    const reason = mayNot(app, here.environmentId, "orchestration:operate");
+    if (reason === null) return null;
+    return {
+      machine: "",
+      open: null,
+      advice: reason.replace(/\.$/u, ""),
+      refuse: () => app.fail(`Nothing was sent. ${reason}`),
+    };
+  }
   const { machine, ref } = now;
   const isKnown =
     ref !== null &&

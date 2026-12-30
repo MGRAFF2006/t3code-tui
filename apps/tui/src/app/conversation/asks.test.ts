@@ -1,6 +1,7 @@
 /** A secret, a report, a failed turn, a suggested message and a goal, from the keys to the client. */
 import { describe, expect, it } from "vite-plus/test";
 import { createTestApp, type TestApp } from "../testing.ts";
+import { createScene, entry } from "./scene.ts";
 import * as asks from "./scenes-asks.ts";
 
 const golden = async () => {
@@ -136,4 +137,40 @@ it("says the goal in the rule and all of it in a sheet", async () => {
   await test.play("r");
   await settled(test);
   expect(test.screen.text()).toContain("/goal resume");
+});
+
+it("says before a key is pressed that this access may only read", async () => {
+  const request = asks.approvalRequest();
+  const scene = createScene([entry("message", "20:50", { from: "you", text: "Go" })], {
+    thread: { running: true, requests: [request] },
+    row: { status: "approval" },
+  });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  const { environmentId } = test.app.page().thread!()!;
+  scene.client.fake.allow(environmentId, ["orchestration:read", "terminal:read"]);
+  await settled(test);
+  const why = /You may only read on [^.]+\./u;
+  const last = () => test.screen.row(23);
+  // The request says it above its answers, and none of them works.
+  expect(test.screen.text()).toMatch(why);
+  await test.play("y");
+  await settled(test);
+  // Enter keeps the text, and the hint says so before.
+  await test.play("<tab>Hello");
+  expect(last()).toContain("Enter sends nothing");
+  await test.play("<enter>");
+  expect(last()).toMatch(/Nothing was sent\. You may only read/u);
+  expect(test.screen.text()).toContain("❯ Hello");
+  await test.play("<ctrl+c>");
+  expect(last()).toMatch(why);
+  expect(scene.calls.filter((call) => !call.startsWith("seen"))).toEqual([]);
+  // Dim with the reason in Ctrl+K too.
+  await test.play("<ctrl+k>Attach file");
+  expect(test.screen.text()).toMatch(/Attach file.*You may only read/u);
+  // While the rights are not known nothing is dim.
+  await test.play("<escape>");
+  scene.client.fake.allow(environmentId, null);
+  await settled(test);
+  expect(test.screen.text()).not.toMatch(why);
 });

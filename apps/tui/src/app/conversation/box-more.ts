@@ -6,7 +6,8 @@ import { edit } from "../../ui/editor/state.ts";
 import { PIECE } from "../../ui/editor/cells.ts";
 import { matching } from "../matching.ts";
 import { fullName, sameModel } from "../options/groups.ts";
-import type { Action, App } from "../types.ts";
+import { needing } from "../rights.ts";
+import type { App } from "../types.ts";
 import { chooseFormat } from "./format-text.ts";
 import type { Conversation, Desk } from "./types.ts";
 
@@ -93,78 +94,85 @@ function goOnWith({ app, handle }: Desk): void {
   });
 }
 
-export const boxActions: ReadonlyArray<Action> = [
+export const boxActions = needing(
   {
-    id: "box.format",
-    name: "Format the text",
-    terms: ["bold", "italic", "code", "list", "quote", "heading", "markdown"],
-    where: ["conversation"],
-    when: isWriting,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) chooseFormat(desk);
-    },
+    "box.pasteToFile": "orchestration:operate",
+    "thread.compact": "orchestration:operate",
+    "thread.otherModel": "orchestration:operate",
   },
-  {
-    id: "box.mention",
-    name: "Mention a file, thread or model",
-    terms: ["reference", "@", "folder", "project"],
-    where: ["conversation"],
-    when: (app) => deskOf(app)?.box.mode() === null,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) mention(app, desk);
+  [
+    {
+      id: "box.format",
+      name: "Format the text",
+      terms: ["bold", "italic", "code", "list", "quote", "heading", "markdown"],
+      where: ["conversation"],
+      when: isWriting,
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) chooseFormat(desk);
+      },
     },
-  },
-  {
-    id: "box.pasteToFile",
-    name: "Attach the pasted text as a file",
-    terms: ["paste", "long", "excerpt", "upload"],
-    where: ["conversation"],
-    when: (app) => {
-      const box = deskOf(app)?.box;
-      return box?.mode() === null && lastPaste(box.line().document) !== null;
+    {
+      id: "box.mention",
+      name: "Mention a file, thread or model",
+      terms: ["reference", "@", "folder", "project"],
+      where: ["conversation"],
+      when: (app) => deskOf(app)?.box.mode() === null,
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) mention(app, desk);
+      },
     },
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) void pasteToFile(desk);
+    {
+      id: "box.pasteToFile",
+      name: "Attach the pasted text as a file",
+      terms: ["paste", "long", "excerpt", "upload"],
+      where: ["conversation"],
+      when: (app) => {
+        const box = deskOf(app)?.box;
+        return box?.mode() === null && lastPaste(box.line().document) !== null;
+      },
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) void pasteToFile(desk);
+      },
     },
-  },
-  {
-    id: "thread.compact",
-    name: "Compact the conversation",
-    terms: ["context", "shorten", "summarize", "tokens"],
-    where: ["conversation"],
-    on: "thread",
-    when: (app) => {
-      const desk = deskOf(app);
-      if (!desk || desk.handle.get().entries.length === 0) return false;
-      if (desk.handle.get().parent?.readOnly || desk.handle.get().handOff?.state === "moved")
-        return false;
-      if (desk.box.files().length > 0) return "Send or remove the files in the box first.";
-      return desk.knows("/compact") === false ? "This agent cannot do that." : true;
+    {
+      id: "thread.compact",
+      name: "Compact the conversation",
+      terms: ["context", "shorten", "summarize", "tokens"],
+      where: ["conversation"],
+      on: "thread",
+      when: (app) => {
+        const desk = deskOf(app);
+        if (!desk || desk.handle.get().entries.length === 0) return false;
+        if (desk.handle.get().parent?.readOnly || desk.handle.get().handOff?.state === "moved")
+          return false;
+        if (desk.box.files().length > 0) return "Send or remove the files in the box first.";
+        return desk.knows("/compact") === false ? "This agent cannot do that." : true;
+      },
+      run: (app) => {
+        const desk = deskOf(app);
+        if (!desk) return;
+        desk.reader.toEnd();
+        const { running } = desk.handle.get();
+        void app.act(() => desk.handle.send("/compact", running ? "queue" : "send"));
+      },
     },
-    run: (app) => {
-      const desk = deskOf(app);
-      if (!desk) return;
-      desk.reader.toEnd();
-      const { running } = desk.handle.get();
-      void app.act(() => desk.handle.send("/compact", running ? "queue" : "send"));
+    {
+      id: "thread.otherModel",
+      name: "Go on with another model",
+      terms: ["retry", "limit", "failed", "recover", "switch"],
+      where: ["conversation"],
+      on: "thread",
+      when: (app) => {
+        const desk = deskOf(app);
+        return desk !== null && canGoOn(desk);
+      },
+      run: (app) => {
+        const desk = deskOf(app);
+        if (desk) goOnWith(desk);
+      },
     },
-  },
-  {
-    id: "thread.otherModel",
-    name: "Go on with another model",
-    terms: ["retry", "limit", "failed", "recover", "switch"],
-    where: ["conversation"],
-    on: "thread",
-    when: (app) => {
-      const desk = deskOf(app);
-      return desk !== null && canGoOn(desk);
-    },
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) goOnWith(desk);
-    },
-  },
-];
+  ],
+);

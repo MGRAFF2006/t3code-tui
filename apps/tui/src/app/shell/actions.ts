@@ -92,7 +92,10 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
     shown: "^C^C",
     hint: "stop",
     help: "stop, in the list quit",
-    when: (app) => app.page().stop?.() != null,
+    when: (app) => {
+      const stop = app.page().stop?.();
+      return stop ? (stop.blocked ?? true) : false;
+    },
     run: (app, key) => {
       const stop = app.page().stop?.();
       if (!stop) return;
