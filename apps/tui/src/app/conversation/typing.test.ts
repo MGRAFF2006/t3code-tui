@@ -266,6 +266,31 @@ describe("a number at a question", () => {
   });
 });
 
+it("^S in an empty box brings back what was put aside, and never sends what waits", async () => {
+  const queued = entry("queued", "20:51", { text: "Then the tests" });
+  for (const running of [false, true])
+    for (const waits of [false, true]) {
+      const you = entry("message", "20:50", { from: "you", text: "Go" });
+      const scene = createScene(waits ? [you, queued] : [you], {
+        thread: { running, deliveries: running ? ["send", "queue", "steer"] : ["send"] },
+      });
+      const test = createTestApp({ client: scene.client });
+      const ref = scene.client.overview.get().threads[0]!.ref;
+      const { draft } = scene.client.open(ref);
+      draft.set("half a thought");
+      await scene.client.stashDraft(draft, ref.environmentId);
+      await test.play(scene.keys);
+      const hints = test.screen.row(23);
+      expect(hints.match(/\^S [a-z ]+/gu)?.map((each) => each.trim())).toEqual(["^S take back"]);
+      await test.play("<ctrl+s>");
+      await test.pass(100);
+      expect(test.screen.text()).toContain("❯ half a thought");
+      expect(test.client.stash.get()).toEqual([]);
+      await test.play("<ctrl+k>first queued");
+      expect(test.screen.text().includes("Send the first queued message now")).toBe(waits);
+    }
+});
+
 it("begins at what waits, also when that comes a moment after the thread", async () => {
   const { scene, client, ask, answers } = stage("the thread", true);
   const test = createTestApp({ client });

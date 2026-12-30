@@ -334,7 +334,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     submitWords: sending.words,
     canSubmitOther: sending.canOther,
-    canSendQueued: sending.canSendQueued,
+    sendQueued: sending.sendQueued,
     acts,
     openAll: {
       isOpen: () => opens.isTurnOpen(handle.get().entries, markedTurn()),

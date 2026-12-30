@@ -16,7 +16,8 @@ export interface Sending {
   readonly submit: (how: "enter" | "other") => void;
   readonly words: (how: "enter" | "other") => string;
   readonly canOther: () => boolean;
-  readonly canSendQueued: () => boolean;
+  /** Sends the first message that waits. null when there is none. */
+  readonly sendQueued: () => (() => void) | null;
   /** The rule above the box says so while the text means something else than a message. */
   readonly meaning: (width: number) => string | null;
   /** Approvals that Enter declines with this text. */
@@ -54,7 +55,11 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   const holds = () => box.mode() === null && !box.isEmpty() && desk.holdsBack();
   const toAgent = (): Delivery =>
     handle.get().running && handle.get().deliveries.includes("steer") ? "steer" : deliver("enter");
-  const canSendQueued = () => box.mode() === null && box.isEmpty() && firstQueued() !== undefined;
+  const sendQueued = () => {
+    const first = firstQueued();
+    if (first === undefined) return null;
+    return () => void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
+  };
 
   const deliver = (how: "enter" | "other"): Delivery => {
     const { running, deliveries } = handle.get();
@@ -169,10 +174,12 @@ export function createSending(desk: Desk, commands: Commands): Sending {
 
   return {
     declines,
-    canSendQueued,
+    sendQueued,
     canOther: () => {
       if (box.mode() !== null || goneFrom(desk) !== null) return false;
-      if (canSendQueued() || holds()) return true;
+      if (holds()) return true;
+      // Then the same key brings back what was put aside.
+      if (box.isEmpty() && app.client.stash.get().length > 0) return false;
       return (
         handle.get().running &&
         !answers() &&
@@ -208,9 +215,6 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
-        const first = firstQueued();
-        if (how === "other" && first)
-          void app.act(() => handle.sendQueuedNow(first.key), { say: "Sent now." });
         return;
       }
       if (how === "enter" && requests.isFresh() && desk.where() === "write") {
@@ -305,7 +309,6 @@ export function createSending(desk: Desk, commands: Commands): Sending {
             : mode.kind === "from"
               ? "send from here"
               : "older";
-      if (how === "other" && canSendQueued()) return "send queued";
       if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;

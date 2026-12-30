@@ -48,8 +48,8 @@ export interface Conversation extends Page {
   readonly canSubmitOther: () => boolean;
   /** The machine is not there, so messages wait. */
   readonly away: () => boolean;
-  /** The box is empty and a message waits, so `Ctrl+S` sends that one. */
-  readonly canSendQueued: () => boolean;
+  /** Sends the first message that waits, for Ctrl+K. null when there is none. */
+  readonly sendQueued: () => (() => void) | null;
   readonly acts: () => MarkedActs;
   /** What the bar is on. */
   readonly markedItem: () => Item | null;

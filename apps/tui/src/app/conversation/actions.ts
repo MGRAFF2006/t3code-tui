@@ -22,13 +22,21 @@ export const conversationActions: ReadonlyArray<Action> = [
   },
   {
     id: "box.other",
-    name: (app) => (conversation(app)?.canSendQueued() ? "Send the first queued message now" : ""),
     keys: ["ctrl+s"],
     where: ["conversation"],
     hint: (app) => conversation(app)?.submitWords("other") ?? "steer",
     help: "steer, or queue instead",
     when: (app) => conversation(app)?.canSubmitOther() === true,
     run: (app) => conversation(app)?.submit("other"),
+  },
+  {
+    // It has no key: Ctrl+S in an empty box brings back what was put aside, and on the message it is Enter.
+    id: "queue.sendFirst",
+    name: "Send the first queued message now",
+    terms: ["steer", "queue", "next"],
+    where: ["conversation"],
+    when: (app) => conversation(app)?.sendQueued() != null,
+    run: (app) => conversation(app)?.sendQueued()?.(),
   },
   {
     id: "box.image",
