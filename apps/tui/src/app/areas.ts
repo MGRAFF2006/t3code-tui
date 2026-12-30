@@ -32,6 +32,7 @@ import { detailActions } from "./threads/details.ts";
 import { groupActions } from "./threads/groups.ts";
 import { copyActions, manageActions } from "./threads/manage.ts";
 import { tagActions } from "./threads/tags.ts";
+import { toolActions } from "./tools/actions.ts";
 import { usageActions } from "./usage/actions.ts";
 import { workflowActions } from "./workflows/actions.ts";
 
@@ -69,6 +70,7 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: scheduleActions(() => folder) },
   { actions: workflowActions },
   { actions: providerActions },
+  { actions: toolActions },
   { actions: usageActions },
   { actions: browserActions },
   { actions: deviceActions },

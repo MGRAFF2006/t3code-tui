@@ -91,8 +91,20 @@ const start = (project: boolean): ToolsState => ({
     },
   ],
   approvals: [
-    { id: "approval-1", tool: "create_threads", agent: "Codex", projectTitle: "scoreboard" },
-    { id: "approval-2", tool: "preview_open", agent: "Codex", projectTitle: "scoreboard" },
+    {
+      id: "approval-1",
+      tool: "create_threads",
+      title: "Create T3 threads",
+      agent: "Codex",
+      projectTitle: "scoreboard",
+    },
+    {
+      id: "approval-2",
+      tool: "preview_open",
+      title: "Open a page in the preview browser",
+      agent: "Codex",
+      projectTitle: "scoreboard",
+    },
   ],
   serversLocked: null,
   locked: null,

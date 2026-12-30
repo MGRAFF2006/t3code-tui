@@ -76,7 +76,10 @@ export interface ToolSkill {
 /** Somebody chose "always" for a tool of T3 that Codex asked about. */
 export interface ToolApproval {
   readonly id: string;
+  /** `create_threads` */
   readonly tool: string;
+  /** What it does: "Create T3 threads". Its name again for one this client does not know. */
+  readonly title: string;
   readonly agent: string;
   readonly projectTitle: string;
 }

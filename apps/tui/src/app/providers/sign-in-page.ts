@@ -2,7 +2,7 @@
  * Signing in to an agent of a machine, or installing it there: says what to do next until it is done. What is typed here
  * goes to that machine and is not kept.
  */
-import type { SignInState } from "../../client/areas/providers/types.ts";
+import type { SignIn, SignInState } from "../../client/areas/providers/types.ts";
 import { bold, inked, paragraph, QUIET } from "../../ui/blocks/text.ts";
 import type { Line } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
@@ -22,12 +22,18 @@ export interface SignInPage extends Page {
   readonly copy: () => void;
 }
 
+/** An agent, or something else that has a sign-in of the same kind. */
+export interface SignInTo {
+  readonly host: Agent["host"];
+  readonly info: Pick<Agent["info"], "id" | "name" | "program">;
+}
+
 export function createSignInPage(
   app: App,
-  { host, info }: Agent,
+  { host, info }: SignInTo,
   what: "sign in" | "install",
+  account: SignIn = app.client.signInAgent(host.environmentId, info.id),
 ): SignInPage {
-  const account = app.client.signInAgent(host.environmentId, info.id);
   const shell = createSignInShell(app, account);
   let begun = false;
   let over = false;

@@ -1,0 +1,45 @@
+60x15, no cursor
+------------------------------------------------------------
+ Tools                                        2 need you ^G
+ ? linear                                     Not signed in
+ ✗ sqlite                                            Failed
+   ↓ 4 more
+ ▸ 2 skills, 1 off
+ sqlite ────────────────────────────────────────────────────
+▎  Name            sqlite
+   Runs            a command on homelab-dev
+   Command         uvx mcp-server-sqlite --db /home/mathis…
+   Add variable
+   Starts          when an agent first needs it
+   Save
+ 1 not signed in, 1 failed ────────────────────── 5 servers
+ uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex…
+ Enter change   ↑↓ move   Esc back               ? all keys
+------------------------------------------------------------
+ aaaaa                                        bbbbbbbbbbccc
+ d aaaaaa
+ e aaaaaa
+   cccccccc
+ ccccccccccccccccc
+ aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffff
+ghhiiiiiiiiiiiiiiiijjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   cccccccccccccccc
+   cccccccccccccccc
+   cccccccccccccccc
+   cccccccccccccccc
+   aaaa
+ ccccccccccccccccccccccccc ffffffffffffffffffffff ccccccccc
+ ccccccccccccccccccccccccccccccccccccccccccccccccccckkkkkk
+ aaaaaccccccc   aaccccc   aaaccccc               accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  needs
+e  failed
+f  rule
+g  accent on marked
+h  text on marked
+i  quiet on marked
+j  text bold on marked
+k  woke

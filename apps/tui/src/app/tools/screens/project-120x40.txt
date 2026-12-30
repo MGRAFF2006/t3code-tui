@@ -1,0 +1,96 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Tools   scoreboard on homelab-dev                             2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Only agents in scoreboard get
+ ! Add keyboard control for penalti…  11m │ ✓ bouts                                                               Ready
+ ? Which date format for the traini…  19m │   Add server
+ ○ Watch the restore run               5m │
+ ○ Nightly backup check fails on pr…  43m │   Every agent on homelab-dev gets
+ ✓ Golden score timer drifts after…   30m │ ✓ docs                                                                Ready
+ ○ Plan the switch to ZFS mirrors      2d │▎  linear                                                     Off, only here
+   Move member list to server rende…   2h │ ✗ sqlite                                                             Failed
+ ○ Refactor the alert rules            1d │
+                                          │ ▸ 2 skills, 1 off, 1 of them only here
+ ▸ 1 snoozed   ▸ 61 settled               │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│ 1 failed ──────────────────────────────────────────────────────── 4 servers
+ scoreboard  Pinned                       │ https://mcp.linear.example/mcp   homelab-dev has it on.
+ linear is off in scoreboard.                                                                                ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddddddddddddddddd                             eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   ddddddddddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   dddddddddd
+ g ddddddddddddddddddddd               dd c
+ g ddddddddddddddddddddddddddddddddd  ddd c   ddddddddddddddddddddddddddddddd
+ h aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c f
+ g dddddddddddddddddddddddddddddd      dd cijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkj
+   ddddddddddddddddddddddddddddddddd   dd c l aaaaaa
+ g dddddddddddddddddddddddd            dd c
+                                          c dddddddddddddddddddddddddddddddddddddd
+ ddddddddddd   dddddddddddd               c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc dddddddd cccccccccccccccccccccccccccccccccccccccccccccccccccccccc ddddddddd
+           dddddddd                       c ddddddddddddddddddddddddddddddddd
+                                                                                                             addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  done
+g  quiet bold
+h  done bold
+i  accent on marked
+j  text on marked
+k  text bold on marked
+l  failed

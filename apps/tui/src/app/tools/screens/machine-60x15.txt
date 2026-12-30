@@ -1,0 +1,44 @@
+60x15, no cursor
+------------------------------------------------------------
+ Tools                                        2 need you ^G
+   Every agent here gets
+ ✓ docs                                               Ready
+▎? linear                                     Not signed in
+ ✗ sqlite                                            Failed
+   Add server
+
+   Agents have by themselves
+ ✓ GitHub                                             Ready
+ ✓ old-search                                         Ready
+
+ ▸ 2 skills, 1 off
+ 1 not signed in, 1 failed ────────────────────── 5 servers
+ https://mcp.linear.example/mcp   It wants a sign-in befor…
+ ↑↓ move   Enter sign in   v off   Esc back      ? all keys
+------------------------------------------------------------
+ aaaaa                                        bbbbbbbbbbccc
+   ccccccccccccccccccccc
+ d
+efghhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggg
+ i aaaaaa
+   cccccccccc
+
+   ccccccccccccccccccccccccc
+ d
+ d
+
+ ccccccccccccccccc
+ ccccccccccccccccccccccccc jjjjjjjjjjjjjjjjjjjjjj ccccccccc
+ ccccccccccccccccccccccccccccccccc
+ aaccccc   aaaaacccccccc   acccc   aaaccccc      accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  done
+e  accent on marked
+f  needs on marked
+g  text on marked
+h  text bold on marked
+i  failed
+j  rule

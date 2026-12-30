@@ -1,0 +1,41 @@
+60x15, no cursor
+------------------------------------------------------------
+ Without asking                               2 need you ^G
+   Permissions of new threads
+   homelab-dev                                  Full access
+
+▎▸ 2 projects as homelab-dev says
+
+   Always allowed, until taken back
+   Create T3 threads                scoreboard        Codex
+   Open a page in the preview bro…  scoreboard        Codex
+
+   What an agent allows in its own settings is not known he…
+
+────────────────────────────────────────── 2 always allowed
+ Enter opens or closes this part
+ ↑↓ move   Enter open   Esc back                 ? all keys
+------------------------------------------------------------
+ aaaaaaaaaaaaaa                               bbbbbbbbbbccc
+   cccccccccccccccccccccccccc
+
+
+deffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+   cccccccccccccccccccccccccccccccc
+                                    cccccccccc        ccccc
+                                    cccccccccc        ccccc
+
+   ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+
+gggggggggggggggggggggggggggggggggggggggggg cccccccccccccccc
+ ccccccccccccccccccccccccccccccc
+ aaccccc   aaaaaccccc   aaaccccc                 accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  accent on marked
+e  quiet on marked
+f  text on marked
+g  rule

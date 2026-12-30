@@ -1,4 +1,5 @@
 /** What is known of the servers, skills and approvals of a machine or one of its projects, as rows. Pure. */
+import { resolveT3McpToolPresentation } from "@t3tools/shared/t3McpToolPresentation";
 import {
   configOf,
   isAgentMcpServerInT3,
@@ -204,6 +205,7 @@ export const approvalsOf = ({
     .map((approval) => ({
       id: codexMcpToolApprovalKey(approval),
       tool: approval.tool,
+      title: resolveT3McpToolPresentation(approval.tool)?.displayName ?? approval.tool,
       agent:
         providers.find(({ instanceId }) => instanceId === approval.instanceId)?.displayName ??
         approval.instanceId,

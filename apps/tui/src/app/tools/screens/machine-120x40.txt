@@ -1,0 +1,97 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Tools   homelab-dev                                           2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Every agent here gets
+ ! Add keyboard control for penalti…  11m │ ✓ docs                                                                Ready
+ ? Which date format for the traini…  19m │▎? linear                                                      Not signed in
+ ○ Watch the restore run               5m │ ✗ sqlite                                                             Failed
+ ○ Nightly backup check fails on pr…  43m │   Add server
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Agents have by themselves
+   Move member list to server rende…   2h │ ✓ GitHub                                       Claude, Codex          Ready
+ ○ Refactor the alert rules            1d │ ✓ old-search                                          Claude          Ready
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │ ▸ 2 skills, 1 off
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+──────────────────────────────────────────│ 1 not signed in, 1 failed ─────────────────────────────────────── 5 servers
+ scoreboard  Pinned                       │ https://mcp.linear.example/mcp   It wants a sign-in before agents can use…
+ ↑↓ move   Enter sign in   v off   x remove   o project   Esc back                                           ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   ddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd cghijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+ k ddddddddddddddddddddd               dd c l aaaaaa
+ k ddddddddddddddddddddddddddddddddd  ddd c   dddddddddd
+ m aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ k dddddddddddddddddddddddddddddd      dd c   ddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c f                                              ddddddddddddd
+ k dddddddddddddddddddddddd            dd c f                                                     dddddd
+                                          c
+ ddddddddddd   dddddddddddd               c ddddddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd ccccccccccccccccccccccccccccccccccccccc ddddddddd
+           dddddddd                       c ddddddddddddddddddddddddddddddddd
+ aaddddd   aaaaadddddddd   adddd   addddddd   adddddddd   aaaddddd                                           addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  done
+g  accent on marked
+h  needs on marked
+i  text on marked
+j  text bold on marked
+k  quiet bold
+l  failed
+m  done bold

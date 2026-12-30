@@ -1,0 +1,59 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Without asking   homelab-dev                                     2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Permissions of new threads
+   homelab-dev                                                      Full access
+
+▎▸ 2 projects as homelab-dev says
+
+   Always allowed, until taken back
+   Create T3 threads                                    scoreboard        Codex
+   Open a page in the preview browser                   scoreboard        Codex
+
+   What an agent allows in its own settings is not known here.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────── 2 always allowed
+ Enter opens or closes this part
+ ↑↓ move   Enter open   Esc back                                     ? all keys
+--------------------------------------------------------------------------------
+ aaaaaaaaaaaaaa   bbbbbbbbbbb                                     ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+efgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                                                        bbbbbbbbbb        bbbbb
+                                                        bbbbbbbbbb        bbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+
+
+
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbb   aaabbbbb                                     abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  accent on marked
+f  quiet on marked
+g  text on marked

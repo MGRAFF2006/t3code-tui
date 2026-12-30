@@ -1,0 +1,64 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Tools   homelab-dev                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Every agent here gets
+ ✓ docs                                                                   Ready
+ ? linear                                                         Not signed in
+ ✗ sqlite                                                                Failed
+   Add server
+
+   Agents have by themselves
+ ✓ GitHub                                          Claude, Codex          Ready
+ ✓ old-search                                             Claude          Ready
+
+ ▸ 2 skills, 1 off
+ sqlite ────────────────────────────────────────────────────────────────────────
+▎  Name            sqlite
+   Runs            a command on homelab-dev
+   Command         uvx mcp-server-sqlite --db /home/mathis/bouts.db
+   Add variable
+   Starts          when an agent first needs it
+   Save
+
+ 1 not signed in, 1 failed ────────────────────────────────────────── 5 servers
+ uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex could not start it.
+ Enter change   ↑↓ move   Esc back                                   ? all keys
+--------------------------------------------------------------------------------
+ aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbb
+ e
+ f aaaaaa
+ g aaaaaa
+   bbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbb
+ e                                                 bbbbbbbbbbbbb
+ e                                                        bbbbbb
+
+ bbbbbbbbbbbbbbbbb
+ aaaaaa dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+hiijjjjjjjjjjjjjjjjkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbb
+   aaaa
+
+ bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbblllllllllllllllllllllllll
+ aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  done
+f  needs
+g  failed
+h  accent on marked
+i  text on marked
+j  quiet on marked
+k  text bold on marked
+l  woke

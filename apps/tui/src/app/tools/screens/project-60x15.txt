@@ -1,0 +1,43 @@
+60x15, no cursor
+------------------------------------------------------------
+ Tools                                        2 need you ^G
+   Only agents in scoreboard get
+ ✓ bouts                                              Ready
+   Add server
+
+   Every agent on homelab-dev gets
+ ✓ docs                                               Ready
+▎  linear                                    Off, only here
+ ✗ sqlite                                            Failed
+
+ ▸ 2 skills, 1 off, 1 of them only here
+
+ 1 failed ─────────────────────────────────────── 4 servers
+ https://mcp.linear.example/mcp   homelab-dev has it on.
+ linear is off in scoreboard.                    ? all keys
+------------------------------------------------------------
+ aaaaa                                        bbbbbbbbbbccc
+   ccccccccccccccccccccccccccccc
+ d
+   cccccccccc
+
+   ccccccccccccccccccccccccccccccc
+ d
+effffffffffffffffffffffffffffffffffffffffffffggggggggggggggf
+ h aaaaaa
+
+ cccccccccccccccccccccccccccccccccccccc
+
+ cccccccc iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii ccccccccc
+ ccccccccccccccccccccccccccccccccc
+                                                 accccccccc
+------------------------------------------------------------
+a  text bold
+b  needs bold
+c  quiet
+d  done
+e  accent on marked
+f  text on marked
+g  text bold on marked
+h  failed
+i  rule

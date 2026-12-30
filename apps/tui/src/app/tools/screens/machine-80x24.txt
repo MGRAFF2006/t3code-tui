@@ -1,0 +1,62 @@
+80x24, no cursor
+--------------------------------------------------------------------------------
+ Tools   homelab-dev                                              2 need you ^G
+────────────────────────────────────────────────────────────────────────────────
+   Every agent here gets
+ ✓ docs                                                                   Ready
+▎? linear                                                         Not signed in
+ ✗ sqlite                                                                Failed
+   Add server
+
+   Agents have by themselves
+ ✓ GitHub                                          Claude, Codex          Ready
+ ✓ old-search                                             Claude          Ready
+
+ ▸ 2 skills, 1 off
+
+
+
+
+
+
+
+
+ 1 not signed in, 1 failed ────────────────────────────────────────── 5 servers
+ https://mcp.linear.example/mcp   It wants a sign-in before agents can use it.
+ ↑↓ move   Enter sign in   v off   x remove   o project   Esc back   ? all keys
+--------------------------------------------------------------------------------
+ aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+   bbbbbbbbbbbbbbbbbbbbb
+ e
+fghiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+ j aaaaaa
+   bbbbbbbbbb
+
+   bbbbbbbbbbbbbbbbbbbbbbbbb
+ e                                                 bbbbbbbbbbbbb
+ e                                                        bbbbbb
+
+ bbbbbbbbbbbbbbbbb
+
+
+
+
+
+
+
+
+ bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
+ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ aabbbbb   aaaaabbbbbbbb   abbbb   abbbbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbb
+--------------------------------------------------------------------------------
+a  text bold
+b  quiet
+c  needs bold
+d  rule
+e  done
+f  accent on marked
+g  needs on marked
+h  text on marked
+i  text bold on marked
+j  failed

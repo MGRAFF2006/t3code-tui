@@ -1,0 +1,98 @@
+120x40, no cursor
+------------------------------------------------------------------------------------------------------------------------
+ Threads                   laptop offline │ Tools   homelab-dev                                           2 need you ^G
+──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+   Größere Anzeige für 日本語 names…   1h │   Every agent here gets
+ ! Add keyboard control for penalti…  11m │ ✓ docs                                                                Ready
+ ? Which date format for the traini…  19m │ ? linear                                                      Not signed in
+ ○ Watch the restore run               5m │ ✗ sqlite                                                             Failed
+ ○ Nightly backup check fails on pr…  43m │   Add server
+ ✓ Golden score timer drifts after…   30m │
+ ○ Plan the switch to ZFS mirrors      2d │   Agents have by themselves
+   Move member list to server rende…   2h │ ✓ GitHub                                       Claude, Codex          Ready
+ ○ Refactor the alert rules            1d │ ✓ old-search                                          Claude          Ready
+                                          │
+ ▸ 1 snoozed   ▸ 61 settled               │ ▸ 2 skills, 1 off
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │
+                                          │ sqlite ─────────────────────────────────────────────────────────────────────
+                                          │▎  Name            sqlite
+                                          │   Runs            a command on homelab-dev
+                                          │   Command         uvx mcp-server-sqlite --db /home/mathis/bouts.db
+                                          │   Add variable
+                                          │   Starts          when an agent first needs it
+                                          │   Save
+                                          │
+──────────────────────────────────────────│ 1 not signed in, 1 failed ─────────────────────────────────────── 5 servers
+ scoreboard  Pinned                       │ uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex could not start i…
+ Enter change   ↑↓ move   Esc back                                                                           ? all keys
+------------------------------------------------------------------------------------------------------------------------
+ aaaaaaa                   bbbbbbbbbbbbbb c aaaaa   ddddddddddd                                           eeeeeeeeeeddd
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+   ddddddddddddddddddddddddddddddddd   dd c   ddddddddddddddddddddd
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c f
+ e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c g aaaaaa
+ h ddddddddddddddddddddd               dd c i aaaaaa
+ h ddddddddddddddddddddddddddddddddd  ddd c   dddddddddd
+ j aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   ddd c
+ h dddddddddddddddddddddddddddddd      dd c   ddddddddddddddddddddddddd
+   ddddddddddddddddddddddddddddddddd   dd c f                                              ddddddddddddd
+ h dddddddddddddddddddddddd            dd c f                                                     dddddd
+                                          c
+ ddddddddddd   dddddddddddd               c ddddddddddddddddd
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c
+                                          c aaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                                          ckllmmmmmmmmmmmmmmmmnnnnnnllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   dddddddddddddddd
+                                          c   aaaa
+                                          c
+ccccccccccccccccccccccccccccccccccccccccccc ddddddddddddddddddddddddd ccccccccccccccccccccccccccccccccccccccc ddddddddd
+           dddddddd                       c dddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbb
+ aaaaaddddddd   aaddddd   aaaddddd                                                                           addddddddd
+------------------------------------------------------------------------------------------------------------------------
+a  text bold
+b  woke
+c  rule
+d  quiet
+e  needs bold
+f  done
+g  needs
+h  quiet bold
+i  failed
+j  done bold
+k  accent on marked
+l  text on marked
+m  quiet on marked
+n  text bold on marked
