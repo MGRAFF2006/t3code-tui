@@ -26,6 +26,7 @@ import type { RepositoryArea } from "./areas/repositories/types.ts";
 import type { StashArea } from "./areas/stash/types.ts";
 import type { ProvidersArea } from "./areas/providers/types.ts";
 import type { UsageArea } from "./areas/usage/types.ts";
+import type { HandOff, LinkArea, Offer } from "./areas/links/types.ts";
 import type { MachinesArea } from "./areas/machines/types.ts";
 import type { SettingsArea } from "./areas/settings/types.ts";
 import type { DiffArea } from "./areas/diffs/types.ts";
@@ -255,6 +256,10 @@ export interface OpenThread {
   readonly suggestedPrompt: string | null;
   /** What the agent works towards over several turns. It is set by sending `/goal …`. */
   readonly goal: Goal | null;
+  /** The agent asks to link a machine or to move this thread to one. `answerOffer` answers. */
+  readonly offers: ReadonlyArray<Offer>;
+  /** Set while the thread moves to another machine and after that. A thread that moved takes no messages here. */
+  readonly handOff: HandOff | null;
   /** Where `mergeBack` can bring this fork right now. null for other threads and while it works. */
   readonly mergeTarget: ThreadRef | null;
   /** A fork was brought back, and the next message here tells the agent about it. */
@@ -431,6 +436,7 @@ export interface T3Client
     CloneArea,
     SettingsArea,
     MachinesArea,
+    LinkArea,
     ProvidersArea,
     UsageArea,
     RepositoryArea,

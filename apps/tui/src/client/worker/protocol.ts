@@ -89,6 +89,7 @@ export interface Watched {
   readonly older: readonly [];
   readonly settings: Parameters<T3Client["settings"]>;
   readonly machines: readonly [];
+  readonly machineLinks: Parameters<T3Client["machineLinks"]>;
   readonly addSsh: Parameters<T3Client["addSsh"]>;
   readonly sshQuestions: readonly [];
   readonly providers: Parameters<T3Client["providers"]>;

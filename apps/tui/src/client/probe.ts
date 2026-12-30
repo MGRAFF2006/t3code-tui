@@ -24,6 +24,7 @@ import {
 } from "./probe-tools.ts";
 import { conversation } from "./probe-conversation.ts";
 import { places } from "./probe-places.ts";
+import { between } from "./probe-links.ts";
 import { reach } from "./probe-ssh.ts";
 import { machine } from "./probe-machine.ts";
 import { asks } from "./probe-asks.ts";
@@ -500,6 +501,7 @@ const parts = {
   ...asks,
   ...machine,
   ...reach,
+  ...between,
   ...places,
   ...conversation,
 };

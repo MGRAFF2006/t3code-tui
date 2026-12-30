@@ -29,6 +29,7 @@ const OPEN: {
   older: (client) => client.older,
   settings: (client, environmentId, projectId) => client.settings(environmentId, projectId),
   machines: (client) => client.machines(),
+  machineLinks: (client, environmentId) => client.machineLinks(environmentId),
   addSsh: (client, host) => client.addSsh(host),
   sshQuestions: (client) => client.sshQuestions,
   providers: (client, environmentId) => client.providers(environmentId),

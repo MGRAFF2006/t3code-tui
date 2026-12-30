@@ -14,6 +14,7 @@ import { createProviders } from "./areas/providers/live.ts";
 import { createUsage } from "./areas/usage/live.ts";
 import { createMachineList } from "./areas/machines/live.ts";
 import { createSshQuestions } from "./areas/machines/ssh.ts";
+import { createLinks } from "./areas/links/live.ts";
 import { createSettings } from "./areas/settings/live.ts";
 import { createDiffs } from "./areas/diffs/live.ts";
 import { createFiles } from "./areas/files/live.ts";
@@ -191,6 +192,7 @@ export function startLive(
     ...createProjects(services),
     ...createClones(services),
     ...createSettings(services),
+    ...createLinks(services),
     ...createMachineList(services, sshQuestions),
     ...createProviders(services),
     ...createUsage(services, () => overview.get().hosts.map(({ environmentId }) => environmentId)),

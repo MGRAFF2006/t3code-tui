@@ -89,7 +89,7 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "home-widget": "a widget",
   "mcp-app": "an app",
   "viewed-images": "images",
-  link_request: "a request to link an account",
+  link_request: "a request to link another machine",
   handoff_request: "an offer to move this thread",
 };
 

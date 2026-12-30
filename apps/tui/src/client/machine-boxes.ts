@@ -1,4 +1,5 @@
 /** Settings, agents and usage of machines, as the interface uses them. */
+import type { LinksState, MachineLinks } from "./areas/links/types.ts";
 import type {
   MachineList,
   MachinesArea,
@@ -39,7 +40,22 @@ const NOTHING_COUNTED: Omit<UsageState, "days"> = {
 
 export const machineBoxes = (
   bridge: Bridge,
-): Pick<T3Client, "settings" | "providers" | "signInAgent" | "usage" | keyof MachinesArea> => ({
+): Pick<
+  T3Client,
+  "settings" | "providers" | "signInAgent" | "usage" | "machineLinks" | keyof MachinesArea
+> => ({
+  machineLinks: (environmentId) =>
+    forward<LinksState, MachineLinks>(
+      bridge.watch<"machineLinks", LinksState>("machineLinks", [environmentId], {
+        loading: true,
+        problem: null,
+        unavailable: null,
+        links: [],
+        choices: [],
+      }),
+      ["link", "unlink"],
+      ["refresh"],
+    ),
   machines: () =>
     forward<MachinesState, MachineList>(
       bridge.watch<"machines", MachinesState>("machines", [], {

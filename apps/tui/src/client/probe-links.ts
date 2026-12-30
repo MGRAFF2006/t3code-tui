@@ -1,0 +1,146 @@
+/** Two machines: a link from one to the other, and a thread that moves over it. Needs a second server on 7611 with its home in ~/srv/data2. */
+// oxlint-disable effecttsgo/node-builtin-import -- asks the second server for codes as `t3 pair` does
+import * as NodeChildProcess from "node:child_process";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+import { AuthAdministrativeClientScopes } from "@t3tools/contracts/auth";
+import { pause, replay, report, until } from "./probe-tools.ts";
+import type { T3Client } from "./types.ts";
+
+const SECOND = "http://127.0.0.1:7611";
+const home = NodeOS.homedir();
+const said = (value: object) => ("message" in value ? String(value.message) : "");
+
+function code(serverSource: string): string {
+  const scopes = AuthAdministrativeClientScopes.flatMap((scope) => ["--scope", scope]);
+  const answer = NodeChildProcess.execFileSync(
+    "node",
+    [
+      NodePath.join(serverSource, "src/bin.ts"),
+      "auth",
+      "pairing",
+      "create",
+      "--base-dir",
+      NodePath.join(home, "srv/data2"),
+      "--json",
+      ...scopes,
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+  );
+  return String(
+    (JSON.parse(answer.slice(answer.indexOf("{"))) as { credential: string }).credential,
+  );
+}
+
+async function links(client: T3Client) {
+  const source = process.argv[5] ?? "";
+  const first = client.overview.get().hosts[0]!.environmentId;
+  const paired = await client.pair(`${SECOND}/pair#token=${code(source)}`);
+  report(
+    "a second machine",
+    paired.ok &&
+      (await until(
+        client.overview,
+        ({ hosts }) => hosts.length === 2 && hosts.every(({ phase }) => phase === "connected"),
+      )),
+    paired,
+  );
+  const second = client.overview
+    .get()
+    .hosts.find(({ environmentId }) => environmentId !== first)!.environmentId;
+
+  const view = client.machineLinks(first);
+  report(
+    "the links of a machine",
+    await until(view, ({ loading }) => !loading, 20_000),
+    view.get(),
+  );
+  for (const link of view.get().links) await view.unlink(link.environmentId);
+  const direct = await view.link({ environmentId: second }, "approval-required");
+  report("a machine only reached here needs a code", !direct.ok, said(direct));
+  const wrong = await view.link({ address: SECOND, code: "WRONG-CODE" }, "approval-required");
+  report("a wrong code", !wrong.ok, said(wrong));
+  const none = await view.link({ address: "http://127.0.0.1:9", code: "X" }, "approval-required");
+  report("nobody there", !none.ok, said(none));
+  const linked = await view.link({ address: SECOND, code: code(source) }, "approval-required");
+  report("a link", linked.ok && (await until(view, (value) => value.links.length === 1, 20_000)), {
+    said: said(linked),
+    state: view.get(),
+  });
+
+  const folder = NodePath.join(home, "t/data-proj");
+  const from = await client.addProject(first, NodePath.join(folder, "probe-repo"));
+  const to = await client.addProject(second, NodePath.join(folder, "second"));
+  report("a project on both", from.ok && to.ok, { from, to });
+  if (!from.ok) return;
+  const started = await client.startThread({
+    environmentId: first,
+    projectId: from.projectId,
+    text: "Move me.",
+    model: replay("multi-turn"),
+    workspace: { kind: "project" },
+  });
+  if (!started.ok) return report("a thread to move", false, started);
+  const thread = client.open(started.ref);
+  await until(thread, (value) => value.running, 20_000);
+  const busy = await client.handOffTargets(started.ref);
+  report("not while it works", !busy.ok, said(busy));
+  await until(thread, (value) => !value.loading && !value.running, 60_000);
+  await pause(1_000);
+  const targets = await client.handOffTargets(started.ref);
+  report("where it can go", targets.ok && targets.targets.length === 1, targets);
+  if (!targets.ok) return;
+  const target = targets.targets[0]!;
+  const moved = await client.handOff(
+    started.ref,
+    target.environmentId,
+    target.projects?.find(({ path }) => path.endsWith("second"))?.id,
+  );
+  report("moves", moved.ok, said(moved));
+  report(
+    "and has arrived",
+    (await until(
+      thread,
+      ({ handOff }) => handOff?.state === "moved" || handOff?.state === "failed",
+      60_000,
+    )) && thread.get().handOff?.state === "moved",
+    thread.get().handOff,
+  );
+  const ref = thread.get().handOff?.ref;
+  if (ref) {
+    const there = client.open(ref);
+    report(
+      "with its conversation",
+      await until(
+        there,
+        ({ entries }) =>
+          entries.some((entry) => entry.kind === "message" && entry.text === "Move me."),
+        20_000,
+      ),
+      there.get().entries.map(({ kind }) => kind),
+    );
+    const { handOff } = there.get();
+    if (handOff?.state === "limited") {
+      const taken = await client.takeOver(ref);
+      report(
+        "taken over",
+        taken.ok && (await until(there, (value) => value.handOff === null)),
+        said(taken),
+      );
+    } else report("belongs to this person at once", handOff === null, handOff);
+    there.close();
+  }
+  const again = await client.handOffTargets(started.ref);
+  report("not twice", !again.ok, said(again));
+  thread.close();
+  const gone = await view.unlink(second);
+  report(
+    "unlinked",
+    gone.ok && (await until(view, (value) => value.links.length === 0, 20_000)),
+    said(gone),
+  );
+  view.close();
+  report("forgotten", (await client.forget(second)).ok);
+}
+
+export const between = { links };

@@ -19,6 +19,7 @@ import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeStash } from "./areas/stash/fake.ts";
+import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { fakeMachines, type MachineControls } from "./areas/machines/fake.ts";
 import { fakeProviders, type ProviderControls } from "./areas/providers/fake.ts";
 import { fakeUsage } from "./areas/usage/fake.ts";
@@ -65,7 +66,8 @@ import { threadControls } from "./view.ts";
 
 export { FAKE_NOW, fakeModels } from "./fake-data.ts";
 
-export interface FakeControls extends SimulationControls, ProviderControls, MachineControls {
+export interface FakeControls
+  extends SimulationControls, ProviderControls, MachineControls, LinkControls {
   /**
    * Every working thread gets one more word group. After the last one the turn ends, in plan mode with a plan. A message
    * that speaks of a "picture" lets the agent open one first.
@@ -119,6 +121,18 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       hosts.find((host) => host.environmentId === environmentId)?.label ?? "This machine",
   );
   const providers = fakeProviders(simulation, FAKE_NOW);
+  const between = fakeLinks(
+    simulation,
+    () => overview.get().hosts,
+    FAKE_NOW,
+    (ref, change) => {
+      const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
+      if (!entry) return null;
+      entry.offers = change(entry.offers ?? NO_OFFERS);
+      update(entry);
+      return entry.offers;
+    },
+  );
   const machines = fakeMachines(simulation, () => overview.get().hosts);
   const adopt = (entry: FakeEntry): Entry => {
     const adopted: Entry = Object.assign(entry, {
@@ -487,6 +501,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
     ...fakeSettings(simulation),
     ...providers.area,
     ...machines.area,
+    ...between.area,
     ...fakeUsage(simulation, () => overview.get().hosts, FAKE_NOW),
     ...fakeClones(simulation, (environmentId, path) => {
       const id = ProjectId.make(`fake-clone-${overview.get().projects.length + 1}`);
@@ -606,6 +621,7 @@ export function createFakeClient(options: { readonly cached?: boolean } = {}): F
       ...simulation.controls,
       ...providers.controls,
       ...machines.controls,
+      ...between.controls,
       changeFileBehind: changeBehind,
       printInTerminal,
       ask: (ref, what) =>

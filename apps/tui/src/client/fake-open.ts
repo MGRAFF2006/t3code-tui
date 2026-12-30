@@ -3,6 +3,7 @@ import type { EnvironmentId, RuntimeRequestId } from "@t3tools/contracts/baseSch
 import { fakeHistory } from "./areas/rewind/fake.ts";
 import { fakePicture, fakeUploads, keepFakeBytes } from "./areas/attachments/fake.ts";
 import { failedMessage } from "./areas/next/live.ts";
+import { type FakeOffers, NO_OFFERS } from "./areas/links/fake.ts";
 import type { Goal } from "./areas/next/types.ts";
 import { cancelFakeSetup, startFakeSetup, stepFakeSetup } from "./areas/setup/fake.ts";
 import type { Setup } from "./areas/setup/types.ts";
@@ -53,6 +54,7 @@ export interface Entry extends FakeEntry {
   setup?: Setup | null;
   suggestedPrompt?: string | null;
   goal?: Goal | null;
+  offers?: FakeOffers;
   /** Set for a side chat. */
   parent?: ParentThread;
   readonly changed: Set<() => void>;
@@ -329,6 +331,7 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
       canRetryTurn: failedMessage(thread.projection) !== null && !controls.running,
       suggestedPrompt: controls.running ? null : (entry.suggestedPrompt ?? null),
       goal: entry.goal ?? null,
+      ...(entry.offers ?? NO_OFFERS),
       mergeTarget:
         !controls.running && thread.projection.runs.length > 0 ? entry.row.forkedFrom : null,
       mergeWaiting: entry.mergeWaiting === true,

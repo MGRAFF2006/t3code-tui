@@ -27,6 +27,7 @@ import { historyActions, webUrl } from "./areas/rewind/live.ts";
 import { type ThreadCore, threadActions } from "./thread-actions.ts";
 import type { Atoms } from "./atoms.ts";
 import { toolImages } from "./areas/attachments/live.ts";
+import { handOffOf, offersOf } from "./areas/links/view.ts";
 import { askActions } from "./areas/asks/live.ts";
 import { failedMessage, watchNext } from "./areas/next/live.ts";
 import type { AttachmentFiles } from "./attachments.ts";
@@ -258,6 +259,8 @@ export function openThread(services: ThreadServices, ref: ThreadRef): LiveThread
         !controls.running && failedMessage(data) !== null && preparing?.setup.canRetry !== true,
       suggestedPrompt: ahead.suggestedPrompt(data),
       goal: ahead.goal(controls.running),
+      offers: data ? offersOf(data) : [],
+      handOff: data ? handOffOf(data.thread) : null,
       mergeTarget: mergeTargetOf(data, environmentId),
       mergeWaiting: hasPendingMergeBack(threadId, data?.contextTransfers),
     };

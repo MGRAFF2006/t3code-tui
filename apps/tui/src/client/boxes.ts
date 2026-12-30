@@ -72,6 +72,8 @@ const emptyThread = (ref: ThreadRef, row: ThreadRow | undefined): OpenThread => 
   canRetryTurn: false,
   suggestedPrompt: null,
   goal: null,
+  offers: [],
+  handOff: null,
   mergeTarget: null,
   mergeWaiting: false,
   deliveries: ["send"],
@@ -256,6 +258,11 @@ const PASSED_ON = [
   "fileAddress",
   "folderPath",
   "attachmentBytes",
+  "handOffTargets",
+  "handOff",
+  "stopHandOff",
+  "takeOver",
+  "answerOffer",
 ] as const satisfies ReadonlyArray<keyof T3Client>;
 
 export const passedOn = (bridge: Bridge) =>
