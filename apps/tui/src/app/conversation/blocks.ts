@@ -171,9 +171,11 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
   return [...command, ...(live ? [...more, ...styled] : [...styled, ...more])];
 }
 
-/** T3 only names the program while a lone command runs. Its details have the whole line. */
+/** T3 sometimes only names the program of a lone command. Its details have the whole line. */
 export const isShortened = (entry: Tool) =>
-  entry.action === "command" && entry.state === "running" && !entry.grouped;
+  entry.action === "command" &&
+  !entry.grouped &&
+  (entry.state === "running" || /^Ran \S+$/u.test(entry.label));
 function callWith(entry: Tool, { folder, opens }: BlockContext) {
   const call = callOf(entry, folder);
   const command = isShortened(entry) ? opens.detail(entry.key)?.command : null;
