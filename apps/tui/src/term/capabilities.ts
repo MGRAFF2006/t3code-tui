@@ -281,6 +281,7 @@ export function capabilities(env: Env, answers: Answers): Capabilities {
     links:
       !simple &&
       inside !== "screen" &&
+      !answers.version?.startsWith("XTerm") &&
       (answers.tmux === null || answers.tmux.features.includes("hyperlinks")),
     clipboardWrite: simple ? "no" : clipboard(answers),
     notifications: notificationForm(answers) !== null,

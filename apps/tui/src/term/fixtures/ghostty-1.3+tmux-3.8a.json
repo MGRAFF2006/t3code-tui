@@ -1,54 +1,201 @@
 {
-  "answers": "\u001b[?2027;0$y\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.8a\u001b\\\u001b[?2026;2$y\u001b[?2031;2$y\u001b[?2048;0$y\u001b[?1016;0$y\u001b[?1036;0$y\u001b[?1039;0$y\u001b]10;rgb:ffff/ffff/ffff\u001b\\\u001b]11;rgb:2828/2c2c/3434\u001b\\\u001b]4;0;rgb:1d1d/1f1f/2121\u001b\\\u001b]4;1;rgb:cccc/6666/6666\u001b\\\u001b]4;2;rgb:b5b5/bdbd/6868\u001b\\\u001b]4;3;rgb:f0f0/c6c6/7474\u001b\\\u001b]4;4;rgb:8181/a2a2/bebe\u001b\\\u001b]4;5;rgb:b2b2/9494/bbbb\u001b\\\u001b]4;6;rgb:8a8a/bebe/b7b7\u001b\\\u001b]4;7;rgb:c5c5/c8c8/c6c6\u001b\\\u001b]4;8;rgb:6666/6666/6666\u001b\\\u001b]4;9;rgb:d5d5/4e4e/5353\u001b\\\u001b]4;10;rgb:b9b9/caca/4a4a\u001b\\\u001b]4;11;rgb:e7e7/c5c5/4747\u001b\\\u001b]4;12;rgb:7a7a/a6a6/dada\u001b\\\u001b]4;13;rgb:c3c3/9797/d8d8\u001b\\\u001b]4;14;rgb:7070/c0c0/b1b1\u001b\\\u001b]4;15;rgb:eaea/eaea/eaea\u001b\\\u001b[6;20;9t\u001b[4;660;981t\u001bP0$r\u001b\\\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b[0n",
-  "pressed": [
-    ["Up", "\u001b[A"],
-    ["shift+Up", "\u001b[1;2A"],
-    ["ctrl+Left", "\u001b[1;5D"],
-    ["alt+Right", "\u001b[1;3C"],
-    ["Home", "\u001b[1~"],
-    ["Delete", "\u001b[3~"],
-    ["Insert", "\u001b[2~"],
-    ["Prior", "\u001b[5~"],
-    ["Next", "\u001b[6~"],
-    ["Escape", "\u001b"],
-    ["Tab", "\t"],
-    ["shift+Tab", "\u001b[Z"],
-    ["Return", "\r"],
-    ["shift+Return", "\u001b[27;2;13~"],
-    ["alt+Return", "\u001b\r"],
-    ["KP_Enter", "\r"],
-    ["KP_5", "5"],
-    ["BackSpace", "\u007f"],
-    ["ctrl+BackSpace", "\b"],
-    ["alt+BackSpace", "\u001b\u007f"],
-    ["space", " "],
-    ["shift+space", "\u001b[27;2;32~"],
-    ["ctrl+space", "\u0000"],
-    ["a", "a"],
-    ["A", "A"],
-    ["alt+a", "\u001ba"],
-    ["ctrl+a", "\u0001"],
-    ["ctrl+c", "\u0003"],
-    ["ctrl+shift+c", "\u0003"],
-    ["ctrl+i", "\t"],
-    ["ctrl+j", "\n"],
-    ["ctrl+s", "\u0013"],
-    ["ctrl+z", "\u001a"],
-    ["slash", "/"],
-    ["ctrl+slash", "\u001f"],
-    ["at", "@"],
-    ["udiaeresis", "\u00c3\u00bc"],
-    ["EuroSign", "\u00e2\u0082\u00ac"],
-    ["F1", "\u001bOP"],
-    ["F3", "\u001bOR"],
-    ["F5", "\u001b[15~"],
-    ["F12", "\u001b[24~"],
-    ["shift+F5", "\u001b[15;2~"],
-    ["Escape+x", "\u001bx"],
-    ["click", "\u001b[<0;34;15M\u001b[<0;34;15m"],
-    ["second click", "\u001b[<0;34;15M\u001b[<0;34;15m"],
-    ["drag", "\u001b[<0;11;15M\u001b[<32;22;17M\u001b[<0;22;17m"],
-    ["wheel up", "\u001b[<64;22;17M\u001b[<64;22;17M\u001b[<64;22;17M"],
-    ["wheel down", "\u001b[<65;22;17M\u001b[<65;22;17M\u001b[<65;22;17M"]
+ "answers": "\u001b[?2027;0$y\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.8a\u001b\\\u001b[?2026;2$y\u001b[?2031;2$y\u001b[?2048;0$y\u001b[?1016;0$y\u001b[?1036;0$y\u001b[?1039;0$y\u001b]10;rgb:ffff/ffff/ffff\u001b\\\u001b]11;rgb:2828/2c2c/3434\u001b\\\u001b]4;0;rgb:1d1d/1f1f/2121\u001b\\\u001b]4;1;rgb:cccc/6666/6666\u001b\\\u001b]4;2;rgb:b5b5/bdbd/6868\u001b\\\u001b]4;3;rgb:f0f0/c6c6/7474\u001b\\\u001b]4;4;rgb:8181/a2a2/bebe\u001b\\\u001b]4;5;rgb:b2b2/9494/bbbb\u001b\\\u001b]4;6;rgb:8a8a/bebe/b7b7\u001b\\\u001b]4;7;rgb:c5c5/c8c8/c6c6\u001b\\\u001b]4;8;rgb:6666/6666/6666\u001b\\\u001b]4;9;rgb:d5d5/4e4e/5353\u001b\\\u001b]4;10;rgb:b9b9/caca/4a4a\u001b\\\u001b]4;11;rgb:e7e7/c5c5/4747\u001b\\\u001b]4;12;rgb:7a7a/a6a6/dada\u001b\\\u001b]4;13;rgb:c3c3/9797/d8d8\u001b\\\u001b]4;14;rgb:7070/c0c0/b1b1\u001b\\\u001b]4;15;rgb:eaea/eaea/eaea\u001b\\\u001b[6;20;9t\u001b[4;660;981t\u001bP0$r\u001b\\\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b_Gi=4211;OK\u001b\\\u001b[0n",
+ "pressed": [
+  [
+   "Up",
+   "\u001b[A"
+  ],
+  [
+   "shift+Up",
+   "\u001b[1;2A"
+  ],
+  [
+   "ctrl+Left",
+   "\u001b[1;5D"
+  ],
+  [
+   "alt+Right",
+   "\u001b[1;3C"
+  ],
+  [
+   "Home",
+   "\u001b[1~"
+  ],
+  [
+   "Delete",
+   "\u001b[3~"
+  ],
+  [
+   "Insert",
+   "\u001b[2~"
+  ],
+  [
+   "Prior",
+   "\u001b[5~"
+  ],
+  [
+   "Next",
+   "\u001b[6~"
+  ],
+  [
+   "Escape",
+   "\u001b"
+  ],
+  [
+   "Tab",
+   "\t"
+  ],
+  [
+   "shift+Tab",
+   "\u001b[Z"
+  ],
+  [
+   "Return",
+   "\r"
+  ],
+  [
+   "shift+Return",
+   "\u001b[27;2;13~"
+  ],
+  [
+   "alt+Return",
+   "\u001b\r"
+  ],
+  [
+   "KP_Enter",
+   "\r"
+  ],
+  [
+   "KP_5",
+   "5"
+  ],
+  [
+   "BackSpace",
+   "\u007f"
+  ],
+  [
+   "ctrl+BackSpace",
+   "\b"
+  ],
+  [
+   "alt+BackSpace",
+   "\u001b\u007f"
+  ],
+  [
+   "space",
+   " "
+  ],
+  [
+   "shift+space",
+   "\u001b[27;2;32~"
+  ],
+  [
+   "ctrl+space",
+   "\u0000"
+  ],
+  [
+   "a",
+   "a"
+  ],
+  [
+   "A",
+   "A"
+  ],
+  [
+   "alt+a",
+   "\u001ba"
+  ],
+  [
+   "ctrl+a",
+   "\u0001"
+  ],
+  [
+   "ctrl+c",
+   "\u0003"
+  ],
+  [
+   "ctrl+shift+c",
+   "\u0003"
+  ],
+  [
+   "ctrl+i",
+   "\t"
+  ],
+  [
+   "ctrl+j",
+   "\n"
+  ],
+  [
+   "ctrl+s",
+   "\u0013"
+  ],
+  [
+   "ctrl+z",
+   "\u001a"
+  ],
+  [
+   "slash",
+   "/"
+  ],
+  [
+   "ctrl+slash",
+   "\u001f"
+  ],
+  [
+   "at",
+   "@"
+  ],
+  [
+   "udiaeresis",
+   "\u00c3\u00bc"
+  ],
+  [
+   "EuroSign",
+   "\u00e2\u0082\u00ac"
+  ],
+  [
+   "F1",
+   "\u001bOP"
+  ],
+  [
+   "F3",
+   "\u001bOR"
+  ],
+  [
+   "F5",
+   "\u001b[15~"
+  ],
+  [
+   "F12",
+   "\u001b[24~"
+  ],
+  [
+   "shift+F5",
+   "\u001b[15;2~"
+  ],
+  [
+   "Escape+x",
+   "\u001bx"
+  ],
+  [
+   "click",
+   "\u001b[<0;34;15M\u001b[<0;34;15m"
+  ],
+  [
+   "second click",
+   "\u001b[<0;34;15M\u001b[<0;34;15m"
+  ],
+  [
+   "drag",
+   "\u001b[<0;11;15M\u001b[<32;22;17M\u001b[<0;22;17m"
+  ],
+  [
+   "wheel up",
+   "\u001b[<64;22;17M\u001b[<64;22;17M\u001b[<64;22;17M"
+  ],
+  [
+   "wheel down",
+   "\u001b[<65;22;17M\u001b[<65;22;17M\u001b[<65;22;17M"
   ]
+ ]
 }

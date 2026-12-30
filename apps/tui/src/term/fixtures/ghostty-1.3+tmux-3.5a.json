@@ -1,54 +1,201 @@
 {
-  "answers": "\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.5a\u001b\\\u001b]10;rgb:ffff/ffff/ffff\u001b\\\u001b]11;rgb:2828/2c2c/3434\u001b\\\u001b[6;20;9t\u001b[4;660;981t\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b_Gi=4211;OK\u001b\\\u001b[0n\u001b[0n",
-  "pressed": [
-    ["Up", "\u001b[A"],
-    ["shift+Up", "\u001b[1;2A"],
-    ["ctrl+Left", "\u001b[1;5D"],
-    ["alt+Right", "\u001b[1;3C"],
-    ["Home", "\u001b[1~"],
-    ["Delete", "\u001b[3~"],
-    ["Insert", "\u001b[2~"],
-    ["Prior", "\u001b[5~"],
-    ["Next", "\u001b[6~"],
-    ["Escape", "\u001b"],
-    ["Tab", "\t"],
-    ["shift+Tab", "\u001b[27;2;9~"],
-    ["Return", "\r"],
-    ["shift+Return", "\u001b[27;2;13~"],
-    ["alt+Return", "\u001b\r"],
-    ["KP_Enter", "\r"],
-    ["KP_5", "5"],
-    ["BackSpace", "\u007f"],
-    ["ctrl+BackSpace", "\b"],
-    ["alt+BackSpace", "\u001b\u007f"],
-    ["space", " "],
-    ["shift+space", "\u001b[27;2;32~"],
-    ["ctrl+space", "\u0000"],
-    ["a", "a"],
-    ["A", "A"],
-    ["alt+a", "\u001ba"],
-    ["ctrl+a", "\u0001"],
-    ["ctrl+c", "\u0003"],
-    ["ctrl+shift+c", "\u0003"],
-    ["ctrl+i", "\t"],
-    ["ctrl+j", "\n"],
-    ["ctrl+s", "\u0013"],
-    ["ctrl+z", "\u001a"],
-    ["slash", "/"],
-    ["ctrl+slash", "\u001f"],
-    ["at", "@"],
-    ["udiaeresis", "\u00c3\u00bc"],
-    ["EuroSign", "\u00e2\u0082\u00ac"],
-    ["F1", "\u001bOP"],
-    ["F3", "\u001bOR"],
-    ["F5", "\u001b[15~"],
-    ["F12", "\u001b[24~"],
-    ["shift+F5", "\u001b[15;2~"],
-    ["Escape+x", "\u001bx"],
-    ["click", "\u001b[<0;34;15M\u001b[<0;34;15m"],
-    ["second click", "\u001b[<0;34;15M\u001b[<0;34;15m"],
-    ["drag", "\u001b[<0;11;15M\u001b[<32;22;17M\u001b[<0;22;17m"],
-    ["wheel up", "\u001b[<64;22;17M\u001b[<64;22;17M\u001b[<64;22;17M"],
-    ["wheel down", "\u001b[<65;22;17M\u001b[<65;22;17M\u001b[<65;22;17M"]
+ "answers": "\u001b[2;2R\u001b[3;3R\u001b[4;3R\u001b[0n\u001bP>|tmux 3.5a\u001b\\\u001b]10;rgb:ffff/ffff/ffff\u001b\\\u001b]11;rgb:2828/2c2c/3434\u001b\\\u001b[6;20;9t\u001b[4;660;981t\u001b[>84;0;0c\u001b[?1;2;4c\u001b[0n\u001b[0n\u001b[?1;2;4c\u001b_Gi=4211;OK\u001b\\\u001b[0n",
+ "pressed": [
+  [
+   "Up",
+   "\u001b[A"
+  ],
+  [
+   "shift+Up",
+   "\u001b[1;2A"
+  ],
+  [
+   "ctrl+Left",
+   "\u001b[1;5D"
+  ],
+  [
+   "alt+Right",
+   "\u001b[1;3C"
+  ],
+  [
+   "Home",
+   "\u001b[1~"
+  ],
+  [
+   "Delete",
+   "\u001b[3~"
+  ],
+  [
+   "Insert",
+   "\u001b[2~"
+  ],
+  [
+   "Prior",
+   "\u001b[5~"
+  ],
+  [
+   "Next",
+   "\u001b[6~"
+  ],
+  [
+   "Escape",
+   "\u001b"
+  ],
+  [
+   "Tab",
+   "\t"
+  ],
+  [
+   "shift+Tab",
+   "\u001b[27;2;9~"
+  ],
+  [
+   "Return",
+   "\r"
+  ],
+  [
+   "shift+Return",
+   "\u001b[27;2;13~"
+  ],
+  [
+   "alt+Return",
+   "\u001b\r"
+  ],
+  [
+   "KP_Enter",
+   "\r"
+  ],
+  [
+   "KP_5",
+   "5"
+  ],
+  [
+   "BackSpace",
+   "\u007f"
+  ],
+  [
+   "ctrl+BackSpace",
+   "\b"
+  ],
+  [
+   "alt+BackSpace",
+   "\u001b\u007f"
+  ],
+  [
+   "space",
+   " "
+  ],
+  [
+   "shift+space",
+   "\u001b[27;2;32~"
+  ],
+  [
+   "ctrl+space",
+   "\u0000"
+  ],
+  [
+   "a",
+   "a"
+  ],
+  [
+   "A",
+   "A"
+  ],
+  [
+   "alt+a",
+   "\u001ba"
+  ],
+  [
+   "ctrl+a",
+   "\u0001"
+  ],
+  [
+   "ctrl+c",
+   "\u0003"
+  ],
+  [
+   "ctrl+shift+c",
+   "\u0003"
+  ],
+  [
+   "ctrl+i",
+   "\t"
+  ],
+  [
+   "ctrl+j",
+   "\n"
+  ],
+  [
+   "ctrl+s",
+   "\u0013"
+  ],
+  [
+   "ctrl+z",
+   "\u001a"
+  ],
+  [
+   "slash",
+   "/"
+  ],
+  [
+   "ctrl+slash",
+   "\u001f"
+  ],
+  [
+   "at",
+   "@"
+  ],
+  [
+   "udiaeresis",
+   "\u00c3\u00bc"
+  ],
+  [
+   "EuroSign",
+   "\u00e2\u0082\u00ac"
+  ],
+  [
+   "F1",
+   "\u001bOP"
+  ],
+  [
+   "F3",
+   "\u001bOR"
+  ],
+  [
+   "F5",
+   "\u001b[15~"
+  ],
+  [
+   "F12",
+   "\u001b[24~"
+  ],
+  [
+   "shift+F5",
+   "\u001b[15;2~"
+  ],
+  [
+   "Escape+x",
+   "\u001bx"
+  ],
+  [
+   "click",
+   "\u001b[<0;34;15M\u001b[<0;34;15m"
+  ],
+  [
+   "second click",
+   "\u001b[<0;34;15M\u001b[<0;34;15m"
+  ],
+  [
+   "drag",
+   "\u001b[<0;11;15M\u001b[<32;22;17M\u001b[<0;22;17m"
+  ],
+  [
+   "wheel up",
+   "\u001b[<64;22;17M\u001b[<64;22;17M\u001b[<64;22;17M"
+  ],
+  [
+   "wheel down",
+   "\u001b[<65;22;17M\u001b[<65;22;17M\u001b[<65;22;17M"
   ]
+ ]
 }
