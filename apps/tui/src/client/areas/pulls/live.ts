@@ -30,6 +30,8 @@ const DIFF_PAGES = 30;
 const LATE_MS = 5_000;
 /** T3's words for a merge of commits that are not the newest any more. */
 const HEAD_MOVED = /^The head is now/u;
+/** GitHub names no reason. */
+const NOT_OPENED = /Could not open the pull request/u;
 
 const referenceOf = ({ projectId, host, repository, number }: PullRequestRef): Reference => ({
   projectId,
@@ -193,6 +195,10 @@ export function createPullRequests(services: Asker): PullRequestArea {
             if (ok) late = setTimeout(() => void forget(ref).then(refresh), LATE_MS);
           });
         return acted.then((result) => {
+          if (!result.ok && action === "reopen" && NOT_OPENED.test(result.message))
+            return failure(
+              "The forge did not open it again. Most often its branch is gone there. Push the branch once more, or create a new pull request.",
+            );
           if (result.ok || !HEAD_MOVED.test(result.message)) return result;
           void forget(ref).then(refresh);
           return failure(
