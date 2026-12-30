@@ -373,6 +373,92 @@ async function agents(client: T3Client) {
     list.get(),
   );
   list.close();
+  // Needs the second test agent of docs/operations/00_development.md, "Replay provider", as `devReplayV2`.
+  const project = client.overview.get().projects[0]!;
+  const choices = client.modelsFor(project.environmentId, project.id);
+  if (
+    await until(
+      choices,
+      (value) => value.some(({ selection }) => selection.instanceId === "devReplayV2"),
+      3_000,
+    )
+  ) {
+    const busy = await client.startThread({
+      environmentId: project.environmentId,
+      projectId: project.id,
+      text: "Use agents.",
+      model: { instanceId: "devReplayV2", model: "subagents" } as never,
+      workspace: { kind: "project" },
+    });
+    if (!busy.ok) return report("a thread with agents", false, busy.message);
+    const boss = client.open(busy.ref);
+    const crew = client.agents(busy.ref);
+    report(
+      "agents appear",
+      await until(crew, (value) => value.agents.length > 0, 20_000),
+      crew.get(),
+    );
+    await until(crew, (value) => value.agents.some((row) => row.canStop), 5_000);
+    const target = crew.get().agents.find((row) => row.canStop);
+    report(
+      "stop one",
+      true,
+      target ? await crew.stop(target.key) : "none can be stopped, as with this test agent",
+    );
+    const fold = () => boss.get().entries.find((entry) => entry.kind === "fold");
+    report(
+      "the turn's line counts them",
+      await until(
+        boss,
+        () => {
+          const line = fold();
+          return line?.kind === "fold" && (line.agents?.total ?? 0) > 0;
+        },
+        5_000,
+      ),
+      fold(),
+    );
+    const line = fold();
+    if (line?.kind === "fold" && !line.open) boss.toggle(line.key);
+    report(
+      "and opens to show them",
+      await until(boss, (value) => value.entries.some((entry) => entry.kind === "subagent"), 5_000),
+      boss.get().entries.map((entry) => entry.kind),
+    );
+    await until(boss, (value) => !value.running, 30_000);
+    report("and ends", true, {
+      agents: crew
+        .get()
+        .agents.map(
+          ({ label, state, model, progress }) => `${label}: ${state}, ${model}, ${progress}`,
+        ),
+      background: boss.get().background,
+    });
+    const own = crew.get().agents.find((row) => row.thread !== null)?.thread;
+    if (own) {
+      const child = client.open(own);
+      report(
+        "an agent's conversation opens and names its parent",
+        await until(
+          child,
+          (value) => !value.loading && value.parent?.ref.threadId === busy.ref.threadId,
+          8_000,
+        ),
+        child.get().parent,
+      );
+      child.close();
+    }
+    if (boss.get().background.length > 0) {
+      const ended = await boss.interrupt();
+      report(
+        "what goes on in the background can be stopped",
+        ended.ok && (await until(boss, (value) => value.background.length === 0, 15_000)),
+        { said: said(ended), left: boss.get().background.length },
+      );
+    }
+    crew.close();
+    boss.close();
+  }
   const side = await client.sideChat(ref);
   if (!side.ok) return report("side chat", false, side.message);
   const chat = client.open(side.ref);
