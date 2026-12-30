@@ -1,0 +1,54 @@
+import { expect, it } from "vite-plus/test";
+import { createTestApp } from "../testing.ts";
+import { asMarkdown } from "./export.ts";
+
+type Test = ReturnType<typeof createTestApp>;
+const row = (test: Test, title: string) =>
+  test.app.overview().threads.find((each) => each.title.startsWith(title));
+
+it("groups ticked threads, closes the group without hiding who waits, and takes it apart again", async () => {
+  const test = createTestApp({ size: [100, 30] });
+  await test.play("<down>vv", "mgroup<enter>Verein<enter>");
+  expect(test.screen.text()).toContain("▾ Verein");
+  await test.play("<home><down><enter>");
+  expect(test.screen.text()).toContain("▸ Verein, 2 threads, 2 need you");
+  await test.play("mungroup its<enter>");
+  expect(test.screen.text()).not.toContain("Verein,");
+  await test.play("<ctrl+z>");
+  expect(row(test, "Which date")?.group?.name).toBe("Verein");
+});
+
+it("archives a thread, finds it among the archived ones and brings it back", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>archive thread<enter>");
+  expect(row(test, "Move member")).toBeUndefined();
+  await test.play("<ctrl+k>archived threads<enter>");
+  expect(test.screen.text()).toContain("Move member list");
+  await test.play("<enter>");
+  expect(row(test, "Move member")?.shelf).toBe("active");
+});
+
+it("deletes only after it was asked for, and offers the archive instead", async () => {
+  const test = createTestApp();
+  await test.play("<ctrl+k>member<enter>", "<ctrl+k>delete thread<enter>");
+  expect(test.screen.text()).toContain("gone for good");
+  await test.play("n");
+  expect(row(test, "Move member")).toBeDefined();
+  await test.play("<ctrl+k>delete thread<enter>y");
+  expect(row(test, "Move member")).toBeUndefined();
+});
+
+it("finds threads by the tags that were put on them", async () => {
+  const test = createTestApp();
+  await test.play("<end>mtags<enter>", "urgent<enter><escape>");
+  await test.play("f#urgent");
+  expect(test.screen.text()).toContain("1 of ");
+});
+
+it("writes a conversation as Markdown, from its first message on", async () => {
+  const test = createTestApp();
+  const thread = row(test, "Move member")!;
+  const text = asMarkdown(thread, test.client.open(thread.ref).get().entries);
+  expect(text).toMatch(/^# Move member list to server rendering\n/u);
+  expect(text).toMatch(/## You, 20\d\d-[\s\S]+Render the member list[\s\S]+## Agent/u);
+});

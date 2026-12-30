@@ -20,11 +20,32 @@ export const SNOOZED = "fold:snoozed";
 export const SETTLED = "fold:settled";
 export const OLDER = "fold:older";
 
+/** A group can have threads among the pinned and the other ones, and stands in both places then. */
+export const groupKey = ({ group, pinned }: Pick<ThreadRow, "group" | "pinned">) =>
+  group ? `group:${pinned ? "pinned" : "active"}:${group.id}` : null;
+
+/** `3 threads, 1 needs you`: what a closed group must not hide. */
+function groupWords(members: ReadonlyArray<ThreadRow>, overview: Overview): string {
+  const states = members.map((row) => stateOf(row, overview));
+  const calling = states.filter(({ calls }) => calls).length;
+  const loud = states.find((state) => state.loud);
+  const working = states.some(({ symbol }) => symbol === "working");
+  const more =
+    calling > 0
+      ? `${calling} ${calling === 1 ? "needs" : "need"} you`
+      : working
+        ? "working"
+        : (loud?.words.toLowerCase() ?? "");
+  return [count(members.length, "thread"), more].filter(Boolean).join(", ");
+}
+
 export interface Shown {
   readonly query: string;
   readonly open: ReadonlySet<string>;
   readonly older: OlderSettled;
   readonly ticked: ReadonlySet<string>;
+  /** Groups that are closed. */
+  readonly closed: ReadonlySet<string>;
   readonly width: number;
   readonly now: number;
 }
@@ -79,18 +100,41 @@ export function matches(row: ThreadRow, query: string, overview: Overview): bool
       row.hostLabel,
       row.branch ?? "",
       stateOf(row, overview).words,
+      row.group?.name ?? "",
+      ...row.tags.map((tag) => `#${tag}`),
     ].join(" "),
   );
   return words.every((word) => text.includes(word));
 }
 
 export function threadItems(overview: Overview, shown: Shown): ReadonlyArray<Item> {
-  const { query, open, older, width, now, ticked } = shown;
+  const { query, open, closed, older, width, now, ticked } = shown;
   const filtered = query.trim() !== "";
   const hosts = showsHosts(overview, width);
   const rows = overview.threads.filter((row) => !filtered || matches(row, query, overview));
   const shelf = (name: ThreadRow["shelf"]) => rows.filter((row) => row.shelf === name);
-  const items: Array<Item> = shelf("active").map((row) => toRow(row, overview, hosts, now, ticked));
+  const items: Array<Item> = [];
+  let group: string | null = null;
+  for (const row of shelf("active")) {
+    const mark = row.group;
+    const key = mark && groupKey(row);
+    if (key !== null && key !== group) {
+      const members = shelf("active").filter((each) => each.group && groupKey(each) === key);
+      const isOpen = filtered || !closed.has(key);
+      items.push({
+        kind: "fold",
+        key,
+        label: isOpen ? mark!.name : `${mark!.name}, ${groupWords(members, overview)}`,
+        open: isOpen,
+      });
+    }
+    // What stands below a group and is none of it needs a line between, or it would look like a part of it.
+    if (key === null && group !== null) items.push({ kind: "heading", text: "" });
+    group = key;
+    if (key !== null && !filtered && closed.has(key)) continue;
+    const shownRow = toRow(row, overview, hosts, now, ticked);
+    items.push(key === null ? shownRow : { ...shownRow, title: `  ${shownRow.title}` });
+  }
   const add = (
     key: string,
     label: (number: number) => string,
@@ -157,5 +201,6 @@ export function aboutThread(
     parts.push(quiet(`  ${row.modelLabel}`));
   if (host?.phase === "connected" && row.branch) parts.push(quiet(`  ${row.branch}`));
   if (row.pinned) parts.push(quiet("  Pinned"));
+  if (row.tags.length > 0) parts.push(quiet(`  ${row.tags.map((tag) => `#${tag}`).join(" ")}`));
   return parts;
 }

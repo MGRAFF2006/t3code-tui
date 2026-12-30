@@ -21,6 +21,11 @@ import { shellActions } from "./shell/actions.ts";
 import { moveActions } from "./shell/moves.ts";
 import { terminalActions, terminalCommands } from "./terminal/actions.ts";
 import { threadActions } from "./threads/actions.ts";
+import { archivedActions } from "./threads/archived.ts";
+import { detailActions } from "./threads/details.ts";
+import { groupActions } from "./threads/groups.ts";
+import { copyActions, manageActions } from "./threads/manage.ts";
+import { tagActions } from "./threads/tags.ts";
 import { usageActions } from "./usage/actions.ts";
 
 export interface Surroundings {
@@ -34,6 +39,12 @@ export const areas = ({ columns, folder }: Surroundings): ReadonlyArray<Area> =>
   { actions: shellActions(columns) },
   { actions: paletteActions },
   { actions: threadActions },
+  { actions: manageActions },
+  { actions: groupActions },
+  { actions: tagActions },
+  { actions: detailActions },
+  { actions: copyActions },
+  { actions: archivedActions },
   { actions: conversationActions },
   { actions: checkpointActions },
   { actions: optionActions },

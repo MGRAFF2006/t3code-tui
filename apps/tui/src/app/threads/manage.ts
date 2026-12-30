@@ -1,0 +1,282 @@
+/** Keeping order in the list: pins and places, archive, titles, and what can be copied. */
+import type { Result, ThreadRow } from "../../client/types.ts";
+import { count } from "../format.ts";
+import { projectOf } from "../new-thread/project.ts";
+import type { Action, App, Possible } from "../types.ts";
+import { anyCan, ticked, withAll } from "./many.ts";
+import type { ThreadList } from "./page.ts";
+
+const onlyInList = ["list"];
+
+const connected = (app: App, row: ThreadRow): true | string => {
+  const host = app.overview().hosts.find((each) => each.environmentId === row.ref.environmentId);
+  return (
+    host === undefined ||
+    host.phase === "connected" ||
+    `${host.label} is not connected. Reading still works.`
+  );
+};
+const idle = (app: App, row: ThreadRow): true | string =>
+  row.runningSince === null
+    ? connected(app, row)
+    : "The agent still works here. Stop it or let it finish first.";
+
+interface Change {
+  readonly can: (app: App, row: ThreadRow) => true | string;
+  readonly run: (app: App, row: ThreadRow) => Promise<Result>;
+  readonly undo: (app: App, row: ThreadRow) => Promise<Result>;
+  /** `pinned`: "3 threads pinned". */
+  readonly words: string;
+  /** For one thread. */
+  readonly say: string;
+}
+/** For the ticked threads, or the one it is about. */
+const change = (
+  app: App,
+  { can, run, undo, words, say }: Change,
+  after?: (row: ThreadRow) => void,
+) => {
+  const rows = ticked(app);
+  if (rows.length > 0) {
+    void withAll(app, rows, {
+      can: (row) => can(app, row),
+      run: (row) => run(app, row),
+      undo: (row) => undo(app, row),
+      words,
+    });
+    return;
+  }
+  const row = app.target();
+  if (!row) return;
+  void app
+    .act(() => run(app, row), {
+      say: `${say} ^Z undoes`,
+      about: row.key,
+      undo: () => undo(app, row),
+    })
+    .then((done) => done && after?.(row));
+};
+
+const allPinned = (app: App) => {
+  const rows = ticked(app);
+  return rows.length > 0 ? rows.every(({ pinned }) => pinned) : app.target()?.pinned === true;
+};
+const pin = (app: App) => {
+  const on = !allPinned(app);
+  change(app, {
+    can: connected,
+    run: (_app, { ref }) => app.client.pin(ref, on),
+    undo: (_app, { ref }) => app.client.undoPin(ref),
+    words: on ? "pinned" : "no longer pinned",
+    say: on ? "Pinned." : "No longer pinned.",
+  });
+};
+
+/** Whoever put the open thread away is done with it. */
+const leave = (app: App) => () => {
+  if (app.page().places().includes("conversation")) app.leave(app.page());
+};
+const archive = (app: App) =>
+  change(
+    app,
+    {
+      can: idle,
+      run: (_app, { ref }) => app.client.archiveThread(ref),
+      undo: (_app, { ref }) => app.client.unarchiveThread(ref),
+      words: "archived",
+      say: "Archived. ^K “Archived threads” has it.",
+    },
+    leave(app),
+  );
+
+function remove(app: App): void {
+  const rows = ticked(app);
+  const one = app.target();
+  const meant = rows.length > 0 ? rows : one ? [one] : [];
+  const first = meant[0];
+  if (!first) return;
+  const what = meant.length === 1 ? first.title : count(meant.length, "thread");
+  app.open({
+    kind: "choose",
+    title: `Delete ${what}?`,
+    text: `${meant.length === 1 ? "The conversation is" : "The conversations are"} gone for good. Files, branches and worktrees stay.`,
+    answers: [
+      { key: "a", label: "Archive instead", run: () => archive(app) },
+      {
+        key: "y",
+        label: meant.length === 1 ? "Delete it" : `Delete all ${meant.length}`,
+        run: () => {
+          if (rows.length > 0)
+            void withAll(app, rows, {
+              can: (row) => idle(app, row),
+              run: ({ ref }) => app.client.deleteThread(ref),
+              words: "deleted",
+            });
+          else
+            void app
+              .act(() => app.client.deleteThread(first.ref), { say: "Deleted.", about: first.key })
+              .then((done) => done && leave(app)());
+        },
+      },
+      { key: "n", label: "Keep", run: () => {} },
+    ],
+  });
+}
+
+const canMove = (to: "up" | "down") => (app: App) => app.target()?.moves[to] === true;
+const moveTo = (to: "up" | "down" | "top" | "bottom") => (app: App) => {
+  const row = app.target();
+  if (!row) return;
+  (app.page() as ThreadList).mark(row.key);
+  void app.act(() => app.client.moveInList(row.ref, to), { about: row.key });
+};
+
+const one = (use: (app: App, row: ThreadRow) => Possible) => (app: App) => {
+  const row = app.target();
+  return row === null ? false : use(app, row);
+};
+const withRow = (run: (app: App, row: ThreadRow) => void) => (app: App) => {
+  const row = app.target();
+  if (row) run(app, row);
+};
+const pathOf = (app: App, row: ThreadRow) => row.worktree ?? projectOf(app, row)?.path ?? null;
+
+export const manageActions: ReadonlyArray<Action> = [
+  {
+    id: "thread.pin",
+    name: (app) => (allPinned(app) ? "Unpin thread" : "Pin thread"),
+    terms: ["top", "keep"],
+    on: "thread",
+    many: true,
+    when: (app) => anyCan(app, (row) => connected(app, row)),
+    run: pin,
+  },
+  {
+    id: "thread.up",
+    name: "Move up",
+    terms: ["order", "arrange"],
+    keys: ["shift+up"],
+    shown: "Shift+↑",
+    where: onlyInList,
+    on: "thread",
+    help: "change the order",
+    helpKeys: "Shift+↑↓",
+    when: canMove("up"),
+    run: moveTo("up"),
+  },
+  {
+    id: "thread.down",
+    name: "Move down",
+    terms: ["order", "arrange"],
+    keys: ["shift+down"],
+    shown: "Shift+↓",
+    where: onlyInList,
+    on: "thread",
+    when: canMove("down"),
+    run: moveTo("down"),
+  },
+  {
+    id: "thread.top",
+    name: "Move to the top",
+    terms: ["order", "arrange", "first"],
+    on: "thread",
+    when: canMove("up"),
+    run: moveTo("top"),
+  },
+  {
+    id: "thread.retitle",
+    name: (app) => (app.target()?.titleRunning ? "Writing a new title" : "Regenerate title"),
+    terms: ["name", "rename"],
+    on: "thread",
+    when: one((app, row) => (row.titleRunning ? "It takes a few seconds." : connected(app, row))),
+    run: withRow((app, { ref, title }) => {
+      void app.busy("Writing a new title", app.client.regenerateTitle(ref)).then((done) => {
+        if (!done.ok) app.fail(done.message);
+        else {
+          app.undo.push(() => app.client.rename(ref, title));
+          app.say(`${done.title}  ^Z brings the old title back`);
+        }
+      });
+    }),
+  },
+  {
+    id: "thread.autoSettle",
+    name: (app) =>
+      app.target()?.autoSettle === false
+        ? "Let it settle by itself again"
+        : "Never settle by itself",
+    terms: ["auto-settle", "automatic", "keep"],
+    on: "thread",
+    when: one(connected),
+    run: withRow((app, { ref, autoSettle, key }) => {
+      void app.act(() => app.client.autoSettle(ref, !autoSettle), {
+        about: key,
+        say: autoSettle
+          ? "It stays until somebody settles it. ^Z undoes"
+          : "It settles by the rules of its machine. ^Z undoes",
+        undo: () => app.client.autoSettle(ref, autoSettle),
+      });
+    }),
+  },
+  {
+    id: "thread.archive",
+    name: "Archive thread",
+    terms: ["hide", "away"],
+    on: "thread",
+    many: true,
+    when: (app) => anyCan(app, (row) => idle(app, row)),
+    run: archive,
+  },
+  {
+    id: "thread.delete",
+    name: "Delete thread",
+    terms: ["remove", "forever"],
+    on: "thread",
+    many: true,
+    when: (app) => anyCan(app, (row) => idle(app, row)),
+    run: remove,
+  },
+];
+
+/** They stand at the end of `m`, because their names look alike. */
+export const copyActions: ReadonlyArray<Action> = [
+  {
+    id: "thread.copyLink",
+    name: "Copy link",
+    terms: ["url", "share", "reference"],
+    on: "thread",
+    when: one((_app, { link }) => link !== null || "The address of its machine is not known."),
+    run: withRow((app, { link }) => {
+      if (link !== null) app.copy(link, "Link");
+    }),
+  },
+  {
+    id: "thread.copyBranch",
+    name: "Copy branch",
+    terms: ["git", "name"],
+    on: "thread",
+    when: one((_app, { branch }) => branch !== null),
+    run: withRow((app, { branch }) => {
+      if (branch !== null) app.copy(branch, "Branch");
+    }),
+  },
+  {
+    id: "thread.copyPath",
+    name: "Copy path",
+    terms: ["folder", "worktree", "workspace"],
+    on: "thread",
+    when: one((app, row) => pathOf(app, row) !== null),
+    run: withRow((app, row) => {
+      const path = pathOf(app, row);
+      if (path !== null) app.copy(path, "Path");
+    }),
+  },
+  {
+    id: "thread.copyCommand",
+    name: "Copy the command that opens it in another terminal",
+    terms: ["window", "pop out", "shell"],
+    on: "thread",
+    when: (app) => app.target() !== null,
+    run: withRow((app, { ref }) => app.copy(`t3-tui ${ref.threadId}`, "Command")),
+  },
+];

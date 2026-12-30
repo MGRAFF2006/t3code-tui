@@ -16,18 +16,21 @@ import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
 import { shorten } from "../../ui/text/cells.ts";
+import type { ThreadGroupMark } from "../../client/areas/manage/types.ts";
 import type { Host, ThreadRow } from "../../client/types.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { waiting } from "./state.ts";
 import { isAway } from "./steady.ts";
-import { aboutThread, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
+import { aboutThread, groupKey, matches, OLDER, threadColumns, threadItems } from "./rows.ts";
 
 /** So many rows of an opened part come into sight with it. */
 const OPENED_ROWS = 5;
 /** Cells for the name of a machine beside the title. */
 const NAME = 20;
 const needWords = (threads: number) => `${threads} ${threads === 1 ? "needs" : "need"} you`;
+const CLOSED = "closed-groups";
+const MOST_CLOSED = 100;
 const EMPTY: Arranged = { body: [], pinned: [] };
 
 export interface ThreadList extends Page {
@@ -36,8 +39,19 @@ export interface ThreadList extends Page {
   /** Threads one action is meant for together. */
   readonly ticked: () => ReadonlyArray<ThreadRow>;
   readonly tick: () => void;
+  /** The group whose heading is marked, with its threads there. */
+  readonly group: () => (ThreadGroupMark & { readonly rows: ReadonlyArray<ThreadRow> }) | null;
   readonly untick: (rows: ReadonlyArray<ThreadRow>) => void;
   readonly mark: (key: string) => void;
+}
+
+function readClosed(app: App): ReadonlySet<string> {
+  try {
+    const keys: unknown = JSON.parse(app.kept.read(CLOSED) ?? "[]");
+    return new Set(Array.isArray(keys) ? keys.filter((key) => typeof key === "string") : []);
+  } catch {
+    return new Set();
+  }
 }
 
 export function createThreadList(app: App): ThreadList {
@@ -48,6 +62,7 @@ export function createThreadList(app: App): ThreadList {
   let filter: LineState | null = null;
   let typing = false;
   let open: ReadonlySet<string> = new Set();
+  let closed: ReadonlySet<string> = readClosed(app);
   let followed: string | null = null;
   /** The bar begins at what needs the person, not at the top. */
   let begun = false;
@@ -71,6 +86,14 @@ export function createThreadList(app: App): ThreadList {
   const toggle = (key: string) => {
     if (key === OLDER) {
       void app.act(() => app.client.loadOlder());
+      return;
+    }
+    if (key.startsWith("group:")) {
+      const groups = new Set(closed);
+      if (!groups.delete(key)) groups.add(key);
+      closed = groups;
+      app.kept.write(CLOSED, JSON.stringify([...groups].slice(-MOST_CLOSED)));
+      app.redraw();
       return;
     }
     const next = new Set(open);
@@ -119,12 +142,28 @@ export function createThreadList(app: App): ThreadList {
     return "No threads yet. ^N starts the first one.";
   };
 
+  const markedGroup = () => {
+    const key = state.mark;
+    if (key === null || !key.startsWith("group:")) return null;
+    const rows = app
+      .overview()
+      .threads.filter((row) => row.shelf === "active" && groupKey(row) === key);
+    const group = rows[0]?.group;
+    return group ? { ...group, rows } : null;
+  };
   const ticked = () => app.overview().threads.filter(({ key }) => ticks.has(key));
 
   const page: ThreadList = {
     ticked,
+    group: markedGroup,
     tick: () => {
       const row = marked();
+      const together = markedGroup();
+      if (together) {
+        ticks = new Set([...ticks, ...together.rows.map(({ key }) => key)]);
+        app.redraw();
+        return;
+      }
       if (!row) return;
       const next = new Set(ticks);
       if (!next.delete(row.key)) next.add(row.key);
@@ -178,7 +217,7 @@ export function createThreadList(app: App): ThreadList {
                 "app.next",
               ],
     beside: machine,
-    marked: () => (marked() ? ["thread"] : []),
+    marked: () => (marked() || ticked().length > 0 ? ["thread"] : markedGroup() ? ["group"] : []),
     thread: () => marked()?.ref ?? null,
     body: (surface, view) => {
       const overview = app.overview();
@@ -190,6 +229,7 @@ export function createThreadList(app: App): ThreadList {
           open,
           older: app.client.older.get(),
           ticked: ticks,
+          closed,
           width,
           now: app.clock.now(),
         }),
