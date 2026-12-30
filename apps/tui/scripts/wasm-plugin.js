@@ -14,7 +14,7 @@ export const wasmUrls = {
       contents: `import file from ${JSON.stringify(file)} with { type: "file" };
 import { pathToFileURL } from "node:url";
 import * as NodePath from "node:path";
-export default pathToFileURL(path.resolve(import.meta.dirname, file)).href;`,
+export default pathToFileURL(NodePath.resolve(import.meta.dirname, file)).href;`,
     }));
   },
 };
