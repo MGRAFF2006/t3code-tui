@@ -11,6 +11,7 @@ import type { Opens } from "./opens.ts";
 import type { Pictures } from "./pictures.ts";
 import type { KeyWatch } from "./pasted-key.ts";
 import type { Refused } from "./refused.ts";
+import type { QueuedEdit } from "./queued-edit.ts";
 import type { Reader } from "./reader.ts";
 import type { Requests } from "./request-types.ts";
 
@@ -89,6 +90,7 @@ export interface Desk {
   readonly ref: ThreadRef;
   readonly handle: ThreadHandle;
   readonly box: Box;
+  readonly edit: QueuedEdit;
   readonly reader: Reader;
   readonly requests: Requests;
   readonly opens: Opens;

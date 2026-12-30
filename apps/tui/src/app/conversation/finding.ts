@@ -2,6 +2,7 @@
 import { createLine } from "../../ui/blocks/line.ts";
 import { keepChange } from "./box-keys.ts";
 import { openHit } from "./hit.ts";
+import { sameFiles } from "./queued-edit.ts";
 import type { ConversationOptions, Desk, Where } from "./types.ts";
 
 export interface Finding {
@@ -29,10 +30,15 @@ export function createFinding(desk: Desk, hit: ConversationOptions["find"]): Fin
     const mode = box.mode();
     const isEdit = mode?.kind === "queued" || mode?.kind === "from";
     const text = box.text();
-    const isLost = isEdit && !box.isUnchanged() && text !== mode.text;
+    const line = box.line();
+    const isLost =
+      isEdit &&
+      !box.isUnchanged() &&
+      (text !== mode.text || !sameFiles(box.files(), mode.files?.own ?? []));
+    if (isLost && mode.kind === "queued") desk.handle.leaveEdit(mode.key);
     box.leave();
     go(to);
-    if (isLost) keepChange(desk, mode, text);
+    if (isLost) keepChange(desk, mode, text, line);
   };
   const stopHit = hit
     ? openHit(handle, hit, {

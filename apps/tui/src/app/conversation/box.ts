@@ -8,12 +8,14 @@ import { createLine, type LineState, updateLine } from "../../ui/blocks/line.ts"
 import { cleared, withSent } from "../../ui/editor/browse.ts";
 import {
   type Document,
+  EMPTY,
   fromText,
   isEmpty,
   join,
   ofPiece,
   type Piece,
 } from "../../ui/editor/document.ts";
+import { PIECE } from "../../ui/editor/cells.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { changePiece, edit } from "../../ui/editor/state.ts";
 import type { Upload } from "../../client/areas/attachments/types.ts";
@@ -36,6 +38,8 @@ export interface Mode {
   readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
 
+const PIECES = new RegExp(PIECE, "gu");
+
 /** What was in the box when it was sent, to put it back if that fails. */
 export interface Sent {
   readonly line: LineState;
@@ -53,6 +57,11 @@ export interface Box {
   readonly enter: (mode: Mode, line?: LineState) => void;
   /** `keep`: new files of the mode are still needed. */
   readonly leave: (keep?: "keep") => void;
+  /**
+   * The line of a mode goes on as the draft, with the cursor where it is and without the files in `own`. `swap` puts
+   * its files and the draft that waited aside into each other's place.
+   */
+  readonly adopt: (swap: () => void, own: ReadonlySet<string>) => void;
   /** The files that stand in the line, in their order. */
   readonly files: () => ReadonlyArray<Attachment>;
   /** Puts something in where the cursor is. */
@@ -210,8 +219,27 @@ export function createBox(
       const text = textOf(next.document);
       store(text);
       host.typed(text);
+    } else if (mode.kind === "queued" && began !== null) {
+      // On disk with every key, because the program can end at any time.
+      const text = textOf(next.document);
+      mode.files?.draft.set(text === textOf(began) ? "" : text);
     }
     host.changed();
+  };
+  const withoutFiles = (ids: ReadonlySet<string>) => {
+    const { caret, document: before } = line;
+    for (const piece of line.document.pieces) {
+      if (!ids.has(attachmentOf(piece) ?? "")) continue;
+      const index = line.document.pieces.indexOf(piece);
+      const start = [...line.document.text.matchAll(PIECES)][index]!.index;
+      line = edit(line, { start, end: start + 1 }, EMPTY);
+    }
+    const gone = (at: number) =>
+      at -
+      [...before.text.slice(0, at).matchAll(PIECES)].filter((_, index) =>
+        ids.has(attachmentOf(before.pieces[index]!) ?? ""),
+      ).length;
+    line = { ...line, caret: { ...caret, at: gone(caret.at), anchor: gone(caret.anchor) } };
   };
 
   const stops = [
@@ -282,9 +310,25 @@ export function createBox(
       stopMode = () => {};
       if (keep === undefined && mode?.files)
         for (const { id } of mode.files.draft.attachments.get()) mode.files.draft.detach(id);
+      if (keep === undefined && mode?.kind === "queued") mode.files?.draft.set("");
       if (aside !== null) line = aside;
       aside = null;
       mode = null;
+      showFiles();
+      host.changed();
+    },
+    adopt: (swap, own) => {
+      dropRemoved();
+      withoutFiles(own);
+      stopMode();
+      stopMode = () => {};
+      aside = null;
+      mode = null;
+      began = null;
+      quiet = true;
+      swap();
+      quiet = false;
+      store(textOf(line.document));
       showFiles();
       host.changed();
     },

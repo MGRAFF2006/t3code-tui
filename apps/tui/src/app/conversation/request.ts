@@ -11,17 +11,27 @@ import { drawRequest, type Scroll } from "./request-sheet.ts";
 
 /** Nobody has read it this soon, so keys do nothing yet. */
 const GUARD_MS = 300;
-/** Somebody types words at a request. Each letter starts this again. */
-const LOCK_MS = 1_000;
 /** The next in line stands where the last one stood, under the same finger. */
 const NEXT_MS = 800;
-/** An answer goes out when no further letter follows. With one it was a word. */
+/** `y` and `n` begin words too, so they answer only when no further letter follows, also from somebody who types slowly. */
+const HOLD_MS = 700;
+/** The same for a number, which begins fewer. */
 const WORD_MS = 200;
 /** Enter in the box still belongs to what was there before. */
 const FRESH_MS = 1_000;
 
+export const NOT_YET = "That cannot be answered yet. What it wants to do has not arrived.";
 /** T3's own rule for agents that stand still until they have it. */
 const NEEDS_ANSWER = "This question needs an answer. Answer it or stop the turn.";
+
+/** What a letter that waits is about to do. */
+const ABOUT_TO: Readonly<Record<string, string>> = {
+  "approval:y": "Allows it once",
+  "approval:n": "Declines it",
+  "guest:y": "Sends it",
+  "guest:n": "Dismisses it",
+  "offer:n": "Declines it",
+};
 
 const typedAs = (answer: Answer | undefined) =>
   [answer?.text, ...(answer?.attachments ?? []).map(({ name }) => `[${name}]`)]
@@ -34,7 +44,6 @@ export function createRequests(host: RequestHost): Requests {
   let step = 0;
   let answers: Record<string, Answer> = {};
   let readyAt = 0;
-  let lockedUntil = 0;
   /** The one whose answer is on its way. */
   let sending: string | null = null;
   const fields = createSecretFields();
@@ -46,10 +55,14 @@ export function createRequests(host: RequestHost): Requests {
     return request?.kind === "question" ? request.questions[step] : undefined;
   };
   let appearedAt = -Infinity;
-  /** When the last letter was pressed, also one that did nothing. */
-  let letterAt = -Infinity;
+  /** A letter that answers, or came before anybody could read what is asked, and when it was pressed. */
+  let letter = { text: "", at: -Infinity };
   /** The answer that was pressed and waits for the end of the word. */
-  let pending: { readonly run: () => void; readonly key: string } | null = null;
+  let pending: {
+    readonly run: () => void;
+    readonly key: string;
+    readonly index: number | null;
+  } | null = null;
   const guard = (next: boolean) => {
     appearedAt = host.now();
     const wait = next ? NEXT_MS : GUARD_MS;
@@ -61,20 +74,19 @@ export function createRequests(host: RequestHost): Requests {
     pending = null;
     run?.();
   };
-  const pend = (key: string, index: number | null, run: () => void) => {
-    const mine = { key, run };
+  const pend = (key: string, index: number | null, wait: number, run: () => void) => {
+    const mine = { key, index, run };
     pending = mine;
     if (index !== null) mark = index;
-    host.later(WORD_MS, () => {
+    host.later(wait, () => {
       if (pending === mine) flush();
     });
     host.redraw();
   };
-  const lock = () => {
+  const takeBack = () => {
     pending = null;
     mark = null;
-    lockedUntil = host.now() + LOCK_MS;
-    host.later(LOCK_MS, host.redraw);
+    letter = { text: "", at: -Infinity };
     host.redraw();
   };
   const restart = () => {
@@ -282,6 +294,7 @@ export function createRequests(host: RequestHost): Requests {
       if (now?.id === before) return;
       sending = null;
       pending = null;
+      letter = { text: "", at: -Infinity };
       step = 0;
       answers = {};
       fields.start(now?.kind === "secret" ? now : null);
@@ -315,6 +328,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       const now = asked();
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
+      if (pending !== null) return "now";
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
       if (!answered(now) && now.mayBeNone) return mark === null ? "none of these" : "choose";
       if (!answered(now) && now.required) return mark === null ? null : "choose";
@@ -347,10 +361,8 @@ export function createRequests(host: RequestHost): Requests {
     isFresh: () => current() !== null && host.now() - appearedAt < FRESH_MS,
     noticed: () => {
       appearedAt = -Infinity;
-      lockedUntil = 0;
       pending = null;
     },
-    isLocked: () => host.now() < lockedUntil,
     dismiss,
     keepsOpen,
     canComeFromSource: () => {
@@ -373,38 +385,47 @@ export function createRequests(host: RequestHost): Requests {
       if (asks?.kind === "secret" && event.key !== "escape" && event.key !== "tab")
         return secretKey(asks, event);
       if (event.ctrl || event.alt || event.key === "escape" || event.key === "tab") {
-        // No word goes on like this, so the letter before it was an answer.
-        flush();
-        return false;
+        if (pending === null) return false;
+        // Whoever turns away takes it back. No word goes on with the other keys, so the letter was an answer.
+        const turns = event.key === "escape" || event.key === "tab" || event.key === "c";
+        if (turns) takeBack();
+        else flush();
+        return event.key === "escape";
       }
       const request = current();
       if (request === null) return false;
+      const now = host.now();
       const isLetter =
         event.key === "space" || (event.text !== null && [...event.key].length === 1);
       const isDigit = /^\d$/u.test(event.key);
-      const inWord = isLetter && host.now() - letterAt < WORD_MS;
-      if (isLetter) letterAt = host.now();
-      // Nobody has read it yet.
-      if (host.now() < readyAt) return true;
-      if (host.now() < lockedUntil) {
-        lock();
+      const text = event.key === "space" ? " " : (event.text ?? "");
+      // The same letter once more is somebody who thinks that the first one did nothing.
+      if (isLetter && now - letter.at < HOLD_MS && text !== letter.text) {
+        const word = letter.text + text;
+        takeBack();
+        host.write(word);
         return true;
       }
-      // One number after the other answers several questions. Anything else after an answer makes it a word.
-      if (pending !== null && isDigit && /^\d$/u.test(pending.key)) flush();
-      else if (inWord && !isDigit && event.key !== "space") {
-        lock();
+      // Nobody has read it yet.
+      if (now < readyAt) {
+        if (isLetter && event.key !== "space") letter = { text, at: now };
         return true;
-      } else if (pending !== null) {
-        if (event.key === "enter") {
+      }
+      if (pending !== null) {
+        // One number after the other answers several questions.
+        if (isDigit && /^\d$/u.test(pending.key)) flush();
+        else if (event.key === "enter") {
           flush();
           return true;
-        }
-        if (isLetter) {
-          lock();
+        } else if (event.key === "backspace") {
+          takeBack();
           return true;
-        }
-        pending = null;
+        } else if (isLetter && event.key !== pending.key) {
+          const word = pending.key + text;
+          takeBack();
+          host.write(word);
+          return true;
+        } else pending = null;
       }
       const rows = choices();
       switch (event.key) {
@@ -435,16 +456,23 @@ export function createRequests(host: RequestHost): Requests {
         }
         case "x":
           if (request.kind !== "question") break;
-          pend("x", null, dismiss);
+          pend("x", null, WORD_MS, dismiss);
           return true;
       }
       const index = rows.findIndex(({ key }) => key !== "" && key === event.key);
       if (index < 0) {
-        // `?` still shows the keys and `/` still finds. Any other letter begins a word, and a word must not answer.
+        // `?` still shows the keys and `/` still finds. Any other letter begins a word, and words are for the box.
         if (!isLetter || event.key === "?" || event.key === "/") return false;
-        lock();
+        if (request.kind === "approval" && request.loading && "yap".includes(event.key)) {
+          letter = { text, at: now };
+          host.fail(NOT_YET);
+          return true;
+        }
+        takeBack();
+        host.write(text);
         return true;
       }
+      if (!isDigit) letter = { text, at: now };
       // What lasts longer than this once is marked first, and Enter confirms it.
       const isMarked =
         (request.kind === "approval" && (event.key === "a" || event.key === "p")) ||
@@ -456,7 +484,7 @@ export function createRequests(host: RequestHost): Requests {
         return true;
       }
       if (asked()?.multiple) choose(index);
-      else pend(event.key, index, () => choose(index));
+      else pend(event.key, index, isDigit ? WORD_MS : HOLD_MS, () => choose(index));
       return true;
     },
     dock: (hasKeys, typing) => {
@@ -471,7 +499,10 @@ export function createRequests(host: RequestHost): Requests {
         offerTitle: request.kind === "offer" ? host.offer.title(request.offer) : "",
         others: all.length - 1,
         step,
-        choices: choices(),
+        choices: choices().map((choice, index) => {
+          const about = index === pending?.index && ABOUT_TO[`${request.kind}:${choice.key}`];
+          return about ? { ...choice, label: about } : choice;
+        }),
         typed: asked() ? typedAs(answers[asked()!.id]) : "",
         mark: !focused ? null : request.kind === "secret" ? fields.at() : mark,
         focused,
@@ -481,6 +512,7 @@ export function createRequests(host: RequestHost): Requests {
         isHiding: host.isHiding(),
         scroll,
         onChoose: (index) => {
+          pending = null;
           mark = index;
           choose(index);
         },

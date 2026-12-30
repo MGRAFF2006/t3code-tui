@@ -193,10 +193,8 @@ export function createApp(options: AppOptions): RunningApp {
       const key = keyOf(ref);
       const known = stack.find(`thread:${key}`);
       if (known && known === stack.front() && find === undefined) {
-        const fromList = stack.focus() === "list";
         stack.toPage();
-        // Whoever opens a thread wants to write or to answer, also where they were reading before.
-        if (fromList && known.places().includes("read")) known.moves?.other?.();
+        known.opened?.();
       } else {
         const page = createConversation(app, ref, {
           ...(find && { find }),

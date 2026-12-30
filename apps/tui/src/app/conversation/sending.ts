@@ -5,7 +5,8 @@ import type { Sent } from "./box.ts";
 import type { Commands } from "./commands.ts";
 import { isFresh, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
-import { NEXT_IN_LINE, removeQueued, takesNothing } from "./marked.ts";
+import { NEXT_IN_LINE, takesNothing } from "./marked.ts";
+import { NOT_YET } from "./request.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
 
@@ -120,33 +121,6 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     });
   };
 
-  const saveQueued = (key: string) => {
-    const mode = box.mode();
-    const files = box.files();
-    const text = box.text().trim();
-    if (text === "" && files.length === 0) {
-      const entry = handle.get().entries.find((each) => each.key === key);
-      box.leave();
-      desk.go(mode?.back ?? "read");
-      if (entry?.kind === "queued") removeQueued(desk, entry);
-      return;
-    }
-    box.leave("keep");
-    desk.go(mode?.back ?? "read");
-    void handle.editQueued(key, text, files).then((result) => {
-      if (result.ok) {
-        app.say("Changed.");
-        return;
-      }
-      // What was typed is not lost. If the message has started meanwhile, it can be copied from here.
-      if (box.mode() === null && mode !== null) {
-        box.enter({ ...mode, text });
-        desk.go("write");
-      }
-      app.fail(result.message);
-    });
-  };
-
   /** Back to before this message, then the changed text goes out. The draft that waited aside comes back. */
   const sendFrom = (key: string, files: boolean) => {
     const entry = handle.get().entries.find((each) => each.key === key);
@@ -249,13 +223,17 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           if (text !== "") sayIfQueued("Answered.", text)();
           requests.answerInWords(text, files);
           if (requests.current() !== null) desk.go("request");
-        } else if (mode.kind === "queued") saveQueued(mode.key);
+        } else if (mode.kind === "queued") desk.edit.save(mode.key);
         else if (mode.kind === "from") askFrom(mode.key);
         else desk.find.go("older");
         return;
       }
       const refusal = how === "other" ? notNow() : null;
       if (refusal !== null) return app.fail(refusal);
+      if (desk.edit.isFresh() && !box.isEmpty()) {
+        app.say("Not sent. This is a new message now, Enter again sends it.");
+        return;
+      }
       if (box.text().trim() === "" && box.line().document.pieces.length === 0) {
         const first = firstQueued();
         if (how === "other" && first)
@@ -304,7 +282,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) {
         if (requests.decisionFor(plain) === null) {
-          app.fail("That cannot be answered yet. What it wants to do has not arrived.");
+          app.fail(NOT_YET);
           return;
         }
         if (!desk.away()) box.clear();

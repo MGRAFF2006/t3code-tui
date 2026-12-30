@@ -28,7 +28,7 @@ it("knows the command of Codex again without its shell and folder", async () => 
   // What is asked for stands there in full.
   expect(test.screen.text()).toContain("/usr/bin/zsh -lc \"sed -n '1,9p' a.js");
   await test.play("n");
-  await test.pass(250);
+  await test.pass(750);
   scene.change({ requests: [] }, [
     you,
     tool(command, { state: "failed" }),
@@ -139,7 +139,7 @@ it("counts a refusal only in the group it belongs to", async () => {
   await test.pass(30_000);
   await test.play("<tab>");
   await test.play("n");
-  await test.pass(250);
+  await test.pass(750);
   const later = test.app.clock.now();
   scene.change({ requests: [] }, [
     you,

@@ -1,4 +1,5 @@
 /** The conversation: what was said and done above, and the box that sends below it. */
+import { fromText } from "../../ui/editor/document.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import { inked, paragraph, QUIET } from "../../ui/blocks/text.ts";
 import { mayNot } from "../rights.ts";
@@ -12,11 +13,12 @@ import { createChildren } from "./children.ts";
 import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
 import { createFind } from "./find.ts";
-import { actsOf } from "./marked.ts";
+import { actsOf, removeQueued } from "./marked.ts";
 import { createOpens } from "./opens.ts";
 import { editOutside } from "./outside.ts";
 import { createPictures } from "./pictures.ts";
 import { createRefused } from "./refused.ts";
+import { createQueuedEdit } from "./queued-edit.ts";
 import { createReader } from "./reader.ts";
 import { createSending } from "./sending.ts";
 import { hintsOf, kindsOf, titleOf, placeholderOf, statusOf } from "./status.ts";
@@ -35,7 +37,6 @@ import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { readsOnly } from "./moved.ts";
 import { toDraft, withSpoken } from "../voice/spoken.ts";
-import { followEdit } from "./started-edit.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createTurnChanges } from "./turn-changes.ts";
@@ -144,6 +145,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     implemented: () => reader.toEnd(),
     planReady: () => row()?.planReady === true,
     desk: () => desk,
+    write: (text) => {
+      go("write");
+      box.put(fromText(text));
+      suggesting.follow();
+    },
   });
   const { requests, handleOf } = answering;
   const view = createView({ app, handle, opens, agents, pictures, refused, ref });
@@ -166,6 +172,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     ref,
     handle,
     box,
+    get edit() {
+      return edit;
+    },
     reader,
     requests,
     opens,
@@ -193,6 +202,11 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       changed: dataCame,
     }),
   };
+  let isShown = () => false;
+  const edit = createQueuedEdit(desk, {
+    isShown: () => isShown(),
+    remove: (entry) => removeQueued(desk, entry),
+  });
   const running = createRunning(desk);
   const lookAtChanges = createTurnChanges(
     desk,
@@ -269,13 +283,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
         else if (now !== null && box.isEmpty() && where === "write") go("request");
       } else if (!touched && where !== "read" && readsOnly(desk) !== null) lookOnly();
       else if (
-        // What a subagent asks comes a moment after the thread. Until a key was pressed that is still the opening.
+        // What waits can come a moment after the thread. Until a key was pressed that is still the opening.
         before === null &&
         now !== null &&
         !touched &&
         // Only what already waited then. Whoever sits in the thread keeps the cursor.
         waitedAtOpen &&
-        children.of(now.id) !== null &&
         clock.now() - opened < OPENING_MS &&
         box.isEmpty() &&
         where === "write"
@@ -292,9 +305,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     // The secret had taken the cursor by itself, so what follows it does not get it.
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (where === "request" && (now === null || wasSecret)) where = "write";
+    // What was typed belongs to no request that waits now.
+    if (edit.follow()) begunBefore = true;
     toSecret();
     machine.look();
-    followEdit(desk);
     const marked = where === "read" ? reader.marked() : null;
     opens.tend(thread, marked && "entry" in marked ? marked.entry : null);
     if (known) lookAtChanges();
@@ -410,8 +424,15 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       visits.drawn(handle.get());
       handle.seen(upTo);
     },
+    opened: () => {
+      arrive();
+      // Whoever opens a thread wants to answer or to write, also where they were reading before.
+      if (box.mode() !== null || readsOnly(desk) !== null) return;
+      go(requests.current() !== null && box.isEmpty() ? "request" : "write");
+    },
     shown: () => {
       arrive();
+      edit.tell();
       // Another window in front for a while is leaving too. A glance aside is not.
       if (visits.shown()) look();
     },
@@ -575,6 +596,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       handle.close();
     },
   };
+  isShown = () => app.page() === page;
 
   const before = (event: TerminalEvent): boolean => {
     arrive();

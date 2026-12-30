@@ -175,23 +175,6 @@ describe("/clear", () => {
   });
 });
 
-it("keeps a changed message that started meanwhile", async () => {
-  const you = entry("message", "20:50", { from: "you", text: "Go", run: "1" });
-  const waits = entry("queued", "20:51", { text: "Then this", run: "2" });
-  for (const words of [" and that", ""]) {
-    const scene = createScene([you, waits], { thread: { running: true } });
-    const test = createTestApp({ client: scene.client });
-    await test.play(scene.keys, "<up>");
-    if (words !== "") await test.play(words);
-    expect(test.screen.text()).toContain("Edit the queued message");
-    const started = entry("message", "20:52", { from: "you", text: "Then this", run: waits.key });
-    scene.change({}, [you, started]);
-    await test.pass(100);
-    expect(test.screen.text()).toContain("That message already started.");
-    expect(test.screen.text()).toContain(words === "" ? "❯ Ask anything" : "❯ Then this and that");
-  }
-});
-
 it("begins a message with a template that the agent saved, behind what stands there", async () => {
   const test = createTestApp();
   await test.play("<ctrl+k>golden<enter>");

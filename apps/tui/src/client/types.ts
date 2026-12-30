@@ -511,6 +511,13 @@ export interface ThreadHandle
   answerBox(id: RuntimeRequestId, questionId: string): Draft;
   /** A box of its own for editing a queued message, so that the draft of the thread is left alone. It starts empty. */
   queuedBox(id: string): Draft;
+  /** Queued messages, also those that have started, with something in their box. */
+  editsLeft(): ReadonlyArray<string>;
+  /** Empties that box, but keeps text and files until the end of the program, so that `bringEdit` can put them back. */
+  leaveEdit(id: string): void;
+  bringEdit(id: string): void;
+  /** Text and files of that box become the draft of the thread, and the draft goes into that box. */
+  takeEdit(id: string): void;
   cancelQueued(id: string): Promise<Result>;
   /** Steers the running turn with it, or starts it when nothing runs. */
   sendQueuedNow(id: string): Promise<Result>;

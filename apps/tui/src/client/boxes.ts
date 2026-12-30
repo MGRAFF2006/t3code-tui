@@ -12,7 +12,7 @@ import { forward } from "./worker/forward.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
-import { answerDraft, type Drafts, queuedDraft, threadDraft } from "./drafts.ts";
+import { answerDraft, type Drafts, leftDraft, queuedDraft, threadDraft } from "./drafts.ts";
 import type {
   NewThreadDefaults,
   Delivery,
@@ -66,6 +66,13 @@ export const storedAnswer = (id: string, delivery: Delivery) => ({
   delivery,
 });
 
+/** Changes that Esc left while this program runs. Those of an earlier one are gone for good. */
+const left = new Set<string>();
+const emptied = (box: Draft) => {
+  box.set("");
+  for (const { id } of box.attachments.get()) box.detach(id);
+};
+
 export function openThread(
   bridge: Bridge,
   drafts: Drafts,
@@ -74,6 +81,8 @@ export function openThread(
 ): ThreadHandle {
   const watch = bridge.watch("thread", [ref], emptyThread(ref, row));
   const draft = drafts.open(threadDraft(ref.environmentId, ref.threadId));
+  for (const key of drafts.keys.get())
+    if (key.startsWith(leftDraft(ref, "")) && !left.has(key)) emptied(drafts.open(key));
   const isEmpty = () => draft.get() === "" && draft.attachments.get().length === 0;
   const act = (method: string, ...args: ReadonlyArray<unknown>) => watch.call<Result>(method, args);
   const send = (method: string, text: string, delivery: Delivery, extra: object) => {
@@ -119,11 +128,29 @@ export function openThread(
     editQueued: async (id, text, attachments) => {
       const edited = await act("editQueued", id, text, attachments);
       // The worker has the files now, and the message has the text.
-      if (edited.ok) drafts.end(queuedDraft(ref.environmentId, id));
+      if (edited.ok) drafts.end(queuedDraft(ref, id));
       return edited;
     },
     answerBox: (id, questionId) => drafts.open(answerDraft(ref.environmentId, id, questionId)),
-    queuedBox: (id) => drafts.open(queuedDraft(ref.environmentId, id)),
+    queuedBox: (id) => drafts.open(queuedDraft(ref, id)),
+    editsLeft: () => {
+      const start = queuedDraft(ref, "");
+      return [...drafts.keys.get()].flatMap((key) =>
+        key.startsWith(start) ? [decodeURIComponent(key.slice(start.length))] : [],
+      );
+    },
+    leaveEdit: (id) => {
+      const key = leftDraft(ref, id);
+      emptied(drafts.open(key));
+      left.add(key);
+      drafts.swap(queuedDraft(ref, id), key);
+    },
+    bringEdit: (id) => {
+      drafts.open(queuedDraft(ref, id));
+      drafts.swap(leftDraft(ref, id), queuedDraft(ref, id));
+    },
+    takeEdit: (id) =>
+      drafts.swap(threadDraft(ref.environmentId, ref.threadId), queuedDraft(ref, id)),
     cancelQueued: (id) => act("cancelQueued", id),
     sendQueuedNow: (id) => act("sendQueuedNow", id),
     moveQueued: (id, before) => act("moveQueued", id, before),

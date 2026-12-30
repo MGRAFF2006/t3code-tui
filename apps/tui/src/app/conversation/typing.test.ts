@@ -128,20 +128,20 @@ describe.each(cases)("a request of %s, %i ms after it appeared", (who, after) =>
     }
   });
 
-  it("is not answered by words either when it has the keys", async () => {
-    for (const words of WORDS) {
-      const { scene, client, ask, answers } = stage(who, true);
-      ask([asks.approvalRequest()]);
-      const test = createTestApp({ client });
-      await test.play(scene.keys);
-      await test.pass(after);
-      await type(test, words);
-      if (after >= 300) expect(test.screen.row(23)).toContain("Tab writes");
-      await test.pass(1_500);
-      await test.play("<enter>");
-      await test.pass(1_500);
-      expect(answers()).toEqual([]);
-    }
+  it("gives words to the box also when it has the keys, however slowly they come", async () => {
+    for (const words of [...WORDS, "yes but", "nein, das"])
+      for (const pace of [90, 300, 600]) {
+        const { scene, client, ask, answers } = stage(who, true);
+        ask([asks.approvalRequest()]);
+        const test = createTestApp({ client });
+        await test.play(scene.keys);
+        await test.pass(after);
+        const text = words.replace("<enter>", "");
+        await type(test, text, pace);
+        expect(test.screen.text()).toContain(`❯ ${text}`);
+        await test.pass(1_500);
+        expect(answers()).toEqual([]);
+      }
   });
 
   it(`is answered ${after < 300 ? "by no y, because nobody has read it" : "once by a lone y"}`, async () => {
@@ -171,7 +171,7 @@ it.each(["the thread", "a subagent"] as const)(
     await test.play(scene.keys);
     await test.pass(400);
     await test.play("y");
-    await test.pass(250);
+    await test.pass(750);
     expect(answers()).toHaveLength(1);
     ask([next]);
     await test.pass(400);
@@ -185,10 +185,44 @@ it.each(["the thread", "a subagent"] as const)(
     expect(answers()).toHaveLength(1);
     expect(isDim()).toBe(false);
     await test.play("y");
-    await test.pass(250);
+    await test.pass(750);
     expect(answers()).toHaveLength(2);
   },
 );
+
+it("says at once what a letter is about to do, and lets it be confirmed or taken back", async () => {
+  const { scene, client, ask, answers } = stage("the thread", true);
+  ask([asks.approvalRequest()]);
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  await test.play("n");
+  expect(test.screen.text()).toContain("n  Declines it");
+  await test.play("<escape>");
+  await test.pass(1_500);
+  expect(test.screen.text()).toMatch(/n {2}Decline\s/u);
+  // Pressed again because nothing seemed to happen.
+  await test.play("y");
+  await test.pass(300);
+  await test.play("y");
+  expect(test.screen.text()).toContain("y  Allows it once");
+  expect(answers()).toEqual([]);
+  await test.play("<enter>");
+  expect(answers()).toHaveLength(1);
+  await test.pass(1_500);
+  expect(answers()).toHaveLength(1);
+});
+
+it("begins at what waits, also when that comes a moment after the thread", async () => {
+  const { scene, client, ask, answers } = stage("the thread", true);
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(400);
+  ask([asks.approvalRequest()]);
+  await test.pass(400);
+  await test.play("y<enter>");
+  expect(answers()).toHaveLength(1);
+});
 
 it("says that another window was faster", async () => {
   const scene = asks.approval();
@@ -204,7 +238,7 @@ it("says that another window was faster", async () => {
   await test.play(scene.keys);
   await test.pass(400);
   await test.play("y");
-  await test.pass(250);
+  await test.pass(750);
   expect(test.screen.text()).toContain("Already answered in another window.");
 });
 
@@ -276,7 +310,7 @@ it("leads into the box with Tab when the hint said so and the request went away 
   await test.pass(400);
   expect(test.screen.row(23)).toContain("Tab write instead");
   await test.play("n");
-  await test.pass(250);
+  await test.pass(750);
   // It is declined while somebody still reads the hint and thinks about the words.
   scene.change({ requests: [], running: false }, []);
   await test.pass(4_000);

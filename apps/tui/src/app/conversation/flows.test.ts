@@ -28,7 +28,7 @@ describe("requests", () => {
     await test.pass(400);
     expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await test.play("y");
-    await test.pass(250);
+    await test.pass(750);
     expect(scene.calls).toContain("decide accept");
 
     const bare = asks.approval(
@@ -39,11 +39,12 @@ describe("requests", () => {
       }),
     );
     const waiting = await open(bare);
-    await waiting.play("ya");
+    await waiting.play("y");
+    expect(waiting.screen.text()).toContain("That cannot be answered yet.");
     await waiting.pass(1_100);
     expect(bare.calls.filter((call) => call.startsWith("decide"))).toEqual([]);
     await waiting.play("n");
-    await waiting.pass(250);
+    await waiting.pass(750);
     expect(bare.calls).toContain("decide decline");
   });
 
@@ -79,7 +80,7 @@ describe("requests", () => {
     const scene = asks.question();
     const test = await open(scene);
     await test.play("2");
-    await test.pass(250);
+    await test.pass(750);
     expect(test.screen.text()).toContain("2 of 3");
     await test.play("13<enter>");
     expect(test.screen.text()).toContain("Is there anything else to know?");
@@ -121,7 +122,7 @@ it("goes from one approval to the next, and declines all of them with words", as
   await test.play("<ctrl+u><tab>");
   await test.pass(400);
   await test.play("y");
-  await test.pass(250);
+  await test.pass(750);
   scene.change({ requests: [second] });
   // The next one appears under the same finger.
   await test.play("y");
@@ -129,7 +130,7 @@ it("goes from one approval to the next, and declines all of them with words", as
   expect(scene.calls.filter((call) => call.startsWith("decide"))).toEqual(["decide accept"]);
   await test.pass(900);
   await test.play("n");
-  await test.pass(250);
+  await test.pass(750);
   expect(scene.calls).toContain("decide decline");
 });
 
@@ -139,9 +140,9 @@ it("lets no word answer an approval, and asks again before what lasts longer", a
   const decided = () => scene.calls.filter((call) => call.startsWith("decide"));
   await test.play("what a nice day");
   expect(decided()).toEqual([]);
-  expect(hints(test)).toContain("Tab writes");
+  expect(test.screen.text()).toContain("❯ what a nice day");
   await test.pass(1_100);
-  await test.play("a");
+  await test.play("<ctrl+u><tab>", "a");
   expect(decided()).toEqual([]);
   await test.play("<enter>");
   expect(decided()).toEqual(["decide acceptForSession"]);
@@ -177,7 +178,7 @@ it("answers after leaving for the list, and draws dim keys wherever they do noth
   await test.play("<escape><enter>");
   expect(isDim()).toBe(false);
   await test.play("y");
-  await test.pass(250);
+  await test.pass(750);
   expect(scene.calls).toContain("decide accept");
 });
 

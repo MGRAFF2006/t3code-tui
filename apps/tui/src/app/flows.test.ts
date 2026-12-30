@@ -23,14 +23,14 @@ it("goes from one waiting thread to the next, answers, settles and undoes", asyn
   // An answer waits a moment, because it could be the first letter of a word.
   await test.play("y");
   expect(test.screen.text()).toContain("Pending Approval");
-  await test.pass(250);
+  await test.pass(750);
   expect(test.screen.text()).not.toContain("Pending Approval");
 
   await test.play("<ctrl+g>");
   expect(test.screen.row(0)).toContain("Which date format");
   await test.pass(400);
   await test.play("2");
-  await test.pass(250);
+  await test.pass(750);
   expect(test.screen.text()).toContain("Which groups get their own colour?");
   await test.play("13<enter>");
   expect(test.screen.text()).not.toContain("Awaiting Input");
@@ -142,7 +142,7 @@ it("sends one answer while the server takes its time, and says that it does", as
   await test.pass(400);
   test.client.fake.latency(60_000);
   await test.play("y");
-  await test.pass(250);
+  await test.pass(750);
   await test.pass(400);
   expect(test.screen.text()).toContain("Sending your answer");
   await test.play("n");

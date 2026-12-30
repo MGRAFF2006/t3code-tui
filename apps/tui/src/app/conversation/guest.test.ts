@@ -36,8 +36,8 @@ it("sends or dismisses what a guest wrote, never by words", async () => {
     await test.play("yes no");
     await test.pass(1_500);
     expect(scene.calls).not.toContain(call);
-    await test.play(key);
-    await test.pass(250);
+    await test.play("<ctrl+u><tab>", key);
+    await test.pass(750);
     expect(scene.calls).toContain(call);
   }
 });
@@ -89,7 +89,7 @@ it("declines or accepts what an agent asks for between machines", async () => {
     expect(test.screen.text()).toContain("? The agent asks  Go on at another machine");
     expect(test.screen.text()).toContain("It would go on with: Run the slow tests there");
     await test.play(accepts ? "y" : "n");
-    await test.pass(250);
+    await test.pass(750);
     if (!accepts) expect(answers).toEqual([["offer-1", { type: "decline" }]]);
     else {
       // Nothing is chosen for the person.

@@ -13,18 +13,6 @@ import { readDetail, wordsOf } from "./words.ts";
 
 const NOTHING: MarkedActs = { enter: null, edit: null, remove: null, copy: null };
 
-/** Puts a queued message into the box. The draft waits aside. */
-export function editQueued(desk: Desk, entry: EntryOf<"queued">, back: "read" | "write"): void {
-  desk.box.enter({
-    kind: "queued",
-    key: entry.key,
-    text: entry.text,
-    back,
-    files: { own: entry.attachments, draft: desk.handle.queuedBox(entry.key) },
-  });
-  desk.go("write");
-}
-
 /**
  * Its undo never sends it again: the turn could be over by then, and that would start the agent. It goes back to where it
  * was written, with its files, or to what was put aside when something else stands there.
@@ -188,7 +176,7 @@ export function actsOf(
         name: "Edit the queued message",
         blocked: readsOnly,
         run: () => {
-          editQueued(desk, entry, "read");
+          desk.edit.start(entry, "read");
         },
       };
     if (entry.kind !== "message" || entry.from !== "you") return null;

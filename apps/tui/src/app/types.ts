@@ -201,6 +201,8 @@ export interface Page {
   readonly ticking?: () => boolean;
   /** After the frame that showed it. */
   readonly drawn?: () => void;
+  /** It is opened once more while it is in front, from the list or by name. */
+  readonly opened?: () => void;
   /** It is on screen, or no longer. */
   readonly shown?: () => void;
   readonly hidden?: () => void;
