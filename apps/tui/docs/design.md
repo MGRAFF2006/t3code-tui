@@ -138,9 +138,9 @@ Every letter that **changes, copies or leaves something** (`s` `z` `u` `r` `v` `
 another letter, a sign or Space comes in that time neither of them does anything, because that is how a word begins.
 
 - **At once, as before:** everything that only moves or shows (`j` `k` `n` `p` `g` `G` Space `a` `?`), and what opens
-  a line to type in (`f` `/` `i` `o`), because what follows is text there. `m` waits, because Enter in the menu does
-  something: `merge` and Enter gave a thread a new name. The same letter can be of either kind: `a` opens all tool
-  calls at once while reading, but in the list it connects a machine and waits.
+  a line to type in (`f` `/` `i`), because what follows is text there. `m` waits, and `o` where it opens a menu,
+  because Enter there does something: `merge` and Enter gave a thread a new name. The same letter can be of either
+  kind: `a` opens all tool calls at once while reading, but in the list it connects a machine and waits.
 - **No wait on purpose:** the same letter again, `j`, an arrow, Enter, `Esc` or a Ctrl key after such a letter means
   it, after `v` also `k`, and then it acts at once. So `s` `s` and `v` `j` `v` `j` are as quick as today. What came
   before such a letter does not count: `j` `s` and `g` `j` `s` typed fast are three commands and no word. While it
@@ -178,7 +178,7 @@ another letter, a sign or Space comes in that time neither of them does anything
 
 ────────────────────────────────────────────────────────── Opus 5.5, Supervised
    Tab to write
- Letters are commands here, nothing was done. Tab writes “Scoreboard shows the…”
+ Nothing done: letters are commands. Tab writes “Scoreboard shows the wrong na…”
 ```
 
 ```text
@@ -195,14 +195,14 @@ another letter, a sign or Space comes in that time neither of them does anything
 
  2 working ────────────────────────────────────── 5 threads
  scoreboard  Pending Approval  Opus 5.5
- Letters are commands here, nothing was done. ^N writes
- “Scoreboard shows the wrong…” to a new agent
+ Nothing done: letters are commands. ^N writes
+ “Scoreboard shows the wrong names” to a new agent
 ```
 
-It holds on every page. Where neither a box nor `^N` fits, such as in the settings, the line only says `Letters are
-commands here, nothing was done.` A request keeps what it has: its letters wait up to 0.7 s, because an answer cannot
-be taken back, and words go into the box by themselves, because there they are an answer in words. An Enter that comes
-less than a second after them sends nothing and says `Enter again sends this`.
+It holds on every page. Where neither a box nor `^N` fits, such as in the settings, the line only says `Nothing done:
+letters are commands.` A request keeps what it has: its letters wait up to 0.7 s, because an answer cannot be taken
+back, and words go into the box by themselves, because there they are an answer in words. An Enter that comes less
+than a second after them sends nothing and says `Enter again sends this`.
 
 **What it costs:** 0.4 s for each change that is not followed by a move, and nothing for moving, reading, filtering
 and menus. vim waits a full second where a key could be the beginning of a longer one, lazygit does not wait but asks
