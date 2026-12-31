@@ -12,6 +12,13 @@ const GUARD_MS = 300;
 /** The next in line stands where the last one stood, under the same finger. */
 const NEXT_MS = 800;
 /** `y`, `n` and numbers begin sentences too, so they answer only when nothing follows, also from somebody who types slowly. */
+/** What Enter does at an answer of an approval, by its key. */
+const ENTER_AT: Readonly<Record<string, string>> = {
+  y: "allow once",
+  a: "allow for this session",
+  p: "allow for this project",
+  n: "decline",
+};
 const HOLD_MS = 700;
 /** Enter in the box still belongs to what was there before. */
 const FRESH_MS = 1_000;
@@ -276,7 +283,12 @@ export function createRequests(host: RequestHost): Requests {
     offered: (text) => {
       const request = current();
       const key = text.trim().toLowerCase();
-      const index = choices().findIndex((choice) => choice.key !== "" && choice.key === key);
+      const index = choices().findIndex(
+        (choice) =>
+          (choice.key !== "" && choice.key === key) ||
+          // Whoever writes the answer out means it as well.
+          (request?.kind === "question" && choice.label.toLowerCase() === key),
+      );
       const choice = choices()[index];
       // A guest waits beside the agent, and the box goes on belonging to its owner.
       if (request === null || !choice || request.kind === "guest") return null;
@@ -319,6 +331,10 @@ export function createRequests(host: RequestHost): Requests {
       const now = asked();
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
       if (pending !== null) return pending.key === "x" ? "dismiss it" : "now";
+      if (request?.kind === "approval" && mark !== null) {
+        const choice = choices()[mark];
+        return ENTER_AT[choice?.key ?? ""] ?? choice?.label ?? "choose";
+      }
       if (request?.kind !== "question" || !now) return mark === null ? null : "choose";
       // Enter does nothing then but to say how many it takes.
       if (wrongChoice([now], answers) !== null) return null;

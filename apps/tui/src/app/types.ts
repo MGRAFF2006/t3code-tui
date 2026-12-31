@@ -452,8 +452,8 @@ export interface App {
   /** Since the last key, click or paste. */
   readonly idleFor: () => number;
 
-  /** A result, in place of the hints for 4 seconds. */
-  readonly say: (text: string) => void;
+  /** A result, in place of the hints for 4 seconds. With `stays` until the next key, and in full. */
+  readonly say: (text: string, stays?: boolean) => void;
   /** Takes this sentence away if it still stands there, because it is not true any more. */
   readonly unsay: (text: string) => void;
   /** Why an action cannot run now. The sentence goes when that is no longer so. */

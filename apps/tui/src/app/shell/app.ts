@@ -226,9 +226,9 @@ export function createApp(options: AppOptions): RunningApp {
       titleMark = words;
       redraw();
     },
-    say: (text) => {
+    say: (text, stays = false) => {
       if (offersUndo(text)) undo.name(text);
-      feedback.show({ text, kind: "said" });
+      feedback.show({ text, kind: "said", stays });
     },
     unsay: (text) => {
       if (!feedback.says(text)) return;

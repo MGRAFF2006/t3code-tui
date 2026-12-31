@@ -43,8 +43,8 @@ function answersNotice({ feedback }: RouteHost, name: string): boolean {
   const notice = feedback.notice();
   if (!notice) return false;
   const isTaken = notice.run !== null && name === (notice.kind === "armed" ? notice.key : "ctrl+r");
-  // What was said stays until its time is over.
-  if (notice.kind === "said" && !isTaken) return false;
+  // What was said stays until its time is over, or else until this key.
+  if (notice.kind === "said" && !notice.stays && !isTaken) return false;
   feedback.clear(isTaken);
   if (notice.run === null || !isTaken) return false;
   // The second press only does what the first one announced, or nothing.

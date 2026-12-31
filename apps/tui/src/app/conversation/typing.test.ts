@@ -308,6 +308,93 @@ describe("a key of the list, typed alone into the box", () => {
   });
 });
 
+describe("words that sound like a yes", () => {
+  const typed = async (words: string) => {
+    const set = stage("the thread", true);
+    set.ask([asks.approvalRequest()]);
+    const test = createTestApp({ client: set.client });
+    await test.play(set.scene.keys);
+    await test.pass(1_500);
+    await test.play("<tab>", words);
+    const declined = () => set.scene.calls.filter((call) => call.startsWith("redirect"));
+    return { ...set, test, declined };
+  };
+
+  it.each(["ok", "Yes please", "ja, mach das", "👍", "👍🏽", "passt"])(
+    "do nothing with the first Enter: %s",
+    async (words) => {
+      const { test, declined } = await typed(words);
+      expect(test.screen.text()).toContain("Enter does nothing yet: only y, yes or ja allows");
+      await test.play("<enter>");
+      expect(test.screen.text().replace(/\s+/gu, " ")).toContain(
+        "Nothing done: only y, yes or ja allows. Enter again declines and sends this.",
+      );
+      // A double press is one.
+      await test.play("<enter>");
+      expect(test.screen.text()).toContain("Nothing done");
+      await test.pass(400);
+      expect(declined()).toEqual([]);
+      await test.play("<enter>");
+      expect(test.screen.text()).not.toContain("Nothing done");
+      await test.pass(100);
+      expect(declined()).toHaveLength(1);
+    },
+  );
+
+  it.each(["ok but use the copy instead", "okra is a plant", "no"])(
+    "are not those that say something else: %s",
+    async (words) => {
+      const { test, answers } = await typed(words);
+      expect(test.screen.text()).toContain("Enter declines this");
+      await test.play("<enter>");
+      await test.pass(100);
+      expect(answers()).toHaveLength(1);
+    },
+  );
+
+  it("hold for each request anew", async () => {
+    const { test, ask, declined } = await typed("ok");
+    await test.play("<enter>");
+    await test.pass(400);
+    await test.play("<enter>");
+    await test.pass(100);
+    ask([asks.approvalRequest({ id: RuntimeRequestId.make("another") })]);
+    await test.pass(1_500);
+    await test.play("ok", "<enter>");
+    await test.pass(400);
+    expect(declined()).toHaveLength(1);
+  });
+});
+
+it("shows that a only marks its line, and what Enter does there", async () => {
+  const { scene, client, ask, answers } = stage("the thread", true);
+  ask([asks.approvalRequest()]);
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(1_500);
+  expect(test.screen.text()).toContain("y n answer   a then Enter");
+  await test.play("a");
+  await test.pass(1_500);
+  expect(answers()).toEqual([]);
+  expect(test.screen.text()).toContain("Enter allow for this session");
+  expect(test.screen.text()).not.toContain("then Enter");
+  await test.play("<enter>");
+  expect(answers()).toHaveLength(1);
+});
+
+it.each([
+  ["y", "allows it once"],
+  ["use the copy", "declines it and sends your words"],
+])("says what the second Enter does when a request just came: %s", async (words, says) => {
+  const { scene, client, ask } = stage("the thread", false);
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  ask([asks.approvalRequest()]);
+  await test.play(words, "<enter>");
+  expect(test.screen.text()).toContain("Nothing was sent, because a request just came.");
+  expect(test.screen.text().replace(/\s+/gu, " ")).toContain(`Enter again ${says}`);
+});
+
 describe("words typed at a request", () => {
   it("do nothing with an Enter that comes with them, and a second one sends them", async () => {
     const { scene, client, ask, answers } = stage("the thread", true);

@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── Waiting for you, 11m ─────────────────────────────────────────────────────────────── Opus 5.5, Full access ──────────────────
  scoreboard  Pending Approval  fix/golden-score         │                    Tab to decline and say what to do instead
- y a n answer   Tab write instead   ^C^C stop   Esc read                                                                                                                                     ? all keys
+ y n answer   a then Enter   Tab write instead   ^C^C stop   Esc read                                                                                                                        ? all keys
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                          eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd hhhhhhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb dddddddddddddddddd
            hhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbb         d                    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                                                                                                     abbbbbbbbb
+ aaabbbbbbb   abbbbbbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                                                                                        abbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

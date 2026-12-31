@@ -327,7 +327,6 @@ const question = (own: { readonly freeText: boolean; readonly dismissible: boole
 it.each([
   [true, true, "Enter answers with these words", /^answer .*water please/u],
   [false, true, "Enter dismisses the question and sends this", /^send water please/u],
-  [false, false, "This question only takes its own answers. It stays open", /^send water please/u],
 ])(
   "says what own words do to a question (free text %s, can be dismissed %s)",
   async (freeText, dismissible, says, call) => {
@@ -343,6 +342,44 @@ it.each([
     await test.pass(100);
     expect(scene.calls.some((each) => call.test(each))).toBe(true);
     expect(scene.calls.includes("dismiss")).toBe(!freeText && dismissible);
+  },
+);
+
+it.each([
+  [["steer", "queue"] as const, "sends this to the agent", /^send water please.*steer/u],
+  [["queue"] as const, "puts this in line", /^send water please.*queue/u],
+])(
+  "puts no words in line for a question that only takes its own answers (%s)",
+  async (deliveries, other, call) => {
+    const scene = createScene([you], {
+      thread: {
+        running: true,
+        deliveries,
+        requests: [question({ freeText: false, dismissible: false })],
+      },
+    });
+    const test = createTestApp({ client: scene.client });
+    await test.play(scene.keys);
+    await test.pass(1_100);
+    await test.play("<tab>");
+    expect(test.screen.text()).toContain("Tab leads to the answers");
+    await test.play("water please");
+    expect(test.screen.text()).toContain("This question only takes its own answers: Tab leads to");
+    await test.play("<enter>");
+    await test.pass(500);
+    expect(test.screen.text()).toContain("Nothing was sent.");
+    expect(test.screen.text().replace(/\s+/gu, " ")).toContain(`^S ${other}.`);
+    expect(test.screen.text()).toContain("❯ water please");
+    expect(scene.calls.filter((each) => /^(?:send|answer)/u.test(each))).toEqual([]);
+    await test.play("<ctrl+s>");
+    await test.pass(100);
+    expect(scene.calls.filter((each) => call.test(each))).toHaveLength(1);
+    // An answer written out is that answer.
+    await test.play("coffee");
+    expect(test.screen.text()).toContain("Enter answers: Coffee");
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(scene.calls.some((each) => /^answer .*Coffee/u.test(each))).toBe(true);
   },
 );
 

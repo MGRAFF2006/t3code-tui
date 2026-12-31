@@ -178,6 +178,8 @@ export function placeholderOf(desk: Desk, where = desk.where()): string {
   if (request && requests.takesWords())
     return where === "write" ? "Type your answer" : "Tab to type your answer";
   if (request && where !== "write") return "Tab to write to the agent instead";
+  if (request?.kind === "question" && !request.dismissible && child === null)
+    return "Tab leads to the answers. ^S sends a message";
   if (where !== "write") return TAB_WRITES;
   const { queuePaused, entries } = handle.get();
   if (queuePaused && entries.some((entry) => entry.kind === "queued"))
@@ -286,9 +288,15 @@ function allHints(desk: Desk, acts: MarkedActs, suggests: string | null): Readon
         { id: "page.other", label: "write instead" },
         { id: "page.back", label: "read" },
       ];
-    const keys = requests.shortKeys();
+    const all = requests.shortKeys().split(" ");
+    // `a` and `p` allow more than this once, so they only mark their line.
+    const wider = request.kind === "approval" ? all.filter((key) => /^[ap]$/u.test(key)) : [];
+    const keys = all.filter((key) => !wider.includes(key)).join(" ");
     return [
       ...(keys === "" ? [] : [{ keys, label: requests.isMultiple() ? "choose" : "answer" }]),
+      ...(wider.length > 0 && enter === null
+        ? [{ keys: wider.join(" "), label: "then Enter" }]
+        : []),
       ...(enter === null ? [] : [{ keys: "Enter", label: enter }]),
       {
         id: "page.other",

@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ Waiting for you, 11m ───────────────────────────────── Opus 5.5, Supervised
  scoreboard  Pending Approval  feat/pena… │   Tab to decline and say what to do instead
- y a n answer   Tab write instead   ^C^C stop   Esc read                                                     ? all keys
+ y n answer   a then Enter   Tab write instead   ^C^C stop   Esc read                                        ? all keys
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d hhhhhhhhhhhhhhhhhhhh ddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbb
            hhhhhhhhhhhhhhhhhhbbbbbbbbbbbb d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                                     abbbbbbbbb
+ aaabbbbbbb   abbbbbbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb                                        abbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

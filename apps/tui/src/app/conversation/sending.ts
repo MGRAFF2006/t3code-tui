@@ -10,11 +10,15 @@ import { NEXT_IN_LINE, takesNothing, takesNow } from "./marked.ts";
 import { NOT_YET } from "./request.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
+import { soundsLikeYes } from "./yes.ts";
 
+const ONLY_CHOICES = "This question only takes its own answers: Tab leads to them";
 const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
 /** The same key once more is somebody who thinks that the first one did nothing. */
 const once = (text: string) => text.trim().replace(/^(\p{L})\1+$/iu, "$1");
 const QUEUED_AFTER_MS = 400;
+/** A double press is one Enter. */
+const AGAIN_MS = 300;
 const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
 export interface Sending {
@@ -67,6 +71,18 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     const word = once(box.text()).toLowerCase();
     return YES.has(word) ? "y" : NO.has(word) ? "n" : null;
   };
+  /** The yes in words that Enter did nothing with, for which request, and when. */
+  let held: { readonly by: string; readonly at: number } = { by: "", at: -Infinity };
+  const heldBy = () => `${requests.current()?.id}:${box.text()}`;
+  /** It sounds like a yes and would decline. */
+  const isHeldYes = () =>
+    declines() > 0 &&
+    plainAnswer() === null &&
+    box.files().length === 0 &&
+    soundsLikeYes(box.text()) &&
+    held.by !== heldBy();
+  /** A question that only takes its own answers. T3's own apps let nobody type there. */
+  const isOnlyChoices = () => !box.isEmpty() && besides()?.closes === false;
   /** The same habit with any other key of the list above the box. */
   const offered = () => (box.files().length > 0 ? null : requests.offered(once(box.text())));
   /** With files it is a message. */
@@ -87,9 +103,27 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   /** Ctrl+S is the habit for "now". Where that cannot be it says so, instead of doing something else with the text. */
   const notNow = (): string | null => {
     if (desk.away() || box.mode() !== null || holds() || answers() || declines() > 0) return null;
+    if (isOnlyChoices()) return null;
     return box.isEmpty() || app.settings().enterWhileWorking === "steer"
       ? null
       : takesNothing(desk, "Enter puts it in line.");
+  };
+
+  /** What Enter does with these words the next time. */
+  const again = (): string => {
+    const chosen = offered();
+    if (chosen !== null) return `answers: ${chosen.label}`;
+    const plain = plainAnswer();
+    if (plain !== null) return plain === "y" ? "allows it once" : "declines it";
+    const number = declines();
+    if (number > 0) return `declines ${number > 1 ? `all ${number}` : "it"} and sends your words`;
+    if (answers()) return "answers with your words";
+    const question = besides();
+    if (question !== null)
+      return question.closes
+        ? "dismisses it and sends your words"
+        : "says what this question takes";
+    return deliver("enter") === "queue" ? "puts your words in line" : "sends your words";
   };
 
   const deliver = (how: "enter" | "other"): Delivery =>
@@ -209,7 +243,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     sendQueued,
     canOther: () => {
       if (box.mode() !== null || goneFrom(desk) !== null) return false;
-      if (holds()) return true;
+      if (holds() || isOnlyChoices()) return !desk.away();
       // Then the same key brings back what was put aside.
       if (box.isEmpty() && app.client.stash.get().length > 0) return false;
       // Whatever it would do later, now it only waits, and Enter says that.
@@ -262,7 +296,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       if (how === "enter" && requests.justAsked() && desk.where() === "write") {
-        app.say("Nothing was sent, because a request just came. Enter again does it.");
+        app.say(`Nothing was sent, because a request just came. Enter again ${again()}.`, true);
         return;
       }
       if (holds()) {
@@ -301,6 +335,20 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         });
         return;
       }
+      if (question !== null) {
+        const other = toAgent() === "queue" ? "puts this in line" : "sends this to the agent";
+        app.say(`Nothing was sent. ${ONLY_CHOICES}, ^S ${other}.`, true);
+        return;
+      }
+      const isDouble = held.by === heldBy() && app.clock.now() - held.at < AGAIN_MS;
+      if (how === "enter" && (isHeldYes() || isDouble)) {
+        if (!isDouble) held = { by: heldBy(), at: app.clock.now() };
+        app.say(
+          "Nothing done: only y, yes or ja allows. Enter again declines and sends this.",
+          true,
+        );
+        return;
+      }
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) {
         if (requests.decisionFor(plain) === null) {
@@ -336,7 +384,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         app.fail("This agent takes no messages. Write to the parent thread.");
         return;
       }
-      const delivery = deliver(how);
+      const delivery = isOnlyChoices() ? toAgent() : deliver(how);
       const fresh = beginsAnew(desk);
       setFresh(desk, false);
       go(async (text) => {
@@ -363,6 +411,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
               ? "send from here"
               : "older";
       if (how === "other" && notNow() !== null) return "";
+      if (how === "other" && isOnlyChoices() && !desk.away())
+        return toAgent() === "queue" ? "queue" : "send to the agent";
+      if (how === "enter" && isHeldYes()) return "";
       if (holds()) return how === "enter" ? "sends nothing" : "send to the agent";
       const own = how === "enter" ? ownCommand() : null;
       if (own !== null) return own.words;
@@ -372,7 +423,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         if (box.isEmpty()) return requests.skip() === null ? "" : at + 1 < of ? "skip" : "send";
         return at + 1 < of ? "next" : "answer";
       }
-      if (how === "enter" && !box.isEmpty() && besides()?.closes) return "dismiss and send";
+      if (how === "enter" && !box.isEmpty() && besides() !== null)
+        return isOnlyChoices() ? "" : "dismiss and send";
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) return plain === "y" ? "allow once" : "decline";
       if (how === "enter" && declines() > 0)
@@ -400,6 +452,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       if (chosen !== null) return `Enter answers: ${chosen.label}`;
       const plain = plainAnswer();
       if (plain !== null) return plain === "y" ? "Enter allows this once" : "Enter declines this";
+      if (isHeldYes()) return "Enter does nothing yet: only y, yes or ja allows";
       const number = declines();
       // Whether it gets past those that wait depends on the agent.
       if (number > 0 && firstQueued())
@@ -418,9 +471,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           : "The agent begins anew and sees nothing from before";
       const question = besides();
       if (question !== null)
-        return question.closes
-          ? "Enter dismisses the question and sends this"
-          : "This question only takes its own answers. It stays open";
+        return question.closes ? "Enter dismisses the question and sends this" : ONLY_CHOICES;
       const unknown = commands.unknown(box.text());
       return unknown === null
         ? null

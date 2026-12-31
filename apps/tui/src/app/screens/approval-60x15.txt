@@ -14,7 +14,7 @@
    n  Decline
  Waiting for you, 11m ─────────────────────────── ↑ 5 lines
    Tab to decline and say what to do instead
- y a n answer   Tab write instead   Esc read     ? all keys
+ y n answer   a then Enter   Esc read            ? all keys
 ------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa          bbbbbbbbbbbccc
 
@@ -30,7 +30,7 @@
    aaa
  eeeeeeeeeeeeeeeeeeee ddddddddddddddddddddddddddd ccccccccc
    ccccccccccccccccccccccccccccccccccccccccc
- aaaaaccccccc   aaacccccccccccccc   aaaccccc     accccccccc
+ aaaccccccc   accccccccccc   aaaccccc            accccccccc
 ------------------------------------------------------------
 a  text bold
 b  needs bold

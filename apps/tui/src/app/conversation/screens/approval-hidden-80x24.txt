@@ -23,7 +23,7 @@
 
  Waiting for you, 11m ─────────────────────────────────── Opus 5.5, Full access
    Tab to decline and say what to do instead
- y a n answer   Tab write instead   ^C^C stop   Esc read             ? all keys
+ y n answer   a then Enter   Tab write instead   Esc read            ? all keys
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb   ccccccccccbbb
 ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
@@ -48,7 +48,7 @@ ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
 
  gggggggggggggggggggg ddddddddddddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aaabbbbbbbbbbbbbb   aaaabbbbb   aaabbbbb             abbbbbbbbb
+ aaabbbbbbb   abbbbbbbbbbb   aaabbbbbbbbbbbbbb   aaabbbbb            abbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet
