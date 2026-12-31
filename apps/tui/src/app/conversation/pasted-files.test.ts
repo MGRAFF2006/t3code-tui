@@ -74,6 +74,32 @@ it("offers a file of this computer to an agent elsewhere, and attaches it in the
   expect(test.screen.text()).not.toContain("attaches it");
 });
 
+it("knows the same files again in every other shape, and takes the quotes away with the path", async () => {
+  const at = files();
+  const [one, other] = [at("Two words.txt"), at("it's.pdf")];
+  const { test, sees, paste } = await opened("alert rules");
+  const { draft } = test.client.open(test.app.page().thread!()!);
+  const shapes = [
+    `${one}\n${other}`,
+    `'${one}' '${other.replace("'", "'\\''")}' `,
+    `"${one}" "${other}"`,
+    `${one.replaceAll(" ", "\\ ")} ${other.replace("'", "\\'")}`,
+    [one, other].map((path) => NodeURL.pathToFileURL(path).href).join(" "),
+  ];
+  // Each one after each other one, also after itself.
+  for (const shape of shapes.flatMap((first) => shapes.flatMap((second) => [first, second]))) {
+    await paste(shape);
+    await sees("These 2 files are here, the agent on laptop.");
+    expect(test.screen.text()).not.toContain("These 4");
+    await test.play("<ctrl+k><enter>");
+    await sees("[File 2: it's.pdf");
+    // Files have no text of their own, so nothing of a path is left.
+    expect(draft.get().trim()).toBe("");
+    expect(test.screen.text()).not.toContain("[File 3");
+    await test.play("<ctrl+u><ctrl+u><ctrl+u>");
+  }
+});
+
 it("says what goes and what does not, and leaves a path alone where the agent is here too", async () => {
   const at = files();
   const { test, sees, paste } = await opened("alert rules");

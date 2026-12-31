@@ -21,8 +21,8 @@ import { type FileDesk, fileDeskOf } from "./types.ts";
 const LONGEST = 20_000;
 /** As many as T3 takes with one message. */
 const MOST = 100;
-/** A word of a shell: quoted parts, letters behind a backslash and everything else but spaces, in any order. */
-const WORD = /(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s'"\\])+/gsu;
+/** An address, or a word of a shell: quoted parts, letters behind a backslash and everything else but spaces, in any order. */
+const WORD = /file:\/\/\S+|(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s'"\\])+/gsu;
 const PART = /'([^']*)'|"((?:\\.|[^"\\])*)"|\\(.)|([^'"\\]+)/gsu;
 
 interface PathWord {
@@ -54,7 +54,10 @@ const unquoted = (word: string) =>
 /** What a line can mean: one path with spaces in it, or the words of a shell. */
 function readings(line: string): ReadonlyArray<ReadonlyArray<PathWord>> {
   const whole = pathOf(line);
-  const words = (line.match(WORD) ?? []).map((as) => ({ as, path: pathOf(unquoted(as)) }));
+  const words = (line.match(WORD) ?? []).map((as) => ({
+    as,
+    path: pathOf(as.startsWith("file://") ? as : unquoted(as)),
+  }));
   const isAll = words.length > 0 && words.every((word) => word.path !== null);
   return [
     ...(whole === null ? [] : [[{ as: line, path: whole }]]),
@@ -94,12 +97,30 @@ export async function filesIn(text: string): Promise<ReadonlyArray<PastedFile> |
   return found;
 }
 
-/** Where the path stands, not as the beginning of a longer one. */
+/** Where the path stands, not as the beginning of a longer one or as the end of an address. */
 const placeOf = (text: string, { as }: PathWord): number => {
   for (let at = text.indexOf(as); at >= 0; at = text.indexOf(as, at + 1))
-    if (!/^[\p{L}\p{N}_/-]/u.test(text.slice(at + as.length))) return at;
+    if (text[at - 1] !== "/" && !/^[\p{L}\p{N}_/-]/u.test(text.slice(at + as.length))) return at;
   return -1;
 };
+
+/**
+ * The paths that stand in the text, in their order. One that was pasted before in another shape can be a part of another one,
+ * as `/a b` is of `'/a b'`: then the longer one is what stands there.
+ */
+function standing(text: string, known: ReadonlyArray<PastedFile>): ReadonlyArray<PastedFile> {
+  const found: Array<{ readonly at: number; readonly file: PastedFile }> = [];
+  let rest = text;
+  for (const file of known.toSorted((one, other) => other.as.length - one.as.length)) {
+    const at = placeOf(rest, file);
+    if (at < 0) continue;
+    found.push({ at, file });
+    // As long as before, so that every place stays the same.
+    for (let next = at; next >= 0; next = placeOf(rest, file))
+      rest = `${rest.slice(0, next)}${"\0".repeat(file.as.length)}${rest.slice(next + file.as.length)}`;
+  }
+  return found.toSorted((one, other) => one.at - other.at).map(({ file }) => file);
+}
 
 export interface FileWatch {
   readonly pasted: (text: string) => void;
@@ -112,11 +133,17 @@ export function createFileWatch(
   host: { readonly isElsewhere: () => boolean; readonly changed: () => void },
 ): FileWatch {
   let known: ReadonlyArray<PastedFile> = [];
+  /** Pastes that are still looked at. Until then an older shape could be taken for a part of the new one. */
+  let looking = 0;
   let last: { readonly text: string; readonly files: ReadonlyArray<PastedFile> } | null = null;
   return {
     pasted: (raw) => {
       if (!host.isElsewhere()) return;
-      void filesIn(cleanText(raw)).then((files) => {
+      looking += 1;
+      const found = filesIn(cleanText(raw)).catch(() => null);
+      void found.then((files) => {
+        looking -= 1;
+        if (files === null && known.length > 0) host.changed();
         if (files === null || box.isClosed()) return;
         known = [...known.filter(({ as }) => files.every((file) => file.as !== as)), ...files];
         last = null;
@@ -124,10 +151,9 @@ export function createFileWatch(
       });
     },
     found: () => {
-      if (known.length === 0 || !box.takesFiles()) return [];
+      if (known.length === 0 || looking > 0 || !box.takesFiles()) return [];
       const text = box.text();
-      if (last?.text !== text)
-        last = { text, files: known.filter((file) => placeOf(text, file) >= 0) };
+      if (last?.text !== text) last = { text, files: standing(text, known) };
       return last.files;
     },
   };
