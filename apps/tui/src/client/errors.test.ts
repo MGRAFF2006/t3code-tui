@@ -34,7 +34,7 @@ it("says of refused access what to do, without a credential or an id", () => {
     expect(said(message)).toBe("nas no longer accepts this client. Sign in again or remove it.");
   expect(
     said(`This address now runs a different T3 Code install (${id}, not ${id}). Remove it.`),
-  ).toBe("Another T3 Code answers at the address of nas. Remove the machine and add it again.");
+  ).toBe("Another T3 Code answers at the address of nas. Connect it again.");
 });
 
 it("says the reason alone, without the address and the operation in front of it", () => {

@@ -33,6 +33,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type { Asker } from "../../ask.ts";
 import { commandResult, done, failure, hostProblem } from "../../errors.ts";
+import { isReplacement } from "../../replaced.ts";
 import { PHASES } from "../../rows.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result } from "../../types.ts";
@@ -120,6 +121,8 @@ export function createMachineList(
   ): Machine["diagnosis"] => {
     const state = AsyncResult.getOrElse(get(atoms.catalog.stateAtom(environmentId)), () => null);
     if (state === null || state.phase === "connected") return null;
+    // T3 would send people to look whether it runs.
+    const isReplaced = isReplacement(state.lastFailure);
     const diagnosis = presentConnectionDiagnosis({
       hostLabel: label,
       state,
@@ -129,8 +132,14 @@ export function createMachineList(
     return diagnosis === null || diagnosis.steps.length === 0
       ? null
       : {
-          headline: diagnosis.headline,
-          steps: diagnosis.steps,
+          headline: isReplaced ? "Another T3 Code answers at its address" : diagnosis.headline,
+          steps: isReplaced
+            ? [
+                `${label} was set up anew, or another machine has its address now. The access from before is worth nothing there.`,
+                "Connect it again: `a` in the list of threads.",
+                "This entry can go after that. What it shows is what was known before.",
+              ]
+            : diagnosis.steps,
           report: connectionDiagnosisText(label, diagnosis),
         };
   };
@@ -180,6 +189,7 @@ export function createMachineList(
         label: entry.target.label,
         on: entry.enabled,
         phase: entry.enabled ? PHASES[connection.phase] : "off",
+        outlived: get(atoms.outlivedAtom).has(environmentId),
         problem: entry.enabled
           ? hostProblem(
               entry.target.label,

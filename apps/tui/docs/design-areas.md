@@ -122,7 +122,8 @@ labels, assign.
 
 **Search.** `^K` finds threads and commands, and from three letters on also messages: a row is then the thread's title
 with the words found at the right. Enter opens the thread there, with find already filled in, so Enter goes on to the
-next match. `^K` also has recent searches. Order and results are those of the desktop app. `^F` finds in the page you
+next match. `^K` also has recent searches. Order and results are those of the desktop app. When nothing
+matches it says what was not searched: messages of agents and scripts, which T3 leaves out, and those of a machine that is away. `^F` finds in the page you
 are on.
 
 **New thread.** `^N` shows the box and four values: project, workspace, model, permissions, taken from the open
@@ -1063,6 +1064,10 @@ failed, or at once when the machine refuses:
 
 - The reason is in plain words, never those of a protocol, and says `may` where this client only guesses. `Enter` leads to
   the page of the machine, which has T3's own report.
+- A machine that was **set up anew** answers with another T3 Code, and the old access is worth nothing. It `needs new access`,
+  above the rows and with `a`, also while its old threads stand there. Once the new one is connected, or has the same name and
+  address, the old one is no longer in the list, its threads neither. "Environments" keeps it as `laptop, as it was before`
+  until somebody removes it, and it stays everywhere while a message waits for it.
 - When something does answer at its address, only not as it should, it says `tatami is not connected yet.` instead.
 - Once it stands there it stays until a machine connects. A new try changes no word, so nothing flickers.
 - With several machines it says `None of your 3 machines is connected.` only when that is so for all. As long as one is

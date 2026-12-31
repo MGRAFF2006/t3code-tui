@@ -35,9 +35,11 @@ import {
 } from "@t3tools/client-runtime/state/threads";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { isReplacement, outlived, placesOf } from "./replaced.ts";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { SshQuestions } from "./areas/machines/ssh.ts";
@@ -72,7 +74,30 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
     snapshotAtom: commands.snapshotAtom,
   });
   const pullRequests = createPullRequestEnvironmentAtoms(runtime);
+  let known: ReadonlySet<EnvironmentId> = new Set();
+  /** Machines that were set up anew and are in the list a second time, as they are now. */
+  const outlivedAtom = Atom.make((get) => {
+    const { entries } = get(catalog.catalogValueAtom);
+    const next = outlived(
+      [...entries].flatMap(([environmentId, entry]) => {
+        if (!entry.enabled) return [];
+        const state = AsyncResult.getOrElse(get(catalog.stateAtom(environmentId)), () => null);
+        return [
+          {
+            environmentId,
+            label: entry.target.label,
+            addresses: placesOf(entry),
+            connected: state?.phase === "connected",
+            replaced: isReplacement(state?.lastFailure),
+          },
+        ];
+      }),
+    );
+    if (next.size !== known.size || [...next].some((id) => !known.has(id))) known = next;
+    return known;
+  });
   return {
+    outlivedAtom,
     runtime,
     /** Runs an effect with the services of this client. */
     run: <A, E>(

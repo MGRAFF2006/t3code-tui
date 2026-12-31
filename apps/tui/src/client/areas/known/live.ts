@@ -100,7 +100,9 @@ export function createKnown(
 
   const savedAtom = Atom.make((get): ReadonlyArray<SavedMachine> => {
     const { entries } = get(atoms.catalog.catalogValueAtom);
-    return [...entries].map(([environmentId, entry]) => ({
+    const old = get(atoms.outlivedAtom);
+    const here = [...entries].filter(([environmentId]) => !old.has(environmentId));
+    return here.map(([environmentId, entry]) => ({
       environmentId,
       label: entry.target.label,
       hosts: hostsOf(entry),

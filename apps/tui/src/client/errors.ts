@@ -50,7 +50,7 @@ function aboutAccess(message: string | null, host: string): string | null {
   )
     return noAccess(host);
   if (/^This address now runs a different T3 Code install/u.test(message ?? ""))
-    return `Another T3 Code answers at the address of ${host}. Remove the machine and add it again.`;
+    return `Another T3 Code answers at the address of ${host}. Connect it again.`;
   return /^The environment credential is invalid/u.test(message ?? "")
     ? "This link or code was used already or has run out. Ask for a new one."
     : null;

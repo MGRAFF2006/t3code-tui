@@ -181,7 +181,7 @@ export function openDiagnosis(app: App, { label, diagnosis }: Machine): void {
   const { headline, steps, report } = diagnosis;
   app.open({
     kind: "text",
-    title: `Why ${label} does not answer`,
+    title: `Why ${label} is not connected`,
     status: "The report has more than this page",
     foot: () => "c copies everything T3 found out, for a report.",
     keys: [{ key: "c", label: "copy the report", run: () => app.copy(report, "Report") }],

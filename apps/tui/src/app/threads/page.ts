@@ -28,11 +28,19 @@ import { withPieces } from "../conversation/pieces.ts";
 import { TAB_WRITES } from "../conversation/status.ts";
 import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
-import { knownIn, missing, noteWork } from "../connect/known.ts";
+import { knownIn, missing, needsAccess, noteWork } from "../connect/known.ts";
 import { connecting, stopConnecting } from "../connect/setup.ts";
 import { awaited, isWaiting, silence, watchSilence } from "../connect/silent.ts";
 import { createArrival } from "./arrival.ts";
-import { aboutFirst, enterFirst, firstItems, firstMark, isEmpty, isFirstRow } from "./first.ts";
+import {
+  aboutFirst,
+  asksForWork,
+  enterFirst,
+  firstItems,
+  firstMark,
+  isEmpty,
+  isFirstRow,
+} from "./first.ts";
 import { createHold } from "./hold.ts";
 import { isWorking, place, type Placed, WORKING } from "./working.ts";
 import { isAway } from "./steady.ts";
@@ -127,9 +135,13 @@ export function createThreadList(app: App): ThreadList {
   /** Those that are at least there. One that lost its access and has no threads here stands in a line of its own. */
   const present = () => {
     const names = new Set(absent().map(({ name }) => name));
-    return app
-      .overview()
-      .hosts.filter(({ label, phase }) => phase === "connected" || !names.has(label));
+    const { hosts, threads } = app.overview();
+    return hosts.filter(
+      ({ environmentId, label, phase }) =>
+        phase === "connected" ||
+        !names.has(label) ||
+        threads.some(({ ref }) => ref.environmentId === environmentId),
+    );
   };
 
   const query = () => (filter ? lineText(filter) : "");
@@ -280,17 +292,21 @@ export function createThreadList(app: App): ThreadList {
 
   const machine = (): ReadonlyArray<Span> => {
     const hosts = present();
-    const lost = hosts.filter((host) => host.phase !== "connected");
+    // Those with a line of their own above the rows have said it.
+    const named = new Set(
+      absence(shape.width) === null ? [] : absent().map(({ name: own }) => own),
+    );
+    const lost = hosts.filter(({ phase, label }) => phase !== "connected" && !named.has(label));
     const name = (host: Host) => shorten(host.label, NAME);
     const first = lost[0];
     if (first?.phase === "connecting") return [quiet(`${name(first)} connecting`)];
     if (first)
       return [
         inked(
-          first.signIn
-            ? `${name(first)} needs a sign-in`
+          lost.length === 1 && needsAccess(first)
+            ? `${name(first)} needs ${first.signIn ? "a sign-in" : "new access"}`
             : lost.length > 1
-              ? `${lost.length} machines offline`
+              ? `${lost.length} machines ${lost.some(needsAccess) ? "not connected" : "offline"}`
               : `${name(first)} ${first.phase === "reconnecting" ? "reconnecting" : "offline"}`,
           "woke",
         ),
@@ -313,14 +329,14 @@ export function createThreadList(app: App): ThreadList {
     const all = absent();
     const [first, ...others] = all;
     const running = connecting(app).at(-1);
-    if (!running && (!first || isFirst())) return null;
+    if (!running && (!first || (isFirst() && asksForWork(app)))) return null;
     const name = shorten(first?.name ?? "", NAME);
     const seconds = running ? Math.floor((app.clock.now() - running.since) / 1_000) : 0;
     const words = running
       ? `${shorten(running.name, NAME)} is connecting, ${seconds}s`
       : others.length === 0
-        ? `${name} is not connected`
-        : `${name} and ${others.length} more are not connected`;
+        ? `${name} ${first?.before ? "needs new access" : "is not connected"}`
+        : `${name} and ${others.length} more ${all.every(({ before }) => before) ? "need new access" : "are not connected"}`;
     const key = running ? "Esc" : app.table.keyOf(app.table.find("connect.machine")!);
     const label = running ? " stops it" : others.length === 0 ? " connect it" : " connect";
     const cells =

@@ -1,5 +1,6 @@
 /** Machines that are known here and not connected: which of them the list names, and which the person left out. */
 import type { KnownMachine, KnownMachines } from "../../client/areas/known/types.ts";
+import type { Host } from "../../client/types.ts";
 import type { App } from "../types.ts";
 
 const LEFT_OUT = "machines-left-out";
@@ -54,6 +55,9 @@ export function leaveOut(app: App, name: string, out: boolean): void {
   app.redraw();
 }
 
+/** Waiting brings nothing: only the person can give this client access there. */
+export const needsAccess = ({ signIn, replaced }: Host): boolean => signIn || replaced === true;
+
 /** Those the list has a line for. Hosts of the SSH settings may be anything, and one whose threads are there is only away. */
 export function missing(
   app: App,
@@ -63,7 +67,10 @@ export function missing(
   const out = new Set(leftOut(app));
   const shown = new Set(
     hosts
-      .filter(({ environmentId }) => threads.some(({ ref }) => ref.environmentId === environmentId))
+      .filter(
+        (host) =>
+          !needsAccess(host) && threads.some(({ ref }) => ref.environmentId === host.environmentId),
+      )
       .map(({ label }) => label),
   );
   return machines.filter(

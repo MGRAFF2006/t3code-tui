@@ -43,6 +43,7 @@ import { changedAt, observeReturns, returnedAtom, withPlaces } from "./list-orde
 import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
+import { isReplacement } from "./replaced.ts";
 import { errorSentence, hostAnswers, hostProblem, hostSilence } from "./errors.ts";
 import { keep, keepRows } from "./signal.ts";
 import type { Host, Overview, Project, ThreadRow } from "./types.ts";
@@ -185,7 +186,10 @@ export function createOverviewAtom(input: {
         });
       return shown;
     }
-    const environmentIds = [...enabledEnvironmentIds(catalog)];
+    // What was never sent there would be out of sight with it.
+    const keepsWords = new Set(get(input.unsentAtom).map((entry) => entry.environmentId));
+    const isHidden = (id: EnvironmentId) => get(atoms.outlivedAtom).has(id) && !keepsWords.has(id);
+    const environmentIds = [...enabledEnvironmentIds(catalog)].filter((id) => !isHidden(id));
     // The first start of a server writes its id, which can be after this client started.
     if (localId === undefined && environmentIds.length !== lookedFor) {
       lookedFor = environmentIds.length;
@@ -212,6 +216,7 @@ export function createOverviewAtom(input: {
         signIn:
           phase === "blocked" &&
           (failure?.reason === "authentication" || failure?.reason === "permission"),
+        replaced: isReplacement(failure),
         problem: view === null ? null : hostProblem(label, view.connection, failure?.failureCause),
         silence: view === null ? null : hostSilence(label, view.connection),
         answers: view !== null && hostAnswers(view.connection),
@@ -231,24 +236,29 @@ export function createOverviewAtom(input: {
     });
     const labels = new Map(hosts.map((host) => [host.environmentId, host.label]));
     const counts = new Map<string, number>();
-    for (const thread of get(atoms.threadShells.navigationThreadShellsAtom)) {
+    const shells = get(atoms.threadShells.navigationThreadShellsAtom).filter(
+      ({ environmentId }) => !isHidden(environmentId),
+    );
+    for (const thread of shells) {
       const key = `${thread.environmentId}:${thread.projectId}`;
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    const projects = get(atoms.projects.projectsAtom).map((project): Project => ({
-      environmentId: project.environmentId,
-      id: project.id,
-      title: project.title,
-      path: project.workspaceRoot,
-      scratch: isScratchProject(
-        project,
-        get(atoms.server.configValueAtom(project.environmentId))?.scratchWorkspaceRoot,
-      ),
-      pinned: project.pinnedAt != null,
-      archived: project.archivedAt != null,
-      threads: counts.get(`${project.environmentId}:${project.id}`) ?? 0,
-      repository: project.repositoryIdentity == null ? null : true,
-    }));
+    const projects = get(atoms.projects.projectsAtom)
+      .filter(({ environmentId }) => !isHidden(environmentId))
+      .map((project): Project => ({
+        environmentId: project.environmentId,
+        id: project.id,
+        title: project.title,
+        path: project.workspaceRoot,
+        scratch: isScratchProject(
+          project,
+          get(atoms.server.configValueAtom(project.environmentId))?.scratchWorkspaceRoot,
+        ),
+        pinned: project.pinnedAt != null,
+        archived: project.archivedAt != null,
+        threads: counts.get(`${project.environmentId}:${project.id}`) ?? 0,
+        repository: project.repositoryIdentity == null ? null : true,
+      }));
     const projectTitles = new Map(
       projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
     );
@@ -256,7 +266,7 @@ export function createOverviewAtom(input: {
     get(returnedAtom);
     const order = observeReturns(get(atoms.threadShells.navigationThreadShellsAtom));
     const list = partitionThreadList({
-      threads: get(atoms.threadShells.navigationThreadShellsAtom),
+      threads: shells,
       ...order,
       now,
       delegatedUnderParent: get(atoms.threadShells.delegatedUnderParentAtom),
@@ -268,7 +278,6 @@ export function createOverviewAtom(input: {
     const reorderable = new Set(
       hosts.flatMap(({ environmentId, phase }) => (phase === "connected" ? [environmentId] : [])),
     );
-    const shells = get(atoms.threadShells.navigationThreadShellsAtom);
     const inOrder = withPlaces(shells);
     const moves = new Map(
       (["pinned", "active"] as const).flatMap((section) => [

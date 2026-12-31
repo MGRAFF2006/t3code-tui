@@ -59,6 +59,8 @@ export interface Machine {
   readonly on: boolean;
   readonly phase: Host["phase"] | "off";
   readonly problem: string | null;
+  /** It was set up anew and stands in the list a second time. This is the one from before. */
+  readonly outlived?: boolean;
   /** What T3 found out about a connection that does not work, when that is more than `problem`. */
   readonly diagnosis: {
     /** "nas does not answer". */

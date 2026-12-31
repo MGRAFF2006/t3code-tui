@@ -29,6 +29,10 @@ export function isEmpty(app: App): boolean {
   );
 }
 
+/** The rows ask for the machine with the work, and name those that are known. */
+export const asksForWork = (app: App): boolean =>
+  !hasWorked(app) && app.overview().hosts.filter(({ phase }) => phase === "connected").length < 2;
+
 /** `machines`: known and not connected. */
 export function firstItems(
   app: App,
@@ -52,7 +56,7 @@ export function firstItems(
     ),
   });
   const begin = row(NEW, "New thread", `on ${name}`);
-  if (hasWorked(app) || all.length > 1) {
+  if (!asksForWork(app)) {
     const names = all.map(({ label }) => label).toSorted((a, b) => a.localeCompare(b));
     const where = names.length > 2 ? `${names.length} machines` : names.join(" and ") || name;
     return [{ kind: "heading", text: `Nothing is open on ${where}.` }, begin];

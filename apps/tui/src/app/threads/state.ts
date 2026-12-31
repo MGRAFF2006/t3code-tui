@@ -1,4 +1,5 @@
 /** What a thread's state looks like and says. The words are those of the desktop app. */
+import { needsAccess } from "../connect/known.ts";
 import { icon, type SymbolName } from "../../ui/icons.ts";
 import type { Ink, Span } from "../../ui/types.ts";
 import type { Overview, ThreadRow } from "../../client/types.ts";
@@ -50,12 +51,18 @@ const REFUSED = state("failed", "Not sent", "failed", true);
 const DRAFT = state("draft", "Draft", "quiet");
 
 const AWAY = state("offline", "Offline", "quiet");
+/** Its machine is there and does not let this client in. */
+const NO_ACCESS = state("offline", "No access", "quiet");
+const awayState = (row: ThreadRow, { hosts }: Overview) => {
+  const host = hosts.find(({ environmentId }) => environmentId === row.ref.environmentId);
+  return host !== undefined && needsAccess(host) ? NO_ACCESS : AWAY;
+};
 
 export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   // It is only here, so it says the same whether its machine is there or not.
   if (row.unsent) return row.status === "failed" ? REFUSED : UNSENT;
   if (isAway(overview, row))
-    return row.waitsHere === true && row.shelf !== "settled" ? UNSENT : AWAY;
+    return row.waitsHere === true && row.shelf !== "settled" ? UNSENT : awayState(row, overview);
   // What is put away asks for nothing, also when nobody looked at how it ended.
   if (row.shelf === "settled") return READ;
   // The list kept from the last run does not know what was read since, here or in another app.

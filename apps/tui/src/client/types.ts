@@ -100,6 +100,8 @@ export interface Host {
   readonly phase: "connecting" | "connected" | "reconnecting" | "offline" | "blocked";
   /** The machine refuses this client's access. Only the person may ask for new access: `signInLocal` or `pair`. */
   readonly signIn: boolean;
+  /** Another T3 Code answers at its address, mostly the same machine set up anew. It needs new access like one that refuses. */
+  readonly replaced?: boolean;
   /** One plain sentence for the person when something is wrong, with what they can do. */
   readonly problem: string | null;
   /** What may be the reason that it does not answer, in plain words. null when nothing failed or `problem` says it all. */

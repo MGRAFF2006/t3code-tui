@@ -51,7 +51,7 @@ export function createEnvironments(
     else if (state.mark === ADD) app.table.run("connect.machine");
     else if (state.mark?.startsWith(BACK)) leaveOut(app, state.mark.slice(BACK.length), false);
   };
-  const rowOf = ({ environmentId, label, phase, version, update, on }: Machine): Item => {
+  const rowOf = ({ environmentId, label, phase, version, update, on, outlived }: Machine): Item => {
     const threads = app
       .overview()
       .threads.filter((row) => row.ref.environmentId === environmentId).length;
@@ -60,7 +60,7 @@ export function createEnvironments(
       kind: "row",
       key: environmentId,
       icon: works ? icon("done") : phase === "blocked" ? icon("failed") : icon("offline"),
-      title: label,
+      title: outlived ? `${label}, as it was before` : label,
       tone: on ? "normal" : "quiet",
       columns: [
         quiet(threads === 0 ? "" : count(threads, "thread")),
@@ -134,6 +134,7 @@ export function createEnvironments(
     },
     foot: () => {
       const machine = marked();
+      if (state.mark === null) return [];
       if (!machine)
         return [
           quiet(
@@ -142,7 +143,9 @@ export function createEnvironments(
               : "It is known and not connected, and the list leaves it out",
           ),
         ];
-      const { problem, system, routes } = machine;
+      const { problem, system, routes, label } = machine;
+      if (machine.outlived)
+        return [quiet(`${label} was set up anew and has a row of its own. x removes this one.`)];
       if (problem !== null) return [inked(problem, "woke")];
       const route = routes.find(({ active }) => active);
       return [

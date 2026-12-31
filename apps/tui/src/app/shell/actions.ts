@@ -1,6 +1,7 @@
 /** What works on every page. */
 import { shownKey } from "../keys.ts";
 import { count } from "../format.ts";
+import { needsAccess } from "../connect/known.ts";
 import { nextForYou } from "../threads/state.ts";
 import { listFits, listWidth } from "./layout.ts";
 import type { Action, App } from "../types.ts";
@@ -14,7 +15,7 @@ function goOn(app: App): { readonly words: string; readonly run: () => void } | 
   const own = app.page().goOn?.();
   if (own) return own;
   const { hosts } = app.overview();
-  const refused = hosts.find((host) => host.signIn);
+  const refused = hosts.find((host) => host.signIn && host.local);
   if (refused)
     return {
       words: "sign in",
@@ -26,11 +27,15 @@ function goOn(app: App): { readonly words: string; readonly run: () => void } | 
     };
   const lost = hosts.filter((host) => host.phase !== "connected" && host.phase !== "connecting");
   if (lost.length === 0) return null;
+  // Another try changes nothing there.
+  const away = lost.filter((host) => !needsAccess(host));
+  if (away.length === 0)
+    return { words: "connect again", run: () => app.table.run("connect.machine") };
   return {
     words: "try now",
     run: () => {
-      for (const host of lost) app.client.retry(host.environmentId);
-      app.say(`Trying ${lost.map((host) => host.label).join(", ")} again.`);
+      for (const host of away) app.client.retry(host.environmentId);
+      app.say(`Trying ${away.map((host) => host.label).join(", ")} again.`);
     },
   };
 }
