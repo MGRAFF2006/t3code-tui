@@ -530,17 +530,20 @@ it("names a project by its name, and sends its folder", async () => {
   expect(`${test.screen.text()}${sent}`).not.toMatch(/6f1c2b|0d9e/u);
 });
 
-it("shows a command that waits for permission only in its request, also as T3 names a closed group", async () => {
+it("shows a command that waits for permission only in its request, also where T3 has cut it", async () => {
+  const command = `ssh backup 'for set in media photos; do zfs list -o name tank/$set | sort | tail -n 1 | xargs -I{} zfs send -R {} | ssh vault zfs receive -F vault/$set; done' && echo "every dataset arrived"`;
   const work = entry("work", "20:51", {
-    label: "Pnpm test --run",
+    label: `${command.slice(0, 157)}...`,
     state: "running",
     startedAt: at("20:51"),
     endedAt: null,
   });
-  const request = asks.approvalRequest({ detail: "pnpm test --run" });
-  const scene = createScene([you, work], { thread: { running: true, requests: [request] } });
+  const requests = ["git push", command].map((detail, index) =>
+    asks.approvalRequest({ detail, id: RuntimeRequestId.make(`ask-${index}`) }),
+  );
+  const scene = createScene([you, work], { thread: { running: true, requests } });
   const test = createTestApp({ client: scene.client });
   await test.play(scene.keys);
-  expect(test.screen.text()).toContain("$ pnpm test --run");
-  expect(test.screen.text()).not.toContain("Pnpm");
+  expect(test.screen.text()).toContain("$ git push");
+  expect(test.screen.text()).not.toMatch(/ssh backup/iu);
 });

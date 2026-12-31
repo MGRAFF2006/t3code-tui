@@ -20,19 +20,15 @@ export interface Refused {
   readonly version: () => number;
 }
 
-/**
- * Codex names the shell around a command and the folder it runs in, but only while it asks. T3 writes the first letter
- * of a closed group large, whatever it is.
- */
+/** Codex names the shell around a command and the folder it runs in, but only while it asks. T3 cuts long ones with dots. */
 const plain = (text: string) =>
   text
     .replace(/\s+/gu, " ")
     .replace(/^(?:\/\S*\/)?(?:ba|z|da)?sh -l?c /u, "")
     .replace(/ cwd \/\S*$/u, "")
+    .replace(/(?:…|\.{3})$/u, "")
     .replace(/["'\\]/gu, "")
-    .replace(/…$/u, "")
-    .trim()
-    .replace(/^\p{Lu}/u, (letter) => letter.toLowerCase());
+    .trim();
 const isPath = (text: string) => /^\S+$/u.test(text);
 /** A command is cut where it stands in a row, so its beginning has to do. A file is named from the project or in full. */
 export const isSameCall = (one: string, other: string) => {
