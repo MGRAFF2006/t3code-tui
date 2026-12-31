@@ -61,7 +61,13 @@ export function messageFrom(draft: Draft, text: string): MessageInput {
   return {
     id: crypto.randomUUID(),
     text,
-    attachments: draft.get() === text ? draft.attachments.get() : [],
+    attachments:
+      draft.get() === text
+        ? draft.attachments
+            .get()
+            .filter(({ at }) => at !== -1)
+            .map(({ at: _, ...file }) => file)
+        : [],
   };
 }
 

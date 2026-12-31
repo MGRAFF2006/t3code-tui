@@ -5,6 +5,7 @@
 // oxlint-disable effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createSignal, type Source } from "./signal.ts";
+import { standing } from "./areas/attachments/standing.ts";
 import { type LeftBehind, leaveBehind, leftBehind } from "./drafts-left.ts";
 import { refusedStarts } from "./outbox.ts";
 import { ownedByOther, patiently, type Store, transaction } from "./store.ts";
@@ -466,6 +467,12 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           files.drop(removed);
           changed();
           want();
+        },
+        stand: (places) => {
+          const next = standing(attachments.get(), places);
+          if (next === attachments.get()) return;
+          attachments.set(next);
+          changed();
         },
         takeFiles: (from, ids) => {
           const other = keyOf.get(from);

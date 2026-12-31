@@ -10,12 +10,16 @@ import {
   join,
   ofPiece,
   type Piece,
+  plainText,
+  slice,
 } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { changePiece, edit } from "../../ui/editor/state.ts";
 import type { App } from "../types.ts";
 import { pastedImage } from "./attach.ts";
 
+/** The place of a file that only undo can bring back, see `Attachment.at`. */
+const TAKEN_OUT = -1;
 const PIECES = new RegExp(PIECE, "gu");
 /** The longest side of a picture in pixels, as in T3's other clients, so that every agent takes it. */
 const LARGEST_IMAGE = 2_000;
@@ -79,6 +83,25 @@ export function withoutFiles(from: LineState, ids: ReadonlySet<string>): LineSta
   return { ...line, caret: { ...caret, at: gone(caret.at), anchor: gone(caret.anchor) } };
 }
 
+/** How many letters of the text as it is kept stand before each file. */
+export const placesIn = ({ document }: LineState): ReadonlyMap<string, number> =>
+  new Map(
+    [...document.text.matchAll(PIECES)].flatMap(({ index }, nth) => {
+      const id = attachmentOf(document.pieces[nth]!);
+      return id === null ? [] : [[id, plainText(slice(document, 0, index)).length] as const];
+    }),
+  );
+/** The place in the line behind so many letters of its text, after what stands there already. */
+function placeAt({ document }: LineState, letters: number): number {
+  let [from, to] = [0, document.text.length];
+  while (from < to) {
+    const at = Math.ceil((from + to) / 2);
+    if (plainText(slice(document, 0, at)).length <= letters) from = at;
+    else to = at - 1;
+  }
+  return from;
+}
+
 /** Files that did not get to the machine, to try again. */
 export function failedIn(
   line: LineState,
@@ -119,7 +142,7 @@ export function pasteInto(
 }
 
 export interface DraftFiles {
-  /** The text was just read and nobody has touched it. Its files go before it then, because it does not say where they stood. */
+  /** The text was just read and nobody has touched it. Its files go where they stood, or before it when nobody knows. */
   readonly textRead: () => void;
   /** Files of the draft that the text does not show yet get their piece where the cursor is. */
   readonly show: () => void;
@@ -151,16 +174,48 @@ export function createDraftFiles(host: {
     const at = next.document.text.length;
     host.setLine({ ...next, caret: { at, anchor: at, rowEnd: false }, undo: null });
   };
+  const atPlace = (file: Attachment, letters: number) => {
+    const line = host.line();
+    const { text } = line.document;
+    const start = placeAt(line, letters);
+    const { length } = plainText(line.document);
+    // Sending has cut off the space in front of it, and the one behind it is only kept once something was typed.
+    const before = length > 0 && letters > length && !/\s$/u.test(text) ? " " : "";
+    const after = start === text.length ? " " : "";
+    const document = join(fromText(before), piece(file), fromText(after));
+    const next = edit(line, { start, end: start }, document);
+    const at = next.document.text.length;
+    host.setLine({ ...next, caret: { at, anchor: at, rowEnd: false }, undo: null });
+  };
+  const keepPlaces = () => {
+    const draft = host.draft();
+    if (draft === null || draft.attachments.get().length === 0) return;
+    draft.stand(
+      new Map([...[...removed].map((id) => [id, TAKEN_OUT] as const), ...placesIn(host.line())]),
+    );
+  };
   return {
     textRead: () => {
       fresh = 0;
     },
     show: () => {
+      // Files can come back before their text, and then nothing here says where they stood.
+      const isBefore = fresh !== null || host.line().document.text === "";
+      let isPlaced = false;
       for (const file of host.draft()?.attachments.get() ?? []) {
         if (removed.has(file.id) || filesInText(host.line()).has(file.id)) continue;
-        if (fresh !== null) atStart(file);
+        // Nobody can undo any more what an earlier window did.
+        if (fresh !== null && file.at === TAKEN_OUT) {
+          host.draft()?.detach(file.id);
+          continue;
+        }
+        if (isBefore && file.at !== undefined) {
+          atPlace(file, file.at);
+          isPlaced = true;
+        } else if (fresh !== null) atStart(file);
         else host.setLine(insert(host.line(), join(piece(file), fromText(" "))));
       }
+      if (fresh === null && !isPlaced) keepPlaces();
     },
     touched: () => {
       fresh = null;
@@ -171,6 +226,7 @@ export function createDraftFiles(host: {
       for (const { id } of host.draft()?.attachments.get() ?? [])
         if (now.has(id)) removed.delete(id);
         else removed.add(id);
+      keepPlaces();
     },
     dropRemoved: () => {
       for (const id of removed) host.draft()?.detach(id);

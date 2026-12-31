@@ -77,11 +77,12 @@ it("keeps files with their text over Esc and a refused start", async () => {
   await test.play("<ctrl+n>Fix ");
   await paste(test, PICTURE);
   await test.play("<escape>", "<ctrl+n>");
-  expect(box(test)).toContain("[Image 1: foto.png] Fix");
+  expect(box(test)).toContain("Fix [Image 1: foto.png]");
   test.client.fake.failNext("startThread", "The branch is gone.");
   await test.play("<enter>");
   expect(test.screen.text()).toContain("The branch is gone.");
-  expect(box(test)).toContain("[Image 1: foto.png] Fix");
+  // The page adds a new line, so that what is typed now goes below.
+  expect(box(test)).toBe("Fix\n[Image 1: foto.png]");
   await test.play("<enter>");
   expect(sent(test)).toEqual({ text: "Fix", files: ["foto.png"] });
 });

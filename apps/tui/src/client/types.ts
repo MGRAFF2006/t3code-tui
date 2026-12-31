@@ -277,6 +277,8 @@ export interface Attachment {
   readonly sizeBytes: number;
   /** Of a picture whose size could be read. Left out for files of sent messages. */
   readonly pixels?: { readonly width: number; readonly height: number } | null;
+  /** Only in a draft: how many letters of its text stand before it. -1: taken out, and only undo can bring it back. */
+  readonly at?: number;
 }
 export type AttachmentSource = (
   | { readonly path: string }
@@ -295,6 +297,8 @@ export interface Draft extends Signal<string> {
   retryUpload(id: string): void;
   attach(source: AttachmentSource): Promise<Result>;
   detach(id: string): void;
+  /** Where the files stand in the text, so that they come back there. */
+  stand(places: ReadonlyMap<string, number>): void;
   /** Files of another box go here instead, also to another machine. They are uploaded there anew. */
   takeFiles(from: Draft, ids: ReadonlySet<string>): void;
   /** Files of a message that did not get through come back. The message keeps its own copies. */

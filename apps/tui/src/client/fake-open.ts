@@ -20,6 +20,7 @@ import { attachmentsOf, createEntries } from "./entries.ts";
 import { isReference, WRONG } from "./areas/secrets/fake.ts";
 import { createFeed } from "./feed.ts";
 import { createSignal, type Source } from "./signal.ts";
+import { standing } from "./areas/attachments/standing.ts";
 import type {
   ChildRequest,
   Attachment,
@@ -152,6 +153,7 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
       for (const { id } of missing) start(id);
       changed();
     },
+    stand: (places) => attachments.set(standing(attachments.get(), places)),
     takeOver: () => {},
     put: (next, files) => {
       text.set(next);
