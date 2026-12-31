@@ -1,5 +1,6 @@
 /** Finds the T3 server of this machine and gets a one-time pairing code from its owner's own command line. */
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch -- plain host access before any connection exists
+import "./tests-have-no-home.ts";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

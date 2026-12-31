@@ -28,7 +28,10 @@ class Client:
         s.log, s.buf, s.tail = [], bytearray(), b""
         s.fd, slave = pty.openpty(); fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, cols * 10, rows * 20))
         e = {k: v for k, v in os.environ.items() if k not in ("CI", "TMUX", "STREAM", "SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT")}
-        e.update(TERM="xterm-256color", COLORTERM="truecolor", **env); s.t0 = time.perf_counter()
+        # A shell can name the person's own T3 server, and a client signs in to it. A measurement has only what it names itself.
+        for k in [k for k in e if k == "HOME" or k.startswith(("T3CODE_", "XDG_"))]: del e[k]
+        home = env.get("HOME", "/tmp/bench-has-no-home"); e.update(HOME=home, T3CODE_HOME=home + "/.t3")
+        e.update(TERM="xterm-256color", COLORTERM="truecolor"); e.update(env); s.t0 = time.perf_counter()
         s.p = subprocess.Popen(cmd, stdin=slave, stdout=slave, stderr=subprocess.DEVNULL, env=e, start_new_session=True, preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0))
         os.close(slave); os.set_blocking(s.fd, False)
     def pump(s, until=None, seconds=5.0, since=0):

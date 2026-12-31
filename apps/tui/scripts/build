@@ -47,6 +47,7 @@ const shared = {
 };
 const defines = (licenses) => ({
   "process.env.NODE_ENV": '"production"',
+  "process.env.VITEST": "undefined",
   TUI_VERSION: JSON.stringify(version),
   TUI_LICENSES: JSON.stringify(licenses),
   TUI_INSTALLER: JSON.stringify(fs.readFileSync(inApp("scripts/installer.sh"), "utf8")),

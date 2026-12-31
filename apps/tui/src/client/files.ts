@@ -1,5 +1,6 @@
 /** Private files of the terminal client. No Effect here: the first screen needs these before anything heavy loads. */
 // oxlint-disable effecttsgo/node-builtin-import -- plain file access before the Effect runtime exists
+import "./tests-have-no-home.ts";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

@@ -5,6 +5,8 @@ import type * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { expect, it, onTestFinished } from "@effect/vitest";
+import { clientFolders } from "./files.ts";
+import { findLocalServer, t3Home } from "./local.ts";
 import { canCheckProcesses, ownerCommands, processProblem } from "./local-process.ts";
 
 it.skipIf(!canCheckProcesses())(
@@ -29,6 +31,15 @@ it.skipIf(!canCheckProcesses())(
     server.close();
   },
 );
+
+it("finds nothing of the person who runs the tests: no server, no settings, no credentials", async () => {
+  const { homedir } = NodeOS.userInfo();
+  for (const folder of [t3Home(), NodeOS.homedir(), ...Object.values(clientFolders())]) {
+    expect(folder.startsWith(homedir)).toBe(false);
+    expect(NodeFS.existsSync(folder)).toBe(false);
+  }
+  expect(await findLocalServer(t3Home())).toMatchObject({ ok: false });
+});
 
 it("never runs a `t3` from PATH or one that anybody may write", () => {
   const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tui-home-"));

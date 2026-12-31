@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # inside DIR COMMAND KEYS: for `try`, inside of a D-Bus session of its own: a window manager, Orca with a log, the program in gnome-terminal, then the keys of SCRIPT
 D=$1; CMD=$2; KEYS=$3
+unset T3CODE_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME
 export DISPLAY=:77 GTK_MODULES=gail:atk-bridge NO_AT_BRIDGE=0 GNOME_ACCESSIBILITY=1 HOME=$D/home XDG_RUNTIME_DIR=$D/run LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR; rm -f $D/orca.log
 gsettings set org.gnome.desktop.interface toolkit-accessibility true

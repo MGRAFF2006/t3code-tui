@@ -8,7 +8,7 @@ HOME, PROGRAM, OUT, SERVER = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), 
 COMMAND = re.search(r'COMMAND = "(\w+)"', (Path(__file__).parents[2] / "src/name.ts").read_text())[1]
 HERE = Path(__file__).parent
 FONT, STRIP, SIZE = "MesloLGS Nerd Font Mono", 46, 13.5
-ENV = {k: v for k, v in os.environ.items() if not re.match(r"SSH_|TMUX|STY|XDG_|LC_|WAYLAND", k)}
+ENV = {k: v for k, v in os.environ.items() if not re.match(r"SSH_|TMUX|STY|XDG_|LC_|WAYLAND|T3CODE_HOME", k)}
 ENV |= {"HOME": str(HOME), "DISPLAY": f":{random.randint(200, 4000)}", "LIBGL_ALWAYS_SOFTWARE": "1", "LANG": "C.UTF-8",
         "SHELL": "/bin/bash", "PATH": f"{HOME}/bin:{os.environ['PATH']}"}
 random.seed(4)
