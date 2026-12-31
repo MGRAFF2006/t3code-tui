@@ -19,16 +19,16 @@
  aaaaaaaaaaa                                  bbbbbbbbbbccc
  c aaaaaaaaaaaaaaaaaa                                 dddee
         ffffffffffffffffffffffffffffffffffffffffffffffffff
-cccccccc
-ccccccgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-icccccjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-ccccccjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-cccccccc
-cccccccc
+cccccccc                   gggg
+cccccchhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjiiiiiiiiii
+kcccccllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+ccccccllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
 cccccccc
 cccccccc
-ccccccgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
- ccccccccccccccccccccccc lllllllllllllllllllllllllllllllllll
+ccccccccgggggg gggggggg
+cccccccc
+cccccchhiinnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+ ccccccccccccccccccccccc ooooooooooooooooooooooooooooooooooo
    ccccccccccccccccccccccccc
  aaccccc   aaaccccc   acccccccc   aaaccccc       accccccccc
 ------------------------------------------------------------
@@ -38,9 +38,12 @@ c  quiet
 d  added
 e  removed
 f  quiet italic
-g  removed on removed
-h  text on removed
-i  accent
-j  added on added
-k  text on added
-l  rule
+g  keyword
+h  removed on removed
+i  text on removed
+j  number on removed
+k  accent
+l  added on added
+m  text on added
+n  keyword on removed
+o  rule

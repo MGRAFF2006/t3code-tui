@@ -29,24 +29,24 @@
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg
-bbbbbbbb
-hbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-      b kkkkkkkkkkkkkkkkkkkkkk
+bbbbbbbb                   hhhh
+ibbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      b mmmmmmmmmmmmmmmmmmmmmm
       b
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbnnooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+bbbbbbnnooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
       b aaaaaa                                                               bb
       b
 bbbbbbbb
 bbbbbbbb
-bbbbbbbb
-bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-bbbbbbnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbbbhhhhhh hhhhhhhh
+bbbbbbjjkkppppppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+bbbbbbnnooqqqqqqooooooooooooooooooooqqqqooooooooooooooooooooooooooooooooooooooo
+bbbbbbrrooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 bbbbbbbb
 bbbbbbbb
 
- bbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbb fffffffffffffffffffffffffffff
+ bbbbbbbbbbbmmmmmmmmmmmmmmmmmmmmmmmmmmbbbbbbbbbbbb fffffffffffffffffffffffffffff
    bbbbbbbbbbbbbbbbbbbbbbbbb
                                                                      abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -57,10 +57,14 @@ d  removed
 e  needs bold
 f  rule
 g  quiet italic
-h  accent
-i  removed on removed
-j  text on removed
-k  woke
-l  added on added
-m  text on added
-n  quiet on added
+h  keyword
+i  accent
+j  removed on removed
+k  text on removed
+l  number on removed
+m  woke
+n  added on added
+o  text on added
+p  keyword on removed
+q  keyword on added
+r  quiet on added

@@ -62,7 +62,7 @@ b                                     bbb d
                                           d   aaaaaaaaaaaaaaaaa
                                           d
                                           d     jjjjj
-                                          d     jjjjjj                                          kkkkk
+                                          d     jjjjjj          k                               lllll
                                           d
                                           d   aaaa                     aaaaaa   aaaaa
                                           d   ddddddddddddddddddddddddddddddddddddddd
@@ -73,13 +73,13 @@ b                                     bbb d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                          bbbbbbbbbbbbb
                                           d     bbbbbbbb                                                           bbbb
                                           d     bbbbbbbb                                                           bbbb
-                                          d   l bbbbbbbb                                                            bbb
+                                          d   m bbbbbbbb                                                            bbb
                                           d
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb            bbbbbb
                                           d   bbbbbbbbbbbbbbbbbbbbb
                                           d
-ddddddddddddddddddddddddddddddd bbbbbbbbb d mmmmmmmmmmmmmmmm nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn bbbbbbbbbbbbbbbbbbbbb
-           bbbbbbbbbbbbbbbbbb             d n
+ddddddddddddddddddddddddddddddd bbbbbbbbb d nnnnnnnnnnnnnnnn oooooooooooooooooooooooooooooooooooo bbbbbbbbbbbbbbbbbbbbb
+           bbbbbbbbbbbbbbbbbb             d o
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                     aabbbbbbbbbbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -92,7 +92,8 @@ g  added
 h  removed
 i  quiet bold
 j  keyword
-k  comment
-l  running
-m  working
-n  accent bold
+k  number
+l  comment
+m  running
+n  working
+o  accent bold

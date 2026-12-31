@@ -30,7 +30,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
    aaaaaaaaaaaaa
 
      eeeee
-     eeeeee                                          fffff
+     eeeeee          f                               ggggg
 
    aaaa                     aaaaaa   aaaaa
    ddddddddddddddddddddddddddddddddddddddd
@@ -41,13 +41,13 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                             bbbbbbbbbbbbb
      bbbbbbbb                                                              bbbb
      bbbbbbbb                                                              bbbb
-   g bbbbbbbb                                                               bbb
+   h bbbbbbbb                                                               bbb
 
  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb               bbbbbb
    bbbbbbbbbbbbbbbbbbbbb
 
- hhhhhhhhhhhhhhhh iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii bbbbbbbbbbbbbbbbbbbbb
- i
+ iiiiiiiiiiiiiiii jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbbbbbbbbbbbbbbb
+ j
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb        aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
@@ -55,7 +55,8 @@ b  quiet
 c  needs bold
 d  rule
 e  keyword
-f  comment
-g  running
-h  working
-i  accent bold
+f  number
+g  comment
+h  running
+i  working
+j  accent bold

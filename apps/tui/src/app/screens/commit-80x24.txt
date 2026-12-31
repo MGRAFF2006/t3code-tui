@@ -29,19 +29,19 @@
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b bbbbbbbbbbbbbbbbbb                                  bbbbbbbbbbbbbbbbbbbcccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg
+bbbbbbbb                   hhhh
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
 bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 bbbbbbbb
-bbbbbbbb
-bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-bbbbbbllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+bbbbbbbbhhhhhh hhhhhhhh
+bbbbbbiijjnnnnnnjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbllmmoooooommmmmmmmmmmmmmmmmmmmoooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
  aaaaaa ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
    bbbbbbbbbbbbbbbb      bbbbbbbbbbbbbbbbbbbbbbbbbb
-mnnoooooooooooooooopppppppppppppppoooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnn
+qrrsssssssssssssssstttttttttttttttssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    bbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbb
    aaaaaaaaaaaaaa
@@ -57,12 +57,16 @@ d  removed
 e  needs bold
 f  rule
 g  quiet italic
-h  removed on removed
-i  text on removed
-j  added on added
-k  text on added
-l  quiet on added
-m  accent on marked
-n  text on marked
-o  quiet on marked
-p  text bold on marked
+h  keyword
+i  removed on removed
+j  text on removed
+k  number on removed
+l  added on added
+m  text on added
+n  keyword on removed
+o  keyword on added
+p  quiet on added
+q  accent on marked
+r  text on marked
+s  quiet on marked
+t  text bold on marked

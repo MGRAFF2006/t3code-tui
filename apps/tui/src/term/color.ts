@@ -69,9 +69,13 @@ function nearest(color: Rgb, candidates: ReadonlyArray<Lab>): number {
 }
 
 const FIXED_LAB = FIXED.map(lab);
+const CUBE_LAB = FIXED_LAB.slice(0, 216);
 
 /** The closest of the colours 16 to 255. The first sixteen are the user's own and could be anything. */
 export const to256 = (color: Rgb): number => 16 + nearest(color, FIXED_LAB);
+
+/** The closest of the 216 with a hue of their own. A pale colour would become one of the greys otherwise. */
+export const toCube = (color: Rgb): Rgb => FIXED[nearest(color, CUBE_LAB)]!;
 
 /** The closest of the sixteen, by the terminal's real palette when it is known. */
 export const to16 = (color: Rgb, palette: ReadonlyArray<Rgb> | null): number =>

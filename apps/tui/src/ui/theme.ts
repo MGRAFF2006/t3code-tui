@@ -3,8 +3,8 @@
  * terminal's palette if it still means the same there and is as easy to see, otherwise it is ours.
  */
 import type { Capabilities, CellStyle, Rgb } from "../term/types.ts";
-import { paletteColor, to256 } from "../term/color.ts";
-import { difference } from "./oklab.ts";
+import { paletteColor, to256, toCube } from "../term/color.ts";
+import { difference, fromLch } from "./oklab.ts";
 import { exactOf, meaningOf, type Meaning, styleNumber } from "./screen/style.ts";
 import type { ChangeColors, ColorSource, Ink, Paper, QuietText } from "./types.ts";
 
@@ -12,6 +12,7 @@ import type { ChangeColors, ColorSource, Ink, Paper, QuietText } from "./types.t
 export type Theme = (style: number) => CellStyle;
 
 const READABLE = 4.6;
+const READABLE_ON_PAPER = 4.5;
 /** Quiet text starts at `share` of the way to plain text and goes up to `most` until it has the contrast. */
 const QUIETNESS = {
   normal: { share: 0.42, most: 1, readable: READABLE },
@@ -100,6 +101,17 @@ const HUE_OF: Partial<Record<Ink, Hue>> = {
 const hueOfInk = (ink: Ink, changes: ChangeColors) =>
   ink === "added" || ink === "removed" ? CHANGES[changes][ink] : HUE_OF[ink];
 const QUIET: ReadonlySet<Ink> = new Set(["quiet", "keyword", "comment"]);
+/** The two hues of code (docs/design.md, "Code"), in OKLCH. `above` lifts one over the other. */
+const CODE = {
+  cool: { hue: 262, above: 1 },
+  warm: { hue: 60, above: 1.15 },
+} as const;
+const CODE_CHROMA = 0.075;
+const CODE_OF: Partial<Record<Ink, keyof typeof CODE>> = {
+  keyword: "cool",
+  string: "warm",
+  number: "warm",
+};
 
 const cell = (meaning: Meaning, colors: Partial<CellStyle>): CellStyle => ({
   fg: null,
@@ -181,17 +193,57 @@ function mixedTheme(
     added: mix(ground, colors[CHANGES[changes].added], 0.16),
     removed: mix(ground, colors[CHANGES[changes].removed], 0.16),
   };
-  const inkOf = (ink: Ink): Rgb | null => {
+  /** Code stands on these, whichever two colours stand for changes. */
+  const grounds = [
+    ground,
+    papers.marked,
+    ...(["done", "failed", "blue", "orange"] as const).map((name) =>
+      mix(ground, colors[name], 0.16),
+    ),
+  ];
+  /** A paper takes some of the contrast away. Plain text has less than that on it in a few themes, and is the most there is. */
+  const onPaper = (paper: Rgb) => Math.min(READABLE_ON_PAPER, contrast(text, paper) * 0.97);
+  /** The first lightness, from the ground on, that has the contrast everywhere code stands. */
+  const code = ({ hue: angle, above }: (typeof CODE)[keyof typeof CODE]): Rgb => {
+    const most = contrast(text, ground);
+    // The middle between quiet and plain text, as a ratio. Dark on light looks stronger than light on dark.
+    const middle = Math.max(READABLE, Math.sqrt(READABLE * most)) * above * (light ? 0.8 : 1);
+    const wanted = [
+      [ground, Math.min(middle, most)],
+      ...grounds.map((paper) => [paper, onPaper(paper)] as const),
+    ] as const;
+    for (let step = 0; step <= 200; step += 1) {
+      const color = fromLch((light ? 200 - step : step) / 200, CODE_CHROMA, angle);
+      if (luminance(color) > luminance(ground) === light) continue;
+      if (wanted.every(([paper, least]) => contrast(color, paper) >= least))
+        return capabilities.colors === "256" ? toCube(color) : color;
+    }
+    return text;
+  };
+  const codes = { cool: code(CODE.cool), warm: code(CODE.warm) };
+  const quietOn = (paper: Rgb): Rgb => {
+    let color = quiet;
+    for (let more = 0.04; contrast(color, paper) < READABLE_ON_PAPER && more < 1; more += 0.04)
+      color = mix(quiet, text, more);
+    return color;
+  };
+  const quiets = { added: quietOn(papers.added), removed: quietOn(papers.removed) };
+  const inkOf = (ink: Ink, paper: Paper | null = null): Rgb | null => {
     const name = hueOfInk(ink, changes);
     if (name !== undefined) return colors[name];
-    if (QUIET.has(ink)) return quiet;
+    const ofCode = CODE_OF[ink];
+    if (ofCode !== undefined) return codes[ofCode];
+    if (QUIET.has(ink)) return paper === "added" || paper === "removed" ? quiets[paper] : quiet;
     return ink === "rule" ? rule : null;
   };
   return (style) => {
     const meaning = meaningOf(style);
+    const { ink, paper } = meaning;
+    // These would disappear in the strongest paper.
+    const isLost = paper === "selected" && (QUIET.has(ink) || CODE_OF[ink] !== undefined);
     return cell(meaning, {
-      // Quiet text would disappear in the strongest paper.
-      fg: meaning.paper === "selected" && inkOf(meaning.ink) === quiet ? null : inkOf(meaning.ink),
+      fg: isLost ? null : inkOf(ink, paper),
+      ...(ink === "comment" && { italic: true }),
       bg: meaning.paper === null ? null : papers[meaning.paper],
     });
   };

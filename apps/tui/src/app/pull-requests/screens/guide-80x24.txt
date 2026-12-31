@@ -43,9 +43,9 @@ g  iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
 
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-bbbbbbbb
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbbb                   kkkk
+bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
  bbbbbbbbbbbbbbbbbbbbbbb fffffffffffffffffffffffffffffffffffffffffffffffffffffff
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaabbbbbbbbbbb   abbbbbbbb   abbbbbbb   aaabbbbb          abbbbbbbbb
@@ -60,7 +60,9 @@ g  accent
 h  code
 i  needs
 j  quiet italic
-k  removed on removed
-l  text on removed
-m  added on added
-n  text on added
+k  keyword
+l  removed on removed
+m  text on removed
+n  number on removed
+o  added on added
+p  text on added

@@ -55,24 +55,24 @@
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 gb aaaaaaaaaaaaaaaaaa                                                                                                                                                                             cccdd
         hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+bbbbbbbb                   iiii                                                                    fbbbbbbbb                   iiii
+bbbbbbjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                                                                                   fbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
 bbbbbbbb                                                                                           fbbbbbbbb
-bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbbb                                                                                           fbbbbbbbb
-bbbbbbbb                                                                                           fbbbbbbbb
-bbbbbbbb                                                                                           fbbbbbbbb
-bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbbiiiiii iiiiiiii                                                                            fbbbbbbbbiiiiii iiiiiiii
+bbbbbbjjkkooooookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfbbbbbbmmnnppppppnnnnnnnnnnnnnnnnnnnnppppnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
 bbbbbbbb                                                                                           fbbbbbbbb
 bbbbbbbb                                                                                           fbbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaa                                                                                                                                                                       bbbbbcccdd
-                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-                                                                                                   fbbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                                                                                   fbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                                                                                   fbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                                                                                                   fbbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
 
  b aaaaaaaaaaaaaaaaaaaaa                                                                                                                                                                 bbbbbbbbbcccdd
-bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjf
-bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjf
+bbbbbbjjooooookoooookkkkkkkkllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkf
+bbbbbbjjooooookoooookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkf
 
  b aaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbb                                                                                                                                            bbbbbbbbbcccdd
         bbbbbbbbbbbbbbbbbbbbbb
@@ -110,7 +110,11 @@ e  needs bold
 f  rule
 g  accent
 h  quiet italic
-i  removed on removed
-j  text on removed
-k  added on added
-l  text on added
+i  keyword
+j  removed on removed
+k  text on removed
+l  number on removed
+m  added on added
+n  text on added
+o  keyword on removed
+p  keyword on added

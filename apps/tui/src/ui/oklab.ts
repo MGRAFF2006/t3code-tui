@@ -26,7 +26,7 @@ export function difference(one: Rgb, other: Rgb): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-function fromLch(light: number, chroma: number, hue: number): Rgb {
+export function fromLch(light: number, chroma: number, hue: number): Rgb {
   const red = chroma * Math.cos((hue * Math.PI) / 180);
   const yellow = chroma * Math.sin((hue * Math.PI) / 180);
   const l = (light + 0.3963377774 * red + 0.2158037573 * yellow) ** 3;

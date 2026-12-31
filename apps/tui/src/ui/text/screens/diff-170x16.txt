@@ -19,18 +19,18 @@
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  a bbbbbbbbbbbb                                                                                                                                                     cccdd
         eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-aaaaaaaa                                                                            faaaaaaaa
-aaaaaaaa                                                                            faaaaaaaa
-aaaaaagghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+aaaaaaaa  fffff                                             ffff  ffff              gaaaaaaaa  fffff                                             ffff  ffff
+aaaaaaaa  fffff                                                                     gaaaaaaaa  fffff
+aaaaaahhiijjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigaaaaaallmmnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
       a
-aaaaaagghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-                                                                                    faaaaaakkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-                                                                                    faaaaaaiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-aaaaaaaa                                                                            faaaaaaaa
-aaaaaaaa                                                                            faaaaaaaa
+aaaaaahhiijjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigaaaaaallmmooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooommm
+                                                                                    gaaaaaappoooooooooooooooooooooooooooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                                                                    gaaaaaallmmmmnnnnnmmmmmmmmmmmmmmmmmqmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+aaaaaaaa                                                                            gaaaaaaaa
+aaaaaaaa  fffff                                                                     gaaaaaaaa  fffff
         e
-aaaaaagghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-                                                                                    faaaaaaiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigaaaaaallmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                                                                    gaaaaaallmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -39,9 +39,15 @@ b  text bold
 c  added
 d  removed
 e  quiet italic
-f  rule
-g  removed on removed
-h  text on removed
-i  added on added
-j  text on added
-k  quiet on added
+f  keyword
+g  rule
+h  removed on removed
+i  text on removed
+j  keyword on removed
+k  number on removed
+l  added on added
+m  text on added
+n  keyword on added
+o  comment on added
+p  quiet on added
+q  number on added

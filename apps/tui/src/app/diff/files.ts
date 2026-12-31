@@ -143,11 +143,10 @@ export function createFiles(app: App, ref: ThreadRef, source: DiffSource, host: 
     if (more === null) entry.more = NO_MORE;
     entry.parts = more?.parts ?? null;
     const { diffLayout } = app.settings();
-    entry.block = createDiff(
-      id,
-      more?.patch ?? patch,
-      diffLayout === "auto" ? {} : { split: diffLayout === "split" },
-    );
+    entry.block = createDiff(id, more?.patch ?? patch, {
+      path: find(id)?.path ?? "",
+      ...(diffLayout !== "auto" && { split: diffLayout === "split" }),
+    });
     if (before) host.moved(id, mover(before.items, entry.block.items));
   };
   const next = () => {

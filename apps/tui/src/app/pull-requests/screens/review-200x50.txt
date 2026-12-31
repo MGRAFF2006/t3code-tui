@@ -55,31 +55,31 @@
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
  dddddddddd                           c   hhhhdddddddddddddddddddddddddddddddddddddddddddd                    dd c d aaaaaaaaaaaaaaaaaa                                                           eeeff
    ddddddddddddddddddddddddddddd   dd c d ddddddddddddddddddddddddddddddddd                                      c        iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-                                      c                                                                          cdddddddd
- dddddddddd                           c                                                                          cjdddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                      c                                                                          cdddddddd                   jjjj
+ dddddddddd                           c                                                                          ckdddddllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
  g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c      d bbbbbbbbbbbbbbbbbbbbbb
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddmmmmmmm            aaaaaaaa                                          c      d
- n ddddddddddddddddddddd           dd c   dd                                                                     cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
- n ddddddddddddddddddddddddddddd  ddd c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c   ddooooooo            aaaaaaaa                                          c      d
+ p ddddddddddddddddddddd           dd c   dd                                                                     cddddddqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+ p ddddddddddddddddddddddddddddd  ddd c                                                                          cddddddqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  h aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ddd c                                                                          c      d aaaaaa                                                                     dd
- n ddddddddddddddddddddddddddddd   dd c                                                                          c      d
+ p ddddddddddddddddddddddddddddd   dd c                                                                          c      d
    ddddddddddddddddddddddddddddd   dd c   dddd                                                                   cdddddddd
- n dddddddddddddddddddddddd        dd c                                                                          cdddddddd
-                                      c d ddddddddddqqqqqqqqq                                                    cdddddddd
-   dddddddddddddddddddddddddddddddd   c   q     ddddddddddddddddddddd                                            cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-                                      c   r                                                                      cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
- ddddddddddd   dddddddddddd           c                                                                          cddddddssppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+ p dddddddddddddddddddddddd        dd c                                                                          cdddddddd
+                                      c d ddddddddddsssssssss                                                    cddddddddjjjjjj jjjjjjjj
+   dddddddddddddddddddddddddddddddd   c   s     ddddddddddddddddddddd                                            cddddddllmmttttttmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c   u                                                                      cddddddqqrrvvvvvvrrrrrrrrrrrrrrrrrrrrvvvvrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+ ddddddddddd   dddddddddddd           c                                                                          cddddddwwrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                       c d ddddddddd                                                              cdddddddd
                                       c d                  eeeff                                         ddddddd cdddddddd
                                       c                                                                          c
                                       c   dddddddddddd                                                      dddd c d aaaaaaaaaaaaaaaaaaa                                                     dddddeeeff
-                                      c   ddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa        dddddddd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-                                      c                                                                          cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
-                                      c d aaaaaa                                                              dd cddddddooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+                                      c   ddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa        dddddddd cddddddqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+                                      c                                                                          cddddddqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+                                      c d aaaaaa                                                              dd cddddddqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaaaaa                                               dddddddddeeeff
-                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-                                      c                                                                          cddddddkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+                                      c d aaaaaaddddddddddddddddddddddddddddd                                 dd cddddddllttttttmtttttmmmmmmmmnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+                                      c                                                                          cddddddllttttttmtttttmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
                                       c                                                                          c
                                       c                                                                          c d aaaaaaaaaaaaaaaaaadddddddddddddddddddddddd                          dddddddddeeeff
                                       c                                                                          c        dddddddddddddddddddddd
@@ -111,13 +111,17 @@ f  removed
 g  needs bold
 h  done bold
 i  quiet italic
-j  accent
-k  removed on removed
-l  text on removed
-m  code
-n  quiet bold
-o  added on added
-p  text on added
-q  working
-r  done
-s  quiet on added
+j  keyword
+k  accent
+l  removed on removed
+m  text on removed
+n  number on removed
+o  code
+p  quiet bold
+q  added on added
+r  text on added
+s  working
+t  keyword on removed
+u  done
+v  keyword on added
+w  quiet on added

@@ -62,7 +62,7 @@ b                                     bbb d
                                           d          aaaaaaaaaaaaaaaaaaaaaa
                                           d
                                           d     jjjjj
-                                          d     jjjjjj                                          kkkkk
+                                          d     jjjjjj          k                               lllll
                                           d
                                           d   aaaa                     aaaaaa   aaaaa
                                           d   ddddddddddddddddddddddddddddddddddddddd
@@ -75,7 +75,7 @@ b                                     bbb d
                                           d a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa              ccccccccccccc
                                           d   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d
-                                          dlmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmn
+                                          dmnonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnooooooooooooooooooooooooooooonnnnnno
                                           d b bbbbbbbbbbbbbbbbbbbbbbbbbb                                         bbbbbb
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d cccccccccccccccccccccccccccccc dddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
@@ -92,7 +92,8 @@ g  added
 h  removed
 i  quiet bold
 j  keyword
-k  comment
-l  accent on marked
-m  quiet on marked
-n  text on marked
+k  number
+l  comment
+m  accent on marked
+n  quiet on marked
+o  text on marked

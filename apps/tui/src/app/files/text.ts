@@ -1,5 +1,6 @@
 /** A text file as numbered rows. Only the lines somebody looks at are laid out, so its size does not matter. */
 import { cut, expandTabs } from "../../ui/text/code-rows.ts";
+import { stateAfter } from "../../ui/text/code-above.ts";
 import { type CodeState, highlight, languageOf } from "../../ui/text/code.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
 import type { Line } from "../../ui/types.ts";
@@ -38,7 +39,7 @@ export function createTextRows(text: string, path: string): TextRows {
   };
   const stateBefore = (index: number) => {
     while (states.length < index)
-      states.push(highlight(codeOf(states.length), language, states.at(-1) ?? null).state);
+      states.push(stateAfter(codeOf(states.length), language, states.at(-1) ?? null));
     return states[index - 1] ?? null;
   };
   return {

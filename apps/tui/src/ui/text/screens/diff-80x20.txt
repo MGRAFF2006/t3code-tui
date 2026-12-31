@@ -23,21 +23,21 @@
 --------------------------------------------------------------------------------
  a bbbbbbbbbbbb                                                           cccdd
         eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-aaaaaaaa
-aaaaaaaa
-aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaaaa  fffff                                             ffff  ffff
+aaaaaaaa  fffff
+aaaaaagghhiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+aaaaaagghhiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+aaaaaakkllmmmmmllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
       a
-aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-aaaaaajjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaakkllnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnllllllllll
+aaaaaaoonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlllllllllllllllllllllllllll
+aaaaaakkllllmmmmmlllllllllllllllllpllllllllllllllllllllllllllllllllllllllllllll
 aaaaaaaa
-aaaaaaaa
+aaaaaaaa  fffff
         e
-aaaaaaffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-aaaaaahhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaagghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+aaaaaakklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+aaaaaakklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 
@@ -47,8 +47,14 @@ b  text bold
 c  added
 d  removed
 e  quiet italic
-f  removed on removed
-g  text on removed
-h  added on added
-i  text on added
-j  quiet on added
+f  keyword
+g  removed on removed
+h  text on removed
+i  keyword on removed
+j  number on removed
+k  added on added
+l  text on added
+m  keyword on added
+n  comment on added
+o  quiet on added
+p  number on added

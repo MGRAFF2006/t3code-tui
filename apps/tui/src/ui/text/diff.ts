@@ -3,6 +3,8 @@ import { icon, SYMBOLS } from "../icons.ts";
 import type { Block, Line, Paper, Span, Style } from "../types.ts";
 import { measure, shorten } from "./cells.ts";
 import { cut, expandTabs } from "./code-rows.ts";
+import { languageOf } from "./code.ts";
+import { createDiffCode, type Hunk, type Side } from "./diff-code.ts";
 
 /** One line of the patch. `before` and `after` are its numbers in the old and the new file. */
 export interface DiffItem {
@@ -28,8 +30,19 @@ const QUIET: Style = { ink: "quiet" };
 const HEADING: Style = { ink: "quiet", italic: true };
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$/;
 
-export function parsePatch(patch: string): ReadonlyArray<DiffItem> {
+/** The name in `+++ b/src/timer.ts`, without what some programs write behind it. */
+const NAMED = /^(?:\+\+\+|---) (?:"?[abciow]\/)?([^\t"]+)/;
+
+export const parsePatch = (patch: string): ReadonlyArray<DiffItem> => readPatch(patch).items;
+
+/** `path` is the file, where the patch does not name it. */
+function readPatch(
+  patch: string,
+  path = "",
+): { readonly items: ReadonlyArray<DiffItem>; readonly hunks: ReadonlyArray<Hunk> } {
   const items: Array<DiffItem> = [];
+  const hunks: Array<Hunk> = [];
+  let language = languageOf(path);
   let before = 0;
   let after = 0;
   let oldLeft = 0;
@@ -64,52 +77,88 @@ export function parsePatch(patch: string): ReadonlyArray<DiffItem> {
       // The first lines of a file need no word about where they are.
       if (hunk[5] !== "" || Math.max(before, after) > 1)
         items.push({ kind: "hunk", text: hunk[5] || SYMBOLS.more, before, after });
+      hunks.push({ from: items.length, isStart: Math.max(before, after) <= 1, language });
     } else if (line.startsWith("\\")) note("No line break at the end of the file");
     else if (/^(?:Binary files |GIT binary patch)/.test(line)) note("Not a text file");
+    else if (path === "") {
+      const name = NAMED.exec(line)?.[1];
+      if (name !== undefined && name !== "/dev/null") language = languageOf(name);
+    }
   }
-  return items;
+  return { items, hunks };
 }
 
 const SIGNS = { same: " ", added: "+", removed: "-" } as const;
 
+interface Code {
+  readonly items: ReadonlyArray<DiffItem>;
+  readonly codeOf: ReturnType<typeof createDiffCode>;
+}
+
 interface CodeRow {
-  readonly spans: ReadonlyArray<Span>;
+  /** Read when the row is drawn: colours for rows that nobody sees would only cost time. */
+  readonly spans: () => ReadonlyArray<Span>;
   readonly padding: number;
 }
 
 const emptyRow = (width: number): CodeRow => ({
-  spans: [{ text: " ".repeat(width) }],
+  spans: () => [{ text: " ".repeat(width) }],
   padding: width,
 });
 
 /** Number, sign and code of one line in `width` cells, one more row for each `width` it is too long. */
 function codeRows(
-  item: DiffItem | null,
+  { items, codeOf }: Code,
+  index: number | null,
   digits: number,
   width: number,
-  side: "before" | "after" = "after",
+  side: Side,
 ): Array<CodeRow> {
+  const item = index === null ? undefined : items[index];
   const kind = item?.kind;
-  if (item === null || (kind !== "same" && kind !== "added" && kind !== "removed"))
+  if (item === undefined || (kind !== "same" && kind !== "added" && kind !== "removed"))
     return [emptyRow(width)];
   const paper: Paper | undefined = kind === "same" ? undefined : kind;
   const on: Style = paper === undefined ? {} : { paper };
   const room = Math.max(2, width - digits - 4);
   const number = String(item[side] ?? item.before);
-  return cut([{ text: expandTabs(item.text), style: on }], room).map((spans, i) => {
-    const padding = room - spans.reduce((sum, span) => sum + measure(span.text), 0);
+  // Where a line is cut depends on its text alone, so the parts are the same with colours.
+  const parts = cut([{ text: expandTabs(item.text) }], room);
+  let coloured: ReadonlyArray<ReadonlyArray<Span>> | null = null;
+  const colour = () => {
+    const spans = codeOf(index!, kind === "removed" ? "before" : side).map(
+      ({ text, style }): Span => ({ text, style: style === undefined ? on : { ...on, ...style } }),
+    );
+    return parts.length === 1 ? [spans] : cut(spans, room);
+  };
+  return parts.map((plain, i) => {
+    const padding = room - plain.reduce((sum, span) => sum + measure(span.text), 0);
     return {
       padding,
-      spans: [
-        { text: ` ${(i === 0 ? number : "").padStart(digits)} `, style: QUIET },
-        i === 0
-          ? { text: `${SIGNS[kind]} `, style: { ...on, ink: paper ?? "quiet" } }
-          : { text: `${SYMBOLS.wrapped} `, style: { ...on, ink: "quiet" } },
-        ...spans,
-        ...(padding > 0 ? [{ text: " ".repeat(padding), style: on }] : []),
-      ],
+      spans: () => {
+        coloured ??= colour();
+        return [
+          { text: ` ${(i === 0 ? number : "").padStart(digits)} `, style: QUIET },
+          i === 0
+            ? { text: `${SIGNS[kind]} `, style: { ...on, ink: paper ?? "quiet" } }
+            : { text: `${SYMBOLS.wrapped} `, style: { ...on, ink: "quiet" } },
+          ...coloured[i]!,
+          ...(padding > 0 ? [{ text: " ".repeat(padding), style: on }] : []),
+        ];
+      },
     };
   });
+}
+
+/** A line whose text is made when somebody asks for it, once. */
+function lazily(line: Omit<Line, "spans">, make: () => ReadonlyArray<Span>): Line {
+  let spans: ReadonlyArray<Span> | null = null;
+  return {
+    ...line,
+    get spans() {
+      return (spans ??= make());
+    },
+  };
 }
 
 const plainRow = (item: DiffItem, index: number, digits: number, width: number): DiffRow => ({
@@ -126,34 +175,39 @@ const plainRow = (item: DiffItem, index: number, digits: number, width: number):
   },
 });
 
-function unified(items: ReadonlyArray<DiffItem>, digits: number, width: number): Array<DiffRow> {
-  return items.flatMap((item, index) => {
+function unified(code: Code, digits: number, width: number): Array<DiffRow> {
+  return code.items.flatMap((item, index) => {
     if (item.kind === "hunk" || item.kind === "note") return [plainRow(item, index, digits, width)];
-    return codeRows(item, digits, width - 1).map(({ spans, padding }, i): DiffRow => ({
-      item: index,
-      line: { spans, padding, gutter: digits + 4, ...(i > 0 && { wrapped: true }) },
-    }));
+    return codeRows(code, index, digits, width - 1, "after").map(
+      ({ spans, padding }, i): DiffRow => ({
+        item: index,
+        line: lazily({ padding, gutter: digits + 4, ...(i > 0 && { wrapped: true }) }, spans),
+      }),
+    );
   });
 }
 
-function split(items: ReadonlyArray<DiffItem>, digits: number, width: number): Array<DiffRow> {
+function split(code: Code, digits: number, width: number): Array<DiffRow> {
+  const { items } = code;
   const half = Math.floor((width - 2) / 2);
   const rows: Array<DiffRow> = [];
   const pair = (left: number | null, right: number | null) => {
-    const one = codeRows(left === null ? null : items[left]!, digits, half, "before");
-    const two = codeRows(right === null ? null : items[right]!, digits, half);
+    const one = codeRows(code, left, digits, half, "before");
+    const two = codeRows(code, right, digits, half, "after");
     for (let i = 0; i < Math.max(one.length, two.length); i++) {
       const first = one[i] ?? emptyRow(half);
       const second = two[i] ?? emptyRow(half);
       rows.push({
         item: right ?? left!,
-        line: {
-          spans: [...first.spans, { text: "│", style: { ink: "rule" } }, ...second.spans],
-          gutter: digits + 4,
-          padding: second.padding,
-          second: { at: half + 1, gutter: digits + 4, firstEnd: half - first.padding },
-          ...(i > 0 && { wrapped: true }),
-        },
+        line: lazily(
+          {
+            gutter: digits + 4,
+            padding: second.padding,
+            second: { at: half + 1, gutter: digits + 4, firstEnd: half - first.padding },
+            ...(i > 0 && { wrapped: true }),
+          },
+          () => [...first.spans(), { text: "│", style: { ink: "rule" } }, ...second.spans()],
+        ),
       });
     }
   };
@@ -178,16 +232,21 @@ function split(items: ReadonlyArray<DiffItem>, digits: number, width: number): A
 export function createDiff(
   key: string,
   patch: string,
-  options: { readonly split?: boolean } = {},
+  options: {
+    readonly split?: boolean;
+    /** The file, for its colours, where the patch does not name it. */
+    readonly path?: string;
+  } = {},
 ): DiffBlock {
-  const items = parsePatch(patch);
+  const { items, hunks } = readPatch(patch, options.path);
+  const code = { items, codeOf: createDiffCode(items, hunks) };
   const most = items.reduce((max, item) => Math.max(max, item.before ?? 0, item.after ?? 0), 0);
   const digits = Math.max(4, String(most).length);
   let known: { readonly width: number; readonly rows: ReadonlyArray<DiffRow> } | null = null;
   const rows = (width: number) => {
     if (known?.width !== width) {
       const build = (options.split ?? width >= SPLIT_FROM) ? split : unified;
-      known = { width, rows: build(items, digits, width) };
+      known = { width, rows: build(code, digits, width) };
     }
     return known.rows;
   };

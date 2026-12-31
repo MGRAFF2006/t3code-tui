@@ -64,7 +64,7 @@ df                                    ddd c
                                           c          aaaaaaaaaaaaaaaaaaaaaa
                                           c
                                           c     jjjjj
-                                          c     jjjjjj                                          kkkkk
+                                          c     jjjjjj          k                               lllll
                                           c
                                           c   aaaa                     aaaaaa   aaaaa
                                           c   ccccccccccccccccccccccccccccccccccccccc
@@ -78,8 +78,8 @@ df                                    ddd c
                                           c
                                           c d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa               bbbbbbbbbbbb
                                           c
-ccccccccccccccccccccccccccccccc ddddddddd c bbbbbbbbbbbbbbbbbbbbbbbbbbbbb llllllllllllllllllllllllll dddddddddddddddddd
-           dddddddddddddddddddddddddddddd c l ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ccccccccccccccccccccccccccccccc ddddddddd c bbbbbbbbbbbbbbbbbbbbbbbbbbbbb mmmmmmmmmmmmmmmmmmmmmmmmmm dddddddddddddddddd
+           dddddddddddddddddddddddddddddd c m ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  aaaaaddddddddddd   aadddddddd   aaaddddd   aaddddd   aadddddddd   aaddddddddd   aaddddddddddd          aaddddddddddddd
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -92,5 +92,6 @@ g  code
 h  added
 i  removed
 j  keyword
-k  comment
-l  accent bold
+k  number
+l  comment
+m  accent bold

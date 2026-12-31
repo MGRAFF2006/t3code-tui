@@ -29,23 +29,23 @@
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg
+bbbbbbbb                   hhhh
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+lbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
 bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-jbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 bbbbbbbb
-bbbbbbbb
-bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-bbbbbbmmlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbbbhhhhhh hhhhhhhh
+bbbbbbiijjoooooojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbmmnnppppppnnnnnnnnnnnnnnnnnnnnppppnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbqqnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
 bbbbbbbb
 bbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaa                                               bbbbbcccdd
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
-bbbbbbkklllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bbbbbbmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
  bbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
    bbbbbbbbbbbbbbbbbbbbbbbbb
  aabbbbb   aaabbbbb   abbbbbbbb   aaabbbbb   abbbbbbbbbbbbb          abbbbbbbbb
@@ -57,9 +57,13 @@ d  removed
 e  needs bold
 f  rule
 g  quiet italic
-h  removed on removed
-i  text on removed
-j  accent
-k  added on added
-l  text on added
-m  quiet on added
+h  keyword
+i  removed on removed
+j  text on removed
+k  number on removed
+l  accent
+m  added on added
+n  text on added
+o  keyword on removed
+p  keyword on added
+q  quiet on added

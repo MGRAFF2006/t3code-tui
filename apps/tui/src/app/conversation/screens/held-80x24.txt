@@ -30,7 +30,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
           aaaaaaaaaaaaaaaaaaaaaa
 
      eeeee
-     eeeeee                                          fffff
+     eeeeee          f                               ggggg
 
    aaaa                     aaaaaa   aaaaa
    ddddddddddddddddddddddddddddddddddddddd
@@ -40,13 +40,13 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbbb
 
 
 
- a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 ggggggggggggg
+ a aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                 hhhhhhhhhhhhh
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-hijiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiij
+ijkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjk
  b bbbbbbbbbbbbbbbbbbbbbbbbbb                                            bbbbbb
 
- gggggggggggggggggggggggggggggg ddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
+ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh ddddddddddddddddddddddddd bbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbb
  aabbbbbbb   aaaaabbbbbbbbb   abbbbb   abbbbbbb   aaabbbbbbbb        abbbbbbbbb
 --------------------------------------------------------------------------------
@@ -55,8 +55,9 @@ b  quiet
 c  needs bold
 d  rule
 e  keyword
-f  comment
-g  woke
-h  accent on marked
-i  quiet on marked
-j  text on marked
+f  number
+g  comment
+h  woke
+i  accent on marked
+j  quiet on marked
+k  text on marked

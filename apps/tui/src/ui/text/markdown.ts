@@ -51,15 +51,24 @@ function indent(
   }));
 }
 
+/** Rows of code stay the same objects while more arrives, so each is put in its place once. */
+const placed = new WeakMap<Line, { readonly gutter: number; readonly line: Line }>();
+function placeOnce(line: Line, gutter: number, make: () => Line): Line {
+  const known = placed.get(line);
+  if (known?.gutter === gutter) return known.line;
+  const made = make();
+  placed.set(line, { gutter, line: made });
+  return made;
+}
+
 function place(
   lines: ReadonlyArray<Line>,
   { gutter = 3, symbol, right }: TextOptions,
   isStart: boolean,
+  isCode = false,
 ): Array<Line> {
   const space: Span = { text: " ".repeat(gutter) };
-  return lines.map((line, i) => {
-    if (line === EMPTY) return line;
-    const isFirst = isStart && i === 0;
+  const one = (line: Line, isFirst: boolean): Line => {
     const before =
       isFirst && symbol !== undefined
         ? [
@@ -76,6 +85,13 @@ function place(
       gutter: gutter + (line.gutter ?? 0),
       ...(isFirst && right !== undefined && { right }),
     };
+  };
+  return lines.map((line, i) => {
+    if (line === EMPTY) return line;
+    const isFirst = isStart && i === 0;
+    return isCode && !isFirst
+      ? placeOnce(line, gutter, () => one(line, false))
+      : one(line, isFirst);
   });
 }
 
@@ -248,7 +264,8 @@ export function createMarkdown(key: string, options: MarkdownOptions = {}): Mark
           return code.rows.render(block.lines);
         },
       });
-      for (const each of place(own, options, rows.length === 0)) rows.push(each);
+      for (const each of place(own, options, rows.length === 0, node.kind === "code"))
+        rows.push(each);
       before = node.kind;
     });
   }

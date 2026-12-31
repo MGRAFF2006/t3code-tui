@@ -27,7 +27,7 @@ e                                      aaaaaaaaaaaaaa
 e  aaaaaaa
 e
 e    ggggg
-e    gggggg                                          hhhhh
+e    gggggg          h                               iiiii
  ccccccccccccccccccccccccc ddddddddddddddddddddd cccccccccc
    cccccccccccc
  aaccccc   accccc   accccccc   aaacccccccc       accccccccc
@@ -39,4 +39,5 @@ d  rule
 e  accent
 f  code
 g  keyword
-h  comment
+h  number
+i  comment

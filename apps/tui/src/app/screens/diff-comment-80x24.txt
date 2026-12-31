@@ -29,25 +29,25 @@
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
  b aaaaaaaaaaaaaaaaaa                                                     cccdd
         gggggggggggggggggggggggggggggggggggggggggggggggggg
-bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-      b jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbbb                   hhhh
+bbbbbbiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+      b llllllllllllllllllllllllllllllll
       b
-kbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mbbbbbnnooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+bbbbbbnnooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 bbbbbbbb
 bbbbbbbb
-bbbbbbbb
-bbbbbbhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-bbbbbbnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+bbbbbbbbhhhhhh hhhhhhhh
+bbbbbbiijjppppppjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+bbbbbbnnooqqqqqqooooooooooooooooooooqqqqooooooooooooooooooooooooooooooooooooooo
+bbbbbbrrooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 bbbbbbbb
 bbbbbbbb
 
  b aaaaaaaaaaaaaaaaaaa                                               bbbbbcccdd
-bbbbbbllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb ooooooooooooooooooooooooooooooooooooo
- o
+bbbbbbnnooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbb sssssssssssssssssssssssssssssssssssss
+ s
  aaaaabbbbb   aaabbbbbbbbb   aabbbbbbbbb                        aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------
 a  text bold
@@ -57,11 +57,15 @@ d  removed
 e  needs bold
 f  rule
 g  quiet italic
-h  removed on removed
-i  text on removed
-j  woke
-k  accent
-l  added on added
-m  text on added
-n  quiet on added
-o  accent bold
+h  keyword
+i  removed on removed
+j  text on removed
+k  number on removed
+l  woke
+m  accent
+n  added on added
+o  text on added
+p  keyword on removed
+q  keyword on added
+r  quiet on added
+s  accent bold

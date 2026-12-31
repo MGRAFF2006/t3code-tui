@@ -83,7 +83,7 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                                                       aaaaaaaaaaaaaaaaaaaaaa
                                                         d
                                                         d                      jjjjj
-                                                        d                      jjjjjj                                          kkkkk
+                                                        d                      jjjjjj          k                               lllll
                                                         d
                                                         d                    aaaa                     aaaaaa   aaaaa
                                                         d                    ddddddddddddddddddddddddddddddddddddddd
@@ -94,12 +94,12 @@ b                                   bbbbbbbbbb      bbb d
                                                         d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                                                         bbbbbbbbbbbbb
                                                         d                      bbbbbbbb                                                                                          bbbb
                                                         d                      bbbbbbbb                                                                                          bbbb
-                                                        d                    l bbbbbbbb                                                                                           bbb
+                                                        d                    m bbbbbbbb                                                                                           bbb
                                                         d
                                                         d                  b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bbbbbb
                                                         d
-ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dmmmmmmmmmmmmmmmmm nnnnnnnnnnnnnnnn mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm bbbbbbbbbbbbbbbbbbbbb mmmmmmmmmmmmmmmmmm
-           bbbbbbbbbbbbbbbbbb                           d                  m
+ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dnnnnnnnnnnnnnnnnn oooooooooooooooo nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn bbbbbbbbbbbbbbbbbbbbb nnnnnnnnnnnnnnnnnn
+           bbbbbbbbbbbbbbbbbb                           d                  n
  aaaaabbbbbb   aabbbbbb   aaaabbbbb   aaabbbbb   aabbbbb   aabbbbbbbb   aabbbbbbbbb                                                                                                     aabbbbbbbbbbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
@@ -112,7 +112,8 @@ g  code
 h  added
 i  removed
 j  keyword
-k  comment
-l  running
-m  accent bold
-n  working
+k  number
+l  comment
+m  running
+n  accent bold
+o  working
