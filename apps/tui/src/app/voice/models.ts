@@ -66,7 +66,7 @@ export function pickModel(
           key: model.id,
           title: model.name,
           note: about(model),
-          bold: model.id === place.model,
+          on: model.id === place.model,
           right:
             model.state === "there"
               ? "there"

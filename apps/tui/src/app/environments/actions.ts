@@ -36,8 +36,8 @@ export const environmentActions: ReadonlyArray<Action> = needing(
   [
     {
       id: "page.environments",
-      name: "Environments",
-      terms: ["machines", "hosts", "servers", "connections", "remote"],
+      name: "Machines",
+      terms: ["environments", "hosts", "servers", "connections", "remote"],
       when: (app) => pageOf(app) === null || OPEN_ALREADY,
       run: (app) => app.push(createEnvironments(app)),
     },

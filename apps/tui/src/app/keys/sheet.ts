@@ -53,6 +53,22 @@ const cell = ({ keys, words, works }: Entry): ReadonlyArray<Span> => [
   { text: words, ...(!works && { style: QUIET }) },
 ];
 
+/** One after the other down the columns. A heading (text) stands above its keys, not alone at the end of a column. */
+export function intoColumns<A extends object>(all: ReadonlyArray<A | string>, columns: number) {
+  const flow = (rows: number) => {
+    const placed: Array<A | string | undefined> = [];
+    for (const entry of all) {
+      if (typeof entry === "string" && rows > 1 && placed.length % rows === rows - 1)
+        placed.push(undefined);
+      placed.push(entry);
+    }
+    return placed;
+  };
+  let rows = Math.ceil(all.length / columns);
+  while (flow(rows).length > rows * columns) rows += 1;
+  return { rows, placed: flow(rows) };
+}
+
 export function openKeys(app: App): void {
   const places = app.page().places();
   const place = Object.keys(NAMES).find((name) => places.includes(name)) ?? "read";
@@ -99,11 +115,11 @@ export function openKeys(app: App): void {
     const start: Span = { text: "   " };
     // One list that flows into as many columns as there is room for, the keys of the page first.
     const columns = Math.max(1, Math.min(3, Math.floor((width - 4) / COLUMN)));
-    const rows = Math.ceil(all.length / columns);
+    const { rows, placed } = intoColumns(all, columns);
     return Array.from({ length: rows }, (_, row) => ({
       spans: [
         start,
-        ...Array.from({ length: columns }, (__, column) => all[column * rows + row]).flatMap(
+        ...Array.from({ length: columns }, (__, column) => placed[column * rows + row]).flatMap(
           (entry, column) => {
             const last = column === columns - 1;
             const room = last ? width - 4 - column * COLUMN : COLUMN - 1;

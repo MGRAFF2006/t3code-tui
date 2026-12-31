@@ -15,7 +15,7 @@
                                           │
                                           │
                                           │
-                                          │   Enter opens the marked thread
+                                          │   Enter opens what is marked
                                           │   ^N    starts a new one
                                           │   ^K    finds threads and commands
                                           │
@@ -56,7 +56,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
                                           c
                                           c
                                           c
-                                          c   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          c   aaaaa bbbbbbbbbbbbbbbbbbbb
                                           c   aabbbbbbbbbbbbbbbbbbbb
                                           c   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           c

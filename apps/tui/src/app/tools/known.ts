@@ -59,7 +59,7 @@ export function pickPlace(app: App, now: Place, title: string, go: (place: Place
           key: placeKey(place),
           title: placeName(place),
           note: place.project ? `project on ${place.host.label}` : "machine",
-          bold: placeKey(place) === placeKey(now),
+          on: placeKey(place) === placeKey(now),
           run: () => go(place),
         })),
   });

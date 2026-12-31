@@ -19,7 +19,7 @@
                                                         │
  ▸ Snoozed 1   ▸ Settled 61                             │
                                                         │
-                                                        │                    Enter opens the marked thread
+                                                        │                    Enter opens “Größere Anzeige für 日本語 names 🥋”
                                                         │                    ^N    starts a new one
                                                         │                    ^K    finds threads and commands
                                                         │
@@ -70,7 +70,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
  bbbbbbbbbbb   bbbbbbbbbbbb                             d
                                                         d
-                                                        d                    aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d                    aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d                    aabbbbbbbbbbbbbbbbbbbb
                                                         d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d

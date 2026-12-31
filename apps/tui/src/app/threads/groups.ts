@@ -130,7 +130,7 @@ function chooseColour(app: App): void {
       COLOURS.filter((color) => color.includes(query.trim().toLowerCase())).map((color) => ({
         key: color,
         title: color,
-        bold: color === before,
+        on: color === before,
         ...(color === before && { right: "now" }),
         run: () =>
           void app.act(() => put(color), {

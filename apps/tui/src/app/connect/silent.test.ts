@@ -79,7 +79,7 @@ it("says that the only machine does not answer once that takes long, why, and wh
   await become({ silence: WHY, answers: false });
   expect(text()).toContain("tatami does not answer yet.");
   await test.play("<enter>");
-  expect(text()).toContain("Environments");
+  expect(text()).toContain("Machines");
   expect(text()).toContain("Ways to it");
   await test.play("<escape>", "<escape>");
   expect(text()).toContain("tatami does not answer yet.");
@@ -114,7 +114,7 @@ it("leaves the page alone while another machine is connected or can still come",
   await test.pass(12_000);
   expect(text()).toContain("None of your 2 machines is connected.");
   await test.play("<enter>");
-  expect(text()).toContain("Environments");
+  expect(text()).toContain("Machines");
 });
 
 it("fits into a small window", async () => {

@@ -70,6 +70,8 @@ export interface ThreadList extends Page {
   readonly mark: (key: string) => void;
   /** The bar goes to a thread that was opened, at once: the next keys can come before the next frame. */
   readonly along: (key: string) => void;
+  /** What Enter does with the marked row, in full. */
+  readonly enters: () => string;
   /** Goes to a part that is usually closed, and opens it. */
   readonly show: (part: string) => void;
   readonly listed: () => ReadonlyArray<ThreadRow>;
@@ -111,6 +113,8 @@ export function createThreadList(app: App): ThreadList {
   let working: "above" | "below" | null = null;
   /** Something was looked for and the bar not moved since, so it stands on the best thread and never on a heading. */
   let best = false;
+  /** The marked thread as it was in the last rows. */
+  let seen: ThreadRow | null = null;
   let shape = { width: 80, small: false };
   let columns: ReadonlyArray<ColumnSpec> = [];
 
@@ -205,6 +209,11 @@ export function createThreadList(app: App): ThreadList {
       placedFrom = origin;
       placed = place(overview, look, held ? placed : null);
     }
+    // It is done with: a thread that was just put away or taken back does not take the bar along.
+    const now = marked();
+    const isMoved =
+      seen !== null && now !== null && seen.key === now.key && seen.shelf !== now.shelf;
+    const order = isMoved ? markable(list).map(({ key }) => key) : [];
     const older = olderNow();
     const minute = Math.floor(app.clock.now() / MINUTE);
     const by = [
@@ -240,7 +249,16 @@ export function createThreadList(app: App): ThreadList {
         small,
       );
     }
+    if (isMoved) {
+      const at = order.indexOf(now.key);
+      const there = new Set(markable(list).map(({ key }) => key));
+      const next = [...order.slice(at + 1), ...order.slice(0, at).toReversed()].find((key) =>
+        there.has(key),
+      );
+      if (next !== undefined) state = markKey(state, list, height, next);
+    }
     state = reconcile(state, list, height);
+    seen = marked();
     if (!best || query().trim() === "" || marked()) return;
     const row = list.body.find((item) => item?.kind === "row");
     if (row?.kind === "row") state = markKey(state, list, height, row.key);
@@ -431,6 +449,13 @@ export function createThreadList(app: App): ThreadList {
       if (next.mark !== at) return;
       state = next;
       arrival.went();
+    },
+    enters: () => {
+      const row = marked();
+      if (row) return `opens “${row.title || "Untitled"}”`;
+      return state.mark === null || isFirstRow(state.mark)
+        ? "opens what is marked"
+        : "opens or closes this part";
     },
     show: (part) => {
       if (!open.has(part)) toggle(part);

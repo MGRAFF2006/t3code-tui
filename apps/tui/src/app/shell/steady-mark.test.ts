@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import type { ThreadRow } from "../../client/types.ts";
+import { InputParser } from "../../term/parser.ts";
+import type { TerminalEvent } from "../../term/types.ts";
 import {
   dangerLast,
   followPick,
@@ -13,6 +15,20 @@ import { key } from "../../ui/testing.ts";
 import { createTestApp } from "../testing.ts";
 
 const row = (key: string, more: Partial<SheetRow> = {}): SheetRow => ({ key, title: key, ...more });
+
+it("the bar stands on what is chosen until somebody moves it", () => {
+  const rows = [row("a"), row("b", { on: true }), row("c")];
+  expect(followPick(PICK_START, rows)).toMatchObject({ mark: 1, key: "b" });
+  // Another one is chosen while it is open.
+  const other = [row("a"), row("b"), row("c", { on: true })];
+  expect(followPick(followPick(PICK_START, rows), other).key).toBe("c");
+  // Words mean the best of what fits, and a bar that was moved stays.
+  expect(followPick(PICK_START, rows, true).key).toBe("a");
+  const moved = stepPick(followPick(PICK_START, rows), rows, 1);
+  expect(followPick(moved, rows).key).toBe("c");
+  // The row that was moved to went away: nobody chose its neighbour.
+  expect(followPick(moved, rows.slice(0, 2)).key).toBe("b");
+});
 
 it("the bar follows its row, and goes to the nearest one that does no harm when that is gone", () => {
   const remove = row("remove", { danger: true });
@@ -221,11 +237,55 @@ describe("the words of a pick decide what Enter takes", () => {
     expect(test.app.page().title().text).toBe(seen!.title);
   });
 
+  const BYTES = "\u000bwatch\rprobe 1";
+  const splits = Array.from({ length: BYTES.length }, (_, at) => at);
+  it.each([
+    ["at once", async (now: () => void) => now()],
+    ["after the next piece", async () => {}],
+  ] as const)(
+    "what follows Enter is for the thread, in one write and split anywhere, answered %s",
+    async (_, between) => {
+      for (const at of splits) {
+        const { test, now, answer } = slow();
+        const events: Array<TerminalEvent> = [];
+        const parser = new InputParser((token) => events.push(token as TerminalEvent));
+        const write = (bytes: string) => {
+          parser.feed(Buffer.from(bytes));
+          test.screen.send(...events.splice(0));
+        };
+        if (at > 0) write(BYTES.slice(0, at));
+        if (at > 0) await test.pass(0);
+        await between(now);
+        write(BYTES.slice(at));
+        await test.pass(0);
+        await answer();
+        await answer();
+        expect([at, test.app.page().title().text]).toEqual([at, "Watch the restore run"]);
+        const ref = test.app.page().thread!()!;
+        expect([at, test.client.open(ref).draft.get()]).toEqual([at, "probe 1"]);
+      }
+    },
+  );
+
+  it("Esc takes a waiting Enter back, and so does what is typed when the rows take long", async () => {
+    const { test, answer } = slow();
+    await test.play("<ctrl+k>watch<enter>", "x", "<escape>");
+    await answer();
+    expect(test.app.page().key).toBe("threads");
+    await test.play("<ctrl+k>watch<enter>");
+    await test.pass(1_100);
+    await test.play("x");
+    await answer();
+    expect(test.screen.text()).toContain("❯ watchx");
+  });
+
   it("another key takes the waiting Enter back, and rows for older words are never taken", async () => {
     const { test, answer } = slow();
     await test.play("<ctrl+k>member");
     await answer();
-    await test.play("<ctrl+u>watch<enter>", "x");
+    await test.play("<ctrl+u>watch<enter>");
+    await test.pass(1_100);
+    await test.play("x");
     await answer();
     expect(test.app.isFree()).toBe(false);
     expect(test.app.page().key).toBe("threads");

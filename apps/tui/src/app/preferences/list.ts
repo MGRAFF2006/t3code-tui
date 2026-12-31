@@ -43,7 +43,8 @@ export const listSettings = (app: App): ReadonlyArray<Setting> => [
       group: GROUP,
       name: "Order",
       terms: ["sort", "created", "updated", "newest"],
-      about: "By last change Shift+↑↓ can move a thread. Pinned ones keep their order in both.",
+      about:
+        "By last change Shift+↑↓ moves a thread, until it works again. Pinned ones keep their order in both.",
     },
   ),
   one(

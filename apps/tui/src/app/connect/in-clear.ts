@@ -30,7 +30,7 @@ export function openInClear(app: App, { environmentId, name, address }: InClear)
               else app.fail(moved.message);
             }),
       },
-      { key: "n", label: "Leave it", note: "^K “Environments” has it still", run: () => {} },
+      { key: "n", label: "Leave it", note: "^K “Machines” has it still", run: () => {} },
     ],
   });
 }

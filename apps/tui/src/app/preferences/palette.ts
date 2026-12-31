@@ -25,7 +25,7 @@ function choosePalette(app: App): void {
           key: id,
           title: name,
           note: NOTES[id] ?? "a theme of T3",
-          bold: id === now,
+          on: id === now,
           run: () => {
             if (id === now) return;
             put(app, { palette: id });

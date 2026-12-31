@@ -14,7 +14,7 @@
  ○ Plan the switch to ZFS mirrors      2d │
    Move member list to server rende…   2h │
  ○ Refactor the alert rules            1d │
-                                          │   Enter opens the marked thread
+                                          │   Enter opens “Größere Anzeige für 日本語 names 🥋”
    Working, nothing known of laptop       │   ^N    starts a new one
                                           │   ^K    finds threads and commands
  ▸ Snoozed 1   ▸ Settled 61               │
@@ -55,7 +55,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb      bb d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
  f bbbbbbbbbbbbbbbbbbbbbbbb            bb d
-                                          d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          d   aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d   aabbbbbbbbbbbbbbbbbbbb
                                           d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  bbbbbbbbbbb   bbbbbbbbbbbb               d

@@ -20,6 +20,8 @@ export interface SheetRow {
   readonly path?: boolean;
   readonly right?: string | undefined;
   readonly bold?: boolean;
+  /** What is chosen now. It is bold, and the mark stands on it until somebody types or moves it. */
+  readonly on?: boolean;
   /** Set when it cannot be chosen now. The reason stands at the right. */
   readonly disabled?: string | null | undefined;
   /** It takes something away. It stands last, apart from the others, and is only marked by a key of the person. */
@@ -88,6 +90,9 @@ const orNull = (index: number) => (index < 0 ? null : index);
 
 /** Where the mark is before anybody moved it. `asked`: the person typed words for what is listed. */
 function firstMark(rows: ReadonlyArray<SheetRow>, asked: boolean): number | null {
+  // Enter right after it opened changes nothing then.
+  const chosen = asked ? -1 : rows.findIndex((row) => row.on === true);
+  if (chosen >= 0) return chosen;
   const harmless = rows.findIndex(isHarmless);
   if (harmless >= 0) return harmless;
   return orNull(rows.findIndex((row) => !row.gap && (asked || !row.danger)));
@@ -104,7 +109,9 @@ export function followPick(
 ): PickState {
   const { mark, key, top } = state;
   if (rows.length === 0) return key === undefined ? state : { ...state, key: undefined };
-  if (key === undefined || mark === null) {
+  // Nobody moved it, so it goes along when another one is chosen.
+  const isStray = !asked && state.moved !== true && rows[mark ?? -1]?.on !== true;
+  if (key === undefined || mark === null || (isStray && rows.some((row) => row.on === true))) {
     const first = firstMark(rows, asked);
     return { ...state, mark: first, key: first === null ? undefined : rows[first]!.key };
   }
@@ -120,9 +127,11 @@ export function followPick(
   if (rows[mark]?.key === key) return state;
   const found = rows.findIndex((row) => row.key === key);
   if (found >= 0) return { ...state, mark: found, top: Math.max(0, top + found - mark) };
+  // Next to a row that went away nobody has chosen one. What is chosen already changes nothing.
+  const hasChosen = !asked && rows.some((row) => row.on === true);
   for (let far = 0; far < rows.length + mark; far += 1)
     for (const index of [mark - far, mark + far])
-      if (isHarmless(rows[index]))
+      if (hasChosen ? rows[index]?.on === true : isHarmless(rows[index]))
         return { ...state, mark: index, key: rows[index]!.key, gone: state.gone ?? key };
   return { ...state, mark: null, key: undefined };
 }
@@ -206,7 +215,7 @@ export function drawRows(
     const wanted = INDENT + spansWidth(before) + measure(row.title) + 2;
     const rightRoom = Math.min(cells, Math.max(Math.min(cells, 5), width - 1 - wanted));
     const edge = width - 1 - (cells > 0 ? rightRoom + 1 : 0);
-    const style: Style = off ? QUIET : row.bold || marked ? { bold: true } : {};
+    const style: Style = off ? QUIET : row.bold || row.on || marked ? { bold: true } : {};
     const title = row.path ? shortenPath(row.title, edge - INDENT - spansWidth(before)) : row.title;
     const spans: Array<Span> = [...before, { text: title, style }];
     if (row.note) spans.push({ text: `  ${row.note}`, style: QUIET });

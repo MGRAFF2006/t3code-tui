@@ -24,6 +24,7 @@ import * as DateTime from "effect/DateTime";
 import * as Atom from "effect/reactivity/Atom";
 import { act, type Asker } from "../../ask.ts";
 import { commandResult, done, failure } from "../../errors.ts";
+import { withPlaces } from "../../list-order.ts";
 import { createSignal, keep, keepRows } from "../../signal.ts";
 import type { Result, ThreadRef } from "../../types.ts";
 import { createGroups, type GroupArea } from "./groups.ts";
@@ -116,7 +117,7 @@ export function createManage(
     if (thread === null) return failure(GONE);
     const now = new Date().toISOString();
     const section = thread.pinnedAt != null ? "pinned" : "active";
-    const threads = registry.get(threadShells.navigationThreadShellsAtom);
+    const threads = withPlaces(registry.get(threadShells.navigationThreadShellsAtom));
     const ordered = getThreadListOrderedSection({ threads, section, now });
     const assignments = createThreadMovePlanner({
       allThreads: threads,
@@ -309,7 +310,7 @@ export function createManage(
       const thread = shellOf(member);
       if (!thread?.group) return failure("This thread is in no group any more.");
       const { id } = thread.group;
-      const threads = registry.get(threadShells.navigationThreadShellsAtom);
+      const threads = withPlaces(registry.get(threadShells.navigationThreadShellsAtom));
       const members = getThreadListOrderedSection({
         threads,
         section: thread.pinnedAt != null ? "pinned" : "active",

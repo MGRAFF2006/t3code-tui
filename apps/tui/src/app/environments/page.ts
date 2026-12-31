@@ -86,7 +86,7 @@ export function createEnvironments(
     key: "environments",
     list: machines,
     machine: marked,
-    title: () => ({ text: "Environments" }),
+    title: () => ({ text: "Machines" }),
     places: () => ["environments", "read"],
     marked: () => (marked() ? ["machine"] : []),
     hints: () => [

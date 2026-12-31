@@ -95,7 +95,7 @@ function cannotShare(
           run: () => openSetting(app, `machine:${ref.environmentId}`, "guestSharingEnabled"),
         }
       : missing === "connect"
-        ? { label: "Open the environments", run: () => app.table.run("page.environments") }
+        ? { label: "Open the machines", run: () => app.table.run("page.environments") }
         : missing === "waiting messages"
           ? { label: "Go to the guest's message", run: () => app.openThread(ref) }
           : null;

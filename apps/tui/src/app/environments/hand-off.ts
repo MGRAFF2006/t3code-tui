@@ -73,12 +73,12 @@ async function openHandOff(app: App, row: ThreadRow): Promise<void> {
   const { targets } = found;
   app.open({
     kind: "pick",
-    title: "Continue on which environment?",
+    title: "Continue on which machine?",
     placeholder: "Type to filter",
     enter: "continue there",
     empty:
       targets.length === 0
-        ? "This machine is linked to no other one. ^K “Environments”, then m, links it."
+        ? "This machine is linked to no other one. ^K “Machines”, then m, links it."
         : "No machine matches.",
     rows: (query) =>
       targets
@@ -100,8 +100,8 @@ export const handOffActions: ReadonlyArray<Action> = needing(
   [
     {
       id: "thread.handOff",
-      name: "Continue on another environment",
-      terms: ["machine", "move", "hand off", "elsewhere"],
+      name: "Continue on another machine",
+      terms: ["another environment", "machine", "move", "hand off", "elsewhere"],
       on: "thread",
       when: (app) => {
         const row = app.target();

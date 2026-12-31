@@ -258,6 +258,7 @@ clever, and hard to explain.
 
 - Space runs out in this order: margins, diff beside the text, thread list, project column, model name, hints from the right.
   The box grows to a third of the height, then scrolls. Below 40x10 the screen only says how much room it needs.
+- The width of the list does not depend on whether a thread is open. The empty pane says the marked title in full.
 - In the list `+` and `-` change its width and `w` hides or shows it. Hiding it puts the keys into the page beside it. When
   hidden, `Esc` still reaches it full screen.
 - The newest line sits directly above the box, also in a short thread. While you read further up nothing moves.

@@ -1,4 +1,5 @@
 /** The sheets that are open: at most two, the upper one has the keys. */
+import { asAnswer } from "../../origin.ts";
 import type { TerminalEvent } from "../../term/types.ts";
 import type { Hint } from "../../ui/blocks/bars.ts";
 import {
@@ -36,8 +37,8 @@ export interface OpenSheet {
   waits: boolean;
   /** When it was last looked at the rows were still those for the words before. */
   loose: boolean;
-  /** Enter came before the rows for this text. */
-  enterFor: string | null;
+  /** Enter came before the rows for this text. Until then the keys behind it wait too. */
+  enterFor: { readonly text: string; readonly until: number; readonly run: () => void } | null;
 }
 
 const PAGE = 8;
@@ -114,6 +115,8 @@ export interface SheetHost {
   /** Whether it was not left meanwhile. */
   readonly isOpen: (open: OpenSheet) => boolean;
   readonly redraw: () => void;
+  /** Until when what is typed behind an Enter that waits is kept back. */
+  readonly patience: () => number;
   readonly copy: (text: string) => void;
 }
 
@@ -164,7 +167,11 @@ function submit(open: OpenSheet, host: SheetHost): void {
     const text = textOf(open);
     // What stands there is still for the words before. The first row for these is what they mean.
     if (sheet.kind === "pick" && text !== "" && !open.pick.moved && sheet.waits?.(text)) {
-      open.enterFor = text;
+      open.enterFor = {
+        text,
+        until: host.patience(),
+        run: asAnswer(() => submit(open, host)),
+      };
       return;
     }
     const { mark, key } = open.pick;
@@ -203,17 +210,17 @@ function submit(open: OpenSheet, host: SheetHost): void {
 }
 
 /** Enter waited for the rows of this text, and they are there. Called before each frame. */
-export function enterIfDue(open: OpenSheet, host: SheetHost): void {
+export function enterIfDue(open: OpenSheet): void {
   const { sheet, enterFor } = open;
   if (enterFor === null || sheet.kind !== "pick") return;
-  if (enterFor !== textOf(open)) open.enterFor = null;
+  if (enterFor.text !== textOf(open)) open.enterFor = null;
   else {
     markedRows(open);
-    if (sheet.waits?.(enterFor)) return;
+    if (sheet.waits?.(enterFor.text)) return;
     open.enterFor = null;
     // Nobody has seen these rows, but the first one is what was asked for.
     open.pick = { ...open.pick, key: undefined };
-    queueMicrotask(() => submit(open, host));
+    queueMicrotask(enterFor.run);
   }
 }
 
@@ -259,7 +266,8 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       else {
         row.run();
         open.line = createLine();
-        open.pick = PICK_START;
+        // On the row that is chosen now, so that Enter leaves it at that.
+        open.pick = { ...PICK_START, key: row.key, moved: true };
       }
       return true;
     }

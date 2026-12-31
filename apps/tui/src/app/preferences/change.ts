@@ -79,7 +79,7 @@ export function changeSetting(app: App, setting: Setting): void {
         rows: (query) =>
           labelled
             .filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()))
-            .map(({ label, note, on, run }) => ({ key: label, title: label, note, bold: on, run })),
+            .map(({ label, note, on, run }) => ({ key: label, title: label, note, on, run })),
       });
   }
 }

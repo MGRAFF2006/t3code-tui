@@ -77,7 +77,7 @@ function pick(
           key,
           before: [{ text: padded(on ? SYMBOLS.done : "", 2), style: { bold: true } }],
           title: label,
-          bold: on,
+          on: on,
           note,
           disabled,
           run: set,

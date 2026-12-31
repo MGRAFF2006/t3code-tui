@@ -15,7 +15,7 @@ const accountRows = (
     key: name,
     title: name,
     note: name === now ? "now" : undefined,
-    bold: name === now,
+    on: name === now,
     run: () => take(name),
   })),
   ...broken.map((name) => ({
@@ -48,7 +48,7 @@ export function pickAccount(desk: Desk, host: ForgeHost): void {
             key: "",
             title: `as ${program} has it`,
             note: host.active === null ? undefined : `${host.active} now`,
-            bold: host.chosen === null,
+            on: host.chosen === null,
             run: () => set(null),
           },
           ...accountRows(desk, host, host.chosen, set),

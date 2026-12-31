@@ -131,6 +131,27 @@ const WIDTHS: Readonly<Record<ListColumn, number | null>> = {
   age: null,
 };
 
+/** What stands beside the longest title and the longest project: mark, symbol, state, age and the gaps. */
+const ELSE = 30;
+const longest = new WeakMap<
+  Overview["threads"],
+  { readonly title: number; readonly place: number }
+>();
+/** So wide that no project is cut while there is room for it behind the titles. */
+function placeWidth(overview: Overview, room: number): number {
+  const { threads } = overview;
+  let most = longest.get(threads);
+  if (most === undefined) {
+    const open = threads.filter(({ shelf }) => shelf === "active");
+    most = {
+      title: Math.max(0, ...open.map(({ title }) => measure(title))),
+      place: Math.max(0, ...open.map((row) => measure(placeOf(row)))),
+    };
+    longest.set(threads, most);
+  }
+  return Math.max(PROJECT_AND_HOST, Math.min(most.place, room - most.title));
+}
+
 export const threadColumns = (
   overview: Overview,
   width: number,
@@ -140,12 +161,15 @@ export const threadColumns = (
   return columnsOf(look, hosts).map((column) => {
     const cells =
       column === "project" && hosts && look.listColumns.includes("machine")
-        ? PROJECT_AND_HOST
+        ? placeWidth(overview, width - ELSE)
         : WIDTHS[column];
     if (cells === null) return {};
     return { width: cells, ...(column === "state" && width >= ALONE_FROM && { stays: true }) };
   });
 };
+
+const placeOf = ({ projectTitle, hostLabel }: ThreadRow) =>
+  `${projectTitle || "No project"} @${hostLabel}`;
 
 const TICK: Span = { text: "+", style: { ink: "accent", bold: true } };
 
@@ -183,10 +207,7 @@ function toRow(
   const project = row.projectTitle || "No project";
   const words: Readonly<Record<ListColumn, () => Span>> = {
     state: () => inked(state.words, state.ink),
-    project: () =>
-      quiet(
-        hosts && look.listColumns.includes("machine") ? `${project} @${row.hostLabel}` : project,
-      ),
+    project: () => quiet(hosts && look.listColumns.includes("machine") ? placeOf(row) : project),
     machine: () => quiet(row.hostLabel),
     branch: () => quiet(row.branch ?? ""),
     pull: () => quiet(row.pullRequest ? `#${row.pullRequest.number} ${row.pullRequest.state}` : ""),

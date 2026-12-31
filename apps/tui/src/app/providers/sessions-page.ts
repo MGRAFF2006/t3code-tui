@@ -87,7 +87,7 @@ function createSessionsPage(app: App, agent: Agent, start: Project): SessionsPag
             .map((each) => ({
               key: each.id,
               title: each.title,
-              bold: each.id === project.id,
+              on: each.id === project.id,
               run: () => go(each),
             })),
       }),

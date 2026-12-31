@@ -157,6 +157,8 @@ export interface ThreadRow extends ManagedRow {
   readonly cutOff: boolean;
   /** Its first message still waits on this computer, so its machine knows nothing of it. `failed` when that refused it. */
   readonly unsent: boolean;
+  /** A message for it waits on this computer. */
+  readonly waitsHere?: boolean;
   /** A finished plan waits for the person ("Plan Ready"). */
   readonly planReady: boolean;
   /** Finished or failed since the person last looked. */

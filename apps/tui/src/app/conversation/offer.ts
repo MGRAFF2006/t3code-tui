@@ -194,7 +194,7 @@ async function acceptMove(desk: Desk, offer: Extract<Offer, { kind: "move" }>): 
     title: "Go on at which machine?",
     placeholder: "Type to filter",
     enter: "move it there",
-    empty: "This machine is linked to no other one. ^K “Environments”, then m, links it.",
+    empty: "This machine is linked to no other one. ^K “Machines”, then m, links it.",
     rows: (query) =>
       matching(targets, query, ({ label }) => [label]).map((target) => ({
         key: target.environmentId,

@@ -220,7 +220,7 @@ export function pickSource(
               { text: choice.on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } },
             ],
             title: choice.label,
-            bold: choice.on,
+            on: choice.on,
             note: choice.note,
             right: choice.right,
             disabled: choice.disabled,

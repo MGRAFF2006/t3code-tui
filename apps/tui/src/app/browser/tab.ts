@@ -101,7 +101,7 @@ export const pickZoom = (app: App, previews: Previews, tab: PreviewTab): void =>
       ZOOMS.filter((zoom) => percent(zoom).startsWith(query.trim())).map((zoom) => ({
         key: String(zoom),
         title: percent(zoom),
-        bold: zoom === tab.zoom,
+        on: zoom === tab.zoom,
         run: () =>
           void app.act(() => previews.zoom(tab.id, zoom), {
             say: `Zoom ${percent(zoom)}. ^Z undoes`,

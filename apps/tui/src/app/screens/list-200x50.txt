@@ -23,7 +23,7 @@
                                                         │
                                                         │
                                                         │
-                                                        │                    Enter opens the marked thread
+                                                        │                    Enter opens “Add keyboard control for penalties”
                                                         │                    ^N    starts a new one
                                                         │                    ^K    finds threads and commands
                                                         │
@@ -74,7 +74,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjjjjjjjjhhhhhhjjjhd
                                                         d
                                                         d
                                                         d
-                                                        d                    aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                                        d                    aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d                    aabbbbbbbbbbbbbbbbbbbb
                                                         d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                                         d

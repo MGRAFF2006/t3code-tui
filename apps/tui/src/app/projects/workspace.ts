@@ -58,7 +58,7 @@ export function openMove(app: App, row: ThreadRow): void {
           key,
           before: [{ text: padded(on ? SYMBOLS.done : "", 2), style: { bold: true } }],
           title: label,
-          bold: on,
+          on: on,
           note,
           disabled: on ? "it is here" : null,
           run: set,

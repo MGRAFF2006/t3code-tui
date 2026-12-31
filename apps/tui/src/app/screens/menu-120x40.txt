@@ -5,7 +5,7 @@
  ▾ Pinned 1                               │
    Größere Anzeige für 日本語 names…   1h │
                                           │
- ▾ Active 8                               │   Enter opens the marked thread
+ ▾ Active 8                               │   Enter opens “Größere Anzeige für 日本語 names 🥋”
  ! Add keyboard control for penalti…  11m │   ^N    starts a new one
  ? Which date format for the traini…  19m │   ^K    finds threads and commands
  ○ Watch the restore run               5m │
@@ -30,7 +30,7 @@
                                           │   Copy the command that opens it in another terminal
                                           │   Share with guest
                                           │   Change where this thread works
-                                          │   Continue on another environment
+                                          │   Continue on another machine
                                           │   Move up                      It is the first here that is pinned already.
                                           │   Move down                     It is the last here that is pinned already.
                                           │   Move to the top              It is the first here that is pinned already.
@@ -46,7 +46,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbb                               d
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
                                           d
- bbbbbbbbbb                               d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+ bbbbbbbbbb                               d   aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aabbbbbbbbbbbbbbbbbbbb
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  f bbbbbbbbbbbbbbbbbbbbb               bb d

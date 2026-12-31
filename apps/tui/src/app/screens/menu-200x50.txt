@@ -10,7 +10,7 @@
  ? Which date format for the trai…  judo-club-site  19m │
  ○ Watch the restore run            homelab          5m │
  ○ Nightly backup check fails on…   homelab         43m │
- ✓ Golden score timer drifts afte…  scoreboard      30m │                    Enter opens the marked thread
+ ✓ Golden score timer drifts afte…  scoreboard      30m │                    Enter opens “Größere Anzeige für 日本語 names 🥋”
  ○ Plan the switch to ZFS mirrors   homelab          2d │                    ^N    starts a new one
    Move member list to server ren…  judo-club-site   2h │                    ^K    finds threads and commands
  ○ Refactor the alert rules         homelab          1d │
@@ -40,7 +40,7 @@
                                                         │                    Copy the command that opens it in another terminal
                                                         │                    Share with guest
                                                         │                    Change where this thread works
-                                                        │                    Continue on another environment
+                                                        │                    Continue on another machine
                                                         │                    Move up                                                     It is the first here that is pinned already.
                                                         │                    Move down                                                    It is the last here that is pinned already.
                                                         │                    Move to the top                                             It is the first here that is pinned already.
@@ -61,7 +61,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbb  bbb d
  f bbbbbbbbbbbbbbbbbbbbb            bbbbbbb          bb d
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb         bbb d
- g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+ g aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d                    aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bbbbbbb          bb d                    aabbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbbbbbb   bb d                    aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
  f bbbbbbbbbbbbbbbbbbbbbbbb         bbbbbbb          bb d

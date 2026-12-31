@@ -38,6 +38,9 @@ import { NAME } from "../../name.ts";
 const SECOND = 1_000;
 const MINUTE = 60_000;
 
+/** Rows from another machine can take longer. Whoever types on after that takes the Enter back. */
+const ENTER_MS = 1_000;
+
 export interface AppOptions {
   readonly terminal: Terminal;
   readonly renderer: OwnRenderer;
@@ -301,11 +304,15 @@ export function createApp(options: AppOptions): RunningApp {
     },
   };
   const list = createThreadList(app);
-  const nothing = createNothing(app);
+  const nothing = createNothing(app, () => list.enters());
   const acting = createActing({ app, undo, feedback, visitNow, mark: (key) => list.mark(key) });
 
   const frames = createAfterFrame({
     isFree: app.isFree,
+    isEntering: () => {
+      const entering = sheets().at(-1)?.enterFor ?? null;
+      return entering !== null && clock.now() < entering.until;
+    },
     isSaying: () => feedback.notice() !== null,
     say: (text, offer) => (offer ? feedback.show({ text, kind: "said", ...offer }) : app.say(text)),
     page: active,
@@ -337,6 +344,10 @@ export function createApp(options: AppOptions): RunningApp {
   });
   const host: RouteHost = {
     app,
+    patience: () => {
+      clock.later(ENTER_MS, redraw);
+      return clock.now() + ENTER_MS;
+    },
     feedback,
     words,
     opened: createOpened({
@@ -432,7 +443,7 @@ export function createApp(options: AppOptions): RunningApp {
     // What a form was about can be gone, such as a machine that another window removed.
     const form = sheets().at(-1);
     if (form?.sheet.kind === "form" && rowsOf(form).length === 0) host.cancel(form);
-    else if (form) enterIfDue(form, host);
+    else if (form) enterIfDue(form);
     const inList = stack.focus() === "list";
     const front = stack.front();
     // What came by itself hides again where there is no room for both.

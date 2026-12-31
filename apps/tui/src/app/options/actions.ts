@@ -55,7 +55,7 @@ function rowsOf(source: OptionSource, query: string): ReadonlyArray<PickRow> {
       { text: value.on ? `${SYMBOLS.done} ` : "  ", style: { bold: true } },
     ],
     title: value.label,
-    bold: value.on,
+    on: value.on,
     note: value.note,
     disabled: value.disabled ?? null,
     run: value.set,

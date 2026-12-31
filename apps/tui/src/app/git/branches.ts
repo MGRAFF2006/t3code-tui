@@ -51,7 +51,7 @@ export function pickBranch(
       const rows = branches.map((branch): PickRow => ({
         key: branch.name,
         title: branch.name,
-        bold: branch.name === input.current,
+        on: branch.name === input.current,
         note: [
           branch.name === input.current ? "you are here" : "",
           branch.isDefault ? "the main branch" : "",

@@ -16,7 +16,6 @@ import {
 } from "@t3tools/client-runtime/state/thread-list";
 import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/thread-list";
 import { computeThreadMoveAvailability } from "@t3tools/client-runtime/state/thread-order";
-import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
   hasUnseenRunFailure,
   isThreadWokeUnseen,
@@ -40,6 +39,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type { ListedAtom } from "./areas/settled/live.ts";
 import { shownPullRequest } from "./areas/pulls/rows.ts";
 import type { OutboxEntry } from "./outbox.ts";
+import { changedAt, observeReturns, returnedAtom, withPlaces } from "./list-order.ts";
 import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
@@ -253,8 +253,11 @@ export function createOverviewAtom(input: {
       projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
     );
     const terminals = get(runningTerminalsAtom);
+    get(returnedAtom);
+    const order = observeReturns(get(atoms.threadShells.navigationThreadShellsAtom));
     const list = partitionThreadList({
       threads: get(atoms.threadShells.navigationThreadShellsAtom),
+      ...order,
       now,
       delegatedUnderParent: get(atoms.threadShells.delegatedUnderParentAtom),
       sortSections,
@@ -266,17 +269,22 @@ export function createOverviewAtom(input: {
       hosts.flatMap(({ environmentId, phase }) => (phase === "connected" ? [environmentId] : [])),
     );
     const shells = get(atoms.threadShells.navigationThreadShellsAtom);
+    const inOrder = withPlaces(shells);
     const moves = new Map(
       (["pinned", "active"] as const).flatMap((section) => [
         ...computeThreadMoveAvailability({
-          allThreads: shells,
-          ordered: getThreadListOrderedSection({ threads: shells, section, now }),
+          allThreads: inOrder,
+          ordered: getThreadListOrderedSection({ threads: inOrder, section, now }),
           section,
           reorderableEnvironmentIds: reorderable,
         }),
       ]),
     );
     const addresses = new Map(hosts.map(({ environmentId, web }) => [environmentId, web ?? null]));
+
+    const outbox = new Set(
+      get(input.unsentAtom).map(({ environmentId, threadId }) => `${environmentId}:${threadId}`),
+    );
 
     const row = (
       thread: EnvironmentThreadShell,
@@ -327,6 +335,7 @@ export function createOverviewAtom(input: {
           thread.source.activeRunId === null &&
           (thread.source.activityRunStatus ?? null) === null,
         unsent: false,
+        ...(outbox.has(key) && { waitsHere: true }),
         // The other clients keep this rule in their apps; client-runtime only has the shell field.
         planReady:
           status === "ready" &&
@@ -352,7 +361,7 @@ export function createOverviewAtom(input: {
         ),
         createdAt: time(thread.createdAt) ?? 0,
         pullRequest: shownPullRequest(thread.source.pullRequests),
-        updatedAt: time(resolveThreadActivityTimestamp(thread)) ?? 0,
+        updatedAt: changedAt(thread),
         usedAt: threadRecentUse(threadSearchRecency(thread)),
         runningSince:
           status === "working" || status === "preparing"

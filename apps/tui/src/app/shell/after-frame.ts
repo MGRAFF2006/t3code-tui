@@ -21,6 +21,8 @@ export interface AfterFrame {
 export function createAfterFrame(host: {
   /** No sheet is open. */
   readonly isFree: () => boolean;
+  /** Enter waits for the rows of its words, so what comes behind it is for the place it leads to. */
+  readonly isEntering: () => boolean;
   /** Something is said in the bottom row. */
   readonly isSaying: () => boolean;
   readonly say: (text: string, offer?: Offer | undefined) => void;
@@ -40,6 +42,12 @@ export function createAfterFrame(host: {
     const line = host.isFree() ? page.line?.() : null;
     const isFilter = line?.focused === true && !line.state.options.multiline;
     const isEnter = event.type === "key" && event.key === "enter";
+    const isEscape = event.type === "key" && event.key === "escape";
+    if (host.isEntering() && !isEscape) {
+      held = [...held, event];
+      return;
+    }
+    if (isEscape) held = [];
     if (held.length > 0 || (isEnter && isFilter && isTyped && page.moves?.enter)) {
       held = [...held, event];
       return;

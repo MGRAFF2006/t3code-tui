@@ -155,7 +155,7 @@ function openIcon(app: App, { environmentId, label, icon }: Machine): void {
   const row = (key: string, title: string, to: MachineIcon | null): PickRow => ({
     key,
     title,
-    ...(to === chosen && { right: "now" }),
+    ...(to === chosen && { on: true, right: "now" }),
     run: () =>
       void app.act(() => app.client.setMachineIcon(environmentId, to), {
         say: `The apps show ${label} as ${iconName(to ?? own)}. ^Z undoes`,

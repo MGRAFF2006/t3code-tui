@@ -254,7 +254,7 @@ export function createSettingsPage(
               key: each.key,
               title: each.name,
               note: each.note,
-              bold: each.key === now,
+              on: each.key === now,
               run: () => show(each.key),
             })),
       });

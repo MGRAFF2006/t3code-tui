@@ -18,7 +18,7 @@
                                           │
                                           │
                                           │
-                                          │   Enter opens the marked thread
+                                          │   Enter opens “Which date format for the training calendar?”
                                           │   ^N    starts a new one
                                           │   ^K    finds threads and commands
                                           │
@@ -59,7 +59,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhd
                                           d
                                           d
                                           d
-                                          d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          d   aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d   aabbbbbbbbbbbbbbbbbbbb
                                           d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d

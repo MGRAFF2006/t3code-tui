@@ -88,7 +88,7 @@ export function pickPlace(
           return {
             key: place.id,
             title: goesUp(place, "to text"),
-            bold: place.id === now,
+            on: place.id === now,
             note: [
               place.costs && place.ready ? "on the account of your key" : "",
               place.ready || !canDownload ? "" : "after a download",

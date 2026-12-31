@@ -61,7 +61,7 @@ export function openViews<Search>(
     if (problem === null) app.say(words);
     else app.fail(problem);
   };
-  const tick = (on: boolean) => (on ? icon("done") : undefined);
+  const tick = (on: boolean) => ({ on, icon: on ? icon("done") : undefined });
   const isNow = (search: Search, project: string | null) =>
     alike(search, now.search) && project === now.project;
 
@@ -106,14 +106,14 @@ export function openViews<Search>(
   const rows: ReadonlyArray<PickRow & { readonly terms?: string }> = [
     ...saved.map((view) => ({
       key: `saved:${view.name}`,
-      icon: tick(isNow(view.search, view.project)),
+      ...tick(isNow(view.search, view.project)),
       title: view.name,
       right: "saved",
       run: () => show(view),
     })),
     ...views.fixed.map(({ name, search }) => ({
       key: `fixed:${name}`,
-      icon: tick(isNow(search, null)),
+      ...tick(isNow(search, null)),
       title: name,
       run: () => show({ search, project: null }),
     })),
@@ -125,7 +125,7 @@ export function openViews<Search>(
     ...(projects.length > 1 || now.project !== null
       ? [null, ...projects].map((project) => ({
           key: `project:${project ?? ""}`,
-          icon: tick(project === now.project),
+          ...tick(project === now.project),
           title: project === null ? "All projects" : `Only ${project}`,
           right: "project",
           run: () => show({ search: now.search, project }),

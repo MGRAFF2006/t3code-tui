@@ -54,7 +54,8 @@ const AWAY = state("offline", "Offline", "quiet");
 export function stateOf(row: ThreadRow, overview: Overview): ThreadState {
   // It is only here, so it says the same whether its machine is there or not.
   if (row.unsent) return row.status === "failed" ? REFUSED : UNSENT;
-  if (isAway(overview, row)) return AWAY;
+  if (isAway(overview, row))
+    return row.waitsHere === true && row.shelf !== "settled" ? UNSENT : AWAY;
   // What is put away asks for nothing, also when nobody looked at how it ended.
   if (row.shelf === "settled") return READ;
   // The list kept from the last run does not know what was read since, here or in another app.

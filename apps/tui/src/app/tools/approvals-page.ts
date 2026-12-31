@@ -127,7 +127,7 @@ export function createApprovalsPage(app: App, start: Host): ApprovalsPage {
             .map((each) => ({
               key: each.environmentId,
               title: each.label,
-              bold: each.environmentId === host.environmentId,
+              on: each.environmentId === host.environmentId,
               run: () => {
                 host = each;
                 app.redraw();

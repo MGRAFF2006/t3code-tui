@@ -95,7 +95,7 @@ function form(app: App, { environmentId, label }: Host): void {
           .filter(({ id, name }) =>
             `${name} ${id}`.toLowerCase().includes(query.trim().toLowerCase()),
           )
-          .map(({ id, name }) => ({ key: id, title: name, bold: id === now, run: () => take(id) })),
+          .map(({ id, name }) => ({ key: id, title: name, on: id === now, run: () => take(id) })),
     });
   const changeAloud = (next: {
     readonly model?: string | null;

@@ -170,7 +170,7 @@ export function createEarlierPage(app: App, start: Host): EarlierPage {
             .map((each) => ({
               key: each.environmentId,
               title: each.label,
-              bold: each.environmentId === host.environmentId,
+              on: each.environmentId === host.environmentId,
               run: () => {
                 host = each;
                 folders = [];

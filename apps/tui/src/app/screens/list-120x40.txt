@@ -18,7 +18,7 @@
    Working, nothing known of laptop       │
                                           │
  ▸ Snoozed 1   ▸ Settled 61               │
-                                          │   Enter opens the marked thread
+                                          │   Enter opens “Add keyboard control for penalties”
                                           │   ^N    starts a new one
                                           │   ^K    finds threads and commands
                                           │
@@ -59,7 +59,7 @@ fghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhjjjhd
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb       d
                                           d
  bbbbbbbbbbb   bbbbbbbbbbbb               d
-                                          d   aaaaabbbbbbbbbbbbbbbbbbbbbbbb
+                                          d   aaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d   aabbbbbbbbbbbbbbbbbbbb
                                           d   aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
                                           d

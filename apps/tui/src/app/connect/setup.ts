@@ -211,7 +211,7 @@ export const connectCommands = (app: App): ReadonlyArray<Action> => [
     terms: ["hide", "not connected", "machine"],
     run: () => {
       leaveOut(app, name, true);
-      app.say(`${name} is not named in the list any more. “Environments” brings it back.`);
+      app.say(`${name} is not named in the list any more. “Machines” brings it back.`);
     },
   })),
 ];

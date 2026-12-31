@@ -86,12 +86,12 @@ function pickModel(
       return [
         ...(none === null
           ? []
-          : [{ key: "none", title: none, bold: value === null, run: () => set(null) }]),
+          : [{ key: "none", title: none, on: value === null, run: () => set(null) }]),
         ...models.get().map(({ selection, label: title, providerLabel, unavailable }) => ({
           key: `${selection.instanceId}:${selection.model}`,
           title,
           note: providerLabel,
-          bold: isNow(selection),
+          on: isNow(selection),
           disabled: unavailable,
           run: () => set(selection),
         })),
@@ -99,7 +99,7 @@ function pickModel(
           key: `${selection.instanceId}:${selection.model}`,
           title,
           note: service,
-          bold: isNow(selection),
+          on: isNow(selection),
           run: () => set(selection),
         })),
         ...services.problems.map((problem) => ({
