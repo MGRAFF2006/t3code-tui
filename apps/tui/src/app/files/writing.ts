@@ -116,7 +116,7 @@ export function createComments(app: App, draft: Draft, path: string): FileCommen
       begun.delete(keyOf(now));
       subject = null;
       app.say(
-        now.instead ? "Changed." : "It goes with your next message. Here you can write more.",
+        now.instead ? "Changed." : "It goes with your next message. i writes another comment.",
       );
       return true;
     },
