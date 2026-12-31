@@ -69,7 +69,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const reader = createReader(() => {
     history.load();
     redraw();
-  });
+  }, clock.now);
   const history = createHistory(app, handle, () => reader);
   const visits = createVisits({
     client,

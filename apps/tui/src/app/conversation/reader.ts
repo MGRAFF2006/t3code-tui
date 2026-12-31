@@ -33,6 +33,10 @@ export interface PlacedPicture {
 
 export interface Reader {
   readonly marked: () => Item | null;
+  /** The message that was marked has just left the queue by itself, so a key that is pressed now was meant for it. */
+  readonly slipped: () => boolean;
+  /** Somebody has seen it, or takes this one out of the queue here and knows where the bar goes. */
+  readonly expects: (key: string | null) => void;
   readonly step: (by: 1 | -1) => void;
   readonly turn: (by: 1 | -1) => void;
   readonly edge: (to: "start" | "end") => void;
@@ -72,6 +76,8 @@ export interface Reader {
 }
 
 const KEEPS_ABOVE = 2;
+/** As long as Enter still belongs to what was there before a request. */
+const SLIPPED_MS = 1_000;
 
 /** The bar is on it to send, change or remove it, so the view goes along with it. */
 const canGo = (kind: string) => kind === "queued" || kind === "unconfirmed";
@@ -83,7 +89,9 @@ const isAfterword = (item: Item) =>
   item.kind === "new" ||
   (item.kind === "entry" && (item.entry.kind === "tasks" || item.entry.kind === "notice"));
 
-export function createReader(changed: () => void): Reader {
+export function createReader(changed: () => void, now: () => number): Reader {
+  let expected: string | null = null;
+  let slippedAt = -Infinity;
   let state: ReadingState = AT_END;
   let all: Measured = measureParts([], 80, 1);
   let parts: ReadonlyArray<ItemPart> = [];
@@ -94,6 +102,7 @@ export function createReader(changed: () => void): Reader {
   let whole: string | null = null;
 
   const set = (next: ReadingState) => {
+    if (next.mark !== state.mark) slippedAt = -Infinity;
     state = next;
     changed();
   };
@@ -132,13 +141,13 @@ export function createReader(changed: () => void): Reader {
   };
 
   /** Below the last answer there is often only what it changed or planned. The bar starts on the answer. */
-  const onAnswer = (now: ReadingState): ReadingState => {
-    if (now.mark !== null) return now;
-    let index = markedIndex(now, all);
+  const onAnswer = (from: ReadingState): ReadingState => {
+    if (from.mark !== null) return from;
+    let index = markedIndex(from, all);
     while (index > 0 && isAfterword(parts[index]!.item)) index -= 1;
     const item = parts[index]?.item;
     const isAnswer = item?.kind === "entry" && item.entry.kind === "message";
-    return isAnswer ? { ...now, mark: item.key } : now;
+    return isAnswer ? { ...from, mark: item.key } : from;
   };
 
   const settle = (next: ReadonlyArray<ItemPart>) => {
@@ -149,7 +158,12 @@ export function createReader(changed: () => void): Reader {
       const key = heir(anchor.key, before);
       state = { ...state, anchor: key === null ? null : { key, offset: 0 } };
     }
-    if (mark !== null && partAt(mark) < 0) state = { ...state, mark: heir(mark, before) };
+    if (mark !== null && partAt(mark) < 0) {
+      const gone = before.get(mark);
+      const isQueued = gone?.kind === "entry" && gone.entry.kind === "queued";
+      if (isQueued && mark !== expected) slippedAt = now();
+      state = { ...state, mark: heir(mark, before) };
+    }
     order = parts.map((part) => part.block.key);
   };
 
@@ -224,6 +238,11 @@ export function createReader(changed: () => void): Reader {
   return {
     take: (next) => take(next),
     marked: () => parts[markedIndex(onAnswer(state), all)]?.item ?? null,
+    slipped: () => now() - slippedAt < SLIPPED_MS,
+    expects: (key) => {
+      expected = key;
+      slippedAt = -Infinity;
+    },
     step: (by) => read(step(onAnswer(state), all, by)),
     turn: (by) => set(turnPage(state, all, by)),
     edge: (to) => set(to === "start" ? toStart(state, all) : AT_END),

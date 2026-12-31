@@ -201,3 +201,68 @@ it("marks something in sight when what came in pushed the marked call away", asy
   expect(test.screen.text()).not.toContain("bun test");
   expect(test.screen.text()).toMatch(/▎ {2}Step \d+\./u);
 });
+
+it.each([
+  ["x", /^cancel/u],
+  ["<enter>", /^send now/u],
+])("does nothing with %s when the marked message has just started by itself", async (key, call) => {
+  const waiting = ["First", "Second"].map((text) => entry("queued", "20:52", { text }));
+  const scene = createScene([you, ...waiting], {
+    thread: { running: true, deliveries: ["steer", "queue"] },
+  });
+  const did: Array<string> = [];
+  const client = {
+    ...scene.client,
+    open: (ref: Parameters<typeof scene.client.open>[0]) =>
+      Object.assign(scene.client.open(ref), {
+        cancelQueued: async (id: string) => {
+          did.push(`cancel ${id}`);
+          return { ok: true as const };
+        },
+        sendQueuedNow: async (id: string) => {
+          did.push(`send now ${id}`);
+          return { ok: true as const };
+        },
+      }),
+  };
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(1_500);
+  await test.play("<escape>", "<up>");
+  expect(test.screen.text()).toMatch(/▎❯ First +queued/u);
+  scene.change({}, [
+    you,
+    entry("message", "20:53", { from: "you", text: "First", run: "next" }),
+    waiting[1]!,
+  ]);
+  await test.pass(100);
+  expect(test.screen.text()).toMatch(/▎❯ Second +queued/u);
+  await test.play(key);
+  expect(did).toEqual([]);
+  expect(test.screen.text()).toContain("Nothing was done");
+  await test.play(key);
+  expect(did).toEqual([expect.stringMatching(call)]);
+});
+
+it("removes one waiting message after the other as fast as x is pressed", async () => {
+  const waiting = ["First", "Second"].map((text) => entry("queued", "20:52", { text }));
+  const scene = createScene([you, ...waiting], { thread: { running: true } });
+  const did: Array<string> = [];
+  const client = {
+    ...scene.client,
+    open: (ref: Parameters<typeof scene.client.open>[0]) =>
+      Object.assign(scene.client.open(ref), {
+        cancelQueued: async (id: string) => {
+          did.push(id);
+          scene.change({}, [you, ...waiting.filter(({ key }) => !did.includes(key))]);
+          return { ok: true as const };
+        },
+      }),
+  };
+  const test = createTestApp({ client });
+  await test.play(scene.keys);
+  await test.pass(1_500);
+  await test.play("<escape>", "<up>", "x", "x");
+  await test.pass(100);
+  expect(did).toEqual(waiting.map(({ key }) => key));
+});

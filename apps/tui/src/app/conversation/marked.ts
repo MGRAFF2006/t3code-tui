@@ -18,7 +18,8 @@ const NOTHING: MarkedActs = { enter: null, edit: null, remove: null, copy: null 
  * Its undo never sends it again: the turn could be over by then, and that would start the agent. It goes back to where it
  * was written, with its files, or to what was put aside when something else stands there.
  */
-export function removeQueued({ app, handle, ref }: Desk, entry: EntryOf<"queued">): void {
+export function removeQueued({ app, handle, reader, ref }: Desk, entry: EntryOf<"queued">): void {
+  reader.expects(entry.key);
   let files: ReadonlyArray<{ readonly name: string; readonly bytes: Uint8Array }> = [];
   const remove = async (): Promise<Result> => {
     // Once it is removed nobody has them any more.
@@ -288,5 +289,23 @@ export function actsOf(
       },
     };
   };
-  return { enter: enter(), edit: edit(), remove: remove(), copy: copy() };
+  /** The key was meant for the message that stood under the bar until a moment ago. */
+  const unlessSlipped = <Act extends { readonly run: () => void }>(act: Act | null): Act | null =>
+    act && {
+      ...act,
+      run: () => {
+        if (!desk.reader.slipped()) return act.run();
+        desk.reader.expects(null);
+        app.say(
+          "Nothing was done: the marked message has just left the queue. Again does it.",
+          true,
+        );
+      },
+    };
+  return {
+    enter: unlessSlipped(enter()),
+    edit: unlessSlipped(edit()),
+    remove: unlessSlipped(remove()),
+    copy: copy(),
+  };
 }

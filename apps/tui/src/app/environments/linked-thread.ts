@@ -38,7 +38,7 @@ export function createLinkedThread(app: App, through: EnvironmentId, ref: Thread
   const reader = createReader(() => {
     loadEarlier();
     app.redraw();
-  });
+  }, app.clock.now);
   const opens = createOpens(thread, dataCame);
   const view = createView({
     app,
