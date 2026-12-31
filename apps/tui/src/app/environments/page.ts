@@ -29,9 +29,13 @@ export interface EnvironmentPage extends Page {
   readonly machine: () => Machine | null;
 }
 
-export function createEnvironments(app: App): EnvironmentPage {
+/** `mark`: the machine the bar begins on. */
+export function createEnvironments(
+  app: App,
+  mark: Machine["environmentId"] | null = null,
+): EnvironmentPage {
   const machines = app.client.machines();
-  let state: ListState = LIST_START;
+  let state: ListState = { ...LIST_START, mark };
   let list: Arranged = EMPTY;
   let height = 10;
   const stop = machines.subscribe(() => app.redraw("data"));

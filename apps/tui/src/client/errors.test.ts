@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { errorSentence, nameThreads, hostProblem } from "./errors.ts";
+import { errorSentence, nameThreads, hostProblem, hostSilence } from "./errors.ts";
 
 it("names a thread in T3's refusal by its title and shows no id of any kind", () => {
   const id = "6493a10f-1111-4222-8333-444455556666";
@@ -59,4 +59,31 @@ it("says of a machine that is not there what people call it, without an address"
     said("error", "Remote environment endpoint returned an invalid response from http://nas/."),
   ).toBe("nas answers, but not as T3 Code does.");
   expect(said("error", "The environment session was revoked.")).toContain("no longer accepts");
+});
+
+it("says why a machine may not answer without words for makers", () => {
+  const why = (error: string | null, phase = "reconnecting", more = {}) =>
+    hostSilence("nas", { phase, error, traceId: null, ...more } as never);
+  const at = "http://127.0.0.1:3780/";
+  expect(
+    why(`Failed to fetch remote environment endpoint ${at} (TypeError: fetch failed).`),
+  ).toMatch(/^Nothing answers at its address\./u);
+  expect(why(`Remote environment endpoint ${at} timed out after 10000ms.`)).toMatch(
+    /^Nothing came back in time\./u,
+  );
+  expect(why("nas did not respond during connection setup.")).toMatch(
+    /^Nothing came back in time\./u,
+  );
+  expect(why(`Remote environment endpoint ${at} returned undeclared status 502.`)).toContain(
+    "not as T3 Code does",
+  );
+  const socket = "nas could not establish a WebSocket connection.";
+  expect(why(socket)).toContain("A proxy or a firewall in between");
+  expect(
+    hostProblem("nas", { phase: "reconnecting", error: socket, traceId: null }, undefined),
+  ).toBe("nas answers, but no lasting connection comes up. T3 is trying again.");
+  // Nothing failed, it waits for a person, or it refuses for good.
+  expect(why(null)).toBeNull();
+  expect(why("Approve this device.", "reconnecting", { awaitingApproval: true })).toBeNull();
+  expect(why(socket, "error")).toBeNull();
 });

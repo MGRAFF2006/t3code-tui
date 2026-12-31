@@ -2,11 +2,18 @@
 import * as NodeOS from "node:os";
 import type { Project } from "../../client/types.ts";
 import { addFolder, openAdd } from "../projects/add.ts";
+import { awaited, isWaiting, silence } from "../connect/silent.ts";
 import { type Choice, createChoices } from "../shell/choices.ts";
 import { shortFolder } from "../terminal/list.ts";
 import type { App, Page } from "../types.ts";
 import { createNewThread } from "./page.ts";
 import { scratchProject } from "./project.ts";
+
+const another = (app: App): Choice => ({
+  label: "Another machine",
+  note: "if your work is there",
+  run: () => app.table.run("connect.machine"),
+});
 
 export function createFirstProject(app: App, folder: string | null): Page {
   let stop = () => {};
@@ -25,6 +32,12 @@ export function createFirstProject(app: App, folder: string | null): Page {
   const choices = (): ReadonlyArray<Choice> => {
     const hosts = connected();
     const first = hosts[0];
+    const silent = silence(app);
+    if (silent)
+      return [
+        { label: silent.more, note: "what is known about it", run: silent.look },
+        another(app),
+      ];
     if (!first || app.overview().freshness !== "live") return [];
     const here = hosts.find(({ local }) => local);
     // Everything a person has is no project.
@@ -52,11 +65,7 @@ export function createFirstProject(app: App, folder: string | null): Page {
             (project) => project && goOn(project),
           ),
       },
-      {
-        label: "Another machine",
-        note: "if your work is there",
-        run: () => app.table.run("connect.machine"),
-      },
+      another(app),
     ];
   };
 
@@ -64,11 +73,13 @@ export function createFirstProject(app: App, folder: string | null): Page {
     ...createChoices(app, {
       key: "first-project",
       title: "New thread",
-      heading: () => "Add a project first",
+      heading: () => silence(app)?.heading ?? "Add a project first",
       text: () => {
-        const { hosts, freshness } = app.overview();
+        const { freshness } = app.overview();
+        const silent = silence(app);
+        if (silent) return silent.text;
         if (connected().length === 0)
-          return hosts[0]?.problem ?? `Connecting to ${hosts[0]?.label ?? "your machine"}`;
+          return `Connecting to ${awaited(app)?.label ?? "your machine"}`;
         return freshness === "live"
           ? "A project is a folder on your machine that the agent works in."
           : "Looking for your projects";
@@ -76,6 +87,7 @@ export function createFirstProject(app: App, folder: string | null): Page {
       choices,
     }),
     takesProject: goOn,
+    ticking: () => isWaiting(app),
     close: () => {
       isDone = true;
       stop();

@@ -59,16 +59,16 @@ says what the text will do whenever that is not "send to the agent": `Comment on
   right on every page.
 - **Letters mean the same everywhere:**
 
-| Key | Means | Key | Means |
-| --- | --- | --- | --- |
-| `Enter` | open, change | `n` `p` | next, previous thing that matters |
-| `c` | copy | `f` `^F` | filter rows, find text |
-| `e` | edit | `o` | the same page for something else (source, project, period) |
-| `i` | write here: comment, answer | `v` | tick: file viewed, file in the commit, one of several rows |
-| `m` | all actions for the marked thing | `x` | remove, discard, reset, close |
-| `b` | open in the browser | `r` | rename |
-| `Shift+↑↓` | move a row, or mark several lines | `s` `z` `u` | settle, snooze, unread; threads only |
-| `Shift+N` `Shift+P` | next, previous part of a file | | |
+| Key                 | Means                             | Key         | Means                                                      |
+| ------------------- | --------------------------------- | ----------- | ---------------------------------------------------------- |
+| `Enter`             | open, change                      | `n` `p`     | next, previous thing that matters                          |
+| `c`                 | copy                              | `f` `^F`    | filter rows, find text                                     |
+| `e`                 | edit                              | `o`         | the same page for something else (source, project, period) |
+| `i`                 | write here: comment, answer       | `v`         | tick: file viewed, file in the commit, one of several rows |
+| `m`                 | all actions for the marked thing  | `x`         | remove, discard, reset, close                              |
+| `b`                 | open in the browser               | `r`         | rename                                                     |
+| `Shift+↑↓`          | move a row, or mark several lines | `s` `z` `u` | settle, snooze, unread; threads only                       |
+| `Shift+N` `Shift+P` | next, previous part of a file     |             |                                                            |
 
 - `m` opens a pick with every action for the marked row or block, each with its key. With ticked rows it acts on all of
   them and says how many. An action that cannot run now stays visible, dim, with the reason.
@@ -268,30 +268,30 @@ both have a word on the same thing, the foot of each names the other.
 
 All of these belong to this terminal. The first value is the usual one.
 
-| Group and name | Values | Decided |
-| --- | --- | --- |
-| **Conversation:** Enter in the box | sends, new line | With "new line" `^S` sends, always. Putting a draft aside and the other of queue and steer are then in `^K`. Sheets and one-line fields keep Enter. |
-| Open a thread at | the end, my last message | Only when nothing is new. News always wins. |
-| Tool calls | all, only failed, none | A group that hides some says how many. What runs or waits for you is always shown. `a` still opens all. |
-| Background updates | shown, folded | |
-| Formulas | as written, in Unicode | Only if the whole formula can be drawn, otherwise as written. `c` copies the source. |
-| **List:** Columns | ticks: state, project, machine, branch, pull request, model, age | Symbol and title always stay. Too narrow, they still go from the left. The pull request is the one T3's own apps show for the thread, not always the newest link, so that both say the same. |
-| Order | last change, age | "By hand" is no value: by last change `Shift+↑↓` moves a thread. By age it does not, because a place by hand means nothing in an order by age; the key says so and names this setting. Pinned ones keep their own order in both. |
-| Parts | working apart, none, by project | One setting for both. Apart is the usual form, as in T3's own apps. |
-| Hidden tags | ticks | They leave the list for a fold, `▸ Hidden by tags 4`. One that needs you is shown all the same. |
-| **Look:** Colours | from the terminal, ours, a T3 theme | See Themes. |
-| Quiet text | normal, stronger | The desktop's contrast. |
-| Clock | 24 hours, 12 hours | |
-| Width of the text | 108 columns, all there is | |
-| Limits show | what is used, what is left | |
-| **Pages:** Links to pull requests | here, in the browser | Links to files always open here; `b` and `m` lead elsewhere. |
-| Subagents and side chats | in place, beside | Beside from 160 columns only. |
-| Changes after a turn | stay closed, open beside | From 160 columns only, never while you write or read further up, and never with the keys. |
-| **Asking:** Ask before | ticks: deleting a thread, closing a terminal; archiving, unpinning | One row, the first two are ticked. Deleting several at once always asks. So does everything that is not in this list. A terminal asks whether something runs in it or not, because T3 can learn of it a minute late. |
-| `^Q` quits | at once, when pressed twice | Nothing is lost by quitting. `^C` always needs two. Chosen by its name in `^K` it never asks. |
-| **More:** Keys | a page of its own | See below. |
-| Broadcast mode | off, on | See below. |
-| Plain mode | off, on | See below. |
+| Group and name                     | Values                                                             | Decided                                                                                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Conversation:** Enter in the box | sends, new line                                                    | With "new line" `^S` sends, always. Putting a draft aside and the other of queue and steer are then in `^K`. Sheets and one-line fields keep Enter.                                                                              |
+| Open a thread at                   | the end, my last message                                           | Only when nothing is new. News always wins.                                                                                                                                                                                      |
+| Tool calls                         | all, only failed, none                                             | A group that hides some says how many. What runs or waits for you is always shown. `a` still opens all.                                                                                                                          |
+| Background updates                 | shown, folded                                                      |                                                                                                                                                                                                                                  |
+| Formulas                           | as written, in Unicode                                             | Only if the whole formula can be drawn, otherwise as written. `c` copies the source.                                                                                                                                             |
+| **List:** Columns                  | ticks: state, project, machine, branch, pull request, model, age   | Symbol and title always stay. Too narrow, they still go from the left. The pull request is the one T3's own apps show for the thread, not always the newest link, so that both say the same.                                     |
+| Order                              | last change, age                                                   | "By hand" is no value: by last change `Shift+↑↓` moves a thread. By age it does not, because a place by hand means nothing in an order by age; the key says so and names this setting. Pinned ones keep their own order in both. |
+| Parts                              | working apart, none, by project                                    | One setting for both. Apart is the usual form, as in T3's own apps.                                                                                                                                                              |
+| Hidden tags                        | ticks                                                              | They leave the list for a fold, `▸ Hidden by tags 4`. One that needs you is shown all the same.                                                                                                                                  |
+| **Look:** Colours                  | from the terminal, ours, a T3 theme                                | See Themes.                                                                                                                                                                                                                      |
+| Quiet text                         | normal, stronger                                                   | The desktop's contrast.                                                                                                                                                                                                          |
+| Clock                              | 24 hours, 12 hours                                                 |                                                                                                                                                                                                                                  |
+| Width of the text                  | 108 columns, all there is                                          |                                                                                                                                                                                                                                  |
+| Limits show                        | what is used, what is left                                         |                                                                                                                                                                                                                                  |
+| **Pages:** Links to pull requests  | here, in the browser                                               | Links to files always open here; `b` and `m` lead elsewhere.                                                                                                                                                                     |
+| Subagents and side chats           | in place, beside                                                   | Beside from 160 columns only.                                                                                                                                                                                                    |
+| Changes after a turn               | stay closed, open beside                                           | From 160 columns only, never while you write or read further up, and never with the keys.                                                                                                                                        |
+| **Asking:** Ask before             | ticks: deleting a thread, closing a terminal; archiving, unpinning | One row, the first two are ticked. Deleting several at once always asks. So does everything that is not in this list. A terminal asks whether something runs in it or not, because T3 can learn of it a minute late.             |
+| `^Q` quits                         | at once, when pressed twice                                        | Nothing is lost by quitting. `^C` always needs two. Chosen by its name in `^K` it never asks.                                                                                                                                    |
+| **More:** Keys                     | a page of its own                                                  | See below.                                                                                                                                                                                                                       |
+| Broadcast mode                     | off, on                                                            | See below.                                                                                                                                                                                                                       |
+| Plain mode                         | off, on                                                            | See below.                                                                                                                                                                                                                       |
 
 **Keys.** A list of all actions with their key, in the parts of `?`. Enter waits for the next key, `Esc` leaves it,
 `x` gives the usual one back, `m` gives them all back. Your key takes the place of the usual ones. If somebody in the
@@ -332,15 +332,15 @@ asks each time), usage data (this program sends none).
 
 Seven things people can set on a machine. None gets a new block, and only three get a page of their own in `^K`:
 
-| What | Where it stands | Why there |
-| --- | --- | --- |
-| Settings of an agent | a settings page, one Enter below its row in Providers | It is a list of names and values like every other. |
-| Another agent or account | last row of Providers | That is where the first one is missed. |
-| Tools: servers and skills | a list page, `^K` "Tools" | Both are what T3 gives to agents, and both go on and off alike. |
-| What runs without asking | a list page, `^K` by that name | It joins two things that only make sense together. |
-| Where secrets come from | a part of the settings of the machine | Most people have none or one. |
-| Earlier sessions | a list page, `^K` "Take over earlier sessions" | It is needed once per machine and fits nowhere else. |
-| Prices | in Usage | Whoever wonders about a price is looking at one. |
+| What                      | Where it stands                                       | Why there                                                       |
+| ------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| Settings of an agent      | a settings page, one Enter below its row in Providers | It is a list of names and values like every other.              |
+| Another agent or account  | last row of Providers                                 | That is where the first one is missed.                          |
+| Tools: servers and skills | a list page, `^K` "Tools"                             | Both are what T3 gives to agents, and both go on and off alike. |
+| What runs without asking  | a list page, `^K` by that name                        | It joins two things that only make sense together.              |
+| Where secrets come from   | a part of the settings of the machine                 | Most people have none or one.                                   |
+| Earlier sessions          | a list page, `^K` "Take over earlier sessions"        | It is needed once per machine and fits nowhere else.            |
+| Prices                    | in Usage                                              | Whoever wonders about a price is looking at one.                |
 
 **Typing a secret** is the same everywhere: an agent, a variable, a tool, a request in a thread. Enter on the row
 opens a pick "Where does it come from?": `Type it` first and marked, then every source by its name. Without a source
@@ -1045,6 +1045,22 @@ the state go, the parts stay.
 - The question about symbols waits until the first thread was opened. Nothing may cover this screen.
 - If a machine is found but refuses, the row says why: `homelab-dev needs new access`, and Enter does the same.
 
+**No machine answers.** Where the threads would be stands `Connecting to tatami`, and after ten seconds with a try that
+failed, or at once when the machine refuses:
+
+```text
+   tatami does not answer yet.
+   Nothing answers at its address. T3 Code may not run there, the machine may be off, or its
+   address may be another one now. It is tried again by itself. Enter shows more, ^R tries it now.
+```
+
+- The reason is in plain words, never those of a protocol, and says `may` where this client only guesses. `Enter` leads to
+  the page of the machine, which has T3's own report.
+- When something does answer at its address, only not as it should, it says `tatami is not connected yet.` instead.
+- Once it stands there it stays until a machine connects. A new try changes no word, so nothing flickers.
+- With several machines it says `None of your 3 machines is connected.` only when that is so for all. As long as one is
+  connected or can still come, the others are only named at the right of the title. The page for a first project says the same.
+
 ### Connect a machine
 
 `a` in the list, `^K` "Connect a machine", also found as add, pair, SSH and environment. The two rows at the end of
@@ -1121,17 +1137,17 @@ the state go, the parts stay.
  1 2 3 choose   ↑↓ move   Esc back                                   ? all keys
 ```
 
-| What happened | What it says | First way |
-| --- | --- | --- |
-| The T3 in between may not give access | `Your access to laptop does not include giving access to others.` | SSH, if it is known there, otherwise a link |
-| The link between them does not allow it | `The link from laptop to homelab-dev does not allow new access.` | the same |
-| T3 there is too old for it | `T3 on homelab-dev is too old to let this program in through laptop.` | the same |
-| It refuses | `homelab-dev refused access through laptop.` | the same |
-| The T3 in between does not reach it | `laptop does not reach homelab-dev at the moment.` | the same, then try again |
-| The address does not answer here | `laptop got access for you, but ADDRESS does not answer from this computer.` | SSH, then a link |
-| Something else answers there | `At ADDRESS is judo-pi, not homelab-dev.` | a link |
-| Versions do not fit | which side is older, and how to update it | none, only `Esc` |
-| SSH fails | the last line that `ssh` wrote | try again |
+| What happened                           | What it says                                                                 | First way                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------- |
+| The T3 in between may not give access   | `Your access to laptop does not include giving access to others.`            | SSH, if it is known there, otherwise a link |
+| The link between them does not allow it | `The link from laptop to homelab-dev does not allow new access.`             | the same                                    |
+| T3 there is too old for it              | `T3 on homelab-dev is too old to let this program in through laptop.`        | the same                                    |
+| It refuses                              | `homelab-dev refused access through laptop.`                                 | the same                                    |
+| The T3 in between does not reach it     | `laptop does not reach homelab-dev at the moment.`                           | the same, then try again                    |
+| The address does not answer here        | `laptop got access for you, but ADDRESS does not answer from this computer.` | SSH, then a link                            |
+| Something else answers there            | `At ADDRESS is judo-pi, not homelab-dev.`                                    | a link                                      |
+| Versions do not fit                     | which side is older, and how to update it                                    | none, only `Esc`                            |
+| SSH fails                               | the last line that `ssh` wrote                                               | try again                                   |
 
 ## Accounts for code and issues
 

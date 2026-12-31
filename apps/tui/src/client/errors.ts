@@ -131,15 +131,44 @@ export function commandResult(
   return failure(errorSentence(squashAtomCommandFailure(result), host, fallback));
 }
 
+const ADDRESS = /https?:\/\/|\bendpoint\b/iu;
+const UNEXPECTED = /returned an invalid|undeclared status|HTTP \d{3}/iu;
+/** The machine answered a question just before, so this is about what stands between. */
+const NO_SOCKET = /could not establish a WebSocket connection/u;
+
 /** Addresses and words for makers stay in the details of the machine, which have T3's whole report. */
 function aboutHost(reason: string, label: string, isRetrying: boolean): string {
   const access = aboutAccess(reason, label);
   if (access !== null) return access;
-  if (!/https?:\/\/|\bendpoint\b/iu.test(reason)) return asSentence(reason);
-  const what = /returned an invalid|undeclared status|HTTP \d{3}/iu.test(reason)
-    ? "answers, but not as T3 Code does"
-    : "does not answer";
+  if (NO_SOCKET.test(reason))
+    return `${label} answers, but no lasting connection comes up.${isRetrying ? " T3 is trying again." : ""}`;
+  if (!ADDRESS.test(reason)) return asSentence(reason);
+  const what = UNEXPECTED.test(reason) ? "answers, but not as T3 Code does" : "does not answer";
   return `${label} ${what}.${isRetrying ? " T3 is trying again." : ""}`;
+}
+
+export function hostAnswers(connection: EnvironmentConnectionPresentation): boolean {
+  const reason = connectionErrorText(connection) ?? "";
+  return NO_SOCKET.test(reason) || UNEXPECTED.test(reason);
+}
+
+/** What may be behind it that a machine does not answer. null when that is not what went wrong. */
+export function hostSilence(
+  label: string,
+  connection: EnvironmentConnectionPresentation,
+): string | null {
+  const reason = connectionErrorText(connection);
+  if (connection.phase !== "reconnecting" || connection.awaitingApproval || reason === null)
+    return null;
+  if (aboutAccess(reason, label) !== null) return null;
+  if (NO_SOCKET.test(reason))
+    return "It is there, but no lasting connection comes up. A proxy or a firewall in between may stop it.";
+  if (UNEXPECTED.test(reason)) return "Something answers at its address, but not as T3 Code does.";
+  if (/timed out after|did not respond/u.test(reason))
+    return "Nothing came back in time. The machine may be asleep, very busy or out of reach, or its address may be another one now.";
+  if (ADDRESS.test(reason) || /did not answer on any saved route/u.test(reason))
+    return "Nothing answers at its address. T3 Code may not run there, the machine may be off, or its address may be another one now.";
+  return asSentence(reason);
 }
 
 export function hostProblem(

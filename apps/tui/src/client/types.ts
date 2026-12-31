@@ -101,6 +101,10 @@ export interface Host {
   readonly signIn: boolean;
   /** One plain sentence for the person when something is wrong, with what they can do. */
   readonly problem: string | null;
+  /** What may be the reason that it does not answer, in plain words. null when nothing failed or `problem` says it all. */
+  readonly silence?: string | null;
+  /** Not connected, although something at its address does answer. */
+  readonly answers?: boolean;
   /** When the next try to connect starts. null while none is planned. */
   readonly retryAt: number | null;
   /** When the connection was last seen working. null while it is, and when it never was. */

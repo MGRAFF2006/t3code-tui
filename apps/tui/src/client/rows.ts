@@ -43,7 +43,7 @@ import type { OutboxEntry } from "./outbox.ts";
 import { threadLink } from "./areas/rewind/live.ts";
 import { modelLabel } from "./models.ts";
 import type { Atoms } from "./atoms.ts";
-import { errorSentence, hostProblem } from "./errors.ts";
+import { errorSentence, hostAnswers, hostProblem, hostSilence } from "./errors.ts";
 import { keep, keepRows } from "./signal.ts";
 import type { Host, Overview, Project, ThreadRow } from "./types.ts";
 import { readableTitle } from "./title.ts";
@@ -213,6 +213,8 @@ export function createOverviewAtom(input: {
           phase === "blocked" &&
           (failure?.reason === "authentication" || failure?.reason === "permission"),
         problem: view === null ? null : hostProblem(label, view.connection, failure?.failureCause),
+        silence: view === null ? null : hostSilence(label, view.connection),
+        answers: view !== null && hostAnswers(view.connection),
         retryAt: connection?.retryAt ?? null,
         lastContact: lastContactOf(environmentId, phase),
         notice:

@@ -16,7 +16,7 @@ import {
   visibleRows,
 } from "../../ui/blocks/list.ts";
 import { createLine, lineAgain, type LineState, lineText } from "../../ui/blocks/line.ts";
-import { inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
+import { bold, inked, paragraph, quiet, QUIET } from "../../ui/blocks/text.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { place as placeCursor } from "../../ui/editor/state.ts";
 import { icon } from "../../ui/icons.ts";
@@ -30,6 +30,7 @@ import { count } from "../format.ts";
 import type { App, Page } from "../types.ts";
 import { knownIn, missing, noteWork } from "../connect/known.ts";
 import { connecting, stopConnecting } from "../connect/setup.ts";
+import { awaited, isWaiting, silence, watchSilence } from "../connect/silent.ts";
 import { createArrival } from "./arrival.ts";
 import { aboutFirst, enterFirst, firstItems, firstMark, isEmpty, isFirstRow } from "./first.ts";
 import { createHold } from "./hold.ts";
@@ -113,6 +114,7 @@ export function createThreadList(app: App): ThreadList {
   let shape = { width: 80, small: false };
   let columns: ReadonlyArray<ColumnSpec> = [];
 
+  watchSilence(app);
   const known = knownIn(app);
   known.subscribe(() => app.redraw("data"));
   const absent = () => missing(app, known.get().machines);
@@ -252,7 +254,11 @@ export function createThreadList(app: App): ThreadList {
     else if (state.mark !== null && isFirstRow(state.mark))
       enterFirst(app, known.get().machines, state.mark);
     else if (state.mark !== null) toggle(state.mark);
+    else silent()?.look();
   };
+  /** Nothing is known here, and no machine that could tell more answers. */
+  const silent = () => (isBare() ? silence(app) : null);
+  const isBare = () => list.body.length + list.pinned.length === 0 && query().trim() === "";
 
   const machine = (): ReadonlyArray<Span> => {
     const hosts = present();
@@ -310,7 +316,7 @@ export function createThreadList(app: App): ThreadList {
     if (threads.length > 0) return "No thread matches.";
     if (hosts.length === 0 && app.working() !== null) return "One moment.";
     if (hosts.length === 0) return "No machine is connected yet. ^K “Connect” helps.";
-    if (freshness === "cached") return `Connecting to ${hosts[0]!.label}`;
+    if (freshness === "cached") return `Connecting to ${awaited(app)!.label}`;
     return "No threads yet. ^N starts the first one.";
   };
 
@@ -436,7 +442,9 @@ export function createThreadList(app: App): ThreadList {
     places: () => (ticked().length > 0 ? ["list:ticking", "list"] : ["list"]),
     hints: () =>
       app.overview().threads.length === 0 && !isFirstRow(state.mark)
-        ? ["app.new", "app.quit"]
+        ? silent()
+          ? [{ id: "page.enter", label: silent()!.enter }, "app.goOn", "app.new", "app.quit"]
+          : ["app.new", "app.quit"]
         : typing
           ? [
               { id: "page.enter", label: "open" },
@@ -504,7 +512,7 @@ export function createThreadList(app: App): ThreadList {
       };
     },
     stop: () => stopConnecting(app),
-    ticking: () => connecting(app).length > 0,
+    ticking: () => connecting(app).length > 0 || (isBare() && isWaiting(app)),
     marked: () => (marked() || ticked().length > 0 ? ["thread"] : markedGroup() ? ["group"] : []),
     thread: () => marked()?.ref ?? null,
     body: (whole, view) => {
@@ -547,7 +555,14 @@ export function createThreadList(app: App): ThreadList {
         behind,
       });
       if (list.body.length + list.pinned.length === 0) {
-        for (const [row, line] of paragraph(nothingHere(), width, { style: QUIET }).entries())
+        const quietly = silent();
+        const lines = quietly
+          ? [
+              ...paragraph([bold(quietly.heading)], width),
+              ...paragraph(quietly.text, width, { style: QUIET }),
+            ]
+          : paragraph(nothingHere(), width, { style: QUIET });
+        for (const [row, line] of lines.entries())
           surface.text(0, row + 1, line.spans, undefined, width);
         return { above: 0, below: 0 };
       }
