@@ -39,6 +39,10 @@ it("finds nothing of the person who runs the tests: no server, no settings, no c
     expect(NodeFS.existsSync(folder)).toBe(false);
   }
   expect(await findLocalServer(t3Home())).toMatchObject({ ok: false });
+  // Nor one of their programs to start.
+  const folders = process.env.PATH!.split(NodePath.delimiter);
+  for (const name of ["t3", "claude", "codex"])
+    expect(folders.filter((folder) => NodeFS.existsSync(NodePath.join(folder, name)))).toEqual([]);
 });
 
 it("never runs a `t3` from PATH or one that anybody may write", () => {
