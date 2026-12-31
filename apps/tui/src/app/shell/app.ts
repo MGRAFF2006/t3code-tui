@@ -105,6 +105,8 @@ export function createApp(options: AppOptions): RunningApp {
       moving.used();
     }
     guard.run(() => works.begin(work));
+    if (event.action === "release" && renderer.selection.text())
+      app.say("^C copies what is marked.");
   });
   /** Why the last action could not run, while that stands there. */
   let refusal: { readonly action: Action; readonly why: string } | null = null;

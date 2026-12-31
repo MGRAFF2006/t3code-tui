@@ -529,3 +529,18 @@ it("names a project by its name, and sends its folder", async () => {
   expect(sent).toContain("[scoreboard](/home/mathis/Projects/scoreboard)");
   expect(`${test.screen.text()}${sent}`).not.toMatch(/6f1c2b|0d9e/u);
 });
+
+it("shows a command that waits for permission only in its request, also as T3 names a closed group", async () => {
+  const work = entry("work", "20:51", {
+    label: "Pnpm test --run",
+    state: "running",
+    startedAt: at("20:51"),
+    endedAt: null,
+  });
+  const request = asks.approvalRequest({ detail: "pnpm test --run" });
+  const scene = createScene([you, work], { thread: { running: true, requests: [request] } });
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  expect(test.screen.text()).toContain("$ pnpm test --run");
+  expect(test.screen.text()).not.toContain("Pnpm");
+});

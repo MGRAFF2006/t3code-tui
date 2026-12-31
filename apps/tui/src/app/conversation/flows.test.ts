@@ -494,6 +494,7 @@ it("selects text without bar, symbols and wraps, and a click selects nothing", a
   await test.send(mouse("press", from.x, from.y));
   await test.send(mouse("drag", to.x + 5, to.y));
   await test.send(mouse("release", to.x + 5, to.y));
+  expect(test.screen.text()).toContain("^C copies what is marked.");
   await test.play("<ctrl+c>");
   expect(test.screen.copied[0]).toMatch(/^Fixed\. The drift[^\n▎]* It now stores?$/u);
   test.screen.click(from.x, from.y);
