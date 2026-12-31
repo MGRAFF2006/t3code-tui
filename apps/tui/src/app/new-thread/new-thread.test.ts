@@ -48,7 +48,7 @@ it("does not start with another model or a wider permission when what was chosen
     text: "Fix it",
     model: { ...test.app.overview().threads[0]!.model, model: "claude-opus-4" },
     several: [],
-    permissions: "auto",
+    ownPermissions: "auto",
     mode: "default",
     workspace: null,
   });
@@ -60,6 +60,68 @@ it("does not start with another model or a wider permission when what was chosen
   expect(test.screen.text()).toContain("Auto-accept edits");
   await test.play("<enter>");
   expect(started(test).runtimeMode).toBe("auto-accept-edits");
+});
+
+it("begins as the project is set, wherever somebody comes from and whatever was stored before", async () => {
+  const client = createFakeClient();
+  const { hosts, projects } = client.overview.get();
+  const [asks, free] = ["homelab-dev", "laptop"].map(
+    (name) => hosts.find(({ label }) => label === name)!.environmentId,
+  );
+  client.fake.reconnect(free!);
+  const defaults = new Map(
+    [asks!, free!].map((id) => [
+      id,
+      createSignal({
+        runtimeMode: id === asks ? ("approval-required" as const) : ("full-access" as const),
+        runtimeModeFrom: "machine" as const,
+        workspace: "project" as const,
+      }),
+    ]),
+  );
+  client.newThreadDefaults = (environmentId) => defaults.get(environmentId)!;
+  for (const { ref } of client.overview.get().threads) {
+    const handle = client.open(ref);
+    await handle.setRuntimeMode("full-access");
+    handle.close();
+  }
+  const own = projects.find(({ environmentId }) => environmentId === asks)!;
+  const [toFree, toOwn] = ["laptop", "homelab-dev"].map((name) => `<ctrl+o>project ${name}<enter>`);
+  const test = createTestApp({ client, size: [120, 40] });
+  const shown = (app = test) => /Permissions +(\S+(?: \S+)*?) {2}/u.exec(app.screen.text())?.[1];
+
+  // From a thread with full access in the same project, there and back, without a text and with one.
+  await test.play("<ctrl+k>golden<enter>", "<ctrl+n>");
+  expect(shown()).toBe("Supervised");
+  await test.play(toFree!);
+  expect(shown()).toBe("Full access");
+  await test.play(toOwn!);
+  expect(shown()).toBe("Supervised");
+  await test.play("Fix it", toFree!, "<ctrl+o>full access<enter>", toOwn!);
+  expect(shown()).toBe("Supervised");
+
+  // What somebody chooses for this project holds for it, also after a restart.
+  await test.play("<ctrl+o>auto-accept<enter>", "<ctrl+q>");
+  test.app.stop();
+  const next = createTestApp({ client, file: test.file, size: [120, 40] });
+  await next.play("<ctrl+k>golden<enter>", "<ctrl+n>");
+  expect(next.screen.text()).toContain("❯ Fix it");
+  expect(shown(next)).toBe("Auto-accept edits");
+  next.app.stop();
+
+  // 0.2.3 stored what came along like something that was chosen.
+  const old = { environmentId: own.environmentId, projectId: own.id, text: "Old text" };
+  const rest = { model: null, several: [], mode: "default", workspace: null };
+  next.file.kept.write(
+    "new-threads",
+    JSON.stringify([{ ...old, ...rest, permissions: "full-access" }]),
+  );
+  const last = createTestApp({ client, file: next.file, size: [120, 40] });
+  await last.play("<ctrl+k>golden<enter>", "<ctrl+n>");
+  expect(last.screen.text()).toContain("❯ Old text");
+  expect(shown(last)).toBe("Supervised");
+  await last.play("<enter>");
+  expect(started(last).runtimeMode).toBe("approval-required");
 });
 
 it("says what the project's permission is", async () => {

@@ -12,8 +12,11 @@ export interface Begun {
   readonly text: string;
   readonly model: ModelSelection | null;
   readonly several: ReadonlyArray<ModelSelection>;
-  /** null: as the project is set. */
-  readonly permissions: RuntimeMode | null;
+  /**
+   * Only what somebody chose by hand for this very project. null: as the project is set. Up to 0.2.3 it was called
+   * `permissions` and could come from another project, so that one is not read.
+   */
+  readonly ownPermissions?: RuntimeMode | null;
   readonly mode: ProviderInteractionMode;
   /** null: as the project is set. */
   readonly workspace: Workspace | null;

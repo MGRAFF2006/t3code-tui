@@ -97,8 +97,8 @@ export function createNewThread(
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
   let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
-  /** null: as the project is set. */
-  let permissions: RuntimeMode | null = carried?.runtimeMode ?? null;
+  /** Chosen here by hand, for this project alone. null: as the project is set, wherever somebody comes from. */
+  let permissions: RuntimeMode | null = null;
   let mode: ProviderInteractionMode = "default";
   /** null: as the project is set. */
   let chosen: Workspace | null = null;
@@ -148,7 +148,7 @@ export function createNewThread(
     text,
     model,
     several,
-    permissions,
+    ownPermissions: permissions,
     mode,
     workspace: chosen,
   });
@@ -190,9 +190,11 @@ export function createNewThread(
     toDraft("");
     draft = app.client.newDraft(next.environmentId, next.id);
     chosen = null;
+    const before = permissions;
+    permissions = begunFor(app, next)?.ownPermissions ?? null;
     const begun = moved ? null : begunFor(app, next);
     if (begun) {
-      ({ model, several, permissions, mode, workspace: chosen } = begun);
+      ({ model, several, mode, workspace: chosen } = begun);
       isWanted = model !== null;
       touched = true;
     }
@@ -209,7 +211,7 @@ export function createNewThread(
       // The text goes along, and what waits there already must not be written over.
       const left = typed.includes(waited) ? "" : waited;
       if (left === "") forgetBegun(app, moved);
-      else keepBegun(app, begunHere(moved, left));
+      else keepBegun(app, { ...begunHere(moved, left), ownPermissions: before });
       waited = begunFor(app, next)?.text.trim() ?? "";
       if (waited !== "") {
         const both = insert(place(line, 0), withPieces(`${waited}\n`));
