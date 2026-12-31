@@ -25,22 +25,41 @@ const runningIn = (app: App): Set<Running> => {
 export const connecting = (app: App): ReadonlyArray<Running> => [...runningIn(app)];
 
 const LATER = "It goes on running there, and starts again when this program connects later.";
-/** Nothing is started or installed on another machine without this yes. */
-function ask(app: App, setup: Setup, question: SetupQuestion): void {
-  const { kind, machine, command, version, folder, hasData } = question;
+/** What is asked, and what a yes is called. */
+function wordsOf(question: SetupQuestion) {
+  const { machine } = question;
+  if (question.kind === "anew")
+    return {
+      title: `Is this ${machine}, set up anew?`,
+      text: `The host ${question.host} leads to a T3 Code named ${machine}, and it is not the one known here. Say no if another machine only has the same name: after a yes the one from before leaves the list.`,
+      no: "No, stop here",
+      yes: "Yes, connect it",
+    };
+  const { kind, command, version, folder, hasData } = question;
   const starts = kind === "start";
-  let yes = false;
-  app.open({
-    kind: "choose",
+  return {
     title: `${starts ? "Start" : "Install"} T3 on ${machine}?`,
     text: starts
       ? `T3 Code ${version} is there and does not run. This would run there: ${command}. ${LATER}`
       : `${hasData ? `T3 Code does not run on ${machine}, its data is there` : "T3 Code is not there"}. Version ${version} would go into ${folder ?? "its folder"}, and this would run then: ${command}. ${LATER}`,
+    no: "Not now",
+    yes: starts ? "Start it" : "Install and start it",
+  };
+}
+
+/** Nothing is started or installed on another machine without this yes, and no machine is taken for another one. */
+function ask(app: App, setup: Setup, question: SetupQuestion): void {
+  const words = wordsOf(question);
+  let yes = false;
+  app.open({
+    kind: "choose",
+    title: words.title,
+    text: words.text,
     answers: [
-      { key: "n", label: "Not now", run: () => {} },
+      { key: "n", label: words.no, run: () => {} },
       {
         key: "y",
-        label: starts ? "Start it" : "Install and start it",
+        label: words.yes,
         run: () => {
           yes = true;
           setup.answer(true);
@@ -67,15 +86,15 @@ function start(app: App, goal: Goal): void {
   runningIn(app).add(own);
   let asked = false;
   /** The question came when the person was somewhere else. Its yes starts something there, so it is not asked then. */
-  let missed = false;
+  let missed: SetupQuestion["kind"] | null = null;
   let stop = () => {};
   const ended = new Promise<void>((resolve) => {
     const look = () => {
       const { state, question } = setup.get();
       if (state === "asks" && question && !asked) {
         asked = true;
-        missed = !isHere();
-        if (missed) setup.answer(false);
+        missed = isHere() ? null : question.kind;
+        if (missed !== null) setup.answer(false);
         else app.anyway(() => ask(app, setup, question));
       }
       if (state === "done" || state === "failed" || state === "cancelled") resolve();
@@ -93,7 +112,9 @@ function start(app: App, goal: Goal): void {
     if (state === "done") {
       noteWork(app);
       await welcome(app, name, environmentId);
-    } else if (missed)
+    } else if (missed === "anew")
+      app.whenQuiet(`${name} may have been set up anew. Connect it again to say so.`);
+    else if (missed !== null)
       app.whenQuiet(`T3 Code does not run on ${name}. Connect it again to start it.`);
     else if (state === "cancelled") app.say(`Stopped connecting to ${name}.`);
     else explain(app, goal, failure, own.since);

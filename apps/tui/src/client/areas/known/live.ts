@@ -20,6 +20,7 @@ import { createInClear } from "./in-clear.ts";
 import { knownFrom, type LinkedName, type SavedMachine } from "./merge.ts";
 import { offerFor, type Remote } from "./remote.ts";
 import { createSeen } from "./seen.ts";
+import { isSameName, sameMachine, whyOutOfReach } from "./same.ts";
 import { runSetup, type SetupRun } from "./setup.ts";
 import type {
   KnownArea,
@@ -39,12 +40,14 @@ const inClear = (address: string) =>
     address.startsWith("http:") &&
       !/^(?:127\.|localhost$|\[::1\]$)/u.test(new URL(address).hostname),
   );
-const isSameName = (one: string, other: string) => one.toLowerCase() === other.toLowerCase();
+const LOOPBACK = /^https?:\/\/(?:127\.|localhost\b|\[::1\])/u;
 const BY_LINK = "`t3 pair` there prints a link that works.";
 
 export function createKnown(
   services: Asker,
   folder: string,
+  /** Whether its T3 runs on this computer. */
+  isLocal: (environmentId: EnvironmentId) => boolean,
 ): KnownArea & {
   /** For a host that somebody typed or chose, known or not. */
   readonly connectSsh: (host: string) => Setup;
@@ -52,7 +55,7 @@ export function createKnown(
   const { atoms, registry, hostLabel } = services;
   const seen = createSeen(folder);
   const { renewed } = atoms;
-  /** Whoever chose this machine gets the one that is there now under its name. */
+  /** The machine that was chosen is the one that is there now. */
   const isAnew = (before: string | null, now: string) => {
     if (before !== null && before !== now) registry.set(renewed.atom, renewed.with(before, now));
   };
@@ -260,6 +263,19 @@ export function createKnown(
     const own = all.find(([, answer]) => answer?.environmentId === environmentId);
     const old = own?.[1] ? versions(name, own[1]) : null;
     if (old !== null) return fail(old.kind, old.text, { addresses, older: old.older, left: [] });
+    if (asked?.type === "unsupported" && asked.reason === "unreachable") {
+      // An address of the T3 in between itself leads somewhere else from here, unless that is this computer.
+      const isHere = isLocal(through);
+      const reachable = asked.urls.filter((url) => isHere || !LOOPBACK.test(url));
+      const text = whyOutOfReach({
+        through: throughLabel,
+        name,
+        environmentId,
+        answered: await Promise.all(reachable.map((url) => whoIs(url))),
+        hasSsh: left.includes("ssh"),
+      });
+      return fail("out of its reach", text, { addresses });
+    }
     if (asked?.type === "unsupported")
       return fail(...whyUnsupported(asked.reason, throughLabel, name), { addresses });
     if (notPaired !== null) return fail("no access", notPaired, { addresses });
@@ -371,13 +387,16 @@ export function createKnown(
         return fail("no access", `T3 Code on ${name} does not answer. It may still be starting.`);
       const old = versions(name, answer);
       if (old !== null) return fail(old.kind, old.text, { older: old.older, left: [] });
-      const isOther = expected !== null && answer.environmentId !== expected;
-      // Set up anew it has another id, and mostly the same name. SSH itself has made sure that it is the host, and where this
-      // client found the old one behind the same host the name does not matter.
-      const isKnownHost =
-        registry.get(seen.atom)[host] === expected ||
-        (expected !== null && registry.get(renewed.atom)[expected] === answer.environmentId);
-      if (isOther && !isKnownHost && !isSameName(answer.label, name))
+      const found = sameMachine({
+        expected,
+        name,
+        host,
+        answer,
+        seen: registry.get(seen.atom),
+        renewed: registry.get(renewed.atom),
+      });
+      if (found === "ask" && !(await setup.ask({ kind: "anew", machine: name, host }))) return;
+      if (found === "other")
         return fail(
           "other machine",
           `The host ${host} leads to ${answer.label}, which is another machine than ${name}. Look at its address in your SSH settings, or connect ${name} by a link.`,

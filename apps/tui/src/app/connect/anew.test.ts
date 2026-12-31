@@ -2,6 +2,7 @@
 import { expect, it } from "vite-plus/test";
 import { createFakeClient } from "../../client/fake.ts";
 import type { KnownMachine } from "../../client/areas/known/types.ts";
+import { runSetup } from "../../client/areas/known/setup.ts";
 import { createSignal } from "../../client/signal.ts";
 import type { Host } from "../../client/types.ts";
 import { createTestApp } from "../testing.ts";
@@ -93,4 +94,36 @@ it("says what was searched when nothing matches, to its end", async () => {
   await test.play("<ctrl+u>", ">zfsvdevs");
   await test.pass(1_000);
   expect(text()).toContain("No command matches.");
+});
+
+it("takes a machine of the same name for the one from before only after a yes", async () => {
+  const client = createFakeClient({ away: "answers" });
+  const said: boolean[] = [];
+  const connectKnown: typeof client.connectKnown = () =>
+    runSetup(async (setup) => {
+      const yes = await setup.ask({ kind: "anew", machine: "homelab-dev", host: "lab" });
+      said.push(yes);
+      setup.fail({
+        kind: "other",
+        text: "The test ends here.",
+        addresses: [],
+        older: null,
+        left: [],
+      });
+    });
+  const test = createTestApp({ client: { ...client, connectKnown }, size: [80, 24] });
+  const text = () => test.screen.text().replaceAll(/\s+/gu, " ");
+  await test.play("a", "<enter>");
+  await test.pass(100);
+  expect(text()).toContain("Is this homelab-dev, set up anew?");
+  expect(text()).toContain("Say no if another machine only has the same name");
+  await test.play("n");
+  await test.pass(100);
+  expect(said).toEqual([false]);
+  expect(text()).toContain("Stopped connecting to homelab-dev.");
+  await test.play("a", "<enter>");
+  await test.pass(100);
+  await test.play("y");
+  await test.pass(100);
+  expect(said).toEqual([false, true]);
 });

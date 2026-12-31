@@ -36,7 +36,7 @@ import {
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createRenewed } from "./areas/known/seen.ts";
-import { isReplacement, outlived, placesOf } from "./replaced.ts";
+import { outlived, placesOf, successorIn } from "./replaced.ts";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
@@ -90,7 +90,7 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
             label: entry.target.label,
             addresses: placesOf(entry),
             connected: state?.phase === "connected",
-            replaced: isReplacement(state?.lastFailure),
+            replacedBy: successorIn(state?.lastFailure),
           },
         ];
       }),

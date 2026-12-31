@@ -8,10 +8,18 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 
 /** T3 says it only in a sentence, and the way over SSH in one of ours (ssh-gateway.ts). Their kind of failure is that of every wrong setting. */
-const SAID = /now runs a different T3 Code install|^That host reaches .*, a different machine/u;
-export const isReplacement = (
-  failure: { readonly reason: string; readonly message: string } | null | undefined,
-): boolean => failure?.reason === "configuration" && SAID.test(failure.message);
+const SAID =
+  /now runs a different T3 Code install(?: \(([^\s,]+), not )?|^That host reaches .*, a different machine(?: \(([^)]+)\))?/u;
+type Failure = { readonly reason: string; readonly message: string } | null | undefined;
+const saidIn = (failure: Failure) =>
+  failure?.reason === "configuration" ? SAID.exec(failure.message) : null;
+
+export const isReplacement = (failure: Failure): boolean => saidIn(failure) !== null;
+/** The id of what answers there now. */
+export const successorIn = (failure: Failure): string | null => {
+  const [, atAddress, overSsh] = saidIn(failure) ?? [];
+  return atAddress ?? overSsh ?? null;
+};
 
 export interface Entry {
   readonly environmentId: EnvironmentId;
@@ -19,13 +27,13 @@ export interface Entry {
   /** Addresses with their ports, and what `ssh` calls it. */
   readonly addresses: ReadonlyArray<string>;
   readonly connected: boolean;
-  /** Another T3 Code answered at its address. */
-  readonly replaced: boolean;
+  /** The id of another T3 Code that answered in its place. */
+  readonly replacedBy: string | null;
 }
 
 /**
- * Those that stand once more in the list, as the machine they are now. `entries` in the order they were added. Only one of
- * the same name counts: another machine can have got the address, and then the old one is still missing.
+ * Those that stand once more in the list, as the machine they are now. `entries` in the order they were added. The same
+ * name alone is not enough, because many machines are called `ubuntu`, and neither is the address, which another one can have got.
  */
 export function outlived(
   entries: ReadonlyArray<Entry>,
@@ -36,7 +44,8 @@ export function outlived(
     if (renewed[old.environmentId] === next.environmentId) return true;
     if (index === at || old.label.toLowerCase() !== next.label.toLowerCase()) return false;
     const isSamePlace = old.addresses.some((address) => next.addresses.includes(address));
-    return next.connected ? old.replaced || isSamePlace : index > at && isSamePlace;
+    if (old.replacedBy === next.environmentId) return true;
+    return isSamePlace && (next.connected || index > at);
   };
   return new Set(
     entries

@@ -72,7 +72,18 @@ export interface SetupStep {
 }
 
 /** T3 Code is there and does not run, or is not there. Nothing is started or installed on another machine without a yes. */
-export interface SetupQuestion {
+export type SetupQuestion = StartQuestion | AnewQuestion;
+
+/** What answers has the name of the machine and another id. It was set up anew, or another machine is called the same. */
+export interface AnewQuestion {
+  readonly kind: "anew";
+  /** "homelab-dev" */
+  readonly machine: string;
+  /** What `ssh` calls the host that leads there. */
+  readonly host: string;
+}
+
+export interface StartQuestion {
   /** `install` downloads it first and starts it then. */
   readonly kind: "start" | "install";
   /** "judo-pi" */

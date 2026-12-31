@@ -78,10 +78,11 @@ const cannotPrepare = (cause: unknown) => {
         detail: `Could not reach T3 Code over SSH: ${message}`,
       });
 };
-const otherMachine = (label: string) =>
+/** The id is for replaced.ts. A person never sees it (sentence.ts). */
+const otherMachine = ({ label, environmentId }: { label: string; environmentId: string }) =>
   new ConnectionBlockedError({
     reason: "configuration",
-    detail: `That host reaches ${label}, a different machine. Add it as its own machine instead.`,
+    detail: `That host reaches ${label}, a different machine (${environmentId}). Add it as its own machine instead.`,
   });
 
 type Needs =
@@ -156,7 +157,7 @@ const makeGateway = Effect.fn("TuiSsh.make")(function* (folder: string) {
       Effect.mapError(cannotPrepare),
     );
     return expected !== undefined && descriptor.environmentId !== expected
-      ? yield* otherMachine(descriptor.label)
+      ? yield* otherMachine(descriptor)
       : descriptor;
   });
 
