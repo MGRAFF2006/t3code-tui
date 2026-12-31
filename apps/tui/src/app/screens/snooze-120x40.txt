@@ -3,7 +3,7 @@
  Threads   2 machines      laptop offline │                                                               2 need you ^G
 ──────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
  ▾ Pinned 1                               │
-   Größere Anzeige für 日本語 names…   1h │
+▎  Größere Anzeige für 日本語 names…   1h │
                                           │
  ▾ Active 8                               │
  ! Add keyboard control for penalti…  11m │
@@ -39,12 +39,12 @@
                                           │
 ─────────────────────────────── 9 threads │─────────────────────────────────────────────────────────────────────────────
  scoreboard  Pinned                       │
- 1 2 3 4 5 choose   Esc back                                                                                 ? all keys
+ 1 2 3 4 5 choose   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbb                               d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb   bb d
+b                                      bb d
                                           d
  bbbbbbbbbb                               d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
            bbbbbbbb                       d
- aaaaaaaaabbbbbbb   aaabbbbb                                                                                 abbbbbbbbb
+ aaaaaaaaabbbbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

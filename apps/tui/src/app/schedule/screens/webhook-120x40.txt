@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ 1 failed ────────────────────────────────────────────────────────── 4 tasks
  scoreboard  Pinned                       │ https://homelab.example.ts.net/api/hooks/••••   l shows it   ran 3h ago
- Enter change   ↑↓ move   Esc back                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
            bbbbbbbb                       d                                              bbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

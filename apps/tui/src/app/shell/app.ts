@@ -23,7 +23,7 @@ import { drawPage } from "./draw.ts";
 import { createFeedback } from "./feedback.ts";
 import { createGuard, guardedClock, type Note } from "./guard.ts";
 import { createLook } from "./look.ts";
-import { besideFits, isSmall, layoutOf, tooSmall } from "./layout.ts";
+import { besideFits, isSmall, layoutOf, listWidth, tooSmall } from "./layout.ts";
 import { followMachines } from "./machines.ts";
 import { createMoving, keyOf } from "./moving.ts";
 import { route, type RouteHost } from "./route.ts";
@@ -68,6 +68,8 @@ export function createApp(options: AppOptions): RunningApp {
   let settings = options.settings.read();
   const undo = createUndo();
   let isUnsaid = false;
+  /** The width of the list while its border is held with the mouse. */
+  let dragged: number | null = null;
   const moving = createMoving({
     client,
     app: () => app,
@@ -460,7 +462,8 @@ export function createApp(options: AppOptions): RunningApp {
       if (feedback.notice() === null || !isShown) refusal = null;
     }
     const bottom = noticeRows(feedback.notice(), width);
-    const layout = layoutOf(width, height + 1 - bottom.length, settings, {
+    const sized = dragged === null ? settings : { ...settings, listWidth: dragged };
+    const layout = layoutOf(width, height + 1 - bottom.length, sized, {
       inList,
       wide,
       full,
@@ -529,7 +532,21 @@ export function createApp(options: AppOptions): RunningApp {
           return false;
         });
     for (const x of layout.dividers)
-      for (let y = 0; y < height - bottom.length; y += 1) surface.text(x, y, "│", { ink: "rule" });
+      for (let y = 0; y < height - bottom.length; y += 1)
+        surface.text(x, y, "│", { ink: dragged === null ? "rule" : "accent" });
+    const border = layout.beside === null && layout.main !== null ? layout.dividers[0] : undefined;
+    if (border !== undefined)
+      surface.hit({ x: border, y: 0, width: 1, height: height - bottom.length }, (event) => {
+        if (event.action === "press") return event.button === "left";
+        if (event.action === "drag") dragged = listWidth(width, border + event.x);
+        else if (event.action === "release" && dragged !== null) {
+          // It is written once, not for every column on the way.
+          app.change({ listWidth: dragged });
+          dragged = null;
+        }
+        redraw();
+        return true;
+      });
     drawBottom(surface, {
       app,
       sheet,

@@ -12,8 +12,14 @@ import {
   stepPick,
 } from "../../ui/blocks/sheet.ts";
 import { key } from "../../ui/testing.ts";
-import { createTestApp } from "../testing.ts";
+import { createTestApp, type TestApp } from "../testing.ts";
 
+/** Where the keys are: a sheet stands below the row it is about. */
+const barOf = (test: TestApp) =>
+  test.screen
+    .text()
+    .split("\n")
+    .findLast((line) => line.startsWith("▎"))!;
 const row = (key: string, more: Partial<SheetRow> = {}): SheetRow => ({ key, title: key, ...more });
 
 it("the bar stands on what is chosen until somebody moves it", () => {
@@ -180,7 +186,7 @@ describe("the words of a pick decide what Enter takes", () => {
       now();
       await test.pass(0);
     };
-    const marked = () => test.screen.text().split("\n")[test.screen.find("▎")!.y]!;
+    const marked = () => barOf(test);
     return { test, now, answer, marked };
   };
   const paste = (text: string) => ({ type: "paste", text }) as const;
@@ -325,7 +331,7 @@ it("a page that is open is found by its name and says so, before any setting", a
     await test.play(`<ctrl+k>${name.toLowerCase()}<enter>`);
     const open = test.app.page().key;
     await test.play(`<ctrl+k>${name.toLowerCase()}`);
-    expect(test.screen.text().split("\n")[test.screen.find("▎")!.y]).toContain(name);
+    expect(barOf(test)).toContain(name);
     await test.play("<enter>");
     expect(test.screen.row(29)).toContain("This page is open already.");
     expect(test.app.page().key).toBe(open);

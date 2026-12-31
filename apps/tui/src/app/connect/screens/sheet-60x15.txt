@@ -3,7 +3,7 @@
  Threads   laptop
    Nothing is open here. This is laptop, your computer.
    Is your work on another machine?
-   homelab-dev                              laptop knows it
+▎  homelab-dev                              laptop knows it
    judo-pi                             in your SSH settings
    ↓ 3 more
  ▸ Settled 61
@@ -19,7 +19,7 @@
  aaaaaaa   bbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                            bbbbbbbbbbbbbbb
+b                                           bbbbbbbbbbbbbbb
                                        bbbbbbbbbbbbbbbbbbbb
    bbbbbbbb
  bbbbbbbbbbbb

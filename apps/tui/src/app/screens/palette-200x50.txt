@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ nn of nnn ━━━━━━━━━━━━━━━━━━
  scoreboard  Pending Approval  feat/penalty-keys        │                  ❯ score
- Enter open   ↑↓ move   Esc back                                                                                                                                                        ^K all commands
+ Enter open   ↑↓ move   Esc back
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbb                              eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbbb llllllllllllllllll
            mmmmmmmmmmmmmmmmmmbbbbbbbbbbbbbbbbbbb        d                  l
- aaaaabbbbb   aabbbbb   aaabbbbb                                                                                                                                                        aabbbbbbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

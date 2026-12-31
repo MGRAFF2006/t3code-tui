@@ -23,7 +23,7 @@
 
  File 1 of 4   1 file not in the commit ────────────────────────────────────────
 
- Enter write   ↑↓ move   Esc back                                    ? all keys
+ Enter write   ↑↓ move   Esc back
 --------------------------------------------------------------------------------
  aaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccddbbbbbbbbbbbbb   eeeeeeeeeebbb
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
@@ -48,7 +48,7 @@ qrrsssssssssssssssstttttttttttttttssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffffffffffffffffffffff
 
- aaaaabbbbbb   aabbbbb   aaabbbbb                                    abbbbbbbbb
+ aaaaabbbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

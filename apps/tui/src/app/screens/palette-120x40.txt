@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ nn of nnn
  scoreboard  Pending Approval  feat/pena… │ ❯ score
- Enter open   ↑↓ move   Esc back                                                                        ^K all commands
+ Enter open   ↑↓ move   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbb   eeeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ be aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbb d
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb dllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll bbbbbbbbb
            mmmmmmmmmmmmmmmmmmbbbbbbbbbbbb d l
- aaaaabbbbb   aabbbbb   aaabbbbb                                                                        aabbbbbbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

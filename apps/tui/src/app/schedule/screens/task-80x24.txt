@@ -23,7 +23,7 @@
    Only if         always
  1 failed ───────────────────────────────────────────────────────────── 4 tasks
  Failed 1d ago. The worktree could not be created: the disk is full.   6 runs,…
- Enter change   ↑↓ move   Esc back                                   ? all keys
+ Enter change   ↑↓ move   Esc back
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaa   bbbbbbbbbbb                                    ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ ghhiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
    bbbbbbbbbbbbbbbb
  bbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
  fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

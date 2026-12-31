@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ 1 not signed in, 1 failed ─────────────────────────────────────── 5 servers
  scoreboard  Pinned                       │ uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex could not start i…
- Enter change   ↑↓ move   Esc back                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
            bbbbbbbb                       d bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

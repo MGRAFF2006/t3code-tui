@@ -119,7 +119,8 @@ export function createPlain(pageOf: () => PlainPage): Plain {
       now[to] = said[from]!.text;
       placeOf[from] = to;
     };
-    const marked = said.findIndex(({ isMarked }) => isMarked);
+    // A sheet stands below the row it is about, which has a bar too. The keys are in the lower one.
+    const marked = said.findLastIndex(({ isMarked }) => isMarked);
 
     if (!isShell) {
       const end = raised?.from ?? foot;

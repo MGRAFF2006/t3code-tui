@@ -3,7 +3,7 @@
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
 ────────────────────────────────────────────────────────────────────────────────
  ▾ Pinned 1
-   Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+▎  Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
 
  ▾ Active 8
  ! Add keyboard control for penalties     Pending Approval  scoreboard      11m
@@ -28,7 +28,7 @@
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
  bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                      bbbbbbbbbb       bb
+b                                                           bbbbbbbbbb       bb
 
  bbbbbbbbbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa     ffffffffffffffff  bbbbbbbbbb      bbb

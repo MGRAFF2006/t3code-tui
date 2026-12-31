@@ -2,7 +2,7 @@
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
  ▾ Pinned 1
-   Größere Anzeige für 日本語 names…                     1h
+▎  Größere Anzeige für 日本語 names…                     1h
  ▾ Active 8
  ! Add keyboard control for penalti…  Pending Approval  11m
  ? Which date format for the traini…  Awaiting Input    19m
@@ -18,7 +18,7 @@
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
  bbbbbbbbbb
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb                     bb
+b                                                        bb
  bbbbbbbbbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeeeee  bbb
  d aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  eeeeeeeeeeeeee    bbb

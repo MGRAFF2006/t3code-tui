@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ 1 failed ────────────────────────────────────────────────────────── 4 tasks
  scoreboard  Pinned                       │ Failed 1d ago. The worktree could not be created: the disk is full.   6 ru…
- Enter change   ↑↓ move   Esc back                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaaaaaaaaaaaa   bbbbbbbbbbb                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbb dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
            bbbbbbbb                       d fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

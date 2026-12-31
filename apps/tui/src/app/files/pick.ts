@@ -39,16 +39,6 @@ const hasWords = (query: string) => {
   return (text: string) => words.every((word) => text.toLowerCase().includes(word));
 };
 
-/** Whether the letters come in this order, as when somebody writes `tmr` for `timer.ts`. */
-const hasLetters = (query: string) => (text: string) => {
-  let at = 0;
-  for (const letter of query.toLowerCase().replace(/\s/gu, "")) {
-    at = text.toLowerCase().indexOf(letter, at) + 1;
-    if (at === 0) return false;
-  }
-  return true;
-};
-
 export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode?: Mode } = {}) {
   const { client, clock } = app;
   const repository = openRepository(app, ref);
@@ -226,10 +216,9 @@ export function openFiles(app: App, ref: ThreadRef, start: { text?: string; mode
       disabled: mayNot(app, ref.environmentId, "filesystem:write"),
       run: () => void editing.create(path),
     };
-    // A whole name that nothing has is meant as one, however much something else resembles it.
-    const isNear = /\.\w+$/u.test(path) ? fits : hasLetters(path);
-    const isMeant = !all.some((row) => isNear(row.title));
-    return isMeant ? [fresh, ...all] : [...all, fresh];
+    // Whoever mistyped a name wants the file and not a new one, so that comes last and only alone has the bar.
+    const hasFound = all.some(({ keep }) => keep !== true);
+    return hasFound ? [...all, { ...fresh, acts: true }] : [fresh, ...all];
   };
 
   const matchRows = (typed: string): ReadonlyArray<PickRow> => {

@@ -14,7 +14,7 @@
    Save
  1 not signed in, 1 failed ────────────────────── 5 servers
  uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex…
- Enter change   ↑↓ move   Esc back               ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaa   bbbbbbbbbbb                          ccccccccccbbb
  d aaaaaa
@@ -30,7 +30,7 @@ ghhiiiiiiiiiiiiiiiijjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
    aaaa
  bbbbbbbbbbbbbbbbbbbbbbbbb ffffffffffffffffffffff bbbbbbbbb
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkk
- aaaaabbbbbbb   aabbbbb   aaabbbbb               abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet

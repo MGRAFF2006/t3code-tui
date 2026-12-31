@@ -324,6 +324,8 @@ export interface PickSheet extends SheetBase {
   readonly total?: () => number;
   readonly empty?: string;
   readonly right?: Hint | undefined;
+  /** It is Ctrl+K itself, so that key leads nowhere else. */
+  readonly isPalette?: boolean;
   readonly enter?: string;
   /** Tab takes the row as Enter does, and the sheet stays with an empty line, for several choices in one go. */
   readonly several?: boolean;

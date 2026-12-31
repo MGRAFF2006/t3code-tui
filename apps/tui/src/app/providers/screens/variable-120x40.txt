@@ -39,7 +39,7 @@
                                           │
 ─────────────────────────────── 9 threads │ 3 changed ───────────────────────────────────────────────────────── 1 of 15
  scoreboard  Pinned                       │ Usually not there.  A variable for this agent alone.
- Enter change   ↑↓ move   Esc back                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb      cccccccccccccc d aaaaa   bbbbbbbbbbb                                           eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -80,7 +80,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                           d
 ddddddddddddddddddddddddddddddd bbbbbbbbb d bbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb
            bbbbbbbb                       d bbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

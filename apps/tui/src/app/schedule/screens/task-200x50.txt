@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── 1 failed ───────────────────────────────────────────────────────────────────────────────────────── 4 tasks ──────────────────
  scoreboard  Pinned                                     │                  Failed 1d ago. The worktree could not be created: the disk is full.   6 runs, scoreboard
- Enter change   ↑↓ move   Esc back                                                                                                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaa   bbbbbbbbbbb                                                                eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbb dddddddddddddddddd
            bbbbbbbb                                     d                  fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                                                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

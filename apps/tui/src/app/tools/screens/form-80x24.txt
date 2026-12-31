@@ -23,7 +23,7 @@
 
  1 not signed in, 1 failed ────────────────────────────────────────── 5 servers
  uvx mcp-server-sqlite --db /home/mathis/bouts.db   Codex could not start it.
- Enter change   ↑↓ move   Esc back                                   ? all keys
+ Enter change   ↑↓ move   Esc back
 --------------------------------------------------------------------------------
  aaaaa   bbbbbbbbbbb                                              ccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ hiijjjjjjjjjjjjjjjjkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
 
  bbbbbbbbbbbbbbbbbbbbbbbbb dddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbblllllllllllllllllllllllll
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                   abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

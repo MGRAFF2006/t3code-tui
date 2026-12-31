@@ -3,7 +3,7 @@
  Threads   homelab-dev, laptop           laptop offline │                                                                                                               2 need you ^G
 ────────────────────────────────────────────────────────│───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ▾ Pinned 1                                             │
-   Größere Anzeige für 日本語 nam…  scoreboard       1h │
+▎  Größere Anzeige für 日本語 nam…  scoreboard       1h │
                                                         │
  ▾ Active 8                                             │
  ! Add keyboard control for penal…  scoreboard      11m │
@@ -54,7 +54,7 @@
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                                                                                                               eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
  bbbbbbbbbb                                             d
-   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  bbbbbbbbbb       bb d
+b                                   bbbbbbbbbb       bb d
                                                         d
  bbbbbbbbbb                                             d
  e aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbb      bbb d

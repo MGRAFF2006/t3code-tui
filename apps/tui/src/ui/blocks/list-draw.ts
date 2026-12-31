@@ -75,7 +75,7 @@ export interface DrawList {
   readonly columns: ReadonlyArray<ColumnSpec>;
   /** The keys go here, so the mark is shown. */
   readonly focused: boolean;
-  /** The row whose page is open beside the list. */
+  /** The row whose page is open beside the list, or that a sheet over it is about. */
   readonly open?: string | null;
   readonly onClick: (key: string) => void;
   readonly onWheel: (rows: number) => void;
@@ -123,6 +123,7 @@ export function drawList(surface: Surface, options: DrawList): Hidden {
     const marked = focused && fold.key === state.mark;
     if (marked) surface.paint({ x, y, width: cells, height: 1 }, { paper: "marked" });
     if (marked) surface.text(x, y, [icon("bar")]);
+    else if (fold.key === options.open) surface.text(x, y, [icon("bar", QUIET)]);
     surface.text(fold.inner ? INDENT : x + 1, y, [
       icon(fold.open ? "open" : "closed"),
       { text: ` ${fold.label}`, style: fold.ink ? { ink: fold.ink } : marked ? {} : QUIET },

@@ -14,7 +14,7 @@
    Only if         always
  1 failed ───────────────────────────────────────── 4 tasks
  Failed 1d ago. The worktree could not be created: the dis…
- Enter change   ↑↓ move   Esc back               ? all keys
+ Enter change   ↑↓ move   Esc back
 ------------------------------------------------------------
  aaaaaaaaaaaaaaa   bbbbbbbbbbb                ccccccccccbbb
  d aaaaaaaaaaaaaaaaaaaaaaa
@@ -30,7 +30,7 @@ fgghhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiigggggggggggggggggg
    bbbbbbbbbbbbbbbb
  bbbbbbbb eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbb
  dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
- aaaaabbbbbbb   aabbbbb   aaabbbbb               abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 ------------------------------------------------------------
 a  text bold
 b  quiet

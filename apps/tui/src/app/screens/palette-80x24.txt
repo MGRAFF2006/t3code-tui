@@ -23,7 +23,7 @@
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ nn of nnn
  ❯ score
- Enter open   ↑↓ move   Esc back                                ^K all commands
+ Enter open   ↑↓ move   Esc back
 --------------------------------------------------------------------------------
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbbbbbb   cccccccccccbbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -48,7 +48,7 @@ effggggggggggggggggggggggggggggggggggghhhhhhhhhhhhfffffffffffffffffffffffffffhhf
 
 jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj bbbbbbbbb
  j
- aaaaabbbbb   aabbbbb   aaabbbbb                                aabbbbbbbbbbbbb
+ aaaaabbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

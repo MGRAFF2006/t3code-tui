@@ -329,6 +329,8 @@ export function createDiffPage(
     return wordsForNothing(desk);
   };
 
+  /** The row of the next or the previous file, or -1. */
+  const toFile = (by: 1 | -1) => seek(desk.rows(), indexAt(desk), by, (row) => row.item === null);
   const hints = (): ReadonlyArray<HintEntry> => {
     if (writing.line())
       return [
@@ -357,7 +359,7 @@ export function createDiffPage(
           : "open file";
     return [
       { id: "page.step", label: "line" },
-      { id: "page.jump", label: "file" },
+      ...(toFile(-1) >= 0 || toFile(1) >= 0 ? [{ id: "page.jump", label: "file" }] : []),
       comment ? "comment.remove" : "diff.comment",
       "page.back",
       ...(working() ? [{ id: "app.menu", label: "commit, push" }, "diff.out"] : []),
@@ -555,7 +557,7 @@ export function createDiffPage(
         desk.set(goTo(place, ends, height, wanted));
       },
       jump: (by) => {
-        const next = seek(desk.rows(), indexAt(desk), by, (row) => row.item === null);
+        const next = toFile(by);
         if (next >= 0) desk.set(goTo(place, rows, height, next, "top"));
       },
       enter,

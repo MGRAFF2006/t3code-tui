@@ -551,7 +551,7 @@ it.each(["delete", "remove", "archive"])(
     const test = createTestApp();
     await test.play(`<ctrl+k>${word}`);
     const rows = test.screen.text().split("\n");
-    const first = rows.findIndex((row) => row.startsWith("▎"));
+    const first = rows.findLastIndex((row) => row.startsWith("▎"));
     expect(rows[first]!.toLowerCase()).toContain(word);
     expect(rows[first]).not.toMatch(/: (?:on|off|\d)/u);
   },

@@ -248,6 +248,7 @@ export function openPalette(app: App, text = ""): void {
     text,
     placeholder: "A thread, a word in it, or a command",
     enter: "run",
+    isPalette: true,
     long: true,
     waits: (typed) => {
       if (typed.startsWith(">") || search === null) return false;

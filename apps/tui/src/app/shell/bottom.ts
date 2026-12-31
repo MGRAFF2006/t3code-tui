@@ -50,7 +50,10 @@ export function drawBottom(
     if (sheet === null && page.shell?.typing() === true)
       return { keys: "", label: "all other keys go to the shell" };
     if (sheet?.sheet.kind === "pick" && sheet.sheet.right && width >= 80) return sheet.sheet.right;
-    if (sheet?.sheet.kind === "text" || (typing && width < 80)) return null;
+    if (sheet?.sheet.kind === "pick" && sheet.sheet.isPalette === true) return null;
+    // Without a cursor the letters of a form or a question are its own.
+    if (sheet?.sheet.kind === "text" || (sheet !== null && !typing) || (typing && width < 80))
+      return null;
     return all
       ? {
           keys: app.table.keyOf(all),

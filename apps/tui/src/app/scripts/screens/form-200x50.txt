@@ -49,7 +49,7 @@
                                                         │
 ───────────────────────────────────────────── 9 threads │───────────────── those of the machine ─────────────────────────────────────────────────────────────────────────── 3 scripts ──────────────────
  scoreboard  fix/golden-score                           │                  It runs by itself in every new worktree, and the agent waits for it.
- Enter change   ↑↓ move   Esc back                                                                                                                                                           ? all keys
+ Enter change   ↑↓ move   Esc back
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb           cccccccccccccc d                  aaaaaaaaaaaaaaa   bbbbbbbbbb                                                                 eeeeeeeeeebbb
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -100,7 +100,7 @@ dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
                                                         d
 ddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd bbbbbbbbbbbbbbbbbbbb ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd bbbbbbbbb dddddddddddddddddd
            bbbbbbbbbbbbbbbbbb                           d
- aaaaabbbbbbb   aabbbbb   aaabbbbb                                                                                                                                                           abbbbbbbbb
+ aaaaabbbbbbb   aabbbbb   aaabbbbb
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 a  text bold
 b  quiet

@@ -5,7 +5,7 @@
    Nothing is open here. This is laptop, the computer you are at.
 
    Is your work on another machine?
-   homelab-dev                                                  laptop knows it
+▎  homelab-dev                                                  laptop knows it
    judo-pi                                                 in your SSH settings
    homelab                                                 in your SSH settings
    Another machine                                        over SSH or by a link
@@ -23,14 +23,14 @@
 
 ─────────────────────────────────────────────────────────────── no open threads
  Enter connects it and shows what is open there.
- 1 2 3 choose   Esc back                                             ? all keys
+ 1 2 3 choose   Esc back
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbb
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                                                                bbbbbbbbbbbbbbb
+b                                                               bbbbbbbbbbbbbbb
                                                            bbbbbbbbbbbbbbbbbbbb
                                                            bbbbbbbbbbbbbbbbbbbb
                                                           bbbbbbbbbbbbbbbbbbbbb
@@ -48,7 +48,7 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 
 ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bbbbbbbbbbbbbbb
  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
- aaaaabbbbbbb   aaabbbbb                                             abbbbbbbbb
+ aaaaabbbbbbb   aaabbbbb
 --------------------------------------------------------------------------------
 a  text bold
 b  quiet

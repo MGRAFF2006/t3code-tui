@@ -1,7 +1,7 @@
 60x15, no cursor
 ------------------------------------------------------------
  Threads   2 machines        laptop offline   2 need you ^G
- ▾ Pinned 1
+▎  Größere Anzeige für 日本語 names…                     1h
  About ─────────────────────────────────────────────────────
    Noname
    Your T3 Code threads in the terminal.
@@ -17,7 +17,7 @@
  l licences   c copy for a report   b its page   Esc back
 ------------------------------------------------------------
  aaaaaaa   bbbbbbbbbb        cccccccccccccc   ddddddddddbbb
- bbbbbbbbbb
+b                                                        bb
  aaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
    aaaaaa
    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

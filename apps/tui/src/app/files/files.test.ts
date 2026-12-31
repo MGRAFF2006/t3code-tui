@@ -134,6 +134,22 @@ describe("the editor", () => {
     expect(test.screen.text()).not.toMatch(/▎ *New file/u);
   });
 
+  it("a mistyped name marks the file that is close, and a new one stands last", async () => {
+    const client = createFakeClient();
+    const { findFiles } = client;
+    client.findFiles = (ref, words) =>
+      findFiles(ref, words.replace("tiimer", "timer").replace("reademe", "README"));
+    for (const name of ["tiimer.ts", "reademe"]) {
+      const test = createTestApp({ client });
+      await play(test, timer, "<ctrl+p>", name);
+      await test.pass(200);
+      const lines = test.screen.text().split("\n");
+      const marked = lines.findIndex((line) => line.startsWith("▎"));
+      expect(lines[marked]).toMatch(/timer\.ts|README/u);
+      expect(lines.findIndex((line) => line.includes(`New file ${name}`))).toBeGreaterThan(marked);
+    }
+  });
+
   it("asks when somebody else changed the file, and can keep both", async () => {
     const client = createFakeClient();
     const test = createTestApp({ client });

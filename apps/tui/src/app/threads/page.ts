@@ -624,7 +624,8 @@ export function createThreadList(app: App): ThreadList {
         state,
         columns,
         focused: view.active,
-        open: app.openKey(),
+        // A menu or a question over the page is about the marked row, not about the thread that is open there.
+        open: app.page() === page ? state.mark : app.openKey(),
         onClick: (key) => {
           app.closeSheets();
           app.toList();

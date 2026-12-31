@@ -4,12 +4,16 @@ import { createFakeClient } from "../../client/fake.ts";
 import { createSignal } from "../../client/signal.ts";
 import { readableTitle } from "../../client/title.ts";
 import { stateOf } from "./state.ts";
-import { key } from "../../ui/testing.ts";
+import { key, mouse } from "../../ui/testing.ts";
 import { intoColumns } from "../keys/sheet.ts";
 import { createTestApp } from "../testing.ts";
 
+/** The bar where the keys are. A sheet stands below the row it is about, which has one too. */
 const bar = (test: ReturnType<typeof createTestApp>) =>
-  test.screen.text().match(/^▎.*$/mu)?.[0] ?? "";
+  test.screen
+    .text()
+    .split("\n")
+    .findLast((line) => line.startsWith("▎")) ?? "";
 
 it.each([
   [80, 24],
@@ -176,4 +180,42 @@ it("? has no heading alone at the end of a column", () => {
       expect(placed.length).toBeLessThanOrEqual(rows * columns);
       expect((placed.indexOf("Everywhere") + 1) % rows).not.toBe(0);
     }
+});
+
+it.each([
+  [120, 40],
+  [80, 24],
+] as const)("the bar stays on the thread a menu is about (%i × %i)", async (...size) => {
+  const test = createTestApp({ size });
+  await test.play("<ctrl+k>golden<enter>", "<escape>", "<escape>", "g");
+  const { title } = test.app.target()!;
+  expect(title).not.toContain("Golden");
+  for (const menu of ["m", "z", "r"]) {
+    await test.play(menu);
+    expect(test.app.isFree()).toBe(false);
+    const bars = test.screen
+      .text()
+      .split("\n")
+      .filter((line) => line.startsWith("▎"));
+    expect(bars.join()).toContain(title.slice(0, 12));
+    expect(bars.join()).not.toContain("Golden");
+    await test.play("<escape>");
+  }
+});
+
+it("the border of the list goes along with the mouse, and its place is kept", async () => {
+  const test = createTestApp({ size: [140, 40] });
+  await test.pass(0);
+  const border = () => test.screen.row(5).indexOf("│");
+  const from = border();
+  test.screen.send(mouse("press", from, 5), mouse("drag", from + 9, 7));
+  expect(border()).toBe(from + 9);
+  expect(test.settings().listWidth).toBe(null);
+  test.screen.send(
+    mouse("drag", 139, 7),
+    mouse("drag", from + 4, 7),
+    mouse("release", from + 4, 7),
+  );
+  expect(border()).toBe(from + 4);
+  expect(test.settings().listWidth).toBe(from + 4);
 });

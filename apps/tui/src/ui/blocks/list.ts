@@ -119,7 +119,9 @@ function reveal(state: ListState, list: Arranged, height: number): ListState {
   let first = state.at;
   while (list.body[first] && list.body[first - 1] && list.body[first - 1]!.kind !== "row")
     first -= 1;
-  const top = Math.min(Math.max(state.top, state.at - visible + 1), first);
+  // With hardly any room the marked row itself is worth more than its headings.
+  const least = state.at - visible + 1;
+  const top = Math.max(Math.min(Math.max(state.top, least), first), least);
   return { ...state, top: clampTop(top, list, height) };
 }
 

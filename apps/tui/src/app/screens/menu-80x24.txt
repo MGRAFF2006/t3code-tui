@@ -1,9 +1,9 @@
 80x24, cursor 3,22
 --------------------------------------------------------------------------------
  Threads   homelab-dev, laptop                   laptop offline   2 need you ^G
-────────────────────────────────────────────────────────────────────────────────
- ▾ Pinned 1
-   ↓ 11 more, 2 need you
+────────────────────────────────────────────────────────────────────── ↑ 1 more
+▎  Größere Anzeige für 日本語 names 🥋                      scoreboard       1h
+   ↓ 10 more, 2 need you
  ▸ Snoozed 1   ▸ Settled 61
  Actions for Größere Anzeige für 日本語 names 🥋 ───────────────────────────────
 ▎  Settle thread                                                              s
@@ -26,8 +26,8 @@
  Enter run   ↑↓ move   Esc back                                 ^K all commands
 --------------------------------------------------------------------------------
  aaaaaaa   bbbbbbbbbbbbbbbbbbb                   cccccccccccccc   ddddddddddbbb
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
- bbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee bbbbbbbb
+b                                                           bbbbbbbbbb       bb
    bbbbbbbbbbbdddddddddd
  bbbbbbbbbbb   bbbbbbbbbbbb
  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
