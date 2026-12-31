@@ -39,10 +39,12 @@ export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 export const answerDraft = (environmentId: string, requestId: string, questionId: string) =>
   `answer:${environmentId}:${requestId}:${questionId}`;
+/** A line that is no message, see `areas/lines`. The name stands last, so it can be anything. */
+export const lineDraft = (environmentId: string, name: string) => `line:${environmentId}:${name}`;
 const NONE: ReadonlyArray<Attachment> = [];
 
 const environmentOf = (key: string) =>
-  key.replace(/^(?:queued|left|new|answer):/u, "").split(":", 1)[0]!;
+  key.replace(/^(?:queued|left|new|answer|line):/u, "").split(":", 1)[0]!;
 
 /** Copies of attached files. */
 export interface DraftFiles {
@@ -70,6 +72,10 @@ export interface Drafts extends Omit<StashArea, "dropStash"> {
   readonly forget: (environmentId: string) => void;
   /** Drafts of a machine, those of other windows too, as `forget` would remove them. */
   readonly of: (environmentId: string) => ReadonlyArray<{ key: string; text: string }>;
+  /** Those whose key begins so and that could be opened here: not those of windows that still run. */
+  readonly beginning: (start: string) => ReadonlyArray<{ key: string; text: string }>;
+  /** Counts whenever any text or its owner changes. */
+  readonly changes: Signal<number>;
   /** Never fails: what cannot be written now is kept and tried again. */
   readonly flush: () => void;
   /** One sentence while drafts have not reached the disk for some time. */
@@ -114,7 +120,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     "SELECT client, text, attachments FROM drafts WHERE key = ? ORDER BY updated_at DESC",
   );
   const all = database.prepare("SELECT key, client, attachments FROM drafts");
-  const texts = database.prepare("SELECT key, text FROM drafts ORDER BY updated_at");
+  const texts = database.prepare("SELECT key, client, text FROM drafts ORDER BY updated_at");
   const stash = storedStash(store);
   const open = new Map<string, OpenDraft>();
   /** The box behind what the interface holds. */
@@ -130,6 +136,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
   let left: ReadonlyArray<LeftBehind> = leftBehind(store.folder);
   const problem = createSignal<string | null>(null);
   const keys = createSignal<ReadonlySet<string>>(new Set());
+  const changes = createSignal(0);
   let failingSince: number | null = null;
   let gone = false;
 
@@ -157,6 +164,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     return found;
   };
   const publishKeys = () => {
+    changes.set(changes.get() + 1);
     let next: ReadonlySet<string>;
     try {
       next = readKeys();
@@ -269,6 +277,27 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
     }
   };
 
+  /** The text of every draft of these keys, as it is here or else on the disk, the newest one. */
+  const textsOf = (isOne: (key: string) => boolean, isFree: (client: unknown) => boolean) => {
+    const found = new Map<string, string>();
+    try {
+      for (const row of texts.all())
+        if (
+          isOne(String(row.key)) &&
+          !forgotten.has(environmentOf(String(row.key))) &&
+          isFree(row.client)
+        )
+          found.set(String(row.key), String(row.text));
+    } catch {
+      // What is open here is known all the same.
+    }
+    for (const [key, draft] of open)
+      if (isOne(key))
+        if (!isEmpty(draft)) found.set(key, draft.text.get());
+        else if (unsaved.has(key)) found.delete(key);
+    return Array.from(found, ([key, text]) => ({ key, text }));
+  };
+
   save(store.patience);
   publishKeys();
   store.revision.subscribe(publishKeys);
@@ -354,8 +383,8 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       }
       const { text, attachments } = known;
       const changed = () => {
-        publishKeys();
         unsaved.add(key);
+        publishKeys();
         timer ??= setTimeout(flush, WRITE_EVERY_MS);
       };
       const box: Draft = {
@@ -447,21 +476,17 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       publishKeys();
       want();
     },
-    of: (environmentId) => {
-      const found = new Map<string, string>();
-      try {
-        for (const row of texts.all())
-          if (environmentOf(String(row.key)) === environmentId)
-            found.set(String(row.key), String(row.text));
-      } catch {
-        // What is open here is known all the same.
-      }
-      for (const [key, draft] of open)
-        if (environmentOf(key) === environmentId)
-          if (isEmpty(draft)) found.delete(key);
-          else found.set(key, draft.text.get());
-      return Array.from(found, ([key, text]) => ({ key, text }));
-    },
+    of: (environmentId) =>
+      textsOf(
+        (key) => environmentOf(key) === environmentId,
+        () => true,
+      ),
+    beginning: (start) =>
+      textsOf(
+        (key) => key.startsWith(start),
+        (owner) => !ownedByOther(store, owner),
+      ),
+    changes,
     problem,
     leave: () => {
       if (gone) return;

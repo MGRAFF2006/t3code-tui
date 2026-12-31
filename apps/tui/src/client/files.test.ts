@@ -10,6 +10,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { createAttachmentFiles } from "./attachments.ts";
 import { createDrafts, queuedDraft } from "./drafts.ts";
+import { createLines } from "./areas/lines/live.ts";
 import { createPicks } from "./picks.ts";
 import * as Storage from "./storage.ts";
 import { openDatabase, openStore } from "./store.ts";
@@ -77,6 +78,32 @@ it("gives a killed client's draft to the next one, but never a running client's"
   expect(beside.get()).toBe("");
   beside.set("mine");
   expect(next.open("env:thread").get()).toBe("half a thought");
+});
+
+it("keeps half-written lines by their name, of ended windows too, and never shows those of a running one", () => {
+  const state = folder();
+  const files = { ...createAttachmentFiles(state), ...noUploads };
+  const env = EnvironmentId.make("env");
+  const ended = createDrafts(openStore(state, "1-0"), files);
+  createLines(ended).lineDraft(env, "diff:a:thread:src/a b.ts:12").set("why not");
+  createLines(ended).lineDraft(env, "rename:a").set("Clock");
+  ended.leave();
+  const running = createDrafts(openStore(state), files);
+  createLines(running).lineDraft(env, "diff:a:thread:src/b.ts:1").set("of another window");
+  running.flush();
+
+  const here = createLines(createDrafts(openStore(state, "1-1"), files));
+  const lines = here.lineDrafts(env, "diff:a:thread:");
+  let told = 0;
+  lines.subscribe(() => (told += 1));
+  expect(lines.get()).toEqual([{ name: "diff:a:thread:src/a b.ts:12", text: "why not" }]);
+  const box = here.lineDraft(env, "diff:a:thread:src/a b.ts:12");
+  expect(box.get()).toBe("why not");
+  box.set("why not?");
+  expect(lines.get()[0]?.text).toBe("why not?");
+  box.set("");
+  expect(told).toBeGreaterThan(1);
+  expect(lines.get()).toEqual([]);
 });
 
 it("finds what a window left that ended after the thread was opened here", () => {

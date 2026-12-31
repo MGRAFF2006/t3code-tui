@@ -19,6 +19,7 @@ import { fakeClones } from "./areas/clone/fake.ts";
 import { fakeWorktrees } from "./areas/worktrees/fake.ts";
 import { fakeRepositories } from "./areas/repositories/fake.ts";
 import { fakeStash } from "./areas/stash/fake.ts";
+import { fakeLines } from "./areas/lines/fake.ts";
 import { fakeLinks, type LinkControls, NO_OFFERS } from "./areas/links/fake.ts";
 import { arrange, fakeManage, PLAIN } from "./areas/manage/fake.ts";
 import { fakeAccess } from "./areas/access/fake.ts";
@@ -645,6 +646,7 @@ export function createFakeClient(
     ...terminalArea,
     ...pullArea,
     ...fakeStash(simulation, FAKE_NOW),
+    ...fakeLines(() => createFakeDraft(() => {}, simulation)),
     ...fakeAttachments(simulation),
     ...issueArea,
     ...agentArea,

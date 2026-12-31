@@ -1,5 +1,6 @@
 /** What the interface's thread and the worker say to each other. Only plain data; the shapes are those of `types.ts`. */
 import type { StashArea } from "../areas/stash/types.ts";
+import type { LineArea } from "../areas/lines/types.ts";
 import type { UploadStates } from "../areas/attachments/types.ts";
 import type {
   EnvironmentId,
@@ -86,6 +87,7 @@ export interface LiveClient extends Omit<
   | "draftsOf"
   | "moveProject"
   | keyof StashArea
+  | keyof LineArea
   | "overview"
   | "newDraft"
   | "open"
