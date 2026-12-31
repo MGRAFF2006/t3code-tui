@@ -346,6 +346,41 @@ it never asks again. Without UTF-8 everything falls back to ASCII.
 turn a restart of T3 ended; it goes no further until somebody writes. A settled thread is always
 quiet, whatever its last state was. In a list where waiting rows are out of sight the fold says so: `↓ 8 more, 2 need you`.
 
+### Code
+
+Decided on 2026-12-31, against an earlier "grey only": whoever reads changes all day needs more than grey to find
+their way. Two hues, and no third.
+
+| Kind of word | Colour |
+| --- | --- |
+| Keywords, with `null`, `true`, `false` | cool: a pale slate blue |
+| Strings and numbers, the values | warm: a pale sand |
+| Comments | quiet text, italic |
+| Names, types, calls, signs, all else | plain text |
+
+- **Two, because names are what one reads.** They stay plain text, so the eye goes to them and to the values. Blue
+  against sand is also the one pair that people with red-green weakness tell apart as well as everybody else.
+- **Quieter than what means something.** In OKLCH the hues are 262 and 60 with a chroma of 0.075, half of the accent
+  and the states. They are never bold and never on a sign, a title or a row outside of code. `Inline code` in a
+  sentence stays quiet.
+- **Mixed for the terminal at hand,** not taken from its palette, whose colours are states here. The lightness is the
+  one that has the contrast to the ground: the middle, as a ratio, between that of quiet text (4.6) and that of plain
+  text, a fifth lower on a light ground, and the warm one 1.15 times higher than the cool one. On ours that gives
+  `#94afde` and `#dfb08a` on dark, `#425984` and `#6f4623` on light, on Nordic `#a2bded` and `#f0c099`. A T3 theme
+  changes nothing about them.
+- **On the ground of a changed line,** of the marked row and in both pairs of change colours they have 4.5 at least,
+  or what plain text has there if that is less, as in Solarized. Quiet text on a changed line, comments and line
+  numbers, is raised to 4.5 as well. The sign `+` or `-` keeps its colour, and the ground stays the only thing that
+  says added or removed.
+- **256 colours:** the nearest one of the colour cube, never of the greys, or the cool one would be lost on light.
+  **16 colours, no colours, or a terminal that does not say what its ground is:** as before, keywords and comments
+  faint. Its few colours are all taken by states.
+- **Diffs** have it on every line, also on those that did not change. The old and the new side are read each for
+  itself, so that a string or a comment over several lines which only one side has does not colour the other. A hunk
+  begins as if nothing were open.
+- It costs nothing one could feel: only rows in sight are read, a finished line is never read again, and a line of
+  more than 2000 characters stays plain.
+
 ## Conversation
 
 - **Your message:** `❯` and bold, time at the right. **Agent text:** plain. Inline code keeps its backticks.
