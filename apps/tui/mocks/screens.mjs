@@ -30,7 +30,7 @@ const THREADS = [
 const COLOR = { work: "work", input: "need", approval: "need", run: "run", done: "done", fail: "fail", woke: "woke", plan: "need", limited: "woke", wait: "dim", draft: "dim", read: "dim" };
 const LOUD = new Set(["input", "approval", "done", "fail", "woke", "plan", "limited"]);
 
-/* ---------- transcript blocks: arrays of { s: symbol, l: left, r: right } ---------- */
+// Blocks of the transcript are arrays of { s: symbol, l: left, r: right }.
 const T = (w) => Math.max(10, w - 4);
 const gap = { l: [] };
 const para = (text, w, st = "") => wrap(md(text, st), T(w)).map((l) => ({ l }));
@@ -153,7 +153,6 @@ function calendar(w) {
   ];
 }
 
-/* ---------- pieces of the screen ---------- */
 const hintLine = (scr, hints, right) => {
   let x = 1;
   const limit = scr.w - (right ? segWidth(right) + 3 : 1);
@@ -287,7 +286,6 @@ function main(scr, o) {
 }
 
 const WRITE_BUSY = [["Enter", "queue"], ["^S", "steer"], ["^C^C", "stop"], ["Esc", "read"], ["^D", "diff"], ["^O", "options"], ["^J", "new line"]];
-const WRITE_IDLE = [["Enter", "send"], ["Esc", "read"], ["^D", "diff"], ["^O", "options"], ["^N", "new thread"]];
 const READ = [["↑↓", "move"], ["Enter", "open"], ["c", "copy"], ["s", "settle"], ["Tab", "write"], ["Esc", "threads"], ["n p", "your messages"]];
 const LIST = [["↑↓", "move"], ["Enter", "open"], ["f", "filter"], ["s", "settle"], ["^Q", "quit"], ["z", "snooze"], ["^N", "new thread"], ["^G", "next"]];
 const K = [["^K", "b"], [" all commands", "dim"]];
@@ -305,9 +303,8 @@ function layout(scr, o, listOpts = {}) {
   return { x, w: scr.w - x };
 }
 
-/* ---------- screens ---------- */
 const TIMER = { title: "Golden score timer drifts after a pause", where: "scoreboard" };
-const pick = (rows, at, cw) =>
+const pick = (rows, at) =>
   rows.map(([a, b, c, sym], i) => ({
     focus: i === at,
     s: sym && [sym[0], `${sym[1]} b ${i === at ? "hl" : ""}`],
@@ -588,7 +585,7 @@ export const SCREENS = {
     main(scr, {
       ...a, ...TIMER, blocks: (w) => timer(w, { live: false }), status: [], model: [["11 of 11", "dim"]],
       composer: { focus: true, placeholder: "Type to filter: sonnet, low, supervised, plan" },
-      sheet: (w) => ({
+      sheet: () => ({
         title: [["Options for this thread", "b"]],
         tight: scr.h < 30,
         lines: [
@@ -616,7 +613,7 @@ export const SCREENS = {
     main(scr, {
       ...a, ...TIMER, blocks: (w) => timer(w), status: [], model: [["8 of 94", "dim"]],
       composer: { focus: true, text: [[["se", ""]]] },
-      sheet: (w) => ({ title: [["Threads and commands", "b"]], lines: pick(rows, 0, w) }),
+      sheet: () => ({ title: [["Threads and commands", "b"]], lines: pick(rows, 0) }),
     });
     hintLine(scr, [["Enter", "run"], ["↑↓", "move"], ["Esc", "back"]], [["the keys on the right are the short way", "dim"]]);
   },
@@ -632,9 +629,7 @@ export const SCREENS = {
       composer: { focus: true, text: typed, lines: typed.length },
       sheet: (w) => ({
         title: [[`${S.approval} Pending Approval`, "need b"], ["  Run a command", ""]],
-        lines: [
-          ...wrap([["ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since 2026-12-27 --strict'", "dim"]], T(w)).map((l, i) => ({ l, s: i ? undefined : [S.run, "dim"] })),
-        ],
+        lines: wrap([["ssh backup 'zfs list -H -t snapshot -o name tank | ./check-backup.sh --since 2026-12-27 --strict'", "dim"]], T(w)).map((l, i) => ({ l, s: i ? undefined : [S.run, "dim"] })),
       }),
     });
     hintLine(scr, [["Enter", "decline and send"], ["^S", "queue"], ["Tab", "back to the request"]], K);
@@ -721,7 +716,7 @@ export const SCREENS = {
     main(scr, {
       ...a, ...TIMER, blocks: (w) => timer(w, { live: false }), status: [], model: [["6 of 412", "dim"]],
       composer: { focus: true, text: [[["clock", ""]]] },
-      sheet: (w) => ({ title: [["Files", "b"], ["  scoreboard, main", "dim"]], lines: pick(rows.map(([n, note, ch]) => [n, "", note, ch && ["±", "dim"]]), 0, w) }),
+      sheet: () => ({ title: [["Files", "b"], ["  scoreboard, main", "dim"]], lines: pick(rows.map(([n, note, ch]) => [n, "", note, ch && ["±", "dim"]]), 0) }),
     });
     hintLine(scr, [["Enter", "open"], ["Tab", "search inside files"], ["Esc", "back"]], K);
   },
@@ -750,7 +745,7 @@ export const SCREENS = {
     main(scr, {
       ...a, ...TIMER, blocks: (w) => timer(w, { live: false }), status: [["^ means Ctrl", "dim"]], model: [],
       composer: { placeholder: "See the cursor: letters are text. No cursor: letters are commands." },
-      sheet: (w) => ({
+      sheet: () => ({
         title: [["Keys", "b"]],
         tight: scr.h < 30,
         lines: cols[0].map((_, i) => ({
