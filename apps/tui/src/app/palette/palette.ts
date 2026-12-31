@@ -217,6 +217,11 @@ export function openPalette(app: App, text = ""): void {
               : threadRow(app, each.hit, query, picked(each.hit)),
           )
       : simply(query, threads, picked);
+    // The search takes "ö" for "o". Whoever wrote the "ö" means a name that has it, before "group".
+    const real = query.normalize("NFC").toLowerCase();
+    const isReal = (row: PickRow) =>
+      Number(` ${row.title.normalize("NFC").toLowerCase()}`.includes(` ${real}`));
+    if (/\p{M}/u.test(query.normalize("NFD"))) rows.sort((a, b) => isReal(b) - isReal(a));
     // The first row is what Enter takes, so it has to be one that can be taken. Only what does the same to something
     // bigger does not go before the one that was meant: Enter then says why that is not possible.
     const verb = ({ title }: PickRow) => title.split(" ", 1)[0]!;

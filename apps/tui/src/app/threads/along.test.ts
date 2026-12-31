@@ -5,6 +5,7 @@ import { createSignal } from "../../client/signal.ts";
 import { readableTitle } from "../../client/title.ts";
 import { stateOf } from "./state.ts";
 import { key, mouse } from "../../ui/testing.ts";
+import { loadMatching } from "../matching.ts";
 import { intoColumns } from "../keys/sheet.ts";
 import { createTestApp } from "../testing.ts";
 
@@ -224,4 +225,21 @@ it("the border of the list goes along with the mouse, and its place is kept", as
   );
   expect(border()).toBe(from + 4);
   expect(test.settings().listWidth).toBe(from + 4);
+});
+
+it("^K puts the thread whose name has the letters that were typed before what only sounds like them", async () => {
+  await loadMatching();
+  const test = createTestApp({ size: [80, 24] });
+  await test.play("<ctrl+k>Grö");
+  expect(bar(test)).toContain("Größere Anzeige");
+});
+
+it("says how the hidden list comes back from where the keys are then", async () => {
+  const test = createTestApp({ size: [130, 34] });
+  await test.play("<ctrl+k>golden<enter>");
+  test.app.toList();
+  await test.play("w");
+  expect(test.screen.row(33)).toContain("Esc goes to it, and w there brings it back.");
+  await test.play("<escape>", "<escape>", "w");
+  expect(test.settings().listHidden).toBe(false);
 });

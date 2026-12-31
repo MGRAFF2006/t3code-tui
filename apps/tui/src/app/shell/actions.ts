@@ -195,10 +195,14 @@ export const shellActions = (columns: () => number): ReadonlyArray<Action> => [
       const listHidden = !app.settings().listHidden;
       app.change({ listHidden });
       if (listHidden) app.focusPage();
+      // The keys can be in a box now, where w is a letter of the text.
+      const isTyping = app.page().line?.()?.focused === true;
       app.say(
-        listHidden
-          ? "Thread list hidden. Esc still goes to it, w brings it back."
-          : "Thread list shown.",
+        !listHidden
+          ? "Thread list shown."
+          : isTyping
+            ? "Thread list hidden. Esc goes to it, and w there brings it back."
+            : "Thread list hidden. Esc still goes to it, w brings it back.",
       );
     },
   },
