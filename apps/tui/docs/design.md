@@ -17,7 +17,7 @@ beyond threads is built from the blocks in [design-areas.md](design-areas.md).
 | Stop | `^C` twice, from the box or the conversation. The first press names what will stop. | 2 |
 | Look at the diff | `^D`. `n` `p` for files, `i` comments on a line. | 1 |
 | Finished with it | `Esc` `s` settles it and goes to the next that needs you or has news, else to the list. Snooze is `Esc` `z` and a number for how long. `^Z` undoes both. | 2, snooze 3 |
-| Start something new | `^N`, text, Enter. Project and options are those of the open thread. | 2 + text |
+| Start something new | `^N`, text, Enter. Project and model are those of the open thread, permissions those of the project. | 2 + text |
 | Find an old thread | `^K`, a few letters, Enter. `^K` Enter alone is the previous thread. | 2 + text |
 
 ## What we take from other programs
@@ -166,6 +166,17 @@ another letter, a sign or Space comes in that time neither of them does anything
   the list. In a wide window with a thread open beside the list it names both, `Tab` for the box in sight first. They
   come into the box, the cursor behind them, and nothing is sent. Every other key drops them. `^C` only
   drops them, so `^C` `^C` after a word does not quit or stop anything.
+
+Decided for the version after 0.3, not built yet: `m` no longer waits.
+
+- `m` opens at once on every page, and what follows is its filter.
+- **Enter needs one pause of a second since `m`,** as in a line that `i` opened. Without it the first Enter runs nothing
+  and names what it would: `Enter again runs “Commit”`. So `mcomm` and two Enters is the quick way, and `merge` and
+  Enter gives no thread a new name.
+- **If nothing in the menu matches what was typed on without a pause, it was a word:** the menu closes, and the usual
+  line offers all of it, the `m` too: `Nothing done: letters are commands. Tab writes “mach weiter”`. After a pause the
+  menu stays and says `Nothing matches`, as today. The same for `o` where it opens a list to choose from. What it costs:
+  a sentence with `m` shows the menu for two or three letters before it goes away.
 
 ```text
  Golden score timer drifts after a pause   scoreboard             2 need you ^G
