@@ -52,8 +52,12 @@ export function knownFrom(
   saved: ReadonlyArray<SavedMachine>,
   /** Which machine answered behind a name for `ssh` the last time. */
   seen: Readonly<Record<string, string>> = {},
+  /** The id a machine that was set up anew has now, for the one it had. */
+  renewed: Readonly<Record<string, string>> = {},
 ): ReadonlyArray<KnownMachine> {
   const works = saved.filter(({ refused }) => !refused);
+  const isHere = (id: EnvironmentId) =>
+    works.some(({ environmentId }) => environmentId === id || environmentId === renewed[id]);
   const isSaved = (ids: ReadonlySet<string>) =>
     works.some(({ label, hosts: own }) => share(ids, names([label, ...own])));
   const found = new Map<
@@ -61,7 +65,7 @@ export function knownFrom(
     { name: string; before: boolean; names: Set<string>; ways: Array<KnownWay> }
   >();
   for (const { environmentId, label, hosts: own, refused } of saved)
-    if (refused)
+    if (refused && !isHere(environmentId))
       found.set(`link:${environmentId}`, {
         name: label,
         before: true,
@@ -69,7 +73,7 @@ export function knownFrom(
         ways: [],
       });
   for (const { environmentId, label, through, throughLabel } of linked) {
-    if (works.some((one) => one.environmentId === environmentId)) continue;
+    if (isHere(environmentId)) continue;
     const id = `link:${environmentId}`;
     const row = found.get(id) ?? { name: label, before: false, names: names([label]), ways: [] };
     row.ways.push({ kind: "link", through, throughLabel });

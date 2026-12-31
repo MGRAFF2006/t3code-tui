@@ -26,6 +26,13 @@ it("knows a machine that was set up anew, whoever of the two answers", () => {
   ]);
 });
 
+it("goes by what this client found itself when the new one has another name", () => {
+  const entries = [one("old", "nas", { replaced: true }), one("new", "box-1", { connected: true })];
+  expect(gone(...entries)).toEqual([]);
+  expect([...outlived(entries, { old: "new" })]).toEqual(["old"]);
+  expect([...outlived([entries[0]!], { old: "new" })]).toEqual([]);
+});
+
 it("never takes one machine for another", () => {
   expect(gone(one("old", "nas", { replaced: true }))).toEqual([]);
   expect(
@@ -44,6 +51,10 @@ it("finds it in the words of T3, which has no other sign for it", () => {
   const message =
     "This address now runs a different T3 Code install (a, not b). Remove this connection and add it again.";
   expect(isReplacement({ reason, message })).toBe(true);
+  // Our own way over SSH.
+  const host =
+    "That host reaches homelab-dev, a different machine. Add it as its own machine instead.";
+  expect(isReplacement({ reason, message: host })).toBe(true);
   expect(isReplacement({ reason, message: "The address is wrong." })).toBe(false);
   expect(isReplacement(null)).toBe(false);
 });

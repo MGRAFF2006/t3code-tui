@@ -39,6 +39,7 @@ const inClear = (address: string) =>
     address.startsWith("http:") &&
       !/^(?:127\.|localhost$|\[::1\]$)/u.test(new URL(address).hostname),
   );
+const isSameName = (one: string, other: string) => one.toLowerCase() === other.toLowerCase();
 const BY_LINK = "`t3 pair` there prints a link that works.";
 
 export function createKnown(
@@ -50,6 +51,11 @@ export function createKnown(
 } {
   const { atoms, registry, hostLabel } = services;
   const seen = createSeen(folder);
+  const { renewed } = atoms;
+  /** Whoever chose this machine gets the one that is there now under its name. */
+  const isAnew = (before: string | null, now: string) => {
+    if (before !== null && before !== now) registry.set(renewed.atom, renewed.with(before, now));
+  };
   const peers = createPeerLinkEnvironmentAtoms(atoms.runtime);
   const onboarding = ConnectionOnboarding.ConnectionOnboarding;
   const pair = createRuntimeCommand(atoms.runtime, {
@@ -154,7 +160,13 @@ export function createKnown(
     const hosts = get(hostsAtom);
     return {
       loading: hosts === null || !get(atoms.catalog.catalogValueAtom).isReady,
-      machines: knownFrom(get(linkedAtom), hosts ?? [], get(savedAtom), get(seen.atom)),
+      machines: knownFrom(
+        get(linkedAtom),
+        hosts ?? [],
+        get(savedAtom),
+        get(seen.atom),
+        get(renewed.atom),
+      ),
       inClear: get(clear.atom),
     };
   });
@@ -255,10 +267,17 @@ export function createKnown(
       ([, answer]) => answer !== null && answer.environmentId !== environmentId,
     );
     if (other)
-      return fail("other machine", `At ${other[0]} is ${other[1]!.label}, not ${name}.`, {
-        addresses: [other[0]],
-        left: ["by link"],
-      });
+      return isSameName(other[1]!.label, name)
+        ? fail(
+            "other machine",
+            `${name} was set up anew, and ${throughLabel} only knows the one from before. Its link there leads nowhere any more.`,
+            { addresses: [other[0]] },
+          )
+        : fail(
+            "other machine",
+            `At ${other[0]} is ${other[1]!.label}, which is another machine than ${name}.`,
+            { addresses: [other[0]], left: ["by link"] },
+          );
     return fail(
       "no answer",
       addresses.length === 0
@@ -337,6 +356,7 @@ export function createKnown(
         const started = await runAtomCommand(registry, registerSsh, { target }, cancellable);
         if (started._tag === "Success") {
           registry.set(seen.atom, seen.with(host, started.value));
+          isAnew(expected, started.value);
           return setup.done(started.value);
         }
         // An earlier yes still counts.
@@ -351,12 +371,21 @@ export function createKnown(
         return fail("no access", `T3 Code on ${name} does not answer. It may still be starting.`);
       const old = versions(name, answer);
       if (old !== null) return fail(old.kind, old.text, { older: old.older, left: [] });
-      if (expected !== null && answer.environmentId !== expected)
-        return fail("other machine", `Over SSH this is ${answer.label}, not ${name}.`, {
-          left: ["by link"],
-        });
+      const isOther = expected !== null && answer.environmentId !== expected;
+      // Set up anew it has another id, and mostly the same name. SSH itself has made sure that it is the host, and where this
+      // client found the old one behind the same host the name does not matter.
+      const isKnownHost =
+        registry.get(seen.atom)[host] === expected ||
+        (expected !== null && registry.get(renewed.atom)[expected] === answer.environmentId);
+      if (isOther && !isKnownHost && !isSameName(answer.label, name))
+        return fail(
+          "other machine",
+          `The host ${host} leads to ${answer.label}, which is another machine than ${name}. Look at its address in your SSH settings, or connect ${name} by a link.`,
+          { left: ["by link"] },
+        );
       const environmentId = EnvironmentId.make(answer.environmentId);
       registry.set(seen.atom, seen.with(host, environmentId));
+      isAnew(expected, environmentId);
       const address = await firstReached(setup, name, environmentId, remote);
       if (!setup.running()) return;
       if (address !== null) {

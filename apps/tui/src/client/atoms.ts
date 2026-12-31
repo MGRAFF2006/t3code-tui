@@ -35,6 +35,7 @@ import {
 } from "@t3tools/client-runtime/state/threads";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { createRenewed } from "./areas/known/seen.ts";
 import { isReplacement, outlived, placesOf } from "./replaced.ts";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
@@ -75,6 +76,7 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
   });
   const pullRequests = createPullRequestEnvironmentAtoms(runtime);
   let known: ReadonlySet<EnvironmentId> = new Set();
+  const renewed = createRenewed(folders.state);
   /** Machines that were set up anew and are in the list a second time, as they are now. */
   const outlivedAtom = Atom.make((get) => {
     const { entries } = get(catalog.catalogValueAtom);
@@ -92,12 +94,14 @@ export function createAtoms(folders: ClientFolders, ssh: SshQuestions, attention
           },
         ];
       }),
+      get(renewed.atom),
     );
     if (next.size !== known.size || [...next].some((id) => !known.has(id))) known = next;
     return known;
   });
   return {
     outlivedAtom,
+    renewed,
     runtime,
     /** Runs an effect with the services of this client. */
     run: <A, E>(

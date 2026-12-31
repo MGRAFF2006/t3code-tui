@@ -1068,6 +1068,8 @@ failed, or at once when the machine refuses:
   above the rows and with `a`, also while its old threads stand there. Once the new one is connected, or has the same name and
   address, the old one is no longer in the list, its threads neither. "Environments" keeps it as `laptop, as it was before`
   until somebody removes it, and it stays everywhere while a message waits for it.
+- Over SSH the person has chosen the host, so a T3 Code with another id there is the same machine when it has the same name,
+  or when this client reached the old one through that host. Otherwise the refusal names both machines and says where to look.
 - When something does answer at its address, only not as it should, it says `tatami is not connected yet.` instead.
 - Once it stands there it stays until a machine connects. A new try changes no word, so nothing flickers.
 - With several machines it says `None of your 3 machines is connected.` only when that is so for all. As long as one is

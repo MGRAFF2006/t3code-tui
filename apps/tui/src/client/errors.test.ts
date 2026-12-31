@@ -61,6 +61,16 @@ it("says of a machine that is not there what people call it, without an address"
   expect(said("error", "The environment session was revoked.")).toContain("no longer accepts");
 });
 
+it("says of a machine that was set up anew the same over SSH as at an address", () => {
+  const said = (error: string) =>
+    hostProblem("nas", { phase: "error", error, traceId: null }, undefined);
+  const words = "Another T3 Code answers at the address of nas. Connect it again.";
+  expect(
+    said("That host reaches nas, a different machine. Add it as its own machine instead."),
+  ).toBe(words);
+  expect(said("This address now runs a different T3 Code install (a, not b).")).toBe(words);
+});
+
 it("says why a machine may not answer without words for makers", () => {
   const why = (error: string | null, phase = "reconnecting", more = {}) =>
     hostSilence("nas", { phase, error, traceId: null, ...more } as never);

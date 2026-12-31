@@ -41,6 +41,9 @@ export const onlyRead = (host: string) => `You may only read on ${host}. Pair ag
 const noAccess = (host: string) =>
   `${host} no longer accepts this client. Sign in again or remove it.`;
 
+const anotherT3 = (host: string) =>
+  `Another T3 Code answers at the address of ${host}. Connect it again.`;
+
 /** What client-runtime says of a machine in words for its makers, with ids of credentials and installations. */
 function aboutAccess(message: string | null, host: string): string | null {
   if (
@@ -50,7 +53,7 @@ function aboutAccess(message: string | null, host: string): string | null {
   )
     return noAccess(host);
   if (/^This address now runs a different T3 Code install/u.test(message ?? ""))
-    return `Another T3 Code answers at the address of ${host}. Connect it again.`;
+    return anotherT3(host);
   return /^The environment credential is invalid/u.test(message ?? "")
     ? "This link or code was used already or has run out. Ask for a new one."
     : null;
@@ -140,6 +143,7 @@ const NO_SOCKET = /could not establish a WebSocket connection/u;
 function aboutHost(reason: string, label: string, isRetrying: boolean): string {
   const access = aboutAccess(reason, label);
   if (access !== null) return access;
+  if (/^That host reaches .*, a different machine/u.test(reason)) return anotherT3(label);
   if (NO_SOCKET.test(reason))
     return `${label} answers, but no lasting connection comes up.${isRetrying ? " T3 is trying again." : ""}`;
   if (!ADDRESS.test(reason)) return asSentence(reason);

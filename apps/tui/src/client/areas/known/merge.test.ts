@@ -60,6 +60,14 @@ it("knows which machine answered behind a name for ssh the last time", () => {
   ]);
 });
 
+it("does not ask for a machine that is here under a new id, whoever still knows the old one", () => {
+  const now = { ...saved(false), environmentId: EnvironmentId.make("homelab-now") };
+  const renewed = { homelab: "homelab-now" };
+  expect(knownFrom([link], [], [saved(true), now], {}, renewed)).toEqual([]);
+  // Without the new one the old one is all there is.
+  expect(knownFrom([link], [], [], {}, renewed)).toHaveLength(1);
+});
+
 it("keeps one that refuses this client, also when nothing else knows it", () => {
   expect(knownFrom([], [], [saved(true)])).toEqual([
     { id: "link:homelab", name: "homelab-dev", before: true, ways: [] },
