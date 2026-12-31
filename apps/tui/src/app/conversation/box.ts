@@ -6,20 +6,21 @@ import type { TerminalEvent } from "../../term/types.ts";
 import type { Attachment, Draft } from "../../client/types.ts";
 import { createLine, type LineState, updateLine } from "../../ui/blocks/line.ts";
 import { cleared, withSent } from "../../ui/editor/browse.ts";
-import {
-  type Document,
-  EMPTY,
-  fromText,
-  isEmpty,
-  join,
-  ofPiece,
-  type Piece,
-} from "../../ui/editor/document.ts";
-import { PIECE } from "../../ui/editor/cells.ts";
+import { type Document, fromText, isEmpty, join, ofPiece } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
-import { changePiece, edit } from "../../ui/editor/state.ts";
+import { edit } from "../../ui/editor/state.ts";
 import type { Upload } from "../../client/areas/attachments/types.ts";
 import { pastedImage } from "./attach.ts";
+import {
+  attachmentOf,
+  createDraftFiles,
+  failedIn,
+  filesInText,
+  pasteInto,
+  pieceFor,
+  withoutFiles,
+  withUploads,
+} from "./file-pieces.ts";
 import { withComments } from "./comments.ts";
 import { textOf, withContexts } from "./contexts.ts";
 import { withReferences, withSecrets } from "./references.ts";
@@ -37,8 +38,6 @@ export interface Mode {
   /** Files it already has, and the box that takes new ones without touching the draft. */
   readonly files?: { readonly own: ReadonlyArray<Attachment>; readonly draft: Draft };
 }
-
-const PIECES = new RegExp(PIECE, "gu");
 
 /** What was in the box when it was sent, to put it back if that fails. */
 export interface Sent {
@@ -90,23 +89,13 @@ export interface Box {
   readonly close: () => void;
 }
 
-const attachmentOf = ({ data }: Piece): string | null =>
-  typeof data === "object" && data !== null && "attachment" in data
-    ? String(data.attachment)
-    : null;
-
-const labelled = (name: string, upload: Upload | undefined) => {
-  if (upload?.state === "uploading") return `[${name}, ${upload.percent} %]`;
-  return upload?.state === "failed" ? `[${name}, not uploaded]` : `[${name}]`;
-};
-
 export function createBox(
   draft: Draft,
   host: {
     readonly changed: () => void;
     readonly fail: (reason: string) => void;
-    /** The longest side of a picture in pixels. null: they stay as they are. */
-    readonly largest: () => number | null;
+    /** How large pictures may be. */
+    readonly size: () => { readonly largest?: number };
     /** Files belong to the answer that is being written, not to the next message. */
     readonly beforeFiles: () => void;
     /** A paste that stands in the box as text. */
@@ -115,23 +104,15 @@ export function createBox(
     readonly typed: (text: string) => void;
   },
 ): Box {
-  const smaller = () => {
-    const largest = host.largest();
-    return largest === null ? {} : { largest };
-  };
   let rich: Rich | null = null;
   let mode: Mode | null = null;
   let aside: LineState | null = null;
   let line = createLine({ multiline: true });
-  /** Taken out of the text but not yet deleted, because undo may bring them back. */
-  const removed = new Set<string>();
   /** Files the line of a mode has shown once. Deleting one there is meant. */
   const offered = new Set<string>();
   let stopMode = () => {};
   let began: Document | null = null;
   let quiet = false;
-  /** The text was just read and nobody has touched it. Then this is where its next file goes. */
-  let freshFiles: number | null = null;
   let sentTexts: ReadonlyArray<string> = [];
   /** The draft belongs to whoever opened the thread since. */
   let closed = false;
@@ -141,35 +122,15 @@ export function createBox(
     withContexts(text, (part) =>
       withComments(part, (words) => withSecrets(words, (each) => withReferences(each, plainOf))),
     );
-  const inText = (state: LineState) =>
-    new Set(state.document.pieces.map(attachmentOf).filter((id) => id !== null));
-
   const stateOf = (id: string): Upload | undefined =>
     mode?.files?.draft.uploads.get()[id] ?? draft.uploads.get()[id];
-  const pieceFor = (file: Attachment): Piece => {
-    const image = file.type === "image";
-    const number =
-      1 +
-      line.document.pieces.filter(({ kind }) => kind === (image ? "image" : "attachment")).length;
-    const name = `${image ? "Image" : "File"} ${number}: ${file.name}`;
-    return {
-      id: `attachment:${file.id}`,
-      kind: image ? "image" : "attachment",
-      label: labelled(name, stateOf(file.id)),
-      text: "",
-      data: { attachment: file.id, name },
-    };
-  };
-  /** A text that came back does not say where its files stood. They go before it, and the cursor stays at its end. */
-  const atStart = (piece: Piece) => {
-    const { text } = line.document;
-    const start = freshFiles ?? 0;
-    const gap = text.slice(start).startsWith(" ") ? "" : " ";
-    line = edit(line, { start, end: start }, join(ofPiece(piece), fromText(gap)));
-    freshFiles = start + 1 + gap.length;
-    const at = line.document.text.length;
-    line = { ...line, caret: { at, anchor: at, rowEnd: false }, undo: null };
-  };
+  const files = createDraftFiles({
+    line: () => line,
+    setLine: (next) => {
+      line = next;
+    },
+    draft: () => draft,
+  });
   /** Files of the draft that the text does not show yet get their piece where the cursor is. */
   const showFiles = () => {
     if (mode !== null) {
@@ -181,29 +142,16 @@ export function createBox(
         offered.add(file.id);
         const before = line.document.text.slice(0, line.caret.at);
         const gap = before === "" || /\s$/u.test(before) ? "" : " ";
-        line = insert(line, join(fromText(gap), ofPiece(pieceFor(file))));
+        line = insert(line, join(fromText(gap), ofPiece(pieceFor(line, file, stateOf(file.id)))));
       }
-      return;
-    }
-    for (const file of draft.attachments.get()) {
-      if (removed.has(file.id) || inText(line).has(file.id)) continue;
-      if (freshFiles !== null) atStart(pieceFor(file));
-      else line = insert(line, join(ofPiece(pieceFor(file)), fromText(" ")));
-    }
+    } else files.show();
   };
   const takesFiles = (): Draft | null => (mode === null ? draft : (mode.files?.draft ?? null));
   /** Says at each file how far it is. Neither undo nor the cursor notices. */
   const showUploads = () => {
-    for (const { id, data } of line.document.pieces) {
-      const own = data as { readonly attachment?: string; readonly name?: string } | undefined;
-      if (own?.attachment === undefined || own.name === undefined) continue;
-      const label = labelled(own.name, stateOf(own.attachment));
-      const before = line;
-      line = changePiece(line, id, (piece) =>
-        piece.label === label ? piece : { ...piece, label },
-      );
-      if (began === before.document) began = line.document;
-    }
+    const before = line;
+    line = withUploads(line, stateOf);
+    if (began === before.document) began = line.document;
     host.changed();
   };
   const store = (text: string) => {
@@ -211,22 +159,14 @@ export function createBox(
     draft.set(text);
     quiet = false;
   };
-  const dropRemoved = () => {
-    for (const id of removed) draft.detach(id);
-    removed.clear();
-  };
-
   const change = (next: LineState) => {
     if (closed) return;
     const before = line.document;
     line = next;
     if (next.document === before) return;
-    freshFiles = null;
+    files.touched();
     if (mode === null) {
-      const now = inText(next);
-      for (const file of draft.attachments.get())
-        if (now.has(file.id)) removed.delete(file.id);
-        else removed.add(file.id);
+      files.changed();
       const text = textOf(next.document);
       store(text);
       host.typed(text);
@@ -237,22 +177,6 @@ export function createBox(
     }
     host.changed();
   };
-  const withoutFiles = (ids: ReadonlySet<string>) => {
-    const { caret, document: before } = line;
-    for (const piece of line.document.pieces) {
-      if (!ids.has(attachmentOf(piece) ?? "")) continue;
-      const index = line.document.pieces.indexOf(piece);
-      const start = [...line.document.text.matchAll(PIECES)][index]!.index;
-      line = edit(line, { start, end: start + 1 }, EMPTY);
-    }
-    const gone = (at: number) =>
-      at -
-      [...before.text.slice(0, at).matchAll(PIECES)].filter((_, index) =>
-        ids.has(attachmentOf(before.pieces[index]!) ?? ""),
-      ).length;
-    line = { ...line, caret: { ...caret, at: gone(caret.at), anchor: gone(caret.anchor) } };
-  };
-
   const stops = [
     draft.subscribe(() => {
       if (quiet) return;
@@ -262,7 +186,7 @@ export function createBox(
         const filled = insert(next, documentOf(draft.get()));
         if (aside === null) {
           line = filled;
-          freshFiles = 0;
+          files.textRead();
         } else aside = filled;
       }
       host.changed();
@@ -274,7 +198,7 @@ export function createBox(
     }),
   ];
   if (draft.get() !== "") {
-    freshFiles = 0;
+    files.textRead();
     line = { ...insert(line, documentOf(draft.get())), undo: null };
   }
   showFiles();
@@ -330,8 +254,8 @@ export function createBox(
       host.changed();
     },
     adopt: (swap, own) => {
-      dropRemoved();
-      withoutFiles(own);
+      files.dropRemoved();
+      line = withoutFiles(line, own);
       stopMode();
       stopMode = () => {};
       aside = null;
@@ -346,7 +270,7 @@ export function createBox(
     },
     change,
     take: () => {
-      dropRemoved();
+      files.dropRemoved();
       const sent = { line, text: textOf(line.document).trimEnd().replace(/^ +/u, "") };
       line = cleared(line);
       store(sent.text);
@@ -363,7 +287,7 @@ export function createBox(
       if (edited !== null) line = aside ?? createLine({ multiline: true });
       if (isEmpty(line.document)) line = sent.line;
       else {
-        withoutFiles(inText(sent.line));
+        line = withoutFiles(line, filesInText(sent.line));
         const before = join(sent.line.document, fromText("\n\n"));
         const at = line.caret.at + before.text.length;
         line = edit(line, { start: 0, end: 0 }, before);
@@ -381,10 +305,10 @@ export function createBox(
       text: text.trim(),
     }),
     replace: (text) => {
-      const files = line.document.pieces.filter((piece) => attachmentOf(piece) !== null);
+      const standing = line.document.pieces.filter((piece) => attachmentOf(piece) !== null);
       line = insert(
         createLine({ multiline: true }),
-        join(...files.map((piece) => join(ofPiece(piece), fromText(" "))), documentOf(text)),
+        join(...standing.map((piece) => join(ofPiece(piece), fromText(" "))), documentOf(text)),
       );
     },
     clear: () => {
@@ -397,24 +321,15 @@ export function createBox(
         ...(mode === null ? draft.attachments.get() : (mode.files?.own ?? [])),
         ...(mode?.files?.draft.attachments.get() ?? []),
       ];
-      return [...inText(line)].flatMap((id) => all.find((file) => file.id === id) ?? []);
+      return [...filesInText(line)].flatMap((id) => all.find((file) => file.id === id) ?? []);
     },
     put: (document) => change(insert(line, document)),
     paste: (text) => {
       if (pastedImage(text) !== null) host.beforeFiles();
-      const path = takesFiles() ? pastedImage(text) : null;
-      const plain = () => {
+      pasteInto(text, takesFiles(), host.size(), () => {
         change(updateLine(line, { type: "paste", text } as TerminalEvent).state);
         host.pasted(text);
-      };
-      if (path === null) plain();
-      else
-        void takesFiles()!
-          .attach({ path, ...smaller() })
-          .then((result) => {
-            // Not a file after all, so it was meant as text.
-            if (!result.ok) plain();
-          });
+      });
     },
     takesFiles: () => takesFiles() !== null,
     attach: async (source) => {
@@ -424,7 +339,7 @@ export function createBox(
         host.fail("Files can be added once this is sent or left with Esc.");
         return false;
       }
-      const result = await to.attach({ ...source, ...smaller() });
+      const result = await to.attach({ ...source, ...host.size() });
       if (!result.ok) host.fail(result.message);
       return result.ok;
     },
@@ -434,28 +349,13 @@ export function createBox(
       sentTexts = texts;
       if (mode === null) line = withSent(line, texts.map(documentOf));
     },
-    failedUploads: () => {
-      const from = takesFiles();
-      if (from === null) return null;
-      const states = from.uploads.get();
-      const failed = [...inText(line)].flatMap((id) => {
-        const state = states[id];
-        return state?.state === "failed" ? [{ id, why: state.message }] : [];
-      });
-      if (failed.length === 0) return null;
-      return {
-        why: failed[0]!.why,
-        retry: () => {
-          for (const { id } of failed) from.retryUpload(id);
-        },
-      };
-    },
+    failedUploads: () => failedIn(line, takesFiles()),
     rich: () => rich,
     isClosed: () => closed,
     close: () => {
       closed = true;
       stopMode();
-      dropRemoved();
+      files.dropRemoved();
       for (const stop of stops) stop();
     },
   };

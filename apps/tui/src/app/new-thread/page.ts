@@ -1,9 +1,17 @@
 /** Ctrl+N: the box and the values a new thread starts with, taken from the thread that was open. */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { TerminalEvent } from "../../term/types.ts";
 import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
 import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
-import { clearedLine, createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import {
+  clearedLine,
+  createLine,
+  type LineState,
+  lineText,
+  updateLine,
+} from "../../ui/blocks/line.ts";
+import { join } from "../../ui/editor/document.ts";
 import { insert } from "../../ui/editor/paste.ts";
 import { place } from "../../ui/editor/state.ts";
 import { withSpoken } from "../voice/spoken.ts";
@@ -13,8 +21,10 @@ import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
 import { loadPieces, withPieces } from "../conversation/pieces.ts";
 import { TAB_WRITES } from "../conversation/status.ts";
+import type { FileDesk } from "../conversation/types.ts";
 import { whenLooked } from "../connect/looking.ts";
 import { cloningOf } from "../projects/clones.ts";
+import { createNewFiles } from "./files.ts";
 import {
   endFlight,
   type Flight,
@@ -51,6 +61,7 @@ const PLACEHOLDER = "Ask anything. @ files, $ skills, / commands";
 const SAVE_AFTER_MS = 300;
 
 export interface NewThreadPage extends Page {
+  readonly fileDesk: FileDesk;
   readonly startAnother: () => void;
   readonly chooseSeveral: () => void;
   /** A start that was left alone failed, and its text comes back before what stands here. */
@@ -118,15 +129,17 @@ export function createNewThread(
   let waited = "";
   const lookElsewhere = () => {
     const at = lastBegun(app);
-    const text = lastText(app)?.text ?? "";
+    const last = lastText(app);
+    const text = last?.text ?? "";
     const isHere = at?.environmentId === project?.environmentId && at?.id === project?.id;
-    elsewhere = at === null || isHere ? null : { text, project: at };
+    elsewhere = at === null || isHere ? null : { text, files: last?.files ?? 0, project: at };
   };
 
   const begunHere = (from: Project, text: string): Begun => ({
     environmentId: from.environmentId,
     projectId: from.id,
     text,
+    files: files.count(),
     model,
     several,
     permissions,
@@ -146,7 +159,7 @@ export function createNewThread(
     }
     const typed = lineText(line);
     const text = typed.includes(waited) ? typed : together(waited, typed);
-    if (text !== "" || touched) keepBegun(app, begunHere(project, text));
+    if (text !== "" || touched || files.count() > 0) keepBegun(app, begunHere(project, text));
     else if (begunFor(app, project)) forgetBegun(app, project);
   };
   /** The client's copy is what a message on its way was sent from, and it is only taken away with that message. */
@@ -155,6 +168,27 @@ export function createNewThread(
   };
   const saveSoon = () => {
     stopSaving ??= app.clock.later(SAVE_AFTER_MS, save);
+  };
+  const files = createNewFiles(app, {
+    project: () => project,
+    line: () => line,
+    setLine: (next) => {
+      line = next;
+    },
+    change: (next) => changeLine(next),
+    plain: (text) => changeLine(updateLine(line, { type: "paste", text } as TerminalEvent).state),
+    isStarting: () => flightOf(app) !== null,
+    changed: () => {
+      saveSoon();
+      app.redraw();
+    },
+    isClosed: () => isClosed,
+  });
+  /** A text without what was typed since it was read. Its files stand before it. */
+  const showText = (text: string) => {
+    line = lineOf(text);
+    files.textRead();
+    files.show();
   };
   const chose = () => {
     touched = true;
@@ -165,11 +199,12 @@ export function createNewThread(
   const useProject = (next: Project, note: string) => {
     const wasNone = project === null;
     const typed = lineText(line);
-    const moved = project !== next && typed !== "" ? project : null;
+    const moved = project !== next && (typed !== "" || files.count() > 0) ? project : null;
     project = next;
     why = note;
     toDraft("");
     draft = app.client.newDraft(next.environmentId, next.id);
+    files.use(draft, moved !== null);
     chosen = null;
     const begun = moved ? null : begunFor(app, next);
     if (begun) {
@@ -181,19 +216,22 @@ export function createNewThread(
     if (wasNone) {
       // Written before there was a project. The cursor stays where somebody types.
       const early = typed === "" ? unplaced(app) : typed;
-      if (early === "" || kept !== "") line = lineOf(together(kept, early));
-      else if (typed === "") line = lineOf(early);
+      if (early === "" || kept !== "" || typed === "") showText(together(kept, early));
+      else files.show();
       keepUnplaced(app, "");
       if (early !== "") saveSoon();
-    } else if (!moved) line = lineOf(kept);
+    } else if (!moved) showText(kept);
     else {
       // The text goes along, and what waits there already must not be written over.
       const left = typed.includes(waited) ? "" : waited;
-      if (left === "") forgetBegun(app, moved);
-      else keepBegun(app, begunHere(moved, left));
+      const staying = app.client.newDraft(moved.environmentId, moved.id).attachments.get().length;
+      if (left === "" && staying === 0) forgetBegun(app, moved);
+      else keepBegun(app, { ...begunHere(moved, left), files: staying });
       waited = begunFor(app, next)?.text.trim() ?? "";
-      if (waited !== "") {
-        const both = insert(place(line, 0), withPieces(`${waited}\n`));
+      const waitedFiles = files.waiting();
+      if (waited !== "" || waitedFiles.text !== "") {
+        const before = waited === "" ? waitedFiles : join(waitedFiles, withPieces(`${waited}\n`));
+        const both = insert(place(line, 0), before);
         line = place(both, both.document.text.length);
         app.say("What you wrote here before stands above it. ^Z parts them.");
       }
@@ -335,12 +373,13 @@ export function createNewThread(
   const giveBack = (sent: Begun, typed: string, reason: string | null, again: () => void) => {
     endFlight(app);
     flight = null;
+    files.takeBack();
     const text = together(sent.text, typed);
     const open = app.page();
     if (!isClosed) {
       // Somebody may type on without having seen it, and that must not run into the text that came back.
       const rest = reason !== null && typed === "" ? "\n" : "";
-      line = lineOf(`${text}${rest}`);
+      showText(`${text}${rest}`);
       toDraft(lineText(line));
       save();
     } else if (open.key === "new-thread") (open as NewThreadPage).takeBack(sent, text);
@@ -363,11 +402,13 @@ export function createNewThread(
         return;
       }
       mode = command.name === "plan" ? "plan" : "default";
-      changeLine({ ...insert(createLine({ multiline: true }), withPieces(command.rest)) });
+      showText(command.rest);
+      toDraft(lineText(line));
       chose();
       if (command.rest === "") return;
     }
-    const text = lineText(line).trimEnd();
+    // A file at the beginning leaves its space there.
+    const text = lineText(line).trimEnd().replace(/^ +/u, "");
     if (flightOf(app)) {
       app.say("The last one is still starting. Your text stays here.");
       return;
@@ -377,7 +418,7 @@ export function createNewThread(
       else app.fail("Choose a project first, with ^O.");
       return;
     }
-    if (text.trim() === "") {
+    if (text.trim() === "" && files.count() === 0) {
       app.fail("Write what the agent should do first.");
       return;
     }
@@ -424,6 +465,7 @@ export function createNewThread(
 
     refused = null;
     if (text.includes(waited)) waited = "";
+    files.settle();
     const sent = begunHere(from, text);
     toDraft(text);
     line = clearedLine(line);
@@ -456,6 +498,7 @@ export function createNewThread(
         const count = inputs.length;
         endFlight(app);
         flight = null;
+        files.takeBack();
         const wasInFront = isInFront();
         const [ref] = started;
         if (stay || count > 1) {
@@ -501,6 +544,7 @@ export function createNewThread(
     const changed = next.document !== line.document;
     line = next;
     if (!changed) return;
+    files.changed();
     toDraft(lineText(line));
     saveSoon();
   };
@@ -539,7 +583,7 @@ export function createNewThread(
         putBack(app, sent, text);
         return;
       }
-      line = lineOf(together(text, lineText(line)));
+      showText(together(text, lineText(line)));
       toDraft(lineText(line));
       save();
     },
@@ -564,6 +608,11 @@ export function createNewThread(
         app.say("Not started. Your text stays here.");
         return true;
       }
+      if (event.type === "paste") {
+        files.paste(event.text);
+        suggestions.now()?.follow();
+        return true;
+      }
       return event.type === "key" && suggestions.now()?.key(event) === true;
     },
     dock: () => suggestions.now()?.dock() ?? null,
@@ -574,8 +623,21 @@ export function createNewThread(
             { keys: "↑↓", label: "move" },
             { id: "page.back", label: "close" },
           ]
-        : ["new.start", "box.newLine", "app.options", "page.back", "new.another", "app.quit"],
-    status: () => ({ left: [], right: [] }),
+        : [
+            "new.start",
+            ...(files.failed() === null ? [] : ["app.goOn"]),
+            "box.newLine",
+            "app.options",
+            "page.back",
+            "new.another",
+            "app.quit",
+          ],
+    status: files.status,
+    goOn: () => {
+      const failed = files.failed();
+      return failed && { words: "upload again", run: failed.retry };
+    },
+    fileDesk: files.desk,
     dictation: () =>
       project && {
         environmentId: project.environmentId,
@@ -660,9 +722,10 @@ export function createNewThread(
       isClosed = true;
       soon.takeBack();
       save();
-      if (project && lineText(line).trim() !== "") noteLeft(app, cameFrom);
+      if (project && (lineText(line).trim() !== "" || files.count() > 0)) noteLeft(app, cameFrom);
       stopModels();
       stopFinding();
+      files.close();
       suggestions.close();
     },
   };

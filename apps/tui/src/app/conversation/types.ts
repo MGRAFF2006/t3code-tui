@@ -67,7 +67,6 @@ export interface Conversation extends Page {
   /** Opens all calls of the marked turn, or closes them. */
   readonly openAll: { readonly isOpen: () => boolean; readonly run: () => void };
   readonly openInBrowser: () => void;
-  readonly pasteImage: () => void;
   /** Hands the text of the box to `$EDITOR`. */
   readonly editOutside: () => void;
 }
@@ -130,4 +129,14 @@ export const conversationOf = (app: App): Conversation | null => {
   const page = app.page();
   return page.places().includes("conversation") ? (page as Conversation) : null;
 };
+/** What a page needs for files in its box: an open thread, or the page for a new one. */
+export type FileDesk = Pick<Desk, "app" | "host" | "pastedFiles"> & {
+  readonly box: Pick<
+    Box,
+    "line" | "text" | "mode" | "isClosed" | "change" | "attach" | "takesFiles" | "failedUploads"
+  >;
+  readonly go: (where: "write") => void;
+};
+export const fileDeskOf = (app: App): FileDesk | null =>
+  deskOf(app) ?? (app.page() as { readonly fileDesk?: FileDesk }).fileDesk ?? null;
 export const deskOf = (app: App): Desk | null => conversationOf(app)?.desk ?? null;

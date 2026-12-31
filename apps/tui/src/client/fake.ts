@@ -77,6 +77,7 @@ import {
 import { emptyThread } from "./empty-thread.ts";
 import {
   createFakeDraft,
+  fakeCopies,
   type Entry,
   type FakeDraft,
   type FakeWorld,
@@ -486,6 +487,7 @@ export function createFakeClient(
     workspace,
     runtimeMode,
     interactionMode,
+    attachments: given,
   }) => {
     const project = overview
       .get()
@@ -551,7 +553,7 @@ export function createFakeClient(
     });
     if (workspace.kind === "worktree" && setups !== "skip") entry.setup = startFakeSetup(FAKE_NOW);
     const draft = newDrafts.get(`${environmentId}:${projectId}`);
-    const attachments = draft?.get() === text ? draft.attachments.get() : [];
+    const attachments = given ?? (draft?.get() === text ? draft.attachments.get() : []);
     if (draft?.get() === text) draft.clear();
     const sent = await sendFake(world, entry, {
       id,
@@ -803,6 +805,7 @@ export function createFakeClient(
     }),
     overview,
     newDraft,
+    copyFiles: fakeCopies,
     open: (ref) => {
       const key = `${ref.environmentId}:${ref.threadId}`;
       const older = held.findIndex((entry) => entry.row.ref.threadId === ref.threadId);

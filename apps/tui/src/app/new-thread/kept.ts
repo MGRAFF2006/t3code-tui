@@ -10,6 +10,8 @@ export interface Begun {
   readonly environmentId: EnvironmentId;
   readonly projectId: ProjectId;
   readonly text: string;
+  /** How many files wait with it. They themselves are in the draft of the project. */
+  readonly files?: number;
   readonly model: ModelSelection | null;
   readonly several: ReadonlyArray<ModelSelection>;
   /** null: as the project is set. */
@@ -44,9 +46,9 @@ export const begunFor = (app: App, project: Project): Begun | null =>
   readBegun(app).find(isFor({ environmentId: project.environmentId, projectId: project.id })) ??
   null;
 
-/** The text that was typed last and not sent. */
+/** What was typed last and not sent, or was only given files. */
 export const lastText = (app: App): Begun | null =>
-  readBegun(app).find(({ text }) => text.trim() !== "") ?? null;
+  readBegun(app).find(({ text, files }) => text.trim() !== "" || (files ?? 0) > 0) ?? null;
 
 /** The thread that was open when somebody left a text unsent, so that the way back from there finds it. */
 const left = new WeakMap<App, { readonly begun: Begun; readonly from: string | null }>();

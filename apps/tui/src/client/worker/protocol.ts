@@ -91,6 +91,7 @@ export interface LiveClient extends Omit<
   | keyof LineArea
   | "overview"
   | "newDraft"
+  | "copyFiles"
   | "open"
   | "startThread"
   | "terminal"

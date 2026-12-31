@@ -1,7 +1,13 @@
 /** What an answer may still do here when it comes: somebody can have gone on, or have left the thread. */
-import type { Desk } from "./types.ts";
+import type { FileDesk } from "./types.ts";
 
-export function whenBack({ app, box }: Pick<Desk, "app" | "box">) {
+export function whenBack({
+  app,
+  box,
+}: {
+  readonly app: FileDesk["app"];
+  readonly box: Pick<FileDesk["box"], "mode" | "isClosed">;
+}) {
   const mode = box.mode();
   return {
     /** For the cursor, sheets and pages. */

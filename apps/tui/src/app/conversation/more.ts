@@ -5,7 +5,6 @@ import { icon } from "../../ui/icons.ts";
 import { needing } from "../rights.ts";
 import type { AgentRow } from "../../client/areas/agents/types.ts";
 import type { App, PickRow } from "../types.ts";
-import { pickFile } from "./attach-file.ts";
 import { deskOf, type Conversation, type Desk } from "./types.ts";
 import { SIDE_CHAT_WAITS } from "./commands.ts";
 import { openGoal } from "./goal.ts";
@@ -148,7 +147,6 @@ async function sideChat(app: App, desk: Desk) {
 
 export const moreActions = needing(
   {
-    "box.attach": "orchestration:operate",
     "box.terminal": "orchestration:operate",
     "queue.up": "orchestration:operate",
     "queue.down": "orchestration:operate",
@@ -156,28 +154,6 @@ export const moreActions = needing(
     "thread.sideChat": "orchestration:operate",
   },
   [
-    {
-      id: "box.attach",
-      name: "Attach file",
-      terms: ["upload", "image", "picture", "folder", "add"],
-      where: ["conversation"],
-      when: (app) => deskOf(app) !== null,
-      run: (app) => {
-        const desk = deskOf(app);
-        if (!desk) return;
-        const { box } = desk;
-        pickFile(app, {
-          file: (path) => {
-            desk.go("write");
-            void box.attach({ path });
-          },
-          folder: (path) => {
-            desk.go("write");
-            box.put(fromText(`${path} `));
-          },
-        });
-      },
-    },
     {
       id: "box.terminal",
       name: "Attach terminal output",

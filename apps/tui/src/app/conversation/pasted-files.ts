@@ -12,11 +12,11 @@ import { PIECE } from "../../ui/editor/cells.ts";
 import { edit, place } from "../../ui/editor/state.ts";
 import type { LineState } from "../../ui/blocks/line.ts";
 import { measure } from "../../ui/text/cells.ts";
-import { mayNot, needing } from "../rights.ts";
+import { mayNot } from "../rights.ts";
 import type { App } from "../types.ts";
 import type { Box } from "./box.ts";
 import { whenBack } from "./came-late.ts";
-import { deskOf, type Desk } from "./types.ts";
+import { type FileDesk, fileDeskOf } from "./types.ts";
 
 const LONGEST = 20_000;
 /** As many as T3 takes with one message. */
@@ -108,7 +108,7 @@ export interface FileWatch {
 }
 
 export function createFileWatch(
-  box: Box,
+  box: Pick<Box, "text" | "takesFiles" | "isClosed">,
   host: { readonly isElsewhere: () => boolean; readonly changed: () => void },
 ): FileWatch {
   let known: ReadonlyArray<PastedFile> = [];
@@ -137,11 +137,11 @@ const attachable = (files: ReadonlyArray<PastedFile>) =>
   files.filter(({ kind }) => kind === "file");
 
 /** What the rule says, with where the agent is if there is room for it. null: nothing. */
-export function fileWords(desk: Desk, width: number): string | null {
+export function fileWords(desk: FileDesk, width: number): string | null {
   const all = desk.pastedFiles.found();
   if (all.length === 0) return null;
-  const { app, ref } = desk;
-  if (mayNot(app, ref.environmentId, "orchestration:operate") !== null) return null;
+  const host = desk.host();
+  if (mayNot(desk.app, host?.environmentId, "orchestration:operate") !== null) return null;
   const files = attachable(all);
   const large = all.find(({ kind }) => kind === "large");
   const largeWords = large && `${NodePath.basename(large.path)} is larger than 50 MB`;
@@ -156,7 +156,7 @@ export function fileWords(desk: Desk, width: number): string | null {
     files.length === 0
       ? "Only files can be attached"
       : `^K attaches ${all.length === 1 ? "it" : "them"}`;
-  const full = `${what} ${is} here, the agent on ${desk.host()?.label}. ${how}`;
+  const full = `${what} ${is} here, the agent on ${host?.label}. ${how}`;
   return measure(full) <= width ? full : `${what} ${is} on this computer. ${how}`;
 }
 
@@ -178,7 +178,7 @@ function atPath(line: LineState, file: PathWord): { line: LineState; start: numb
 }
 
 /** Each file takes the place of its path. A path stays when its file cannot be attached, and `attach` says why. */
-async function attachAll(desk: Desk): Promise<void> {
+export async function attachAll(desk: FileDesk): Promise<void> {
   const { box, app } = desk;
   const { isHere, isSameBox } = whenBack(desk);
   for (const file of attachable(desk.pastedFiles.found())) {
@@ -198,24 +198,4 @@ async function attachAll(desk: Desk): Promise<void> {
   if (isHere()) desk.go("write");
 }
 
-const filesOf = (app: App) => attachable(deskOf(app)?.pastedFiles.found() ?? []);
-
-export const pastedFileActions = needing({ "box.attachPasted": "orchestration:operate" }, [
-  {
-    id: "box.attachPasted",
-    name: (app) => {
-      const { length } = filesOf(app);
-      return length > 1
-        ? `Attach the ${length} files instead of their paths`
-        : "Attach the file instead of its path";
-    },
-    terms: ["upload", "files", "paths", "dropped", "pasted"],
-    where: ["conversation"],
-    first: true,
-    when: (app) => filesOf(app).length > 0,
-    run: (app) => {
-      const desk = deskOf(app);
-      if (desk) void attachAll(desk);
-    },
-  },
-]);
+export const pastedIn = (app: App) => attachable(fileDeskOf(app)?.pastedFiles.found() ?? []);

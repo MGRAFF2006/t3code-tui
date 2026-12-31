@@ -58,6 +58,8 @@ export interface DraftFiles {
   readonly retry: (id: string) => void;
   readonly add: (source: AttachmentSource) => Promise<Attachment | Failure>;
   readonly drop: (attachments: ReadonlyArray<Pick<Attachment, "id">>) => void;
+  /** Under new ids, for a second owner. */
+  readonly copy: (attachments: ReadonlyArray<Attachment>) => ReadonlyArray<Attachment>;
 }
 
 export interface Drafts extends Omit<StashArea, "dropStash"> {
@@ -455,6 +457,28 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
           if (removed.length === 0) return;
           attachments.set(attachments.get().filter((file) => file.id !== id));
           files.drop(removed);
+          changed();
+          want();
+        },
+        takeFiles: (from, ids) => {
+          const other = keyOf.get(from);
+          const source = other === undefined ? undefined : open.get(other);
+          if (other === undefined || source === undefined || other === key) return;
+          const all = source.attachments.get();
+          const moved = all.filter(({ id }) => ids.has(id));
+          if (moved.length === 0) return;
+          source.attachments.set(all.filter(({ id }) => !ids.has(id)));
+          attachments.set([...attachments.get(), ...moved]);
+          // Both in one step on the disk, so that no file is lost or there twice.
+          unsaved.add(other);
+          changed();
+          want();
+        },
+        putBack: (given) => {
+          const here = new Set(attachments.get().map(({ id }) => id));
+          const missing = files.copy(given.filter(({ id }) => !here.has(id)));
+          if (missing.length === 0) return;
+          attachments.set([...attachments.get(), ...missing]);
           changed();
           want();
         },

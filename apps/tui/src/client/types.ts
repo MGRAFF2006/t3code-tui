@@ -295,6 +295,10 @@ export interface Draft extends Signal<string> {
   retryUpload(id: string): void;
   attach(source: AttachmentSource): Promise<Result>;
   detach(id: string): void;
+  /** Files of another box go here instead, also to another machine. They are uploaded there anew. */
+  takeFiles(from: Draft, ids: ReadonlySet<string>): void;
+  /** Files of a message that did not get through come back. The message keeps its own copies. */
+  putBack(files: ReadonlyArray<Attachment>): void;
   /** While nothing stands here: brings what another window had written that has ended since. */
   takeOver(): void;
 }
@@ -642,6 +646,8 @@ export interface T3Client
     readonly runtimeMode?: RuntimeMode;
     /** Left out: `default`. */
     readonly interactionMode?: ProviderInteractionMode;
+    /** Left out: those of the draft. Two messages cannot share a file, so each needs its own from `copyFiles`. */
+    readonly attachments?: ReadonlyArray<Attachment>;
   }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
   settle(ref: ThreadRef, settled: boolean): Promise<Result>;
   /** Puts a thread that was settled here back exactly where it was: its place, its pin and its snooze. */
@@ -662,6 +668,8 @@ export interface T3Client
   ): Signal<NewThreadDefaults | null>;
   /** The box for a new thread in this project. `startThread` takes its attachments when the text is the draft's. */
   newDraft(environmentId: EnvironmentId, projectId: ProjectId): Draft;
+  /** The same files once more, for a second message. */
+  copyFiles(files: ReadonlyArray<Attachment>): ReadonlyArray<Attachment>;
   /**
    * Connects to the T3 server of this machine, for every start of the client. The first time it signs in by itself. It
    * never brings back access that was taken away or a machine the person removed.

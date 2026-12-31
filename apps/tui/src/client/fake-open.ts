@@ -90,6 +90,11 @@ export const isStreaming = (entry: Entry) =>
   );
 
 let attachmentCount = 0;
+export const fakeCopies = (files: ReadonlyArray<Attachment>): ReadonlyArray<Attachment> =>
+  files.map((file) => {
+    attachmentCount += 1;
+    return { ...file, id: `fake-attachment-${attachmentCount}` };
+  });
 export function createFakeDraft(changed: () => void, simulation: Simulation): FakeDraft {
   const text = createSignal("");
   const attachments: Source<ReadonlyArray<Attachment>> = createSignal<ReadonlyArray<Attachment>>(
@@ -131,6 +136,20 @@ export function createFakeDraft(changed: () => void, simulation: Simulation): Fa
     attach: (source) => simulation.act("attach", null, () => attach(source)),
     detach: (id) => {
       attachments.set(attachments.get().filter((file) => file.id !== id));
+      changed();
+    },
+    takeFiles: (from, ids) => {
+      const moved = from.attachments.get().filter(({ id }) => ids.has(id));
+      for (const { id } of moved) from.detach(id);
+      attachments.set([...attachments.get(), ...moved]);
+      for (const { id } of moved) start(id);
+      changed();
+    },
+    putBack: (files) => {
+      const here = new Set(attachments.get().map(({ id }) => id));
+      const missing = fakeCopies(files.filter(({ id }) => !here.has(id)));
+      attachments.set([...attachments.get(), ...missing]);
+      for (const { id } of missing) start(id);
       changed();
     },
     takeOver: () => {},

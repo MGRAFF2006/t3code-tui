@@ -8,6 +8,7 @@ import type { Surface } from "../../ui/types.ts";
 import { fullName, optionWords, PERMISSION_NOTES, PERMISSIONS } from "../options/groups.ts";
 import { noProject } from "./unplaced.ts";
 import { folderHint } from "../projects/names.ts";
+import { count } from "../format.ts";
 import type { App } from "../types.ts";
 
 const NAMES = 14;
@@ -34,8 +35,12 @@ export interface Values {
     readonly isChosen: boolean;
     readonly from: NewThreadDefaults["runtimeModeFrom"] | null;
   };
-  /** A text that was left unsent in another project. */
-  readonly elsewhere: { readonly text: string; readonly project: Project } | null;
+  /** What was left unsent in another project. */
+  readonly elsewhere: {
+    readonly text: string;
+    readonly files: number;
+    readonly project: Project;
+  } | null;
   readonly isPlan: boolean;
   /** T3 looks for the machine once it starts. */
   readonly isPlaced: boolean;
@@ -65,11 +70,16 @@ function modelWords({ lost, picked, model }: Values, unknown: Words): Words {
   return picked ? [fullName(picked), optionWords(picked, model, true)] : unknown;
 }
 
-function elsewhereWords(app: App, { text, project }: NonNullable<Values["elsewhere"]>): Words {
+function elsewhereWords(
+  app: App,
+  { text, files, project }: NonNullable<Values["elsewhere"]>,
+): Words {
   const { hosts } = app.overview();
   const machine = hosts.find(({ environmentId }) => environmentId === project.environmentId)?.label;
   return [
-    `“${shorten(text.trim().split("\n")[0]!, VALUES - 3)}”`,
+    text.trim() === ""
+      ? count(files, "file")
+      : `“${shorten(text.trim().split("\n")[0]!, VALUES - 3)}”`,
     `in ${project.title}${hosts.length > 1 && machine ? ` on ${machine}` : ""}, ^O`,
   ];
 }

@@ -128,6 +128,39 @@ it("puts aside what a second ended window left in the same thread, and nothing o
   expect(running.open("env:thread").get()).toBe("of a running window");
 });
 
+it("moves files between boxes for good, and gives a second message and a refused one files of their own", async () => {
+  const state = folder();
+  const copies = createAttachmentFiles(state);
+  const drafts = createDrafts(openStore(state, "1-0", 10), { ...copies, ...noUploads });
+  const [here, there] = [drafts.open("new:one:project"), drafts.open("new:two:project")];
+  const bytes = new TextEncoder().encode("a note");
+  await here.attach({ name: "a.txt", bytes });
+  await here.attach({ name: "b.txt", bytes });
+  const [first] = here.attachments.get();
+  there.takeFiles(here, new Set([first!.id]));
+  drafts.leave();
+  const next = createDrafts(openStore(state, "1-1", 10), { ...copies, ...noUploads });
+  const names = (key: string) =>
+    next
+      .open(key)
+      .attachments.get()
+      .map(({ name }) => name);
+  expect(names("new:one:project")).toEqual(["b.txt"]);
+  expect(names("new:two:project")).toEqual(["a.txt"]);
+
+  const sent = next.open("new:two:project").attachments.get();
+  const second = copies.copy(sent);
+  // The message is stored, and the machine refuses it.
+  next.sent("new:two:project", "");
+  next.open("new:two:project").putBack(sent);
+  copies.drop(sent);
+  for (const file of [...second, ...next.open("new:two:project").attachments.get()]) {
+    expect(file.id).not.toBe(first!.id);
+    expect(new TextDecoder().decode(await copies.read(file))).toBe("a note");
+  }
+  expect(names("new:two:project")).toEqual(["a.txt"]);
+});
+
 it("finds what a window left that ended after the thread was opened here", () => {
   const state = folder();
   const files = { ...createAttachmentFiles(state), ...noUploads };

@@ -15,7 +15,7 @@ import { forgeAreas } from "./forge-boxes.ts";
 import { voiceArea } from "./voice-boxes.ts";
 import { createProjectOrder } from "./project-order.ts";
 import { draftUploads } from "./draft-uploads.ts";
-import { clientFolders, dropFiles, readText, thisClient, writeText } from "./files.ts";
+import { clientFolders, copyFiles, dropFiles, readText, thisClient, writeText } from "./files.ts";
 import { createSignal } from "./signal.ts";
 import { plainly, withoutSecrets } from "./secrets.ts";
 import { openStore, PATIENCE_MS } from "./store.ts";
@@ -107,6 +107,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
   const drafts = createDrafts(store, {
     add: (source) => bridge.call("attach", [source]),
     drop: dropFiles(folders.state),
+    copy: copyFiles(folders.state),
     ...draftUploads(() => bridge),
   });
   const overviewFile = NodePath.join(folders.cache, "overview.json");
@@ -232,11 +233,15 @@ export function createClient(options: ClientOptions = {}): T3Client {
       );
     },
     newDraft: (environmentId, projectId) => drafts.open(newThreadDraft(environmentId, projectId)),
+    copyFiles: copyFiles(folders.state),
     startThread: (input) => {
       const { environmentId, projectId, text } = input;
       drafts.flush();
       const draft = drafts.open(newThreadDraft(environmentId, projectId));
-      const message = messageFrom(draft, text);
+      const message = {
+        ...messageFrom(draft, text),
+        ...(input.attachments && { attachments: input.attachments }),
+      };
       const threadId = crypto.randomUUID() as ThreadId;
       return bridge.call("startThread", [{ ...input, ...message, threadId }], {
         id: message.id,

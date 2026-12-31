@@ -86,8 +86,11 @@ export function createUploads(input: {
     `${environmentId}:${file.id}`;
   const connected = (environmentId: EnvironmentId) =>
     registry.get(atoms.presentations.connectionPhaseAtom(environmentId)) === "connected";
-  const show = (id: string, upload: Upload) => {
-    if (wanted.has(id)) states.set({ files: { ...states.get().files, [id]: upload } });
+  /** A file can have moved to another machine since, whose upload is what counts then. */
+  const isWanted = (environmentId: string, id: string) =>
+    wanted.get(id)?.environmentId === environmentId;
+  const show = (environmentId: EnvironmentId, id: string, upload: Upload) => {
+    if (isWanted(environmentId, id)) states.set({ files: { ...states.get().files, [id]: upload } });
   };
 
   const baseUrl = (environmentId: EnvironmentId) =>
@@ -127,7 +130,7 @@ export function createUploads(input: {
       const now = performance.now();
       if (now - shownAt < PROGRESS_MS) return;
       shownAt = now;
-      show(id, { state: "uploading", percent });
+      show(environmentId, id, { state: "uploading", percent });
     };
     const result = await Effect.runPromise(
       runAttachmentUploadCycle({
@@ -170,19 +173,23 @@ export function createUploads(input: {
     if (known && performance.now() - known.at < KEPT_MS) return Promise.resolve(known.attachment);
     const now = running.get(key);
     if (now) return now;
-    show(file.id, { state: "uploading", percent: 0 });
+    show(environmentId, file.id, { state: "uploading", percent: 0 });
     const work = send(environmentId, file)
       .catch((): Uploaded => ({ refused: `${file.name} could not be uploaded.` }))
       .then((result) => {
         running.delete(key);
         if (typeof result === "object" && "id" in result) {
           uploaded.set(key, { attachment: result, at: performance.now() });
-          show(file.id, { state: "uploaded" });
+          show(environmentId, file.id, { state: "uploaded" });
           tidy();
-        } else if (result !== "later") show(file.id, { state: "failed", message: result.refused });
+        } else if (result !== "later")
+          show(environmentId, file.id, { state: "failed", message: result.refused });
         else if (connected(environmentId))
-          show(file.id, { state: "failed", message: `${file.name} did not get through.` });
-        else show(file.id, { state: "waiting" });
+          show(environmentId, file.id, {
+            state: "failed",
+            message: `${file.name} did not get through.`,
+          });
+        else show(environmentId, file.id, { state: "waiting" });
         return result;
       });
     running.set(key, work);
@@ -195,15 +202,16 @@ export function createUploads(input: {
     for (const [key, { attachment }] of uploaded) {
       const at = key.lastIndexOf(":");
       const id = key.slice(at + 1);
-      if (wanted.has(id) || sending.has(id)) continue;
+      const environmentId = key.slice(0, at) as EnvironmentId;
+      if (isWanted(environmentId, id) || sending.has(id)) continue;
       uploaded.delete(key);
-      remove(key.slice(0, at) as EnvironmentId, attachment.id);
+      remove(environmentId, attachment.id);
     }
   };
 
   const start = ({ environmentId, file }: WantedFile) => {
     if (connected(environmentId)) void one(environmentId, file);
-    else show(file.id, { state: "waiting" });
+    else show(environmentId, file.id, { state: "waiting" });
   };
 
   return {
@@ -230,7 +238,7 @@ export function createUploads(input: {
                   start(waiting);
             }),
           );
-        if (!before.has(entry.file.id)) start(entry);
+        if (before.get(entry.file.id)?.environmentId !== environmentId) start(entry);
       }
     },
     retry: (id) => {

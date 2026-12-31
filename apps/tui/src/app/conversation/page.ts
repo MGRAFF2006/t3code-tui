@@ -2,7 +2,6 @@
 import { fromText, isEmpty } from "../../ui/editor/document.ts";
 import { inked } from "../../ui/blocks/text.ts";
 import { mayNot } from "../rights.ts";
-import { pasteImage } from "./attach.ts";
 import { browse } from "../browse.ts";
 import { loadReferences } from "../files/named.ts";
 import { createAgents } from "./agents.ts";
@@ -37,6 +36,7 @@ import {
 } from "./types.ts";
 import { createView } from "./view.ts";
 import { createFinding } from "./finding.ts";
+import { smallerIn } from "./file-pieces.ts";
 import { createFileWatch } from "./pasted-files.ts";
 import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
@@ -47,8 +47,6 @@ import { createMachine } from "./machine.ts";
 import { createTurnChanges } from "./turn-changes.ts";
 import { createVisits } from "./visits.ts";
 
-/** As in T3's other clients, so that every agent takes it. */
-const LARGEST_IMAGE = 2_000;
 const OPENING_MS = 2_000;
 /** Words typed at a request end with Enter, and whoever typed them may not have seen where they went. */
 const MOVED_MS = 1_000;
@@ -106,7 +104,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const box = createBox(handle.draft, {
     changed: redraw,
     fail: app.fail,
-    largest: () => (app.settings().shrinkImages ? LARGEST_IMAGE : null),
+    size: () => smallerIn(app),
     beforeFiles: () => {
       if (openFileAnswer(desk, handleOf, "new")) go("write");
     },
@@ -426,7 +424,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     markedItem: () => reader.marked(),
     desk,
     openInBrowser,
-    pasteImage: () => pasteImage(desk),
     editOutside: () => editOutside(desk),
     dictation: () => ({
       environmentId: ref.environmentId,

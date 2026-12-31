@@ -4,7 +4,7 @@ import { boxActions } from "./box-more.ts";
 import { promptLinkActions } from "../prompt-links/actions.ts";
 import { freshActions } from "./fresh.ts";
 import { giveSecretActions } from "./give-secret.ts";
-import { pastedFileActions } from "./pasted-files.ts";
+import { fileActions } from "./file-actions.ts";
 import { moreActions } from "./more.ts";
 import { shareActions } from "./share.ts";
 import { stashActions } from "./stash.ts";
@@ -48,16 +48,6 @@ export const conversationActions: ReadonlyArray<Action> = [
     where: ["conversation"],
     when: (app) => conversationOf(app)?.sendQueued() != null,
     run: (app) => conversationOf(app)?.sendQueued()?.(),
-  },
-  {
-    id: "box.image",
-    name: "Paste an image",
-    terms: ["attach", "picture", "clipboard", "screenshot"],
-    keys: ["ctrl+v"],
-    where: ["conversation"],
-    help: "paste an image",
-    when: (app) => conversationOf(app) !== null,
-    run: (app) => conversationOf(app)?.pasteImage(),
   },
   {
     id: "box.editor",
@@ -126,6 +116,6 @@ export const conversationActions: ReadonlyArray<Action> = [
   ...shareActions,
   ...boxActions,
   ...giveSecretActions,
-  ...pastedFileActions,
+  ...fileActions,
   ...moreActions,
 ];

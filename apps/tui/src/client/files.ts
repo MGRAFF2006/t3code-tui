@@ -104,6 +104,27 @@ export const dropFiles =
       removeFile(NodePath.join(stateFolder, "attachments", NodePath.basename(id)));
   };
 
+/** Copies for a second owner under ids of their own. The files never change, so a second name for the same bytes will do. */
+export const copyFiles =
+  (stateFolder: string) =>
+  <A extends { readonly id: string }>(attachments: ReadonlyArray<A>): ReadonlyArray<A> =>
+    attachments.map((file) => {
+      const folder = NodePath.join(stateFolder, "attachments");
+      const from = NodePath.join(folder, NodePath.basename(file.id));
+      const id = NodeCrypto.randomUUID();
+      try {
+        NodeFS.linkSync(from, NodePath.join(folder, id));
+      } catch {
+        try {
+          NodeFS.copyFileSync(from, NodePath.join(folder, id));
+        } catch {
+          // It is gone already. Whoever uploads it says so.
+          return file;
+        }
+      }
+      return { ...file, id };
+    });
+
 export const fileName = (key: string) =>
   NodeCrypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
 

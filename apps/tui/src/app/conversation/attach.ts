@@ -1,7 +1,7 @@
 /** Pictures on their way into a message: a pasted or dropped path, or the clipboard of this machine. */
 // oxlint-disable effecttsgo/node-builtin-import, t3code/no-global-process-runtime -- the clipboard of this machine, outside of any Effect runtime
 import { whenBack } from "./came-late.ts";
-import type { Desk } from "./types.ts";
+import type { FileDesk } from "./types.ts";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -71,7 +71,7 @@ export async function clipboardImage(): Promise<Uint8Array | null> {
 }
 
 /** The picture in the clipboard goes into the message. */
-export function pasteImage(desk: Desk): void {
+export function pasteImage(desk: FileDesk): void {
   const { app, box, go } = desk;
   const { isHere, isSameBox } = whenBack(desk);
   void clipboardImage().then((bytes) => {

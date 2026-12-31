@@ -6,13 +6,14 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { shrinkPng } from "./areas/attachments/shrink.ts";
-import { dropFiles, privateFolder, removeFile } from "./files.ts";
+import { copyFiles, dropFiles, privateFolder, removeFile } from "./files.ts";
 import type { Attachment, AttachmentSource, Failure } from "./types.ts";
 
 export interface AttachmentFiles {
   readonly add: (source: AttachmentSource) => Promise<Attachment | Failure>;
   readonly read: (attachment: Pick<Attachment, "id">) => Promise<Uint8Array>;
   readonly drop: (attachments: ReadonlyArray<Pick<Attachment, "id">>) => void;
+  readonly copy: (attachments: ReadonlyArray<Attachment>) => ReadonlyArray<Attachment>;
 }
 
 const failure = (message: string): Failure => ({ ok: false, message });
@@ -95,6 +96,7 @@ export function createAttachmentFiles(stateFolder: string): AttachmentFiles {
       return NodeFSP.readFile(at(id));
     },
     drop: dropFiles(stateFolder),
+    copy: copyFiles(stateFolder),
   };
 }
 

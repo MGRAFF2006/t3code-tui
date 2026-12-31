@@ -44,10 +44,22 @@ export function launch(
     if (!joined.ok) app.whenQuiet(`It is not in ${group.name}. ${joined.message}`);
     return started;
   };
+  const box = client.newDraft(environmentId, projectId);
+  const files = box.attachments.get();
   const send = async (at: Spot, failed: (since: string, reason: string | null) => void) => {
     const all = await app.busy(
       count === 1 ? "Starting" : `Starting ${count} threads`,
-      Promise.all(inputs.map((input) => client.startThread({ ...input, ...at }).then(join))),
+      Promise.all(
+        inputs.map((input, index) =>
+          client
+            .startThread({
+              ...input,
+              ...at,
+              ...(index > 0 && files.length > 0 && { attachments: client.copyFiles(files) }),
+            })
+            .then(join),
+        ),
+      ),
     );
     const refused = all.find((each) => !each.ok);
     const reason = refused && !refused.ok ? refused.message : null;
@@ -66,6 +78,7 @@ export function launch(
     }
     const failed = (since: string, reason: string | null) => {
       if (isMoved) client.newDraft(at.environmentId, at.projectId).set("");
+      box.putBack(files);
       start.failed(since, reason);
     };
     if (inputs[0]?.workspace.kind === "worktree")
