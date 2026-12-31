@@ -9,6 +9,7 @@ import type { Find } from "./find.ts";
 import type { Item } from "./arrange.ts";
 import type { Opens } from "./opens.ts";
 import type { Pictures } from "./pictures.ts";
+import type { FileWatch } from "./pasted-files.ts";
 import type { KeyWatch } from "./pasted-key.ts";
 import type { Refused } from "./refused.ts";
 import type { QueuedEdit } from "./queued-edit.ts";
@@ -100,6 +101,8 @@ export interface Desk {
   readonly refused: Refused;
   /** What was pasted into the box and looks like a key. */
   readonly pastedKey: KeyWatch;
+  /** Files of this computer that stand in the box as paths, while the thread is elsewhere. */
+  readonly pastedFiles: FileWatch;
   /** The subagent whose request stands above the box. null when the thread itself asks. */
   readonly askedBy: () => Child | null;
   /** A secret is open and the cursor is in the box, where everybody could read it. Enter sends nothing then. */

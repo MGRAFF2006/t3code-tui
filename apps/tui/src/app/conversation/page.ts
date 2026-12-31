@@ -36,6 +36,7 @@ import {
 } from "./types.ts";
 import { createView } from "./view.ts";
 import { createFinding } from "./finding.ts";
+import { createFileWatch } from "./pasted-files.ts";
 import { createKeyWatch } from "./pasted-key.ts";
 import { createAnswering } from "./answering.ts";
 import { readsOnly } from "./moved.ts";
@@ -118,6 +119,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       });
       go("write");
     },
+    pasted: (text) => pastedFiles.pasted(text),
     typed: (text) => {
       if (text === "") {
         place.begunBefore = false;
@@ -177,8 +179,13 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     secretsOf(app, ref.environmentId);
     dataCame();
   });
+  const pastedFiles = createFileWatch(box, {
+    isElsewhere: () => desk.host()?.local === false,
+    changed: redraw,
+  });
   const desk: Desk = {
     pastedKey,
+    pastedFiles,
     app,
     ref,
     handle,

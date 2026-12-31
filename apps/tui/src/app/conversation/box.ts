@@ -78,6 +78,8 @@ export interface Box {
   /** Forgets the text for good. */
   readonly clear: () => void;
   readonly paste: (text: string) => void;
+  /** What stands in the box now can go with files. */
+  readonly takesFiles: () => boolean;
   readonly attach: (source: Parameters<Draft["attach"]>[0]) => Promise<boolean>;
   /** The messages Up brings back, oldest first. */
   readonly offerSent: (texts: ReadonlyArray<string>) => void;
@@ -107,6 +109,8 @@ export function createBox(
     readonly largest: () => number | null;
     /** Files belong to the answer that is being written, not to the next message. */
     readonly beforeFiles: () => void;
+    /** A paste that stands in the box as text. */
+    readonly pasted: (text: string) => void;
     /** The text of the draft changed by a key, not by sending. */
     readonly typed: (text: string) => void;
   },
@@ -398,7 +402,10 @@ export function createBox(
     paste: (text) => {
       if (pastedImage(text) !== null) host.beforeFiles();
       const path = takesFiles() ? pastedImage(text) : null;
-      const plain = () => change(updateLine(line, { type: "paste", text } as TerminalEvent).state);
+      const plain = () => {
+        change(updateLine(line, { type: "paste", text } as TerminalEvent).state);
+        host.pasted(text);
+      };
       if (path === null) plain();
       else
         void takesFiles()!
@@ -408,6 +415,7 @@ export function createBox(
             if (!result.ok) plain();
           });
     },
+    takesFiles: () => takesFiles() !== null,
     attach: async (source) => {
       host.beforeFiles();
       const to = takesFiles();

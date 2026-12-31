@@ -16,6 +16,7 @@ import type { Sending } from "./sending.ts";
 import { secretsOf } from "../secrets/ask.ts";
 import { placeOf } from "../place-name.ts";
 import type { Desk, MarkedActs } from "./types.ts";
+import { fileWords } from "./pasted-files.ts";
 
 const widthOf = (spans: ReadonlyArray<Span>) =>
   spans.reduce((sum, { text }) => sum + measure(text), 0);
@@ -71,6 +72,8 @@ export function statusOf(desk: Desk, sending: Sending, { width, backAt, above }:
       left: [box.mode() === null ? inked(meaning, "needs") : bold(meaning)],
       right: [],
     };
+  const files = desk.where() === "write" ? fileWords(desk, width) : null;
+  if (files !== null) return { left: [{ text: files }], right: [] };
 
   const machine = desk.host();
   if (machine && machine.phase !== "connected") {

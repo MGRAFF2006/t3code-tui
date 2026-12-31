@@ -4,6 +4,7 @@ import { boxActions } from "./box-more.ts";
 import { promptLinkActions } from "../prompt-links/actions.ts";
 import { freshActions } from "./fresh.ts";
 import { giveSecretActions } from "./give-secret.ts";
+import { pastedFileActions } from "./pasted-files.ts";
 import { moreActions } from "./more.ts";
 import { shareActions } from "./share.ts";
 import { stashActions } from "./stash.ts";
@@ -125,5 +126,6 @@ export const conversationActions: ReadonlyArray<Action> = [
   ...shareActions,
   ...boxActions,
   ...giveSecretActions,
+  ...pastedFileActions,
   ...moreActions,
 ];
