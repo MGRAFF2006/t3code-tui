@@ -21,6 +21,7 @@ import { plainly, withoutSecrets } from "./secrets.ts";
 import { openStore, PATIENCE_MS } from "./store.ts";
 import type { Overview, T3Client, ThreadRow } from "./types.ts";
 import { createBridge, type StartWorker } from "./worker/bridge.ts";
+import { refusedStarts } from "./outbox.ts";
 
 export interface ClientOptions {
   /** Keeps every file of this client under one folder instead of the usual places. */
@@ -110,6 +111,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
     copy: copyFiles(folders.state),
     ...draftUploads(() => bridge),
   });
+  const refused = refusedStarts(store);
   const overviewFile = NodePath.join(folders.cache, "overview.json");
   const saved = savedOverview(overviewFile, drafts.keys.get());
   const overview = createSignal(saved);
@@ -243,11 +245,23 @@ export function createClient(options: ClientOptions = {}): T3Client {
         ...(input.attachments && { attachments: input.attachments }),
       };
       const threadId = crypto.randomUUID() as ThreadId;
-      return bridge.call("startThread", [{ ...input, ...message, threadId }], {
-        id: message.id,
-        stored: { ...storedAnswer(message.id, "send"), ref: { environmentId, threadId } },
-      });
+      return bridge
+        .call<Awaited<ReturnType<T3Client["startThread"]>>>(
+          "startThread",
+          [{ ...input, ...message, threadId }],
+          {
+            id: message.id,
+            stored: { ...storedAnswer(message.id, "send"), ref: { environmentId, threadId } },
+          },
+        )
+        .then((answer) =>
+          answer.ok || refused.find(environmentId, threadId).length === 0
+            ? answer
+            : { ...answer, listed: { environmentId, threadId } },
+        );
     },
+    takeBackStarts: (refs, into) =>
+      drafts.takeStarts(refs, into && newThreadDraft(into.environmentId, into.projectId)),
     ...passedOn(bridge),
     ...createLines(drafts),
     stash: drafts.stash,

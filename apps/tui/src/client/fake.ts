@@ -135,6 +135,8 @@ export interface FakeControls
   readonly leaveQuestion: (key: string) => void;
   /** Ends the turn that runs, or a new one, with an error of the provider. */
   readonly failTurn: (ref: ThreadRef) => void;
+  /** T3 refuses the next thread after its message was stored here, unlike `failNext("startThread")`. */
+  readonly refuseStart: (message: string) => void;
   /** T3 is started again while the thread works, and its turn does not go on. */
   readonly cutOff: (ref: ThreadRef) => void;
   /** What this client may do on a machine from now on. */
@@ -479,6 +481,7 @@ export function createFakeClient(
     return draft;
   };
 
+  const refusals: Array<string> = [];
   const start: FakeClient["startThread"] = async ({
     environmentId,
     projectId,
@@ -495,6 +498,7 @@ export function createFakeClient(
     if (!project) return fail("This project is not on that machine.");
     const started = await simulation.act("startThread", null, () => ok);
     if (!started.ok) return started;
+    const refusal = refusals.shift() ?? null;
     const id = world.nextId();
     const threadId = ThreadId.make(id.replace("message", "thread"));
     const selection: ModelSelection = model ?? {
@@ -555,6 +559,11 @@ export function createFakeClient(
     const draft = newDrafts.get(`${environmentId}:${projectId}`);
     const attachments = given ?? (draft?.get() === text ? draft.attachments.get() : []);
     if (draft?.get() === text) draft.clear();
+    if (refusal !== null) {
+      entry.pending = [{ id, text, attachments, delivery: "send", problem: refusal }];
+      update(entry, { status: "failed", unsent: true, runningSince: null });
+      return { ...fail(refusal), listed: ref };
+    }
     const sent = await sendFake(world, entry, {
       id,
       text,
@@ -820,6 +829,25 @@ export function createFakeClient(
       return openFake(world, entry);
     },
     startThread: start,
+    takeBackStarts: (refs, into) => {
+      const found = refs.flatMap((ref) => {
+        const entry = entries.get(`${ref.environmentId}:${ref.threadId}`);
+        return entry?.row.unsent === true && entry.row.status === "failed" ? [entry] : [];
+      });
+      const box = into && newDraft(into.environmentId, into.projectId);
+      const [first] = found;
+      const isTaken =
+        first !== undefined && box?.get() === "" && box.attachments.get().length === 0;
+      if (isTaken && into) {
+        const [message] = first.pending;
+        newDrafts
+          .get(`${into.environmentId}:${into.projectId}`)!
+          .put(message!.text, message!.attachments);
+      }
+      for (const entry of isTaken ? found : found.slice(1)) entries.delete(entry.row.key);
+      publish();
+      return isTaken;
+    },
     settle: async (ref, settled) => {
       const key = `${ref.environmentId}:${ref.threadId}`;
       const row = entries.get(key)?.row;
@@ -888,6 +916,7 @@ export function createFakeClient(
     close: () => Promise.resolve(),
     fake: {
       ...simulation.controls,
+      refuseStart: (message) => void refusals.push(message),
       ...providers.controls,
       ...machines.controls,
       ...known.controls,

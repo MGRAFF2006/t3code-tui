@@ -6,6 +6,7 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createSignal, type Source } from "./signal.ts";
 import { type LeftBehind, leaveBehind, leftBehind } from "./drafts-left.ts";
+import { refusedStarts } from "./outbox.ts";
 import { ownedByOther, patiently, type Store, transaction } from "./store.ts";
 import type { UploadStates } from "./areas/attachments/types.ts";
 import type { WantedFile } from "./worker/protocol.ts";
@@ -72,6 +73,11 @@ export interface Drafts extends Omit<StashArea, "dropStash"> {
   readonly sent: (key: string, text: string) => void;
   /** Text and files of two open boxes change places. */
   readonly swap: (one: string, other: string) => void;
+  /** See `takeBackStarts` in types.ts. `key`: the box they come back to. */
+  readonly takeStarts: (
+    refs: ReadonlyArray<{ readonly environmentId: string; readonly threadId: string }>,
+    key: string | null,
+  ) => boolean;
   /** Empties a box whose text and files went elsewhere. */
   readonly end: (key: string) => void;
   readonly forget: (environmentId: string) => void;
@@ -127,6 +133,7 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
   const all = database.prepare("SELECT key, client, attachments FROM drafts");
   const texts = database.prepare("SELECT key, client, text FROM drafts ORDER BY updated_at");
   const stash = storedStash(store);
+  const refused = refusedStarts(store);
   const open = new Map<string, OpenDraft>();
   /** The box behind what the interface holds. */
   const keyOf = new WeakMap<Draft, string>();
@@ -508,6 +515,32 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
       flush();
       publishKeys();
       want();
+    },
+    takeStarts: (refs, key) => {
+      try {
+        const [first, ...others] = refs.flatMap((ref) =>
+          refused.find(ref.environmentId, ref.threadId),
+        );
+        if (first === undefined) return false;
+        const box = key === null ? undefined : (open.get(key) ?? adopt(key));
+        const isTaken = key !== null && box !== undefined && isEmpty(box);
+        if (isTaken) {
+          open.set(key, box);
+          replace(key, first.text, first.attachments, () => {
+            for (const { id } of [first, ...others]) refused.remove(id);
+          });
+        } else {
+          transaction(database, () => {
+            for (const { id } of others) refused.remove(id);
+          });
+          store.changed();
+        }
+        files.drop(others.flatMap(({ attachments }) => attachments));
+        return isTaken;
+      } catch {
+        // Whatever could not be done now is still in the list.
+        return false;
+      }
     },
     end: (key) => {
       const draft = open.get(key);

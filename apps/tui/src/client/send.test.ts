@@ -158,3 +158,43 @@ it("keeps the order across two clients and never sends what one of them discarde
   first.close();
   second.close();
 });
+
+it("puts a refused start back into its box in one step, and leaves it in the list while that is not free", async () => {
+  const folder = newFolder();
+  const { atoms } = fakeServer("refused", "refused");
+  const start = { projectId: "project", title: "once", worktree: null };
+  const key = "new:env:project";
+  const file = {
+    id: "file",
+    type: "file",
+    name: "a.txt",
+    mimeType: "text/plain",
+    sizeBytes: 1,
+  } as const;
+  const first = client(folder, atoms);
+  for (const id of ["one", "two"])
+    await first.sender.send({
+      ...message("Fix it"),
+      id,
+      ref: { environmentId, threadId: ThreadId.make(id) },
+      draftKey: key,
+      attachments: [file],
+      start,
+    });
+  const refs = ["one", "two"].map((threadId) => ({ environmentId, threadId }));
+  const box = first.drafts.open(key);
+  box.set("Something else");
+  expect(first.drafts.takeStarts(refs, key)).toBe(false);
+  expect(first.outbox.get().map(({ id }) => id)).toEqual(["one"]);
+  expect(box.get()).toBe("Something else");
+  box.set("");
+  expect(first.drafts.takeStarts(refs, key)).toBe(true);
+  expect(first.drafts.takeStarts(refs, key)).toBe(false);
+  // Nothing is flushed: the program ends here.
+  first.sender.close();
+  const after = client(folder, atoms);
+  expect(after.outbox.get()).toEqual([]);
+  expect(after.drafts.open(key).get()).toBe("Fix it");
+  expect(after.drafts.open(key).attachments.get()).toEqual([file]);
+  after.close();
+});

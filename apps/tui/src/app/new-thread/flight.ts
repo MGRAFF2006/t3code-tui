@@ -33,14 +33,20 @@ export function endFlight(app: App): void {
 export const together = (...parts: ReadonlyArray<string>): string =>
   parts.filter((part) => part !== "").join("\n");
 
-/** Puts a text before whatever waits for the next thread in the same project. */
-export function putBack(app: App, begun: Begun, text: string): void {
-  if (text.trim() === "") return;
-  const waiting = readBegun(app).find(
+const waitingFor = (app: App, begun: Begun): Begun | undefined =>
+  readBegun(app).find(
     ({ environmentId, projectId }) =>
       environmentId === begun.environmentId && projectId === begun.projectId,
   );
-  keepBegun(app, { ...begun, text: together(text, waiting?.text ?? "") });
+
+/** Several models hold for one message: each of them costs, so they are chosen anew for the next one. */
+export const onlyFirst = (begun: Begun): Begun =>
+  begun.several.length > 1 ? { ...begun, model: begun.several[0]!, several: [] } : begun;
+
+/** Puts a text before whatever waits for the next thread in the same project. */
+export function putBack(app: App, begun: Begun, text: string): void {
+  if (text.trim() === "") return;
+  keepBegun(app, { ...begun, text: together(text, waitingFor(app, begun)?.text ?? "") });
 }
 
 /** What was typed for a thread stands in its box when it opens. */
@@ -65,7 +71,10 @@ export function recoverFlight(app: App): void {
     const { begun, typed } = JSON.parse(kept) as { readonly begun: Begun; readonly typed: string };
     const draft = app.client.newDraft(begun.environmentId, begun.projectId);
     const isHere = draft.get().trim() === begun.text.trim();
-    putBack(app, begun, isHere ? together(begun.text, typed) : typed);
+    // It may have ended after the text was back on the page and before this file was gone.
+    const there = waitingFor(app, begun)?.text ?? "";
+    const missing = [isHere ? begun.text : "", typed].filter((part) => !there.includes(part));
+    putBack(app, isHere ? begun : onlyFirst(begun), together(...missing));
   } catch {
     // A damaged file has nothing to bring back.
   }

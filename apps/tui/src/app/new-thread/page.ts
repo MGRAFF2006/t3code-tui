@@ -3,7 +3,14 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { TerminalEvent } from "../../term/types.ts";
 import type { Branch, Workspace } from "../../client/areas/projects/types.ts";
-import type { Draft, ModelChoice, NewThreadDefaults, Project, Signal } from "../../client/types.ts";
+import type {
+  Draft,
+  ModelChoice,
+  NewThreadDefaults,
+  Project,
+  Signal,
+  ThreadRef,
+} from "../../client/types.ts";
 import {
   clearedLine,
   createLine,
@@ -29,6 +36,7 @@ import {
   endFlight,
   type Flight,
   flightOf,
+  onlyFirst,
   handOver,
   keepFlight,
   putBack,
@@ -370,12 +378,38 @@ export function createNewThread(
   }
 
   /** The start came to nothing: the text is back before what was typed since, wherever that is now. */
-  const giveBack = (sent: Begun, typed: string, reason: string | null, again: () => void) => {
-    endFlight(app);
+  const giveBack = (
+    sent: Begun,
+    typed: string,
+    reason: string | null,
+    listed: ReadonlyArray<ThreadRef>,
+    again: () => void,
+  ) => {
     flight = null;
-    files.takeBack();
+    const isIts = project?.environmentId === sent.environmentId && project.id === sent.projectId;
+    // Two different messages do not run into each other. The one that was sent waits in the list then.
+    const isFree = !isClosed && isIts && typed.trim() === "" && files.count() === 0;
+    if (listed.length > 0 && !app.client.takeBackStarts(listed, isFree ? sent : null)) {
+      if (several.length > 1) {
+        model = several[0]!;
+        several = [];
+      }
+      if (isClosed) putBack(app, onlyFirst(sent), typed);
+      else save();
+      endFlight(app);
+      files.takeBack();
+      if (!isClosed) toDraft(lineText(line));
+      app.fail(`${reason ?? "It did not start."} It waits in the list as “Not sent”.`);
+      app.redraw();
+      return;
+    }
     const text = together(sent.text, typed);
+    // Until the page has it again it stands on the disk, whatever ends the program.
+    if (!isClosed && isIts) keepBegun(app, { ...sent, text });
     const open = app.page();
+    if (isClosed && open.key !== "new-thread") putBack(app, sent, text);
+    endFlight(app);
+    files.takeBack();
     if (!isClosed) {
       // Somebody may type on without having seen it, and that must not run into the text that came back.
       const rest = reason !== null && typed === "" ? "\n" : "";
@@ -383,7 +417,6 @@ export function createNewThread(
       toDraft(lineText(line));
       save();
     } else if (open.key === "new-thread") (open as NewThreadPage).takeBack(sent, text);
-    else putBack(app, sent, text);
     if (reason !== null) {
       refused = reason;
       const where = isInFront() ? "" : " What you wrote is in “New thread” again.";
@@ -493,16 +526,20 @@ export function createNewThread(
         keepFlight(app, next);
       },
       flight: () => flight,
-      failed: (since, reason) => giveBack(sent, since, reason, () => start(stay)),
+      failed: (since, reason, listed) => giveBack(sent, since, reason, listed, () => start(stay)),
       started: (started, since, failure) => {
         const count = inputs.length;
+        if (count > 1) {
+          ({ model, several } = onlyFirst(sent));
+          isWanted = true;
+        }
         endFlight(app);
         flight = null;
         files.takeBack();
         const wasInFront = isInFront();
         const [ref] = started;
         if (stay || count > 1) {
-          if (isClosed) putBack(app, sent, since);
+          if (isClosed) putBack(app, onlyFirst(sent), since);
           else {
             toDraft(since);
             save();

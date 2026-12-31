@@ -22,7 +22,12 @@ export function launch(
     readonly typed: () => string;
     readonly flight: () => Flight | null;
     readonly keep: (flight: Flight) => void;
-    readonly failed: (since: string, reason: string | null) => void;
+    /** `listed`: T3 refused the message, so it stands in the list for now. */
+    readonly failed: (
+      since: string,
+      reason: string | null,
+      listed: ReadonlyArray<ThreadRef>,
+    ) => void;
     /** `failure`: why some of them did not start. */
     readonly started: (
       started: ReadonlyArray<ThreadRef>,
@@ -46,7 +51,7 @@ export function launch(
   };
   const box = client.newDraft(environmentId, projectId);
   const files = box.attachments.get();
-  const send = async (at: Spot, failed: (since: string, reason: string | null) => void) => {
+  const send = async (at: Spot, failed: typeof start.failed) => {
     const all = await app.busy(
       count === 1 ? "Starting" : `Starting ${count} threads`,
       Promise.all(
@@ -64,7 +69,8 @@ export function launch(
     const refused = all.find((each) => !each.ok);
     const reason = refused && !refused.ok ? refused.message : null;
     const started = all.flatMap((each) => (each.ok ? [each.ref] : []));
-    if (started.length === 0) failed(typed(), reason);
+    const listed = all.flatMap((each) => (!each.ok && each.listed ? [each.listed] : []));
+    if (started.length === 0) failed(typed(), reason, listed);
     else start.started(started, typed(), reason);
   };
   const begin = (at: Spot) => {
@@ -76,10 +82,12 @@ export function launch(
       client.newDraft(at.environmentId, at.projectId).set(text);
       start.keep({ ...flight, begun: { ...sent, ...at } });
     }
-    const failed = (since: string, reason: string | null) => {
+    const failed: typeof start.failed = (since, reason, listed) => {
       if (isMoved) client.newDraft(at.environmentId, at.projectId).set("");
-      box.putBack(files);
-      start.failed(since, reason);
+      // Those of a stored message come back with it.
+      if (listed.length === 0) box.putBack(files);
+      if (isMoved && flight) start.keep({ ...flight, begun: sent });
+      start.failed(since, reason, listed);
     };
     if (inputs[0]?.workspace.kind === "worktree")
       void withLayout(
@@ -87,7 +95,7 @@ export function launch(
         at.environmentId,
         at.projectId,
         () => void send(at, failed),
-        () => failed(typed(), null),
+        () => failed(typed(), null, []),
         isHere,
       );
     else void send(at, failed);

@@ -648,7 +648,20 @@ export interface T3Client
     readonly interactionMode?: ProviderInteractionMode;
     /** Left out: those of the draft. Two messages cannot share a file, so each needs its own from `copyFiles`. */
     readonly attachments?: ReadonlyArray<Attachment>;
-  }): Promise<(SendResult & { readonly ok: true; readonly ref: ThreadRef }) | Failure>;
+  }): Promise<
+    | (SendResult & { readonly ok: true; readonly ref: ThreadRef })
+    /** `listed`: T3 refused it, and until `takeBackStarts` it waits in the list as this thread. */
+    | (Failure & { readonly listed?: ThreadRef })
+  >;
+  /**
+   * What came of one message whose starts were all refused goes together, in one step on the disk: true when text and
+   * files are in the box of this project again and no thread is left in the list. Otherwise one of them stays there,
+   * as it also does with null, or when something else is in that box.
+   */
+  takeBackStarts(
+    refs: ReadonlyArray<ThreadRef>,
+    into: { readonly environmentId: EnvironmentId; readonly projectId: ProjectId } | null,
+  ): boolean;
   settle(ref: ThreadRef, settled: boolean): Promise<Result>;
   /** Puts a thread that was settled here back exactly where it was: its place, its pin and its snooze. */
   undoSettle(ref: ThreadRef): Promise<Result>;

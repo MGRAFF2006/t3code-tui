@@ -178,3 +178,22 @@ export function createOutbox(store: Store): Outbox {
     },
   };
 }
+
+/** Messages that would have started a thread and were refused, for the interface, which holds the drafts. */
+export function refusedStarts({ database }: Store) {
+  const find = database.prepare(
+    "SELECT * FROM outbox WHERE environment_id = ? AND thread_id = ? AND problem IS NOT NULL",
+  );
+  const remove = database.prepare("DELETE FROM outbox WHERE id = ? AND problem IS NOT NULL");
+  return {
+    find: (environmentId: string, threadId: string): ReadonlyArray<OutboxEntry> =>
+      find
+        .all(environmentId, threadId)
+        .map((row) => entryOf(row as Row))
+        .filter(({ start }) => start !== null),
+    /** Inside the caller's transaction. Throws when another window sends it again by now. */
+    remove: (id: string): void => {
+      if (remove.run(id).changes !== 1) throw new Error("This message was sent again.");
+    },
+  };
+}
