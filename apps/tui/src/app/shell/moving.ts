@@ -10,6 +10,7 @@ import type { Offer } from "./after-frame.ts";
 import { type Been, createBeen } from "./been.ts";
 import { createHere } from "./here.ts";
 import { besideFits } from "./layout.ts";
+import { storeOf } from "../half-written.ts";
 import { type OpenSheet, openSheet } from "./sheets.ts";
 import { createStack, type Stack } from "./stack.ts";
 import { createWorks, type Works } from "./works.ts";
@@ -212,7 +213,13 @@ export function createMoving(host: {
       host.hush();
       // A sheet can open one more, not a third.
       works.step(() => {
-        sheets = [...sheets.slice(0, 1), openSheet(sheet)];
+        sheets = [
+          ...sheets.slice(0, 1),
+          openSheet(
+            sheet,
+            sheet.kind === "ask" ? storeOf(host.app(), sheet, sheets[0]?.sheet ?? null) : null,
+          ),
+        ];
       });
       redraw();
     },

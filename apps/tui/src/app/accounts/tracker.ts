@@ -9,6 +9,7 @@ import { count } from "../format.ts";
 import { connectedHosts } from "../machine-list.ts";
 import { createSettingsPage } from "../preferences/page.ts";
 import type { Owner, Scope, Setting } from "../preferences/types.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import { DOTS } from "../secrets/ask.ts";
 import type { App } from "../types.ts";
 import { projectsOn, trackerName, trackersOn } from "./known.ts";
@@ -25,8 +26,10 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     return;
   }
   const { name, keyName, keyPage, fields } = one;
-  const values: Record<string, string> = Object.fromEntries(
-    fields.map(({ key, value }) => [key, another ? "" : value]),
+  const half = halfForm<Record<string, string>>(
+    app,
+    `tracker:${at.environmentId}:${one.id}${another ? ":another" : ""}`,
+    Object.fromEntries(fields.map(({ key, value }) => [key, another ? "" : value])),
   );
   let key = "";
   const names = Math.max(
@@ -34,12 +37,12 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     ...[keyName, ...fields.map(({ label }) => label)].map((each) => each.length + 2),
   );
   const connect = async () => {
-    const missing = fields.find((field) => !values[field.key]);
+    const missing = fields.find((field) => !half.get()[field.key]);
     if (missing || key === "") {
       app.fail(`${missing?.label ?? keyName} is still missing.`);
       return;
     }
-    const login = { key, fields: { ...values }, ...(another && { another }) };
+    const login = { key, fields: half.get(), ...(another && { another }) };
     const result = await app.busy(`Asking ${name}`, live.connect(one.id, login));
     if (!result.ok) {
       // Everything stays in the form, the key hidden, so that only what was wrong has to be typed again.
@@ -47,6 +50,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
       return;
     }
     key = "";
+    half.clear();
     app.closeSheets();
     app.say(`${name} is connected. Choose what each project reads.`);
     const known = live.get().accounts.filter((each) => each.name === name);
@@ -63,16 +67,16 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     },
     rows: () => [
       ...fields.map((field) => ({
-        ...formRow(field.key, field.label, values[field.key] || "not written yet", "", names),
+        ...formRow(field.key, field.label, half.get()[field.key] || "not written yet", "", names),
         run: () =>
           app.open({
             kind: "ask",
             title: `${field.label} for ${name}`,
-            text: values[field.key] ?? "",
+            text: half.get()[field.key] ?? "",
             placeholder: field.example ?? field.label,
             enter: "keep",
             run: (typed) => {
-              values[field.key] = typed.trim();
+              half.set({ [field.key]: typed.trim() });
               app.redraw();
               return null;
             },
@@ -104,6 +108,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
               run: () => browse(app, keyPage, "Come back here with the key."),
             },
           ]),
+      ...startOver(app, half),
       { ...formAction("connect", "Connect"), run: () => void connect() },
     ],
   });

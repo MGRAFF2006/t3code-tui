@@ -34,6 +34,10 @@ describes the row. fzf: one matching box for everything, in a line that never mo
   between conversation and box. This holds at every size. In the list, `Esc` only clears a filter. Opening a thread always puts
   the keys into its box, or its request, also when it was open before.
 - `Esc` never stops, sends, answers or discards anything. A draft stays in its box.
+- **What somebody typed is never lost,** in the box or anywhere else: a comment on a line, a commit message, a title, a
+  reason, a form. It is written down while they type, so a look at something else, `^Q` and a crash all leave it. It stands
+  there again at the same place. A page says how many comments are not finished, and `^K` "Comments not finished" also reaches
+  those whose lines are gone. A form that was left has "Start over". Never kept: secrets, codes, and links that work once.
 - The cursor is only ever in the line above the hints. It is a steady bar, so it does not cover the first letter, and the
   terminal gets its own shape back on leaving. Filter, find, menus and custom answers all use that line. The draft steps aside
   and comes back.

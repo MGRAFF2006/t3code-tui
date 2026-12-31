@@ -7,6 +7,7 @@ import { icon } from "../../ui/icons.ts";
 import { formula } from "../../ui/text/formula.ts";
 import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
+import { isBegun } from "../diff/begun.ts";
 import type { Comment } from "../diff/comments.ts";
 import { marked as withMarks } from "../diff/find.ts";
 import { count } from "../format.ts";
@@ -107,7 +108,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
   /** Where the file was opened at is shown once its lines are there. */
   let toShow = target.line !== null;
 
-  let comments = createComments(app, handle.draft, path);
+  let comments = createComments(app, ref, handle.draft, path);
   const lines = () => content?.lines(width) ?? [];
   const isText = () => content?.kind === "text";
   const commentsAt = (line: number): ReadonlyArray<Comment> =>
@@ -140,7 +141,7 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     const oldLines = isText() ? lines() : null;
     if (path !== next.file.path) {
       path = next.file.path;
-      comments = createComments(app, handle.draft, path);
+      comments = createComments(app, ref, handle.draft, path);
     }
     loaded = next;
     show();
@@ -275,13 +276,13 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     }
     find.leave();
     const [from, to] = range();
-    comments.begin({ from, to });
+    comments.begin(lines(), { from, to });
   };
   const enter = () => {
     const at = comment();
     if (comments.line()) void comments.keep(lines()).then((kept) => kept && set({ from: null }));
     else if (find.line()) find.next(1);
-    else if (at) comments.edit(at, mark.line);
+    else if (at) comments.edit(lines(), at, mark.line);
     else if (isText()) beginComment();
     else if (content?.kind === "other" && isArchive(path) && !target.bytes)
       void openArchive(app, ref, path);
@@ -329,28 +330,33 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     }
   };
 
-  const situation = (): Situation => ({
-    content: content?.kind ?? null,
-    writing: comments.line() ? comments.words() : null,
-    finding: find.line() ? find.words() : null,
-    onComment: comment() !== null,
-    isDocument: loaded?.document != null,
-    unsaved: editing.waiting(path),
-    range: isText() ? range() : null,
-    lines: isText() ? lines().length : 0,
-    comments: isText() ? [...comments.at(lines()).values()].flat().length : 0,
-    truncated: loaded?.file.truncated === true,
-    note:
-      problem !== null && loaded !== null
-        ? "old"
-        : news !== null && clock.now() - news < NEWS_MS
-          ? "new"
-          : loaded?.file.readOnly && loaded.file.text !== null && !loaded.file.truncated
-            ? "read only"
-            : known === ""
-              ? null
-              : "not committed",
-  });
+  const situation = (): Situation => {
+    const all = isText() ? [...comments.at(lines()).values()].flat() : [];
+    const begun = all.filter(isBegun).length;
+    return {
+      content: content?.kind ?? null,
+      writing: comments.line() ? comments.words() : null,
+      finding: find.line() ? find.words() : null,
+      onComment: comment() !== null,
+      isDocument: loaded?.document != null,
+      unsaved: editing.waiting(path),
+      range: isText() ? range() : null,
+      lines: isText() ? lines().length : 0,
+      comments: all.length - begun,
+      begun,
+      truncated: loaded?.file.truncated === true,
+      note:
+        problem !== null && loaded !== null
+          ? "old"
+          : news !== null && clock.now() - news < NEWS_MS
+            ? "new"
+            : loaded?.file.readOnly && loaded.file.text !== null && !loaded.file.truncated
+              ? "read only"
+              : known === ""
+                ? null
+                : "not committed",
+    };
+  };
 
   const body = (surface: Surface, view: PageView) => {
     ({ width, height } = surface);

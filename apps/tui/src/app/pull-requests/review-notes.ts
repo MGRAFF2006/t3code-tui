@@ -1,5 +1,6 @@
 /** What people wrote on the lines of a pull request, put under those lines. */
 import type { PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
+import type { HalfComment } from "./half-comments.ts";
 import type { GuideNote } from "../../client/areas/guide/types.ts";
 import type { LineComment } from "../../client/areas/pulls/types.ts";
 import { type DiffItem, underDiff } from "../../ui/text/diff.ts";
@@ -13,7 +14,12 @@ import { type DiscussedThread, threadKey, threadLines } from "./pull-parts.ts";
 
 /** Something under a line: yours that waits, a discussion, or what the review guide says. */
 export type Note =
-  | { readonly kind: "mine"; readonly comment: LineComment }
+  | {
+      readonly kind: "mine";
+      readonly comment: LineComment;
+      /** It was begun and not finished. */
+      readonly half?: HalfComment;
+    }
   | { readonly kind: "thread"; readonly thread: DiscussedThread }
   | { readonly kind: "guide"; readonly note: GuideNote };
 
@@ -124,7 +130,16 @@ function linesOf(note: Note, { width, now, isOpen }: NoteLook): ReadonlyArray<Li
   return underDiff(
     note.kind === "mine"
       ? [
-          { spans: [inked("You, not submitted yet", "woke")] },
+          {
+            spans: [
+              inked(
+                note.half === undefined
+                  ? "You, not submitted yet"
+                  : `You, not finished${note.half.isAgain ? ", a change of your comment" : ""}. Enter goes on`,
+                "woke",
+              ),
+            ],
+          },
           ...markdownLines(note.comment.text, room, 0),
         ]
       : threadLines(note.thread, room, now, { open: isOpen(note), place: false, indent: 0 }),

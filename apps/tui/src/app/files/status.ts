@@ -18,6 +18,7 @@ export interface Situation {
   readonly range: readonly [from: number, to: number] | null;
   readonly lines: number;
   readonly comments: number;
+  readonly begun: number;
   readonly truncated: boolean;
   readonly note: "old" | "new" | "read only" | "not committed" | null;
 }
@@ -85,6 +86,7 @@ export function statusOf(now: Situation, columns: number): Status {
       ),
     );
   if (now.comments > 0) left.push(inked(`   ${count(now.comments, "comment")}`, "woke"));
+  if (now.begun > 0) left.push(inked(`   ${now.begun} not finished`, "woke"));
   if (now.isDocument) left.push(quiet("Only its words"));
   const note =
     now.note === "old"

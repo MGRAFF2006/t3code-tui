@@ -7,6 +7,7 @@ import {
   type LineState,
   type LineStep,
   lineText,
+  replaced,
   reveal,
   updateLine,
 } from "../../ui/blocks/line.ts";
@@ -22,6 +23,7 @@ import {
   type SheetRow,
   stepPick,
 } from "../../ui/blocks/sheet.ts";
+import type { TextStore } from "../half-written.ts";
 import type { AskSheet, ChooseSheet, PickRow, PickSheet, Sheet } from "../types.ts";
 
 export interface OpenSheet {
@@ -31,6 +33,10 @@ export interface OpenSheet {
   pick: PickState;
   /** Only sheets that ask for text have a line. */
   line: LineState | null;
+  /** What is typed, on the disk while it is typed. null: it must not be, or there is no line. */
+  readonly draft: TextStore | null;
+  /** The line began with what somebody had typed before and not used. */
+  readonly isAgain: boolean;
   /** Why the text cannot be used, until the next key. */
   problem: string | null;
   /** What was typed is on its way. The line takes nothing meanwhile, but Esc leaves. */
@@ -47,27 +53,39 @@ const PAGE = 8;
 const safeFirst = ({ answers }: ChooseSheet) =>
   answers.toSorted((a, b) => Number(b.key === "n") - Number(a.key === "n"));
 
-export const openSheet = (sheet: Sheet): OpenSheet => ({
-  sheet,
-  answers: sheet.kind === "choose" ? safeFirst(sheet) : [],
-  pick:
-    sheet.kind === "choose"
-      ? CHOOSE_START
-      : sheet.kind === "pick" && sheet.start !== undefined
-        ? { ...PICK_START, key: sheet.start }
-        : PICK_START,
-  line: hasLine(sheet)
-    ? createLine({
-        text: sheet.text ?? "",
-        multiline: sheet.kind === "ask" && sheet.multiline === true,
-        secret: sheet.kind === "ask" && sheet.secret === true,
-      })
-    : null,
-  problem: null,
-  waits: false,
-  loose: false,
-  enterFor: null,
-});
+/** Where the text of an answer was begun before, it goes on, and ^Z brings back what would stand there. */
+function lineOf(sheet: PickSheet | AskSheet, begun: string | null): LineState {
+  const text = sheet.text ?? "";
+  const line = createLine({
+    text,
+    multiline: sheet.kind === "ask" && sheet.multiline === true,
+    secret: sheet.kind === "ask" && sheet.secret === true,
+  });
+  return begun === null ? line : replaced(line, begun);
+}
+
+export function openSheet(sheet: Sheet, draft: TextStore | null = null): OpenSheet {
+  const before = draft?.get() ?? "";
+  const begun =
+    sheet.kind === "ask" && before !== "" && before !== (sheet.text ?? "") ? before : null;
+  return {
+    sheet,
+    answers: sheet.kind === "choose" ? safeFirst(sheet) : [],
+    pick:
+      sheet.kind === "choose"
+        ? CHOOSE_START
+        : sheet.kind === "pick" && sheet.start !== undefined
+          ? { ...PICK_START, key: sheet.start }
+          : PICK_START,
+    line: hasLine(sheet) ? lineOf(sheet, begun) : null,
+    draft: sheet.kind === "ask" ? draft : null,
+    isAgain: begun !== null && !(sheet.kind === "ask" && sheet.draft !== undefined),
+    problem: null,
+    waits: false,
+    loose: false,
+    enterFor: null,
+  };
+}
 
 const hasLine = (sheet: Sheet): sheet is PickSheet | AskSheet =>
   sheet.kind === "pick" || sheet.kind === "ask";
@@ -124,6 +142,7 @@ export function takeLineStep(open: OpenSheet, step: LineStep, host: SheetHost): 
   if (open.waits) return;
   const before = open.line && lineText(open.line);
   open.line = step.state;
+  if (before !== lineText(step.state)) open.draft?.set(lineText(step.state));
   if (step.copy !== null) host.copy(step.copy);
   if (before !== lineText(step.state)) open.pick = restartPick(open.pick);
 }
@@ -187,6 +206,8 @@ function submit(open: OpenSheet, host: SheetHost): void {
   }
   if (open.waits) return;
   const settle = (problem: string | null) => {
+    // Used, also when they have left meanwhile. An owner knows himself when his text is done with.
+    if (problem === null && sheet.draft === undefined) open.draft?.set("");
     if (!host.isOpen(open)) {
       // Whoever left still has to hear that it did not work.
       if (problem !== null) host.fail(problem);
@@ -239,7 +260,6 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
     const move = MOVES[event.key] ?? (sheet.kind === "form" ? EDGES[event.key] : undefined);
     const plain = !event.ctrl && !event.alt;
     if (event.key === "escape") {
-      if (sheet.kind === "ask" && line) sheet.left?.(lineText(line));
       host.cancel(open);
       return true;
     }

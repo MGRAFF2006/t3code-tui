@@ -1,35 +1,31 @@
 /** A pull request in T3's words, or in one's own. For the second T3 has no way, so the forge's page is opened filled in. */
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { paragraph } from "../../ui/blocks/text.ts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { browse } from "../browse.ts";
+import { halfWritten } from "../half-written.ts";
 import type { App } from "../types.ts";
 import { confirmed } from "./commit.ts";
 import type { Repository } from "./repository.ts";
 
-interface Written {
-  title: string;
-  text: string;
-}
-/** What was written, kept for each thread until its page was opened. */
-const written = new WeakMap<App["client"], Map<string, Written>>();
-
+/** What was written is kept for each repository of a thread until its page was opened. */
 function openWriting(
   app: App,
+  environmentId: EnvironmentId,
   key: string,
   repository: Repository,
   onNewBranch: boolean,
   close: () => void,
 ): void {
-  const all = written.get(app.client) ?? new Map<string, Written>();
-  written.set(app.client, all);
-  const own = all.get(key) ?? { title: "", text: "" };
-  all.set(key, own);
+  const title = halfWritten(app, environmentId, `pull request title:${key}`);
+  const text = halfWritten(app, environmentId, `pull request text:${key}`);
   let going = false;
 
   const go = async () => {
     going = true;
     app.closeSheets();
     const isHere = app.here();
+    const own = { title: title.get().trim(), text: text.get() };
     let page: { readonly url: string; readonly withoutText: boolean } | null = null;
     await repository.run("Pushing", async (git) => {
       if (onNewBranch) {
@@ -44,7 +40,8 @@ function openWriting(
     close();
     const opened = page as { readonly url: string; readonly withoutText: boolean } | null;
     if (!opened) return;
-    all.delete(key);
+    title.set("");
+    text.set("");
     browse(app, opened.url);
     if (!opened.withoutText) return;
     if (!isHere()) {
@@ -68,21 +65,20 @@ function openWriting(
       if (!going) close();
     },
     rows: () => {
-      const lines = own.text.trim().split("\n");
+      const name = title.get().trim();
+      const lines = text.get().trim().split("\n");
       return [
         {
-          ...formRow("title", "Title", own.title === "" ? "none yet" : own.title),
+          ...formRow("title", "Title", name === "" ? "none yet" : name),
           run: () =>
             app.open({
               kind: "ask",
               title: "Title of the pull request",
               placeholder: "What it does, in a line",
-              text: own.title,
+              text: title.get(),
+              draft: title,
               enter: "keep",
-              run: (text) => {
-                own.title = text.trim();
-                return null;
-              },
+              run: () => null,
             }),
         },
         {
@@ -97,21 +93,16 @@ function openWriting(
               kind: "ask",
               title: "Text of the pull request",
               placeholder: "What changes and why",
-              text: own.text,
+              text: text.get(),
+              draft: text,
               multiline: true,
               enter: "keep",
-              run: (text) => {
-                own.text = text;
-                return null;
-              },
-              left: (text) => {
-                own.text = text;
-              },
+              run: () => null,
             }),
         },
         {
           ...formAction("go", "Push, then create it in the browser"),
-          disabled: own.title === "" ? "It needs a title." : null,
+          disabled: name === "" ? "It needs a title." : null,
           run: () => void go(),
         },
       ];
@@ -121,6 +112,7 @@ function openWriting(
 
 export function openPullRequest(
   app: App,
+  environmentId: EnvironmentId,
   key: string,
   repository: Repository,
   close: () => void,
@@ -167,7 +159,10 @@ export function openPullRequest(
       {
         key: "2",
         label: "Write it yourself (opens the browser)",
-        run: () => onBranch((onNewBranch) => openWriting(app, key, repository, onNewBranch, close)),
+        run: () =>
+          onBranch((onNewBranch) =>
+            openWriting(app, environmentId, key, repository, onNewBranch, close),
+          ),
       },
     ],
   });

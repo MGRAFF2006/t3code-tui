@@ -2,6 +2,7 @@
 import type { DiffFile } from "../../client/areas/diffs/types.ts";
 import type { LineComment } from "../../client/areas/pulls/types.ts";
 import { type Desk, fileAt, goToFile } from "../diff/desk.ts";
+import { lineKey } from "./half-comments.ts";
 import { replyTarget } from "./reply.ts";
 import type { ReviewDesk } from "./review-desk.ts";
 import { positionOf } from "./review-notes.ts";
@@ -50,7 +51,7 @@ export function createReviewActs(review: ReviewDesk, writing: Writing): ReviewAc
       return { ok: true } as const;
     };
     writing.begin({
-      key: `line:${file.path}:${position.kind}:${line}${instead ? ":again" : ""}`,
+      key: lineKey({ path: file.path, position }, instead !== null),
       label: `${instead ? "Change the comment" : "Comment"} on line ${line} of ${name}`,
       placeholder: "What should change here?",
       enter: "keep",
@@ -79,11 +80,30 @@ export function createReviewActs(review: ReviewDesk, writing: Writing): ReviewAc
     edit: () => {
       const note = noteAt();
       const file = fileAt(desk);
-      if (note?.kind === "mine" && file) write(file, note.comment.position, note.comment);
+      if (note?.kind !== "mine" || !file) return;
+      const { comment, half } = note;
+      if (half === undefined) write(file, comment.position, comment);
+      else {
+        // The comment it changes can be gone meanwhile. Then it is one of its own.
+        const instead = half.isAgain
+          ? drafts.get().comments.find((each) => lineKey(each, true) === half.key)
+          : undefined;
+        write(file, positionOf(itemAt()) ?? comment.position, instead ?? null);
+      }
     },
     remove: () => {
       const note = noteAt();
       if (note?.kind !== "mine") return;
+      if (note.half !== undefined) {
+        const store = review.half.store(note.half.key);
+        store.set("");
+        app.undo.push(async () => {
+          if (store.get() === "") store.set(note.comment.text);
+          return { ok: true };
+        });
+        app.say("What you began is removed. ^Z undoes");
+        return;
+      }
       const { comments, head } = drafts.get();
       drafts.set({ comments: comments.filter((each) => each !== note.comment) });
       app.undo.push(async () => {

@@ -114,15 +114,14 @@ export async function openCreateIssue(app: App): Promise<void> {
       text: written[field],
       multiline: field === "text",
       enter: "keep",
-      left: (text) => {
-        written[field] = text;
-        keep();
+      draft: {
+        get: () => written[field],
+        set: (text) => {
+          written[field] = text;
+          keep();
+        },
       },
-      run: (text) => {
-        written[field] = field === "title" ? text.trim() : text;
-        keep();
-        return null;
-      },
+      run: () => null,
     });
   const create = async () => {
     const { place, title, text, labels } = written;
@@ -171,7 +170,10 @@ export async function openCreateIssue(app: App): Promise<void> {
               },
             ]
           : []),
-        { ...formRow("title", "Title", written.title || "none yet"), run: () => ask("title") },
+        {
+          ...formRow("title", "Title", written.title.trim() || "none yet"),
+          run: () => ask("title"),
+        },
         {
           ...formRow("text", "Text", lines[0] || "none", lines.length > 1 ? "and more" : undefined),
           run: () => ask("text"),

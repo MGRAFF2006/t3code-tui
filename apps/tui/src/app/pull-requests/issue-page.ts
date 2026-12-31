@@ -24,7 +24,12 @@ export const isIssuePage = (page: Page): page is IssuePage => page.places().incl
 export function createIssuePage(app: App, ref: IssueRef): IssuePage {
   const issue = app.client.issue(ref);
   const name = `${ref.host}/${ref.scope}#${ref.key}`;
-  const writing = createWriting(app, name, asWhom(app, { ...ref, repository: ref.scope }).short);
+  const writing = createWriting(
+    app,
+    ref.environmentId,
+    name,
+    asWhom(app, { ...ref, repository: ref.scope }).short,
+  );
   /** Long texts somebody opened. */
   const opens = new Set<string>();
   let changes = 0;

@@ -9,8 +9,11 @@ import { icon } from "../../ui/icons.ts";
 import type { Span, Surface } from "../../ui/types.ts";
 import { count } from "../format.ts";
 import { openRepository, progress } from "../git/repository.ts";
+import { remembered } from "../remembered.ts";
 import type { App, HintEntry, Page, PageView, Status } from "../types.ts";
 import { type Acts, createActs } from "./acts.ts";
+import { begunComments } from "./begun.ts";
+import { goToBegun } from "./begun-list.ts";
 import { type Comment, readComments } from "./comments.ts";
 import { commentAt, type Desk, fileAt, goToFile, indexAt, rangeAt } from "./desk.ts";
 import { createFiles, type Files } from "./files.ts";
@@ -50,6 +53,8 @@ export interface DiffPage extends Page {
   /** What the bar stands at. */
   readonly file: () => DiffFile | null;
   readonly comment: () => Comment | null;
+  /** Goes on with a comment that was begun. false: its lines are not in these changes. */
+  readonly goToBegun: (name: string) => Promise<boolean>;
   /** Files that go into the commit. null: all of them. */
   readonly included: () => ReadonlyArray<string> | null;
   readonly isOut: (file: DiffFile) => boolean;
@@ -109,12 +114,18 @@ export function createDiffPage(
     if (text !== read.text) read = { text, comments: readComments(text) };
     return read.comments;
   };
+  const begun = begunComments(app, ref, `diff:${folder ?? ""}`);
+  const shown = remembered<ReadonlyArray<Comment>>();
   const working = () => source.kind === "working";
   const isOut = (file: DiffFile) => working() && out.has(file.path);
 
   const load = (): Files =>
     createFiles(app, ref, source, {
-      comments,
+      comments: () =>
+        shown([comments(), begun.get(writing.name())], () => [
+          ...comments(),
+          ...begun.get(writing.name()),
+        ]),
       isOut,
       repository: () => only,
       notes: () => {
@@ -180,6 +191,7 @@ export function createDiffPage(
     others: () => others,
     files: () => files,
     comments,
+    begun,
     place: () => place,
     set: (next) => {
       wanted = null;
@@ -265,6 +277,7 @@ export function createDiffPage(
     client.overview.subscribe(watchHost),
     handle.subscribe(watchThread),
     handle.draft.subscribe(() => app.redraw("data")),
+    begun.subscribe(() => app.redraw("data")),
     repository.subscribe(watchGit),
     clock.later(LOADING_AFTER_MS, () => app.redraw("data")),
   ];
@@ -393,6 +406,8 @@ export function createDiffPage(
       const words = `${count(waiting, "comment")} ${waiting === 1 ? "goes" : "go"} with your next message`;
       left.push(inked(`   ${columns < 70 ? count(waiting, "comment") : words}`, "woke"));
     }
+    const half = begun.get().length;
+    if (half > 0) left.push(inked(`   ${half} not finished`, "woke"));
     const right = [
       files.state().loading && list.length > 0 ? "Reading again" : "",
       app.settings().diffIgnoreWhitespace ? "blanks ignored" : "",
@@ -494,6 +509,7 @@ export function createDiffPage(
     draft: handle.draft,
     file: () => fileAt(desk),
     comment: () => commentAt(desk),
+    goToBegun: (name) => goToBegun(desk, name, writing.edit),
     included,
     several: () => folder === undefined && !repository.state().repository && others.length > 0,
     isOut,

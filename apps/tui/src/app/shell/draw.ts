@@ -45,6 +45,14 @@ export interface DrawPage {
 const EMPTY_LINE = createLine();
 const NO_ROWS: ReturnType<Page["body"]> = { above: 0, below: 0 };
 
+/** What stands above the line of a question. */
+const aboutOf = ({ sheet, isAgain }: OpenSheet): string =>
+  sheet.kind !== "ask"
+    ? ""
+    : [isAgain ? "You began this before. ^Z shows it as it was." : "", sheet.about ?? ""]
+        .filter(Boolean)
+        .join(" ");
+
 interface Raised {
   readonly title: ReadonlyArray<Span>;
   readonly right: ReadonlyArray<Span>;
@@ -68,7 +76,7 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
   });
   if (sheet.kind === "ask")
     // Without words its name stands in the rule right above the line.
-    return sheet.about ? fixed(paragraph(sheet.about, width, { style: QUIET })) : null;
+    return aboutOf(open) === "" ? null : fixed(paragraph(aboutOf(open), width, { style: QUIET }));
   if (sheet.kind === "text") {
     const lines = sheet.lines(width);
     const height = Math.min(lines.length, most);
@@ -160,7 +168,7 @@ function statusOf(options: DrawPage, width: number, below: number): StatusRow {
   const { sheet: open, page, busy } = options;
   if (open?.problem) return { left: [inked(open.problem, "woke")], right: [] };
   if (open?.sheet.kind === "ask")
-    return { left: open.sheet.about ? [] : [bold(titleText(open.sheet.title))], right: [] };
+    return { left: aboutOf(open) !== "" ? [] : [bold(titleText(open.sheet.title))], right: [] };
   if (open?.sheet.kind === "text") return { left: [quiet(open.sheet.status)], right: [] };
   if (open?.sheet.kind === "pick") {
     const shown = rowsOf(open).filter(({ gap }) => !gap).length;
@@ -252,8 +260,7 @@ export function drawPage(surface: Surface, options: DrawPage): void {
     });
   }
   // A sheet that says something has its rule above that, and one is enough.
-  const isOneRule =
-    sheet?.sheet.kind === "ask" && sheet.sheet.about !== undefined && sheet.problem === null;
+  const isOneRule = sheet?.sheet.kind === "ask" && aboutOf(sheet) !== "" && sheet.problem === null;
   if (raised) {
     if (sheet?.sheet.kind === "choose" && sheet.sheet.loud === true) {
       surface.paint({ x: 0, y: bottom, width, height: 1 }, { paper: "marked" });

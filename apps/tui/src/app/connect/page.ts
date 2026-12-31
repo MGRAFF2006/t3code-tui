@@ -10,6 +10,7 @@ export function askForLink(app: App, done: () => void, typed = ""): void {
   app.open({
     kind: "ask",
     title: "Pair with a machine",
+    fleeting: true,
     placeholder: "The link that `t3 pair` prints there",
     about:
       "On the other machine run `t3 pair`, or open Settings, Connections there. The link works once.",

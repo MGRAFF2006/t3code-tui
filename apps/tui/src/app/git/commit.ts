@@ -1,7 +1,9 @@
 /** The commit as a form: which files, the message, the branch, and what follows. */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { GitAction, GitState } from "../../client/areas/git/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { count } from "../format.ts";
+import { halfWritten } from "../half-written.ts";
 import type { App, PickRow } from "../types.ts";
 import type { Repository } from "./repository.ts";
 
@@ -13,9 +15,8 @@ const AFTER: ReadonlyArray<readonly [After, value: string, words: string]> = [
   ["commit_push_pr", "push and create a pull request", "Commit, push and create pull request"],
 ];
 
-/** What was filled in, kept for each thread until it was committed. */
+/** What was chosen, kept for each thread until it was committed. The message is on the disk. */
 interface Filled {
-  message: string;
   onNewBranch: boolean;
   /** Where a commit on a new branch failed. The branch may have been made before that. */
   failedOn?: string | null;
@@ -53,6 +54,7 @@ export function openCommit(
   app: App,
   input: {
     readonly key: string;
+    readonly environmentId: EnvironmentId;
     readonly repository: Repository;
     /** Paths that go in. null: all of them. */
     readonly files: ReadonlyArray<string> | null;
@@ -66,8 +68,9 @@ export function openCommit(
   const { key, repository, files, counts } = input;
   const all = filled.get(app.client) ?? new Map<string, Filled>();
   filled.set(app.client, all);
-  const values = all.get(key) ?? { message: "", onNewBranch: false };
+  const values = all.get(key) ?? { onNewBranch: false };
   all.set(key, values);
+  const message = halfWritten(app, input.environmentId, `commit:${key}`);
   let after: After = input.after ?? "commit";
   const words = () => AFTER.find(([value]) => value === after)!;
 
@@ -78,7 +81,7 @@ export function openCommit(
       void repository
         .run("Committing", (git) =>
           git.run(after, {
-            ...(values.message.trim() === "" ? {} : { message: values.message }),
+            ...(message.get().trim() === "" ? {} : { message: message.get() }),
             ...(files === null ? {} : { files }),
             ...(onNewBranch ? { onNewBranch: true } : {}),
           }),
@@ -87,6 +90,7 @@ export function openCommit(
           // A refused commit keeps what was written, so it only has to be started again.
           if (result.ok) {
             all.delete(key);
+            message.set("");
             input.done();
           } else if (onNewBranch) values.failedOn = state.branch;
           input.close();
@@ -109,8 +113,8 @@ export function openCommit(
       values.onNewBranch = false;
       delete values.failedOn;
     }
-    const { message } = values;
-    const first = message.trim().split("\n", 1)[0] ?? "";
+    const text = message.get();
+    const first = text.trim().split("\n", 1)[0] ?? "";
     return [
       {
         ...formRow(
@@ -127,11 +131,7 @@ export function openCommit(
           "message",
           "Message",
           first === "" ? "written for you" : first,
-          first === ""
-            ? "from the changes"
-            : message.trim().includes("\n")
-              ? "and more"
-              : undefined,
+          first === "" ? "from the changes" : text.trim().includes("\n") ? "and more" : undefined,
         ),
         enter: "write",
         run: () =>
@@ -139,16 +139,11 @@ export function openCommit(
             kind: "ask",
             title: "Commit message",
             placeholder: "Leave it empty and T3 writes one from the changes",
-            text: message,
+            text,
+            draft: message,
             multiline: true,
             enter: "keep",
-            run: (text) => {
-              values.message = text;
-              return null;
-            },
-            left: (text) => {
-              values.message = text;
-            },
+            run: () => null,
           }),
       },
       {
@@ -178,7 +173,7 @@ export function openCommit(
   app.open({
     kind: "form",
     title: "Commit",
-    start: () => (values.message.trim() === "" ? "message" : "go"),
+    start: () => (message.get().trim() === "" ? "message" : "go"),
     rows: () =>
       rows().map((row) =>
         row.key === "go"

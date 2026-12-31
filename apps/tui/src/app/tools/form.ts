@@ -1,12 +1,12 @@
-/** A server with tools as a form. What was filled in stays until the program ends, but never a secret. */
+/** A server with tools as a form. What was filled in stays until it is saved, but never a secret. */
 import type { ServerForm, ServerValue, Tools, ToolServer } from "../../client/areas/tools/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { openQuote, readWords, writeWords } from "../command-line.ts";
+import { startOver } from "../half-written.ts";
 import { DOTS } from "../secrets/ask.ts";
 import type { App, PickRow } from "../types.ts";
 import { type Place, placeKey, placeName } from "./known.ts";
 
-const drafts = new WeakMap<App, Map<string, ServerForm>>();
 /** T3's rule, so that every agent can put it in front of a tool. */
 const NAME = /^[a-z][a-z0-9_-]{0,47}$/u;
 const NO_CLIENT = { id: "", secret: "", secretSaved: false, issuer: "", tokenEndpoint: "" };
@@ -17,6 +17,14 @@ const withoutSecrets = (form: ServerForm): ServerForm => ({
   client: form.client && { ...form.client, secret: "" },
 });
 
+const readForm = (text: string | null): ServerForm | null => {
+  try {
+    return text === null ? null : (JSON.parse(text) as ServerForm);
+  } catch {
+    return null;
+  }
+};
+
 export function openServerForm(
   app: App,
   place: Place,
@@ -24,11 +32,9 @@ export function openServerForm(
   server: ToolServer | null,
   made: (name: string) => void,
 ): void {
-  const kept = drafts.get(app) ?? new Map<string, ServerForm>();
-  drafts.set(app, kept);
-  const key = `${placeKey(place)}:${server?.id ?? ""}`;
+  const file = `form:tools:${placeKey(place)}:${server?.id ?? ""}`;
   const isShared = server?.from === "agent";
-  const known = kept.get(key);
+  const known = readForm(app.kept.read(file));
   if (known) open(known);
   else
     void app
@@ -37,10 +43,10 @@ export function openServerForm(
 
   function open(start: ServerForm): void {
     let form = start;
-    let saved = false;
     let clientOpen = false;
     const change = (next: Partial<ServerForm>) => {
       form = { ...form, ...next };
+      app.kept.write(file, JSON.stringify(withoutSecrets(form)));
       app.redraw();
     };
     const ask = (
@@ -234,8 +240,7 @@ export function openServerForm(
         inForm: true,
       });
       if (!done) return;
-      saved = true;
-      kept.delete(key);
+      app.kept.write(file, null);
       app.closeSheets();
       made(name);
     };
@@ -246,10 +251,6 @@ export function openServerForm(
       title: isShared
         ? `${server.name} for every agent on ${placeName(place)}`
         : (server?.name ?? `New server for ${placeName(place)}`),
-      closed: () => {
-        if (saved || form === start) kept.delete(key);
-        else kept.set(key, withoutSecrets(form));
-      },
       rows: () => [
         {
           ...formRow("name", "Name", form.name || "not written yet"),
@@ -312,6 +313,14 @@ export function openServerForm(
               },
             ]
           : clientRows()),
+        ...startOver(app, {
+          isAgain: () => known !== null,
+          clear: () => {
+            app.kept.write(file, null);
+            app.closeSheets();
+            openServerForm(app, place, tools, server, made);
+          },
+        }),
         { ...formAction("save", "Save"), run: () => void save() },
       ],
     });

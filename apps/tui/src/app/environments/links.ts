@@ -64,6 +64,7 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
     app.open({
       kind: "ask",
       title: `Code for ${new URL(address).hostname}`,
+      fleeting: true,
       about: "Run `t3 pair` there. The code works once.",
       placeholder: "The code it printed",
       enter: "go on",
@@ -82,6 +83,7 @@ export function openLinks(app: App, { environmentId, label }: Machine): void {
     app.open({
       kind: "ask",
       title: "Address of the other machine",
+      fleeting: true,
       placeholder: "https://homelab.example.ts.net",
       text: before,
       enter: "go on",

@@ -11,6 +11,7 @@ import { sortChecks } from "./checks.ts";
 import { readAgain } from "./reading-again.ts";
 import { isLong, type Piece } from "./parts.ts";
 import { type PullAbout, pullPieces, threadKey } from "./pull-parts.ts";
+import { type BegunPart, halfComments, rowsOf, scopeOf } from "./half-comments.ts";
 import { createReadingPage } from "./reading-page.ts";
 import { replyTarget } from "./reply.ts";
 import { askToWrite, followGuide, mayWrite, tellNews } from "./review-guide.ts";
@@ -25,6 +26,7 @@ export interface PullPage extends Page {
   readonly pull: PullRequest;
   readonly drafts: ReviewDrafts;
   readonly guide: ReviewGuide;
+  readonly begun: BegunPart;
   readonly about: () => PullAbout | null;
   readonly write: (what: "comment" | "reply" | "edit" | "title" | "text") => void;
 }
@@ -35,11 +37,8 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
   const pull = app.client.pullRequest(ref);
   const guide = app.client.reviewGuide(ref);
   const drafts = reviewDrafts(app, ref);
-  const writing = createWriting(
-    app,
-    `${ref.host}/${ref.repository}#${ref.number}`,
-    asWhom(app, ref).short,
-  );
+  const half = halfComments(app, ref);
+  const writing = createWriting(app, ref.environmentId, scopeOf(ref), asWhom(app, ref).short);
   const opens = new Map<string, boolean>();
   let changes = 0;
   const drawn = remembered<ReadonlyArray<Piece<PullAbout>>>();
@@ -189,7 +188,12 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     ],
     status: () => {
       const waiting = drafts.get().comments.length;
-      return waiting === 0 ? [] : [inked(`${count(waiting, "comment")} not submitted`, "woke")];
+      const begun = half.get().length;
+      const words = [
+        waiting > 0 ? `${count(waiting, "comment")} not submitted` : "",
+        begun > 0 ? `${begun} not finished` : "",
+      ].filter(Boolean);
+      return words.length === 0 ? [] : [inked(words.join(", "), "woke")];
     },
     copy: (about) => {
       if (about?.kind === "remark") app.copy(about.remark.text, "Comment");
@@ -209,6 +213,11 @@ export function createPullPage(app: App, ref: PullRequestRef): PullPage {
     pull,
     drafts,
     guide,
+    begun: {
+      rows: () => rowsOf(half),
+      // Its lines are in the changes.
+      go: (key) => openReview(app, ref).begun.go(key),
+    },
     title: () => {
       const { details } = pull.get();
       const project = app

@@ -5,6 +5,7 @@ import { createText } from "../../ui/text/markdown.ts";
 import { type DiffBlock, fileLine, underDiff } from "../../ui/text/diff.ts";
 import type { Line, Span } from "../../ui/types.ts";
 import type { DiffFile } from "../../client/areas/diffs/types.ts";
+import { wordsOf } from "./begun.ts";
 import type { Comment } from "./comments.ts";
 
 /** What the bar stands at: a file's own row, a line of its patch, or a comment under that line. */
@@ -63,7 +64,7 @@ function heading({ file, open, out }: FileView, width: number): Line {
 function commentLines(comment: Comment, width: number): ReadonlyArray<Line> {
   const inner = createText("", comment.text, { gutter: 0 });
   return underDiff([
-    { spans: [{ text: "You, goes with your next message", style: { ink: "woke" } }] },
+    { spans: [{ text: wordsOf(comment), style: { ink: "woke" } }] },
     ...inner.lines(Math.max(10, width - COMMENT_INDENT)),
   ]);
 }

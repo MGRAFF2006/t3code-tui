@@ -12,6 +12,7 @@ import { createSearch } from "../diff/search.ts";
 import { count, running } from "../format.ts";
 import type { App, HintEntry, Page, PageView } from "../types.ts";
 import { asWhom } from "./as-whom.ts";
+import { type BegunPart, rowsOf, scopeOf } from "./half-comments.ts";
 import { readAgain } from "./reading-again.ts";
 import { createReviewActs, type ReviewActs } from "./review-acts.ts";
 import { createReviewDesk, type ReviewStart } from "./review-desk.ts";
@@ -24,6 +25,7 @@ const WHEEL_ROWS = 3;
 export interface ReviewPage extends Page {
   readonly pull: PullRequest;
   readonly drafts: ReviewDrafts;
+  readonly begun: BegunPart;
   readonly hasFile: () => boolean;
   readonly note: () => Note | null;
   readonly isViewed: () => boolean;
@@ -44,11 +46,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
   const files = review.files();
   // Search and file actions of the diff page only touch what a review has too.
   const desk = review as unknown as Desk;
-  const writing = createWriting(
-    app,
-    `${ref.host}/${ref.repository}#${ref.number}`,
-    asWhom(app, ref).short,
-  );
+  const writing = createWriting(app, ref.environmentId, scopeOf(ref), asWhom(app, ref).short);
+  review.watchLine(() => writing.target()?.key ?? null);
   const search = createSearch(desk);
   const acts = createReviewActs(review, writing);
   const { allFiles, hunk, copyPath, copyPatch, pickFile } = createActs(desk);
@@ -203,6 +202,14 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     },
     pull,
     drafts,
+    begun: {
+      rows: () => (commit ? [] : rowsOf(review.half)),
+      go: async (key) => {
+        if (!(await review.goToHalf(key))) return false;
+        acts.edit();
+        return true;
+      },
+    },
     hasFile: () => fileAt(desk) !== null,
     note: review.note,
     isCommit: commit !== null,
@@ -260,6 +267,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       if (index >= 0) left.push(quiet(`File ${index + 1} of ${list.length}`));
       if (seen > 0) left.push(quiet(`   ${seen} viewed`));
       if (waiting > 0) left.push(inked(`   ${count(waiting, "comment")} not submitted`, "woke"));
+      const half = commit ? 0 : review.half.get().length;
+      if (half > 0) left.push(inked(`   ${half} not finished`, "woke"));
       const again = files.state().loading && list.length > 0;
       const since = order?.guide.get().writingSince ?? null;
       const spent = since === null ? "" : running(since, app.clock.now());

@@ -4,6 +4,7 @@ import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { ThreadHandle, ThreadRef } from "../../client/types.ts";
 import type { openRepository } from "../git/repository.ts";
 import type { App } from "../types.ts";
+import type { BegunComments } from "./begun.ts";
 import type { Comment } from "./comments.ts";
 import type { Files } from "./files.ts";
 import { findMark, goTo, type Place, type Row } from "./rows.ts";
@@ -22,7 +23,9 @@ export interface Desk {
   /** The other repositories the thread works in. */
   readonly others: () => ReadonlyArray<Repository>;
   readonly files: () => Files;
+  /** The finished ones, which go with the next message. */
   readonly comments: () => ReadonlyArray<Comment>;
+  readonly begun: BegunComments;
   readonly place: () => Place;
   readonly set: (place: Place) => void;
   readonly height: () => number;

@@ -4,6 +4,7 @@ import type { Result } from "../../client/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { keptOpen } from "../kept-open.ts";
 import { connectedHosts } from "../machine-list.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import type { App } from "../types.ts";
 
 export const pricesOf = keptOpen((app, environmentId) => app.client.prices(environmentId));
@@ -91,8 +92,11 @@ export function openPrice(
   changed: () => void,
 ): void {
   const before = ownPrices(app).get(model);
-  const draft: Partial<Record<keyof Price, number | null>> = { ...before?.price };
-  let countsAs = before?.countsAs ?? null;
+  type Prices = Partial<Record<keyof Price, number | null>>;
+  const half = halfForm<Prices & { readonly countsAs: string | null }>(app, `price:${model}`, {
+    ...before?.price,
+    countsAs: before?.countsAs ?? null,
+  });
   const locked = connectedHosts(app)
     .map(({ environmentId }) => pricesOf(app, environmentId).get().locked)
     .find((reason) => reason !== null);
@@ -102,7 +106,7 @@ export function openPrice(
   }
 
   const askPrice = (key: keyof Price, name: string) => {
-    const now = draft[key];
+    const now = half.get()[key];
     app.open({
       kind: "ask",
       title: `${name} of ${model}`,
@@ -111,11 +115,11 @@ export function openPrice(
       placeholder: "0.30",
       enter: "keep",
       run: (typed) => {
-        if (typed.trim() === "" && !NEEDED.has(key)) draft[key] = null;
+        if (typed.trim() === "" && !NEEDED.has(key)) half.set({ [key]: null });
         else {
           const value = readPrice(typed);
           if (value === null) return "Write a number like 0.30.";
-          draft[key] = value;
+          half.set({ [key]: value });
         }
         app.redraw();
         return null;
@@ -133,7 +137,7 @@ export function openPrice(
           (one) => one !== model && one.toLowerCase().includes(typed.toLowerCase()),
         );
         const use = (next: string | null) => () => {
-          countsAs = next;
+          half.set({ countsAs: next });
           app.redraw();
         };
         return [
@@ -146,7 +150,7 @@ export function openPrice(
       },
     });
   const save = async () => {
-    const { input, output, cacheRead = null, cacheWrite = null } = draft;
+    const { input, output, cacheRead = null, cacheWrite = null, countsAs } = half.get();
     let next: OwnPrice;
     if (countsAs !== null) next = { model, price: null, countsAs };
     else if (input == null || output == null) {
@@ -161,32 +165,39 @@ export function openPrice(
       inForm: true,
     });
     if (!done) return;
+    half.clear();
     if (isHere()) app.closeSheets();
     changed();
   };
   const wordsOf = (key: keyof Price) => {
-    const value = draft[key];
+    const values = half.get();
+    const value = values[key];
     if (value != null) return dollars(value);
-    if (known && before?.price == null && Object.keys(draft).length === 0) return "as T3 knows it";
+    if (known && before?.price == null && FIELDS.every(([each]) => values[each] === undefined))
+      return "as T3 knows it";
     return NEEDED.has(key) ? "not set" : "like input";
   };
   app.open({
     kind: "form",
     title: `What does ${model} cost?`,
-    rows: () => [
-      ...FIELDS.map(([key, name], index) => ({
-        ...formRow(
-          key,
-          name,
-          wordsOf(key),
-          index === 0 && countsAs === null ? "for a million tokens" : undefined,
-        ),
-        disabled: countsAs === null ? null : `that of ${countsAs}`,
-        run: () => askPrice(key, name),
-      })),
-      { ...formRow("as", "Counts as", countsAs ?? "itself"), run: askOther },
-      { ...formAction("save", "Save"), run: () => void save() },
-    ],
+    rows: () => {
+      const { countsAs } = half.get();
+      return [
+        ...FIELDS.map(([key, name], index) => ({
+          ...formRow(
+            key,
+            name,
+            wordsOf(key),
+            index === 0 && countsAs === null ? "for a million tokens" : undefined,
+          ),
+          disabled: countsAs === null ? null : `that of ${countsAs}`,
+          run: () => askPrice(key, name),
+        })),
+        { ...formRow("as", "Counts as", countsAs ?? "itself"), run: askOther },
+        ...startOver(app, half),
+        { ...formAction("save", "Save"), run: () => void save() },
+      ];
+    },
   });
 }
 

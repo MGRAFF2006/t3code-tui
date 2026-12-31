@@ -6,6 +6,7 @@ import type { Host, ModelChoice, Project } from "../../client/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { padded } from "../../ui/blocks/text.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import { notWider } from "../new-thread/kept.ts";
 import { copyKey, masked } from "../masked.ts";
 import { workspaceValues, workspaceWords } from "../new-thread/workspaces.ts";
@@ -43,7 +44,9 @@ interface Draft extends Omit<TaskInput, "model" | "runtimeMode" | "projectId"> {
   readonly when: string;
 }
 
-const drafts = new WeakMap<App, Map<Host["environmentId"], Draft>>();
+/** The project by its id: what else T3 knows of it is asked again. */
+type KeptDraft = Omit<Draft, "project"> & { readonly projectId: Project["id"] };
+const keptDraft = ({ project, ...rest }: Draft): KeptDraft => ({ ...rest, projectId: project.id });
 
 const THREADS: ReadonlyArray<readonly [TaskThread["kind"], string, string]> = [
   ["new", "a new one each time", "every run stands alone in the list"],
@@ -101,8 +104,6 @@ export function openTask(
     app
       .overview()
       .projects.filter((each) => each.environmentId === environmentId && !each.archived);
-  const mine = drafts.get(app) ?? new Map<Host["environmentId"], Draft>();
-  drafts.set(app, mine);
 
   const begin = (): Draft | null => {
     const start = "start" in what ? what.start : null;
@@ -125,21 +126,25 @@ export function openTask(
       gate: null,
     };
   };
+  const first = id === null ? begin() : null;
+  /** One that is there changes at once, so only a new one can be left half-written. */
+  const half = first && halfForm(app, `task:${environmentId}`, keptDraft(first));
   const current = (): Draft | null => {
-    if (id === null) return mine.get(environmentId) ?? null;
+    if (id === null) {
+      if (!half) return null;
+      const { projectId, ...rest } = half.get();
+      const project = projects().find((each) => each.id === projectId) ?? begin()?.project;
+      return project ? { ...rest, project } : null;
+    }
     const task = tasks.get().tasks.find((each) => each.id === id);
     const project = projects().find((each) => each.id === task?.projectId);
     return task && project
       ? { ...task, when: whenOf(task, zoneOf(tasks.get().timeZone, app.clock.now())), project }
       : null;
   };
-  if (id === null && !mine.has(environmentId)) {
-    const draft = begin();
-    if (!draft) {
-      app.fail(`${host.label} has no project yet. ^K “Add project” makes one.`);
-      return;
-    }
-    mine.set(environmentId, draft);
+  if (id === null && !half) {
+    app.fail(`${host.label} has no project yet. ^K “Add project” makes one.`);
+    return;
   }
 
   let models: { readonly get: () => ReadonlyArray<ModelChoice> } = { get: () => [] };
@@ -171,20 +176,17 @@ export function openTask(
       for (const each of stops) each();
     };
   };
-  const first = current();
-  if (first) ask(first.project);
+  const shown = current();
+  if (shown) ask(shown.project);
 
   /** For what was typed: comes back with why it was refused, so that the line stays with it. */
   const put = ({ when, project, ...patch }: Partial<Draft>): Promise<string | null> | null => {
-    const now = current();
     if (id === null) {
-      if (now)
-        mine.set(environmentId, {
-          ...now,
-          ...patch,
-          ...(when !== undefined && { when }),
-          ...(project && { project }),
-        });
+      half?.set({
+        ...patch,
+        ...(when !== undefined && { when }),
+        ...(project && { projectId: project.id }),
+      });
       app.redraw();
       return null;
     }
@@ -459,7 +461,7 @@ export function openTask(
             app.fail(result.message);
             return;
           }
-          mine.delete(environmentId);
+          half?.clear();
           if (isHere()) {
             app.closeSheets();
             made(result.id);
@@ -609,6 +611,7 @@ export function openTask(
           ]
         : []),
       ...requestRows(draft),
+      ...(half ? startOver(app, half) : []),
       ...(id === null
         ? [{ ...formAction("create", "Create task"), run: () => create(draft) }]
         : []),
@@ -617,7 +620,7 @@ export function openTask(
 
   app.open({
     kind: "form",
-    title: id === null ? `New scheduled task on ${host.label}` : (first?.title ?? "Scheduled task"),
+    title: id === null ? `New scheduled task on ${host.label}` : (shown?.title ?? "Scheduled task"),
     rows: () => {
       const draft = current();
       return draft ? rows(draft) : [];

@@ -5,6 +5,7 @@ import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { confirmed, SILENT } from "../confirm.ts";
 import type { Setting } from "../preferences/types.ts";
 import type { App } from "../types.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import { secretsOf, whyNoSource } from "./ask.ts";
 
 const GROUP = "Secrets";
@@ -12,8 +13,10 @@ const TERMS = ["secret", "1password", "op://", "keys"];
 
 function openSource(app: App, { environmentId, label: host }: Host, source: SecretSource | null) {
   const secrets = secretsOf(app, environmentId);
-  let label = source?.label ?? "";
-  let account = source?.account ?? "";
+  const half = halfForm(app, `secrets:${environmentId}:${source?.id ?? ""}`, {
+    label: source?.label ?? "",
+    account: source?.account ?? "",
+  });
   const ask = (
     title: string,
     text: string,
@@ -38,7 +41,7 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
   const tryIt = (id: string, example: string) =>
     app.open({
       kind: "ask",
-      title: `Try ${label}`,
+      title: `Try ${source?.label ?? "it"}`,
       about: `${host} reads this secret once and says only whether that worked. 1Password may ask for a finger there.`,
       placeholder: example,
       enter: "try",
@@ -46,40 +49,49 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
         const reference = typed.trim();
         if (reference === "") return `Write a reference like ${example}.`;
         return app.enter(() => secrets.check(id, reference), {
-          busy: `Reading from ${label}`,
+          busy: `Reading from ${source?.label ?? "it"}`,
           say: "It works.",
         });
       },
     });
   const save = async () => {
+    const { label, account } = half.get();
     const done = await app.act(() => secrets.save(source?.id ?? null, { label, account }), {
       say: `${host} reads from ${label} now.`,
       busy: `Keeping ${label || "it"}`,
       inForm: true,
     });
-    if (done) app.closeSheets();
+    if (!done) return;
+    half.clear();
+    app.closeSheets();
   };
   app.open({
     kind: "form",
     title: source?.label ?? `1Password for ${host}`,
     rows: () => [
       {
-        ...formRow("label", "Name", label || "not written yet"),
+        ...formRow("label", "Name", half.get().label || "not written yet"),
         run: () =>
-          ask("Name", label, "Club", "What it is called where a secret is chosen.", (next) => {
-            label = next;
-          }),
+          ask(
+            "Name",
+            half.get().label,
+            "Club",
+            "What it is called where a secret is chosen.",
+            (next) => {
+              half.set({ label: next });
+            },
+          ),
       },
       {
-        ...formRow("account", "Account", account || "not written yet"),
+        ...formRow("account", "Account", half.get().account || "not written yet"),
         run: () =>
           ask(
             "Account",
-            account,
+            half.get().account,
             "my.1password.eu",
             "Its short name, its sign-in address or its id, as `op --account` takes it.",
             (next) => {
-              account = next;
+              half.set({ account: next });
             },
           ),
       },
@@ -95,6 +107,7 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
               run: () => app.say(source.usedBy.join(", ") || "Nothing reads from it yet."),
             },
           ]),
+      ...startOver(app, half),
       { ...formAction("save", "Save"), run: () => void save() },
     ],
   });

@@ -12,6 +12,7 @@ import { remembered } from "../remembered.ts";
 import type { App } from "../types.ts";
 import { byGuide, excerptAt, markOf, type Spot, type Tour } from "./guide-rows.ts";
 import type { DiscussedThread } from "./pull-parts.ts";
+import { halfComments, type HalfComments } from "./half-comments.ts";
 import { createGuideOrder, type GuideOrder } from "./review-guide.ts";
 import { type ReviewDrafts, reviewDrafts } from "./review-drafts.ts";
 import { groupNotes, type Note, noteKey, placeNotes, withNotes } from "./review-notes.ts";
@@ -37,6 +38,9 @@ export type FileDesk = Pick<Desk, "app" | "files" | "rows" | "height" | "place" 
 export interface ReviewDesk extends FileDesk {
   readonly pull: PullRequest;
   readonly drafts: ReviewDrafts;
+  readonly half: HalfComments;
+  /** The key of the line that is written in now. */
+  readonly watchLine: (key: () => string | null) => void;
   readonly commit: ReviewStart["commit"] | null;
   readonly viewed: Set<string>;
   /** null for one commit. */
@@ -49,6 +53,8 @@ export interface ReviewDesk extends FileDesk {
   readonly stop: () => number | null;
   /** The files as they stand on the page. */
   readonly inOrder: () => ReadonlyArray<DiffFile>;
+  /** Puts the bar on a comment that was begun. false: its line is not in the changes. */
+  readonly goToHalf: (key: string) => Promise<boolean>;
   readonly goToExcerpt: (excerpt: GuideExcerpt) => Promise<void>;
   readonly note: () => Note | null;
   readonly item: () => DiffItem | null;
@@ -68,6 +74,8 @@ export function createReviewDesk(
 ): ReviewDesk {
   const pull = app.client.pullRequest(ref);
   const drafts = reviewDrafts(app, ref);
+  const half = halfComments(app, ref);
+  let writes = (): string | null => null;
   const opens = new Map<string, boolean>();
   const viewed = new Set<string>();
   const order = commit ? null : createGuideOrder(app, ref);
@@ -119,6 +127,9 @@ export function createReviewDesk(
             each.kind === "thread" ? [{ kind: "thread" as const, thread: each }] : [],
           ),
           ...drafts.get().comments.map((comment) => ({ kind: "mine" as const, comment })),
+          ...half
+            .get(writes())
+            .map((each) => ({ kind: "mine" as const, comment: each.comment, half: each })),
           ...(order?.shown()?.stops ?? []).flatMap((stop, index) =>
             stop.notes.map((note) => ({
               kind: "guide" as const,
@@ -129,7 +140,7 @@ export function createReviewDesk(
   const group = remembered<ReadonlyMap<string, ReadonlyArray<Note>>>();
   /** By file, because a large change has hundreds of files and as many notes. */
   const notesAt = (path: string): ReadonlyArray<Note> => {
-    const by = [pull.get().details?.discussion, drafts.get(), order?.shown()];
+    const by = [pull.get().details?.discussion, drafts.get(), half.get(writes()), order?.shown()];
     return group(by, () => groupNotes(allNotes())).get(path) ?? NONE;
   };
   const isOpen = (note: Note) =>
@@ -164,6 +175,7 @@ export function createReviewDesk(
       plain,
       pull.get().details?.discussion,
       drafts.get(),
+      half.get(writes()),
       changes,
       Math.floor(now / MINUTE),
       width,
@@ -213,6 +225,24 @@ export function createReviewDesk(
         ? { ...goTo(place, next, height, first(next)), top: 0 }
         : goTo(place, next, height, findMark(next, place.mark), "top");
     app.redraw();
+  };
+  const goToHalf = async (key: string): Promise<boolean> => {
+    const path = half.get().find((each) => each.key === key)?.comment.path;
+    await files.loaded();
+    const file = files.list().find((each) => each.path === path);
+    if (!file) return false;
+    files.setOpen(file.id, true);
+    await files.patch(file.id);
+    const all = rows();
+    const at = all.findIndex(({ file: id, item, comment }) => {
+      const note = id === file.id && item !== null && comment !== null && notesOf(id).get(item);
+      const mine = note && note[comment!];
+      return mine && mine.kind === "mine" && mine.half?.key === key;
+    });
+    if (at < 0) return false;
+    place = goTo(place, all, height, at);
+    app.redraw();
+    return true;
   };
   const goToExcerpt = async (excerpt: GuideExcerpt) => {
     const file = files.list().find(({ path }) => path === excerpt.path);
@@ -301,6 +331,10 @@ export function createReviewDesk(
     app,
     pull,
     drafts,
+    half,
+    watchLine: (key) => {
+      writes = key;
+    },
     commit: commit ?? null,
     viewed,
     order,
@@ -320,6 +354,7 @@ export function createReviewDesk(
       return found?.kind === "stop" ? found.stop + 1 : null;
     },
     inOrder,
+    goToHalf,
     goToExcerpt,
     files: () => files,
     rows,

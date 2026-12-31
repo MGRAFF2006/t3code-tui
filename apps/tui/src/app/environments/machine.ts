@@ -251,6 +251,7 @@ export function addRoute(app: App, list: MachineList, { environmentId, label }: 
   app.open({
     kind: "ask",
     title: `Another way to ${label}`,
+    fleeting: true,
     about: "Run `t3 pair` there and give it the address this way uses. The link works once.",
     placeholder: "The link from `t3 pair`",
     enter: "add",

@@ -17,6 +17,7 @@ import { confirmed } from "../confirm.ts";
 import { count } from "../format.ts";
 import { keptOpen } from "../kept-open.ts";
 import { connectedHosts } from "../machine-list.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import { askSecret, DOTS, secretWords } from "../secrets/ask.ts";
 import type { Action, App } from "../types.ts";
 
@@ -197,12 +198,15 @@ function openForm(
     app.fail(locked);
     return;
   }
-  let label = before?.label ?? "";
-  let { address } = start;
+  const half = halfForm(
+    app,
+    `${sort.key}:${host.environmentId}:${before?.id ?? `new ${start.kind}`}`,
+    { label: before?.label ?? "", address: start.address },
+  );
   let key: NewSecret | undefined;
   /** T3 never sends a kept key to another address, so it does not go along. */
   const isLost = () =>
-    before !== null && before.key.kind !== "none" && address !== before.address && !key;
+    before !== null && before.key.kind !== "none" && half.get().address !== before.address && !key;
   const keyWords = () => {
     if (key)
       return "value" in key
@@ -225,6 +229,7 @@ function openForm(
       },
     });
   const save = async () => {
+    const { label, address } = half.get();
     const next = { kind: start.kind, address, label, ...(key && { key }) };
     const name = label || before?.name || address;
     const done = await app.act(() => live.save(before?.id ?? null, next as NewService<never>), {
@@ -234,6 +239,7 @@ function openForm(
     });
     if (!done) return;
     key = undefined;
+    half.clear();
     app.closeSheets();
   };
   const tryIt = () => {
@@ -253,12 +259,12 @@ function openForm(
     },
     rows: () => [
       {
-        ...formRow("address", "Address", address || "not written yet"),
+        ...formRow("address", "Address", half.get().address || "not written yet"),
         run: () =>
-          ask("Address", address, "http://ollama.lan:11434/v1", (text) => {
+          ask("Address", half.get().address, "http://ollama.lan:11434/v1", (text) => {
             // What was typed for the old address is not meant for the new one either.
-            if (text !== address) key = undefined;
-            address = text;
+            if (text !== half.get().address) key = undefined;
+            half.set({ address: text });
           }),
       },
       {
@@ -280,10 +286,10 @@ function openForm(
           }),
       },
       {
-        ...formRow("name", "Name", label || "as its address says"),
+        ...formRow("name", "Name", half.get().label || "as its address says"),
         run: () =>
-          ask("Name", label, before?.name ?? "Club server", (text) => {
-            label = text;
+          ask("Name", half.get().label, before?.name ?? "Club server", (text) => {
+            half.set({ label: text });
           }),
       },
       ...(before && sort.key === "generators"
@@ -294,6 +300,7 @@ function openForm(
             },
           ]
         : []),
+      ...startOver(app, half),
       { ...formAction("save", before ? "Save" : "Add it"), run: () => void save() },
     ],
   });

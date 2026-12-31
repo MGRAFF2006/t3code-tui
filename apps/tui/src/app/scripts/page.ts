@@ -94,13 +94,13 @@ export function createScriptsPage(app: App, project: Project): ScriptsPage {
     return locked !== null;
   };
   const create = () => {
-    if (!isLocked()) openScript(app, scripts, null, changed);
+    if (!isLocked()) openScript(app, scripts, null, changed, `${environmentId}:${id}`);
   };
   const enter = () => {
     const [now, new_] = [script(), offer()];
     if (list.mark() === NEW) create();
     else if (isLocked()) return;
-    else if (now) openScript(app, scripts, now, changed);
+    else if (now) openScript(app, scripts, now, changed, `${environmentId}:${id}`);
     else if (new_) openTakeOver(app, scripts, new_, changed);
   };
   /** Where it goes: before that one, or null for the end. undefined: nowhere. */

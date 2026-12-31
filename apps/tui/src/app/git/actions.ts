@@ -85,6 +85,7 @@ const commit = (after: After) =>
     return until((close) =>
       openCommit(app, {
         key: key(app, ref),
+        environmentId: ref.environmentId,
         repository,
         files,
         counts: working?.counts() ?? {
@@ -124,7 +125,7 @@ const createPullRequest = withGit(
       ? `There is one already: #${state.pullRequest.number} ${state.pullRequest.title}`
       : unavailable("create_pr")(state),
   (app, ref, repository) =>
-    until((close) => openPullRequest(app, key(app, ref), repository, close)),
+    until((close) => openPullRequest(app, ref.environmentId, key(app, ref), repository, close)),
 );
 
 export const gitActions: ReadonlyArray<Action> = needing(

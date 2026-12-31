@@ -6,6 +6,7 @@ import type {
 } from "../../client/areas/pulls/types.ts";
 import type { ThreadRef } from "../../client/types.ts";
 import { browse } from "../browse.ts";
+import { pickHalf } from "../half-list.ts";
 import type { Action, App, Possible } from "../types.ts";
 import { openArtifacts } from "./artifacts.ts";
 import { pickChoices, pickReaction } from "./choices.ts";
@@ -213,6 +214,17 @@ export const pullActions: ReadonlyArray<Action> = [
       run: (app, pull) => openSubmit(app, pull, reviewDrafts(app, pull.get().ref)),
     }),
     leads: (app) => ((pullPage(app) ?? reviewPage(app))?.drafts.get().comments.length ?? 0) > 0,
+  },
+  {
+    id: "review.begun",
+    name: "Comments not finished",
+    terms: ["half-written", "begun", "review"],
+    on: "pull",
+    when: (app) => ((reviewPage(app) ?? pullPage(app))?.begun.rows().length ?? 0) > 0,
+    run: (app) => {
+      const page = reviewPage(app) ?? pullPage(app);
+      if (page) pickHalf(app, page.begun.rows(), page.begun.go);
+    },
   },
   act("pull.merge", "Merge", ["squash", "rebase"], {
     can: mergeable,

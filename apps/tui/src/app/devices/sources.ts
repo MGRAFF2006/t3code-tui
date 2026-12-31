@@ -4,6 +4,7 @@ import type { Host } from "../../client/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
 import { withMachine } from "../projects/add.ts";
 import { mayNot, refused } from "../rights.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import type { App, PickRow } from "../types.ts";
 import { devicesOf } from "./known.ts";
 
@@ -43,10 +44,14 @@ function form(
   devices: Devices,
   source: { readonly id: string; readonly ssh: SshSource } | null,
 ): void {
-  let draft: SshSource = source?.ssh ?? { name: "", target: "", port: null, identityFile: null };
+  const half = halfForm<SshSource>(
+    app,
+    `devices:${host.environmentId}:${source?.id ?? ""}`,
+    source?.ssh ?? { name: "", target: "", port: null, identityFile: null },
+  );
   let tried: string | null = null;
   const put = (next: Partial<SshSource>) => {
-    draft = { ...draft, ...next };
+    half.set(next);
     tried = null;
     app.redraw();
   };
@@ -65,13 +70,18 @@ function form(
         title: name,
         about,
         placeholder,
-        text: key === "port" ? String(draft.port ?? "") : value.startsWith("not ") ? "" : value,
+        text:
+          key === "port" ? String(half.get().port ?? "") : value.startsWith("not ") ? "" : value,
         enter: "keep",
         run: (text) => keep(text.trim()),
       }),
   });
   const missing = () =>
-    draft.target === "" ? "it has no address yet" : draft.name === "" ? "it has no name yet" : null;
+    half.get().target === ""
+      ? "it has no address yet"
+      : half.get().name === ""
+        ? "it has no name yet"
+        : null;
   const done = (say: string, run: () => ReturnType<Devices["removeSource"]>) => {
     app.closeSheets();
     void app.act(run, { say });
@@ -85,19 +95,19 @@ function form(
       ask(
         "target",
         "Address",
-        draft.target || "not written yet",
+        half.get().target || "not written yet",
         `As ssh on ${host.label} takes it. It signs in with a key of ${host.label}, never with a password.`,
         "me@mac-mini",
         (target) => {
           if (!TARGET.test(target)) return "Write a name or an address, such as me@mac-mini.";
-          put({ target, ...(draft.name === "" && { name: target.split("@").at(-1)! }) });
+          put({ target, ...(half.get().name === "" && { name: target.split("@").at(-1)! }) });
           return null;
         },
       ),
       ask(
         "name",
         "Name",
-        draft.name || "not written yet",
+        half.get().name || "not written yet",
         "How the list calls it.",
         "Mac mini",
         (name) => {
@@ -109,7 +119,7 @@ function form(
       ask(
         "port",
         "Port",
-        draft.port === null ? "as ssh has it" : String(draft.port),
+        half.get().port === null ? "as ssh has it" : String(half.get().port),
         "Empty: as ssh has it.",
         "22",
         (text) => {
@@ -121,14 +131,14 @@ function form(
         },
       ),
       {
-        ...formRow("key", "Key", draft.identityFile ?? "as ssh has it"),
+        ...formRow("key", "Key", half.get().identityFile ?? "as ssh has it"),
         run: () =>
           app.open({
             kind: "ask",
             title: "File of the key",
             about: `On ${host.label}. Empty: as ssh has it.`,
             placeholder: "~/.ssh/id_ed25519",
-            text: draft.identityFile ?? "",
+            text: half.get().identityFile ?? "",
             enter: "keep",
             run: (text) => {
               put({ identityFile: text.trim() || null });
@@ -136,15 +146,16 @@ function form(
             },
           }),
       },
+      ...startOver(app, half),
       {
         ...formAction("try", "Try it"),
         note: tried ?? "",
-        disabled: draft.target === "" ? "it has no address yet" : null,
+        disabled: half.get().target === "" ? "it has no address yet" : null,
         keep: true,
         run: () => {
-          const wanted = { ...draft, name: draft.name || draft.target };
+          const wanted = { ...half.get(), name: half.get().name || half.get().target };
           void app
-            .busy(`${host.label} tries ${draft.target}`, devices.testSource(wanted))
+            .busy(`${host.label} tries ${half.get().target}`, devices.testSource(wanted))
             .then((found) => {
               tried = found.ok ? found.answer : found.message;
               app.redraw();
@@ -156,12 +167,14 @@ function form(
         disabled: missing(),
         run: () =>
           void app
-            .act(() => devices.saveSource(draft, source?.id ?? null), {
-              say: `${draft.name} is ${source ? "saved" : "added"}.`,
+            .act(() => devices.saveSource(half.get(), source?.id ?? null), {
+              say: `${half.get().name} is ${source ? "saved" : "added"}.`,
               inForm: true,
             })
             .then((ok) => {
-              if (ok) app.closeSheets();
+              if (!ok) return;
+              half.clear();
+              app.closeSheets();
             }),
       },
       ...(source

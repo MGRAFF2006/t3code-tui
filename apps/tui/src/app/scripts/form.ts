@@ -1,6 +1,7 @@
 /** One script as a form. What is changed in one that exists counts at once, a new one waits for its last row. */
 import type { Script, ScriptInput, Scripts } from "../../client/areas/scripts/types.ts";
 import { formAction, formRow } from "../../ui/blocks/sheet.ts";
+import { halfForm, startOver } from "../half-written.ts";
 import type { App, PickRow } from "../types.ts";
 import { firstLine } from "./words.ts";
 
@@ -23,14 +24,20 @@ export function openScript(
   scripts: Scripts,
   script: Script | null,
   done: () => void,
+  /** The project a new one is for. */
+  where: string,
 ): void {
   const id = script?.id ?? null;
   let draft: ScriptInput = script ?? NEW;
+  /** One that exists changes at once, so only a new one can be left half-written. */
+  const half = id === null ? halfForm(app, `script:${where}`, NEW) : null;
+  if (half) draft = half.get();
   /** Comes back with why T3 refused it, for a line that is still open. */
   const put = (next: Partial<ScriptInput>): Promise<string | null> | null => {
     const before = draft;
     draft = { ...draft, ...next };
     app.redraw();
+    half?.set(next);
     if (id === null) return null;
     const wanted = draft;
     return app
@@ -127,6 +134,15 @@ export function openScript(
         : [flip("opens", "Opens that page", "opensPreview", "in T3 Code's desktop app")]),
       ...(id === null
         ? [
+            ...(half
+              ? startOver(app, {
+                  ...half,
+                  clear: () => {
+                    half.clear();
+                    draft = NEW;
+                  },
+                })
+              : []),
             {
               ...formAction("add", "Add script"),
               disabled:
@@ -139,7 +155,10 @@ export function openScript(
                 app.closeSheets();
                 void app
                   .act(() => scripts.save(null, draft), { say: `${draft.name} is a script now.` })
-                  .then(done);
+                  .then((ok) => {
+                    if (ok) half?.clear();
+                    done();
+                  });
               },
             },
           ]

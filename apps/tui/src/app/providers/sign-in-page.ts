@@ -119,6 +119,7 @@ export function createSignInPage(
       kind: "ask",
       title: `${field.label} for ${info.name}`,
       about: `It goes to ${host.label} and is not kept here.`,
+      fleeting: true,
       placeholder: field.label,
       secret: field.secret,
       enter: isLast ? "sign in" : "next",

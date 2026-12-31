@@ -9,7 +9,7 @@ import { fromText, isEmpty, plainText } from "../editor/document.ts";
 import { draw } from "../editor/draw.ts";
 import { ignored, press, type Step } from "../editor/keys.ts";
 import { point } from "../editor/mouse.ts";
-import { paste } from "../editor/paste.ts";
+import { insert, paste } from "../editor/paste.ts";
 import { createEditor, type EditorState, height, place, sized } from "../editor/state.ts";
 import { SYMBOLS } from "../icons.ts";
 import type { Surface } from "../types.ts";
@@ -54,6 +54,10 @@ export const newLine = (line: LineState): LineState =>
 export const lineAgain = (line: LineState | null): LineState =>
   line === null ? createLine() : place(line, line.document.text.length, 0);
 export const clearedLine = (line: LineState): LineState => cleared(line);
+
+/** Another text in its place, as one step that ^Z takes back. */
+export const replaced = (line: LineState, text: string): LineState =>
+  insert(lineAgain(line), fromText(text));
 
 export const withLineText = (line: LineState, text: string): LineState =>
   text === lineText(line) ? line : createLine({ text, multiline: line.options.multiline });

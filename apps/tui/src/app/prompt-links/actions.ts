@@ -64,6 +64,7 @@ export const promptLinkActions: ReadonlyArray<Action> = [
       app.open({
         kind: "ask",
         title: "Open a prompt link",
+        fleeting: true,
         placeholder: "https://app.t3.codes/new?prompt=…",
         enter: "open",
         about: "Its text comes into the box. Nothing is sent before you press Enter there.",

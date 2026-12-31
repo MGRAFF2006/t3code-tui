@@ -1,8 +1,10 @@
-/** The line of a reading page: comments, replies, titles. What was begun and left is there again the next time. */
+/** The line of a reading page: comments, replies, titles. What was begun is there again the next time, however it was left. */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Result } from "../../client/types.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
 import { bold, quiet } from "../../ui/blocks/text.ts";
 import type { Span } from "../../ui/types.ts";
+import { halfWritten, type TextStore } from "../half-written.ts";
 import type { App } from "../types.ts";
 
 export interface Target {
@@ -40,26 +42,37 @@ export interface Writing {
 
 const EMPTY = createLine();
 
-export function createWriting(app: App, scope: string, as: () => string): Writing {
+/** The name of the half-written line. */
+export const nameOf = (scope: string, key: string) => `pull:${scope}:${key}`;
+
+export function createWriting(
+  app: App,
+  environmentId: EnvironmentId,
+  scope: string,
+  as: () => string,
+): Writing {
   let target: Target | null = null;
   let line = EMPTY;
   let sending = false;
-  const nameOf = (key: string) => `writing:${scope}:${key}`;
-  const known = new Map<string, string | null>();
-  const begun = (key: string) => {
-    if (!known.has(key)) known.set(key, app.kept.read(nameOf(key)));
-    return known.get(key) ?? null;
+  const known = new Map<string, TextStore>();
+  const storeOf = (key: string): TextStore => {
+    const store = known.get(key) ?? halfWritten(app, environmentId, nameOf(scope, key));
+    if (!known.has(key)) {
+      known.set(key, store);
+      // Until 0.3 it was in a file, and only what somebody left.
+      const old = `writing:${scope}:${key}`;
+      const before = app.kept.has(old) ? app.kept.read(old) : null;
+      if (before !== null) {
+        if (store.get() === "") store.set(before);
+        app.kept.write(old, null);
+      }
+    }
+    return store;
   };
-  const keep = (key: string, text: string | null) => {
-    if (begun(key) === text) return;
-    known.set(key, text);
-    const problem = app.kept.write(nameOf(key), text);
-    if (problem !== null) app.fail(problem);
-  };
-  const remember = () => {
+  const save = () => {
     if (!target) return;
     const text = lineText(line);
-    keep(target.key, text.trim() === "" || text === target.text ? null : text);
+    storeOf(target.key).set(text.trim() === "" || text === target.text ? "" : text);
   };
 
   return {
@@ -73,12 +86,12 @@ export function createWriting(app: App, scope: string, as: () => string): Writin
     line: () => line,
     change: (next) => {
       line = next;
+      save();
     },
     begin: (next) => {
-      remember();
       target = next;
       line = createLine({
-        text: begun(next.key) ?? next.text ?? "",
+        text: storeOf(next.key).get() || (next.text ?? ""),
         multiline: next.multiline !== false,
       });
       app.redraw();
@@ -90,11 +103,11 @@ export function createWriting(app: App, scope: string, as: () => string): Writin
         text: `${before}${space}${text}`,
         multiline: target?.multiline !== false,
       });
+      save();
       app.redraw();
     },
-    isBegun: (key) => begun(key) !== null,
+    isBegun: (key) => storeOf(key).get() !== "",
     leave: () => {
-      remember();
       target = null;
       line = EMPTY;
       app.redraw();
@@ -107,15 +120,14 @@ export function createWriting(app: App, scope: string, as: () => string): Writin
         app.fail(now.needed);
         return;
       }
-      // Kept until it has arrived, also when the program ends before that.
-      remember();
+      // It stays on the disk until it has arrived, also when the program ends before that.
       sending = true;
       const done = await app.act(() => now.send(text), { say: now.said, busy: "Sending" });
       sending = false;
       if (!done) return;
       now.after?.();
       const isSame = target === now && lineText(line).trim() === text;
-      if (isSame || target !== now) keep(now.key, null);
+      if (isSame || target !== now) storeOf(now.key).set("");
       if (isSame) {
         target = null;
         line = EMPTY;

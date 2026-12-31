@@ -1,5 +1,6 @@
 /** The keys of the diff page, and the way to it. */
 import type { Action, App } from "../types.ts";
+import { begunOf, openBegun } from "./begun-list.ts";
 import type { DiffPage } from "./page.ts";
 import { openDiff } from "./open.ts";
 import { openDisplay } from "./display.ts";
@@ -72,6 +73,18 @@ export const diffActions: ReadonlyArray<Action> = [
     help: "remove your comment",
     when: onDiff((page) => page.comment() !== null),
     run: withDiff((page) => page.writing.remove()),
+  },
+  {
+    id: "comment.begun",
+    name: "Comments not finished",
+    terms: ["half-written", "begun", "review"],
+    on: "diff",
+    when: (app) => begunOf(app).length > 0,
+    run: (app) =>
+      openBegun(app, (name) => {
+        const page = diffOf(app);
+        return page === null ? null : page.goToBegun(name);
+      }),
   },
   {
     id: "diff.out",

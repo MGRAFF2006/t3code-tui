@@ -3,6 +3,7 @@ import type { WorkspaceFile } from "../../client/areas/files/types.ts";
 import type { Failure, ThreadRef } from "../../client/types.ts";
 import { createMarkdown, createText } from "../../ui/text/markdown.ts";
 import type { Line } from "../../ui/types.ts";
+import { wordsOf } from "../diff/begun.ts";
 import type { Comment } from "../diff/comments.ts";
 import type { App } from "../types.ts";
 import { loadBytes } from "./bytes.ts";
@@ -131,10 +132,10 @@ export async function loadFile(app: App, ref: ThreadRef, target: Target): Promis
 
 function commentRows(comments: ReadonlyArray<Comment>, width: number): ReadonlyArray<Row> {
   const indent = { text: " ".repeat(COMMENT_INDENT) };
-  return comments.flatMap(({ text }, comment) =>
+  return comments.flatMap((each, comment) =>
     [
-      { spans: [{ text: "You, goes with your next message", style: { ink: "woke" as const } }] },
-      ...createText("", text, { gutter: 0 }).lines(Math.max(10, width - COMMENT_INDENT)),
+      { spans: [{ text: wordsOf(each), style: { ink: "woke" as const } }] },
+      ...createText("", each.text, { gutter: 0 }).lines(Math.max(10, width - COMMENT_INDENT)),
     ].map((line: Line) => ({
       comment,
       line: {

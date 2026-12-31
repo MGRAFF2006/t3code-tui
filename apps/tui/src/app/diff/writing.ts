@@ -1,7 +1,9 @@
-/** Writing a comment in the line. What was begun and left is still there when the same line is commented again. */
+/** Writing a comment in the line. What was begun stands under its lines until it is finished, however it was left. */
 import type { DiffFile } from "../../client/areas/diffs/types.ts";
 import { createLine, type LineState, lineText } from "../../ui/blocks/line.ts";
+import { aboutLines, isBegun } from "./begun.ts";
 import { type Comment, commentTarget, withComment, withoutComment } from "./comments.ts";
+import type { TextStore } from "../half-written.ts";
 import { commentAt, type Desk, fileAt, rangeAt } from "./desk.ts";
 import { sourceTitle } from "./sources.ts";
 
@@ -14,6 +16,8 @@ interface Subject {
   readonly to: number;
   /** The comment it changes. */
   readonly instead: Comment | null;
+  readonly store: TextStore;
+  readonly name: string;
 }
 
 export interface Writing {
@@ -24,24 +28,30 @@ export interface Writing {
   readonly keep: () => Promise<void>;
   readonly leave: () => void;
   readonly remove: () => void;
+  /** What is being written now, so that it does not stand under its lines as well. */
+  readonly name: () => string | null;
   /** `Comment on line 22 of clock.ts` */
   readonly words: () => string;
 }
 
 export function createWriting(desk: Desk): Writing {
   const { app, handle } = desk;
-  const begun = new Map<string, string>();
   let subject: Subject | null = null;
   let line: LineState = createLine();
 
-  const keyOf = ({ file, to, instead }: Subject) => `${file.path}:${instead?.source ?? to}`;
-  const write = (next: Subject) => {
+  /** Goes on with what was begun for these lines, if there is something. */
+  const write = (file: DiffFile, from: number, to: number, instead: Comment | null) => {
     void formatter();
-    subject = next;
-    line = createLine({
-      text: begun.get(keyOf(next)) ?? next.instead?.text ?? "",
-      multiline: true,
-    });
+    const items = desk.files().items(file.id);
+    const about = aboutLines(items, file.path, from, to, instead);
+    const here = desk.files().comments(file.id).get(to) ?? [];
+    const before = here.find(
+      (each) => isBegun(each) && each.about.instead === about.instead && each.quote === about.quote,
+    );
+    const known = before && isBegun(before) ? before.about : about;
+    const store = desk.begun.store(known);
+    subject = { file, from, to, instead, store, name: desk.begun.nameOf(known) };
+    line = createLine({ text: store.get() || (instead?.text ?? ""), multiline: true });
     app.redraw();
   };
 
@@ -49,6 +59,8 @@ export function createWriting(desk: Desk): Writing {
     line: () => (subject ? line : null),
     change: (next) => {
       line = next;
+      const text = lineText(line);
+      subject?.store.set(text.trim() === "" || text === subject.instead?.text ? "" : text);
     },
     begin: () => {
       const file = fileAt(desk);
@@ -58,7 +70,7 @@ export function createWriting(desk: Desk): Writing {
         app.fail("Put the bar on a line of the file first.");
         return;
       }
-      write({ file, from: lines[0], to: lines[1], instead: null });
+      write(file, lines[0], lines[1], null);
     },
     edit: () => {
       const file = fileAt(desk);
@@ -72,7 +84,11 @@ export function createWriting(desk: Desk): Writing {
         from -= 1;
         if (items[from]!.kind !== "hunk" && items[from]!.kind !== "note") left -= 1;
       }
-      write({ file, from, to: item, instead: comment });
+      // A change of a finished comment that is gone meanwhile becomes one of its own.
+      const instead = isBegun(comment)
+        ? (desk.comments().find(({ source }) => source === comment.about.instead) ?? null)
+        : comment;
+      write(file, from, item, instead);
     },
     keep: async () => {
       const now = subject;
@@ -98,16 +114,13 @@ export function createWriting(desk: Desk): Writing {
       });
       const { draft } = handle;
       draft.set(withComment(draft.get(), formatReviewCommentContext(target, text), instead));
-      begun.delete(keyOf(now));
+      now.store.set("");
       subject = null;
       desk.set({ ...desk.place(), from: null });
       app.say(instead ? "Changed." : "It goes with your next message. i writes another comment.");
     },
     leave: () => {
       if (!subject) return;
-      const text = lineText(line);
-      if (text.trim() !== "" && text !== subject.instead?.text) begun.set(keyOf(subject), text);
-      else begun.delete(keyOf(subject));
       subject = null;
       app.redraw();
     },
@@ -115,15 +128,26 @@ export function createWriting(desk: Desk): Writing {
       const comment = commentAt(desk);
       if (!comment) return;
       const { draft } = handle;
-      draft.set(withoutComment(draft.get(), comment));
       const { mark } = desk.place();
       desk.set({ ...desk.place(), mark: mark && { ...mark, comment: null } });
+      if (isBegun(comment)) {
+        const store = desk.begun.store(comment.about);
+        store.set("");
+        app.undo.push(async () => {
+          if (store.get() === "") store.set(comment.text);
+          return { ok: true };
+        });
+        app.say("What you began is removed. ^Z undoes");
+        return;
+      }
+      draft.set(withoutComment(draft.get(), comment));
       app.undo.push(async () => {
         draft.set(withComment(draft.get(), comment.source, null));
         return { ok: true };
       });
       app.say("Comment removed. ^Z undoes");
     },
+    name: () => subject?.name ?? null,
     words: () => {
       if (!subject) return "";
       const { file, from, to, instead } = subject;

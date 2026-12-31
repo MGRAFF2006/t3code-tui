@@ -63,6 +63,7 @@ export function openVariable(
     app.open({
       kind: "ask",
       title: name || "Value",
+      fleeting: true,
       text: now,
       placeholder: "Its value",
       enter: "keep",

@@ -13,6 +13,7 @@ import type { Line, Span, Surface } from "../ui/types.ts";
 import type { Overview, Project, Result, T3Client, ThreadRef, ThreadRow } from "../client/types.ts";
 import type { Kept } from "./kept.ts";
 import type { Settings } from "./settings.ts";
+import type { TextStore } from "./half-written.ts";
 
 /** Time from outside, so that tests decide when it passes. */
 export interface Clock {
@@ -341,8 +342,13 @@ export interface AskSheet extends SheetBase {
   readonly multiline?: boolean;
   /** Not to be seen while it is typed. */
   readonly secret?: boolean;
-  /** Esc gives the text here, for what took a while to write. */
-  readonly left?: (text: string) => void;
+  /**
+   * Where the text lives while it is written. Whoever gives it empties it too. Left out, it is kept under the title and
+   * the thread or page it is about until it was used, and stands here again the next time.
+   */
+  readonly draft?: TextStore;
+  /** It may be a key or a link that works once, so nothing of it is kept. */
+  readonly fleeting?: boolean;
   /** Said above the line. */
   readonly about?: string;
   /**

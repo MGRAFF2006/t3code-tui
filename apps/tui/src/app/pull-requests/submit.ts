@@ -58,9 +58,11 @@ export function openSubmit(app: App, pull: PullRequest, drafts: ReviewDrafts): v
       text: summary,
       multiline: true,
       enter: "keep",
-      left: (text) => drafts.set({ summary: text.trim() }),
-      run: (text) => {
-        drafts.set({ summary: text.trim() });
+      draft: {
+        get: () => drafts.get().summary,
+        set: (text) => drafts.set({ summary: text.trim() }),
+      },
+      run: () => {
         // The sheet closes first.
         onceFree(app, again);
         return null;

@@ -59,6 +59,10 @@ export const withoutComment = (draft: string, { source }: Comment): string => {
 const isLine = ({ kind }: DiffItem) => kind !== "hunk" && kind !== "note";
 const SIGNS = { same: " ", added: "+", removed: "-", hunk: "", note: "" } as const;
 
+/** The lines as a comment quotes them. */
+export const quoteOf = (items: ReadonlyArray<DiffItem>): string =>
+  items.map(({ kind, text }) => `${SIGNS[kind]}${text}`).join("\n");
+
 /** The item each comment stands under. It follows its lines when the file changed; without them it has no place. */
 export function placeComments(
   items: ReadonlyArray<DiffItem>,

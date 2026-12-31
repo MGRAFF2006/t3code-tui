@@ -50,6 +50,8 @@ export interface Files {
   /** Shows more lines above a part, or below the last one. Resolves to why that is not possible. */
   readonly expand: (id: string, where: { readonly part: number } | "all") => Promise<string | null>;
   readonly comments: (id: string) => ReadonlyMap<number, ReadonlyArray<Comment>>;
+  /** When the list of files is there, or why it is not. */
+  readonly loaded: () => Promise<void>;
   readonly refresh: () => void;
   readonly close: () => void;
 }
@@ -331,6 +333,18 @@ export function createFiles(app: App, ref: ThreadRef, source: DiffSource, host: 
       app.redraw();
       return null;
     },
+    loaded: () =>
+      new Promise((resolve) => {
+        if (!diff.get().loading) {
+          resolve();
+          return;
+        }
+        const stop = diff.subscribe(() => {
+          if (diff.get().loading) return;
+          stop();
+          resolve();
+        });
+      }),
     refresh: diff.refresh,
     close: () => {
       closed = true;
