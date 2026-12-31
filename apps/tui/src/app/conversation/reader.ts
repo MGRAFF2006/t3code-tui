@@ -2,6 +2,7 @@
 import {
   AT_END,
   drawReading,
+  inSight,
   jump,
   markedIndex,
   markPart,
@@ -71,6 +72,9 @@ export interface Reader {
 }
 
 const KEEPS_ABOVE = 2;
+
+/** The bar is on it to send, change or remove it, so the view goes along with it. */
+const canGo = (kind: string) => kind === "queued" || kind === "unconfirmed";
 
 const isAfterword = (item: Item) =>
   item.kind === "changes" ||
@@ -279,6 +283,12 @@ export function createReader(changed: () => void): Reader {
       }
       if (whole !== null && partAt(whole) >= 0) state = markPart(state, all, partAt(whole));
       whole = null;
+      if (focused) {
+        const shown = onAnswer(state);
+        const item = parts[markedIndex(shown, all)]?.item;
+        const next = inSight(shown, all, !(item?.kind === "entry" && canGo(item.entry.kind)));
+        if (next !== shown) state = next;
+      }
       const seen = drawReading(surface, onAnswer(state), all, {
         focused,
         align: "bottom",

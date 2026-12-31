@@ -210,6 +210,25 @@ export function markPart(state: ReadingState, all: Measured, index: number): Rea
   return scrollTo(marked, all, Math.min(start, end - all.height));
 }
 
+/**
+ * Keys act on what is marked, so that is never out of sight. What came in above can have pushed it away: then the view
+ * goes along, or with `stays` the view stays and the nearest part in it is marked.
+ */
+export function inSight(state: ReadingState, all: Measured, stays: boolean): ReadingState {
+  const index = markedIndex(state, all);
+  if (index < 0) return state;
+  const top = topOf(state, all);
+  settle(all, index, 0, 1);
+  const isSeen = (_part: Part | undefined, at: number) =>
+    all.starts[at]! < top + all.height && all.starts[at]! + all.heights[at]! > top;
+  if (isSeen(undefined, index)) return state;
+  if (!stays) return markPart(state, all, index);
+  const fits = (part: Part, at: number) => canMark(part) && isSeen(part, at);
+  const isBelow = all.starts[index]! >= top + all.height;
+  const next = isBelow ? all.parts.findLastIndex(fits) : all.parts.findIndex(fits);
+  return next < 0 ? state : { ...state, mark: all.parts[next]!.block.key };
+}
+
 /** Up and down. What is longer than the screen scrolls first. */
 export function step(state: ReadingState, all: Measured, by: 1 | -1): ReadingState {
   const index = markedIndex(state, all);
