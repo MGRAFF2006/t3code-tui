@@ -71,6 +71,7 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
     rows: () => [
       {
         ...formRow("label", "Name", half.get().label || "not written yet"),
+        writes: true,
         run: () =>
           ask(
             "Name",
@@ -84,6 +85,7 @@ function openSource(app: App, { environmentId, label: host }: Host, source: Secr
       },
       {
         ...formRow("account", "Account", half.get().account || "not written yet"),
+        writes: true,
         run: () =>
           ask(
             "Account",

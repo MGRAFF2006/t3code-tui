@@ -80,6 +80,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
       spot.enter?.run();
       return;
     }
+    const under = review.halfUnder();
+    if (under) review.set({ ...place(), mark: under });
     const note = review.note();
     if (note?.kind === "guide") return;
     if (note?.kind === "mine") {
@@ -106,6 +108,8 @@ export function createReview(app: App, ref: PullRequestRef, start: ReviewStart =
     if (spot) return spot.enter?.words ?? null;
     const note = review.note();
     if (note?.kind === "guide") return null;
+    const isHalf = note?.kind === "mine" && note.half !== undefined;
+    if (isHalf || review.halfUnder() !== null) return "go on";
     if (note) return note.kind === "mine" ? "edit" : review.isOpen(note) ? "close" : "open";
     if (review.item()?.kind === "hunk") return null;
     const file = fileAt(desk);

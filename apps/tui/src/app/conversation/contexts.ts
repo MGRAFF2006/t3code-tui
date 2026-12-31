@@ -11,6 +11,7 @@ import {
   type Piece,
   plainText,
 } from "../../ui/editor/document.ts";
+import { readComments } from "../diff/comments.ts";
 import { readableComments } from "./comments.ts";
 import { readableReferences, readableSecrets, withCuts } from "./references.ts";
 
@@ -142,6 +143,22 @@ export function withContexts(text: string, rest: (text: string) => Document): Do
     at = place < 0 ? until : place + mark(part).length;
   }
   return join(...made, at < body.length ? withLinks(body.slice(at), rest) : fromText(""));
+}
+
+/**
+ * One line that names a message where only one fits. A comment begins with a tag, so its own words stand there, and of
+ * several how many there are.
+ */
+export function nameOfMessage(text: string): string {
+  const comments = readComments(text);
+  const rest = comments.reduce((whole, { source }) => whole.replace(source, ""), text);
+  const first = readable(rest).trim().split("\n", 1)[0]!;
+  if (first !== "" || comments.length === 0) return first;
+  if (comments.length === 1) return comments[0]!.text.trim().split("\n", 1)[0]!;
+  const paths = new Set(comments.map(({ path }) => path));
+  const [path = ""] = paths;
+  const where = paths.size === 1 ? path.slice(path.lastIndexOf("/") + 1) : `${paths.size} files`;
+  return `${comments.length} comments on ${where}`;
 }
 
 /** A message as Markdown somebody can read. */

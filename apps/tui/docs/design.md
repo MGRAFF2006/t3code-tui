@@ -33,6 +33,8 @@ describes the row. fzf: one matching box for everything, in a line that never mo
 - A thread is three places in a row: **list, conversation, box**. `Esc` goes one place back, `Enter` goes in, `Tab` switches
   between conversation and box. This holds at every size. In the list, `Esc` only clears a filter. Opening a thread always puts
   the keys into its box, or its request, also when it was open before.
+- One exception: a row of a form that is for words, such as the message of a commit, takes them at once. The first letter or a
+  paste opens its line and goes in there. A paste on any other row says that nothing was pasted.
 - `Esc` never stops, sends, answers or discards anything. A draft stays in its box.
 - **What somebody typed is never lost,** in the box or anywhere else: a comment on a line, a commit message, a title, a
   reason, a form. It is written down while they type, so a look at something else, `^Q` and a crash all leave it. It stands

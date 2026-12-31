@@ -12,10 +12,10 @@ import { openRepository, progress } from "../git/repository.ts";
 import { remembered } from "../remembered.ts";
 import type { App, HintEntry, Page, PageView, Status } from "../types.ts";
 import { type Acts, createActs } from "./acts.ts";
-import { begunComments } from "./begun.ts";
+import { begunComments, isBegun } from "./begun.ts";
 import { goToBegun } from "./begun-list.ts";
 import { type Comment, readComments } from "./comments.ts";
-import { commentAt, type Desk, fileAt, goToFile, indexAt, rangeAt } from "./desk.ts";
+import { begunUnder, commentAt, type Desk, fileAt, goToFile, indexAt, rangeAt } from "./desk.ts";
 import { createFiles, type Files } from "./files.ts";
 import { marked } from "./find.ts";
 import { itemOf, keepPlace, type KeptPlace } from "./kept.ts";
@@ -314,6 +314,8 @@ export function createDiffPage(
       search.next(1);
       return;
     }
+    const under = begunUnder(desk);
+    if (under) desk.set({ ...place, mark: under });
     if (commentAt(desk)) {
       writing.edit();
       return;
@@ -333,6 +335,10 @@ export function createDiffPage(
     goToFile(desk, file.id);
   };
 
+  /** T3 tells of turns and of Git, but not when another program changes a file. A turn and a commit stay what they were. */
+  const canRead = () =>
+    files.state().problem !== null ||
+    (phase() === "connected" && source.kind !== "turn" && source.kind !== "commit");
   /** In place of the files when there are none. */
   const nothing = (): string | null => {
     const { loading, files: all } = files.state();
@@ -358,18 +364,22 @@ export function createDiffPage(
         { id: "page.back", label: "back" },
         { id: "page.other", label: "read from here" },
       ];
-    if (nothing() !== null) return ["diff.sources", "app.menu", "page.back"];
+    if (nothing() !== null)
+      return ["diff.sources", ...(canRead() ? ["app.goOn"] : []), "app.menu", "page.back"];
     const file = fileAt(desk);
     const comment = commentAt(desk);
     const item = place.mark?.item;
     const isHunk = file && item != null && files.item(file.id, item)?.kind === "hunk";
-    const label = comment
-      ? "edit"
-      : isHunk
-        ? "more lines"
-        : file && files.isOpen(file.id)
-          ? "close file"
-          : "open file";
+    const isHalf = begunUnder(desk) !== null || (comment !== null && isBegun(comment));
+    const label = isHalf
+      ? "go on"
+      : comment
+        ? "edit"
+        : isHunk
+          ? "more lines"
+          : file && files.isOpen(file.id)
+            ? "close file"
+            : "open file";
     return [
       { id: "page.step", label: "line" },
       ...(toFile(-1) >= 0 || toFile(1) >= 0 ? [{ id: "page.jump", label: "file" }] : []),
@@ -600,7 +610,7 @@ export function createDiffPage(
         search.begin();
       },
     },
-    goOn: () => (files.state().problem === null ? null : { words: "read again", run: act.refresh }),
+    goOn: () => (canRead() ? { words: "read again", run: act.refresh } : null),
     stop: () =>
       repository.state().running?.canCancel
         ? {

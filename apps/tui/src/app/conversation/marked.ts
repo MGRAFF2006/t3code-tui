@@ -6,6 +6,7 @@ import { openNamed } from "../files/open.ts";
 import { clockTime, count } from "../format.ts";
 import type { App } from "../types.ts";
 import type { EntryOf, Item } from "./arrange.ts";
+import { readable } from "./contexts.ts";
 import { readsOnly } from "./moved.ts";
 import { chooseNamed, namedFiles, namedThings } from "./named-things.ts";
 import { openableOf } from "./opens.ts";
@@ -271,7 +272,12 @@ export function actsOf(
         return { entry: null, words: item.agents.map(wordsOf).join("\n") };
       if (item.kind === "attachment") return { entry: null, words: item.file.name };
       if (item.kind !== "entry") return null;
-      return { entry: item.entry, words: wordsOf(item.entry) };
+      const isWritten =
+        item.entry.kind === "queued" ||
+        item.entry.kind === "unconfirmed" ||
+        (item.entry.kind === "message" && item.entry.from !== "agent");
+      const words = wordsOf(item.entry);
+      return { entry: item.entry, words: isWritten ? readable(words).trim() : words };
     };
     const found = text();
     if (found === null || found.words === "") return null;

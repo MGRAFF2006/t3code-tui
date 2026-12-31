@@ -68,6 +68,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
     rows: () => [
       ...fields.map((field) => ({
         ...formRow(field.key, field.label, half.get()[field.key] || "not written yet", "", names),
+        writes: true,
         run: () =>
           app.open({
             kind: "ask",
@@ -84,6 +85,7 @@ export function connectTracker(app: App, at: Host, one: TrackerAccount, another 
       })),
       {
         ...formRow("key", keyName, key === "" ? "not typed yet" : DOTS, "", names),
+        writes: true,
         run: () =>
           app.open({
             kind: "ask",

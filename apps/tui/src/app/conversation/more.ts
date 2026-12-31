@@ -1,4 +1,5 @@
 /** Commands of the conversation without a key of their own, for `m` and Ctrl+K. */
+import { readable } from "./contexts.ts";
 import { whenBack } from "./came-late.ts";
 import { fromText, join, ofPiece } from "../../ui/editor/document.ts";
 import { icon } from "../../ui/icons.ts";
@@ -39,7 +40,7 @@ function move(app: App, by: 1 | -1) {
 function quotable(app: App): string | null {
   const item = itemOf(app);
   return item?.kind === "entry" && item.entry.kind === "message" && item.entry.text.trim() !== ""
-    ? item.entry.text.trim()
+    ? (item.entry.from === "agent" ? item.entry.text : readable(item.entry.text)).trim()
     : null;
 }
 const QUOTED = 28;

@@ -2,5 +2,22 @@
 const LINK =
   /(?<![\p{L}\p{N}_])!?\[([^\]\n]+)\]\((?=[^)\s]*[/:#.])(?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?(?:\)|$)/gu;
 
-export const readableTitle = (title: string): string =>
-  title.includes("](") ? title.replace(LINK, "$1") : title;
+/** One made from comments on lines begins with their tag, whole or cut off. */
+const COMMENT = /<review_comment\b[^>]*(?:>|$)/u;
+function withoutComment(title: string): string {
+  const [tag] = COMMENT.exec(title) ?? [];
+  if (tag === undefined) return title;
+  const words = title
+    .replace(COMMENT, " ")
+    .replace(/```[\s\S]*|<\/?review_comment[\s\S]*/u, "")
+    .replace(/\s+/gu, " ")
+    .trim();
+  const path = /\bfilePath="([^"]+)"/u.exec(tag)?.[1];
+  if (words !== "") return words;
+  return path === undefined ? "Comments on changes" : `Comment on ${path.split("/").at(-1)}`;
+}
+
+export const readableTitle = (title: string): string => {
+  const words = title.includes("<review_comment") ? withoutComment(title) : title;
+  return words.includes("](") ? words.replace(LINK, "$1") : words;
+};

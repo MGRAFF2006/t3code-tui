@@ -1,5 +1,6 @@
 /** A whole conversation as a Markdown file: what was said, with one line for each piece of work. */
 import type { Entry, ThreadHandle, ThreadRow } from "../../client/types.ts";
+import { readable } from "../conversation/contexts.ts";
 import { saveCopy } from "../files/save.ts";
 import type { App } from "../types.ts";
 
@@ -10,8 +11,9 @@ function textOf(entry: Entry): string | null {
     case "message": {
       const who =
         entry.from === "agent" ? "Agent" : entry.from === "you" ? "You" : "Another thread";
+      const words = entry.from === "agent" ? entry.text : readable(entry.text);
       const files = entry.attachments.map(({ name }) => `- Attached: ${name}`).join("\n");
-      return [`## ${who}, ${stamp.format(entry.at)}`, entry.text.trim(), files]
+      return [`## ${who}, ${stamp.format(entry.at)}`, words.trim(), files]
         .filter(Boolean)
         .join("\n\n");
     }

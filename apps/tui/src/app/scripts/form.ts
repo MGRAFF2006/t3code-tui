@@ -80,6 +80,7 @@ export function openScript(
     rows: () => [
       {
         ...formRow("name", "Name", draft.name || "not written yet", undefined, NAMES),
+        writes: true,
         run: () =>
           ask(
             "Name of the script",
@@ -96,6 +97,7 @@ export function openScript(
           undefined,
           NAMES,
         ),
+        writes: true,
         run: () =>
           ask(
             "Command",
@@ -116,6 +118,7 @@ export function openScript(
       flip("stop", "Ends when settled", "stopOnSettle", "if it still runs then"),
       {
         ...formRow("page", "Page it serves", draft.previewUrl ?? "none", undefined, NAMES),
+        writes: true,
         run: () =>
           ask(
             "Page it serves",

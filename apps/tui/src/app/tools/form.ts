@@ -254,6 +254,7 @@ export function openServerForm(
       rows: () => [
         {
           ...formRow("name", "Name", form.name || "not written yet"),
+          writes: true,
           run: () =>
             ask(
               "Name",
@@ -281,6 +282,7 @@ export function openServerForm(
         isCommand()
           ? {
               ...formRow("command", "Command", command() || "not written yet"),
+              writes: true,
               run: () =>
                 ask(
                   "Command",
@@ -297,6 +299,7 @@ export function openServerForm(
             }
           : {
               ...formRow("url", "Address", form.url || "not written yet"),
+              writes: true,
               run: () =>
                 ask("Address", form.url, "https://mcp.example.com/mcp", (url) => put({ url })),
             },

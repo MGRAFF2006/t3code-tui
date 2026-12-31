@@ -7,7 +7,7 @@ import { icon } from "../../ui/icons.ts";
 import { formula } from "../../ui/text/formula.ts";
 import type { Surface } from "../../ui/types.ts";
 import { browse } from "../browse.ts";
-import { isBegun } from "../diff/begun.ts";
+import { firstBegun, isBegun } from "../diff/begun.ts";
 import type { Comment } from "../diff/comments.ts";
 import { marked as withMarks } from "../diff/find.ts";
 import { count } from "../format.ts";
@@ -278,7 +278,12 @@ export function createFilePage(app: App, ref: ThreadRef, target: Target): FilePa
     const [from, to] = range();
     comments.begin(lines(), { from, to });
   };
+  /** The unfinished comment under the marked line, for an Enter that goes on with it. */
+  const halfHere = () =>
+    mark.comment === null && mark.from === null ? firstBegun(commentsAt(mark.line)) : -1;
   const enter = () => {
+    const half = halfHere();
+    if (!typing() && half >= 0) set({ comment: half, from: null });
     const at = comment();
     if (comments.line()) void comments.keep(lines()).then((kept) => kept && set({ from: null }));
     else if (find.line()) find.next(1);

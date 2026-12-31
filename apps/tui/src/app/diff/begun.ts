@@ -65,11 +65,15 @@ export function begunComments(
 
 export const isBegun = (comment: Comment): comment is BegunComment => "about" in comment;
 
+/** Of those under one line. -1: none is unfinished. */
+export const firstBegun = (comments: ReadonlyArray<Comment> | undefined): number =>
+  comments?.findIndex(isBegun) ?? -1;
+
 /** What stands above a comment under its lines. */
 export function wordsOf(comment: Comment): string {
   if (!isBegun(comment)) return "You, goes with your next message";
   const what = comment.about.instead === null ? "" : ", a change of your comment";
-  return `You, not finished${what}. Enter goes on`;
+  return `You, not finished${what}`;
 }
 
 /** The marked lines of a patch, in the words of a comment. */

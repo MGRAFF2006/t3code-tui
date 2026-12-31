@@ -42,6 +42,7 @@ export async function openPublish(
       },
       {
         ...formRow("name", "Name", target),
+        writes: true,
         run: () =>
           app.open({
             kind: "ask",

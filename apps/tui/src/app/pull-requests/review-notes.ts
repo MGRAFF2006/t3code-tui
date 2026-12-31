@@ -135,7 +135,7 @@ function linesOf(note: Note, { width, now, isOpen }: NoteLook): ReadonlyArray<Li
               inked(
                 note.half === undefined
                   ? "You, not submitted yet"
-                  : `You, not finished${note.half.isAgain ? ", a change of your comment" : ""}. Enter goes on`,
+                  : `You, not finished${note.half.isAgain ? ", a change of your comment" : ""}`,
                 "woke",
               ),
             ],

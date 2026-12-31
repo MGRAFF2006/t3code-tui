@@ -220,3 +220,34 @@ it("says when the branch has no commits of its own", async () => {
   await test.play("<enter><ctrl+d>", "o", "commits");
   expect(test.screen.text()).toMatch(/None to show +No commits on this branch/u);
 });
+
+it("names a turn after the words of a comment, and finds what is uncommitted first", async () => {
+  const sent = [
+    '<review_comment sectionId="working" sectionTitle="Uncommitted" filePath="src/timer/timer.ts" startIndex="3" endIndex="3" rangeLabel="-13">',
+    "Why not a deadline?",
+    "```diff",
+    "-  rest: number;",
+    "```",
+    "</review_comment>",
+  ].join("\n");
+  const client = createFakeClient();
+  const { open } = client;
+  client.open = (ref) => {
+    const handle = open(ref);
+    return {
+      ...handle,
+      get: () => {
+        const thread = handle.get();
+        const entries = thread.entries.map((entry) =>
+          entry.kind === "message" && entry.from === "you" ? { ...entry, text: sent } : entry,
+        );
+        return { ...thread, entries };
+      },
+    };
+  };
+  const test = createTestApp({ client, size: [120, 40] });
+  await test.play(GOLDEN, UNCOMMITTED, "o");
+  expect(test.screen.text()).toMatch(/Last turn +Why not a deadline\?/u);
+  await test.play("uncommitted");
+  expect(test.screen.text()).toMatch(/▎ +Git +(?:✓ )?Uncommitted/u);
+});

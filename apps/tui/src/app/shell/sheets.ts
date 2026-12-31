@@ -23,6 +23,7 @@ import {
   type SheetRow,
   stepPick,
 } from "../../ui/blocks/sheet.ts";
+import { types } from "../keys.ts";
 import type { TextStore } from "../half-written.ts";
 import type { AskSheet, ChooseSheet, PickRow, PickSheet, Sheet } from "../types.ts";
 
@@ -130,6 +131,8 @@ export interface SheetHost {
   readonly finish: (open: OpenSheet, run: () => void) => void;
   readonly cancel: (open: OpenSheet) => void;
   readonly fail: (reason: string) => void;
+  /** The upper one, which has the keys. */
+  readonly sheet: () => OpenSheet | null;
   /** Whether it was not left meanwhile. */
   readonly isOpen: (open: OpenSheet) => boolean;
   readonly redraw: () => void;
@@ -249,6 +252,17 @@ const MOVES: Readonly<Record<string, number>> = { up: -1, down: 1, pageup: -PAGE
 /** More rows than any form has. Elsewhere these keys belong to the text, or there are few rows. */
 const EDGES: Readonly<Record<string, number>> = { home: -1_000, end: 1_000 };
 
+/** Words for a row of a form that takes some begin its line. False: the row takes none. */
+function writeOn(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
+  const row = markedRows(open)[open.pick.mark ?? -1] as PickRow | undefined;
+  if (!row?.writes || row.disabled != null) return false;
+  row.run();
+  const next = host.sheet();
+  return next !== null && next !== open && next.sheet.kind === "ask"
+    ? sheetEvent(next, event, host)
+    : false;
+}
+
 /** Returns false for what the sheet has no use for. */
 export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHost): boolean {
   const { sheet, line } = open;
@@ -296,6 +310,11 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       return true;
     }
     if (line === null && event.key === "/") return false;
+    if (sheet.kind === "form" && types(event) && event.key !== "space") {
+      // On other rows letters mean nothing, and must not reach the page below.
+      writeOn(open, event, host);
+      return true;
+    }
     if (sheet.kind === "text" && plain) {
       sheet.keys?.find(({ key }) => key === event.key)?.run();
       return true;
@@ -305,6 +324,11 @@ export function sheetEvent(open: OpenSheet, event: TerminalEvent, host: SheetHos
       if (index >= 0) choose(open, index, host);
       return true;
     }
+  }
+  if (sheet.kind === "form" && event.type === "paste") {
+    if (!writeOn(open, event, host))
+      host.fail("Nothing was pasted: this row takes no text. ↑↓ go to one that does.");
+    return true;
   }
   if (line !== null && (event.type === "key" || event.type === "paste")) {
     const step = updateLine(line, event);

@@ -70,6 +70,7 @@ function openWriting(
       return [
         {
           ...formRow("title", "Title", name === "" ? "none yet" : name),
+          writes: true,
           run: () =>
             app.open({
               kind: "ask",
@@ -88,6 +89,7 @@ function openWriting(
             lines[0] === "" ? "none" : lines[0]!,
             lines.length > 1 ? "and more" : undefined,
           ),
+          writes: true,
           run: () =>
             app.open({
               kind: "ask",

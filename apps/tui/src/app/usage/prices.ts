@@ -191,6 +191,7 @@ export function openPrice(
             index === 0 && countsAs === null ? "for a million tokens" : undefined,
           ),
           disabled: countsAs === null ? null : `that of ${countsAs}`,
+          writes: true,
           run: () => askPrice(key, name),
         })),
         { ...formRow("as", "Counts as", countsAs ?? "itself"), run: askOther },

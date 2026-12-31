@@ -172,10 +172,12 @@ export async function openCreateIssue(app: App): Promise<void> {
           : []),
         {
           ...formRow("title", "Title", written.title.trim() || "none yet"),
+          writes: true,
           run: () => ask("title"),
         },
         {
           ...formRow("text", "Text", lines[0] || "none", lines.length > 1 ? "and more" : undefined),
+          writes: true,
           run: () => ask("text"),
         },
         { ...formAction("create", "Create the issue"), run: () => void create() },

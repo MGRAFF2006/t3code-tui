@@ -14,7 +14,7 @@ export function wordsForNothing({ files, source, repository, handle }: Desk): st
       : "This folder has no Git repository. m has “Make it a repository”.";
   if (problem !== null) return problem;
   return kind === "working"
-    ? "Nothing is uncommitted. o shows other changes."
+    ? "Nothing is uncommitted. o shows other changes. ^R reads again, for what another program changed just now."
     : "There are no changes here. o shows others.";
 }
 

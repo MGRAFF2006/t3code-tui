@@ -1,5 +1,6 @@
 /** Going back in a conversation, branching off from it, and bringing a branch back. */
 import type { Entry, ThreadRef } from "../../client/types.ts";
+import { nameOfMessage } from "../conversation/contexts.ts";
 import type { Conversation, Desk } from "../conversation/types.ts";
 import { clockTime, count } from "../format.ts";
 import { needing } from "../rights.ts";
@@ -91,7 +92,7 @@ function pickMessage(app: App, desk: Desk): void {
         .filter(({ text }) => text.toLowerCase().includes(query.trim().toLowerCase()))
         .map((message) => ({
           key: message.key,
-          title: message.text.trim().split("\n", 1)[0] || "Only attachments",
+          title: nameOfMessage(message.text) || "Only attachments",
           right: clockTime(message.at),
           run: () => rewind(app, desk, message),
         })),

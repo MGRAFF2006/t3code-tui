@@ -105,7 +105,13 @@ it.each([
   ["Look at [#12](https://github.com/x/y", "Look at #12"],
   ["Why is list[0](x) wrong", "Why is list[0](x) wrong"],
   ["[ ] a box (yes)", "[ ] a box (yes)"],
-])("reads a title with a link: %s", (title, read) => {
+  [
+    '<review_comment sectionId="working" filePath="src/timer.ts" startIndex="3"> Why? ```diff +a',
+    "Why?",
+  ],
+  ['<review_comment sectionId="working" filePath="src/timer.ts" start…', "Comment on timer.ts"],
+  ['<review_comment sectionId="working" sectionTi…', "Comments on changes"],
+])("reads a title with a link or a comment: %s", (title, read) => {
   expect(readableTitle(title)).toBe(read);
 });
 

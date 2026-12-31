@@ -300,6 +300,8 @@ export interface PickRow extends SheetRow {
   readonly enter?: string;
   /** Stays open after Enter, for switches. */
   readonly keep?: boolean;
+  /** A row of a form for words: what is typed or pasted on it opens its line and goes in there. */
+  readonly writes?: boolean;
 }
 
 /** A line with a cursor; what is typed filters the rows. */

@@ -3,11 +3,11 @@ import type { Stashed } from "../../client/areas/stash/types.ts";
 import { age, count } from "../format.ts";
 import { matching } from "../matching.ts";
 import type { Action, App } from "../types.ts";
-import { readable } from "./contexts.ts";
+import { nameOfMessage } from "./contexts.ts";
 import { deskOf, type Desk } from "./types.ts";
 
 const firstLine = ({ text, attachments }: Stashed) =>
-  readable(text).trim().split("\n")[0] || attachments.map(({ name }) => name).join(", ");
+  nameOfMessage(text) || attachments.map(({ name }) => name).join(", ");
 
 const takeOut = ({ app, handle, go }: Desk, { id }: Stashed) => {
   go("write");

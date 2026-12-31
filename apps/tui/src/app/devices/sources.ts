@@ -64,6 +64,7 @@ function form(
     keep: (text: string) => string | null,
   ): PickRow => ({
     ...formRow(key, name, value),
+    writes: true,
     run: () =>
       app.open({
         kind: "ask",
@@ -132,6 +133,7 @@ function form(
       ),
       {
         ...formRow("key", "Key", half.get().identityFile ?? "as ssh has it"),
+        writes: true,
         run: () =>
           app.open({
             kind: "ask",

@@ -4,6 +4,7 @@ import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { Entry, OpenThread } from "../../client/types.ts";
 import { padded, QUIET } from "../../ui/blocks/text.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
+import { nameOfMessage } from "../conversation/contexts.ts";
 import { age, clockTime, count } from "../format.ts";
 import type { App, PickRow } from "../types.ts";
 
@@ -21,7 +22,7 @@ function asked({ entries }: OpenThread, turn: Turn): string {
   const message = entries
     .slice(0, at)
     .findLast((entry) => entry.kind === "message" && entry.from !== "agent");
-  return message?.kind === "message" ? message.text.trim().split("\n", 1)[0]! : "";
+  return message?.kind === "message" ? nameOfMessage(message.text) : "";
 }
 
 export function sourceTitle(
@@ -205,12 +206,15 @@ export function pickSource(
     rows: (query) => {
       const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
       let group = "";
-      return choices()
-        .filter(({ group: name, label, note = "" }) => {
-          const text = `${name} ${label} ${note}`.toLowerCase();
-          return words.every((word) => text.includes(word));
-        })
-        .map((choice, index): PickRow => {
+      const fits = (...parts: ReadonlyArray<string>) => {
+        const text = parts.join(" ").toLowerCase();
+        return words.every((word) => text.includes(word));
+      };
+      const all = choices().filter(({ group: name, label, note = "" }) => fits(name, label, note));
+      const isNamed = ({ group: name, label }: Choice) => fits(name, label);
+      // What a row is comes before what somebody once wrote about a turn.
+      return [...all.filter(isNamed), ...all.filter((each) => !isNamed(each))].map(
+        (choice, index): PickRow => {
           const first = choice.group !== group;
           group = choice.group;
           return {
@@ -226,7 +230,8 @@ export function pickSource(
             disabled: choice.disabled,
             run: choice.run,
           };
-        });
+        },
+      );
     },
   });
 }

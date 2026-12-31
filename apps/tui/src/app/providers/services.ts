@@ -260,6 +260,7 @@ function openForm(
     rows: () => [
       {
         ...formRow("address", "Address", half.get().address || "not written yet"),
+        writes: true,
         run: () =>
           ask("Address", half.get().address, "http://ollama.lan:11434/v1", (text) => {
             // What was typed for the old address is not meant for the new one either.
@@ -287,6 +288,7 @@ function openForm(
       },
       {
         ...formRow("name", "Name", half.get().label || "as its address says"),
+        writes: true,
         run: () =>
           ask("Name", half.get().label, before?.name ?? "Club server", (text) => {
             half.set({ label: text });

@@ -4,7 +4,7 @@ import type { Repository } from "../../client/areas/repositories/types.ts";
 import type { ThreadHandle, ThreadRef } from "../../client/types.ts";
 import type { openRepository } from "../git/repository.ts";
 import type { App } from "../types.ts";
-import type { BegunComments } from "./begun.ts";
+import { type BegunComments, firstBegun } from "./begun.ts";
 import type { Comment } from "./comments.ts";
 import type { Files } from "./files.ts";
 import { findMark, goTo, type Place, type Row } from "./rows.ts";
@@ -49,6 +49,14 @@ export function commentAt({ files, place }: Desk): Comment | null {
   const { mark } = place();
   if (!mark || mark.item === null || mark.comment === null) return null;
   return files().comments(mark.file).get(mark.item)?.[mark.comment] ?? null;
+}
+
+/** The unfinished comment under the marked line, for an Enter that goes on with it. */
+export function begunUnder({ files, place }: Desk): Place["mark"] {
+  const { mark, from } = place();
+  if (!mark || mark.item === null || mark.comment !== null || from !== null) return null;
+  const comment = firstBegun(files().comments(mark.file).get(mark.item));
+  return comment < 0 ? null : { ...mark, comment };
 }
 
 /** The marked lines, from the first to the last. */

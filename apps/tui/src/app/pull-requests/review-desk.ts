@@ -58,6 +58,8 @@ export interface ReviewDesk extends FileDesk {
   readonly goToExcerpt: (excerpt: GuideExcerpt) => Promise<void>;
   readonly note: () => Note | null;
   readonly item: () => DiffItem | null;
+  /** The unfinished comment under the marked line, for an Enter that goes on with it. */
+  readonly halfUnder: () => Place["mark"];
   readonly isOpen: (note: Note) => boolean;
   readonly setOpen: (note: Note, open: boolean) => void;
   /** After something changed that the rows show. */
@@ -368,6 +370,13 @@ export function createReviewDesk(
       const { mark } = place;
       if (!mark || mark.item === null || mark.comment === null) return null;
       return notesOf(mark.file).get(mark.item)?.[mark.comment] ?? null;
+    },
+    halfUnder: () => {
+      const { mark, from } = place;
+      if (!mark || mark.item === null || mark.comment !== null || from !== null) return null;
+      const notes = notesOf(mark.file).get(mark.item) ?? [];
+      const comment = notes.findIndex((each) => each.kind === "mine" && each.half !== undefined);
+      return comment < 0 ? null : { ...mark, comment };
     },
     item: () => {
       const { mark } = place;

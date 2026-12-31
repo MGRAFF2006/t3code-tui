@@ -506,6 +506,7 @@ export function openTask(
       },
       {
         ...formRow("title", "Title", draft.title || "not written yet"),
+        writes: true,
         run: () =>
           askText("Title", draft.title, (title) => put({ title }), {
             placeholder: "What it is for",
@@ -514,6 +515,7 @@ export function openTask(
       },
       {
         ...formRow("prompt", "Prompt", oneLine(draft.prompt) || "not written yet"),
+        writes: true,
         run: () =>
           askText("Prompt", draft.prompt, (prompt) => put({ prompt }), {
             placeholder: "What the agent should do",
@@ -525,7 +527,7 @@ export function openTask(
             }),
           }),
       },
-      { ...formRow("when", "When", draft.when), run: () => askWhen(draft) },
+      { ...formRow("when", "When", draft.when), writes: true, run: () => askWhen(draft) },
       {
         ...formRow("thread", "Thread", threadWords(draft.thread.kind)),
         run: () => askThread(draft),
@@ -585,6 +587,7 @@ export function openTask(
           draft.gate ?? "always",
           draft.gate === null ? "" : "ends with 0",
         ),
+        writes: true,
         run: () =>
           askText("Only if", draft.gate ?? "", (gate) => put({ gate: gate || null }), {
             placeholder: 'A command, such as: test -n "$(git status --porcelain)"',

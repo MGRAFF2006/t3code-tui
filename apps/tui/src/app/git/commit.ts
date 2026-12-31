@@ -133,6 +133,7 @@ export function openCommit(
           first === "" ? "written for you" : first,
           first === "" ? "from the changes" : text.trim().includes("\n") ? "and more" : undefined,
         ),
+        writes: true,
         enter: "write",
         run: () =>
           app.open({

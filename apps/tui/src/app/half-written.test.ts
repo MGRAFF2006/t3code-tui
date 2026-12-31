@@ -127,3 +127,25 @@ it("keeps no code that lets a machine in", async () => {
   const all = test.client.lineDrafts("-" as never, "").get();
   expect(JSON.stringify(all)).not.toContain("SECRET");
 });
+
+it.each([
+  ["a change", [GOLDEN, DIFF, "<down><down><down>"]],
+  ["a file", [GOLDEN, "<ctrl+p>", "timer.ts", "<enter>", "<home><down>"]],
+  ["a pull request", [PULL, "<down>", "<enter>", "<ctrl+d>", "<down><down><down>"]],
+] as const)("Enter on the line of %s goes on with what was begun there", async (_, way) => {
+  const test = start();
+  await play(test, [...way, "i", BEGUN, "<escape>", "<up><down>", "<enter>"]);
+  expect(test.screen.text()).toContain(`❯ ${BEGUN}`);
+});
+
+it("what is typed or pasted on the message of a commit is its message", async () => {
+  const test = start();
+  await play(test, [GOLDEN, COMMIT, "fix: the clock"]);
+  expect(test.screen.text()).toContain("❯ fix: the clock");
+  await play(test, ["<enter>", "<home><down>"]);
+  await test.send({ type: "paste", text: " and the bell" });
+  expect(test.screen.text()).toContain("❯ fix: the clock and the bell");
+  await play(test, ["<enter>", "<home>"]);
+  await test.send({ type: "paste", text: "nowhere" });
+  expect(test.screen.text()).toContain("Nothing was pasted");
+});
