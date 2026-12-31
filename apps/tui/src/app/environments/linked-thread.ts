@@ -52,6 +52,7 @@ export function createLinkedThread(app: App, through: EnvironmentId, ref: Thread
       changed: dataCame,
     }),
     refused: createRefused(() => null),
+    isReading: () => true,
   });
   const reading = () => {
     const marked = reader.marked();

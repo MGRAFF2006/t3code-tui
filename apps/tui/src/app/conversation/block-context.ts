@@ -10,6 +10,8 @@ export interface BlockContext {
   /** The clock times are written on, 24 or 12 hours: a kept block shows the old one. */
   readonly clock: string;
   readonly isPlain: boolean;
+  /** Letters and Enter act on the rows. While the cursor is in the box they do not, so no row promises it. */
+  readonly isReading: boolean;
   readonly opens: Opens;
   /** The folder of the project, which paths leave out. */
   readonly folder: string | null;

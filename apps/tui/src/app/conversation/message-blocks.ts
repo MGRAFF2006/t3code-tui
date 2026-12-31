@@ -92,7 +92,7 @@ const madeWith = new WeakMap<Block, BlockContext["formula"]>();
 export function message(
   entry: EntryOf<"message">,
   before: Block | undefined,
-  { opens, formula, isPlain }: BlockContext,
+  { opens, formula, isPlain, isReading }: BlockContext,
 ): Block {
   if (entry.from === "agent") {
     const known =
@@ -123,7 +123,7 @@ export function message(
     ...(yours && { style: { bold: true } }),
   });
   text.update(readable(entry.text));
-  return opens.level(entry) > 0 ? text : shortened(text, isLong(entry.text));
+  return opens.level(entry) > 0 ? text : shortened(text, isReading && isLong(entry.text));
 }
 
 export function unconfirmed(entry: EntryOf<"unconfirmed">, { machine }: BlockContext): Block {

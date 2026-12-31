@@ -162,7 +162,11 @@ function statusOf(options: DrawPage, width: number, below: number): StatusRow {
   const { left, right } = page.status(width);
   const state = busy === null ? left : [inked(busy, "working")];
   if (below === 0) return { left: state, right };
-  const latest = page.stays ? ", End for latest" : "";
+  // With text under the cursor End belongs to the text. Beside the list it belongs to the list.
+  const line = page.line?.();
+  const isText = line?.focused === true && line.state.document.text !== "";
+  const latest =
+    !page.stays || !options.active ? "" : isText ? ", PgDn reads on" : ", End for latest";
   const more = `${state.length > 0 ? "   " : ""}↓ ${below} more${latest}`;
   return { left: state, more: [quiet(more)], right };
 }

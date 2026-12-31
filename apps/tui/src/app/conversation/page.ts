@@ -98,6 +98,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     show: ({ key, line }) => reader.showRow(key, line),
     redraw: dataCame,
   });
+  let isShown = () => false;
   const box = createBox(handle.draft, {
     changed: redraw,
     fail: app.fail,
@@ -147,7 +148,16 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
   });
   const { requests, handleOf } = answering;
-  const view = createView({ app, handle, opens, agents, pictures, refused, ref });
+  const view = createView({
+    app,
+    handle,
+    opens,
+    agents,
+    pictures,
+    refused,
+    ref,
+    isReading: () => place.where === "read" && isShown(),
+  });
 
   let isLeft = false;
   /** What the machine was told that somebody has seen. */
@@ -208,7 +218,6 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       changed: dataCame,
     }),
   };
-  let isShown = () => false;
   const edit = createQueuedEdit(desk, {
     isShown: () => isShown(),
     remove: (entry) => removeQueued(desk, entry),

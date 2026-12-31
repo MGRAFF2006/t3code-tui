@@ -95,9 +95,10 @@ function key(host: RouteHost, event: KeyEvent): void {
   if (types(event) && page.line?.()?.focused === true && canTakeBack(host)) host.feedback.clear();
   if (page.before?.(event)) return;
   const line = page.line?.();
-  // Alt with an arrow goes from word to word. Without words it goes back and forward as everywhere.
+  // Alt with an arrow goes from word to word, End to the end of the text. Without words both go on to the page.
   const hasNoWords =
-    line?.state.document.text === "" && (name === "alt+left" || name === "alt+right");
+    line?.state.document.text === "" &&
+    (name === "alt+left" || name === "alt+right" || name === "end" || name === "ctrl+end");
   if (line?.focused && !hasNoWords) {
     const step = updateLine(line.state, event);
     if (step.handled) {

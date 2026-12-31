@@ -356,6 +356,20 @@ describe("reading", () => {
     expect(test.screen.text()).not.toContain("End for latest");
   });
 
+  it("names only keys that work where the cursor is", async () => {
+    const test = createTestApp({ client: createFakeClient() });
+    await test.play("<ctrl+k>golden<enter>", "Go on<enter>", "<pageup><pageup>");
+    expect(test.screen.text()).toMatch(/↓ \d+ more, End for latest/u);
+    await test.play("<end>");
+    expect(test.screen.text()).not.toMatch(/↓ \d+ more/u);
+    await test.play("<pageup><pageup>", "a word");
+    expect(test.screen.text()).toMatch(/↓ \d+ more, PgDn reads on/u);
+    expect(test.screen.text()).not.toMatch(/Enter opens|End for/u);
+    for (let page = 0; page < 9; page += 1) await test.play("<pagedown>");
+    expect(test.screen.text()).not.toMatch(/↓ \d+ more/u);
+    expect(test.screen.text()).toContain("❯ a word");
+  });
+
   it("marks as seen only what was on the screen, in front", async () => {
     const scene = scenes.reading();
     const test = await open(scene);

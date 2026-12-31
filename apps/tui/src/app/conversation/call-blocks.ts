@@ -19,6 +19,7 @@ const TOOL_SYMBOL: Partial<Record<WorkState, SymbolName>> = {
 /** What a call printed, as much of it as is open. */
 function output(entry: Tool, context: BlockContext, column: number, width: number): Array<Line> {
   const { opens } = context;
+  const enter = context.isReading ? ", Enter opens them" : "";
   const level = opens.level(entry);
   if (level === 0) return [];
   const detail = opens.detail(entry.key);
@@ -37,7 +38,7 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
           wrapped: false,
         }),
       ),
-      ...(others > 0 ? said(`… ${count(others, "more line")}, Enter opens them`) : []),
+      ...(others > 0 ? said(`… ${count(others, "more line")}${enter}`) : []),
     ];
   }
   const command =
@@ -49,10 +50,7 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
     const shown = createDiff(entry.key, lines.join("\n"), { split: false }).lines(width);
     if (shown.length > 0)
       return level === 1 && shown.length > 2 * FEW
-        ? [
-            ...shown.slice(0, FEW),
-            ...said(`… ${count(shown.length - FEW, "more line")}, Enter opens them`),
-          ]
+        ? [...shown.slice(0, FEW), ...said(`… ${count(shown.length - FEW, "more line")}${enter}`)]
         : [...shown];
   }
   const few = level === 1 && lines.length > FEW;
@@ -60,7 +58,7 @@ function output(entry: Tool, context: BlockContext, column: number, width: numbe
   const live = entry.state === "running";
   const part = !few ? lines : live ? lines.slice(-FEW) : lines.slice(0, FEW);
   const more = few
-    ? said(`… ${count(lines.length - FEW, live ? "earlier line" : "more line")}, Enter opens them`)
+    ? said(`… ${count(lines.length - FEW, live ? "earlier line" : "more line")}${enter}`)
     : [];
   const styled = part.flatMap((line) =>
     underCall([line], width, {

@@ -187,7 +187,7 @@ function trouble(entry: EntryOf<"error">, { opens }: BlockContext): Block {
   ]);
 }
 
-function notice(entry: EntryOf<"notice">, { opens }: BlockContext): Block {
+function notice(entry: EntryOf<"notice">, { opens, isReading }: BlockContext): Block {
   const answers = answersIn(entry.text, opens.detail(entry.key)?.full);
   if (answers !== null)
     return block(entry.key, (width) =>
@@ -213,7 +213,7 @@ function notice(entry: EntryOf<"notice">, { opens }: BlockContext): Block {
         : paragraph(entry.text, width, {
             style: QUIET,
             ...(symbol && { symbol: icon(symbol) }),
-            ...(entry.thread && { right: [quiet("Enter opens it")] }),
+            ...(entry.thread && isReading && { right: [quiet("Enter opens it")] }),
           })),
       ...(below ? paragraph(below, width, { style: QUIET }) : []),
     ];
@@ -255,7 +255,15 @@ function ownVariant(item: Item, context: BlockContext): string {
   const { entry } = item;
   if (entry.kind === "fold") return `${item.endedAt}:${item.byRestart === true}`;
   const runs = "endedAt" in entry && entry.endedAt === null;
-  return `${entry.kind === "message" && context.formula ? "unicode" : ""}:${opens.version(entry.key)}:${runs ? second : ""}::${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
+  // Only these name a key.
+  const reads =
+    entry.kind === "tool" ||
+    entry.kind === "notice" ||
+    entry.kind === "elsewhere" ||
+    (entry.kind === "message" && entry.from !== "agent")
+      ? context.isReading
+      : "";
+  return `${entry.kind === "message" && context.formula ? "unicode" : ""}:${opens.version(entry.key)}:${runs ? second : ""}:${reads}:${entry.kind === "tool" ? folder : entry.kind === "subagent" ? agentWords(entry, context) : ""}`;
 }
 
 export interface Neighbours {
@@ -417,7 +425,9 @@ function entryBlock(
       return block(key, (width) =>
         paragraph(upper(entry.label), width, {
           style: QUIET,
-          right: [{ text: "b", style: { bold: true } }, quiet(" opens it")],
+          ...(context.isReading && {
+            right: [{ text: "b", style: { bold: true } }, quiet(" opens it")],
+          }),
         }),
       );
     case "work":
