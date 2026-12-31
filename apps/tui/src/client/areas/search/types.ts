@@ -32,6 +32,8 @@ export interface SearchState {
   readonly title: FoundTitle | null;
   /** Titles are searched at once. Messages follow while this is true. */
   readonly pending: boolean;
+  /** Messages were looked at too. Words that are too short for that are only looked for in titles. */
+  readonly inMessages?: boolean;
   readonly problem: string | null;
 }
 

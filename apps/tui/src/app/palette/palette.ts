@@ -99,6 +99,24 @@ const inOrder = (more: ReadonlyArray<Action>, fixed: ReadonlyArray<Action>) => [
   ...more.filter(isSetting),
 ];
 
+/** Says what was looked in: T3 leaves out what an agent or a script wrote, and a machine that is away tells nothing. */
+function nothing(app: App, query: string, inMessages: boolean): string {
+  if (query.startsWith(">")) return "No command matches.";
+  if (!inMessages)
+    return "No thread and no command has this in its name. Messages are searched for longer words.";
+  const away = app.overview().hosts.filter(({ phase }) => phase !== "connected");
+  const names = away.length === 1 ? away[0]!.label : `${away.length} machines`;
+  return [
+    "No thread and no command matches.",
+    "Messages that an agent or a script sent are not searched by T3.",
+    away.length === 0
+      ? ""
+      : `${names} ${away.length === 1 ? "is" : "are"} not connected, so only the titles from there were searched.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function openPalette(app: App, text = ""): void {
   // The names and what is possible belong to the place below the sheet and do not change while it is open.
   const usable = (action: Action) =>
@@ -236,9 +254,11 @@ export function openPalette(app: App, text = ""): void {
       const { query, pending } = search.get();
       return query !== typed || (pending && known?.rows.length === 0);
     },
-    get empty() {
-      const { pending, problem } = search?.get() ?? { pending: false, problem: null };
-      return pending ? "Looking in the messages" : (problem ?? "No thread and no command matches.");
+    emptyFor: (typed) => {
+      const { pending, problem, inMessages } = search?.get() ?? { pending: false, problem: null };
+      return pending
+        ? "Looking in the messages"
+        : (problem ?? nothing(app, typed.trim(), inMessages !== false));
     },
     get right() {
       return hasKeys ? { keys: "", label: "the keys on the right are the short way" } : undefined;

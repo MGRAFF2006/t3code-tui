@@ -151,6 +151,7 @@ export function createSearch(input: {
             ),
             title: found.title,
             pending,
+            inMessages: messageSearchTokens(normalized).long.length > 0,
             problem:
               result?.failed && !pending
                 ? "Messages could not be searched. These are the threads known here."

@@ -107,6 +107,26 @@ none about it.
 
 What we do meanwhile: after removing such an agent the client says that the download can still lie there, and where.
 
+### Search does not find what somebody wrote with `t3 thread start` or `t3 thread send`
+
+Seen on 2026-12-31 with T3 Code 0.1.18 from source (upstream `936c6b02dba`), Linux x64. No search of the issues was made yet.
+
+> **What happens:** A thread that was started with `t3 thread start PROJECT "Plan the migration to mirrored vdevs."` is not found
+> by `vdevs`. The same sentence sent from an app is found. Titles and the answers of the agent are found in both.
+>
+> **Cause:** The command line goes through the MCP tools, which store the message with `createdBy: "agent"`.
+> `indexedMessageCondition` in `apps/server/src/orchestration-v2/messageSearchIndex.ts` only takes messages of the role `user`
+> that were created by `user`, so that generated notices do not flood the results.
+>
+> **Expected:** What a person typed in a terminal or a script sent as the first message is found, or the search says that it
+> leaves it out.
+>
+> **Possible fix:** Store what comes from the command line as created by the user, or let the first message of a thread into the
+> index whoever created it, and only leave out notices of the server.
+
+What we do meanwhile: when nothing matches, the client says that such messages are not searched. Every app asks the same server
+in the same way, so none of them finds it. Reading all those threads for it would load whole conversations for each search.
+
 ## Licences of what the program contains
 
 `scripts/build` collects them, `noname --licenses` prints them, and every release has them as `LICENSES.txt`.

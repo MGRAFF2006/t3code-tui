@@ -87,22 +87,30 @@ function raise(open: OpenSheet, width: number, options: DrawPage): Raised | null
   const above = text.length > 0 ? text.length + 1 : 0;
   const share = sheet.kind === "pick" && sheet.long ? Math.floor(screen / 3) : most - above;
   open.pick = sizedPick(open.pick, rows.length, Math.max(1, share));
-  const { height } = open.pick;
+  // What stands in place of rows is a sentence, and it is read to its end.
+  const empty =
+    sheet.kind === "pick" && rows.length === 0
+      ? paragraph(
+          sheet.emptyFor?.(open.line ? lineText(open.line) : "") ??
+            sheet.empty ??
+            "Nothing matches.",
+          width,
+          { style: QUIET },
+        )
+      : [];
+  const height = Math.max(open.pick.height, empty.length);
   const low = sheet.kind === "choose" && sheet.low === true;
   return {
     title,
     right: [],
     height: above + height + (low ? 0 : spare(above + height)),
     draw: (surface) => {
-      text.forEach((line, y) => surface.line(y, line));
+      [...text, ...(above > text.length ? [{ spans: [] }] : []), ...empty].forEach((line, y) =>
+        surface.line(y, line),
+      );
       drawRows(surface.sub({ x: 0, y: above, width, height }), open.pick, rows, {
         focused: true,
-        empty:
-          sheet.kind === "pick"
-            ? (sheet.emptyFor?.(open.line ? lineText(open.line) : "") ??
-              sheet.empty ??
-              "Nothing matches.")
-            : "",
+        empty: "",
         onClick: (index) => clickRow(open, index, host),
         onWheel: (by) => wheelRows(open, by),
       });
