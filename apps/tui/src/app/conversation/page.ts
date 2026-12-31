@@ -10,6 +10,7 @@ import { secretsOf } from "../secrets/ask.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBody, LOADING_AFTER_MS } from "./body.ts";
 import { createBox } from "./box.ts";
+import { createKept, openFileAnswer } from "./kept.ts";
 import { createChildren } from "./children.ts";
 import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
@@ -51,6 +52,8 @@ const LARGEST_IMAGE = 2_000;
 const OPENING_MS = 2_000;
 /** Words typed at a request end with Enter, and whoever typed them may not have seen where they went. */
 const MOVED_MS = 1_000;
+const OTHER_DRAFT =
+  "Another window left a draft here too. It is put aside, ^S in an empty box brings it back.";
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
@@ -105,30 +108,27 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     fail: app.fail,
     largest: () => (app.settings().shrinkImages ? LARGEST_IMAGE : null),
     beforeFiles: () => {
-      const question = requests.question();
-      if (box.mode() !== null || question === null || !requests.takesWords() || place.begunBefore)
-        return;
-      box.enter({
-        kind: "answer",
-        key: `${question.request}:${question.id}`,
-        text: box.text(),
-        files: {
-          own: [],
-          draft: handleOf({ id: question.request }).answerBox(question.request, question.id),
-        },
-      });
-      go("write");
+      if (openFileAnswer(desk, handleOf, "new")) go("write");
     },
     pasted: (text) => pastedFiles.pasted(text),
     typed: (text) => {
+      begins(text !== "" && place.begunBefore);
       if (text === "") {
-        place.begunBefore = false;
         // An empty box is where somebody would type it next.
         toSecret();
       }
     },
   });
+  const kept = createKept(handle.formBox());
+  /** Whether the text in the box was there before the request, now and when the thread is opened again. */
+  const begins = (isBefore: boolean) => {
+    place.begunBefore = isBefore;
+    const request = requests.current();
+    const words = !isBefore && !box.isEmpty();
+    if (request !== null && kept.of(request).words !== words) kept.keep(request, { words });
+  };
   const answering = createAnswering({
+    kept,
     app,
     handle,
     children,
@@ -165,8 +165,9 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   /** What the machine was told that somebody has seen. */
   let seenUpTo = 0;
   const go = (next: Where) => {
-    if (next === "request") place.begunBefore = false;
+    if (next === "request" && box.mode() === null) begins(false);
     place.where = next;
+    if (next === "write") openFileAnswer(desk, handleOf, "left");
     redraw();
   };
   /** The one request that takes the cursor by itself: otherwise a password is typed where everybody can read it. */
@@ -287,7 +288,12 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     answering.take(place.hasEntries);
     const now = requests.current();
     const isFirst = !place.hasEntries && !thread.loading && thread.entries.length > 0;
-    if (box.mode()?.kind === "answer" && now?.id !== before?.id) box.leave();
+    if (box.mode()?.kind === "answer" && now?.id !== before?.id) {
+      const words = box.text();
+      box.leave();
+      box.clear();
+      if (words !== "") box.put(fromText(words));
+    }
     if (!thread.loading && thread.entries.length > 0) {
       if (!place.hasEntries) {
         place.hasEntries = true;
@@ -316,7 +322,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
     if (now?.id !== before?.id && now !== null && place.where !== "request")
-      place.begunBefore = !box.isEmpty() && box.mode() === null;
+      begins(!box.isEmpty() && box.mode() === null && !kept.of(now).words);
     if (now?.id !== before?.id) place.leftSecret = false;
     if ((now === null) !== (before === null))
       place.requestTurned = { to: now === null ? "free" : "asked", at: clock.now() };
@@ -324,10 +330,10 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     const wasSecret = before?.kind === "secret" && now?.kind !== "secret";
     if (place.where === "request" && (now === null || wasSecret)) place.where = "write";
     // What was typed belongs to no request that waits now.
-    if (edit.follow()) place.begunBefore = true;
+    if (edit.follow()) begins(true);
     if (isFirst)
       void takeBack(desk).then((isBack) => {
-        if (isBack) place.begunBefore = true;
+        if (isBack) begins(true);
       });
     toSecret();
     machine.look();
@@ -340,6 +346,17 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   function lookOnly(): void {
     // Tab still leads into the box, but nothing typed there gets anywhere.
     if (box.isEmpty()) place.where = "read";
+  }
+  /** What a window left that has ended. A second draft of the same thread never stays there without a word. */
+  function takeOver(): void {
+    const wasEmpty = box.isEmpty();
+    handle.draft.takeOver();
+    handle.formBox().takeOver();
+    requests.takeOver();
+    const request = requests.current();
+    if (wasEmpty && !box.isEmpty() && request !== null) begins(!kept.of(request).words);
+    if (!box.isEmpty() && client.stashOthers(handle.draft, ref.environmentId) > 0)
+      app.say(OTHER_DRAFT, true);
   }
   const shown = () => ({
     news: visits.news(),
@@ -486,7 +503,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     },
     shown: () => {
       arrive();
-      handle.draft.takeOver();
+      takeOver();
       edit.tell();
       // Another window in front for a while is leaving too. A glance aside is not.
       if (visits.shown()) look();

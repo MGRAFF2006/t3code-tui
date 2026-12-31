@@ -1,0 +1,203 @@
+/** What somebody typed or ticked survives a look at another thread and a new start, and Enter means the same after it. */
+import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
+import { expect, it } from "vite-plus/test";
+import type { Request } from "../../client/types.ts";
+import { createTestApp, type TestApp } from "../testing.ts";
+import { createScene, entry, type Scene } from "./scene.ts";
+import * as asks from "./scenes-asks.ts";
+
+/** Away and back in the same window, or in the window of the next start. */
+const RETURNS = {
+  "another thread": async (test: TestApp, { keys }: Scene) => {
+    await test.play("<ctrl+k>member<enter>");
+    await test.pass(1_500);
+    await test.play(keys);
+    await test.pass(1_500);
+    return test;
+  },
+  "a new start": async (_test: TestApp, { client, keys }: Scene) => {
+    const next = createTestApp({ client });
+    await next.play(keys);
+    await next.pass(1_500);
+    return next;
+  },
+};
+const WAYS = Object.keys(RETURNS) as ReadonlyArray<keyof typeof RETURNS>;
+const open = async (scene: Scene) => {
+  const test = createTestApp({ client: scene.client });
+  await test.play(scene.keys);
+  await test.pass(1_500);
+  return test;
+};
+const answers = ({ calls }: Scene) => calls.filter((call) => call.startsWith("answer"));
+
+it.each(WAYS)("keeps a half-filled form over %s", async (way) => {
+  const scene = asks.question();
+  const test = await open(scene);
+  await test.play("2");
+  await test.pass(1_500);
+  await test.play("1");
+  await test.pass(1_500);
+  await test.play("3");
+  await test.pass(1_500);
+  const back = await RETURNS[way](test, scene);
+  expect(back.screen.text()).toContain("2 of 3");
+  expect(back.screen.text()).toMatch(/1 {2}✓ Kinder/u);
+  expect(back.screen.text()).toMatch(/3 {2}✓ Erwachsene/u);
+  await back.play("<enter>");
+  await back.pass(1_500);
+  await back.play("<tab>", "Bitte bald", "<enter>");
+  await back.pass(100);
+  const [answer = ""] = answers(scene);
+  expect(answer).toContain("2026-01-12");
+  expect(answer).toContain('["Kinder","Erwachsene"]');
+  expect(answer).toContain("Bitte bald");
+  // Nothing of it stays for later.
+  expect(scene.client.open(scene.client.overview.get().threads[0]!.ref).formBox().get()).toBe("");
+});
+
+it("shows nothing old at another question, also when it has the same number", async () => {
+  const scene = asks.question();
+  const thread = scene.client.open(scene.client.overview.get().threads[0]!.ref);
+  const [request] = thread.get().requests;
+  if (request?.kind !== "question") throw new Error("No question.");
+  const test = await open(scene);
+  await test.play("2");
+  await test.pass(1_500);
+  await test.play("1");
+  await test.pass(1_500);
+  scene.change({ requests: [{ ...request, createdAt: 5 }] });
+  const back = await RETURNS["a new start"](test, scene);
+  expect(back.screen.text()).toContain("1 of 3");
+});
+
+const plain: Request = {
+  kind: "question",
+  id: RuntimeRequestId.make("name"),
+  blocked: null,
+  dismissible: false,
+  questions: [
+    {
+      id: "0",
+      header: "Name",
+      text: "What should it be called?",
+      options: [],
+      multiple: false,
+      freeText: true,
+      required: true,
+    },
+  ],
+};
+const you = entry("message", "20:50", { from: "you", text: "Add a label" });
+
+it.each(
+  WAYS.flatMap((way) => [
+    [way, "a question", [plain], "Enter answers with these words", /^answer .*Mat clock/u] as const,
+    [
+      way,
+      "approvals",
+      [1, 2, 3].map((id) => asks.approvalRequest({ id: RuntimeRequestId.make(`a${id}`) })),
+      "Enter declines all 3 and sends",
+      /^redirect Mat clock/u,
+    ] as const,
+  ]),
+)("after %s Enter gives the same words to %s", async (way, _what, requests, says, call) => {
+  const scene = createScene([you], { thread: { running: true, requests } });
+  const test = await open(scene);
+  await test.play("<tab>", "Mat clock");
+  expect(test.screen.text()).toContain(says);
+  const back = await RETURNS[way](test, scene);
+  expect(back.screen.text()).toContain("❯ Mat clock");
+  expect(back.screen.text()).toContain(says);
+  await back.play("<enter>");
+  await back.pass(100);
+  expect(scene.calls.filter((each) => call.test(each))).toHaveLength(1);
+});
+
+it.each(WAYS)(
+  "leaves a message a message that was begun before the question, over %s",
+  async (way) => {
+    const scene = createScene([you], { thread: { running: true } });
+    const test = await open(scene);
+    await test.play("By the way");
+    scene.change({ requests: [plain] });
+    await test.pass(1_500);
+    const back = await RETURNS[way](test, scene);
+    expect(back.screen.text()).not.toContain("Enter answers");
+    await back.play("<enter>");
+    await back.pass(100);
+    expect(answers(scene)).toEqual([]);
+    expect(scene.calls.some((each) => each.startsWith("send By the way"))).toBe(true);
+  },
+);
+
+it("holds a message back while the thread has not brought yet what waits in it", async () => {
+  const scene = createScene([you], {
+    thread: { running: true, requests: [] },
+    row: { status: "input" },
+  });
+  const test = await open(scene);
+  await test.play("2<enter>");
+  await test.pass(100);
+  expect(scene.calls.filter((call) => call.startsWith("send"))).toEqual([]);
+  expect(test.screen.text()).toContain("Nothing was sent.");
+  await test.play("<enter>");
+  await test.pass(100);
+  expect(scene.calls.filter((call) => call.startsWith("send"))).toHaveLength(1);
+});
+
+it("sends a form with a digit and Enter at its last question, however fast", async () => {
+  const [first] = plain.kind === "question" ? plain.questions : [];
+  const options = ["Red", "Blue"].map((label) => ({ value: label, label, description: "" }));
+  const scene = createScene([you], {
+    thread: {
+      running: true,
+      requests: [
+        {
+          ...plain,
+          questions: ["0", "1"].map((id) => ({ ...first!, id, options, freeText: false })),
+        } as Request,
+      ],
+    },
+  });
+  const test = await open(scene);
+  await test.play("1<enter>");
+  await test.pass(1_500);
+  expect(test.screen.text()).toContain("2 of 2");
+  await test.play("2<enter>");
+  await test.pass(100);
+  expect(answers(scene)).toHaveLength(1);
+  expect(answers(scene)[0]).toContain("Blue");
+});
+
+it("keeps the marked message that waits in sight while the agent writes", async () => {
+  const steps = (count: number) =>
+    Array.from({ length: count }, (_, at) => entry("message", "20:51", { text: `Step ${at}.` }));
+  const all = steps(60);
+  const waiting = ["First", "Second", "Third"].map((text) => entry("queued", "20:52", { text }));
+  const scene = createScene([you, ...all.slice(0, 20), ...waiting], { thread: { running: true } });
+  const test = await open(scene);
+  await test.play("<escape>", "<up>");
+  expect(test.screen.text()).toMatch(/▎❯ Second +queued/u);
+  for (const count of [25, 40, 60]) {
+    scene.change({}, [you, ...all.slice(0, count), ...waiting]);
+    await test.pass(100);
+    expect(test.screen.text()).toMatch(/▎❯ Second +queued/u);
+  }
+});
+
+it("marks something in sight when what came in pushed the marked call away", async () => {
+  const all = Array.from({ length: 60 }, (_, at) =>
+    entry("message", "20:51", { text: `Step ${at}.` }),
+  );
+  const last = entry("tool", "20:52", { label: "bun test" });
+  const end = entry("message", "20:53", { text: "The end." });
+  const scene = createScene([you, ...all.slice(0, 20), last, end], { thread: { running: true } });
+  const test = await open(scene);
+  await test.play("<escape>", "<up>");
+  expect(test.screen.text()).toMatch(/▎.*bun test/u);
+  scene.change({}, [you, ...all, last, end]);
+  await test.pass(100);
+  expect(test.screen.text()).not.toContain("bun test");
+  expect(test.screen.text()).toMatch(/▎ {2}Step \d+\./u);
+});

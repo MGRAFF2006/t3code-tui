@@ -16,6 +16,8 @@ export interface StashArea {
   readonly stash: Signal<ReadonlyArray<Stashed>>;
   /** Moves the text and files of a box here, in one step on the disk. */
   stashDraft(draft: Draft, environmentId: EnvironmentId): Promise<Result>;
+  /** Moves what other windows left for this box, that have ended, here as well. Says how many there were. */
+  stashOthers(draft: Draft, environmentId: EnvironmentId): number;
   /** And back, into an empty box. */
   unstash(id: string, draft: Draft): Promise<Result>;
   dropStash(id: string): Promise<Result>;

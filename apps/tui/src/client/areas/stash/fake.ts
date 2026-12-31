@@ -21,6 +21,7 @@ export function fakeStash(simulation: Simulation, now: number): StashArea {
         (draft as FakeDraft).clear();
         return { ok: true as const };
       }),
+    stashOthers: () => 0,
     unstash: (id, draft) =>
       simulation.act("unstash", null, () => {
         const entry = stash.get().find((candidate) => candidate.id === id);

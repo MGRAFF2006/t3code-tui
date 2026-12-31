@@ -521,6 +521,8 @@ export interface ThreadHandle
   editQueued(id: string, text: string, attachments?: ReadonlyArray<Attachment>): Promise<Result>;
   /** Files for the answer to a question. They go into `Answer.attachments`, and the box is empty after the answer. */
   answerBox(id: RuntimeRequestId, questionId: string): Draft;
+  /** What was already answered of its requests, as `areas/asks/half-answered.ts` writes it. */
+  formBox(): Draft;
   /** A box of its own for editing a queued message, so that the draft of the thread is left alone. It starts empty. */
   queuedBox(id: string): Draft;
   /** Queued messages, also those that have started, with something in their box. */

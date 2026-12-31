@@ -56,6 +56,7 @@ export type LiveThread = Omit<
   ThreadHandle,
   | "draft"
   | "answerBox"
+  | "formBox"
   | "queuedBox"
   | "editsLeft"
   | "takeEdit"

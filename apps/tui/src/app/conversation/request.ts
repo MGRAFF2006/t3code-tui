@@ -11,7 +11,6 @@ import { drawRequest, type Scroll } from "./request-sheet.ts";
 const GUARD_MS = 300;
 /** The next in line stands where the last one stood, under the same finger. */
 const NEXT_MS = 800;
-/** `y`, `n` and numbers begin sentences too, so they answer only when nothing follows, also from somebody who types slowly. */
 /** What Enter does at an answer of an approval, by its key. */
 const ENTER_AT: Readonly<Record<string, string>> = {
   y: "allow once",
@@ -19,6 +18,7 @@ const ENTER_AT: Readonly<Record<string, string>> = {
   p: "allow for this project",
   n: "decline",
 };
+/** `y`, `n` and numbers begin sentences too, so they answer only when nothing follows, also from somebody who types slowly. */
 const HOLD_MS = 700;
 /** Enter in the box still belongs to what was there before. */
 const FRESH_MS = 1_000;
@@ -81,6 +81,7 @@ export function createRequests(host: RequestHost): Requests {
   const takeBack = () => {
     pending = null;
     letter.undo?.();
+    if (letter.undo) keep();
     mark = null;
     letter = { text: "", at: -Infinity };
     host.redraw();
@@ -116,8 +117,33 @@ export function createRequests(host: RequestHost): Requests {
     host.redraw();
   };
 
+  const keep = () => {
+    const request = current();
+    if (request?.kind === "question") host.kept.keep(request, { step, answers });
+  };
+  /** Only what can still be answered so. */
+  const takeKept = (request: Question) => {
+    const kept = host.kept.of(request);
+    answers = Object.fromEntries(
+      request.questions.flatMap(({ id, options, freeText }) => {
+        const answer = kept.answers[id];
+        if (!answer) return [];
+        const selected = answer.selected.filter((value) =>
+          options.some((option) => option.value === value),
+        );
+        const isWords = freeText && (answer.text !== "" || (answer.attachments ?? []).length > 0);
+        return selected.length > 0 || isWords ? [[id, { ...answer, selected }]] : [];
+      }),
+    );
+    goTo(Math.min(kept.step, request.questions.length - 1));
+  };
+  const isLast = () => {
+    const request = current();
+    return request?.kind === "question" && step > 0 && step + 1 === request.questions.length;
+  };
   const goTo = (next: number) => {
     step = next;
+    keep();
     restart();
     // Coming back to an answer finds the bar on it.
     const now = asked();
@@ -161,7 +187,11 @@ export function createRequests(host: RequestHost): Requests {
             : [],
       ),
     );
-    void send(request.id, () => host.answer(request, given));
+    void send(request.id, async () => {
+      const isSent = await host.answer(request, given);
+      if (isSent) host.kept.drop(request);
+      return isSent;
+    });
   };
 
   /** Says why it cannot be answered, and whether it can. */
@@ -218,6 +248,7 @@ export function createRequests(host: RequestHost): Requests {
         ? before.filter((value) => value !== option.value)
         : [...before, option.value];
     answers = { ...answers, [now.id]: { selected, text: "" } };
+    keep();
     // The last of several waits for Enter, so that all answers can be looked over.
     if (now.multiple || (request.questions.length > 1 && step + 1 === request.questions.length)) {
       mark = index;
@@ -234,7 +265,12 @@ export function createRequests(host: RequestHost): Requests {
     if (request?.kind !== "question") return;
     const reason = keepsOpen();
     if (reason !== null) host.fail(reason);
-    else if (open()) void send(request.id, () => host.dismiss(request));
+    else if (open())
+      void send(request.id, async () => {
+        const isClosed = await host.dismiss(request);
+        if (isClosed) host.kept.drop(request);
+        return isClosed;
+      });
   };
 
   const enter = () => {
@@ -273,7 +309,13 @@ export function createRequests(host: RequestHost): Requests {
       answers = {};
       fields.start(now?.kind === "secret" ? now : null);
       restart();
+      if (now?.kind === "question") takeKept(now);
       guard(before !== undefined);
+    },
+    takeOver: () => {
+      const request = current();
+      if (request?.kind === "question" && step === 0 && Object.keys(answers).length === 0)
+        takeKept(request);
     },
     decisionFor: (letter) => {
       const request = current();
@@ -330,7 +372,7 @@ export function createRequests(host: RequestHost): Requests {
       const request = current();
       const now = asked();
       if (request?.kind === "secret") return fields.isLast() ? "send" : "next";
-      if (pending !== null) return pending.key === "x" ? "dismiss it" : "now";
+      if (pending !== null) return pending.key === "x" ? "dismiss it" : isLast() ? "send" : "now";
       if (request?.kind === "approval" && mark !== null) {
         const choice = choices()[mark];
         return ENTER_AT[choice?.key ?? ""] ?? choice?.label ?? "choose";
@@ -349,7 +391,9 @@ export function createRequests(host: RequestHost): Requests {
     question: () => {
       const request = current();
       const now = asked();
-      return request?.kind === "question" && now ? { request: request.id, id: now.id } : null;
+      return request?.kind === "question" && now
+        ? { request: request.id, id: now.id, isAnswered: answered(now) }
+        : null;
     },
     answerInWords: (text, files = []) => {
       const now = asked();
@@ -358,6 +402,7 @@ export function createRequests(host: RequestHost): Requests {
         ...answers,
         [now.id]: { selected: [], text, ...(files.length > 0 && { attachments: files }) },
       };
+      keep();
       advance();
     },
     steps: () => {
@@ -430,7 +475,10 @@ export function createRequests(host: RequestHost): Requests {
       }
       if (pending !== null) {
         if (event.key === "enter") {
+          const at = pending.key === "x" ? undefined : asked();
           flush();
+          // At the last of several an answer is only marked, and this Enter sends them all as a later one would.
+          if (at !== undefined && asked() === at && isLast() && sending === null) enter();
           return true;
         } else if (event.key === "backspace") {
           takeBack();

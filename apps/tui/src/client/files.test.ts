@@ -106,6 +106,28 @@ it("keeps half-written lines by their name, of ended windows too, and never show
   expect(lines.get()).toEqual([]);
 });
 
+it("puts aside what a second ended window left in the same thread, and nothing of a running one", () => {
+  const state = folder();
+  const files = { ...createAttachmentFiles(state), ...noUploads };
+  const env = EnvironmentId.make("env");
+  const windows = ["1-0", "1-1"].map((id) => createDrafts(openStore(state, id), files));
+  windows.map((window) => window.open("env:thread")).forEach((box, at) => box.set(`draft ${at}`));
+  for (const window of windows) window.leave();
+  const running = createDrafts(openStore(state), files);
+  const here = createDrafts(openStore(state, "1-2"), files);
+  const box = here.open("env:thread");
+  running.open("env:thread").set("of a running window");
+  running.flush();
+  const kept = box.get();
+  expect(here.stashOthers(box, env)).toBe(1);
+  expect(here.stashOthers(box, env)).toBe(0);
+  expect([kept, ...here.stash.get().map(({ text }) => text)].toSorted()).toEqual([
+    "draft 0",
+    "draft 1",
+  ]);
+  expect(running.open("env:thread").get()).toBe("of a running window");
+});
+
 it("finds what a window left that ended after the thread was opened here", () => {
   const state = folder();
   const files = { ...createAttachmentFiles(state), ...noUploads };

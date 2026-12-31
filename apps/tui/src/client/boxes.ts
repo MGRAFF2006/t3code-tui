@@ -12,7 +12,14 @@ import { forward } from "./worker/forward.ts";
 import type { Search, SearchState } from "./areas/search/types.ts";
 import type { Suggester, Suggestions } from "./areas/suggest/types.ts";
 import type { Terminal, TerminalList, TerminalState } from "./areas/terminals/types.ts";
-import { answerDraft, type Drafts, leftDraft, queuedDraft, threadDraft } from "./drafts.ts";
+import {
+  answerDraft,
+  type Drafts,
+  formDraft,
+  leftDraft,
+  queuedDraft,
+  threadDraft,
+} from "./drafts.ts";
 import type {
   NewThreadDefaults,
   Delivery,
@@ -132,6 +139,7 @@ export function openThread(
       return edited;
     },
     answerBox: (id, questionId) => drafts.open(answerDraft(ref.environmentId, id, questionId)),
+    formBox: () => drafts.open(formDraft(ref.environmentId, ref.threadId)),
     queuedBox: (id) => drafts.open(queuedDraft(ref, id)),
     editsLeft: () => {
       const start = queuedDraft(ref, "");

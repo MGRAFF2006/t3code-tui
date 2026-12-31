@@ -263,6 +263,7 @@ export function stepFake(world: FakeWorld, entry: Entry): void {
 const queuedBoxes = new WeakMap<Entry, Map<string, FakeDraft>>();
 
 const leftBoxes = new Map<string, FakeDraft>();
+const answerBoxes = new WeakMap<object, Map<string, FakeDraft>>();
 
 export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const { thread, draft } = entry;
@@ -272,7 +273,13 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
   const entries = createEntries(environmentId, 0, () => {
     for (const listener of entry.changed) listener();
   });
-  const boxes = new Map<string, FakeDraft>();
+  const boxes = answerBoxes.get(entry) ?? new Map<string, FakeDraft>();
+  answerBoxes.set(entry, boxes);
+  const boxOf = (key: string) => {
+    const box = boxes.get(key) ?? createFakeDraft(() => {}, simulation);
+    boxes.set(key, box);
+    return box;
+  };
   const waiting = queuedBoxes.get(entry) ?? new Map<string, FakeDraft>();
   queuedBoxes.set(entry, waiting);
   let earlier = entry.earlier;
@@ -500,11 +507,8 @@ export function openFake(world: FakeWorld, entry: Entry): ThreadHandle {
         respond(id, `Thanks. I use ${given.join(" and ")}.`);
       }),
     dismiss: (id) => act("dismiss", () => respond(id, "I decide that myself then.")),
-    answerBox: (request, question) => {
-      const box = boxes.get(`${request}:${question}`) ?? createFakeDraft(() => {}, simulation);
-      boxes.set(`${request}:${question}`, box);
-      return box;
-    },
+    answerBox: (request, question) => boxOf(`${request}:${question}`),
+    formBox: () => boxOf("form"),
     queuedBox: (id) => {
       const box = waiting.get(id) ?? createFakeDraft(() => {}, simulation);
       waiting.set(id, box);

@@ -230,10 +230,10 @@ export function createBox(
       const text = textOf(next.document);
       store(text);
       host.typed(text);
-    } else if (mode.kind === "queued" && began !== null) {
+    } else if ((mode.kind === "queued" || mode.kind === "answer") && began !== null) {
       // On disk with every key, because the program can end at any time.
       const text = textOf(next.document);
-      mode.files?.draft.set(text === textOf(began) ? "" : text);
+      mode.files?.draft.set(mode.kind === "queued" && text === textOf(began) ? "" : text);
     }
     host.changed();
   };
@@ -321,7 +321,8 @@ export function createBox(
       stopMode = () => {};
       if (keep === undefined && mode?.files)
         for (const { id } of mode.files.draft.attachments.get()) mode.files.draft.detach(id);
-      if (keep === undefined && mode?.kind === "queued") mode.files?.draft.set("");
+      if (keep === undefined && (mode?.kind === "queued" || mode?.kind === "answer"))
+        mode.files?.draft.set("");
       if (aside !== null) line = aside;
       aside = null;
       mode = null;

@@ -10,6 +10,7 @@ import type { Children } from "./children.ts";
 import { isUnknown, lookAtFiles } from "./guest.ts";
 import { answerOffer, askedOffer, offerChoices, offerTitle } from "./offer.ts";
 import type { Desk } from "./types.ts";
+import type { KeptAnswers } from "./kept.ts";
 import type { Pictures } from "./pictures.ts";
 import type { Refused } from "./refused.ts";
 import { createRequests } from "./request.ts";
@@ -53,6 +54,7 @@ export function createAnswering(input: {
   readonly planReady: () => boolean;
   readonly desk: () => Desk;
   readonly write: (text: string) => void;
+  readonly kept: KeptAnswers;
 }): Answering {
   const { app, handle, children, pictures, refused, changed } = input;
   const { clock } = app;
@@ -101,6 +103,7 @@ export function createAnswering(input: {
     closed: input.closed,
     isHiding: () => app.settings().broadcast,
     write: input.write,
+    kept: input.kept,
     decide: async (request, decision) => {
       const isChild = children.of(request.id) !== null;
       const done = await app.act(

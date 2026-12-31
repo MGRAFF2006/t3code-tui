@@ -81,6 +81,10 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     box.files().length === 0 &&
     soundsLikeYes(box.text()) &&
     held.by !== heldBy();
+  /** The list says that something waits here, but the thread has not brought it. */
+  const isStillComing = () =>
+    requests.current() === null && ["approval", "input"].includes(desk.row()?.status ?? "");
+  let toldOf: string | null = null;
   /** A question that only takes its own answers. T3's own apps let nobody type there. */
   const isOnlyChoices = () => !box.isEmpty() && besides()?.closes === false;
   /** The same habit with any other key of the list above the box. */
@@ -272,6 +276,7 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           const text = box.text().trim();
           if (text === "" && files.length === 0) return;
           box.leave("keep");
+          mode.files?.draft.set("");
           box.clear();
           if (text !== "") sayIfQueued("Answered.", text)();
           requests.answerInWords(text, files);
@@ -297,6 +302,15 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       if (how === "enter" && requests.justAsked() && desk.where() === "write") {
         app.say(`Nothing was sent, because a request just came. Enter again ${again()}.`, true);
+        return;
+      }
+      // T3 closes what waits when a message comes, and nobody has seen it yet.
+      if (how === "enter" && isStillComing() && toldOf !== box.text()) {
+        toldOf = box.text();
+        app.say(
+          "Nothing was sent. This thread waits for your answer, but what it asks is not here yet. Enter again sends this as a message.",
+          true,
+        );
         return;
       }
       if (holds()) {

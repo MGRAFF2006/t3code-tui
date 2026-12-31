@@ -7,6 +7,7 @@ import * as NodePath from "node:path";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
+import { wordsOfHalf } from "./areas/asks/half-answered.ts";
 import { createLines } from "./areas/lines/live.ts";
 import { webPageOf } from "./web-page.ts";
 import { machineBoxes } from "./machine-boxes.ts";
@@ -246,6 +247,7 @@ export function createClient(options: ClientOptions = {}): T3Client {
     ...createLines(drafts),
     stash: drafts.stash,
     stashDraft: drafts.stashDraft,
+    stashOthers: drafts.stashOthers,
     unstash: drafts.unstash,
     dropStash: async (id) => drafts.dropStash(id),
     draftsOf: (environmentId) => {
@@ -256,7 +258,11 @@ export function createClient(options: ClientOptions = {}): T3Client {
         titles: found.map(
           ({ key, text }) =>
             titles.get(key) ??
-            (text.trim().split("\n", 1)[0]!.slice(0, TITLE_LENGTH).trim() ||
+            ((key.startsWith("form:") ? wordsOfHalf(text) : text)
+              .trim()
+              .split("\n", 1)[0]!
+              .slice(0, TITLE_LENGTH)
+              .trim() ||
               "Files without a text"),
         ),
       };

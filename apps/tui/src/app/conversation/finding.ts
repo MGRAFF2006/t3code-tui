@@ -1,6 +1,7 @@
 /** Finding in the thread: the box becomes the line for the words, and gives everything back afterwards. */
 import { createLine } from "../../ui/blocks/line.ts";
 import { keepChange } from "./box-keys.ts";
+import { leaveFileAnswer } from "./kept.ts";
 import { openHit } from "./hit.ts";
 import { sameFiles } from "./queued-edit.ts";
 import type { ConversationOptions, Desk, Where } from "./types.ts";
@@ -41,7 +42,8 @@ export function createFinding(
       !box.isUnchanged() &&
       (text !== mode.text || !sameFiles(box.files(), mode.files?.own ?? []));
     if (isLost && mode.kind === "queued") desk.handle.leaveEdit(mode.key);
-    box.leave();
+    if (mode?.kind === "answer") leaveFileAnswer(box);
+    else box.leave();
     go(to);
     if (isLost) keepChange(desk, mode, text, line);
   };

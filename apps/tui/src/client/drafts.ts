@@ -39,12 +39,15 @@ export const newThreadDraft = (environmentId: string, projectId: string) =>
   `new:${environmentId}:${projectId}`;
 export const answerDraft = (environmentId: string, requestId: string, questionId: string) =>
   `answer:${environmentId}:${requestId}:${questionId}`;
+/** What was already answered of the requests of a thread, see `areas/asks/half-answered.ts`. */
+export const formDraft = (environmentId: string, threadId: string) =>
+  `form:${environmentId}:${threadId}`;
 /** A line that is no message, see `areas/lines`. The name stands last, so it can be anything. */
 export const lineDraft = (environmentId: string, name: string) => `line:${environmentId}:${name}`;
 const NONE: ReadonlyArray<Attachment> = [];
 
 const environmentOf = (key: string) =>
-  key.replace(/^(?:queued|left|new|answer|line):/u, "").split(":", 1)[0]!;
+  key.replace(/^(?:queued|left|new|answer|line|form):/u, "").split(":", 1)[0]!;
 
 /** Copies of attached files. */
 export interface DraftFiles {
@@ -361,6 +364,35 @@ export function createDrafts(store: Store, files: DraftFiles): Drafts {
         return failure(error instanceof Error && error.message === TAKEN ? TAKEN : NOT_SAVED);
       }
       return { ok: true };
+    },
+    stashOthers: (box, environmentId) => {
+      const key = keyOf.get(box);
+      if (key === undefined) return 0;
+      try {
+        const others = () =>
+          candidates
+            .all(key)
+            .filter((row) => row.client !== client && !ownedByOther(store, row.client));
+        if (others().length === 0) return 0;
+        const moved = transaction(database, () =>
+          others().map((row) => {
+            stash.put({
+              id: crypto.randomUUID(),
+              environmentId,
+              text: String(row.text),
+              attachments: attachmentsOf(row),
+              at: Date.now(),
+            });
+            remove.run(key, String(row.client));
+          }),
+        );
+        store.changed();
+        publishKeys();
+        return moved.length;
+      } catch {
+        // They stay where they are until the next time.
+        return 0;
+      }
     },
     dropStash: (id) => {
       let entry: ReturnType<typeof stash.take>;

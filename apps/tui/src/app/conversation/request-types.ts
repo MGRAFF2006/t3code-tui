@@ -7,6 +7,7 @@ import type { Answer, Attachment, Request } from "../../client/types.ts";
 import type { KeyEvent, TerminalEvent } from "../../term/types.ts";
 import type { Block } from "../../ui/types.ts";
 import type { Dock, PageLine } from "../types.ts";
+import type { KeptAnswers } from "./kept.ts";
 
 export type Approval = Extract<Request, { kind: "approval" }>;
 export type Question = Extract<Request, { kind: "question" }>;
@@ -46,6 +47,8 @@ export interface RequestHost {
     answers: Readonly<Record<string, Answer>>,
   ) => Promise<boolean>;
   readonly dismiss: (request: Question) => Promise<boolean>;
+  /** What was already answered of it, kept until it is sent. */
+  readonly kept: KeptAnswers;
   readonly implement: (plan: PlanReady, where: "here" | "new thread") => Promise<boolean>;
   /** What the edit would change, null when T3 does not know. */
   readonly change: (request: Asked) => Block | "loading" | null;
@@ -88,6 +91,8 @@ export interface RequestHost {
 export interface Requests {
   readonly current: () => Asked | null;
   readonly update: (asked: ReadonlyArray<Asked>) => void;
+  /** Goes on where an ended window stopped, unless something was answered here. */
+  readonly takeOver: () => void;
   /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
   readonly decisionFor: (letter: "y" | "n") => Decision | null;
   readonly answerWith: (letter: "y" | "n") => void;
@@ -111,7 +116,11 @@ export interface Requests {
   readonly takesWords: () => boolean;
   readonly answerInWords: (text: string, files?: ReadonlyArray<Attachment>) => void;
   /** The question on the screen, for the files of its answer. */
-  readonly question: () => { readonly request: Question["id"]; readonly id: string } | null;
+  readonly question: () => {
+    readonly request: Question["id"];
+    readonly id: string;
+    readonly isAnswered: boolean;
+  } | null;
   /** Between several questions, as `1 2` for the hints. */
   readonly steps: () => { readonly at: number; readonly of: number };
   readonly canDismiss: () => boolean;
