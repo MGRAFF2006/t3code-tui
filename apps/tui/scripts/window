@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# window FOLDER [--server BASE_DIR] [--name NAME] [--size COLUMNSxROWS] [PROGRAM [ARG...]]: the terminal client for a try by hand.
+# It starts in a tmux of its own with FOLDER as its home and an empty environment, and knows no server but the one in
+# BASE_DIR (FOLDER/.t3 if none is named). PROGRAM is a built one; without it the source of this checkout runs.
+# The server of the person who works on this machine is refused. An agent's shell names it in T3CODE_HOME, and a client
+# started from there signs in to it by itself.
+set -euo pipefail
+refuse() { echo "window: $*" >&2; exit 2; }
+usage() { sed -n '2,7p' "$0" >&2; exit 2; }
+[[ $# -gt 0 && $1 != -* ]] || usage
+folder=$1; shift
+server= name=t3 size=110x34
+while [[ ${1-} == --* ]]; do
+  [[ $# -ge 2 ]] || usage
+  case $1 in
+    --server) server=$2 ;;
+    --name) name=$2 ;;
+    --size) size=$2 ;;
+    *) usage ;;
+  esac
+  shift 2
+done
+[[ $size =~ ^[0-9]+x[0-9]+$ && $name =~ ^[A-Za-z0-9_-]+$ ]] || usage
+
+# Not from HOME, which may be another one already.
+person=$(realpath -m "$(getent passwd "$(id -u)" | cut -d: -f6)")
+mkdir -p "$folder"
+folder=$(realpath "$folder")
+server=$(realpath -m "${server:-$folder/.t3}")
+[[ $folder != "$person" ]] || refuse "$folder is the home of the person here. Name a folder of your own."
+real=$(realpath -m "$person/.t3")
+[[ $server/ != "$real"/* ]] || refuse "$server belongs to the person here. Start a server of your own."
+for known in "$server/userdata/server-runtime.json" "$folder"/.config/*/connections.json; do
+  if [[ -f $known ]] && grep -Eq ':3773([^0-9]|$)' "$known"; then
+    refuse "$known names port 3773, where the person's own server answers."
+  fi
+done
+
+if [[ $# -gt 0 ]]; then
+  program=$(realpath "$1"); shift
+  [[ -x $program ]] || refuse "$program is no program."
+  command=("$program" "$@")
+  tools=
+else
+  # Not what stands in PATH: with another home a version manager would install a Node of its own.
+  node=$(node -p process.execPath)
+  command=("$node" "$(realpath "$(dirname "$0")/../src/main.ts")")
+  tools=$(dirname "$node"):
+fi
+clean=(env -i "PATH=$tools/usr/local/bin:/usr/bin:/bin" "HOME=$folder" "T3CODE_HOME=$server" "SHELL=/bin/sh"
+  "XDG_CONFIG_HOME=$folder/.config" "XDG_CACHE_HOME=$folder/.cache" "XDG_STATE_HOME=$folder/.local/state"
+  "LANG=${LANG:-C.UTF-8}" "TZ=${TZ:-Europe/Berlin}" "TERM=xterm-256color")
+socket=window-$name
+printf -v line '%q ' exec "${clean[@]}" "${command[@]}"
+"${clean[@]}" tmux -L "$socket" -f /dev/null new-session -d -s "$name" -x "${size%x*}" -y "${size#*x}" -c "$folder" "$line"
+"${clean[@]}" tmux -L "$socket" set -t "$name" status off
+echo "tmux -L $socket send-keys -t $name ...     presses keys"
+echo "tmux -L $socket capture-pane -p -t $name   shows the screen"
+echo "tmux -L $socket kill-server             ends it"

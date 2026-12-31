@@ -26,6 +26,10 @@ host name `tuibox`.
   A failure says what the page of the machine, the https in front of T3 and T3's log know. It needs Bun 1.5: `/usr/local/bin/bun`
   on the critic box is 1.3, where no WebSocket gets through the script's https, so put `~/.bun/bin` in front of PATH there.
   On 2026-12-30 two releases could not connect a machine with Tailscale, because every try had been without one.
+- **A try by hand starts with `apps/tui/scripts/window FOLDER [PROGRAM]` and with nothing else.** It opens the client in a tmux of
+  its own, with FOLDER as its home, an empty environment and only the server in `FOLDER/.t3` (or `--server BASE_DIR`), and
+  prints how to press keys, read the screen and end it. It refuses `~/.t3` and port 3773. An agent's shell carries
+  `T3CODE_HOME=~/.t3`, and tmux hands that on: on 2026-12-31 a test window signed in to Mathis's own server that way.
 - Commit with `~/.cache/tui-box/gc --no-verify -m "..." -- <only your own paths>`. It sets the author without touching Git
   config. Never `git add -A`, never stash, never push; the lead pushes.
 - Start scripts by their full path, never through a wildcard, and only from your own scratchpad. `/tmp/claude-1000` holds the
