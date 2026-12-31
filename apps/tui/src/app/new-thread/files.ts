@@ -1,5 +1,4 @@
 /** Files for the message that starts a thread. They lie in the draft of the project, on this computer, and its machine gets them. */
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { Attachment, Draft, Project } from "../../client/types.ts";
 import { type LineState, lineText } from "../../ui/blocks/line.ts";
 import { type Document, EMPTY, fromText, join, ofPiece } from "../../ui/editor/document.ts";
@@ -17,6 +16,7 @@ import {
 import { createFileWatch, fileWords } from "../conversation/pasted-files.ts";
 import type { FileDesk } from "../conversation/types.ts";
 import type { App, Status } from "../types.ts";
+import { asideOf, placeOf } from "./kept.ts";
 
 const STARTING = "The last one is still starting. Attach it once that is done.";
 const NO_PROJECT = "Choose a project first, with ^O. Its machine gets the file.";
@@ -38,9 +38,6 @@ export interface NewFiles extends Pick<DraftFiles, "textRead" | "show" | "change
   readonly close: () => void;
 }
 
-/** Where files wait for the length of a start. It is a draft too, so that a crash does not lose them. */
-const asideOf = (app: App, { environmentId, id }: Project): Draft =>
-  app.client.newDraft(environmentId, `${id}:aside` as ProjectId);
 const idsOf = (files: ReadonlyArray<Attachment>): ReadonlySet<string> =>
   new Set(files.map(({ id }) => id));
 
@@ -106,13 +103,13 @@ export function createNewFiles(
     stops = [];
   };
   const giveBack = (to: Draft, from: Project) => {
-    const aside = asideOf(app, from);
+    const aside = asideOf(app, placeOf(from));
     to.takeFiles(aside, idsOf(aside.attachments.get()));
   };
   const settle = () => {
     if (draft === null || at === null) return;
     const there = filesInText(line());
-    asideOf(app, at).takeFiles(draft, new Set([...waited].filter((id) => !there.has(id))));
+    asideOf(app, placeOf(at)).takeFiles(draft, new Set([...waited].filter((id) => !there.has(id))));
     files.dropRemoved();
   };
   return {

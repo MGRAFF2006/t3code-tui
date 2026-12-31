@@ -93,6 +93,7 @@ export interface LiveClient extends Omit<
   | "newDraft"
   | "copyFiles"
   | "takeBackStarts"
+  | "newDrafts"
   | "open"
   | "startThread"
   | "terminal"

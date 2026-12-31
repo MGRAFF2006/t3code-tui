@@ -1,14 +1,13 @@
 /** A new thread that is written before any project is known, such as in the first second after the very first start. */
 import { isLooking } from "../connect/looking.ts";
+import { halfWritten, NOWHERE } from "../half-written.ts";
 import type { App } from "../types.ts";
 
 const NAME = "new-thread-unplaced";
 
-export const keepUnplaced = (app: App, text: string): void => {
-  const problem = app.kept.write(NAME, text.trim() === "" ? null : text);
-  if (problem !== null) app.fail(problem);
-};
-export const unplaced = (app: App): string => app.kept.read(NAME) ?? "";
+export const keepUnplaced = (app: App, text: string): void =>
+  halfWritten(app, NOWHERE, NAME).set(text.trim() === "" ? "" : text);
+export const unplaced = (app: App): string => halfWritten(app, NOWHERE, NAME).get();
 
 /** A project can still turn up by itself. */
 export function isFinding(app: App): boolean {

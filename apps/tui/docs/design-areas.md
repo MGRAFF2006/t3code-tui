@@ -126,8 +126,11 @@ next match. `^K` also has recent searches. Order and results are those of the de
 matches it says what was not searched: messages of agents and scripts, which T3 leaves out, and those of a machine that is away. `^F` finds in the page you
 are on.
 
-**New thread.** `^N` shows the box and four values: project, workspace, model, permissions, taken from the open
-thread. A new thread never starts with more access than shown. `^O` changes any of them in one pick, `^N` `^O` `judo`
+**New thread.** `^N` shows the box and four values: project, workspace, model, permissions. Project and model come from
+the open thread. **Permissions never do:** they are those the project is set to on its machine, as in T3's other clients.
+What somebody chose by hand holds for that project and this one thread. When T3 chooses the machine, the narrower of what
+was shown and what that machine is set to holds. Text of another window for the same project is under `^S` "take back",
+as in a thread. `^O` changes any of them in one pick, `^N` `^O` `judo`
 Enter. Workspace: current checkout, new worktree from a branch, an existing worktree, no project. Enter starts and
 opens it, `^S` starts it and leaves you an empty box for the next. Setup of a worktree is a tool group in the new
 conversation; its failure shows the last lines and offers `^R`. What you type while it starts goes into its box. Add

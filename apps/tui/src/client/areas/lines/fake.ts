@@ -17,6 +17,12 @@ export function fakeLines(make: () => Draft): LineArea {
       }
       return box;
     },
+    takeLines: (environmentId, name) => {
+      const box = boxes.get(`${environmentId}:${name}`);
+      const text = box?.get() ?? "";
+      box?.set("");
+      return text === "" ? [] : [text];
+    },
     lineDrafts: (environmentId, start) => {
       const before = `${environmentId}:`;
       let lines: ReadonlyArray<HalfLine> = [];

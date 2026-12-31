@@ -685,6 +685,14 @@ export interface T3Client
   ): Signal<NewThreadDefaults | null>;
   /** The box for a new thread in this project. `startThread` takes its attachments when the text is the draft's. */
   newDraft(environmentId: EnvironmentId, projectId: ProjectId): Draft;
+  /** Those that hold something, the newest first. `isElsewhere`: in another window that still runs. */
+  newDrafts(): ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly projectId: ProjectId;
+    readonly text: string;
+    readonly files: number;
+    readonly isElsewhere: boolean;
+  }>;
   /** The same files once more, for a second message. */
   copyFiles(files: ReadonlyArray<Attachment>): ReadonlyArray<Attachment>;
   /**

@@ -1,5 +1,6 @@
 /** What becomes of a start that T3 refused, and of the models one message went to. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { NOWHERE } from "../half-written.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -65,16 +66,19 @@ describe("a refused start", () => {
   it("is on the page once after an end at any point of the way back", async () => {
     const first = createTestApp({ size: [100, 34] });
     await first.play("<ctrl+n>Fix it");
-    const name = "starting-thread";
-    const written = vi.spyOn(first.file.kept, "write");
+    const flight = first.client.lineDraft(NOWHERE, "starting-thread");
     first.client.fake.refuseStart(REASON);
+    first.client.fake.latency(500);
     await first.play("<enter>");
+    const sent = flight.get();
+    expect(sent).toContain("Fix it");
     await wait(first);
+    expect(flight.get()).toBe("");
     first.app.stop();
-    const flight = written.mock.calls.findLast(([to, text]) => to === name && text !== null)![1];
-    // The file of the message on its way is the last thing that goes.
+    first.client.fake.latency(0);
+    // What is noted of the message on its way is the last thing that goes.
     for (const isThere of [false, true]) {
-      if (isThere) first.file.kept.write(name, flight);
+      if (isThere) flight.set(sent);
       const next = createTestApp({
         client: { ...first.client },
         file: first.file,

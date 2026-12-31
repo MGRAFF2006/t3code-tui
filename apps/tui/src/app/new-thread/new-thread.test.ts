@@ -5,7 +5,7 @@ import { createSignal } from "../../client/signal.ts";
 import { connectAtStart, firstThread } from "../connect/start.ts";
 import { loadPieces } from "../conversation/pieces.ts";
 import { createTestApp } from "../testing.ts";
-import { keepBegun } from "./kept.ts";
+import { putBack } from "./kept.ts";
 
 const started = (test: ReturnType<typeof createTestApp>) => {
   const ref = test.app.page().thread?.();
@@ -20,7 +20,7 @@ it("brings back the text of a new thread with every choice, and starts with exac
   await first.play("<ctrl+q>");
   first.app.stop();
 
-  const test = createTestApp({ file: first.file });
+  const test = createTestApp({ client: first.client, file: first.file });
   await test.play("<ctrl+n>");
   const text = test.screen.text();
   expect(text).toContain("❯ Fix it");
@@ -42,16 +42,20 @@ it("brings back the text of a new thread with every choice, and starts with exac
 it("does not start with another model or a wider permission when what was chosen is gone", async () => {
   const test = createTestApp();
   const project = test.app.overview().projects[0]!;
-  keepBegun(test.app, {
-    environmentId: project.environmentId,
-    projectId: project.id,
-    text: "Fix it",
-    model: { ...test.app.overview().threads[0]!.model, model: "claude-opus-4" },
-    several: [],
-    permissions: "auto",
-    mode: "default",
-    workspace: null,
-  });
+  putBack(
+    test.app,
+    {
+      environmentId: project.environmentId,
+      projectId: project.id,
+      text: "Fix it",
+      model: { ...test.app.overview().threads[0]!.model, model: "claude-opus-4" },
+      several: [],
+      permissions: "auto",
+      mode: "default",
+      workspace: null,
+    },
+    "Fix it",
+  );
   await test.play("<ctrl+n>");
   expect(test.screen.text()).toMatch(/Model +claude-opus-4 +is not there any more/u);
   await test.play("<enter>");
@@ -60,6 +64,16 @@ it("does not start with another model or a wider permission when what was chosen
   expect(test.screen.text()).toContain("Auto-accept edits");
   await test.play("<enter>");
   expect(started(test).runtimeMode).toBe("auto-accept-edits");
+});
+
+it("keeps text and choices when the project it is in is chosen again", async () => {
+  const test = createTestApp({ size: [110, 34] });
+  await test.play("<ctrl+n>Fix the timer", "<ctrl+o>full access<enter>");
+  const title = /Project +(\S+)/u.exec(test.screen.text())![1]!;
+  const machine = / on (\S+?),/u.exec(test.screen.text())?.[1] ?? "";
+  await test.play(`<ctrl+o>project ${title} ${machine}<enter>`);
+  expect(test.screen.text()).toContain("❯ Fix the timer");
+  expect(test.screen.text()).toMatch(/Permissions +Full access/u);
 });
 
 it("says what the project's permission is", async () => {

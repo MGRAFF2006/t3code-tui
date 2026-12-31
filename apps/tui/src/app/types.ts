@@ -4,7 +4,6 @@
  */
 import type { Capabilities, TerminalEvent } from "../term/types.ts";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { Hint, Title } from "../ui/blocks/bars.ts";
 import type { LineState } from "../ui/blocks/line.ts";
 import type { SheetRow } from "../ui/blocks/sheet.ts";
@@ -173,10 +172,9 @@ export interface Page {
   readonly options?: () => OptionSource | null;
   /** Where what somebody says is written. */
   readonly dictation?: () => Dictation | null;
-  /** What a new thread takes over from this page. */
+  /** What a new thread takes over from this page. Never a permission: that is the project's own. */
   readonly carries?: () => {
     readonly model: ModelSelection;
-    readonly runtimeMode?: RuntimeMode;
   } | null;
   /** A project that was just added, for a page that waits for one. */
   readonly takesProject?: (project: Project) => void;

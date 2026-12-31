@@ -102,6 +102,9 @@ export const newThreadActions = (folder: () => string | null): ReadonlyArray<Act
     where: ["new-thread"],
     hint: "start, next one",
     help: "start, then write another",
+    // In an empty box the key brings back what was put aside, as in a thread.
+    when: (app) =>
+      newPage(app)?.stashBox()?.isEmpty() !== true || app.client.stash.get().length === 0,
     run: (app) => newPage(app)?.startAnother(),
   },
   {

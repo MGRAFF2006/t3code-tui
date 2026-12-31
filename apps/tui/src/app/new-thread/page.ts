@@ -28,31 +28,30 @@ import type { App, OptionGroup, Page } from "../types.ts";
 import { earlyCommand } from "../conversation/commands.ts";
 import { loadPieces, withPieces } from "../conversation/pieces.ts";
 import { TAB_WRITES } from "../conversation/status.ts";
+import { OTHER_DRAFT, type StashBox } from "../conversation/stash.ts";
 import type { FileDesk } from "../conversation/types.ts";
 import { whenLooked } from "../connect/looking.ts";
 import { cloningOf } from "../projects/clones.ts";
 import { createNewFiles } from "./files.ts";
+import { endFlight, handOver, keepFlight, onlyFirst, recoverFlights } from "./flight.ts";
 import {
-  endFlight,
+  asideOf,
+  type Begun,
+  type Choices,
+  choicesFor,
   type Flight,
   flightOf,
-  onlyFirst,
-  handOver,
-  keepFlight,
-  putBack,
-  recoverFlight,
-  together,
-} from "./flight.ts";
-import {
-  type Begun,
-  begunFor,
-  forgetBegun,
+  forgetChoices,
   isReturning,
-  keepBegun,
+  isSamePlace,
+  keepChoices,
   lastBegun,
   lastText,
   noteLeft,
   notWider,
+  placeOf,
+  putBack,
+  together,
 } from "./kept.ts";
 import { launch } from "./launch.ts";
 import { createNamed } from "./named.ts";
@@ -72,6 +71,10 @@ export interface NewThreadPage extends Page {
   readonly fileDesk: FileDesk;
   readonly startAnother: () => void;
   readonly chooseSeveral: () => void;
+  /** What a link to this text can say about it. */
+  readonly about: () => Pick<Begun, "environmentId" | "projectId" | "model"> | null;
+  /** For what was put aside: the box, and what shows what is in it then. */
+  readonly stashBox: () => StashBox | null;
   /** A start that was left alone failed, and its text comes back before what stands here. */
   readonly takeBack: (sent: Begun, text: string) => void;
 }
@@ -94,7 +97,7 @@ export function createNewThread(
     readonly leadOn?: () => void;
   },
 ): NewThreadPage {
-  recoverFlight(app);
+  recoverFlights(app);
   const carried = app.page().carries?.() ?? null;
   const cameFrom = app.openKey();
   const from = options.project
@@ -105,8 +108,8 @@ export function createNewThread(
   let project: Project | null = from?.project ?? null;
   let why = from?.why ?? "";
   let model: ModelSelection | null = carried?.model ?? app.target()?.model ?? null;
-  /** null: as the project is set. */
-  let permissions: RuntimeMode | null = carried?.runtimeMode ?? null;
+  /** Chosen here by hand, for this project alone. null: as the project is set, wherever somebody comes from. */
+  let permissions: RuntimeMode | null = null;
   let mode: ProviderInteractionMode = "default";
   /** null: as the project is set. */
   let chosen: Workspace | null = null;
@@ -119,6 +122,9 @@ export function createNewThread(
   let line: LineState = createLine({ multiline: true });
   /** One message for all of these, if there are any. */
   let several: ReadonlyArray<ModelSelection> = [];
+  /** What was chosen by hand on this page, by project, for whoever goes there and back. */
+  const chosenIn = new Map<string, Pick<Choices, "permissions" | "workspace">>();
+  const nameOf = ({ environmentId, id }: Project) => `${environmentId}:${id}`;
   /** The model was chosen here or comes back with a text, so another one must not take its place unasked. */
   let isWanted = false;
   /** The person named the machine, so T3 chooses none. */
@@ -139,38 +145,40 @@ export function createNewThread(
     const at = lastBegun(app);
     const last = lastText(app);
     const text = last?.text ?? "";
-    const isHere = at?.environmentId === project?.environmentId && at?.id === project?.id;
+    const isHere = at !== null && project !== null && nameOf(at) === nameOf(project);
     elsewhere = at === null || isHere ? null : { text, files: last?.files ?? 0, project: at };
   };
 
-  const begunHere = (from: Project, text: string): Begun => ({
-    environmentId: from.environmentId,
-    projectId: from.id,
-    text,
-    files: files.count(),
-    model,
+  const choicesHere = (): Choices => ({
+    // One that this machine does not have was not chosen for it.
+    model: isWanted || choiceFor(choices(), model) !== null ? model : null,
     several,
     permissions,
     mode,
     workspace: chosen,
   });
+  const begunHere = (from: Project, text: string): Begun => ({
+    ...placeOf(from),
+    ...choicesHere(),
+    text,
+    files: files.count(),
+  });
   const save = () => {
     stopSaving?.();
     stopSaving = null;
-    if (!project) {
-      keepUnplaced(app, lineText(line));
-      return;
-    }
-    if (flight) {
-      keepFlight(app, flight);
-      return;
-    }
     const typed = lineText(line);
-    const text = typed.includes(waited) ? typed : together(waited, typed);
-    if (text !== "" || touched || files.count() > 0) keepBegun(app, begunHere(project, text));
-    else if (begunFor(app, project)) forgetBegun(app, project);
+    if (!project) {
+      keepUnplaced(app, typed);
+      return;
+    }
+    const place = placeOf(project);
+    asideOf(app, place).set(typed.includes(waited) ? "" : waited);
+    if (flight) keepFlight(app, flight);
+    else if (typed !== "" || touched || files.count() > 0)
+      keepChoices(app, place, { ...choicesHere(), text: typed });
+    else forgetChoices(app, place);
   };
-  /** The client's copy is what a message on its way was sent from, and it is only taken away with that message. */
+  /** A message on its way was sent from the client's copy, which is only taken away with that message. */
   const toDraft = (text: string) => {
     if (!flightOf(app)) draft?.set(text);
   };
@@ -205,22 +213,45 @@ export function createNewThread(
   };
 
   const useProject = (next: Project, note: string) => {
+    // The project it is in already, chosen again: everything stays as it is.
+    if (project !== null && isSamePlace(placeOf(project), placeOf(next))) {
+      project = next;
+      why = note;
+      app.redraw();
+      return;
+    }
     const wasNone = project === null;
     const typed = lineText(line);
     const moved = project !== next && (typed !== "" || files.count() > 0) ? project : null;
+    if (project !== null && project !== next)
+      chosenIn.set(nameOf(project), { permissions, workspace: chosen });
+    const before = moved === null ? null : { ...choicesHere(), left: draft };
+    toDraft("");
     project = next;
     why = note;
-    toDraft("");
     draft = app.client.newDraft(next.environmentId, next.id);
+    draft.takeOver();
+    const aside = asideOf(app, placeOf(next));
+    aside.takeOver();
+    // What another window of this person left for the same project does not get lost, and is not mixed in either.
+    const others = [draft, aside].reduce(
+      (sum, box) =>
+        box.get() === "" && box.attachments.get().length === 0
+          ? sum
+          : sum + app.client.stashOthers(box, next.environmentId),
+      0,
+    );
+    if (others > 0) app.say(OTHER_DRAFT, true);
+    const kept = flightOf(app) ? "" : together(aside.get(), draft.get());
     files.use(draft, moved !== null);
-    chosen = null;
-    const begun = moved ? null : begunFor(app, next);
-    if (begun) {
-      ({ model, several, permissions, mode, workspace: chosen } = begun);
+    const begun = choicesFor(app, placeOf(next), kept);
+    ({ permissions, workspace: chosen } = chosenIn.get(nameOf(next)) ??
+      begun ?? { permissions: null, workspace: null });
+    if (begun && !moved) {
+      ({ model, several, mode } = begun);
       isWanted = model !== null;
       touched = true;
     }
-    const kept = begun?.text ?? (flightOf(app) ? "" : draft.get());
     if (wasNone) {
       // Written before there was a project. The cursor stays where somebody types.
       const early = typed === "" ? unplaced(app) : typed;
@@ -232,22 +263,23 @@ export function createNewThread(
     else {
       // The text goes along, and what waits there already must not be written over.
       const left = typed.includes(waited) ? "" : waited;
-      const staying = app.client.newDraft(moved.environmentId, moved.id).attachments.get().length;
-      if (left === "" && staying === 0) forgetBegun(app, moved);
-      else keepBegun(app, { ...begunHere(moved, left), files: staying });
-      waited = begunFor(app, next)?.text.trim() ?? "";
+      asideOf(app, placeOf(moved)).set("");
+      if (!flightOf(app)) before?.left?.set(left);
+      const isLeft = left !== "" || (before?.left?.attachments.get().length ?? 0) > 0;
+      if (before && isLeft) keepChoices(app, placeOf(moved), { ...before, text: left });
+      else forgetChoices(app, placeOf(moved));
+      waited = kept.trim();
       const waitedFiles = files.waiting();
       if (waited !== "" || waitedFiles.text !== "") {
-        const before = waited === "" ? waitedFiles : join(waitedFiles, withPieces(`${waited}\n`));
-        const both = insert(place(line, 0), before);
+        const front = waited === "" ? waitedFiles : join(waitedFiles, withPieces(`${waited}\n`));
+        const both = insert(place(line, 0), front);
         line = place(both, both.document.text.length);
         app.say("What you wrote here before stands above it. ^Z parts them.");
       }
     }
     toDraft(lineText(line));
-    if (moved) {
-      save();
-    }
+    if (moved) save();
+    else if (!flightOf(app)) aside.set("");
     lookElsewhere();
     branches = [];
     isRepository = true;
@@ -274,9 +306,9 @@ export function createNewThread(
   let begunHereBefore = false;
   if (project) {
     const first = project;
-    begunHereBefore = begunFor(app, first) !== null;
     project = null;
     useProject(first, why);
+    begunHereBefore = touched;
   }
   chosen = options.workspace ?? (begunHereBefore ? chosen : (from?.workspace ?? chosen));
 
@@ -346,6 +378,8 @@ export function createNewThread(
   /** T3 looks for the machine once it starts. */
   const movesOn = (at: Project, place: Workspace) =>
     !isMachineNamed &&
+    // A permission chosen by hand is for this machine.
+    permissions === null &&
     several.length < 2 &&
     canMove(app, at, place, draft?.attachments.get().length ?? 0);
 
@@ -386,7 +420,7 @@ export function createNewThread(
     again: () => void,
   ) => {
     flight = null;
-    const isIts = project?.environmentId === sent.environmentId && project.id === sent.projectId;
+    const isIts = project !== null && isSamePlace(placeOf(project), sent);
     // Two different messages do not run into each other. The one that was sent waits in the list then.
     const isFree = !isClosed && isIts && typed.trim() === "" && files.count() === 0;
     if (listed.length > 0 && !app.client.takeBackStarts(listed, isFree ? sent : null)) {
@@ -404,8 +438,6 @@ export function createNewThread(
       return;
     }
     const text = together(sent.text, typed);
-    // Until the page has it again it stands on the disk, whatever ends the program.
-    if (!isClosed && isIts) keepBegun(app, { ...sent, text });
     const open = app.page();
     if (isClosed && open.key !== "new-thread") putBack(app, sent, text);
     endFlight(app);
@@ -512,7 +544,8 @@ export function createNewThread(
         return typed();
       },
     };
-    forgetBegun(app, from);
+    forgetChoices(app, placeOf(from));
+    asideOf(app, placeOf(from)).set(waited);
     keepFlight(app, flight);
     const [only] = chosenModels;
     launch(app, {
@@ -542,12 +575,15 @@ export function createNewThread(
           if (isClosed) putBack(app, onlyFirst(sent), since);
           else {
             toDraft(since);
+            // Kept with another text, but not for a thread nobody has begun yet.
+            touched = false;
             save();
           }
         } else {
           handOver(app, ref!, since);
           line = clearedLine(line);
           touched = false;
+          permissions = null;
           toDraft("");
           save();
         }
@@ -616,7 +652,7 @@ export function createNewThread(
 
   const page: NewThreadPage = {
     takeBack: (sent, text) => {
-      if (project?.environmentId !== sent.environmentId || project.id !== sent.projectId) {
+      if (project === null || !isSamePlace(placeOf(project), sent)) {
         putBack(app, sent, text);
         return;
       }
@@ -625,6 +661,19 @@ export function createNewThread(
       save();
     },
     startAnother: () => start(true),
+    about: () => project && { ...placeOf(project), model: choicesHere().model },
+    stashBox: () =>
+      draft &&
+      project && {
+        draft,
+        environmentId: project.environmentId,
+        isEmpty: () => lineText(line) === "" && files.count() === 0 && !flightOf(app),
+        show: () => {
+          showText(draft?.get() ?? "");
+          save();
+          app.redraw();
+        },
+      },
     chooseSeveral: () =>
       pickModels(app, {
         models: choices,
@@ -666,6 +715,7 @@ export function createNewThread(
             "box.newLine",
             "app.options",
             "page.back",
+            "box.stash",
             "new.another",
             "app.quit",
           ],

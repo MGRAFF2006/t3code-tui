@@ -1,9 +1,9 @@
 /** Sends what starts one thread or several, where T3 or the person wants them. */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ThreadRef } from "../../client/types.ts";
 import type { App } from "../types.ts";
-import type { Flight } from "./flight.ts";
-import type { Begun } from "./kept.ts";
+import type { Begun, Flight } from "./kept.ts";
 import { withLayout } from "./layout.ts";
 import { placed, type Spot } from "./placement.ts";
 
@@ -51,7 +51,7 @@ export function launch(
   };
   const box = client.newDraft(environmentId, projectId);
   const files = box.attachments.get();
-  const send = async (at: Spot, failed: typeof start.failed) => {
+  const send = async (at: Spot, allowed: RuntimeMode | null, failed: typeof start.failed) => {
     const all = await app.busy(
       count === 1 ? "Starting" : `Starting ${count} threads`,
       Promise.all(
@@ -60,6 +60,7 @@ export function launch(
             .startThread({
               ...input,
               ...at,
+              ...(allowed !== null && { runtimeMode: allowed }),
               ...(index > 0 && files.length > 0 && { attachments: client.copyFiles(files) }),
             })
             .then(join),
@@ -73,7 +74,8 @@ export function launch(
     if (started.length === 0) failed(typed(), reason, listed);
     else start.started(started, typed(), reason);
   };
-  const begin = (at: Spot) => {
+  /** `allowed`: what holds on the machine it goes to. null: what stands in the input. */
+  const begin = (at: Spot, allowed: RuntimeMode | null) => {
     const isMoved = at.environmentId !== environmentId;
     const flight = start.flight();
     if (isMoved && flight) {
@@ -94,14 +96,17 @@ export function launch(
         app,
         at.environmentId,
         at.projectId,
-        () => void send(at, failed),
+        () => void send(at, allowed, failed),
         () => failed(typed(), null, []),
         isHere,
       );
-    else void send(at, failed);
+    else void send(at, allowed, failed);
     app.redraw();
   };
   const here = { environmentId, projectId };
-  if (start.place) void placed(app, here, start.place.for).then(begin);
-  else begin(here);
+  if (start.place)
+    void placed(app, here, start.place.for, inputs[0]?.runtimeMode ?? null).then(
+      ({ allowed, ...at }) => begin(at, allowed),
+    );
+  else begin(here, null);
 }

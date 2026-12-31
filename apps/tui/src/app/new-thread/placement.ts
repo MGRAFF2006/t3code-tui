@@ -1,10 +1,12 @@
 /** On which machine a new thread starts when nobody said so. T3 chooses, once that is switched on. */
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { PlacementWeight } from "../../client/areas/placement/types.ts";
 import type { Workspace } from "../../client/areas/projects/types.ts";
 import type { Project } from "../../client/types.ts";
 import { SYMBOLS } from "../../ui/icons.ts";
 import type { App, PickRow } from "../types.ts";
+import { narrower } from "./kept.ts";
 
 /** A project on one machine. */
 export type Spot = Pick<Project, "environmentId"> & { readonly projectId: Project["id"] };
@@ -33,15 +35,45 @@ export const canMove = (app: App, project: Project, place: Workspace, files: num
  * Where it starts: the given place, or the same project on a machine with more room. A machine where something else was
  * begun for this project keeps that, because the client sends what stands there.
  */
-export async function placed(app: App, here: Spot, model: ModelSelection | null): Promise<Spot> {
+export async function placed(
+  app: App,
+  here: Spot,
+  model: ModelSelection | null,
+  /** What stands on the page, for where it was written. */
+  allowed: RuntimeMode | null,
+): Promise<Spot & { readonly allowed: RuntimeMode | null }> {
+  const stays = { ...here, allowed };
   const found = await app.busy(
     "Looking for the machine with the most room",
     app.client.placeThread(here, model),
   );
-  if (found === null || found.environmentId === here.environmentId) return here;
+  if (found === null || found.environmentId === here.environmentId) return stays;
   const waiting = app.client.newDraft(found.environmentId, found.projectId);
-  return waiting.get() === "" && waiting.attachments.get().length === 0 ? found : here;
+  if (waiting.get() !== "" || waiting.attachments.get().length > 0) return stays;
+  // Neither more than somebody has read on the page, nor more than that machine gives by itself.
+  const own = await settingOf(app, found);
+  if (own === null) return stays;
+  return { ...found, allowed: allowed === null ? own : narrower(own, allowed) };
 }
+
+const SETTINGS_MS = 5_000;
+/** The permission a new thread has there when nobody chooses one. null: that machine did not say it in time. */
+const settingOf = (app: App, at: Spot): Promise<RuntimeMode | null> =>
+  new Promise((resolve) => {
+    const defaults = app.client.newThreadDefaults(at.environmentId, at.projectId);
+    const look = () => {
+      const known = defaults.get();
+      if (known !== null) end(known.runtimeMode);
+    };
+    const end = (mode: RuntimeMode | null) => {
+      stop();
+      cancel();
+      resolve(mode);
+    };
+    const stop = defaults.subscribe(look);
+    const cancel = app.clock.later(SETTINGS_MS, () => end(null));
+    look();
+  });
 
 export function openPlacement(app: App): void {
   const { placement } = app.client;

@@ -3,7 +3,7 @@ import type { PromptLink } from "../../client/areas/prompts/types.ts";
 import type { Workspace } from "../../client/areas/projects/types.ts";
 import type { Project } from "../../client/types.ts";
 import { count } from "../format.ts";
-import { begunFor, keepBegun } from "../new-thread/kept.ts";
+import { choicesFor, keepChoices, placeOf } from "../new-thread/kept.ts";
 import { createNewThread } from "../new-thread/page.ts";
 import { scratchProject } from "../new-thread/project.ts";
 import { whenListed } from "../projects/add.ts";
@@ -33,11 +33,14 @@ function tell(app: App, { hidden, note }: PromptLink): void {
 function write(app: App, project: Project, link: PromptLink, workspace: Workspace | null): void {
   // It keeps what is typed when it goes.
   if (app.page().key === "new-thread") app.leave(app.page());
-  const before = begunFor(app, project);
-  keepBegun(app, {
-    environmentId: project.environmentId,
-    projectId: project.id,
-    text: together(before?.text ?? "", link.text),
+  const place = placeOf(project);
+  const draft = app.client.newDraft(project.environmentId, project.id);
+  draft.takeOver();
+  const before = choicesFor(app, place, draft.get());
+  const text = together(draft.get(), link.text);
+  draft.set(text);
+  keepChoices(app, place, {
+    text,
     model: link.model ?? before?.model ?? null,
     several: [],
     // A link never asks for more than the person has set.

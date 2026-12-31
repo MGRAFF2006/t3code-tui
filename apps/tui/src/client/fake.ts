@@ -476,7 +476,13 @@ export function createFakeClient(
     });
   const newDraft: FakeClient["newDraft"] = (environmentId, projectId) => {
     const key = `${environmentId}:${projectId}`;
-    const draft = newDrafts.get(key) ?? createFakeDraft(() => {}, simulation);
+    const draft: FakeDraft =
+      newDrafts.get(key) ??
+      createFakeDraft(() => {
+        // The one that changed last stands last.
+        newDrafts.delete(key);
+        newDrafts.set(key, draft);
+      }, simulation);
     newDrafts.set(key, draft);
     return draft;
   };
@@ -814,6 +820,22 @@ export function createFakeClient(
     }),
     overview,
     newDraft,
+    newDrafts: () =>
+      [...newDrafts].toReversed().flatMap(([key, draft]) => {
+        const [environmentId, ...project] = key.split(":");
+        const files = draft.attachments.get().length;
+        return draft.get() === "" && files === 0
+          ? []
+          : [
+              {
+                environmentId: EnvironmentId.make(environmentId!),
+                projectId: project.join(":") as ProjectId,
+                text: draft.get(),
+                files,
+                isElsewhere: false,
+              },
+            ];
+      }),
     copyFiles: fakeCopies,
     open: (ref) => {
       const key = `${ref.environmentId}:${ref.threadId}`;

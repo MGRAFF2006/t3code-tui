@@ -46,13 +46,12 @@ import { toDraft, withSpoken } from "../voice/spoken.ts";
 import { createRunning, lastTurn } from "./running.ts";
 import { createMachine } from "./machine.ts";
 import { createTurnChanges } from "./turn-changes.ts";
+import { OTHER_DRAFT } from "./stash.ts";
 import { createVisits } from "./visits.ts";
 
 const OPENING_MS = 2_000;
 /** Words typed at a request end with Enter, and whoever typed them may not have seen where they went. */
 const MOVED_MS = 1_000;
-const OTHER_DRAFT =
-  "Another window left a draft here too. It is put aside, ^S in an empty box brings it back.";
 export const createConversation: CreateConversation = (app, ref, options) => {
   const { client, clock } = app;
   const handle = client.open(ref);
@@ -560,8 +559,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
     stop: running.stop,
     goOn: running.goOn,
     carries: () => {
-      const { model, runtimeMode } = handle.get().settings;
-      return model.model === "" ? null : { model, runtimeMode };
+      const { model } = handle.get().settings;
+      return model.model === "" ? null : { model };
     },
     options: () => threadOptions(app, handle, ref),
     close: () => {

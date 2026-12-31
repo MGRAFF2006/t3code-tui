@@ -2,7 +2,7 @@
 import type { PromptArea } from "../../client/areas/prompts/types.ts";
 import { lineText } from "../../ui/blocks/line.ts";
 import { conversationOf } from "../conversation/types.ts";
-import { readBegun } from "../new-thread/kept.ts";
+import type { NewThreadPage } from "../new-thread/page.ts";
 import type { Action, App } from "../types.ts";
 import { isPromptLink, openPromptLink } from "./open.ts";
 
@@ -28,8 +28,7 @@ function aboutHere(app: App): About {
     const { model } = page.desk.handle.get().settings;
     return row && { environmentId: row.ref.environmentId, projectId: row.projectId, model };
   }
-  const [begun] = readBegun(app);
-  return begun ? { ...begun, model: begun.model } : null;
+  return (app.page() as Partial<NewThreadPage>).about?.() ?? null;
 }
 
 async function copy(app: App, about: About): Promise<void> {

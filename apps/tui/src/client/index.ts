@@ -4,7 +4,7 @@
  */
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/crypto-random-uuid -- runs before the Effect runtime exists
 import * as NodePath from "node:path";
-import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { messageFrom, openThread, passedOn, storedAnswer, watchedAreas } from "./boxes.ts";
 import { createDrafts, newThreadDraft } from "./drafts.ts";
 import { wordsOfHalf } from "./areas/asks/half-answered.ts";
@@ -235,6 +235,15 @@ export function createClient(options: ClientOptions = {}): T3Client {
       );
     },
     newDraft: (environmentId, projectId) => drafts.open(newThreadDraft(environmentId, projectId)),
+    newDrafts: () =>
+      drafts.ofNewThreads().map(({ key, ...draft }) => {
+        const [, environmentId, ...project] = key.split(":");
+        return {
+          ...draft,
+          environmentId: environmentId as EnvironmentId,
+          projectId: project.join(":") as ProjectId,
+        };
+      }),
     copyFiles: copyFiles(folders.state),
     startThread: (input) => {
       const { environmentId, projectId, text } = input;

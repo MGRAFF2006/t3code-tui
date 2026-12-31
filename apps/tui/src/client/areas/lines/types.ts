@@ -10,6 +10,8 @@ export interface HalfLine {
 export interface LineArea {
   /** `name` says where the line belongs, as `rename:<thread>`. The text is only what the person typed, never a secret. */
   lineDraft(environmentId: EnvironmentId, name: string): Draft;
+  /** What was left under this name, here and by ended windows, the newest first. It is gone from there afterwards. */
+  takeLines(environmentId: EnvironmentId, name: string): ReadonlyArray<string>;
   /** Those whose name begins so, by name, also what an ended window left. Never those of one that still runs. */
   lineDrafts(environmentId: EnvironmentId, start: string): Signal<ReadonlyArray<HalfLine>>;
 }
