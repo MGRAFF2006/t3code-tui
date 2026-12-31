@@ -24,6 +24,7 @@ export function readHalf(text: string): ReadonlyArray<HalfAnswered> {
   }
 }
 
+const EMPTY = { step: 0, answers: {}, words: false };
 const isNothing = ({ step, answers, words }: HalfAnswered) =>
   step === 0 && !words && Object.keys(answers).length === 0;
 
@@ -32,6 +33,20 @@ export function withHalf(text: string, half: HalfAnswered): string {
   const others = readHalf(text).filter(({ by }) => by !== half.by);
   const all = (isNothing(half) ? others : [half, ...others]).slice(0, KEPT);
   return all.length === 0 ? "" : JSON.stringify(all);
+}
+
+/** The text in the box belongs to this request now, or with null to none of them. */
+export function withWords(text: string, by: string | null): string {
+  const all = readHalf(text);
+  const own = by === null ? [] : [all.find((each) => each.by === by) ?? { ...EMPTY, by }];
+  const others = all.filter((each) => each.by !== by);
+  const kept = [
+    ...own.map((each) => ({ ...each, words: true })),
+    ...others.map((each) => ({ ...each, words: false })),
+  ]
+    .filter((each) => !isNothing(each))
+    .slice(0, KEPT);
+  return kept.length === 0 ? "" : JSON.stringify(kept);
 }
 
 /** What the person would lose with it, in their own words. */

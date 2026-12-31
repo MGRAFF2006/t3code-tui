@@ -1,6 +1,6 @@
 /** What somebody typed or ticked survives a look at another thread and a new start, and Enter means the same after it. */
 import { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
-import { expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import type { Request } from "../../client/types.ts";
 import { createTestApp, type TestApp } from "../testing.ts";
 import { createScene, entry, type Scene } from "./scene.ts";
@@ -265,4 +265,147 @@ it("removes one waiting message after the other as fast as x is pressed", async 
   await test.play("<escape>", "<up>", "x", "x");
   await test.pass(100);
   expect(did).toEqual(waiting.map(({ key }) => key));
+});
+
+describe("an answer that is refused", () => {
+  const three = (count: number): Request =>
+    ({
+      ...plain,
+      questions: Array.from({ length: count }, (_, at) => ({
+        ...(plain.kind === "question" ? plain.questions[0]! : {}),
+        id: String(at),
+      })),
+    }) as Request;
+  const home = ({ client }: Scene) => client.overview.get().threads[0]!.ref.environmentId;
+
+  it.each([1, 3])(
+    "stays in the box while the machine is away, with %i questions",
+    async (count) => {
+      const scene = createScene([you], { thread: { running: true, requests: [three(count)] } });
+      const test = await open(scene);
+      await test.play("<tab>", "Hall C");
+      scene.client.fake.disconnect(home(scene));
+      await test.pass(1_500);
+      await test.play("<enter>");
+      expect(test.screen.text()).toContain("❯ Hall C");
+      expect(answers(scene)).toEqual([]);
+      const back = await RETURNS["a new start"](test, scene);
+      expect(back.screen.text()).toContain("❯ Hall C");
+      scene.client.fake.reconnect(home(scene));
+      await back.pass(1_500);
+      expect(back.screen.text()).toContain("Enter answers with these words");
+      await back.play("<enter>");
+      await back.pass(100);
+      if (count === 1) expect(answers(scene)[0]).toContain("Hall C");
+      else expect(back.screen.text()).toContain("2 of 3");
+    },
+  );
+});
+
+describe("what was typed for a request that is gone", () => {
+  const ask = (id: string) =>
+    asks.approvalRequest({ id: RuntimeRequestId.make(id), detail: `run ${id}` });
+  const typedAt = async (words: string) => {
+    const scene = createScene([you], { thread: { running: true, requests: [ask("one")] } });
+    const test = await open(scene);
+    await test.play("<tab>", words);
+    return { scene, test };
+  };
+
+  it.each(["y", "yes", "ja", "ok", "n", "a", "👍"])(
+    "goes with it when it is a short answer: %s",
+    async (word) => {
+      const { scene, test } = await typedAt(word);
+      scene.change({ requests: [ask("two")] });
+      await test.pass(1_500);
+      expect(test.screen.text()).toContain("run two");
+      expect(test.screen.text()).toContain(`“${word}” was taken out of the box`);
+      await test.play("<enter>");
+      await test.pass(1_500);
+      await test.play("<enter>");
+      expect(scene.calls.filter((call) => /^(?:decide|redirect|send)/u.test(call))).toEqual([]);
+    },
+  );
+
+  it.each([[[]], [[ask("two")]]])(
+    "is not there after a new start either, with %j in its place",
+    async (requests) => {
+      const { scene, test } = await typedAt("y");
+      const next = scene;
+      // It is answered in another window while this one is closed.
+      await test.play("<ctrl+k>member<enter>");
+      await test.pass(500);
+      next.change({ requests });
+      const back = await RETURNS["a new start"](test, next);
+      expect(back.screen.text()).not.toMatch(/❯ y\s/u);
+      expect(back.screen.text()).not.toContain("Enter allows");
+    },
+  );
+
+  it("stays as a message when it is a sentence", async () => {
+    const { scene, test } = await typedAt("use the copy of the disk");
+    scene.change({ requests: [ask("two")] });
+    await test.pass(1_500);
+    expect(test.screen.text()).toContain("❯ use the copy of the disk");
+    await test.play("<enter>");
+    await test.pass(100);
+    expect(scene.calls.filter((call) => /^(?:decide|redirect)/u.test(call))).toEqual([]);
+    expect(scene.calls.some((call) => call.startsWith("send use the copy"))).toBe(true);
+  });
+});
+
+it("takes back what it said about a question that is gone, and names no Enter that does nothing", async () => {
+  const options = ["Red", "Blue"].map((label) => ({ value: label, label, description: "" }));
+  const [first] = plain.kind === "question" ? plain.questions : [];
+  const fixed = { ...plain, questions: [{ ...first!, options, freeText: false }] } as Request;
+  const scene = createScene([you], { thread: { running: true, requests: [fixed] } });
+  const test = await open(scene);
+  await test.play("<tab>");
+  expect(test.screen.text()).not.toMatch(/Enter (?:queue|send|steer)/u);
+  await test.play("green please", "<enter>");
+  expect(test.screen.text()).toContain("Nothing was sent.");
+  scene.change({ requests: [] });
+  await test.pass(100);
+  expect(test.screen.text()).not.toContain("Nothing was sent.");
+  expect(test.screen.text()).toContain("❯ green please");
+});
+
+it("brings files back where they stood in the text", async () => {
+  const scene = createScene([you]);
+  const test = await open(scene);
+  await test.play("Look at this ");
+  await scene.client
+    .open(scene.client.overview.get().threads[0]!.ref)
+    .draft.attach({ path: "/tmp/a.png" });
+  await test.pass(100);
+  await test.play("and then that ");
+  await scene.client
+    .open(scene.client.overview.get().threads[0]!.ref)
+    .draft.attach({ path: "/tmp/b.png" });
+  await test.pass(100);
+  await test.play("please");
+  const shown =
+    /Look at this \[Image 1: a\.png[^\]]*\] and then that \[Image 2: b\.png[^\]]*\]\s+please/u;
+  expect(test.screen.text()).toMatch(shown);
+  const back = await RETURNS["a new start"](test, scene);
+  expect(back.screen.text()).toMatch(shown);
+});
+
+it("does not bring back a file that was taken out of the text, unless it is undone", async () => {
+  const scene = createScene([you]);
+  const { draft } = scene.client.open(scene.client.overview.get().threads[0]!.ref);
+  const test = await open(scene);
+  await test.play("Look at ");
+  await draft.attach({ path: "/tmp/a.png" });
+  await test.pass(100);
+  await test.play("<backspace><backspace>");
+  expect(test.screen.text()).not.toContain("a.png");
+  await test.play("<ctrl+z>");
+  expect(test.screen.text()).toContain("a.png");
+  await test.play("<backspace><backspace>");
+  expect(test.screen.text()).not.toContain("a.png");
+  const back = await RETURNS["a new start"](test, scene);
+  expect(back.screen.text()).toContain("❯ Look at");
+  expect(back.screen.text()).not.toContain("a.png");
+  expect(draft.attachments.get()).toEqual([]);
 });

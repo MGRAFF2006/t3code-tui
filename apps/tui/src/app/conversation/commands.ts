@@ -108,7 +108,11 @@ export function createCommands(host: {
   const aside = async (text: string) => {
     const isHere = app.here();
     const made = await app.busy("Opening a side chat", app.client.sideChat(host.desk().ref));
-    if (!made.ok) return app.fail(made.message);
+    if (!made.ok) {
+      const { box } = host.desk();
+      box.putBack(box.made(`/side ${text}`));
+      return app.fail(made.message);
+    }
     if (isHere(SIDE_CHAT_WAITS)) app.openThread(made.ref, { aside: true });
     const handle = app.client.open(made.ref);
     const sent = await handle.send(text, "send");

@@ -7,21 +7,22 @@ import type { Commands } from "./commands.ts";
 import { beginsAnew, setFresh } from "./fresh.ts";
 import { goneFrom } from "./moved.ts";
 import { NEXT_IN_LINE, takesNothing, takesNow } from "./marked.ts";
+import { isStillComing } from "./kept.ts";
 import { NOT_YET } from "./request.ts";
 import type { Question } from "./request-types.ts";
 import type { Desk } from "./types.ts";
-import { soundsLikeYes } from "./yes.ts";
+import { NO, once, soundsLikeYes, YES } from "./yes.ts";
 
 const ONLY_CHOICES = "This question only takes its own answers: Tab leads to them";
-const YES: ReadonlySet<string> = new Set(["y", "yes", "ja"]);
-/** The same key once more is somebody who thinks that the first one did nothing. */
-const once = (text: string) => text.trim().replace(/^(\p{L})\1+$/iu, "$1");
 const QUEUED_AFTER_MS = 400;
 /** A double press is one Enter. */
 const AGAIN_MS = 300;
-const NO: ReadonlySet<string> = new Set(["n", "no", "nein"]);
 
 export interface Sending {
+  /** The text in the box is one of the answers that the request on the screen names. */
+  readonly isAnswer: () => boolean;
+  /** Another request, or none: what was said about the last one is not true any more. */
+  readonly requestTurned: () => void;
   readonly submit: (how: "enter" | "other") => void;
   readonly words: (how: "enter" | "other") => string;
   readonly canOther: () => boolean;
@@ -81,14 +82,21 @@ export function createSending(desk: Desk, commands: Commands): Sending {
     box.files().length === 0 &&
     soundsLikeYes(box.text()) &&
     held.by !== heldBy();
-  /** The list says that something waits here, but the thread has not brought it. */
-  const isStillComing = () =>
-    requests.current() === null && ["approval", "input"].includes(desk.row()?.status ?? "");
   let toldOf: string | null = null;
   /** A question that only takes its own answers. T3's own apps let nobody type there. */
   const isOnlyChoices = () => !box.isEmpty() && besides()?.closes === false;
-  /** The same habit with any other key of the list above the box. */
-  const offered = () => (box.files().length > 0 ? null : requests.offered(once(box.text())));
+  /** The same habit with any other key of the list above the box. An answer written out was meant for what it was typed at. */
+  const offered = () => {
+    const text = once(box.text());
+    if (box.files().length > 0 || (desk.begunBefore() && text.length > 2)) return null;
+    return requests.offered(text);
+  };
+  /** What was said about the request on the screen. */
+  let said: string | null = null;
+  const sayOfRequest = (text: string) => {
+    said = text;
+    app.say(text, true);
+  };
   /** With files it is a message. */
   const ownCommand = () => (box.files().length === 0 ? commands.own(box.text()) : null);
   const firstQueued = () => handle.get().entries.find((entry) => entry.kind === "queued");
@@ -244,6 +252,11 @@ export function createSending(desk: Desk, commands: Commands): Sending {
   return {
     declines,
     failed,
+    isAnswer: () => !desk.begunBefore() && offered() !== null,
+    requestTurned: () => {
+      if (said !== null) app.unsay(said);
+      said = null;
+    },
     sendQueued,
     canOther: () => {
       if (box.mode() !== null || goneFrom(desk) !== null) return false;
@@ -275,6 +288,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           const files = box.files();
           const text = box.text().trim();
           if (text === "" && files.length === 0) return;
+          // Asked before the box is emptied, here and below, so that nothing typed is lost.
+          const why = requests.refusal();
+          if (why !== null) return app.fail(why);
           box.leave("keep");
           mode.files?.draft.set("");
           box.clear();
@@ -301,11 +317,11 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         return;
       }
       if (how === "enter" && requests.justAsked() && desk.where() === "write") {
-        app.say(`Nothing was sent, because a request just came. Enter again ${again()}.`, true);
+        sayOfRequest(`Nothing was sent, because a request just came. Enter again ${again()}.`);
         return;
       }
       // T3 closes what waits when a message comes, and nobody has seen it yet.
-      if (how === "enter" && isStillComing() && toldOf !== box.text()) {
+      if (how === "enter" && isStillComing(desk) && toldOf !== box.text()) {
         toldOf = box.text();
         app.say(
           "Nothing was sent. This thread waits for your answer, but what it asks is not here yet. Enter again sends this as a message.",
@@ -328,13 +344,17 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       const choice = how === "enter" ? offered() : null;
       if (choice !== null) {
         const isOver = requests.current()?.kind === "approval";
-        if (!desk.away()) box.clear();
+        const why = requests.refusal();
+        if (why !== null) return app.fail(why);
+        box.clear();
         choice.choose();
         if (!isOver && requests.current() !== null) desk.go("request");
         return;
       }
       if (how === "enter" && answers()) {
         const text = box.text().trim();
+        const why = requests.refusal();
+        if (why !== null) return app.fail(why);
         box.clear();
         sayIfQueued("Answered.", text)();
         requests.answerInWords(text);
@@ -351,15 +371,14 @@ export function createSending(desk: Desk, commands: Commands): Sending {
       }
       if (question !== null) {
         const other = toAgent() === "queue" ? "puts this in line" : "sends this to the agent";
-        app.say(`Nothing was sent. ${ONLY_CHOICES}, ^S ${other}.`, true);
+        sayOfRequest(`Nothing was sent. ${ONLY_CHOICES}, ^S ${other}.`);
         return;
       }
       const isDouble = held.by === heldBy() && app.clock.now() - held.at < AGAIN_MS;
       if (how === "enter" && (isHeldYes() || isDouble)) {
         if (!isDouble) held = { by: heldBy(), at: app.clock.now() };
-        app.say(
+        sayOfRequest(
           "Nothing done: only y, yes or ja allows. Enter again declines and sends this.",
-          true,
         );
         return;
       }
@@ -369,7 +388,9 @@ export function createSending(desk: Desk, commands: Commands): Sending {
           app.fail(NOT_YET);
           return;
         }
-        if (!desk.away()) box.clear();
+        const why = requests.refusal();
+        if (why !== null) return app.fail(why);
+        box.clear();
         requests.answerWith(plain);
         return;
       }
@@ -437,8 +458,8 @@ export function createSending(desk: Desk, commands: Commands): Sending {
         if (box.isEmpty()) return requests.skip() === null ? "" : at + 1 < of ? "skip" : "send";
         return at + 1 < of ? "next" : "answer";
       }
-      if (how === "enter" && !box.isEmpty() && besides() !== null)
-        return isOnlyChoices() ? "" : "dismiss and send";
+      const question = how === "enter" ? besides() : null;
+      if (question !== null) return question.closes ? "dismiss and send" : "";
       const plain = how === "enter" ? plainAnswer() : null;
       if (plain !== null) return plain === "y" ? "allow once" : "decline";
       if (how === "enter" && declines() > 0)

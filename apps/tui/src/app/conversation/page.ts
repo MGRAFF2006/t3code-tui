@@ -9,7 +9,7 @@ import { secretsOf } from "../secrets/ask.ts";
 import { openDiff } from "../diff/open.ts";
 import { createBody, LOADING_AFTER_MS } from "./body.ts";
 import { createBox } from "./box.ts";
-import { createKept, openFileAnswer } from "./kept.ts";
+import { createKept, isStillComing, openFileAnswer } from "./kept.ts";
 import { createChildren } from "./children.ts";
 import { createCommands } from "./commands.ts";
 import { createFacts, threadOptions } from "./facts.ts";
@@ -35,6 +35,7 @@ import {
   type Where,
 } from "./types.ts";
 import { createView } from "./view.ts";
+import { isShortAnswer } from "./yes.ts";
 import { createFinding } from "./finding.ts";
 import { smallerIn } from "./file-pieces.ts";
 import { createFileWatch } from "./pasted-files.ts";
@@ -122,8 +123,18 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const begins = (isBefore: boolean) => {
     place.begunBefore = isBefore;
     const request = requests.current();
-    const words = !isBefore && !box.isEmpty();
-    if (request !== null && kept.of(request).words !== words) kept.keep(request, { words });
+    // Until what waits is here, nobody knows whether the text belongs to it.
+    if (request !== null || !isStillComing(desk))
+      kept.typedAt(isBefore || box.isEmpty() ? null : request);
+  };
+  /** An answer goes with its request, so that no "y" allows what comes next. A sentence stays, as a message. */
+  const dropAnswer = (wasOne: boolean) => {
+    const text = box.text().trim();
+    if (box.mode() !== null || box.files().length > 0 || !kept.isOfAnother(requests.current()))
+      return;
+    if (!wasOne && !isShortAnswer(text)) return;
+    box.clear();
+    if (isShown()) app.say(`The request is gone, so “${text}” was taken out of the box.`, true);
   };
   const answering = createAnswering({
     kept,
@@ -271,6 +282,7 @@ export const createConversation: CreateConversation = (app, ref, options) => {
   const look = () => {
     const thread = handle.get();
     const before = requests.current();
+    const wasAnswer = before !== null && !box.isEmpty() && sending.isAnswer();
     if (
       thread.entries.some(
         ({ kind, ...entry }) =>
@@ -319,6 +331,8 @@ export const createConversation: CreateConversation = (app, ref, options) => {
       if (!options.find) visits.look(thread);
     }
     if (now?.kind === "plan" && before?.id !== now.id) opens.setLevel(now.id, 2);
+    if (now?.id !== before?.id) sending.requestTurned();
+    if (now?.id !== before?.id || (isFirst && !isStillComing(desk))) dropAnswer(wasAnswer);
     if (now?.id !== before?.id && now !== null && place.where !== "request")
       begins(!box.isEmpty() && box.mode() === null && !kept.of(now).words);
     if (now?.id !== before?.id) place.leftSecret = false;

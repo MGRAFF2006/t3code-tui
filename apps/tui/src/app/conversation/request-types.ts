@@ -96,6 +96,8 @@ export interface Requests {
   /** The answer to an approval that these letters stand for, `y` or `n`, if it can be given now. */
   readonly decisionFor: (letter: "y" | "n") => Decision | null;
   readonly answerWith: (letter: "y" | "n") => void;
+  /** Why nothing can be answered now, or null. */
+  readonly refusal: () => string | null;
   /** The choice whose key this is, typed alone into the box. Enter there does what the list says of it. */
   readonly offered: (
     text: string,

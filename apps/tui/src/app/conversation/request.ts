@@ -194,11 +194,17 @@ export function createRequests(host: RequestHost): Requests {
     });
   };
 
+  const refusal = (): string | null => {
+    const request = current();
+    if (request === null || isUnknown(request)) return null;
+    if (sending === request.id) return "Your answer is still on its way.";
+    return host.closed() ?? ("blocked" in request ? request.blocked : null);
+  };
   /** Says why it cannot be answered, and whether it can. */
   const open = (): boolean => {
     const request = current();
     if (request === null || sending === request.id) return false;
-    const reason = host.closed() ?? ("blocked" in request ? request.blocked : null);
+    const reason = refusal();
     if (reason !== null) host.fail(reason);
     return reason === null;
   };
@@ -317,6 +323,7 @@ export function createRequests(host: RequestHost): Requests {
       if (request?.kind === "question" && step === 0 && Object.keys(answers).length === 0)
         takeKept(request);
     },
+    refusal,
     decisionFor: (letter) => {
       const request = current();
       if (request?.kind !== "approval") return null;
