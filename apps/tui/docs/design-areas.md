@@ -151,6 +151,13 @@ text, `[foto.png]`, removed with one Backspace; it uploads at once, `[foto.png, 
 and offers `^R`. Enter waits for uploads. A long message shows its beginning in the conversation and opens with Enter.
 In a conversation it is its own line: Enter shows an image in terminals that can, otherwise `b` opens the viewer.
 
+**A path from this computer in a thread on another machine** stays as text, and the rule above the box offers the
+file: `This file is here, the agent on homelab-dev. ^K attaches it`, shorter where there is no room, `This file is on
+this computer. ^K attaches it`. The command stands first in `^K` and puts the attachment in the place of the path. It
+is an offer, so it is not yellow like the line about a pasted key, which goes before it. It never says that the agent
+cannot open the path, because the same one may exist there. A folder and a file over 50 MB say why they cannot be
+attached. A path that does not exist here says nothing.
+
 **Subagents.** One line in the turn, `▸ 3 subagents, 1 working   4m 10s`, open while they work. A row: symbol, task, model,
 duration. Enter opens the subagent as a normal conversation, its title starts with `‹` and the parent's name, `Esc` returns.
 Its approvals also appear in the parent. If it takes no messages, the box says `Write to the parent thread`. `x` stops it,
